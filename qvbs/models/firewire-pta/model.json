@@ -1,0 +1,206 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "firewire-pta",
+	"name": "IEEE 1394 FireWire Root Contention Protocol PTA",
+	"formalism": "pta",
+	"version": 1,
+	"date": "2018-10-11",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-11",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Marielle Stoelinga",
+			"email": "marielle@cs.kun.nl"
+		},
+		{
+			"name": "Frits Vaandrager",
+			"email": "fvaan@cs.kun.nl"
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "https://doi.org/10.1007/3-540-48778-6_4",
+	"description": "This PRISM case study [1] concerns the Tree Identify Protocol of the IEEE 1394 High Performance Serial Bus, called \"FireWire\". The 1394 High Performance serial bus is used to transport video and audio signals within a network of multimedia devices. It is modeled as a leader election protocol which takes place after a bus reset in the network, that is, when a node is added or removed from the network. After such a reset all nodes in the network have equal status, and know only to which nodes they are directly connected. A leader needs to be chosen to act as the manager of the bus for subsequent phases of IEEE 1394. This is done by the nodes communicating \"be my parent\" messages, starting from the leaf nodes. The protocol is designed for use on connected networks and will correctly elect a leader if the network is acyclic. We consider probabilistic timed automata models of the root contention part of the tree identify protocol, which are based on probabilistic I/O automata models presented in [0]. `delay´ is the maximum wire transmission delay in nano seconds. This models the distance between the two nodes, i.e. the length of the connecting wires. A delay of 360ns represents the assumption that the nodes are separated by a distance close to the maximum required for the correctness of the protocol. A delay of 30ns corresponds more closely to the maximum separation of nodes specified in the actual IEEE standard. See [2] for more details",
+	"references": [
+		"https://doi.org/10.1109/QEST.2012.14",
+		"http://www.prismmodelchecker.org/casestudies/firewire.php"
+	],
+	"notes": "PRISM benchmark",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:protocol",
+		"family:firewire",
+		"language:prism",
+		"suite:prism-benchmark-suite"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "delay",
+			"kind": "open",
+			"description": "Maximum wire transmission delay in units of 1ns",
+			"type": "in {30, 360}"
+		},
+		{
+			"name": "T",
+			"kind": "open",
+			"description": "Time bound in properties",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "deadline",
+			"description": "The minimum probability that a leader has been elected by time `T´.",
+			"type": "prob-reach-time-bounded"
+		},
+		{
+			"name": "eventually",
+			"description": "The minimum probability that a leader is eventually elected.",
+			"type": "prob-reach"
+		}
+	],
+	"files": [
+		{
+			"file": "firewire-pta.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"deadline",
+				"eventually"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"firewire-pta.prism",
+					"firewire-pta.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism firewire-pta.prism --tojani firewire-pta.jani --prop firewire-pta.props --globalvars"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "firewire-pta.30-2500",
+			"parameters": {
+				"delay": 30,
+				"T": 2500
+			},
+			"files": [
+				"firewire-pta.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 4432272
+				}
+			]
+		},
+		{
+			"id": "firewire-pta.30-5000",
+			"parameters": {
+				"delay": 30,
+				"T": 5000
+			},
+			"files": [
+				"firewire-pta.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 4432272
+				}
+			],
+			"reference-results": [
+				{
+					"property": "eventually",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani converted_firewire-pta.jani --janiproperty eventually  --timemem --exact"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.30-5000.2018-12-03.json",
+					"date": "2018-12-03"
+				}
+			]
+		},
+		{
+			"id": "firewire-pta.30-7500",
+			"parameters": {
+				"delay": 30,
+				"T": 7500
+			},
+			"files": [
+				"firewire-pta.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 4432272
+				}
+			]
+		},
+		{
+			"id": "firewire-pta.360-2500",
+			"parameters": {
+				"delay": 360,
+				"T": 2500
+			},
+			"files": [
+				"firewire-pta.jani"
+			]
+		},
+		{
+			"id": "firewire-pta.360-5000",
+			"parameters": {
+				"delay": 360,
+				"T": 5000
+			},
+			"files": [
+				"firewire-pta.jani"
+			]
+		},
+		{
+			"id": "firewire-pta.360-7500",
+			"parameters": {
+				"delay": 360,
+				"T": 7500
+			},
+			"files": [
+				"firewire-pta.jani"
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.exact.30-5000.2018-12-03.json",
+			"instance": "firewire-pta.30-5000",
+			"reference": true
+		}
+	]
+}

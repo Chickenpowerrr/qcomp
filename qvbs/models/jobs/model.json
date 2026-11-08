@@ -1,0 +1,379 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "jobs",
+	"name": "Stochastic Job Scheduling",
+	"formalism": "ma",
+	"version": 1,
+	"date": "2018-08-13",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-08-13",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Tim Quatmann",
+			"email": "tim.quatmann@cs.rwth-aachen.de"
+		}
+	],
+	"submitter": {
+		"name": "Tim Quatmann",
+		"email": "tim.quatmann@cs.rwth-aachen.de"
+	},
+	"source": "https://doi.org/10.1007/978-3-319-63387-9_7",
+	"description": "A model of the stochastic job scheduling problem of [1]. The task is to perform `N´ jobs with exponential service times on `K´ identical processors under a pre-emptive scheduling policy. Once a job finishes, all `K´ processors can be assigned any of the remaining jobs. There are three different types of jobs and two jobs of the same type have the same rate.",
+	"references": [
+		"https://doi.org/10.1145/322234.322242"
+	],
+	"notes": "stochastic scheduling problem",
+	"original": {
+		"language": "PRISM-MA"
+	},
+	"groups": [
+		"domain:scheduling",
+		"language:prism-ma"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"description": "Number of jobs to schedule",
+			"type": "positive integer"
+		},
+		{
+			"name": "K",
+			"kind": "file",
+			"description": "Number of processors",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "completiontime",
+			"description": "The minimal expected time until all jobs are finished.",
+			"type": "exp-time"
+		},
+		{
+			"name": "avgtime",
+			"description": "The minimal expected time that a job requires to complete (on average).",
+			"type": "exp-reward"
+		},
+		{
+			"name": "prhalfdone",
+			"description": "The maximal probability that half of the jobs are finished within `N´/(4`K´) time units.",
+			"type": "prob-reach-time-bounded"
+		}
+	],
+	"files": [
+		{
+			"file": "jobs.5-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"completiontime",
+				"avgtime",
+				"prhalfdone"
+			],
+			"file-parameter-values": {
+				"N": 5,
+				"K": 2
+			},
+			"original": {
+				"language": "PRISM-MA",
+				"files": [
+					"jobs.5-2.ma",
+					"jobs.csl"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism jobs.5-2.ma --tojani jobs.5-2.jani --prop jobs.csl --globalvars --standard-compliant"
+			}
+		},
+		{
+			"file": "jobs.10-3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"completiontime",
+				"avgtime",
+				"prhalfdone"
+			],
+			"file-parameter-values": {
+				"N": 10,
+				"K": 3
+			},
+			"original": {
+				"language": "PRISM-MA",
+				"files": [
+					"jobs.10-3.ma",
+					"jobs.csl"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism jobs.10-3.ma --tojani jobs.10-3.jani --prop jobs.csl --globalvars --standard-compliant"
+			}
+		},
+		{
+			"file": "jobs.15-3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"completiontime",
+				"avgtime",
+				"prhalfdone"
+			],
+			"file-parameter-values": {
+				"N": 15,
+				"K": 3
+			},
+			"original": {
+				"language": "PRISM-MA",
+				"files": [
+					"jobs.15-3.ma",
+					"jobs.csl"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism jobs.15-3.ma --tojani jobs.15-3.jani --prop jobs.csl --globalvars --standard-compliant"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "jobs.5-2",
+			"parameters": {
+				"N": 5,
+				"K": 2
+			},
+			"files": [
+				"jobs.5-2.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 117
+				}
+			],
+			"reference-results": [
+				{
+					"property": "completiontime",
+					"value": {
+						"num": "8",
+						"den": "5",
+						"approx": 1.6
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani jobs.5-2.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-2.2018-10-03.json",
+					"date": "2018-10-03"
+				},
+				{
+					"property": "avgtime",
+					"value": {
+						"num": "9",
+						"den": "10",
+						"approx": 0.9
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani jobs.5-2.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-2.2018-10-03.json",
+					"date": "2018-10-03"
+				}
+			]
+		},
+		{
+			"id": "jobs.10-3",
+			"parameters": {
+				"N": 10,
+				"K": 3
+			},
+			"files": [
+				"jobs.10-3.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 16439
+				}
+			],
+			"reference-results": [
+				{
+					"property": "completiontime",
+					"value": {
+						"num": "4852666717",
+						"den": "1975680000",
+						"approx": 2.4562007597384192
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani jobs.10-3.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.10-3.2018-10-03.json",
+					"date": "2018-10-03"
+				},
+				{
+					"property": "avgtime",
+					"value": {
+						"num": "60482417",
+						"den": "47040000",
+						"approx": 1.2857656675170068
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani jobs.10-3.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.10-3.2018-10-03.json",
+					"date": "2018-10-03"
+				}
+			]
+		},
+		{
+			"id": "jobs.15-3",
+			"parameters": {
+				"N": 15,
+				"K": 3
+			},
+			"files": [
+				"jobs.15-3.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 1896568
+				}
+			],
+			"reference-results": [
+				{
+					"property": "completiontime",
+					"value": {
+						"num": "17761818019843",
+						"den": "5163110400000",
+						"approx": 3.440139110688588
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani jobs.15-3.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.15-3.2018-10-03.json",
+					"date": "2018-10-03"
+				},
+				{
+					"property": "avgtime",
+					"value": {
+						"num": "359998364809",
+						"den": "184396800000",
+						"approx": 1.9523026690756022
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani jobs.15-3.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.15-3.2018-10-03.json",
+					"date": "2018-10-03"
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/mcsta.5-2.json",
+			"instance": "jobs.5-2"
+		},
+		{
+			"file": "results/Storm.5-2.json",
+			"instance": "jobs.5-2"
+		},
+		{
+			"file": "results/mcsta.10-3.json",
+			"instance": "jobs.10-3"
+		},
+		{
+			"file": "results/Storm.10-3.json",
+			"instance": "jobs.10-3"
+		},
+		{
+			"file": "results/mcsta.15-3.json",
+			"instance": "jobs.15-3"
+		},
+		{
+			"file": "results/Storm.15-3.json",
+			"instance": "jobs.15-3"
+		},
+		{
+			"file": "results/Storm.exact.5-2.2018-10-03.json",
+			"instance": "jobs.5-2",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.10-3.2018-10-03.json",
+			"instance": "jobs.10-3",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.15-3.2018-10-03.json",
+			"instance": "jobs.15-3",
+			"reference": true
+		}
+	]
+}

@@ -1,0 +1,331 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "mapk_cascade",
+	"name": "MAPK Cascade",
+	"formalism": "ctmc",
+	"version": 1,
+	"date": "2018-10-11",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-11",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Chi-Ying F. Huang",
+			"email": "cyhuang5@ym.edu.tw"
+		},
+		{
+			"name": "James E. Ferrell",
+			"email": "James.Ferrell@stanford.edu"
+		}
+	],
+	"submitter": {
+		"name": "Tim Quatmann",
+		"email": "tim.quatmann@cs.rwth-aachen.de"
+	},
+	"source": "https://doi.org/10.1073/pnas.93.19.10078",
+	"description": "This is a PRISM case study [1]. The MAP (Mitogen-Activated Protien) Kinases are involved in a pathway through which information is sent to the nucleus. It is one of the most important signalling pathways since it plays a pivotal role in the molecular-signalling that governs the growth, proliferation and survival of many cell types. The MAPK cascade consists of a MAPK Kinase Kinase (MAPKKK), MAPK Kinase (MAPKK) and a MAPK. The cascade is initialised through the phosphorylation of MAPKKK, which then activates MAPKK through the phosphorylation at two serine residues and this then activates MAPK through the phosphorylation at theronine and tyrosine residues. To reduce the state space we employ a population-based approach where the number of each type of molecule or species is modelled. The initial amount of MAPK, MAPKK and MAPKKK is specified as a parameter `N´. See [2] for more details",
+	"references": [
+		"https://doi.org/10.1109/QEST.2012.14",
+		"http://www.prismmodelchecker.org/casestudies/mapk_cascade.php"
+	],
+	"notes": "PRISM benchmark",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:biology",
+		"language:prism",
+		"suite:prism-benchmark-suite"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "open",
+			"description": "Initial amount of MAPK, MAPKK, and MAPKKK",
+			"type": "positive integer"
+		},
+		{
+			"name": "T",
+			"kind": "open",
+			"description": "Time parameter for properties",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "activated_T",
+			"description": "The expected amount of activated MAPK at time T.",
+			"type": "exp-reward-time-instant"
+		},
+		{
+			"name": "activated_time",
+			"description": "The expected time until all MAPK are activated at the same time instant.",
+			"type": "exp-reward"
+		},
+		{
+			"name": "reactions",
+			"description": "The expected number of reactions between MAPK and MAKK by time T.",
+			"type": "exp-reward-time-bounded"
+		}
+	],
+	"files": [
+		{
+			"file": "mapk_cascade.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"activated_T",
+				"activated_time",
+				"reactions"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"mapk_cascade.prism",
+					"mapk_cascade.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism mapk_cascade.prism --tojani mapk_cascade.jani --prop mapk_cascade.props --globalvars --prismcompat"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "mapk_cascade.1-30",
+			"parameters": {
+				"N": 1,
+				"T": 30
+			},
+			"files": [
+				"mapk_cascade.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 118
+				}
+			],
+			"reference-results": [
+				{
+					"property": "activated_time",
+					"value": {
+						"num": "3914582430427568423218267765012785245017765784290219366306020212248124142524832173701",
+						"den": "59141768166795548314461317389304859636300010464634225134555497637721643167764049800",
+						"approx": 66.18981054789236
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani mapk_cascade.jani --janiproperty --constants N=1,T=30 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.1-30.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "mapk_cascade.2-30",
+			"parameters": {
+				"N": 2,
+				"T": 30
+			},
+			"files": [
+				"mapk_cascade.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 2172
+				}
+			]
+		},
+		{
+			"id": "mapk_cascade.3-30",
+			"parameters": {
+				"N": 3,
+				"T": 30
+			},
+			"files": [
+				"mapk_cascade.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 18292
+				}
+			]
+		},
+		{
+			"id": "mapk_cascade.4-30",
+			"parameters": {
+				"N": 4,
+				"T": 30
+			},
+			"files": [
+				"mapk_cascade.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 99535
+				}
+			],
+			"reference-results": [
+				{
+					"property": "activated_time",
+					"value": {
+						"lower": 40.67650299593235,
+						"upper": 40.67650300406765
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"sound"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani mapk_cascade.jani --janiproperty activated_time --constants N=4,T=30 --sound --precision 1e-10 --timemem"
+					},
+					"note": "Storm/sound",
+					"run": "results/Storm.sound.4-30.2018-12-02.json",
+					"date": "2018-12-02"
+				},
+				{
+					"property": "reactions",
+					"value": {
+						"lower": 48.4910276,
+						"upper": 48.49102762
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "Storm",
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani mapk_cascade.jani --janiproperty --constants N=4,T=30  --timemem"
+					},
+					"note": "Storm",
+					"needs-review": "interval reported, but note 'Storm' does not say the method was sound",
+					"run": "results/Storm.4-30.2018-10-16.json",
+					"date": "2018-10-16"
+				}
+			]
+		},
+		{
+			"id": "mapk_cascade.5-30",
+			"parameters": {
+				"N": 5,
+				"T": 30
+			},
+			"files": [
+				"mapk_cascade.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 408366
+				}
+			]
+		},
+		{
+			"id": "mapk_cascade.6-30",
+			"parameters": {
+				"N": 6,
+				"T": 30
+			},
+			"files": [
+				"mapk_cascade.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 1373026
+				}
+			]
+		},
+		{
+			"id": "mapk_cascade.7-30",
+			"parameters": {
+				"N": 7,
+				"T": 30
+			},
+			"files": [
+				"mapk_cascade.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 3979348
+				}
+			]
+		},
+		{
+			"id": "mapk_cascade.8-30",
+			"parameters": {
+				"N": 8,
+				"T": 30
+			},
+			"files": [
+				"mapk_cascade.jani"
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.1-30.2018-10-16.json",
+			"instance": "mapk_cascade.1-30"
+		},
+		{
+			"file": "results/Storm.2-30.2018-10-16.json",
+			"instance": "mapk_cascade.2-30"
+		},
+		{
+			"file": "results/Storm.3-30.2018-10-16.json",
+			"instance": "mapk_cascade.3-30"
+		},
+		{
+			"file": "results/Storm.4-30.2018-10-16.json",
+			"instance": "mapk_cascade.4-30"
+		},
+		{
+			"file": "results/Storm.5-30.2018-10-16.json",
+			"instance": "mapk_cascade.5-30"
+		},
+		{
+			"file": "results/Storm.6-30.2018-10-16.json",
+			"instance": "mapk_cascade.6-30"
+		},
+		{
+			"file": "results/Storm.exact.1-30.2018-10-17.json",
+			"instance": "mapk_cascade.1-30",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.4-30.2018-11-29.json",
+			"instance": "mapk_cascade.4-30",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.sound.4-30.2018-12-02.json",
+			"instance": "mapk_cascade.4-30",
+			"reference": true
+		}
+	]
+}

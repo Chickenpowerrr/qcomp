@@ -1,0 +1,937 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "leader_sync",
+	"name": "Synchronous Leader Election Protocol",
+	"formalism": "dtmc",
+	"version": 1,
+	"date": "2018-10-11",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-11",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Alon Itai",
+			"email": "itai@cs.technion.ac.il"
+		},
+		{
+			"name": "Michael Rodeh",
+			"email": "rodeh@il.ibm.com"
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "https://doi.org/10.1016/0890-5401(90)90004-2",
+	"description": "This is a PRISM case study [1]. Given a synchronous ring of `N´ processors the protocol manages to elect a leader (a uniquely designated processor) by sending messages around the ring. In each round the IDs of the processors are chosen uniformly from 1 to `K´. The processors then pass their IDs around the ring. If there is a unique ID, then the processor with the maximum unique ID is elected the leader, and otherwise the processors begin a new round. See [2] for more details.",
+	"references": [
+		"https://doi.org/10.1109/QEST.2012.14",
+		"http://www.prismmodelchecker.org/casestudies/synchronous_leader.php"
+	],
+	"notes": "PRISM benchmark",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:distributed-algorithms",
+		"language:prism",
+		"suite:prism-benchmark-suite"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"description": "Number of processes",
+			"type": "positive integer"
+		},
+		{
+			"name": "K",
+			"kind": "file",
+			"description": "Range of probabilistic choice",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "eventually_elected",
+			"description": "A leader is eventually elected with probability 1.",
+			"type": "prob-reach"
+		},
+		{
+			"name": "time",
+			"description": "The expected time (num. rounds) to elect a leader.",
+			"type": "exp-reward"
+		}
+	],
+	"files": [
+		{
+			"file": "leader_sync.3-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"eventually_elected",
+				"time"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"K": 2
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"leader_sync.3-2.prism",
+					"leader_sync.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism leader_sync.3-2.prism --tojani leader_sync.3-2.jani --prop leader_sync.props --globalvars"
+			}
+		},
+		{
+			"file": "leader_sync.3-3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"eventually_elected",
+				"time"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"K": 3
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"leader_sync.3-3.prism",
+					"leader_sync.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism leader_sync.3-3.prism --tojani leader_sync.3-3.jani --prop leader_sync.props --globalvars"
+			}
+		},
+		{
+			"file": "leader_sync.3-4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"eventually_elected",
+				"time"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"K": 4
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"leader_sync.3-4.prism",
+					"leader_sync.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism leader_sync.3-4.prism --tojani leader_sync.3-4.jani --prop leader_sync.props --globalvars"
+			}
+		},
+		{
+			"file": "leader_sync.4-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"eventually_elected",
+				"time"
+			],
+			"file-parameter-values": {
+				"N": 4,
+				"K": 2
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"leader_sync.4-2.prism",
+					"leader_sync.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism leader_sync.4-2.prism --tojani leader_sync.4-2.jani --prop leader_sync.props --globalvars"
+			}
+		},
+		{
+			"file": "leader_sync.4-3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"eventually_elected",
+				"time"
+			],
+			"file-parameter-values": {
+				"N": 4,
+				"K": 3
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"leader_sync.4-3.prism",
+					"leader_sync.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism leader_sync.4-3.prism --tojani leader_sync.4-3.jani --prop leader_sync.props --globalvars"
+			}
+		},
+		{
+			"file": "leader_sync.4-4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"eventually_elected",
+				"time"
+			],
+			"file-parameter-values": {
+				"N": 4,
+				"K": 4
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"leader_sync.4-4.prism",
+					"leader_sync.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism leader_sync.4-4.prism --tojani leader_sync.4-4.jani --prop leader_sync.props --globalvars"
+			}
+		},
+		{
+			"file": "leader_sync.5-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"eventually_elected",
+				"time"
+			],
+			"file-parameter-values": {
+				"N": 5,
+				"K": 2
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"leader_sync.5-2.prism",
+					"leader_sync.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism leader_sync.5-2.prism --tojani leader_sync.5-2.jani --prop leader_sync.props --globalvars"
+			}
+		},
+		{
+			"file": "leader_sync.5-3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"eventually_elected",
+				"time"
+			],
+			"file-parameter-values": {
+				"N": 5,
+				"K": 3
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"leader_sync.5-3.prism",
+					"leader_sync.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism leader_sync.5-3.prism --tojani leader_sync.5-3.jani --prop leader_sync.props --globalvars"
+			}
+		},
+		{
+			"file": "leader_sync.5-4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"eventually_elected",
+				"time"
+			],
+			"file-parameter-values": {
+				"N": 5,
+				"K": 4
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"leader_sync.5-4.prism",
+					"leader_sync.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism leader_sync.5-4.prism --tojani leader_sync.5-4.jani --prop leader_sync.props --globalvars"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "leader_sync.3-2",
+			"parameters": {
+				"N": 3,
+				"K": 2
+			},
+			"files": [
+				"leader_sync.3-2.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 26
+				}
+			],
+			"reference-results": [
+				{
+					"property": "eventually_elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani leader_sync.3-2.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.3-2.2018-10-17.json",
+					"date": "2018-10-17"
+				},
+				{
+					"property": "time",
+					"value": {
+						"num": "4",
+						"den": "3",
+						"approx": 1.3333333333333333
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani leader_sync.3-2.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.3-2.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "leader_sync.3-3",
+			"parameters": {
+				"N": 3,
+				"K": 3
+			},
+			"files": [
+				"leader_sync.3-3.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 69
+				}
+			],
+			"reference-results": [
+				{
+					"property": "eventually_elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani leader_sync.3-3.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.3-3.2018-10-17.json",
+					"date": "2018-10-17"
+				},
+				{
+					"property": "time",
+					"value": {
+						"num": "9",
+						"den": "8",
+						"approx": 1.125
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani leader_sync.3-3.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.3-3.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "leader_sync.3-4",
+			"parameters": {
+				"N": 3,
+				"K": 4
+			},
+			"files": [
+				"leader_sync.3-4.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 147
+				}
+			],
+			"reference-results": [
+				{
+					"property": "eventually_elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani leader_sync.3-4.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.3-4.2018-10-17.json",
+					"date": "2018-10-17"
+				},
+				{
+					"property": "time",
+					"value": {
+						"num": "16",
+						"den": "15",
+						"approx": 1.0666666666666667
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani leader_sync.3-4.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.3-4.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "leader_sync.4-2",
+			"parameters": {
+				"N": 4,
+				"K": 2
+			},
+			"files": [
+				"leader_sync.4-2.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 61
+				}
+			],
+			"reference-results": [
+				{
+					"property": "eventually_elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani leader_sync.4-2.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-2.2018-10-17.json",
+					"date": "2018-10-17"
+				},
+				{
+					"property": "time",
+					"value": 2,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani leader_sync.4-2.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-2.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "leader_sync.4-3",
+			"parameters": {
+				"N": 4,
+				"K": 3
+			},
+			"files": [
+				"leader_sync.4-3.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 274
+				}
+			],
+			"reference-results": [
+				{
+					"property": "eventually_elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani leader_sync.4-3.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-3.2018-10-17.json",
+					"date": "2018-10-17"
+				},
+				{
+					"property": "time",
+					"value": {
+						"num": "27",
+						"den": "20",
+						"approx": 1.35
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani leader_sync.4-3.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-3.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "leader_sync.4-4",
+			"parameters": {
+				"N": 4,
+				"K": 4
+			},
+			"files": [
+				"leader_sync.4-4.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 812
+				}
+			],
+			"reference-results": [
+				{
+					"property": "eventually_elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani leader_sync.4-4.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-4.2018-10-17.json",
+					"date": "2018-10-17"
+				},
+				{
+					"property": "time",
+					"value": {
+						"num": "32",
+						"den": "27",
+						"approx": 1.1851851851851851
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani leader_sync.4-4.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-4.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "leader_sync.5-2",
+			"parameters": {
+				"N": 5,
+				"K": 2
+			},
+			"files": [
+				"leader_sync.5-2.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 141
+				}
+			],
+			"reference-results": [
+				{
+					"property": "eventually_elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani leader_sync.5-2.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-2.2018-10-17.json",
+					"date": "2018-10-17"
+				},
+				{
+					"property": "time",
+					"value": {
+						"num": "16",
+						"den": "5",
+						"approx": 3.2
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani leader_sync.5-2.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-2.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "leader_sync.5-3",
+			"parameters": {
+				"N": 5,
+				"K": 3
+			},
+			"files": [
+				"leader_sync.5-3.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 1050
+				}
+			],
+			"reference-results": [
+				{
+					"property": "eventually_elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani leader_sync.5-3.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-3.2018-10-17.json",
+					"date": "2018-10-17"
+				},
+				{
+					"property": "time",
+					"value": {
+						"num": "27",
+						"den": "20",
+						"approx": 1.35
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani leader_sync.5-3.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-3.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "leader_sync.5-4",
+			"parameters": {
+				"N": 5,
+				"K": 4
+			},
+			"files": [
+				"leader_sync.5-4.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 4244
+				}
+			],
+			"reference-results": [
+				{
+					"property": "eventually_elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani leader_sync.5-4.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-4.2018-10-17.json",
+					"date": "2018-10-17"
+				},
+				{
+					"property": "time",
+					"value": {
+						"num": "256",
+						"den": "225",
+						"approx": 1.1377777777777778
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani leader_sync.5-4.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-4.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.3-2.2018-10-12.json",
+			"instance": "leader_sync.3-2"
+		},
+		{
+			"file": "results/Storm.3-3.2018-10-12.json",
+			"instance": "leader_sync.3-3"
+		},
+		{
+			"file": "results/Storm.3-4.2018-10-12.json",
+			"instance": "leader_sync.3-4"
+		},
+		{
+			"file": "results/Storm.4-2.2018-10-12.json",
+			"instance": "leader_sync.4-2"
+		},
+		{
+			"file": "results/Storm.4-3.2018-10-12.json",
+			"instance": "leader_sync.4-3"
+		},
+		{
+			"file": "results/Storm.4-4.2018-10-12.json",
+			"instance": "leader_sync.4-4"
+		},
+		{
+			"file": "results/Storm.5-2.2018-10-12.json",
+			"instance": "leader_sync.5-2"
+		},
+		{
+			"file": "results/Storm.5-3.2018-10-12.json",
+			"instance": "leader_sync.5-3"
+		},
+		{
+			"file": "results/Storm.5-4.2018-10-12.json",
+			"instance": "leader_sync.5-4"
+		},
+		{
+			"file": "results/Storm.exact.3-2.2018-10-17.json",
+			"instance": "leader_sync.3-2",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.3-3.2018-10-17.json",
+			"instance": "leader_sync.3-3",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.3-4.2018-10-17.json",
+			"instance": "leader_sync.3-4",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.4-2.2018-10-17.json",
+			"instance": "leader_sync.4-2",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.4-3.2018-10-17.json",
+			"instance": "leader_sync.4-3",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.4-4.2018-10-17.json",
+			"instance": "leader_sync.4-4",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.5-2.2018-10-17.json",
+			"instance": "leader_sync.5-2",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.5-3.2018-10-17.json",
+			"instance": "leader_sync.5-3",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.5-4.2018-10-17.json",
+			"instance": "leader_sync.5-4",
+			"reference": true
+		},
+		{
+			"file": "results/mcsta.3-2.2018-11-21.json",
+			"instance": "leader_sync.3-2"
+		},
+		{
+			"file": "results/mcsta.3-3.2018-11-21.json",
+			"instance": "leader_sync.3-3"
+		},
+		{
+			"file": "results/mcsta.3-4.2018-11-21.json",
+			"instance": "leader_sync.3-4"
+		},
+		{
+			"file": "results/mcsta.4-2.2018-11-21.json",
+			"instance": "leader_sync.4-2"
+		},
+		{
+			"file": "results/mcsta.4-3.2018-11-21.json",
+			"instance": "leader_sync.4-3"
+		},
+		{
+			"file": "results/mcsta.4-4.2018-11-21.json",
+			"instance": "leader_sync.4-4"
+		},
+		{
+			"file": "results/mcsta.5-2.2018-11-21.json",
+			"instance": "leader_sync.5-2"
+		},
+		{
+			"file": "results/mcsta.5-3.2018-11-21.json",
+			"instance": "leader_sync.5-3"
+		},
+		{
+			"file": "results/mcsta.5-4.2018-11-21.json",
+			"instance": "leader_sync.5-4"
+		}
+	]
+}

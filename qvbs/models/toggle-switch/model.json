@@ -1,0 +1,117 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "toggle-switch",
+	"name": "Genetic Toggle Switch",
+	"formalism": "ctmc",
+	"version": 1,
+	"date": "2018-10-26",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-26",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Curtis Madsen",
+			"email": "ckmadsen@bu.edu"
+		},
+		{
+			"name": "Zhen Zhang",
+			"email": "zhen.zhang@usu.edu"
+		},
+		{
+			"name": "Nicholas Roehner",
+			"email": "nicholas.roehner@raytheon.com"
+		},
+		{
+			"name": "Chris Winstead",
+			"email": "chris.winstead@usu.edu"
+		},
+		{
+			"name": "Chris Myers",
+			"email": "myers@ece.utah.edu"
+		}
+	],
+	"submitter": {
+		"name": "Zhen Zhang",
+		"email": "zhen.zhang@usu.edu"
+	},
+	"source": "http://doi.acm.org/10.1145/2644817",
+	"description": "This is a genetic circuit model for the toggle switch. Two input toggle switch can be set to the OFF state by supplying it with aTc and set to ON state by supplying IPTG. The inputs are IPTG and aTc and the outputs are LacI, TetR and GFP.",
+	"references": [],
+	"notes": "biological model",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:biology",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "T",
+			"kind": "open",
+			"description": "Time parameter for properties",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "change_state",
+			"description": "Probability that the toggle switch changes state erroneously within `T´ time units.",
+			"type": "prob-reach-time-bounded"
+		}
+	],
+	"files": [
+		{
+			"file": "toggle-switch.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"change_state"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"toggle-switch.prism",
+					"toggle-switch.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "Storm 1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism toggle-switch.prism --tojani toggle-switch.jani -jprop --prismcompat --prop toggle-switch.props --globalvars"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "toggle-switch.2100",
+			"parameters": {
+				"T": 2100
+			},
+			"files": [
+				"toggle-switch.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 99
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.2100.2018-10-30.json",
+			"instance": "toggle-switch.2100"
+		}
+	]
+}

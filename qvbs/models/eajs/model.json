@@ -1,0 +1,563 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "eajs",
+	"name": "Energy-aware job scheduling",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2018-10-26",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-26",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Marcus Daum"
+		}
+	],
+	"submitter": {
+		"name": "Joachim Klein",
+		"email": "klein@tcs.inf.tu-dresden.de"
+	},
+	"source": "https://doi.org/10.1007/978-3-319-06200-6_24",
+	"description": "A system of `N´ processes which need to enter a critical section in order to perform tasks, each within a given deadline. Access to the critical section is exclusively granted by a scheduler, which selects processes only if they have requested to enter. When a process states such a request, a deadline counter is set and decreased over time even if the process did not enter the critical section yet. Since computing a task also requires a certain amount of time in the critical section, deadlines can be exceeded. Utility is hence provided in terms of tasks finished without exceeding their deadline. Each process consumes energy, especially if it is in the critical section, and the global energy consumption equals the sum of energy consumed by all processes. Additional dependencies between utility and energy arise as the scheduler can activate a turbo mode for the critical section, doubling the computation speed but tripling energy consumption. This model was used to benchmark quantile computation engines in [1] and [2], here we consider related properties for expected-reward and reward bounded reachability probabilities.",
+	"references": [
+		"https://doi.org/10.1007/s10009-017-0456-3"
+	],
+	"notes": "reward-bounded properties",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:scheduling",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"description": "The number of processes",
+			"type": "positive integer"
+		},
+		{
+			"name": "energy_capacity",
+			"kind": "open",
+			"description": "The amount of available energy.",
+			"type": "positive integer"
+		},
+		{
+			"name": "B",
+			"kind": "open",
+			"description": "The utility value that is to be achieved.",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "ExpUtil",
+			"description": "The maximal expected utility obtained until the battery becomes empty.",
+			"type": "exp-reward"
+		},
+		{
+			"name": "ProbUtil",
+			"description": "The maximal probability that a utility value of at least `B´ is achieved until the battery becomes empty.",
+			"type": "prob-reach-reward-bounded"
+		}
+	],
+	"files": [
+		{
+			"file": "eajs.2.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"ExpUtil",
+				"ProbUtil"
+			],
+			"file-parameter-values": {
+				"N": 2
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"eajs.2.prism",
+					"eajs.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism eajs.2.prism --tojani eajs.2.jani --prop eajs.props --globalvars"
+			}
+		},
+		{
+			"file": "eajs.3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"ExpUtil",
+				"ProbUtil"
+			],
+			"file-parameter-values": {
+				"N": 3
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"eajs.3.prism",
+					"eajs.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism eajs.3.prism --tojani eajs.3.jani --prop eajs.props --globalvars"
+			}
+		},
+		{
+			"file": "eajs.4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"ExpUtil",
+				"ProbUtil"
+			],
+			"file-parameter-values": {
+				"N": 4
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"eajs.4.prism",
+					"eajs.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism eajs.4.prism --tojani eajs.4.jani --prop eajs.props --globalvars"
+			}
+		},
+		{
+			"file": "eajs.5.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"ExpUtil",
+				"ProbUtil"
+			],
+			"file-parameter-values": {
+				"N": 5
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"eajs.5.prism",
+					"eajs.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism eajs.5.prism --tojani eajs.5.jani --prop eajs.props --globalvars"
+			}
+		},
+		{
+			"file": "eajs.6.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"ExpUtil",
+				"ProbUtil"
+			],
+			"file-parameter-values": {
+				"N": 6
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"eajs.6.prism",
+					"eajs.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism eajs.6.prism --tojani eajs.6.jani --prop eajs.props --globalvars"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "eajs.2-100-5",
+			"parameters": {
+				"N": 2,
+				"energy_capacity": 100,
+				"B": 5
+			},
+			"files": [
+				"eajs.2.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 12828
+				}
+			],
+			"reference-results": [
+				{
+					"property": "ExpUtil",
+					"value": {
+						"num": "26428",
+						"den": "6561",
+						"approx": 4.028044505410761
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani eajs.2.jani --janiproperty --constants energy_capacity=100,B=5 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.2-100-5.2018-10-28.json",
+					"date": "2018-10-28"
+				},
+				{
+					"property": "ProbUtil",
+					"value": {
+						"num": "184",
+						"den": "6561",
+						"approx": 0.028044505410760555
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani eajs.2.jani --janiproperty --constants energy_capacity=100,B=5 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.2-100-5.2018-10-28.json",
+					"date": "2018-10-28"
+				}
+			]
+		},
+		{
+			"id": "eajs.3-150-7",
+			"parameters": {
+				"N": 3,
+				"energy_capacity": 150,
+				"B": 7
+			},
+			"files": [
+				"eajs.3.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 143155
+				}
+			],
+			"reference-results": [
+				{
+					"property": "ExpUtil",
+					"value": {
+						"num": "5090102765275",
+						"den": "847288609443",
+						"approx": 6.007519407845207
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani eajs.3.jani --janiproperty --constants energy_capacity=150,B=7 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.3-150-7.2018-10-28.json",
+					"date": "2018-10-28"
+				},
+				{
+					"property": "ProbUtil",
+					"value": {
+						"num": "6371108617",
+						"den": "847288609443",
+						"approx": 0.007519407845206736
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani eajs.3.jani --janiproperty --constants energy_capacity=150,B=7 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.3-150-7.2018-10-28.json",
+					"date": "2018-10-28"
+				}
+			]
+		},
+		{
+			"id": "eajs.4-200-9",
+			"parameters": {
+				"N": 4,
+				"energy_capacity": 200,
+				"B": 9
+			},
+			"files": [
+				"eajs.4.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 872410
+				}
+			],
+			"reference-results": [
+				{
+					"property": "ExpUtil",
+					"value": {
+						"num": "3610212272821140749",
+						"den": "450283905890997363",
+						"approx": 8.017635597429246
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani eajs.4.jani --janiproperty --constants energy_capacity=200,B=9 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-200-9.2018-10-28.json",
+					"date": "2018-10-28"
+				},
+				{
+					"property": "ProbUtil",
+					"value": {
+						"num": "24193653284691620",
+						"den": "1350851717672992089",
+						"approx": 0.0179099252480266
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani eajs.4.jani --janiproperty --constants energy_capacity=200,B=9 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-200-9.2018-10-28.json",
+					"date": "2018-10-28"
+				}
+			]
+		},
+		{
+			"id": "eajs.5-250-11",
+			"parameters": {
+				"N": 5,
+				"energy_capacity": 250,
+				"B": 11
+			},
+			"files": [
+				"eajs.5.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 3049471
+				}
+			],
+			"reference-results": [
+				{
+					"property": "ExpUtil",
+					"value": {
+						"num": "266763997439241350774737",
+						"den": "26588814358957503287787",
+						"approx": 10.032940688435446
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani eajs.5.jani --janiproperty --constants energy_capacity=250,B=11 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-250-11.2018-10-28.json",
+					"date": "2018-10-28"
+				},
+				{
+					"property": "ProbUtil",
+					"value": {
+						"num": "300415662874290793717",
+						"den": "8862938119652501095929",
+						"approx": 0.03389571932225896
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani eajs.5.jani --janiproperty --constants energy_capacity=250,B=11 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-250-11.2018-10-28.json",
+					"date": "2018-10-28"
+				}
+			]
+		},
+		{
+			"id": "eajs.6-300-13",
+			"parameters": {
+				"N": 6,
+				"energy_capacity": 300,
+				"B": 13
+			},
+			"files": [
+				"eajs.6.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 7901694
+				}
+			],
+			"reference-results": [
+				{
+					"property": "ExpUtil",
+					"value": {
+						"num": "2102306774904922316278224079",
+						"den": "174449211009120179071170507",
+						"approx": 12.051110823281476
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani eajs.6.jani --janiproperty --constants energy_capacity=300,B=13 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.6-300-13.2018-10-28.json",
+					"date": "2018-10-28"
+				},
+				{
+					"property": "ProbUtil",
+					"value": {
+						"num": "3100220837857174938151493",
+						"den": "58149737003040059690390169",
+						"approx": 0.053314442981833195
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani eajs.6.jani --janiproperty --constants energy_capacity=300,B=13 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.6-300-13.2018-10-28.json",
+					"date": "2018-10-28"
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.2-100-5.2018-10-28.json",
+			"instance": "eajs.2-100-5"
+		},
+		{
+			"file": "results/Storm.exact.2-100-5.2018-10-28.json",
+			"instance": "eajs.2-100-5",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.3-150-7.2018-10-28.json",
+			"instance": "eajs.3-150-7"
+		},
+		{
+			"file": "results/Storm.exact.3-150-7.2018-10-28.json",
+			"instance": "eajs.3-150-7",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.4-200-9.2018-10-28.json",
+			"instance": "eajs.4-200-9"
+		},
+		{
+			"file": "results/Storm.exact.4-200-9.2018-10-28.json",
+			"instance": "eajs.4-200-9",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.5-250-11.2018-10-28.json",
+			"instance": "eajs.5-250-11"
+		},
+		{
+			"file": "results/Storm.exact.5-250-11.2018-10-28.json",
+			"instance": "eajs.5-250-11",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.6-300-13.2018-10-28.json",
+			"instance": "eajs.6-300-13"
+		},
+		{
+			"file": "results/Storm.exact.6-300-13.2018-10-28.json",
+			"instance": "eajs.6-300-13",
+			"reference": true
+		}
+	]
+}

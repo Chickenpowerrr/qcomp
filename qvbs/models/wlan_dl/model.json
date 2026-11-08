@@ -1,0 +1,602 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "wlan_dl",
+	"name": "IEEE 802.11 Wireless LAN (with timer)",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2018-10-11",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-11",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Marta Kwiatkowska",
+			"email": "Marta.Kwiatkowska@cs.ox.ac.uk"
+		},
+		{
+			"name": "Gethin Norman",
+			"email": "gethin.norman@glasgow.ac.uk"
+		},
+		{
+			"name": "Jeremy Sproston",
+			"email": "sproston@di.unito.it"
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "https://doi.org/10.1007/3-540-45605-8_11",
+	"description": "This is a PRISM case study [1]. We consider an MDP representing the IEEE 802.11 Wireless LAN which models two stations colliding - trying to send messages at the same time over one channel - and then entering the randomised exponential backoff procedure. The timing constraints (values of parameters not listed here) of the model correspond to the Frequency Hopping Spread Spectrum (FHSS) physical layer, rounded by a factor of 50 (i.e. 1 time unit equals 50 μs) to reduce complexity. We used the integer semantics given in [0]. `COL´ is the maximum number of collisions, `MAX_BACKOFF´ the maximum backoff counter and `TRANS_TIME_MAX/MIN´ the transition times.  The `_dl´ version includes a timer module to allow the verification of time-bounded properties. See [2] for more details",
+	"references": [
+		"https://doi.org/10.1109/QEST.2012.14",
+		"http://www.prismmodelchecker.org/casestudies/wlan.php"
+	],
+	"notes": "PRISM benchmark",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:protocol",
+		"family:wlan",
+		"language:prism",
+		"suite:prism-benchmark-suite"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "MAX_BACKOFF",
+			"kind": "file",
+			"description": "Maximum backoff counter",
+			"type": "positive integer"
+		},
+		{
+			"name": "deadline",
+			"kind": "open",
+			"description": "Timer deadline",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "deadline",
+			"description": "Minimum probability of both stations sending correctly within `deadline´.",
+			"type": "prob-reach"
+		}
+	],
+	"files": [
+		{
+			"file": "wlan_dl.0.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"deadline"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 0
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"wlan_dl.0.prism",
+					"wlan_dl.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism wlan_dl.0.prism --tojani wlan_dl.0.jani --prop wlan_dl.props --globalvars"
+			}
+		},
+		{
+			"file": "wlan_dl.1.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"deadline"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 1
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"wlan_dl.1.prism",
+					"wlan_dl.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism wlan_dl.1.prism --tojani wlan_dl.1.jani --prop wlan_dl.props --globalvars"
+			}
+		},
+		{
+			"file": "wlan_dl.2.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"deadline"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 2
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"wlan_dl.2.prism",
+					"wlan_dl.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism wlan_dl.2.prism --tojani wlan_dl.2.jani --prop wlan_dl.props --globalvars"
+			}
+		},
+		{
+			"file": "wlan_dl.3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"deadline"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 3
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"wlan_dl.3.prism",
+					"wlan_dl.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism wlan_dl.3.prism --tojani wlan_dl.3.jani --prop wlan_dl.props --globalvars"
+			}
+		},
+		{
+			"file": "wlan_dl.4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"deadline"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 4
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"wlan_dl.4.prism",
+					"wlan_dl.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism wlan_dl.4.prism --tojani wlan_dl.4.jani --prop wlan_dl.props --globalvars"
+			}
+		},
+		{
+			"file": "wlan_dl.5.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"deadline"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 5
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"wlan_dl.5.prism",
+					"wlan_dl.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism wlan_dl.5.prism --tojani wlan_dl.5.jani --prop wlan_dl.props --globalvars"
+			}
+		},
+		{
+			"file": "wlan_dl.6.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"deadline"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 6
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"wlan_dl.6.prism",
+					"wlan_dl.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism wlan_dl.6.prism --tojani wlan_dl.6.jani --prop wlan_dl.props --globalvars"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "wlan_dl.0-80",
+			"parameters": {
+				"MAX_BACKOFF": 0,
+				"deadline": 80
+			},
+			"files": [
+				"wlan_dl.0.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 189703
+				}
+			],
+			"reference-results": [
+				{
+					"property": "deadline",
+					"value": {
+						"num": "209",
+						"den": "256",
+						"approx": 0.81640625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani wlan_dl.0.jani --janiproperty --constants deadline=80 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.0-80.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "wlan_dl.1-80",
+			"parameters": {
+				"MAX_BACKOFF": 1,
+				"deadline": 80
+			},
+			"files": [
+				"wlan_dl.1.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 450627
+				}
+			],
+			"reference-results": [
+				{
+					"property": "deadline",
+					"value": {
+						"num": "209",
+						"den": "256",
+						"approx": 0.81640625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani wlan_dl.1.jani --janiproperty --constants deadline=80 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.1-80.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "wlan_dl.2-80",
+			"parameters": {
+				"MAX_BACKOFF": 2,
+				"deadline": 80
+			},
+			"files": [
+				"wlan_dl.2.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 1148419
+				}
+			],
+			"reference-results": [
+				{
+					"property": "deadline",
+					"value": {
+						"num": "209",
+						"den": "256",
+						"approx": 0.81640625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani wlan_dl.2.jani --janiproperty --constants deadline=80 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.2-80.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "wlan_dl.3-80",
+			"parameters": {
+				"MAX_BACKOFF": 3,
+				"deadline": 80
+			},
+			"files": [
+				"wlan_dl.3.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 3041883
+				}
+			],
+			"reference-results": [
+				{
+					"property": "deadline",
+					"value": {
+						"num": "209",
+						"den": "256",
+						"approx": 0.81640625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani wlan_dl.3.jani --janiproperty --constants deadline=80 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.3-80.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "wlan_dl.4-80",
+			"parameters": {
+				"MAX_BACKOFF": 4,
+				"deadline": 80
+			},
+			"files": [
+				"wlan_dl.4.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 6959410
+				}
+			],
+			"reference-results": [
+				{
+					"property": "deadline",
+					"value": {
+						"num": "209",
+						"den": "256",
+						"approx": 0.81640625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani wlan_dl.4.jani --janiproperty --constants deadline=80 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-80.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "wlan_dl.5-80",
+			"parameters": {
+				"MAX_BACKOFF": 5,
+				"deadline": 80
+			},
+			"files": [
+				"wlan_dl.5.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 9633089
+				}
+			],
+			"reference-results": [
+				{
+					"property": "deadline",
+					"value": {
+						"num": "209",
+						"den": "256",
+						"approx": 0.81640625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani wlan_dl.5.jani --janiproperty --constants deadline=80 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-80.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "wlan_dl.6-80",
+			"parameters": {
+				"MAX_BACKOFF": 6,
+				"deadline": 80
+			},
+			"files": [
+				"wlan_dl.6.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 10131465
+				}
+			],
+			"reference-results": [
+				{
+					"property": "deadline",
+					"value": {
+						"num": "209",
+						"den": "256",
+						"approx": 0.81640625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani wlan_dl.6.jani --janiproperty --constants deadline=80 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.6-80.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.0-80.2018-10-12.json",
+			"instance": "wlan_dl.0-80"
+		},
+		{
+			"file": "results/Storm.1-80.2018-10-12.json",
+			"instance": "wlan_dl.1-80"
+		},
+		{
+			"file": "results/Storm.2-80.2018-10-12.json",
+			"instance": "wlan_dl.2-80"
+		},
+		{
+			"file": "results/Storm.3-80.2018-10-12.json",
+			"instance": "wlan_dl.3-80"
+		},
+		{
+			"file": "results/Storm.4-80.2018-10-12.json",
+			"instance": "wlan_dl.4-80"
+		},
+		{
+			"file": "results/Storm.5-80.2018-10-12.json",
+			"instance": "wlan_dl.5-80"
+		},
+		{
+			"file": "results/Storm.6-80.2018-10-12.json",
+			"instance": "wlan_dl.6-80"
+		},
+		{
+			"file": "results/Storm.exact.0-80.2018-10-17.json",
+			"instance": "wlan_dl.0-80",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.1-80.2018-10-17.json",
+			"instance": "wlan_dl.1-80",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.2-80.2018-10-17.json",
+			"instance": "wlan_dl.2-80",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.3-80.2018-10-17.json",
+			"instance": "wlan_dl.3-80",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.4-80.2018-10-17.json",
+			"instance": "wlan_dl.4-80",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.5-80.2018-10-17.json",
+			"instance": "wlan_dl.5-80",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.6-80.2018-10-17.json",
+			"instance": "wlan_dl.6-80",
+			"reference": true
+		}
+	]
+}

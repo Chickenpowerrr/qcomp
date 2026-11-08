@@ -1,0 +1,122 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "repudiation_honest",
+	"name": "Non-Repudiation Protocol (with honest recipient)",
+	"formalism": "pta",
+	"version": 1,
+	"date": "2018-10-11",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-11",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Olivier Markowitch",
+			"email": "omarkow@ulb.ac.be"
+		},
+		{
+			"name": "Yves Roggeman",
+			"email": "yrogge@ulb.ac.be"
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.93.9279&rep=rep1&type=pdf",
+	"description": "This PRISM case study [1] describes the non-repudiation protocol with an honest recipient as in [0].",
+	"references": [
+		"https://doi.org/10.1109/QEST.2012.14"
+	],
+	"notes": "PRISM benchmark",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:protocol",
+		"domain:security",
+		"family:repudiation",
+		"language:prism",
+		"suite:prism-benchmark-suite"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "T",
+			"kind": "open",
+			"description": "Time bound for properties",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "deadline",
+			"description": "The minimum probability that the protocol terminates successfully before time `T´.",
+			"type": "prob-reach-time-bounded"
+		},
+		{
+			"name": "eventually",
+			"description": "The minimum probability that the protocol eventually terminates successfully.",
+			"type": "prob-reach"
+		}
+	],
+	"files": [
+		{
+			"file": "repudiation_honest.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"deadline",
+				"eventually"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"repudiation_honest.prism",
+					"repudiation_honest.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism repudiation_honest.prism --tojani repudiation_honest.jani --prop repudiation_honest.props --globalvars"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "repudiation_honest.40",
+			"parameters": {
+				"T": 40
+			},
+			"files": [
+				"repudiation_honest.jani"
+			]
+		},
+		{
+			"id": "repudiation_honest.80",
+			"parameters": {
+				"T": 80
+			},
+			"files": [
+				"repudiation_honest.jani"
+			]
+		},
+		{
+			"id": "repudiation_honest.100",
+			"parameters": {
+				"T": 100
+			},
+			"files": [
+				"repudiation_honest.jani"
+			]
+		}
+	]
+}

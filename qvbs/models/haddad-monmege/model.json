@@ -1,0 +1,269 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "haddad-monmege",
+	"name": "Haddad-Monmege",
+	"formalism": "dtmc",
+	"version": 1,
+	"date": "2018-08-01",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-08-01",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Tim Quatmann",
+			"email": "tim.quatmann@cs.rwth-aachen.de"
+		}
+	],
+	"submitter": {
+		"name": "Tim Quatmann",
+		"email": "tim.quatmann@cs.rwth-aachen.de"
+	},
+	"source": "https://doi.org/10.1016/j.tcs.2016.12.003",
+	"description": "An adversarial example that highlights the problems of the traditional convergence criteria in value iteration.",
+	"notes": "adversarial example for value iteration",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"challenge:adversarial-value-iteration",
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:synthetic",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "open",
+			"description": "Model size",
+			"type": "positive integer"
+		},
+		{
+			"name": "p",
+			"kind": "open",
+			"description": "The probability to reach the target state, i.e. the value of property `target´",
+			"type": "probability"
+		}
+	],
+	"properties": [
+		{
+			"name": "target",
+			"description": "The probability to reach the target state.",
+			"type": "prob-reach"
+		},
+		{
+			"name": "exp_steps",
+			"description": "The expected number of steps to reach the target state or the sink state.",
+			"type": "exp-steps"
+		}
+	],
+	"files": [
+		{
+			"file": "haddad-monmege.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"target",
+				"exp_steps"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"haddad-monmege.pm",
+					"haddad-monmege.prctl"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism haddad-monmege.pm --tojani haddad-monmege.jani --prop haddad-monmege.prctl --globalvars"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "haddad-monmege.20-0.7",
+			"parameters": {
+				"N": 20,
+				"p": 0.7
+			},
+			"files": [
+				"haddad-monmege.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 41
+				}
+			],
+			"reference-results": [
+				{
+					"property": "target",
+					"value": 0.7,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani haddad-monmege.jani --janiproperty --constants N=20,p=0.7 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.20-0.7.2018-10-03.json",
+					"date": "2018-10-03"
+				},
+				{
+					"property": "exp_steps",
+					"value": 1572862,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani haddad-monmege.jani --janiproperty --constants N=20,p=0.7 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.20-0.7.2018-10-03.json",
+					"date": "2018-10-03"
+				}
+			]
+		},
+		{
+			"id": "haddad-monmege.100-0.7",
+			"parameters": {
+				"N": 100,
+				"p": 0.7
+			},
+			"files": [
+				"haddad-monmege.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 201
+				}
+			],
+			"reference-results": [
+				{
+					"property": "target",
+					"value": 0.7,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani haddad-monmege.jani --janiproperty --constants N=100,p=0.7 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.100-0.7.2018-10-03.json",
+					"date": "2018-10-03"
+				},
+				{
+					"property": "exp_steps",
+					"value": {
+						"num": "1901475900342344102245054808062",
+						"den": "1",
+						"approx": 1.901475900342344e+30
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani haddad-monmege.jani --janiproperty --constants N=100,p=0.7 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.100-0.7.2018-10-03.json",
+					"date": "2018-10-03"
+				}
+			]
+		},
+		{
+			"id": "haddad-monmege.300-0.7",
+			"parameters": {
+				"N": 300,
+				"p": 0.7
+			},
+			"files": [
+				"haddad-monmege.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 601
+				}
+			],
+			"reference-results": [
+				{
+					"property": "target",
+					"value": 0.7,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani haddad-monmege.jani --janiproperty --constants N=300,p=0.7 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.300-0.7.2018-10-03.json",
+					"date": "2018-10-03"
+				},
+				{
+					"property": "exp_steps",
+					"value": {
+						"num": "3055553964501729129402668532614067241577202590498904375954210674031571949645005059275096062",
+						"den": "1",
+						"approx": 3.055553964501729e+90
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani haddad-monmege.jani --janiproperty --constants N=300,p=0.7 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.300-0.7.2018-10-03.json",
+					"date": "2018-10-03"
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.exact.20-0.7.2018-10-03.json",
+			"instance": "haddad-monmege.20-0.7",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.100-0.7.2018-10-03.json",
+			"instance": "haddad-monmege.100-0.7",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.300-0.7.2018-10-03.json",
+			"instance": "haddad-monmege.300-0.7",
+			"reference": true
+		}
+	]
+}

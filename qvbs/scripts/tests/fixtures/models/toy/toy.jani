@@ -1,0 +1,50 @@
+{
+	"jani-version": 1,
+	"name": "toy",
+	"type": "mdp",
+	"features": [],
+	"actions": [{ "name": "a" }, { "name": "b" }],
+	"constants": [{ "name": "p", "type": "real" }],
+	"variables": [
+		{ "name": "s", "type": { "kind": "bounded", "base": "int", "lower-bound": 0, "upper-bound": 2 }, "initial-value": 0 }
+	],
+	"properties": [
+		{
+			"name": "goal",
+			"expression": {
+				"op": "filter", "fun": "values", "states": { "op": "initial" },
+				"values": { "op": "Pmax", "exp": { "op": "U", "left": true, "right": { "op": "=", "left": "s", "right": 2 } } }
+			}
+		},
+		{
+			"name": "steps",
+			"expression": {
+				"op": "filter", "fun": "values", "states": { "op": "initial" },
+				"values": { "op": "Emin", "exp": 1, "accumulate": ["steps"], "reach": { "op": "≥", "left": "s", "right": 1 } }
+			}
+		}
+	],
+	"automata": [
+		{
+			"name": "main",
+			"locations": [{ "name": "l" }],
+			"initial-locations": ["l"],
+			"edges": [
+				{
+					"location": "l", "action": "a",
+					"guard": { "exp": { "op": "=", "left": "s", "right": 0 } },
+					"destinations": [
+						{ "location": "l", "probability": { "exp": "p" }, "assignments": [{ "ref": "s", "value": 2 }] },
+						{ "location": "l", "probability": { "exp": { "op": "-", "left": 1, "right": "p" } }, "assignments": [{ "ref": "s", "value": 1 }] }
+					]
+				},
+				{
+					"location": "l", "action": "b",
+					"guard": { "exp": { "op": "=", "left": "s", "right": 0 } },
+					"destinations": [{ "location": "l", "assignments": [{ "ref": "s", "value": 1 }] }]
+				}
+			]
+		}
+	],
+	"system": { "elements": [{ "automaton": "main" }], "syncs": [{ "synchronise": ["a"], "result": "a" }, { "synchronise": ["b"], "result": "b" }] }
+}

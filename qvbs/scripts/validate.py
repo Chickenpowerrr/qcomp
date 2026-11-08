@@ -1,0 +1,276 @@
+"""Check the QVBS 2 data for consistency. Run this before committing any change.
+
+Usage: python qvbs/scripts/validate.py [--root DIR] [--deep] [--check-links]
+
+Checks groups.json, every models/*/model.json and results/*.json against the schemas in schema/,
+plus cross-references the schemas cannot express (files, instances, properties, groups, runs),
+that files marked 'derived-from' another JANI file have the same model part, and that
+catalogue.json is up to date.
+  --deep         also open every JANI file and check its property names, model type and features
+  --check-links  also check that external links respond (needs network access; nothing is uploaded)
+Exit code 0 if there are no errors (warnings are allowed).
+"""
+
+import argparse
+import os
+import sys
+import urllib.request
+
+try:
+	import jsonschema
+except ImportError:
+	sys.exit("validate.py needs the 'jsonschema' package: pip install -r qvbs/scripts/requirements.txt")
+
+from qvbs_common import (QVBS_ROOT, load_json, load_schema, dump_json, model_ids, valuation_extends, expand_groups)
+import build_catalogue
+
+JANI_MODEL_PART_IGNORED = ("properties", "features", "metadata")
+# (formalism, JANI type) pairs where the file uses a more general JANI type than the model needs.
+JANI_MORE_GENERAL = {("pta", "sta"), ("dtmc", "mdp"), ("ctmc", "ma"), ("mdp", "ma"), ("ctmc", "ctmdp")}
+
+
+class Checker:
+	def __init__(self, root, deep, check_links):
+		self.root, self.deep, self.check_links = root, deep, check_links
+		self.errors, self.warnings = [], []
+		self.validators = {n: jsonschema.Draft202012Validator(load_schema(n)) for n in ("model", "run", "groups", "catalogue")}
+
+	def error(self, where, msg):
+		self.errors.append("%s: %s" % (where, msg))
+
+	def warn(self, where, msg):
+		self.warnings.append("%s: %s" % (where, msg))
+
+	def schema(self, name, doc, where):
+		ok = True
+		for e in sorted(self.validators[name].iter_errors(doc), key=lambda e: list(e.absolute_path)):
+			loc = "/".join(str(p) for p in e.absolute_path)
+			self.error(where, "schema: %s%s" % ("at %s: " % loc if loc else "", e.message[:300]))
+			ok = False
+		return ok
+
+	# ------------------------------------------------------------ groups
+
+	def check_groups(self):
+		where = "groups.json"
+		doc = load_json(os.path.join(self.root, where))
+		if not self.schema("groups", doc, where):
+			return {}, doc
+		kinds = [k["id"] for k in doc["kinds"]]
+		if len(set(kinds)) != len(kinds):
+			self.error(where, "duplicate kind ids")
+		by_id = {}
+		for g in doc["groups"]:
+			if g["id"] in by_id:
+				self.error(where, "duplicate group id %s" % g["id"])
+			by_id[g["id"]] = g
+			if g["kind"] not in kinds:
+				self.error(where, "group %s has unknown kind %s" % (g["id"], g["kind"]))
+			if g["id"].split(":")[0] != g["kind"]:
+				self.error(where, "group id %s does not start with its kind '%s:'" % (g["id"], g["kind"]))
+		for g in doc["groups"]:
+			seen, p = {g["id"]}, g.get("parent")
+			while p:
+				if p not in by_id:
+					self.error(where, "group %s has unknown parent %s" % (g["id"], p))
+					break
+				if by_id[p]["kind"] != g["kind"]:
+					self.error(where, "group %s has a parent of another kind" % g["id"])
+				if p in seen:
+					self.error(where, "cycle in parents of %s" % g["id"])
+					break
+				seen.add(p)
+				p = by_id[p].get("parent")
+		return by_id, doc
+
+	# ------------------------------------------------------------ models
+
+	def check_model(self, mid, groups_by_id, members):
+		mdir = os.path.join(self.root, "models", mid)
+		where = "models/%s/model.json" % mid
+		m = load_json(os.path.join(mdir, "model.json"))
+		if not self.schema("model", m, where):
+			return
+		if m["id"] != mid:
+			self.error(where, "id '%s' differs from folder name" % m["id"])
+		for g in m["groups"]:
+			if g not in groups_by_id:
+				self.error(where, "unknown group %s" % g)
+		for g in expand_groups([g for g in m["groups"] if g in groups_by_id], groups_by_id):
+			members.add(g)
+
+		params = [p["name"] for p in m["parameters"]]
+		props = [p["name"] for p in m["properties"]]
+		for kind, names in (("parameter", params), ("property", props)):
+			if len(set(names)) != len(names):
+				self.error(where, "duplicate %s names" % kind)
+		for p in m["properties"]:
+			for o in p.get("objectives", []):
+				if o["property"] not in props:
+					self.error(where, "property %s: objective %s is not a property of this model" % (p["name"], o["property"]))
+			if p["type"] in ("multi-objective", "pareto") and "objectives" not in p:
+				self.warn(where, "property %s is %s but lists no objectives" % (p["name"], p["type"]))
+
+		files = {}
+		for f in m["files"]:
+			key = f.get("file") or f["link"]["url"]
+			if key in files:
+				self.error(where, "file %s listed twice" % key)
+			files[key] = f
+			if "file" in f and not os.path.isfile(os.path.join(mdir, f["file"])):
+				self.error(where, "file %s does not exist" % f["file"])
+			for extra in [f.get("property-file")] + f.get("original", {}).get("files", []):
+				if extra and not os.path.isfile(os.path.join(mdir, extra)):
+					self.error(where, "file %s does not exist" % extra)
+			for p in f["properties"]:
+				if p not in props:
+					self.error(where, "file %s lists unknown property %s" % (key, p))
+			for k in f.get("file-parameter-values", {}):
+				if k not in params:
+					self.error(where, "file %s sets unknown parameter %s" % (key, k))
+			if f["format"] == "umb" and "umb" not in f["requires"]:
+				self.error(where, "UMB file %s must require 'umb'" % key)
+			if f["format"] == "jani" and "jani" not in f["requires"]:
+				self.error(where, "JANI file %s must require 'jani'" % key)
+			if "link" in f and self.check_links:
+				self.check_link(where, f["link"]["url"])
+		for key, f in files.items():
+			src = f.get("derived-from")
+			if src is None:
+				continue
+			if src not in files:
+				self.error(where, "file %s is derived from unknown file %s" % (key, src))
+			elif f["format"] == "jani" and files[src]["format"] == "jani" and "file" in f and "file" in files[src]:
+				self.check_same_jani_model(where, mdir, src, f["file"])
+		if self.deep:
+			for f in m["files"]:
+				if f["format"] == "jani" and "file" in f:
+					self.check_jani(where, mdir, f, m["formalism"])
+
+		used_files = set()
+		ids = set()
+		for inst in m["instances"]:
+			iw = "%s instance %s" % (where, inst["id"])
+			if inst["id"] in ids:
+				self.error(where, "duplicate instance id %s" % inst["id"])
+			ids.add(inst["id"])
+			if inst["id"] != mid and not inst["id"].startswith(mid + "."):
+				self.error(iw, "instance id must be '%s' or start with '%s.'" % (mid, mid))
+			for k in inst["parameters"]:
+				if k not in params:
+					self.error(iw, "unknown parameter %s" % k)
+			unset = [p for p in params if p not in inst["parameters"]]
+			if unset:
+				self.warn(iw, "parameters not set: %s" % ", ".join(unset))
+			available = set()
+			for key in inst["files"]:
+				used_files.add(key)
+				if key not in files:
+					self.error(iw, "unknown file %s" % key)
+					continue
+				available.update(files[key]["properties"])
+				if not valuation_extends(inst["parameters"], files[key].get("file-parameter-values", {})):
+					self.error(iw, "parameter values contradict the file-parameter-values of %s" % key)
+			for r in inst.get("reference-results", []):
+				if r["property"] not in props:
+					self.error(iw, "reference result for unknown property %s" % r["property"])
+				elif r["property"] not in available:
+					self.warn(iw, "reference result for %s, which none of the instance's files contains" % r["property"])
+				if "run" in r and not os.path.isfile(os.path.join(mdir, r["run"])):
+					self.error(iw, "run %s does not exist" % r["run"])
+				cert = r.get("certificate", {})
+				if "file" in cert and not os.path.isfile(os.path.join(mdir, cert["file"])):
+					self.error(iw, "certificate %s does not exist" % cert["file"])
+		for key in files:
+			if key not in used_files:
+				self.warn(where, "file %s is not used by any instance" % key)
+
+		for run in m.get("runs", []):
+			path = os.path.join(mdir, run["file"])
+			if not os.path.isfile(path):
+				self.error(where, "run %s does not exist" % run["file"])
+				continue
+			self.schema("run", load_json(path), "models/%s/%s" % (mid, run["file"]))
+			if run["instance"] is None:
+				self.warn(where, "run %s is not linked to an instance" % run["file"])
+			elif run["instance"] not in ids:
+				self.error(where, "run %s refers to unknown instance %s" % (run["file"], run["instance"]))
+
+	def check_same_jani_model(self, where, mdir, src, derived):
+		a = load_json(os.path.join(mdir, src))
+		b = load_json(os.path.join(mdir, derived))
+		strip = lambda j: {k: v for k, v in j.items() if k not in JANI_MODEL_PART_IGNORED}
+		if strip(a) != strip(b):
+			diff = sorted(k for k in set(a) | set(b) if k not in JANI_MODEL_PART_IGNORED and a.get(k) != b.get(k))
+			self.error(where, "%s is derived from %s but its model part differs (in: %s)" % (derived, src, ", ".join(diff)))
+
+	def check_jani(self, where, mdir, f, formalism):
+		jani = load_json(os.path.join(mdir, f["file"]))
+		names = {p["name"] for p in jani.get("properties", [])}
+		for p in f["properties"]:
+			if p not in names:
+				self.error(where, "%s does not contain property %s" % (f["file"], p))
+		jtype = jani.get("type")
+		if (formalism, jtype) in JANI_MORE_GENERAL:
+			self.warn(where, "%s has the more general JANI type %s, model formalism is %s" % (f["file"], jtype, formalism))
+		elif jtype != formalism:
+			self.error(where, "%s has JANI type %s, model formalism is %s" % (f["file"], jtype, formalism))
+		for feat in jani.get("features", []):
+			if "jani:" + feat not in f["requires"]:
+				self.error(where, "%s uses JANI feature %s but 'requires' lacks jani:%s" % (f["file"], feat, feat))
+
+	def check_link(self, where, url):
+		try:
+			req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "qvbs-validate"})
+			with urllib.request.urlopen(req, timeout=20) as resp:
+				if resp.status >= 400:
+					self.error(where, "link %s returned HTTP %d" % (url, resp.status))
+		except Exception as e:  # report, don't crash
+			self.error(where, "link %s is not reachable: %s" % (url, e))
+
+	# ------------------------------------------------------------ all
+
+	def run(self):
+		groups_by_id, groups_doc = self.check_groups()
+		members = set()
+		mids = model_ids(self.root)
+		if not mids:
+			self.error("models", "no models found")
+		for mid in mids:
+			self.check_model(mid, groups_by_id, members)
+		for g in groups_by_id:
+			if g not in members:
+				self.warn("groups.json", "group %s has no members" % g)
+		if not self.errors:
+			cat_path = os.path.join(self.root, "catalogue.json")
+			if not os.path.exists(cat_path):
+				self.error("catalogue.json", "missing; run scripts/build_catalogue.py")
+			else:
+				cat = load_json(cat_path)
+				self.schema("catalogue", cat, "catalogue.json")
+				with open(cat_path, encoding="utf-8") as f:
+					if f.read() != dump_json(build_catalogue.build(self.root)):
+						self.error("catalogue.json", "out of date; run scripts/build_catalogue.py")
+		return len(mids)
+
+
+def main(argv=None):
+	ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+	ap.add_argument("--root", default=QVBS_ROOT)
+	ap.add_argument("--deep", action="store_true")
+	ap.add_argument("--check-links", action="store_true")
+	ap.add_argument("--quiet", action="store_true", help="do not print warnings")
+	args = ap.parse_args(argv)
+	c = Checker(args.root, args.deep, args.check_links)
+	n = c.run()
+	if not args.quiet:
+		for w in c.warnings:
+			print("warning:", w)
+	for e in c.errors:
+		print("ERROR:", e)
+	print("%d models checked: %d errors, %d warnings" % (n, len(c.errors), len(c.warnings)))
+	return 1 if c.errors else 0
+
+
+if __name__ == "__main__":
+	sys.exit(main())

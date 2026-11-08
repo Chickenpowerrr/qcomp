@@ -1,0 +1,172 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "repudiation_malicious",
+	"name": "Non-Repudiation Protocol (with malicious recipient)",
+	"formalism": "pta",
+	"version": 1,
+	"date": "2018-10-11",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-11",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Olivier Markowitch",
+			"email": "omarkow@ulb.ac.be"
+		},
+		{
+			"name": "Yves Roggeman",
+			"email": "yrogge@ulb.ac.be"
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.93.9279&rep=rep1&type=pdf",
+	"description": "This PRISM case study [1] describes the non-repudiation protocol with a malicious recipient as in [0].",
+	"references": [
+		"https://doi.org/10.1109/QEST.2012.14"
+	],
+	"notes": "PRISM benchmark",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:protocol",
+		"domain:security",
+		"family:repudiation",
+		"language:prism",
+		"suite:prism-benchmark-suite"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "T",
+			"kind": "open",
+			"description": "Time bound for properties",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "deadline",
+			"description": "The maximum probability that the malicious recipient gains information before time `T´.",
+			"type": "prob-reach-time-bounded"
+		},
+		{
+			"name": "eventually",
+			"description": "The maximum probability that the malicious recipient eventually gains information.",
+			"type": "prob-reach"
+		}
+	],
+	"files": [
+		{
+			"file": "repudiation_malicious.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"deadline",
+				"eventually"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"repudiation_malicious.prism",
+					"repudiation_malicious.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism repudiation_malicious.prism --tojani repudiation_malicious.jani --prop repudiation_malicious.props --globalvars"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "repudiation_malicious.5",
+			"parameters": {
+				"T": 5
+			},
+			"files": [
+				"repudiation_malicious.jani"
+			]
+		},
+		{
+			"id": "repudiation_malicious.10",
+			"parameters": {
+				"T": 10
+			},
+			"files": [
+				"repudiation_malicious.jani"
+			]
+		},
+		{
+			"id": "repudiation_malicious.20",
+			"parameters": {
+				"T": 20
+			},
+			"files": [
+				"repudiation_malicious.jani"
+			],
+			"reference-results": [
+				{
+					"property": "deadline",
+					"value": {
+						"lower": 0.10565711626138749,
+						"upper": 0.10565796287519483
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "PRISM",
+						"version": "4.4.dev",
+						"command": "prism --javamaxmem 11g repudiation_malicious.prism repudiation_malicious.props --property deadline -const T=20"
+					},
+					"note": "PRISM",
+					"needs-review": "interval reported, but note 'PRISM' does not say the method was sound",
+					"run": "results/PRISM.20.deadline.2020-02-29.json",
+					"date": "2020-02-29"
+				},
+				{
+					"property": "eventually",
+					"value": {
+						"lower": 0.001072402434,
+						"upper": 0.001072402634
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "PRISM",
+						"version": "4.4.dev",
+						"command": "prism --javamaxmem 11g repudiation_malicious.prism repudiation_malicious.props --property eventually -const T=20"
+					},
+					"note": "PRISM",
+					"needs-review": "interval reported, but note 'PRISM' does not say the method was sound",
+					"run": "results/PRISM.20.eventually.2020-02-29.json",
+					"date": "2020-02-29"
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/PRISM.20.deadline.2020-02-29.json",
+			"instance": "repudiation_malicious.20",
+			"reference": true
+		},
+		{
+			"file": "results/PRISM.20.eventually.2020-02-29.json",
+			"instance": "repudiation_malicious.20",
+			"reference": true
+		}
+	]
+}

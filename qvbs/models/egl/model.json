@@ -1,0 +1,880 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "egl",
+	"name": "Probabilistic Contract Signing Protocol",
+	"formalism": "dtmc",
+	"version": 1,
+	"date": "2018-10-11",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-11",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Shimon Even",
+			"email": "even@cs.technion.ac.il "
+		},
+		{
+			"name": "Oded Goldreich",
+			"email": "oded.goldreich@weizman.ac.il"
+		},
+		{
+			"name": "Abraham Lempel",
+			"email": "lempel@cs.technion.ac.il"
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "https://doi.org/10.1145/3812.3818",
+	"description": "This is a PRISM case study [1]. Fair exchange is the problem of exchanging data in a way that guarantees that either all participants obtain what they want, or none do. Contract signing is a particular form of fair exchange, in which the parties exchange commitments to a contract. Commitment is often identified with the party's digital signature on the contract. In the EGL protocol, each party starts by generating a sequence of `N´ pairs of secrets and revealing the encryptions of the contract under each secret. A party is considered committed if the opponent knows both secrets in at least one pair. In the first phase, the parties use oblivious transfer to probabilistically reveal one secret from each pair. In the second phase, they release all secrets bit by bit, where each secret has `L´ bits. See [2] for more details",
+	"references": [
+		"https://doi.org/10.1109/QEST.2012.14",
+		"http://www.prismmodelchecker.org/casestudies/contract_egl.php"
+	],
+	"notes": "PRISM benchmark",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:security",
+		"language:prism",
+		"suite:prism-benchmark-suite"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "open",
+			"description": "Number of pairs of secrets",
+			"type": "positive integer"
+		},
+		{
+			"name": "L",
+			"kind": "open",
+			"description": "Number of bits per secret",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "messagesA",
+			"description": "The expected number of messages from B that A needs to knows a pair once B knows a pair.",
+			"type": "exp-reward"
+		},
+		{
+			"name": "messagesB",
+			"description": "The expected number of messages from A that B needs to knows a pair once A knows a pair.",
+			"type": "exp-reward"
+		},
+		{
+			"name": "unfairA",
+			"description": "The probability that party A is unfairly disadvantaged.",
+			"type": "prob-reach"
+		},
+		{
+			"name": "unfairB",
+			"description": "The probability that party B is unfairly disadvantaged.",
+			"type": "prob-reach"
+		}
+	],
+	"files": [
+		{
+			"file": "egl.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"messagesA",
+				"messagesB",
+				"unfairA",
+				"unfairB"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"egl.prism",
+					"egl.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism egl.prism --tojani egl.jani --prop egl.props --globalvars"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "egl.5-2",
+			"parameters": {
+				"N": 5,
+				"L": 2
+			},
+			"files": [
+				"egl.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 33790
+				}
+			],
+			"reference-results": [
+				{
+					"property": "messagesA",
+					"value": {
+						"num": "1179",
+						"den": "1024",
+						"approx": 1.1513671875
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani egl.jani --janiproperty --constants N=5,L=2 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-2.2018-10-17.json",
+					"date": "2018-10-17"
+				},
+				{
+					"property": "messagesB",
+					"value": {
+						"num": "1723",
+						"den": "1024",
+						"approx": 1.6826171875
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani egl.jani --janiproperty --constants N=5,L=2 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-2.2018-10-17.json",
+					"date": "2018-10-17"
+				},
+				{
+					"property": "unfairA",
+					"value": {
+						"num": "33",
+						"den": "64",
+						"approx": 0.515625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani egl.jani --janiproperty --constants N=5,L=2 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-2.2018-10-17.json",
+					"date": "2018-10-17"
+				},
+				{
+					"property": "unfairB",
+					"value": {
+						"num": "31",
+						"den": "64",
+						"approx": 0.484375
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani egl.jani --janiproperty --constants N=5,L=2 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-2.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "egl.5-4",
+			"parameters": {
+				"N": 5,
+				"L": 4
+			},
+			"files": [
+				"egl.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 74750
+				}
+			],
+			"reference-results": [
+				{
+					"property": "messagesA",
+					"value": {
+						"num": "1489",
+						"den": "1024",
+						"approx": 1.4541015625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani egl.jani --janiproperty --constants N=5,L=4 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-4.2018-10-17.json",
+					"date": "2018-10-17"
+				},
+				{
+					"property": "messagesB",
+					"value": {
+						"num": "2033",
+						"den": "1024",
+						"approx": 1.9853515625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani egl.jani --janiproperty --constants N=5,L=4 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-4.2018-10-17.json",
+					"date": "2018-10-17"
+				},
+				{
+					"property": "unfairA",
+					"value": {
+						"num": "33",
+						"den": "64",
+						"approx": 0.515625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani egl.jani --janiproperty --constants N=5,L=4 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-4.2018-10-17.json",
+					"date": "2018-10-17"
+				},
+				{
+					"property": "unfairB",
+					"value": {
+						"num": "31",
+						"den": "64",
+						"approx": 0.484375
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani egl.jani --janiproperty --constants N=5,L=4 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-4.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "egl.5-6",
+			"parameters": {
+				"N": 5,
+				"L": 6
+			},
+			"files": [
+				"egl.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 115710
+				}
+			],
+			"reference-results": [
+				{
+					"property": "messagesA",
+					"value": {
+						"num": "1799",
+						"den": "1024",
+						"approx": 1.7568359375
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani egl.jani --janiproperty --constants N=5,L=6 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-6.2018-10-17.json",
+					"date": "2018-10-17"
+				},
+				{
+					"property": "messagesB",
+					"value": {
+						"num": "2343",
+						"den": "1024",
+						"approx": 2.2880859375
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani egl.jani --janiproperty --constants N=5,L=6 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-6.2018-10-17.json",
+					"date": "2018-10-17"
+				},
+				{
+					"property": "unfairA",
+					"value": {
+						"num": "33",
+						"den": "64",
+						"approx": 0.515625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani egl.jani --janiproperty --constants N=5,L=6 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-6.2018-10-17.json",
+					"date": "2018-10-17"
+				},
+				{
+					"property": "unfairB",
+					"value": {
+						"num": "31",
+						"den": "64",
+						"approx": 0.484375
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani egl.jani --janiproperty --constants N=5,L=6 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-6.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "egl.5-8",
+			"parameters": {
+				"N": 5,
+				"L": 8
+			},
+			"files": [
+				"egl.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 156670
+				}
+			],
+			"reference-results": [
+				{
+					"property": "messagesA",
+					"value": {
+						"num": "2109",
+						"den": "1024",
+						"approx": 2.0595703125
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani egl.jani --janiproperty --constants N=5,L=8 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-8.2018-10-17.json",
+					"date": "2018-10-17"
+				},
+				{
+					"property": "messagesB",
+					"value": {
+						"num": "2653",
+						"den": "1024",
+						"approx": 2.5908203125
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani egl.jani --janiproperty --constants N=5,L=8 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-8.2018-10-17.json",
+					"date": "2018-10-17"
+				},
+				{
+					"property": "unfairA",
+					"value": {
+						"num": "33",
+						"den": "64",
+						"approx": 0.515625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani egl.jani --janiproperty --constants N=5,L=8 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-8.2018-10-17.json",
+					"date": "2018-10-17"
+				},
+				{
+					"property": "unfairB",
+					"value": {
+						"num": "31",
+						"den": "64",
+						"approx": 0.484375
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani egl.jani --janiproperty --constants N=5,L=8 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-8.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "egl.10-2",
+			"parameters": {
+				"N": 10,
+				"L": 2
+			},
+			"files": [
+				"egl.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 66060286
+				}
+			],
+			"reference-results": [
+				{
+					"property": "messagesB",
+					"value": {
+						"num": "2102779",
+						"den": "524288",
+						"approx": 4.010732650756836
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"dd",
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani egl.jani --janiproperty messagesB,unfairA --constants N=10,L=2 --engine dd --exact --timemem"
+					},
+					"note": "Storm/dd/exact",
+					"run": "results/Storm.dd-exact.10-2.2018-11-26.json",
+					"date": "2018-11-26"
+				},
+				{
+					"property": "unfairA",
+					"value": {
+						"num": "1025",
+						"den": "2048",
+						"approx": 0.50048828125
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"dd",
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani egl.jani --janiproperty messagesB,unfairA --constants N=10,L=2 --engine dd --exact --timemem"
+					},
+					"note": "Storm/dd/exact",
+					"run": "results/Storm.dd-exact.10-2.2018-11-26.json",
+					"date": "2018-11-26"
+				}
+			]
+		},
+		{
+			"id": "egl.10-4",
+			"parameters": {
+				"N": 10,
+				"L": 4
+			},
+			"files": [
+				"egl.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 149946366
+				}
+			]
+		},
+		{
+			"id": "egl.10-6",
+			"parameters": {
+				"N": 10,
+				"L": 6
+			},
+			"files": [
+				"egl.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 233832446
+				}
+			]
+		},
+		{
+			"id": "egl.10-8",
+			"parameters": {
+				"N": 10,
+				"L": 8
+			},
+			"files": [
+				"egl.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"note": "Storm/dd",
+					"states": 317718526
+				},
+				{
+					"tool": "mcsta",
+					"states": 317718526
+				}
+			],
+			"reference-results": [
+				{
+					"property": "messagesB",
+					"value": {
+						"num": "2133469",
+						"den": "524288",
+						"approx": 4.069269180297852
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"dd",
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani egl.jani --janiproperty messagesB,unfairA --constants N=10,L=8 --engine dd --exact --timemem"
+					},
+					"note": "Storm/dd/exact",
+					"run": "results/Storm.dd-exact.10-8.2018-11-26.json",
+					"date": "2018-11-26"
+				},
+				{
+					"property": "unfairA",
+					"value": {
+						"num": "1025",
+						"den": "2048",
+						"approx": 0.50048828125
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"dd",
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani egl.jani --janiproperty messagesB,unfairA --constants N=10,L=8 --engine dd --exact --timemem"
+					},
+					"note": "Storm/dd/exact",
+					"run": "results/Storm.dd-exact.10-8.2018-11-26.json",
+					"date": "2018-11-26"
+				}
+			]
+		},
+		{
+			"id": "egl.15-2",
+			"parameters": {
+				"N": 15,
+				"L": 2
+			},
+			"files": [
+				"egl.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"note": "Storm/dd",
+					"states": 99857989630
+				}
+			]
+		},
+		{
+			"id": "egl.15-4",
+			"parameters": {
+				"N": 15,
+				"L": 4
+			},
+			"files": [
+				"egl.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"note": "Storm/dd",
+					"states": 228707008510
+				}
+			]
+		},
+		{
+			"id": "egl.15-6",
+			"parameters": {
+				"N": 15,
+				"L": 6
+			},
+			"files": [
+				"egl.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"note": "Storm/dd",
+					"states": 357556027390
+				}
+			]
+		},
+		{
+			"id": "egl.15-8",
+			"parameters": {
+				"N": 15,
+				"L": 8
+			},
+			"files": [
+				"egl.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"note": "Storm/dd",
+					"states": 486405046270
+				}
+			]
+		},
+		{
+			"id": "egl.20-2",
+			"parameters": {
+				"N": 20,
+				"L": 2
+			},
+			"files": [
+				"egl.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"note": "Storm/dd",
+					"states": 135239930216446
+				}
+			]
+		},
+		{
+			"id": "egl.20-4",
+			"parameters": {
+				"N": 20,
+				"L": 4
+			},
+			"files": [
+				"egl.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"note": "Storm/dd",
+					"states": 311161790660606
+				}
+			]
+		},
+		{
+			"id": "egl.20-6",
+			"parameters": {
+				"N": 20,
+				"L": 6
+			},
+			"files": [
+				"egl.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"note": "Storm/dd",
+					"states": 487083651104766
+				}
+			]
+		},
+		{
+			"id": "egl.20-8",
+			"parameters": {
+				"N": 20,
+				"L": 8
+			},
+			"files": [
+				"egl.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"note": "Storm/dd",
+					"states": 663005511548926
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.5-2.2018-10-12.json",
+			"instance": "egl.5-2"
+		},
+		{
+			"file": "results/Storm.5-4.2018-10-12.json",
+			"instance": "egl.5-4"
+		},
+		{
+			"file": "results/Storm.5-6.2018-10-12.json",
+			"instance": "egl.5-6"
+		},
+		{
+			"file": "results/Storm.5-8.2018-10-12.json",
+			"instance": "egl.5-8"
+		},
+		{
+			"file": "results/Storm.10-2.2018-10-12.json",
+			"instance": "egl.10-2"
+		},
+		{
+			"file": "results/Storm.10-4.2018-10-12.json",
+			"instance": "egl.10-4"
+		},
+		{
+			"file": "results/Storm.10-6.2018-10-12.json",
+			"instance": "egl.10-6"
+		},
+		{
+			"file": "results/Storm.exact.5-2.2018-10-17.json",
+			"instance": "egl.5-2",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.5-4.2018-10-17.json",
+			"instance": "egl.5-4",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.5-6.2018-10-17.json",
+			"instance": "egl.5-6",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.5-8.2018-10-17.json",
+			"instance": "egl.5-8",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.dd-exact.10-2.2018-11-26.json",
+			"instance": "egl.10-2",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.dd-exact.10-8.2018-11-26.json",
+			"instance": "egl.10-8",
+			"reference": true
+		},
+		{
+			"file": "results/mcsta.5-2.2018-11-21.json",
+			"instance": "egl.5-2"
+		},
+		{
+			"file": "results/mcsta.5-4.2018-11-21.json",
+			"instance": "egl.5-4"
+		},
+		{
+			"file": "results/mcsta.5-6.2018-11-21.json",
+			"instance": "egl.5-6"
+		},
+		{
+			"file": "results/mcsta.5-8.2018-11-21.json",
+			"instance": "egl.5-8"
+		}
+	]
+}

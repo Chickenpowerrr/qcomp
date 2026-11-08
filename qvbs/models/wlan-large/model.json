@@ -1,0 +1,248 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "wlan-large",
+	"name": "Wireless LAN",
+	"formalism": "pta",
+	"version": 2,
+	"date": "2022-09-01",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-07-31",
+			"notes": "Initial version."
+		},
+		{
+			"version": 2,
+			"date": "2022-09-01",
+			"notes": "Removed duplicate property `P_1_1´."
+		}
+	],
+	"authors": [
+		{
+			"name": "Arnd Hartmanns",
+			"email": "a.hartmanns@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Arnd Hartmanns",
+		"email": "a.hartmanns@utwente.nl"
+	},
+	"source": "https://doi.org/10.1007/978-3-319-24953-7_10",
+	"description": "A Modest PTA model of IEEE 802.11 Wireless LAN with the original timing parameters from the standard, based on the PRISM case study with reduced timing parameters [1]. It models two stations trying to send a single packet each. The maximum value of their backoff counters is `K´.",
+	"references": [
+		"http://www.prismmodelchecker.org/casestudies/wlan.php"
+	],
+	"challenge": "very long time bounds",
+	"original": {
+		"language": "Modest"
+	},
+	"groups": [
+		"challenge:long-time-bounds",
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:protocol",
+		"family:wlan",
+		"language:modest"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "K",
+			"kind": "open",
+			"description": "Maximum value of backoff counters",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "P_1",
+			"type": "prob-reach",
+			"description": "Verifies that eventually both stations have sent their packet correctly with probability 1."
+		},
+		{
+			"name": "P_min",
+			"type": "prob-reach",
+			"description": "The minimum probability that either station's backoff counter reaches `K´."
+		},
+		{
+			"name": "P_max",
+			"type": "prob-reach",
+			"description": "The maximum probability that either station's backoff counter reaches `K´."
+		},
+		{
+			"name": "D_and",
+			"type": "prob-reach-time-bounded",
+			"description": "The minimum probability of both stations correctly delivering their packets within a time bound."
+		},
+		{
+			"name": "D_or",
+			"type": "prob-reach-time-bounded",
+			"description": "The minimum probability of either station correctly delivering its packet within a time bound."
+		},
+		{
+			"name": "D_1",
+			"type": "prob-reach-time-bounded",
+			"description": "The minimum probability of station 1 correctly delivering its packet within a time bound."
+		},
+		{
+			"name": "E_and",
+			"type": "exp-time",
+			"description": "The maximum expected time until both stations correctly deliver their packets."
+		},
+		{
+			"name": "E_or",
+			"type": "exp-time",
+			"description": "The maximum expected time until either station correctly delivers its packet."
+		},
+		{
+			"name": "E_1",
+			"type": "exp-reward",
+			"description": "The maximum expected time until station 1 correctly delivers its packet."
+		}
+	],
+	"files": [
+		{
+			"file": "wlan-large.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"P_1",
+				"P_min",
+				"P_max",
+				"D_and",
+				"D_or",
+				"D_1",
+				"E_and",
+				"E_or",
+				"E_1"
+			],
+			"original": {
+				"language": "Modest",
+				"files": [
+					"wlan-large.modest"
+				]
+			},
+			"conversion": {
+				"tool": "moconv",
+				"version": "3.0.72",
+				"url": "http://www.modestchecker.net/",
+				"command": "moconv.exe wlan-large.modest -O wlan-large.jani"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "wlan-large.2",
+			"parameters": {
+				"K": 2
+			},
+			"files": [
+				"wlan-large.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"note": "mcsta, digital clocks",
+					"states": 3283371
+				},
+				{
+					"tool": "Storm",
+					"states": 3283371
+				}
+			],
+			"reference-results": [
+				{
+					"property": "P_1",
+					"value": 1.0,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani wlan-large.2_mdp.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.2.2018-10-08.json",
+					"date": "2018-10-08"
+				},
+				{
+					"property": "P_min",
+					"value": {
+						"num": "5",
+						"den": "128",
+						"approx": 0.0390625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani wlan-large.2_mdp.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.2.2018-10-08.json",
+					"date": "2018-10-08"
+				},
+				{
+					"property": "P_max",
+					"value": {
+						"num": "1",
+						"den": "16",
+						"approx": 0.0625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani wlan-large.2_mdp.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.2.2018-10-08.json",
+					"date": "2018-10-08"
+				},
+				{
+					"property": "E_or",
+					"value": {
+						"num": "33961997",
+						"den": "1008",
+						"approx": 33692.457341269845
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						]
+					},
+					"note": "Storm/exact"
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/mcsta.2.json",
+			"instance": "wlan-large.2"
+		},
+		{
+			"file": "results/Storm.exact.2.2018-10-08.json",
+			"instance": "wlan-large.2",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact-ViToPi.2.2018-12-03.json",
+			"instance": "wlan-large.2",
+			"reference": true
+		}
+	]
+}

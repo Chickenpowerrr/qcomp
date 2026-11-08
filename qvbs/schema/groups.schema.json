@@ -1,0 +1,42 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://qcomp.org/qvbs/schema/groups.schema.json",
+	"title": "QVBS 2 groups (groups.json)",
+	"description": "All groups models can belong to. A group id is '<kind>:<name>'; models list the group ids they belong to in model.json.",
+	"type": "object",
+	"required": ["qvbs-schema", "kinds", "groups"],
+	"additionalProperties": false,
+	"properties": {
+		"qvbs-schema": { "const": "groups/2" },
+		"kinds": {
+			"type": "array",
+			"minItems": 1,
+			"items": {
+				"type": "object",
+				"required": ["id", "name", "description"],
+				"additionalProperties": false,
+				"properties": {
+					"id": { "type": "string", "pattern": "^[a-z]+$" },
+					"name": { "type": "string" },
+					"description": { "type": "string" }
+				}
+			}
+		},
+		"groups": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": ["id", "kind", "name"],
+				"additionalProperties": false,
+				"properties": {
+					"id": { "type": "string", "pattern": "^[a-z]+:[a-z0-9][a-z0-9._-]*$" },
+					"kind": { "type": "string", "pattern": "^[a-z]+$" },
+					"name": { "type": "string" },
+					"description": { "type": "string" },
+					"url": { "type": "string" },
+					"parent": { "type": "string", "pattern": "^[a-z]+:[a-z0-9][a-z0-9._-]*$", "description": "Enclosing group of the same kind; membership in a group implies membership in its ancestors." }
+				}
+			}
+		}
+	}
+}

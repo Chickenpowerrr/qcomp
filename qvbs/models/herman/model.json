@@ -1,0 +1,698 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "herman",
+	"name": "Randomised Self-Stabilising Algorithm of Herman",
+	"formalism": "dtmc",
+	"version": 1,
+	"date": "2018-10-11",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-11",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Ted Herman",
+			"email": "ted-herman@uiowa.edu"
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "https://doi.org/10.1016/0020-0190(90)90107-9",
+	"description": "This is a PRISM case study [1]. A self-stabilising protocol for a network of `N´ processes (ring of identical processes) is a protocol which, when started from some possibly illegal start configuration, returns to a legal/stable configuration without any outside intervention within some finite number of steps. The stable configurations are those where there is exactly one process designated as privileged (has a token). This privilege should be passed around the ring forever in a fair manner. In Herman's version [0] the protocol operates synchronously, the ring is oriented, the number of processes must be odd and communication is unidirectional in the ring",
+	"references": [
+		"https://doi.org/10.1109/QEST.2012.14",
+		"http://www.prismmodelchecker.org/casestudies/self-stabilisation.php"
+	],
+	"notes": "PRISM benchmark",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:distributed-algorithms",
+		"language:prism",
+		"suite:prism-benchmark-suite"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"description": "Number of processes",
+			"type": "positive odd integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "steps",
+			"description": "The expected number of steps until termination.",
+			"type": "exp-reward"
+		}
+	],
+	"files": [
+		{
+			"file": "herman.3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"steps"
+			],
+			"file-parameter-values": {
+				"N": 3
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"herman.3.prism",
+					"herman.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism herman.3.prism --tojani herman.3.jani --prop herman.props --globalvars"
+			}
+		},
+		{
+			"file": "herman.5.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"steps"
+			],
+			"file-parameter-values": {
+				"N": 5
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"herman.5.prism",
+					"herman.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism herman.5.prism --tojani herman.5.jani --prop herman.props --globalvars"
+			}
+		},
+		{
+			"file": "herman.7.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"steps"
+			],
+			"file-parameter-values": {
+				"N": 7
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"herman.7.prism",
+					"herman.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism herman.7.prism --tojani herman.7.jani --prop herman.props --globalvars"
+			}
+		},
+		{
+			"file": "herman.9.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"steps"
+			],
+			"file-parameter-values": {
+				"N": 9
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"herman.9.prism",
+					"herman.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism herman.9.prism --tojani herman.9.jani --prop herman.props --globalvars"
+			}
+		},
+		{
+			"file": "herman.11.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"steps"
+			],
+			"file-parameter-values": {
+				"N": 11
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"herman.11.prism",
+					"herman.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism herman.11.prism --tojani herman.11.jani --prop herman.props --globalvars"
+			}
+		},
+		{
+			"file": "herman.13.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"steps"
+			],
+			"file-parameter-values": {
+				"N": 13
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"herman.13.prism",
+					"herman.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism herman.13.prism --tojani herman.13.jani --prop herman.props --globalvars"
+			}
+		},
+		{
+			"file": "herman.15.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"steps"
+			],
+			"file-parameter-values": {
+				"N": 15
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"herman.15.prism",
+					"herman.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism herman.15.prism --tojani herman.15.jani --prop herman.props --globalvars"
+			}
+		},
+		{
+			"file": "herman.17.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"steps"
+			],
+			"file-parameter-values": {
+				"N": 17
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"herman.17.prism",
+					"herman.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism herman.17.prism --tojani herman.17.jani --prop herman.props --globalvars"
+			}
+		},
+		{
+			"file": "herman.19.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"steps"
+			],
+			"file-parameter-values": {
+				"N": 19
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"herman.19.prism",
+					"herman.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism herman.19.prism --tojani herman.19.jani --prop herman.props --globalvars"
+			}
+		},
+		{
+			"file": "herman.21.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"steps"
+			],
+			"file-parameter-values": {
+				"N": 21
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"herman.21.prism",
+					"herman.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism herman.21.prism --tojani herman.21.jani --prop herman.props --globalvars"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "herman.3",
+			"parameters": {
+				"N": 3
+			},
+			"files": [
+				"herman.3.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 8
+				}
+			],
+			"reference-results": [
+				{
+					"property": "steps",
+					"value": {
+						"num": "4",
+						"den": "3",
+						"approx": 1.3333333333333333
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani herman.3.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.3.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "herman.5",
+			"parameters": {
+				"N": 5
+			},
+			"files": [
+				"herman.5.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 32
+				}
+			],
+			"reference-results": [
+				{
+					"property": "steps",
+					"value": {
+						"num": "16",
+						"den": "5",
+						"approx": 3.2
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani herman.5.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "herman.7",
+			"parameters": {
+				"N": 7
+			},
+			"files": [
+				"herman.7.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 128
+				}
+			],
+			"reference-results": [
+				{
+					"property": "steps",
+					"value": {
+						"num": "48",
+						"den": "7",
+						"approx": 6.857142857142857
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani herman.7.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.7.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "herman.9",
+			"parameters": {
+				"N": 9
+			},
+			"files": [
+				"herman.9.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 512
+				}
+			],
+			"reference-results": [
+				{
+					"property": "steps",
+					"value": 12,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani herman.9.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.9.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "herman.11",
+			"parameters": {
+				"N": 11
+			},
+			"files": [
+				"herman.11.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 2048
+				}
+			],
+			"reference-results": [
+				{
+					"property": "steps",
+					"value": {
+						"num": "192",
+						"den": "11",
+						"approx": 17.454545454545453
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani herman.11.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.11.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "herman.13",
+			"parameters": {
+				"N": 13
+			},
+			"files": [
+				"herman.13.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 8192
+				}
+			]
+		},
+		{
+			"id": "herman.15",
+			"parameters": {
+				"N": 15
+			},
+			"files": [
+				"herman.15.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 32768
+				}
+			],
+			"reference-results": [
+				{
+					"property": "steps",
+					"value": {
+						"num": "100",
+						"den": "3",
+						"approx": 33.333333333333336
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"hybrid",
+							"bisim",
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani herman.15.jani --janiproperty --engine hybrid --ddlib sylvan --bisimulation --exact --timemem"
+					},
+					"note": "Storm/hybrid/bisim/exact",
+					"run": "results/Storm.hybrid-bisim-exact.15.2018-11-26.json",
+					"date": "2018-11-26"
+				}
+			]
+		},
+		{
+			"id": "herman.17",
+			"parameters": {
+				"N": 17
+			},
+			"files": [
+				"herman.17.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 131072
+				}
+			]
+		},
+		{
+			"id": "herman.19",
+			"parameters": {
+				"N": 19
+			},
+			"files": [
+				"herman.19.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"note": "Storm/dd",
+					"states": 524288
+				}
+			]
+		},
+		{
+			"id": "herman.21",
+			"parameters": {
+				"N": 21
+			},
+			"files": [
+				"herman.21.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"note": "Storm/dd",
+					"states": 2097152
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.3.2018-10-12.json",
+			"instance": "herman.3"
+		},
+		{
+			"file": "results/Storm.5.2018-10-12.json",
+			"instance": "herman.5"
+		},
+		{
+			"file": "results/Storm.7.2018-10-12.json",
+			"instance": "herman.7"
+		},
+		{
+			"file": "results/Storm.9.2018-10-12.json",
+			"instance": "herman.9"
+		},
+		{
+			"file": "results/Storm.11.2018-10-12.json",
+			"instance": "herman.11"
+		},
+		{
+			"file": "results/Storm.13.2018-10-12.json",
+			"instance": "herman.13"
+		},
+		{
+			"file": "results/Storm.15.2018-10-12.json",
+			"instance": "herman.15"
+		},
+		{
+			"file": "results/Storm.17.2018-10-12.json",
+			"instance": "herman.17"
+		},
+		{
+			"file": "results/Storm.exact.3.2018-10-17.json",
+			"instance": "herman.3",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.5.2018-10-17.json",
+			"instance": "herman.5",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.7.2018-10-17.json",
+			"instance": "herman.7",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.9.2018-10-17.json",
+			"instance": "herman.9",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.11.2018-10-17.json",
+			"instance": "herman.11",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.hybrid-bisim-exact.15.2018-11-26.json",
+			"instance": "herman.15",
+			"reference": true
+		}
+	]
+}

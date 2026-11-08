@@ -1,0 +1,72 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "toy",
+	"name": "Toy MDP (test fixture)",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-11-08",
+	"authors": [{ "name": "QVBS maintainers" }],
+	"submitter": { "name": "QVBS maintainers" },
+	"description": "A three-state MDP used to test the QVBS scripts. It has a JANI file, a multi-objective sibling derived from it, and a UMB export for one instance.",
+	"groups": ["family:toy", "suite:fixtures"],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{ "name": "p", "kind": "open", "type": "probability", "description": "Success probability of action a" }
+	],
+	"properties": [
+		{ "name": "goal", "type": "prob-reach", "description": "Maximal probability to reach s = 2." },
+		{ "name": "steps", "type": "exp-steps", "description": "Minimal expected number of steps to leave s = 0." },
+		{
+			"name": "goal_vs_steps",
+			"type": "multi-objective",
+			"description": "Trade-off between goal and steps.",
+			"objectives": [{ "property": "goal" }, { "property": "steps" }]
+		}
+	],
+	"files": [
+		{
+			"file": "toy.jani",
+			"format": "jani",
+			"requires": ["jani"],
+			"properties": ["goal", "steps"]
+		},
+		{
+			"file": "toy.multi.jani",
+			"format": "jani",
+			"requires": ["jani", "jani:tradeoff-properties"],
+			"properties": ["goal", "steps", "goal_vs_steps"],
+			"derived-from": "toy.jani"
+		},
+		{
+			"file": "toy.0.5.umb",
+			"format": "umb",
+			"requires": ["umb"],
+			"properties": [],
+			"file-parameter-values": { "p": 0.5 },
+			"derived-from": "toy.jani",
+			"conversion": { "tool": "Storm", "version": "x.y", "command": "storm --jani toy.jani --constants p=0.5 --exportumb toy.0.5.umb" },
+			"note": "Test fixture: placeholder file, not real UMB."
+		}
+	],
+	"instances": [
+		{
+			"id": "toy.0.5",
+			"parameters": { "p": 0.5 },
+			"files": ["toy.jani", "toy.multi.jani", "toy.0.5.umb"],
+			"statistics": [{ "tool": "hand count", "states": 3, "choices": 2, "min-nonzero-probability": 0.5, "mecs": 2 }],
+			"reference-results": [
+				{ "property": "goal", "value": { "num": "1", "den": "2", "approx": 0.5 }, "method": "exact", "tool": { "name": "ToolA" } },
+				{ "property": "goal", "value": 0.5000001, "method": "iterative-unsound", "tool": { "name": "ToolB" } },
+				{ "property": "steps", "value": 1, "method": "analytical", "note": "Obvious from the model structure." }
+			]
+		},
+		{
+			"id": "toy.0.25",
+			"parameters": { "p": 0.25 },
+			"files": ["toy.jani", "toy.multi.jani"],
+			"reference-results": [
+				{ "property": "goal", "value": { "lower": 0.2499999, "upper": 0.2500001 }, "method": "interval-float", "tool": { "name": "ToolA" } }
+			]
+		}
+	]
+}

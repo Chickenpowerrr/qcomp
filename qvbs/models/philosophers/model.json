@@ -1,0 +1,628 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "philosophers",
+	"name": "Dining Philosophers",
+	"formalism": "ctmc",
+	"version": 1,
+	"date": "2018-10-19",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-19",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "GreatSPN",
+			"email": "greatspn@di.unito.it"
+		}
+	],
+	"submitter": {
+		"name": "Tim Quatmann",
+		"email": "tim.quatmann@cs.rwth-aachen.de"
+	},
+	"source": "https://doi.org/10.1007/BF00289519",
+	"description": "This model is a variant of the classical dining Philosophers problem. There are `N´ philosophers that share `N´ forks. Each philosopher is either thinking or eating. Eating requires two forks. If only the first fork is available, a philosopher graps the first fork and waits for the second one to become free. This eventually results in a deadlock in which all philosophers wait for the second fork to become free. This model is accompanied by GreatSPN [1]",
+	"references": [
+		"https://doi.org/10.1007/978-3-319-30599-8_9"
+	],
+	"notes": "small symbolic representation",
+	"original": {
+		"language": "GreatSPN"
+	},
+	"groups": [
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:distributed-algorithms",
+		"family:philosophers",
+		"language:greatspn"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"description": "Number of philosophers",
+			"type": "positive integer"
+		},
+		{
+			"name": "TIME_BOUND",
+			"kind": "open",
+			"description": "Time bound for properties",
+			"type": "positive real"
+		}
+	],
+	"properties": [
+		{
+			"name": "MaxPrReachDeadlock",
+			"description": "The maximum probability for reaching a deadlock eventually.",
+			"type": "prob-reach"
+		},
+		{
+			"name": "MaxPrReachDeadlockTB",
+			"description": "The maximum probability for reaching a deadlock within `TIME_BOUND´ time units.",
+			"type": "prob-reach-time-bounded"
+		},
+		{
+			"name": "MinExpTimeDeadlock",
+			"description": "The minimum expected time to reach a deadlock.",
+			"type": "exp-time"
+		}
+	],
+	"files": [
+		{
+			"file": "philosophers.4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"MaxPrReachDeadlock",
+				"MaxPrReachDeadlockTB",
+				"MinExpTimeDeadlock"
+			],
+			"file-parameter-values": {
+				"N": 4
+			},
+			"original": {
+				"language": "GreatSPN",
+				"files": [
+					"philosophers.4.PNPRO"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-GSPN",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-gspn --gspnfile philosophers.4.PNPRO --to-jani philosophers.4.jani --addprops --capacity 1"
+			}
+		},
+		{
+			"file": "philosophers.12.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"MaxPrReachDeadlock",
+				"MaxPrReachDeadlockTB",
+				"MinExpTimeDeadlock"
+			],
+			"file-parameter-values": {
+				"N": 12
+			},
+			"original": {
+				"language": "GreatSPN",
+				"files": [
+					"philosophers.12.PNPRO"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-GSPN",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-gspn --gspnfile philosophers.12.PNPRO --to-jani philosophers.12.jani --addprops --capacity 1"
+			}
+		},
+		{
+			"file": "philosophers.16.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"MaxPrReachDeadlock",
+				"MaxPrReachDeadlockTB",
+				"MinExpTimeDeadlock"
+			],
+			"file-parameter-values": {
+				"N": 16
+			},
+			"original": {
+				"language": "GreatSPN",
+				"files": [
+					"philosophers.16.PNPRO"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-GSPN",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-gspn --gspnfile philosophers.16.PNPRO --to-jani philosophers.16.jani --addprops --capacity 1"
+			}
+		},
+		{
+			"file": "philosophers.20.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"MaxPrReachDeadlock",
+				"MaxPrReachDeadlockTB",
+				"MinExpTimeDeadlock"
+			],
+			"file-parameter-values": {
+				"N": 20
+			},
+			"original": {
+				"language": "GreatSPN",
+				"files": [
+					"philosophers.20.PNPRO"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-GSPN",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-gspn --gspnfile philosophers.20.PNPRO --to-jani philosophers.20.jani --addprops --capacity 1"
+			}
+		},
+		{
+			"file": "philosophers.24.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"MaxPrReachDeadlock",
+				"MaxPrReachDeadlockTB",
+				"MinExpTimeDeadlock"
+			],
+			"file-parameter-values": {
+				"N": 24
+			},
+			"original": {
+				"language": "GreatSPN",
+				"files": [
+					"philosophers.24.PNPRO"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-GSPN",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-gspn --gspnfile philosophers.24.PNPRO --to-jani philosophers.24.jani --addprops --capacity 1"
+			}
+		},
+		{
+			"file": "philosophers.28.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"MaxPrReachDeadlock",
+				"MaxPrReachDeadlockTB",
+				"MinExpTimeDeadlock"
+			],
+			"file-parameter-values": {
+				"N": 28
+			},
+			"original": {
+				"language": "GreatSPN",
+				"files": [
+					"philosophers.28.PNPRO"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-GSPN",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-gspn --gspnfile philosophers.28.PNPRO --to-jani philosophers.28.jani --addprops --capacity 1"
+			}
+		},
+		{
+			"file": "philosophers.32.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"MaxPrReachDeadlock",
+				"MaxPrReachDeadlockTB",
+				"MinExpTimeDeadlock"
+			],
+			"file-parameter-values": {
+				"N": 32
+			},
+			"original": {
+				"language": "GreatSPN",
+				"files": [
+					"philosophers.32.PNPRO"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-GSPN",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-gspn --gspnfile philosophers.32.PNPRO --to-jani philosophers.32.jani --addprops --capacity 1"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "philosophers.4-1",
+			"parameters": {
+				"N": 4,
+				"TIME_BOUND": 1
+			},
+			"files": [
+				"philosophers.4.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"note": "Storm/dd",
+					"states": 34
+				}
+			],
+			"reference-results": [
+				{
+					"property": "MaxPrReachDeadlock",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"hybrid",
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani philosophers.4.jani --janiproperty --constants TIME_BOUND=1 --engine hybrid --exact --timemem"
+					},
+					"note": "Storm/hybrid/exact",
+					"run": "results/Storm.hybrid-exact.4-1.2018-10-25.json",
+					"date": "2018-10-25"
+				},
+				{
+					"property": "MinExpTimeDeadlock",
+					"value": {
+						"num": "550",
+						"den": "101",
+						"approx": 5.445544554455446
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"hybrid",
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani philosophers.4.jani --janiproperty --constants TIME_BOUND=1 --engine hybrid --exact --timemem"
+					},
+					"note": "Storm/hybrid/exact",
+					"run": "results/Storm.hybrid-exact.4-1.2018-10-25.json",
+					"date": "2018-10-25"
+				}
+			]
+		},
+		{
+			"id": "philosophers.12-1",
+			"parameters": {
+				"N": 12,
+				"TIME_BOUND": 1
+			},
+			"files": [
+				"philosophers.12.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"note": "Storm/dd",
+					"states": 39202
+				}
+			],
+			"reference-results": [
+				{
+					"property": "MaxPrReachDeadlock",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"hybrid",
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani philosophers.12.jani --janiproperty --constants TIME_BOUND=1 --engine hybrid --exact --timemem"
+					},
+					"note": "Storm/hybrid/exact",
+					"run": "results/Storm.hybrid-exact.12-1.2018-10-25.json",
+					"date": "2018-10-25"
+				}
+			]
+		},
+		{
+			"id": "philosophers.16-1",
+			"parameters": {
+				"N": 16,
+				"TIME_BOUND": 1
+			},
+			"files": [
+				"philosophers.16.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"note": "Storm/dd",
+					"states": 1331714
+				}
+			],
+			"reference-results": [
+				{
+					"property": "MaxPrReachDeadlock",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"hybrid",
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani philosophers.16.jani --janiproperty --constants TIME_BOUND=1 --engine hybrid --exact --timemem"
+					},
+					"note": "Storm/hybrid/exact",
+					"run": "results/Storm.hybrid-exact.16-1.2018-10-25.json",
+					"date": "2018-10-25"
+				},
+				{
+					"property": "MaxPrReachDeadlockTB",
+					"value": {
+						"lower": 6.928228934e-05,
+						"upper": 6.928248934e-05
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "Storm",
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani philosophers.16.jani --janiproperty MaxPrReachDeadlockTB --constants TIME_BOUND=1 --precision 1e-10 --timemem"
+					},
+					"note": "Storm",
+					"needs-review": "interval reported, but note 'Storm' does not say the method was sound",
+					"run": "results/Storm.16-1.2018-11-29.json",
+					"date": "2018-11-29"
+				},
+				{
+					"property": "MinExpTimeDeadlock",
+					"value": {
+						"lower": 10.782973448921704,
+						"upper": 10.782973451078297
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"hybrid",
+							"sound"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani philosophers.16.jani --janiproperty MinExpTimeDeadlock --constants TIME_BOUND=1  -e hybrid --sound --precision 1e-10 --timemem"
+					},
+					"note": "Storm/hybrid/sound",
+					"run": "results/Storm.hybrid-sound.16-1.2018-12-02.json",
+					"date": "2018-12-02"
+				}
+			]
+		},
+		{
+			"id": "philosophers.20-1",
+			"parameters": {
+				"N": 20,
+				"TIME_BOUND": 1
+			},
+			"files": [
+				"philosophers.20.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"note": "Storm/dd",
+					"states": 45239074
+				}
+			],
+			"reference-results": [
+				{
+					"property": "MaxPrReachDeadlock",
+					"value": 1,
+					"method": "interval-float",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"hybrid",
+							"sound"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani philosophers.20.jani --janiproperty MaxPrReachDeadlock,MinExpTimeDeadlock --constants TIME_BOUND=1 -e hybrid --sound --precision 1e-10  --timemem"
+					},
+					"note": "Storm/hybrid/sound",
+					"run": "results/Storm.hybrid-sound.20-1.2018-12-02.json",
+					"date": "2018-12-02"
+				},
+				{
+					"property": "MaxPrReachDeadlockTB",
+					"value": {
+						"lower": 6.320794925e-06,
+						"upper": 6.320994925e-06
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "Storm",
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani philosophers.20.jani --janiproperty MaxPrReachDeadlockTB --constants TIME_BOUND=1 --precision 1e-10 --timemem"
+					},
+					"note": "Storm",
+					"needs-review": "interval reported, but note 'Storm' does not say the method was sound",
+					"run": "results/Storm.20-1.2018-11-29.json",
+					"date": "2018-11-29"
+				},
+				{
+					"property": "MinExpTimeDeadlock",
+					"value": {
+						"lower": 11.763581268823643,
+						"upper": 11.763581271176358
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"hybrid",
+							"sound"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani philosophers.20.jani --janiproperty MaxPrReachDeadlock,MinExpTimeDeadlock --constants TIME_BOUND=1 -e hybrid --sound --precision 1e-10  --timemem"
+					},
+					"note": "Storm/hybrid/sound",
+					"run": "results/Storm.hybrid-sound.20-1.2018-12-02.json",
+					"date": "2018-12-02"
+				}
+			]
+		},
+		{
+			"id": "philosophers.24-1",
+			"parameters": {
+				"N": 24,
+				"TIME_BOUND": 1
+			},
+			"files": [
+				"philosophers.24.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"note": "Storm/dd",
+					"states": 1536796802
+				}
+			]
+		},
+		{
+			"id": "philosophers.28-1",
+			"parameters": {
+				"N": 28,
+				"TIME_BOUND": 1
+			},
+			"files": [
+				"philosophers.28.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"note": "Storm/dd",
+					"states": 52205852194
+				}
+			]
+		},
+		{
+			"id": "philosophers.32-1",
+			"parameters": {
+				"N": 32,
+				"TIME_BOUND": 1
+			},
+			"files": [
+				"philosophers.32.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"note": "Storm/dd",
+					"states": 1773462177794
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.hybrid.4-1.2018-10-25.json",
+			"instance": "philosophers.4-1"
+		},
+		{
+			"file": "results/Storm.hybrid.12-1.2018-10-25.json",
+			"instance": "philosophers.12-1"
+		},
+		{
+			"file": "results/Storm.hybrid.16-1.2018-10-25.json",
+			"instance": "philosophers.16-1"
+		},
+		{
+			"file": "results/Storm.hybrid.20-1.2018-10-25.json",
+			"instance": "philosophers.20-1"
+		},
+		{
+			"file": "results/Storm.hybrid-exact.4-1.2018-10-25.json",
+			"instance": "philosophers.4-1",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.hybrid-exact.12-1.2018-10-25.json",
+			"instance": "philosophers.12-1",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.hybrid-exact.16-1.2018-10-25.json",
+			"instance": "philosophers.16-1",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.16-1.2018-11-29.json",
+			"instance": "philosophers.16-1",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.20-1.2018-11-29.json",
+			"instance": "philosophers.20-1",
+			"reference": true
+		},
+		{
+			"file": "results/mcsta.4-1.2018-11-21.json",
+			"instance": "philosophers.4-1"
+		},
+		{
+			"file": "results/mcsta.12-1.2018-11-21.json",
+			"instance": "philosophers.12-1"
+		},
+		{
+			"file": "results/mcsta.16-1.2018-11-21.json",
+			"instance": "philosophers.16-1"
+		},
+		{
+			"file": "results/Storm.hybrid-sound.16-1.2018-12-02.json",
+			"instance": "philosophers.16-1",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.hybrid-sound.20-1.2018-12-02.json",
+			"instance": "philosophers.20-1",
+			"reference": true
+		}
+	]
+}

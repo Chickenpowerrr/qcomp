@@ -1,0 +1,239 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "rectangle-tireworld",
+	"name": "Rectangle Tireworld",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2018-07-31",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-07-31",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Marcel Steinmetz",
+			"email": "steinmetz@cs.uni-saarland.de"
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "http://ippc-2008.loria.fr/wiki/images/0/03/Results.pdf",
+	"description": "An IPPC 2008 model [1] of the rectangle tireworld [0]. A car has to move between two of the `xy´ locations. When the car drives a segment of the route, there is the chance of getting a flat tire. But there are no spare tires available. However, the car can still go everywhere but at low probaility.",
+	"references": [
+		"http://icaps-conference.org/ipc2008/probabilistic/wiki/index.php/Results.html"
+	],
+	"notes": "IPPC 2008 benchmark",
+	"original": {
+		"language": "PPDDL"
+	},
+	"groups": [
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:planning",
+		"family:tireworld",
+		"language:ppddl",
+		"suite:ippc-2008"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "xy",
+			"kind": "file",
+			"description": "Number of locations",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "goal",
+			"type": "prob-reach",
+			"description": "The maximum probability to reach the destination alive."
+		}
+	],
+	"files": [
+		{
+			"file": "rectangle-tireworld.5.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal"
+			],
+			"file-parameter-values": {
+				"xy": 5
+			},
+			"original": {
+				"language": "PPDDL",
+				"files": [
+					"domain.pddl",
+					"p01-x5-y5-h2-v2-u0-s1.pddl"
+				]
+			},
+			"conversion": {
+				"tool": "ppddl2jani",
+				"version": "31.07.2018",
+				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
+				"command": "ppddl2jani.py domain.pddl p01-x5-y5-h2-v2-u0-s1.pddl --jani rectangle-tireworld.5.jani"
+			}
+		},
+		{
+			"file": "rectangle-tireworld.11.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal"
+			],
+			"file-parameter-values": {
+				"xy": 11
+			},
+			"original": {
+				"language": "PPDDL",
+				"files": [
+					"domain.pddl",
+					"p06-x11-y11-h4-v3-u40-s6.pddl"
+				]
+			},
+			"conversion": {
+				"tool": "ppddl2jani",
+				"version": "31.07.2018",
+				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
+				"command": "ppddl2jani.py domain.pddl p06-x11-y11-h4-v3-u40-s6.pddl --jani rectangle-tireworld.11.jani"
+			}
+		},
+		{
+			"file": "rectangle-tireworld.30.jani.gz",
+			"format": "jani",
+			"compression": "gzip",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal"
+			],
+			"file-parameter-values": {
+				"xy": 30
+			},
+			"original": {
+				"language": "PPDDL",
+				"files": [
+					"domain.pddl",
+					"p14-x30-y30-h25-v20-u700-s14.pddl"
+				]
+			},
+			"conversion": {
+				"tool": "ppddl2jani",
+				"version": "31.07.2018",
+				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
+				"command": "ppddl2jani.py domain.pddl p14-x30-y30-h25-v20-u700-s14.pddl --jani rectangle-tireworld.30.jani"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "rectangle-tireworld.5",
+			"parameters": {
+				"xy": 5
+			},
+			"files": [
+				"rectangle-tireworld.5.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 50
+				}
+			],
+			"reference-results": [
+				{
+					"property": "goal",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani rectangle-tireworld.5.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5.2018-10-03.json",
+					"date": "2018-10-03"
+				}
+			]
+		},
+		{
+			"id": "rectangle-tireworld.11",
+			"parameters": {
+				"xy": 11
+			},
+			"files": [
+				"rectangle-tireworld.11.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 242
+				}
+			],
+			"reference-results": [
+				{
+					"property": "goal",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani rectangle-tireworld.11.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.11.2018-10-03.json",
+					"date": "2018-10-03"
+				}
+			]
+		},
+		{
+			"id": "rectangle-tireworld.30",
+			"parameters": {
+				"xy": 30
+			},
+			"files": [
+				"rectangle-tireworld.30.jani.gz"
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/mcsta.5.json",
+			"instance": "rectangle-tireworld.5"
+		},
+		{
+			"file": "results/mcsta.11.json",
+			"instance": "rectangle-tireworld.11"
+		},
+		{
+			"file": "results/Storm.exact.5.2018-10-03.json",
+			"instance": "rectangle-tireworld.5",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.11.2018-10-03.json",
+			"instance": "rectangle-tireworld.11",
+			"reference": true
+		}
+	]
+}

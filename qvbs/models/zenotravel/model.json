@@ -1,0 +1,269 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "zenotravel",
+	"name": "Zeno-Travel",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2018-07-31",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-07-31",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Marcel Steinmetz",
+			"email": "steinmetz@cs.uni-saarland.de"
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.6.8853&rep=rep1&type=pdf",
+	"description": "An IPPC 2008 [1] model of the zenotravel domain described in detail in [2]. This domain has actions to embark and disembark `p´ passengers from one of the `a´ aircraft that can fly at two alternative speeds between `c´ cities. The actions have a probability of failing without causing any effects. So, actions must sometimes be repeated.",
+	"references": [
+		"http://icaps-conference.org/ipc2008/probabilistic/wiki/index.php/Results.html",
+		"https://www.cs.cmu.edu/afs/cs/project/jair/pub/volume20/long03a-html/node40.html"
+	],
+	"notes": "IPPC 2008 benchmark",
+	"original": {
+		"language": "PPDDL"
+	},
+	"groups": [
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:planning",
+		"language:ppddl",
+		"suite:ippc-2008"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "c",
+			"kind": "file",
+			"description": "Number of cities",
+			"type": "positive integer"
+		},
+		{
+			"name": "p",
+			"kind": "file",
+			"description": "Number of persons",
+			"type": "positive integer"
+		},
+		{
+			"name": "a",
+			"kind": "file",
+			"description": "Number of aircrafts",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "goal",
+			"type": "prob-reach",
+			"description": "The maximum probability to reach a state where every person is at the destination."
+		}
+	],
+	"files": [
+		{
+			"file": "zenotravel.4-2-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal"
+			],
+			"file-parameter-values": {
+				"c": 4,
+				"p": 2,
+				"a": 2
+			},
+			"original": {
+				"language": "PPDDL",
+				"files": [
+					"domain.pddl",
+					"p01-c4-p2-a2-s3846.pddl"
+				]
+			},
+			"conversion": {
+				"tool": "ppddl2jani",
+				"version": "31.07.2018",
+				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
+				"command": "ppddl2jani.py domain.pddl p01-c4-p2-a2-s3846.pddl --jani zenotravel.4-2-2.jani"
+			}
+		},
+		{
+			"file": "zenotravel.6-5-3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal"
+			],
+			"file-parameter-values": {
+				"c": 6,
+				"p": 5,
+				"a": 3
+			},
+			"original": {
+				"language": "PPDDL",
+				"files": [
+					"domain.pddl",
+					"p05-c6-p5-a3-s24056.pddl"
+				]
+			},
+			"conversion": {
+				"tool": "ppddl2jani",
+				"version": "31.07.2018",
+				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
+				"command": "ppddl2jani.py domain.pddl p05-c6-p5-a3-s24056.pddl --jani zenotravel.6-5-3.jani"
+			}
+		},
+		{
+			"file": "zenotravel.10-5-3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal"
+			],
+			"file-parameter-values": {
+				"c": 10,
+				"p": 5,
+				"a": 3
+			},
+			"original": {
+				"language": "PPDDL",
+				"files": [
+					"domain.pddl",
+					"p10-c10-p5-a3-s15832.pddl"
+				]
+			},
+			"conversion": {
+				"tool": "ppddl2jani",
+				"version": "31.07.2018",
+				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
+				"command": "ppddl2jani.py domain.pddl p10-c10-p5-a3-s15832.pddl --jani zenotravel.10-5-3.jani"
+			}
+		},
+		{
+			"file": "zenotravel.20-10-6.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal"
+			],
+			"file-parameter-values": {
+				"c": 20,
+				"p": 10,
+				"a": 6
+			},
+			"original": {
+				"language": "PPDDL",
+				"files": [
+					"domain.pddl",
+					"p15-c20-p10-a6-s24164.pddl"
+				]
+			},
+			"conversion": {
+				"tool": "ppddl2jani",
+				"version": "31.07.2018",
+				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
+				"command": "ppddl2jani.py domain.pddl p15-c20-p10-a6-s24164.pddl --jani zenotravel.20-10-6.jani"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "zenotravel.4-2-2",
+			"parameters": {
+				"c": 4,
+				"p": 2,
+				"a": 2
+			},
+			"files": [
+				"zenotravel.4-2-2.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 462400
+				}
+			],
+			"reference-results": [
+				{
+					"property": "goal",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani zenotravel.4-2-2.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-2-2.2018-10-03.json",
+					"date": "2018-10-03"
+				}
+			]
+		},
+		{
+			"id": "zenotravel.6-5-3",
+			"parameters": {
+				"c": 6,
+				"p": 5,
+				"a": 3
+			},
+			"files": [
+				"zenotravel.6-5-3.jani"
+			]
+		},
+		{
+			"id": "zenotravel.10-5-3",
+			"parameters": {
+				"c": 10,
+				"p": 5,
+				"a": 3
+			},
+			"files": [
+				"zenotravel.10-5-3.jani"
+			]
+		},
+		{
+			"id": "zenotravel.20-10-6",
+			"parameters": {
+				"c": 20,
+				"p": 10,
+				"a": 6
+			},
+			"files": [
+				"zenotravel.20-10-6.jani"
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/mcsta.4-2-2.json",
+			"instance": "zenotravel.4-2-2"
+		},
+		{
+			"file": "results/Storm.exact.4-2-2.2018-10-03.json",
+			"instance": "zenotravel.4-2-2",
+			"reference": true
+		}
+	]
+}

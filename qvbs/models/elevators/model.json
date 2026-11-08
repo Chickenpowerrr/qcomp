@@ -1,0 +1,375 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "elevators",
+	"name": "Elevators",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2018-08-01",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-08-01",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Marcel Steinmetz",
+			"email": "steinmetz@cs.uni-saarland.de"
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "http://www.aaai.org/Library/AIPS/2000/aips00-036.php",
+	"description": "An IPPC 2006 [1] model of the elevators problem. A certain number of elevators is available which should be used to transport `c´ coins to one of the `p´ positions. The movement of the elevator can fail and it can fall down on a lower level.",
+	"references": [
+		"http://idm-lab.org/wiki/icaps/ipc2006/probabilistic/"
+	],
+	"notes": "IPPC 2006 benchmark",
+	"original": {
+		"language": "PPDDL"
+	},
+	"groups": [
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:planning",
+		"language:ppddl",
+		"suite:ippc-2006"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "variant",
+			"kind": "file",
+			"description": "The variant of the model",
+			"type": "in {a,b}"
+		},
+		{
+			"name": "p",
+			"kind": "file",
+			"description": "Number of positions",
+			"type": "positive integer"
+		},
+		{
+			"name": "c",
+			"kind": "file",
+			"description": "Number of coins",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "goal",
+			"type": "prob-reach",
+			"description": "The maximum probability to reach a state where all coins have been collected."
+		}
+	],
+	"files": [
+		{
+			"file": "elevators.a-3-3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal"
+			],
+			"file-parameter-values": {
+				"variant": "a",
+				"p": 3,
+				"c": 3
+			},
+			"original": {
+				"language": "PPDDL",
+				"files": [
+					"domain.pddl",
+					"p01.pddl"
+				]
+			},
+			"conversion": {
+				"tool": "ppddl2jani",
+				"version": "31.07.2018",
+				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
+				"command": "ppddl2jani.py domain.pddl p01.pddl --jani elevators.a-3-3.jani"
+			}
+		},
+		{
+			"file": "elevators.b-3-3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal"
+			],
+			"file-parameter-values": {
+				"variant": "b",
+				"p": 3,
+				"c": 3
+			},
+			"original": {
+				"language": "PPDDL",
+				"files": [
+					"domain.pddl",
+					"p05.pddl"
+				]
+			},
+			"conversion": {
+				"tool": "ppddl2jani",
+				"version": "31.07.2018",
+				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
+				"command": "ppddl2jani.py domain.pddl p05.pddl --jani elevators.b-3-3.jani"
+			}
+		},
+		{
+			"file": "elevators.a-11-9.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal"
+			],
+			"file-parameter-values": {
+				"variant": "a",
+				"p": 11,
+				"c": 9
+			},
+			"original": {
+				"language": "PPDDL",
+				"files": [
+					"domain.pddl",
+					"p10.pddl"
+				]
+			},
+			"conversion": {
+				"tool": "ppddl2jani",
+				"version": "31.07.2018",
+				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
+				"command": "ppddl2jani.py domain.pddl p10.pddl --jani elevators.a-11-9.jani"
+			}
+		},
+		{
+			"file": "elevators.b-11-9.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal"
+			],
+			"file-parameter-values": {
+				"variant": "b",
+				"p": 11,
+				"c": 9
+			},
+			"original": {
+				"language": "PPDDL",
+				"files": [
+					"domain.pddl",
+					"p15.pddl"
+				]
+			},
+			"conversion": {
+				"tool": "ppddl2jani",
+				"version": "31.07.2018",
+				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
+				"command": "ppddl2jani.py domain.pddl p15.pddl --jani elevators.b-11-9.jani"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "elevators.a-3-3",
+			"parameters": {
+				"variant": "a",
+				"p": 3,
+				"c": 3
+			},
+			"files": [
+				"elevators.a-3-3.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 909
+				},
+				{
+					"tool": "Storm",
+					"states": 909
+				}
+			],
+			"reference-results": [
+				{
+					"property": "goal",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani elevators.a-3-3.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.a-3-3.2018-10-03.json",
+					"date": "2018-10-03"
+				}
+			]
+		},
+		{
+			"id": "elevators.b-3-3",
+			"parameters": {
+				"variant": "b",
+				"p": 3,
+				"c": 3
+			},
+			"files": [
+				"elevators.b-3-3.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 909
+				}
+			],
+			"reference-results": [
+				{
+					"property": "goal",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani elevators.b-3-3.jani --janiproperty  --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.b-3-3.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "elevators.a-11-9",
+			"parameters": {
+				"variant": "a",
+				"p": 11,
+				"c": 9
+			},
+			"files": [
+				"elevators.a-11-9.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 14796
+				},
+				{
+					"tool": "Storm",
+					"states": 14796
+				}
+			],
+			"reference-results": [
+				{
+					"property": "goal",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani elevators.a-11-9.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.a-11-9.2018-10-03.json",
+					"date": "2018-10-03"
+				}
+			]
+		},
+		{
+			"id": "elevators.b-11-9",
+			"parameters": {
+				"variant": "b",
+				"p": 11,
+				"c": 9
+			},
+			"files": [
+				"elevators.b-11-9.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 539136
+				}
+			],
+			"reference-results": [
+				{
+					"property": "goal",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani elevators.b-11-9.jani --janiproperty  --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.b-11-9.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/mcsta.a-3-3.json",
+			"instance": "elevators.a-3-3"
+		},
+		{
+			"file": "results/mcsta.b-3-3.json",
+			"instance": "elevators.b-3-3"
+		},
+		{
+			"file": "results/mcsta.a-11-9.json",
+			"instance": "elevators.a-11-9"
+		},
+		{
+			"file": "results/mcsta.b-11-9.json",
+			"instance": "elevators.b-11-9"
+		},
+		{
+			"file": "results/Storm.exact.a-3-3.2018-10-03.json",
+			"instance": "elevators.a-3-3",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.a-11-9.2018-10-03.json",
+			"instance": "elevators.a-11-9",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.b-3-3.2018-11-22.json",
+			"instance": "elevators.b-3-3",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.b-11-9.2018-11-22.json",
+			"instance": "elevators.b-11-9",
+			"reference": true
+		}
+	]
+}

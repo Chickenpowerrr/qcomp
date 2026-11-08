@@ -1,0 +1,833 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "cabinets",
+	"name": "Railway cabinets",
+	"formalism": "ma",
+	"version": 1,
+	"date": "2018-10-29",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-29",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Enno Ruijters",
+			"email": "e.j.j.ruijters@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Enno Ruijters",
+		"email": "e.j.j.ruijters@utwente.nl"
+	},
+	"source": "https://doi.org/10.1007/978-3-319-25423-4_19",
+	"description": "The railway cabinets model is a dynamic fault tree modelling high-voltage and relay cabinets along a railway. Multiple cabinets provide N-1 redundancy (i.e., any single cabinet of both types can fail without causing a system failure). Periodic inspections repair any worn or failed cabinets. This model was introduced in [0] as an industrial case study, and modified to remove nondeterminism in the repair policy in [1] (for the repairable, `R´=true models). The modelled railway corridor has `2N´ cabinets (`N´ high voltage cabinets and `N´ relay cabinets), and failure times are governed by `P´-phase Erlang distributions. The original model was translated by the DFTRES tool [2] using the DFTCalc tool [0]. Note that the construction by DFTCalc introduces spurious nondeterminism, while the quotient of this model under weak bisimulation is a CTMC (i.e., has no nondeterminism).",
+	"references": [
+		"https://doi.org/10.1007/978-3-319-66266-4_2",
+		"https://github.com/utwente-fmt/DFTRES"
+	],
+	"challenge": "rare event, small weak bisimulation quotient",
+	"original": {
+		"language": "Galileo"
+	},
+	"groups": [
+		"challenge:rare-event",
+		"challenge:small-bisimulation-quotient",
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:dependability",
+		"language:galileo",
+		"suite:twente-arberretum"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"description": "Number of cabinet pairs",
+			"type": "positive integer"
+		},
+		{
+			"name": "P",
+			"kind": "file",
+			"description": "Number phases in the Erlang distribution of failure times",
+			"type": "positive integer"
+		},
+		{
+			"name": "R",
+			"kind": "file",
+			"description": "Whether the components are periodically repaired or not",
+			"type": "Boolean"
+		}
+	],
+	"properties": [
+		{
+			"name": "Unreliability",
+			"type": "prob-reach-time-bounded",
+			"description": "Probability that a system failure occurs before time 1."
+		},
+		{
+			"name": "Unavailability",
+			"type": "steady-state-prob",
+			"description": "Steady state probability of being in a failed state (only useful for repairable instances)."
+		}
+	],
+	"files": [
+		{
+			"file": "cabinets.2-1-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"P": 1,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"cabinets.2-1-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani cabinets.2-1-false.jani -a -r 1 cabinets.2-1-false.dft"
+			}
+		},
+		{
+			"file": "cabinets.2-1-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"P": 1,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"cabinets.2-1-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani cabinets.2-1-true.jani -a -r 1 cabinets.2-1-true.dft"
+			}
+		},
+		{
+			"file": "cabinets.2-2-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"P": 2,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"cabinets.2-2-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani cabinets.2-2-false.jani -a -r 1 cabinets.2-2-false.dft"
+			}
+		},
+		{
+			"file": "cabinets.2-2-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"P": 2,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"cabinets.2-2-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani cabinets.2-2-true.jani -a -r 1 cabinets.2-2-true.dft"
+			}
+		},
+		{
+			"file": "cabinets.2-3-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"P": 3,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"cabinets.2-3-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani cabinets.2-3-false.jani -a -r 1 cabinets.2-3-false.dft"
+			}
+		},
+		{
+			"file": "cabinets.2-3-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"P": 3,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"cabinets.2-3-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani cabinets.2-3-true.jani -a -r 1 cabinets.2-3-true.dft"
+			}
+		},
+		{
+			"file": "cabinets.3-1-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"P": 1,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"cabinets.3-1-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani cabinets.3-1-false.jani -a -r 1 cabinets.3-1-false.dft"
+			}
+		},
+		{
+			"file": "cabinets.3-1-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"P": 1,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"cabinets.3-1-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani cabinets.3-1-true.jani -a -r 1 cabinets.3-1-true.dft"
+			}
+		},
+		{
+			"file": "cabinets.3-2-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"P": 2,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"cabinets.3-2-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani cabinets.3-2-false.jani -a -r 1 cabinets.3-2-false.dft"
+			}
+		},
+		{
+			"file": "cabinets.3-2-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"P": 2,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"cabinets.3-2-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani cabinets.3-2-true.jani -a -r 1 cabinets.3-2-true.dft"
+			}
+		},
+		{
+			"file": "cabinets.3-3-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"P": 3,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"cabinets.3-3-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani cabinets.3-3-false.jani -a -r 1 cabinets.3-3-false.dft"
+			}
+		},
+		{
+			"file": "cabinets.3-3-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"P": 3,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"cabinets.3-3-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani cabinets.3-3-true.jani -a -r 1 cabinets.3-3-true.dft"
+			}
+		},
+		{
+			"file": "cabinets.4-1-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 4,
+				"P": 1,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"cabinets.4-1-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani cabinets.4-1-false.jani -a -r 1 cabinets.4-1-false.dft"
+			}
+		},
+		{
+			"file": "cabinets.4-1-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 4,
+				"P": 1,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"cabinets.4-1-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani cabinets.4-1-true.jani -a -r 1 cabinets.4-1-true.dft"
+			}
+		},
+		{
+			"file": "cabinets.4-2-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 4,
+				"P": 2,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"cabinets.4-2-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani cabinets.4-2-false.jani -a -r 1 cabinets.4-2-false.dft"
+			}
+		},
+		{
+			"file": "cabinets.4-2-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 4,
+				"P": 2,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"cabinets.4-2-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani cabinets.4-2-true.jani -a -r 1 cabinets.4-2-true.dft"
+			}
+		},
+		{
+			"file": "cabinets.4-3-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 4,
+				"P": 3,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"cabinets.4-3-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani cabinets.4-3-false.jani -a -r 1 cabinets.4-3-false.dft"
+			}
+		},
+		{
+			"file": "cabinets.4-3-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 4,
+				"P": 3,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"cabinets.4-3-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani cabinets.4-3-true.jani -a -r 1 cabinets.4-3-true.dft"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "cabinets.2-1-false",
+			"parameters": {
+				"N": 2,
+				"P": 1,
+				"R": false
+			},
+			"files": [
+				"cabinets.2-1-false.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 28324
+				}
+			]
+		},
+		{
+			"id": "cabinets.2-1-true",
+			"parameters": {
+				"N": 2,
+				"P": 1,
+				"R": true
+			},
+			"files": [
+				"cabinets.2-1-true.jani"
+			]
+		},
+		{
+			"id": "cabinets.2-2-false",
+			"parameters": {
+				"N": 2,
+				"P": 2,
+				"R": false
+			},
+			"files": [
+				"cabinets.2-2-false.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 198660
+				}
+			]
+		},
+		{
+			"id": "cabinets.2-2-true",
+			"parameters": {
+				"N": 2,
+				"P": 2,
+				"R": true
+			},
+			"files": [
+				"cabinets.2-2-true.jani"
+			]
+		},
+		{
+			"id": "cabinets.2-3-false",
+			"parameters": {
+				"N": 2,
+				"P": 3,
+				"R": false
+			},
+			"files": [
+				"cabinets.2-3-false.jani"
+			]
+		},
+		{
+			"id": "cabinets.2-3-true",
+			"parameters": {
+				"N": 2,
+				"P": 3,
+				"R": true
+			},
+			"files": [
+				"cabinets.2-3-true.jani"
+			]
+		},
+		{
+			"id": "cabinets.3-1-false",
+			"parameters": {
+				"N": 3,
+				"P": 1,
+				"R": false
+			},
+			"files": [
+				"cabinets.3-1-false.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 1170172
+				}
+			]
+		},
+		{
+			"id": "cabinets.3-1-true",
+			"parameters": {
+				"N": 3,
+				"P": 1,
+				"R": true
+			},
+			"files": [
+				"cabinets.3-1-true.jani"
+			]
+		},
+		{
+			"id": "cabinets.3-2-false",
+			"parameters": {
+				"N": 3,
+				"P": 2,
+				"R": false
+			},
+			"files": [
+				"cabinets.3-2-false.jani"
+			]
+		},
+		{
+			"id": "cabinets.3-2-true",
+			"parameters": {
+				"N": 3,
+				"P": 2,
+				"R": true
+			},
+			"files": [
+				"cabinets.3-2-true.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 4427421
+				}
+			],
+			"reference-results": [
+				{
+					"property": "Unreliability",
+					"value": {
+						"lower": 5.67352732e-08,
+						"upper": 7.67352732e-08
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "Storm",
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani cabinets.3-2-true.jani --janiproperty Unreliability  --timemem  --precision 1e-8"
+					},
+					"note": "Storm",
+					"needs-review": "interval reported, but note 'Storm' does not say the method was sound",
+					"run": "results/Storm.3-2-true.2018-12-03.json",
+					"date": "2018-12-03"
+				}
+			]
+		},
+		{
+			"id": "cabinets.3-3-false",
+			"parameters": {
+				"N": 3,
+				"P": 3,
+				"R": false
+			},
+			"files": [
+				"cabinets.3-3-false.jani"
+			]
+		},
+		{
+			"id": "cabinets.3-3-true",
+			"parameters": {
+				"N": 3,
+				"P": 3,
+				"R": true
+			},
+			"files": [
+				"cabinets.3-3-true.jani"
+			]
+		},
+		{
+			"id": "cabinets.4-1-false",
+			"parameters": {
+				"N": 4,
+				"P": 1,
+				"R": false
+			},
+			"files": [
+				"cabinets.4-1-false.jani"
+			]
+		},
+		{
+			"id": "cabinets.4-1-true",
+			"parameters": {
+				"N": 4,
+				"P": 1,
+				"R": true
+			},
+			"files": [
+				"cabinets.4-1-true.jani"
+			]
+		},
+		{
+			"id": "cabinets.4-2-false",
+			"parameters": {
+				"N": 4,
+				"P": 2,
+				"R": false
+			},
+			"files": [
+				"cabinets.4-2-false.jani"
+			]
+		},
+		{
+			"id": "cabinets.4-2-true",
+			"parameters": {
+				"N": 4,
+				"P": 2,
+				"R": true
+			},
+			"files": [
+				"cabinets.4-2-true.jani"
+			]
+		},
+		{
+			"id": "cabinets.4-3-false",
+			"parameters": {
+				"N": 4,
+				"P": 3,
+				"R": false
+			},
+			"files": [
+				"cabinets.4-3-false.jani"
+			]
+		},
+		{
+			"id": "cabinets.4-3-true",
+			"parameters": {
+				"N": 4,
+				"P": 3,
+				"R": true
+			},
+			"files": [
+				"cabinets.4-3-true.jani"
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.3-2-true.2018-12-03.json",
+			"instance": "cabinets.3-2-true",
+			"reference": true
+		}
+	]
+}

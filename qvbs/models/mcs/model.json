@@ -1,0 +1,2381 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "mcs",
+	"name": "Multiprocessor computing system",
+	"formalism": "ma",
+	"version": 1,
+	"date": "2018-10-26",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-26",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Enno Ruijters",
+			"email": "e.j.j.ruijters@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Enno Ruijters",
+		"email": "e.j.j.ruijters@utwente.nl"
+	},
+	"source": "https://doi.org/10.1007/s00165-016-0412-0",
+	"description": "The Multiprocessor computing system (MCS) contains computing modules (CMs) consisting of a processor, a MU and two disks. A CM fails if either the processor, the MU or both disks fail. All CMs are connected via a bus. An additional MU is connected to each pair of CMs, which can be used by both CMs in case the original memory module fails. The MCS fails, if all CMs fail or the bus fails. The original MCS model was given as a Petri net [1], variations in Galileo format were provided in [0]. Each variation describes a farm of `N´ MCSs of which `k´ are required to be operational. Each MCS contains `C´ CMs. The original model was translated by the DFTRES tool [2] using the DFTCalc tool [3]. Note that the construction by DFTCalc introduces spurious nondeterminism, while the quotient of this model under weak bisimulation is a CTMC (i.e., has no nondeterminism).",
+	"references": [
+		"https://doi.org/10.1109/24.406578",
+		"https://github.com/utwente-fmt/DFTRES",
+		"https://research.utwente.nl/en/publications/dftcalc-a-tool-for-efficient-fault-tree-analysis-extended-version"
+	],
+	"challenge": "small weak bisimulation quotient",
+	"original": {
+		"language": "Galileo"
+	},
+	"groups": [
+		"challenge:small-bisimulation-quotient",
+		"domain:dependability",
+		"language:galileo",
+		"suite:twente-arberretum"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"description": "Number of MCSs",
+			"type": "positive integer"
+		},
+		{
+			"name": "k",
+			"kind": "file",
+			"description": "Number of MCSs required to be operational",
+			"type": "positive integer"
+		},
+		{
+			"name": "C",
+			"kind": "file",
+			"description": "Number of CMs in each MCS",
+			"type": "positive integer"
+		},
+		{
+			"name": "R",
+			"kind": "file",
+			"description": "Whether the model has repairs or not",
+			"type": "Boolean"
+		}
+	],
+	"properties": [
+		{
+			"name": "Unreliability",
+			"type": "prob-reach-time-bounded",
+			"description": "Probability that a system failure occurs before time 1."
+		},
+		{
+			"name": "Unavailability",
+			"type": "steady-state-prob",
+			"description": "Steady state probability of being in a failed state (only useful for repairable instances)."
+		}
+	],
+	"files": [
+		{
+			"file": "mcs.1-1-10-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 10,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-10-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-10-false.jani -a -r 1 mcs.1-1-10-false.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-10-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 10,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-10-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-10-true.jani -a -r 1 mcs.1-1-10-true.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-11-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 11,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-11-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-11-false.jani -a -r 1 mcs.1-1-11-false.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-11-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 11,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-11-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-11-true.jani -a -r 1 mcs.1-1-11-true.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-12-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 12,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-12-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-12-false.jani -a -r 1 mcs.1-1-12-false.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-12-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 12,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-12-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-12-true.jani -a -r 1 mcs.1-1-12-true.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-13-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 13,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-13-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-13-false.jani -a -r 1 mcs.1-1-13-false.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-13-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 13,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-13-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-13-true.jani -a -r 1 mcs.1-1-13-true.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-14-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 14,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-14-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-14-false.jani -a -r 1 mcs.1-1-14-false.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-14-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 14,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-14-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-14-true.jani -a -r 1 mcs.1-1-14-true.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-2-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 2,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-2-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-2-false.jani -a -r 1 mcs.1-1-2-false.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-2-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 2,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-2-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-2-true.jani -a -r 1 mcs.1-1-2-true.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-3-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 3,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-3-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-3-false.jani -a -r 1 mcs.1-1-3-false.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-3-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 3,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-3-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-3-true.jani -a -r 1 mcs.1-1-3-true.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-4-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 4,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-4-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-4-false.jani -a -r 1 mcs.1-1-4-false.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-4-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 4,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-4-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-4-true.jani -a -r 1 mcs.1-1-4-true.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-5-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 5,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-5-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-5-false.jani -a -r 1 mcs.1-1-5-false.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-5-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 5,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-5-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-5-true.jani -a -r 1 mcs.1-1-5-true.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-6-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 6,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-6-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-6-false.jani -a -r 1 mcs.1-1-6-false.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-6-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 6,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-6-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-6-true.jani -a -r 1 mcs.1-1-6-true.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-7-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 7,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-7-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-7-false.jani -a -r 1 mcs.1-1-7-false.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-7-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 7,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-7-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-7-true.jani -a -r 1 mcs.1-1-7-true.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-8-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 8,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-8-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-8-false.jani -a -r 1 mcs.1-1-8-false.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-8-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 8,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-8-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-8-true.jani -a -r 1 mcs.1-1-8-true.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-9-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 9,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-9-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-9-false.jani -a -r 1 mcs.1-1-9-false.dft"
+			}
+		},
+		{
+			"file": "mcs.1-1-9-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 1,
+				"k": 1,
+				"C": 9,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.1-1-9-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.1-1-9-true.jani -a -r 1 mcs.1-1-9-true.dft"
+			}
+		},
+		{
+			"file": "mcs.2-1-2-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"k": 1,
+				"C": 2,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.2-1-2-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.2-1-2-false.jani -a -r 1 mcs.2-1-2-false.dft"
+			}
+		},
+		{
+			"file": "mcs.2-1-2-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"k": 1,
+				"C": 2,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.2-1-2-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.2-1-2-true.jani -a -r 1 mcs.2-1-2-true.dft"
+			}
+		},
+		{
+			"file": "mcs.2-1-3-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"k": 1,
+				"C": 3,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.2-1-3-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.2-1-3-false.jani -a -r 1 mcs.2-1-3-false.dft"
+			}
+		},
+		{
+			"file": "mcs.2-1-3-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"k": 1,
+				"C": 3,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.2-1-3-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.2-1-3-true.jani -a -r 1 mcs.2-1-3-true.dft"
+			}
+		},
+		{
+			"file": "mcs.2-1-4-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"k": 1,
+				"C": 4,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.2-1-4-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.2-1-4-false.jani -a -r 1 mcs.2-1-4-false.dft"
+			}
+		},
+		{
+			"file": "mcs.2-1-4-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"k": 1,
+				"C": 4,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.2-1-4-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.2-1-4-true.jani -a -r 1 mcs.2-1-4-true.dft"
+			}
+		},
+		{
+			"file": "mcs.2-2-2-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"k": 2,
+				"C": 2,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.2-2-2-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.2-2-2-false.jani -a -r 1 mcs.2-2-2-false.dft"
+			}
+		},
+		{
+			"file": "mcs.2-2-2-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"k": 2,
+				"C": 2,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.2-2-2-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.2-2-2-true.jani -a -r 1 mcs.2-2-2-true.dft"
+			}
+		},
+		{
+			"file": "mcs.2-2-3-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"k": 2,
+				"C": 3,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.2-2-3-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.2-2-3-false.jani -a -r 1 mcs.2-2-3-false.dft"
+			}
+		},
+		{
+			"file": "mcs.2-2-3-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"k": 2,
+				"C": 3,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.2-2-3-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.2-2-3-true.jani -a -r 1 mcs.2-2-3-true.dft"
+			}
+		},
+		{
+			"file": "mcs.2-2-4-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"k": 2,
+				"C": 4,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.2-2-4-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.2-2-4-false.jani -a -r 1 mcs.2-2-4-false.dft"
+			}
+		},
+		{
+			"file": "mcs.2-2-4-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"k": 2,
+				"C": 4,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.2-2-4-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.2-2-4-true.jani -a -r 1 mcs.2-2-4-true.dft"
+			}
+		},
+		{
+			"file": "mcs.3-1-2-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"k": 1,
+				"C": 2,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.3-1-2-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.3-1-2-false.jani -a -r 1 mcs.3-1-2-false.dft"
+			}
+		},
+		{
+			"file": "mcs.3-1-2-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"k": 1,
+				"C": 2,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.3-1-2-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.3-1-2-true.jani -a -r 1 mcs.3-1-2-true.dft"
+			}
+		},
+		{
+			"file": "mcs.3-1-3-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"k": 1,
+				"C": 3,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.3-1-3-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.3-1-3-false.jani -a -r 1 mcs.3-1-3-false.dft"
+			}
+		},
+		{
+			"file": "mcs.3-1-3-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"k": 1,
+				"C": 3,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.3-1-3-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.3-1-3-true.jani -a -r 1 mcs.3-1-3-true.dft"
+			}
+		},
+		{
+			"file": "mcs.3-1-4-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"k": 1,
+				"C": 4,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.3-1-4-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.3-1-4-false.jani -a -r 1 mcs.3-1-4-false.dft"
+			}
+		},
+		{
+			"file": "mcs.3-1-4-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"k": 1,
+				"C": 4,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.3-1-4-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.3-1-4-true.jani -a -r 1 mcs.3-1-4-true.dft"
+			}
+		},
+		{
+			"file": "mcs.3-2-2-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"k": 2,
+				"C": 2,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.3-2-2-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.3-2-2-false.jani -a -r 1 mcs.3-2-2-false.dft"
+			}
+		},
+		{
+			"file": "mcs.3-2-2-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"k": 2,
+				"C": 2,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.3-2-2-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.3-2-2-true.jani -a -r 1 mcs.3-2-2-true.dft"
+			}
+		},
+		{
+			"file": "mcs.3-2-3-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"k": 2,
+				"C": 3,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.3-2-3-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.3-2-3-false.jani -a -r 1 mcs.3-2-3-false.dft"
+			}
+		},
+		{
+			"file": "mcs.3-2-3-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"k": 2,
+				"C": 3,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.3-2-3-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.3-2-3-true.jani -a -r 1 mcs.3-2-3-true.dft"
+			}
+		},
+		{
+			"file": "mcs.3-2-4-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"k": 2,
+				"C": 4,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.3-2-4-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.3-2-4-false.jani -a -r 1 mcs.3-2-4-false.dft"
+			}
+		},
+		{
+			"file": "mcs.3-2-4-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"k": 2,
+				"C": 4,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.3-2-4-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.3-2-4-true.jani -a -r 1 mcs.3-2-4-true.dft"
+			}
+		},
+		{
+			"file": "mcs.3-3-2-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"k": 3,
+				"C": 2,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.3-3-2-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.3-3-2-false.jani -a -r 1 mcs.3-3-2-false.dft"
+			}
+		},
+		{
+			"file": "mcs.3-3-2-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"k": 3,
+				"C": 2,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.3-3-2-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.3-3-2-true.jani -a -r 1 mcs.3-3-2-true.dft"
+			}
+		},
+		{
+			"file": "mcs.3-3-3-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"k": 3,
+				"C": 3,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.3-3-3-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.3-3-3-false.jani -a -r 1 mcs.3-3-3-false.dft"
+			}
+		},
+		{
+			"file": "mcs.3-3-3-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"k": 3,
+				"C": 3,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.3-3-3-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.3-3-3-true.jani -a -r 1 mcs.3-3-3-true.dft"
+			}
+		},
+		{
+			"file": "mcs.3-3-4-false.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"k": 3,
+				"C": 4,
+				"R": false
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.3-3-4-false.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.3-3-4-false.jani -a -r 1 mcs.3-3-4-false.dft"
+			}
+		},
+		{
+			"file": "mcs.3-3-4-true.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"k": 3,
+				"C": 4,
+				"R": true
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"mcs.3-3-4-true.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani mcs.3-3-4-true.jani -a -r 1 mcs.3-3-4-true.dft"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "mcs.1-1-10-false",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 10,
+				"R": false
+			},
+			"files": [
+				"mcs.1-1-10-false.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-10-true",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 10,
+				"R": true
+			},
+			"files": [
+				"mcs.1-1-10-true.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-11-false",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 11,
+				"R": false
+			},
+			"files": [
+				"mcs.1-1-11-false.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-11-true",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 11,
+				"R": true
+			},
+			"files": [
+				"mcs.1-1-11-true.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-12-false",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 12,
+				"R": false
+			},
+			"files": [
+				"mcs.1-1-12-false.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-12-true",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 12,
+				"R": true
+			},
+			"files": [
+				"mcs.1-1-12-true.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-13-false",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 13,
+				"R": false
+			},
+			"files": [
+				"mcs.1-1-13-false.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-13-true",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 13,
+				"R": true
+			},
+			"files": [
+				"mcs.1-1-13-true.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-14-false",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 14,
+				"R": false
+			},
+			"files": [
+				"mcs.1-1-14-false.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-14-true",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 14,
+				"R": true
+			},
+			"files": [
+				"mcs.1-1-14-true.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-2-false",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 2,
+				"R": false
+			},
+			"files": [
+				"mcs.1-1-2-false.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-2-true",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 2,
+				"R": true
+			},
+			"files": [
+				"mcs.1-1-2-true.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-3-false",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 3,
+				"R": false
+			},
+			"files": [
+				"mcs.1-1-3-false.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-3-true",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 3,
+				"R": true
+			},
+			"files": [
+				"mcs.1-1-3-true.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-4-false",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 4,
+				"R": false
+			},
+			"files": [
+				"mcs.1-1-4-false.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-4-true",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 4,
+				"R": true
+			},
+			"files": [
+				"mcs.1-1-4-true.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-5-false",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 5,
+				"R": false
+			},
+			"files": [
+				"mcs.1-1-5-false.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-5-true",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 5,
+				"R": true
+			},
+			"files": [
+				"mcs.1-1-5-true.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-6-false",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 6,
+				"R": false
+			},
+			"files": [
+				"mcs.1-1-6-false.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-6-true",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 6,
+				"R": true
+			},
+			"files": [
+				"mcs.1-1-6-true.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-7-false",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 7,
+				"R": false
+			},
+			"files": [
+				"mcs.1-1-7-false.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-7-true",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 7,
+				"R": true
+			},
+			"files": [
+				"mcs.1-1-7-true.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-8-false",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 8,
+				"R": false
+			},
+			"files": [
+				"mcs.1-1-8-false.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-8-true",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 8,
+				"R": true
+			},
+			"files": [
+				"mcs.1-1-8-true.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-9-false",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 9,
+				"R": false
+			},
+			"files": [
+				"mcs.1-1-9-false.jani"
+			]
+		},
+		{
+			"id": "mcs.1-1-9-true",
+			"parameters": {
+				"N": 1,
+				"k": 1,
+				"C": 9,
+				"R": true
+			},
+			"files": [
+				"mcs.1-1-9-true.jani"
+			]
+		},
+		{
+			"id": "mcs.2-1-2-false",
+			"parameters": {
+				"N": 2,
+				"k": 1,
+				"C": 2,
+				"R": false
+			},
+			"files": [
+				"mcs.2-1-2-false.jani"
+			]
+		},
+		{
+			"id": "mcs.2-1-2-true",
+			"parameters": {
+				"N": 2,
+				"k": 1,
+				"C": 2,
+				"R": true
+			},
+			"files": [
+				"mcs.2-1-2-true.jani"
+			]
+		},
+		{
+			"id": "mcs.2-1-3-false",
+			"parameters": {
+				"N": 2,
+				"k": 1,
+				"C": 3,
+				"R": false
+			},
+			"files": [
+				"mcs.2-1-3-false.jani"
+			]
+		},
+		{
+			"id": "mcs.2-1-3-true",
+			"parameters": {
+				"N": 2,
+				"k": 1,
+				"C": 3,
+				"R": true
+			},
+			"files": [
+				"mcs.2-1-3-true.jani"
+			]
+		},
+		{
+			"id": "mcs.2-1-4-false",
+			"parameters": {
+				"N": 2,
+				"k": 1,
+				"C": 4,
+				"R": false
+			},
+			"files": [
+				"mcs.2-1-4-false.jani"
+			]
+		},
+		{
+			"id": "mcs.2-1-4-true",
+			"parameters": {
+				"N": 2,
+				"k": 1,
+				"C": 4,
+				"R": true
+			},
+			"files": [
+				"mcs.2-1-4-true.jani"
+			]
+		},
+		{
+			"id": "mcs.2-2-2-false",
+			"parameters": {
+				"N": 2,
+				"k": 2,
+				"C": 2,
+				"R": false
+			},
+			"files": [
+				"mcs.2-2-2-false.jani"
+			]
+		},
+		{
+			"id": "mcs.2-2-2-true",
+			"parameters": {
+				"N": 2,
+				"k": 2,
+				"C": 2,
+				"R": true
+			},
+			"files": [
+				"mcs.2-2-2-true.jani"
+			]
+		},
+		{
+			"id": "mcs.2-2-3-false",
+			"parameters": {
+				"N": 2,
+				"k": 2,
+				"C": 3,
+				"R": false
+			},
+			"files": [
+				"mcs.2-2-3-false.jani"
+			]
+		},
+		{
+			"id": "mcs.2-2-3-true",
+			"parameters": {
+				"N": 2,
+				"k": 2,
+				"C": 3,
+				"R": true
+			},
+			"files": [
+				"mcs.2-2-3-true.jani"
+			]
+		},
+		{
+			"id": "mcs.2-2-4-false",
+			"parameters": {
+				"N": 2,
+				"k": 2,
+				"C": 4,
+				"R": false
+			},
+			"files": [
+				"mcs.2-2-4-false.jani"
+			]
+		},
+		{
+			"id": "mcs.2-2-4-true",
+			"parameters": {
+				"N": 2,
+				"k": 2,
+				"C": 4,
+				"R": true
+			},
+			"files": [
+				"mcs.2-2-4-true.jani"
+			]
+		},
+		{
+			"id": "mcs.3-1-2-false",
+			"parameters": {
+				"N": 3,
+				"k": 1,
+				"C": 2,
+				"R": false
+			},
+			"files": [
+				"mcs.3-1-2-false.jani"
+			]
+		},
+		{
+			"id": "mcs.3-1-2-true",
+			"parameters": {
+				"N": 3,
+				"k": 1,
+				"C": 2,
+				"R": true
+			},
+			"files": [
+				"mcs.3-1-2-true.jani"
+			]
+		},
+		{
+			"id": "mcs.3-1-3-false",
+			"parameters": {
+				"N": 3,
+				"k": 1,
+				"C": 3,
+				"R": false
+			},
+			"files": [
+				"mcs.3-1-3-false.jani"
+			]
+		},
+		{
+			"id": "mcs.3-1-3-true",
+			"parameters": {
+				"N": 3,
+				"k": 1,
+				"C": 3,
+				"R": true
+			},
+			"files": [
+				"mcs.3-1-3-true.jani"
+			]
+		},
+		{
+			"id": "mcs.3-1-4-false",
+			"parameters": {
+				"N": 3,
+				"k": 1,
+				"C": 4,
+				"R": false
+			},
+			"files": [
+				"mcs.3-1-4-false.jani"
+			]
+		},
+		{
+			"id": "mcs.3-1-4-true",
+			"parameters": {
+				"N": 3,
+				"k": 1,
+				"C": 4,
+				"R": true
+			},
+			"files": [
+				"mcs.3-1-4-true.jani"
+			]
+		},
+		{
+			"id": "mcs.3-2-2-false",
+			"parameters": {
+				"N": 3,
+				"k": 2,
+				"C": 2,
+				"R": false
+			},
+			"files": [
+				"mcs.3-2-2-false.jani"
+			]
+		},
+		{
+			"id": "mcs.3-2-2-true",
+			"parameters": {
+				"N": 3,
+				"k": 2,
+				"C": 2,
+				"R": true
+			},
+			"files": [
+				"mcs.3-2-2-true.jani"
+			]
+		},
+		{
+			"id": "mcs.3-2-3-false",
+			"parameters": {
+				"N": 3,
+				"k": 2,
+				"C": 3,
+				"R": false
+			},
+			"files": [
+				"mcs.3-2-3-false.jani"
+			]
+		},
+		{
+			"id": "mcs.3-2-3-true",
+			"parameters": {
+				"N": 3,
+				"k": 2,
+				"C": 3,
+				"R": true
+			},
+			"files": [
+				"mcs.3-2-3-true.jani"
+			]
+		},
+		{
+			"id": "mcs.3-2-4-false",
+			"parameters": {
+				"N": 3,
+				"k": 2,
+				"C": 4,
+				"R": false
+			},
+			"files": [
+				"mcs.3-2-4-false.jani"
+			]
+		},
+		{
+			"id": "mcs.3-2-4-true",
+			"parameters": {
+				"N": 3,
+				"k": 2,
+				"C": 4,
+				"R": true
+			},
+			"files": [
+				"mcs.3-2-4-true.jani"
+			]
+		},
+		{
+			"id": "mcs.3-3-2-false",
+			"parameters": {
+				"N": 3,
+				"k": 3,
+				"C": 2,
+				"R": false
+			},
+			"files": [
+				"mcs.3-3-2-false.jani"
+			]
+		},
+		{
+			"id": "mcs.3-3-2-true",
+			"parameters": {
+				"N": 3,
+				"k": 3,
+				"C": 2,
+				"R": true
+			},
+			"files": [
+				"mcs.3-3-2-true.jani"
+			]
+		},
+		{
+			"id": "mcs.3-3-3-false",
+			"parameters": {
+				"N": 3,
+				"k": 3,
+				"C": 3,
+				"R": false
+			},
+			"files": [
+				"mcs.3-3-3-false.jani"
+			]
+		},
+		{
+			"id": "mcs.3-3-3-true",
+			"parameters": {
+				"N": 3,
+				"k": 3,
+				"C": 3,
+				"R": true
+			},
+			"files": [
+				"mcs.3-3-3-true.jani"
+			]
+		},
+		{
+			"id": "mcs.3-3-4-false",
+			"parameters": {
+				"N": 3,
+				"k": 3,
+				"C": 4,
+				"R": false
+			},
+			"files": [
+				"mcs.3-3-4-false.jani"
+			]
+		},
+		{
+			"id": "mcs.3-3-4-true",
+			"parameters": {
+				"N": 3,
+				"k": 3,
+				"C": 4,
+				"R": true
+			},
+			"files": [
+				"mcs.3-3-4-true.jani"
+			]
+		}
+	]
+}

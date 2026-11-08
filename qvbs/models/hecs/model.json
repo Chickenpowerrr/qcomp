@@ -1,0 +1,1226 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "hecs",
+	"name": "Hypothetical example computer system",
+	"formalism": "ma",
+	"version": 1,
+	"date": "2018-10-28",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-28",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Enno Ruijters",
+			"email": "e.j.j.ruijters@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Enno Ruijters",
+		"email": "e.j.j.ruijters@utwente.nl"
+	},
+	"source": "https://elibrary.gsfc.nasa.gov/_assets/doclibBidder/tech_docs/25.%20NASA_Fault_Tree_Handbook_with_Aerospace_Applications%20-%20Copy.pdf",
+	"description": "The hypothetical example computer system (HECS) is a dynamic fault tree modelling a computer system with redundant processors, memory modules, and connecting buses, and non-redundant operator console, operator, and software.  It is one of the classic example from the \"Fault tree handbook\" by NASA [0]. Variations of the form `hecs.N-k´ are obtained by replicating the system `N´ times, of which `k´ replications must be functional to avoid system failures (as described in [1]). Repairable versions were introduced in [2].  The original model was translated by the DFTRES tool [3] using the DFTCalc tool [4]. Note that the construction by DFTCalc introduces spurious nondeterminism, while the quotient of this model under weak bisimulation is a CTMC (i.e., has no nondeterminism).",
+	"references": [
+		"https://doi.org/10.1007/s00165-016-0412-0",
+		"https://doi.org/10.1007/978-3-319-66266-4_2",
+		"https://github.com/utwente-fmt/DFTRES",
+		"https://research.utwente.nl/en/publications/dftcalc-a-tool-for-efficient-fault-tree-analysis-extended-version"
+	],
+	"challenge": "rare event, small weak bisimulation quotient",
+	"original": {
+		"language": "Galileo"
+	},
+	"groups": [
+		"challenge:rare-event",
+		"challenge:small-bisimulation-quotient",
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:dependability",
+		"language:galileo",
+		"suite:twente-arberretum"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "R",
+			"kind": "file",
+			"description": "Whether the model has repairs or not",
+			"type": "Boolean"
+		},
+		{
+			"name": "N",
+			"kind": "file",
+			"description": "Number of replications of the computer system",
+			"type": "positive integer"
+		},
+		{
+			"name": "k",
+			"kind": "file",
+			"description": "Number of functioning replications needed to avoid system failure",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "Unreliability",
+			"type": "prob-reach-time-bounded",
+			"description": "Probability that a system failure occurs before time 1."
+		},
+		{
+			"name": "Unavailability",
+			"type": "steady-state-prob",
+			"description": "Steady state probability of being in a failed state (only useful for repairable instances)."
+		}
+	],
+	"files": [
+		{
+			"file": "hecs.false-1-1.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": false,
+				"N": 1,
+				"k": 1
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.false-1-1.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.false-1-1.jani -a -r 1 hecs.false-1-1.dft"
+			}
+		},
+		{
+			"file": "hecs.false-2-1.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": false,
+				"N": 2,
+				"k": 1
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.false-2-1.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.false-2-1.jani -a -r 1 hecs.false-2-1.dft"
+			}
+		},
+		{
+			"file": "hecs.false-2-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": false,
+				"N": 2,
+				"k": 2
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.false-2-2.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.false-2-2.jani -a -r 1 hecs.false-2-2.dft"
+			}
+		},
+		{
+			"file": "hecs.false-3-1.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": false,
+				"N": 3,
+				"k": 1
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.false-3-1.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.false-3-1.jani -a -r 1 hecs.false-3-1.dft"
+			}
+		},
+		{
+			"file": "hecs.false-3-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": false,
+				"N": 3,
+				"k": 2
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.false-3-2.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.false-3-2.jani -a -r 1 hecs.false-3-2.dft"
+			}
+		},
+		{
+			"file": "hecs.false-3-3.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": false,
+				"N": 3,
+				"k": 3
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.false-3-3.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.false-3-3.jani -a -r 1 hecs.false-3-3.dft"
+			}
+		},
+		{
+			"file": "hecs.false-4-1.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": false,
+				"N": 4,
+				"k": 1
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.false-4-1.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.false-4-1.jani -a -r 1 hecs.false-4-1.dft"
+			}
+		},
+		{
+			"file": "hecs.false-4-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": false,
+				"N": 4,
+				"k": 2
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.false-4-2.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.false-4-2.jani -a -r 1 hecs.false-4-2.dft"
+			}
+		},
+		{
+			"file": "hecs.false-4-3.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": false,
+				"N": 4,
+				"k": 3
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.false-4-3.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.false-4-3.jani -a -r 1 hecs.false-4-3.dft"
+			}
+		},
+		{
+			"file": "hecs.false-4-4.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": false,
+				"N": 4,
+				"k": 4
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.false-4-4.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.false-4-4.jani -a -r 1 hecs.false-4-4.dft"
+			}
+		},
+		{
+			"file": "hecs.false-5-1.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": false,
+				"N": 5,
+				"k": 1
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.false-5-1.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.false-5-1.jani -a -r 1 hecs.false-5-1.dft"
+			}
+		},
+		{
+			"file": "hecs.false-5-5.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": false,
+				"N": 5,
+				"k": 5
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.false-5-5.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.false-5-5.jani -a -r 1 hecs.false-5-5.dft"
+			}
+		},
+		{
+			"file": "hecs.false-6-1.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": false,
+				"N": 6,
+				"k": 1
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.false-6-1.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.false-6-1.jani -a -r 1 hecs.false-6-1.dft"
+			}
+		},
+		{
+			"file": "hecs.false-6-6.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": false,
+				"N": 6,
+				"k": 6
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.false-6-6.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.false-6-6.jani -a -r 1 hecs.false-6-6.dft"
+			}
+		},
+		{
+			"file": "hecs.false-7-1.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": false,
+				"N": 7,
+				"k": 1
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.false-7-1.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.false-7-1.jani -a -r 1 hecs.false-7-1.dft"
+			}
+		},
+		{
+			"file": "hecs.false-7-7.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": false,
+				"N": 7,
+				"k": 7
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.false-7-7.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.false-7-7.jani -a -r 1 hecs.false-7-7.dft"
+			}
+		},
+		{
+			"file": "hecs.false-8-1.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": false,
+				"N": 8,
+				"k": 1
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.false-8-1.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.false-8-1.jani -a -r 1 hecs.false-8-1.dft"
+			}
+		},
+		{
+			"file": "hecs.false-8-8.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": false,
+				"N": 8,
+				"k": 8
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.false-8-8.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.false-8-8.jani -a -r 1 hecs.false-8-8.dft"
+			}
+		},
+		{
+			"file": "hecs.true-1-1.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": true,
+				"N": 1,
+				"k": 1
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.true-1-1.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.true-1-1.jani -a -r 1 hecs.true-1-1.dft"
+			}
+		},
+		{
+			"file": "hecs.true-2-1.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": true,
+				"N": 2,
+				"k": 1
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.true-2-1.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.true-2-1.jani -a -r 1 hecs.true-2-1.dft"
+			}
+		},
+		{
+			"file": "hecs.true-2-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": true,
+				"N": 2,
+				"k": 2
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.true-2-2.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.true-2-2.jani -a -r 1 hecs.true-2-2.dft"
+			}
+		},
+		{
+			"file": "hecs.true-3-1.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": true,
+				"N": 3,
+				"k": 1
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.true-3-1.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.true-3-1.jani -a -r 1 hecs.true-3-1.dft"
+			}
+		},
+		{
+			"file": "hecs.true-3-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": true,
+				"N": 3,
+				"k": 2
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.true-3-2.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.true-3-2.jani -a -r 1 hecs.true-3-2.dft"
+			}
+		},
+		{
+			"file": "hecs.true-3-3.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": true,
+				"N": 3,
+				"k": 3
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.true-3-3.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.true-3-3.jani -a -r 1 hecs.true-3-3.dft"
+			}
+		},
+		{
+			"file": "hecs.true-4-1.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": true,
+				"N": 4,
+				"k": 1
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.true-4-1.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.true-4-1.jani -a -r 1 hecs.true-4-1.dft"
+			}
+		},
+		{
+			"file": "hecs.true-4-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": true,
+				"N": 4,
+				"k": 2
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.true-4-2.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.true-4-2.jani -a -r 1 hecs.true-4-2.dft"
+			}
+		},
+		{
+			"file": "hecs.true-4-3.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": true,
+				"N": 4,
+				"k": 3
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.true-4-3.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.true-4-3.jani -a -r 1 hecs.true-4-3.dft"
+			}
+		},
+		{
+			"file": "hecs.true-4-4.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability",
+				"Unavailability"
+			],
+			"file-parameter-values": {
+				"R": true,
+				"N": 4,
+				"k": 4
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"hecs.true-4-4.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "7ba4d5bd",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani hecs.true-4-4.jani -a -r 1 hecs.true-4-4.dft"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "hecs.false-1-1",
+			"parameters": {
+				"R": false,
+				"N": 1,
+				"k": 1
+			},
+			"files": [
+				"hecs.false-1-1.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 42773
+				}
+			],
+			"reference-results": [
+				{
+					"property": "Unreliability",
+					"value": {
+						"lower": 0.000109993854,
+						"upper": 0.000109994054
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "Storm-dft"
+					},
+					"note": "Storm-dft",
+					"needs-review": "interval reported, but note 'Storm-dft' does not say the method was sound"
+				}
+			]
+		},
+		{
+			"id": "hecs.false-2-1",
+			"parameters": {
+				"R": false,
+				"N": 2,
+				"k": 1
+			},
+			"files": [
+				"hecs.false-2-1.jani"
+			]
+		},
+		{
+			"id": "hecs.false-2-2",
+			"parameters": {
+				"R": false,
+				"N": 2,
+				"k": 2
+			},
+			"files": [
+				"hecs.false-2-2.jani"
+			],
+			"reference-results": [
+				{
+					"property": "Unreliability",
+					"value": {
+						"lower": 0.0002199757094,
+						"upper": 0.0002199759094
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "Storm-dft"
+					},
+					"note": "Storm-dft",
+					"needs-review": "interval reported, but note 'Storm-dft' does not say the method was sound"
+				}
+			]
+		},
+		{
+			"id": "hecs.false-3-1",
+			"parameters": {
+				"R": false,
+				"N": 3,
+				"k": 1
+			},
+			"files": [
+				"hecs.false-3-1.jani"
+			]
+		},
+		{
+			"id": "hecs.false-3-2",
+			"parameters": {
+				"R": false,
+				"N": 3,
+				"k": 2
+			},
+			"files": [
+				"hecs.false-3-2.jani"
+			],
+			"reference-results": [
+				{
+					"property": "Unreliability",
+					"value": {
+						"lower": 3.619334822e-08,
+						"upper": 3.639334822e-08
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "Storm-dft"
+					},
+					"note": "Storm-dft",
+					"needs-review": "interval reported, but note 'Storm-dft' does not say the method was sound"
+				}
+			]
+		},
+		{
+			"id": "hecs.false-3-3",
+			"parameters": {
+				"R": false,
+				"N": 3,
+				"k": 3
+			},
+			"files": [
+				"hecs.false-3-3.jani"
+			]
+		},
+		{
+			"id": "hecs.false-4-1",
+			"parameters": {
+				"R": false,
+				"N": 4,
+				"k": 1
+			},
+			"files": [
+				"hecs.false-4-1.jani"
+			]
+		},
+		{
+			"id": "hecs.false-4-2",
+			"parameters": {
+				"R": false,
+				"N": 4,
+				"k": 2
+			},
+			"files": [
+				"hecs.false-4-2.jani"
+			]
+		},
+		{
+			"id": "hecs.false-4-3",
+			"parameters": {
+				"R": false,
+				"N": 4,
+				"k": 3
+			},
+			"files": [
+				"hecs.false-4-3.jani"
+			]
+		},
+		{
+			"id": "hecs.false-4-4",
+			"parameters": {
+				"R": false,
+				"N": 4,
+				"k": 4
+			},
+			"files": [
+				"hecs.false-4-4.jani"
+			]
+		},
+		{
+			"id": "hecs.false-5-1",
+			"parameters": {
+				"R": false,
+				"N": 5,
+				"k": 1
+			},
+			"files": [
+				"hecs.false-5-1.jani"
+			]
+		},
+		{
+			"id": "hecs.false-5-5",
+			"parameters": {
+				"R": false,
+				"N": 5,
+				"k": 5
+			},
+			"files": [
+				"hecs.false-5-5.jani"
+			]
+		},
+		{
+			"id": "hecs.false-6-1",
+			"parameters": {
+				"R": false,
+				"N": 6,
+				"k": 1
+			},
+			"files": [
+				"hecs.false-6-1.jani"
+			]
+		},
+		{
+			"id": "hecs.false-6-6",
+			"parameters": {
+				"R": false,
+				"N": 6,
+				"k": 6
+			},
+			"files": [
+				"hecs.false-6-6.jani"
+			]
+		},
+		{
+			"id": "hecs.false-7-1",
+			"parameters": {
+				"R": false,
+				"N": 7,
+				"k": 1
+			},
+			"files": [
+				"hecs.false-7-1.jani"
+			]
+		},
+		{
+			"id": "hecs.false-7-7",
+			"parameters": {
+				"R": false,
+				"N": 7,
+				"k": 7
+			},
+			"files": [
+				"hecs.false-7-7.jani"
+			]
+		},
+		{
+			"id": "hecs.false-8-1",
+			"parameters": {
+				"R": false,
+				"N": 8,
+				"k": 1
+			},
+			"files": [
+				"hecs.false-8-1.jani"
+			]
+		},
+		{
+			"id": "hecs.false-8-8",
+			"parameters": {
+				"R": false,
+				"N": 8,
+				"k": 8
+			},
+			"files": [
+				"hecs.false-8-8.jani"
+			]
+		},
+		{
+			"id": "hecs.true-1-1",
+			"parameters": {
+				"R": true,
+				"N": 1,
+				"k": 1
+			},
+			"files": [
+				"hecs.true-1-1.jani"
+			]
+		},
+		{
+			"id": "hecs.true-2-1",
+			"parameters": {
+				"R": true,
+				"N": 2,
+				"k": 1
+			},
+			"files": [
+				"hecs.true-2-1.jani"
+			]
+		},
+		{
+			"id": "hecs.true-2-2",
+			"parameters": {
+				"R": true,
+				"N": 2,
+				"k": 2
+			},
+			"files": [
+				"hecs.true-2-2.jani"
+			]
+		},
+		{
+			"id": "hecs.true-3-1",
+			"parameters": {
+				"R": true,
+				"N": 3,
+				"k": 1
+			},
+			"files": [
+				"hecs.true-3-1.jani"
+			]
+		},
+		{
+			"id": "hecs.true-3-2",
+			"parameters": {
+				"R": true,
+				"N": 3,
+				"k": 2
+			},
+			"files": [
+				"hecs.true-3-2.jani"
+			]
+		},
+		{
+			"id": "hecs.true-3-3",
+			"parameters": {
+				"R": true,
+				"N": 3,
+				"k": 3
+			},
+			"files": [
+				"hecs.true-3-3.jani"
+			]
+		},
+		{
+			"id": "hecs.true-4-1",
+			"parameters": {
+				"R": true,
+				"N": 4,
+				"k": 1
+			},
+			"files": [
+				"hecs.true-4-1.jani"
+			]
+		},
+		{
+			"id": "hecs.true-4-2",
+			"parameters": {
+				"R": true,
+				"N": 4,
+				"k": 2
+			},
+			"files": [
+				"hecs.true-4-2.jani"
+			]
+		},
+		{
+			"id": "hecs.true-4-3",
+			"parameters": {
+				"R": true,
+				"N": 4,
+				"k": 3
+			},
+			"files": [
+				"hecs.true-4-3.jani"
+			]
+		},
+		{
+			"id": "hecs.true-4-4",
+			"parameters": {
+				"R": true,
+				"N": 4,
+				"k": 4
+			},
+			"files": [
+				"hecs.true-4-4.jani"
+			]
+		}
+	]
+}

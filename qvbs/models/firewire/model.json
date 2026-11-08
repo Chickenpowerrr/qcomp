@@ -1,0 +1,1905 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "firewire",
+	"name": "IEEE 1394 FireWire Root Contention Protocol",
+	"formalism": "mdp",
+	"version": 2,
+	"date": "2018-11-03",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-11",
+			"notes": "Initial version."
+		},
+		{
+			"version": 2,
+			"date": "2018-11-03",
+			"notes": "Added property `deadline´ and merged with the firewire_impl_dl model."
+		}
+	],
+	"authors": [
+		{
+			"name": "Marielle Stoelinga",
+			"email": "marielle@cs.kun.nl"
+		},
+		{
+			"name": "Frits Vaandrager",
+			"email": "fvaan@cs.kun.nl"
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "https://doi.org/10.1007/3-540-48778-6_4",
+	"description": "This PRISM case study [1] concerns the Tree Identify Protocol of the IEEE 1394 High Performance Serial Bus, called \"FireWire\". The 1394 High Performance serial bus is used to transport video and audio signals within a network of multimedia devices. It is modeled as a leader election protocol which takes place after a bus reset in the network, that is, when a node is added or removed from the network. After such a reset all nodes in the network have equal status, and know only to which nodes they are directly connected. A leader needs to be chosen to act as the manager of the bus for subsequent phases of IEEE 1394. This is done by the nodes communicating \"be my parent\" messages, starting from the leaf nodes. The protocol is designed for use on connected networks and will correctly elect a leader if the network is acyclic. We consider probabilistic timed automata models of the root contention part of the tree identify protocol, which are based on probabilistic I/O automata models presented in [0]. `delay´ is the maximum wire transmission delay in nano seconds. This models the distance between the two nodes, i.e. the length of the connecting wires. A delay of 360ns represents the assumption that the nodes are separated by a distance close to the maximum required for the correctness of the protocol. A delay of 30ns corresponds more closely to the maximum separation of nodes specified in the actual IEEE standard. The version where parameter `explicit_timer´ is true corresponds to the firewire_impl_dl model from the PRISM Benchmark suite and includes an explicit timer module to allow the verification of time-bounded properties as unbounded properties. See [2] for more details.",
+	"references": [
+		"https://doi.org/10.1109/QEST.2012.14",
+		"http://www.prismmodelchecker.org/casestudies/firewire.php"
+	],
+	"notes": "PRISM benchmark",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:protocol",
+		"family:firewire",
+		"language:prism",
+		"suite:prism-benchmark-suite"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "explicit_timer",
+			"kind": "file",
+			"description": "When set to true, an explicit timer module is included",
+			"type": "Boolean"
+		},
+		{
+			"name": "delay",
+			"kind": "open",
+			"description": "Maximum wire transmission delay in units of 10ns",
+			"type": "positive integer"
+		},
+		{
+			"name": "deadline",
+			"kind": "open",
+			"description": "Timer deadline in units of 10 ns",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "elected",
+			"description": "A leader is always eventually elected with probability 1.",
+			"type": "prob-reach"
+		},
+		{
+			"name": "time_max",
+			"description": "The maximum expected time to elect a leader.",
+			"type": "exp-reward"
+		},
+		{
+			"name": "time_min",
+			"description": "Minimum expected time to elect a leader.",
+			"type": "exp-reward"
+		},
+		{
+			"name": "time_sending",
+			"description": "The maximum expected time spent sending before electing a leader.",
+			"type": "exp-reward"
+		},
+		{
+			"name": "deadline",
+			"description": "Minimum probability of completing within `deadline´. If `explicit_timer´ is true, this is an unbounded probabilistic reachability property.",
+			"type": "prob-reach-reward-bounded"
+		}
+	],
+	"files": [
+		{
+			"file": "firewire.false.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"elected",
+				"time_max",
+				"time_min",
+				"time_sending",
+				"deadline"
+			],
+			"file-parameter-values": {
+				"explicit_timer": false
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"firewire.false.prism",
+					"firewire.false.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism firewire.false.prism --tojani firewire.false.jani --prop firewire.false.props --globalvars"
+			}
+		},
+		{
+			"file": "firewire.true.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"elected",
+				"time_max",
+				"time_min",
+				"time_sending",
+				"deadline"
+			],
+			"file-parameter-values": {
+				"explicit_timer": true
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"firewire.true.prism",
+					"firewire.true.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism firewire.true.prism --tojani firewire.true.jani --prop firewire.true.props --globalvars"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "firewire.false-3-200",
+			"parameters": {
+				"explicit_timer": false,
+				"delay": 3,
+				"deadline": 200
+			},
+			"files": [
+				"firewire.false.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 4093
+				}
+			],
+			"reference-results": [
+				{
+					"property": "elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=3,deadline=200 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-3-200.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_max",
+					"value": 299,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=3,deadline=200 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-3-200.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_min",
+					"value": {
+						"num": "553",
+						"den": "4",
+						"approx": 138.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=3,deadline=200 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-3-200.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_sending",
+					"value": 18,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=3,deadline=200 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-3-200.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "deadline",
+					"value": {
+						"num": "1",
+						"den": "2",
+						"approx": 0.5
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=3,deadline=200 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-3-200.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "firewire.false-3-400",
+			"parameters": {
+				"explicit_timer": false,
+				"delay": 3,
+				"deadline": 400
+			},
+			"files": [
+				"firewire.false.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 4093
+				}
+			],
+			"reference-results": [
+				{
+					"property": "elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=3,deadline=400 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-3-400.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_max",
+					"value": 299,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=3,deadline=400 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-3-400.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_min",
+					"value": {
+						"num": "553",
+						"den": "4",
+						"approx": 138.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=3,deadline=400 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-3-400.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_sending",
+					"value": 18,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=3,deadline=400 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-3-400.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "deadline",
+					"value": {
+						"num": "25",
+						"den": "32",
+						"approx": 0.78125
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=3,deadline=400 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-3-400.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "firewire.false-3-600",
+			"parameters": {
+				"explicit_timer": false,
+				"delay": 3,
+				"deadline": 600
+			},
+			"files": [
+				"firewire.false.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 4093
+				}
+			],
+			"reference-results": [
+				{
+					"property": "elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=3,deadline=600 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-3-600.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_max",
+					"value": 299,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=3,deadline=600 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-3-600.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_min",
+					"value": {
+						"num": "553",
+						"den": "4",
+						"approx": 138.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=3,deadline=600 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-3-600.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_sending",
+					"value": 18,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=3,deadline=600 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-3-600.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "deadline",
+					"value": {
+						"num": "477",
+						"den": "512",
+						"approx": 0.931640625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=3,deadline=600 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-3-600.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "firewire.false-3-800",
+			"parameters": {
+				"explicit_timer": false,
+				"delay": 3,
+				"deadline": 800
+			},
+			"files": [
+				"firewire.false.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 4093
+				}
+			],
+			"reference-results": [
+				{
+					"property": "elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=3,deadline=800 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-3-800.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_max",
+					"value": 299,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=3,deadline=800 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-3-800.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_min",
+					"value": {
+						"num": "553",
+						"den": "4",
+						"approx": 138.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=3,deadline=800 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-3-800.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_sending",
+					"value": 18,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=3,deadline=800 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-3-800.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "deadline",
+					"value": {
+						"num": "31965",
+						"den": "32768",
+						"approx": 0.975494384765625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=3,deadline=800 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-3-800.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "firewire.false-36-200",
+			"parameters": {
+				"explicit_timer": false,
+				"delay": 36,
+				"deadline": 200
+			},
+			"files": [
+				"firewire.false.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 212268
+				}
+			],
+			"reference-results": [
+				{
+					"property": "elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=36,deadline=200 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-36-200.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_max",
+					"value": 365,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=36,deadline=200 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-36-200.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_min",
+					"value": {
+						"num": "553",
+						"den": "4",
+						"approx": 138.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=36,deadline=200 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-36-200.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_sending",
+					"value": {
+						"num": "809",
+						"den": "4",
+						"approx": 202.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=36,deadline=200 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-36-200.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "deadline",
+					"value": 0,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=36,deadline=200 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-36-200.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "firewire.false-36-400",
+			"parameters": {
+				"explicit_timer": false,
+				"delay": 36,
+				"deadline": 400
+			},
+			"files": [
+				"firewire.false.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 212268
+				}
+			],
+			"reference-results": [
+				{
+					"property": "elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=36,deadline=400 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-36-400.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_max",
+					"value": 365,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=36,deadline=400 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-36-400.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_min",
+					"value": {
+						"num": "553",
+						"den": "4",
+						"approx": 138.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=36,deadline=400 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-36-400.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_sending",
+					"value": {
+						"num": "809",
+						"den": "4",
+						"approx": 202.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=36,deadline=400 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-36-400.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "deadline",
+					"value": {
+						"num": "5",
+						"den": "8",
+						"approx": 0.625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=36,deadline=400 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-36-400.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "firewire.false-36-600",
+			"parameters": {
+				"explicit_timer": false,
+				"delay": 36,
+				"deadline": 600
+			},
+			"files": [
+				"firewire.false.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 212268
+				}
+			],
+			"reference-results": [
+				{
+					"property": "elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=36,deadline=600 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-36-600.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_max",
+					"value": 365,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=36,deadline=600 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-36-600.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_min",
+					"value": {
+						"num": "553",
+						"den": "4",
+						"approx": 138.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=36,deadline=600 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-36-600.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_sending",
+					"value": {
+						"num": "809",
+						"den": "4",
+						"approx": 202.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=36,deadline=600 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-36-600.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "deadline",
+					"value": {
+						"num": "109",
+						"den": "128",
+						"approx": 0.8515625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=36,deadline=600 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-36-600.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "firewire.false-36-800",
+			"parameters": {
+				"explicit_timer": false,
+				"delay": 36,
+				"deadline": 800
+			},
+			"files": [
+				"firewire.false.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 212268
+				}
+			],
+			"reference-results": [
+				{
+					"property": "elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=36,deadline=800 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-36-800.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_max",
+					"value": 365,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=36,deadline=800 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-36-800.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_min",
+					"value": {
+						"num": "553",
+						"den": "4",
+						"approx": 138.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=36,deadline=800 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-36-800.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_sending",
+					"value": {
+						"num": "809",
+						"den": "4",
+						"approx": 202.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=36,deadline=800 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-36-800.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "deadline",
+					"value": {
+						"num": "481",
+						"den": "512",
+						"approx": 0.939453125
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.false.jani --janiproperty  --constants delay=36,deadline=800 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.false-36-800.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "firewire.true-3-200",
+			"parameters": {
+				"explicit_timer": true,
+				"delay": 3,
+				"deadline": 200
+			},
+			"files": [
+				"firewire.true.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 82979
+				}
+			],
+			"reference-results": [
+				{
+					"property": "elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=3,deadline=200 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-3-200.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_max",
+					"value": 299,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=3,deadline=200 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-3-200.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_min",
+					"value": {
+						"num": "553",
+						"den": "4",
+						"approx": 138.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=3,deadline=200 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-3-200.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_sending",
+					"value": 18,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=3,deadline=200 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-3-200.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "deadline",
+					"value": {
+						"num": "1",
+						"den": "2",
+						"approx": 0.5
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=3,deadline=200 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-3-200.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "firewire.true-3-400",
+			"parameters": {
+				"explicit_timer": true,
+				"delay": 3,
+				"deadline": 400
+			},
+			"files": [
+				"firewire.true.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 430177
+				}
+			],
+			"reference-results": [
+				{
+					"property": "elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=3,deadline=400 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-3-400.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_max",
+					"value": 299,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=3,deadline=400 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-3-400.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_min",
+					"value": {
+						"num": "553",
+						"den": "4",
+						"approx": 138.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=3,deadline=400 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-3-400.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_sending",
+					"value": 18,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=3,deadline=400 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-3-400.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "deadline",
+					"value": {
+						"num": "25",
+						"den": "32",
+						"approx": 0.78125
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=3,deadline=400 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-3-400.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "firewire.true-3-600",
+			"parameters": {
+				"explicit_timer": true,
+				"delay": 3,
+				"deadline": 600
+			},
+			"files": [
+				"firewire.true.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 1078299
+				}
+			],
+			"reference-results": [
+				{
+					"property": "elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=3,deadline=600 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-3-600.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_max",
+					"value": 299,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=3,deadline=600 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-3-600.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_min",
+					"value": {
+						"num": "553",
+						"den": "4",
+						"approx": 138.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=3,deadline=600 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-3-600.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_sending",
+					"value": 18,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=3,deadline=600 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-3-600.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "deadline",
+					"value": {
+						"num": "477",
+						"den": "512",
+						"approx": 0.931640625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=3,deadline=600 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-3-600.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "firewire.true-3-800",
+			"parameters": {
+				"explicit_timer": true,
+				"delay": 3,
+				"deadline": 800
+			},
+			"files": [
+				"firewire.true.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 1887132
+				}
+			],
+			"reference-results": [
+				{
+					"property": "elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=3,deadline=800 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-3-800.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_max",
+					"value": 299,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=3,deadline=800 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-3-800.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_min",
+					"value": {
+						"num": "553",
+						"den": "4",
+						"approx": 138.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=3,deadline=800 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-3-800.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_sending",
+					"value": 18,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=3,deadline=800 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-3-800.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "deadline",
+					"value": {
+						"num": "31965",
+						"den": "32768",
+						"approx": 0.975494384765625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=3,deadline=800 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-3-800.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "firewire.true-36-200",
+			"parameters": {
+				"explicit_timer": true,
+				"delay": 36,
+				"deadline": 200
+			},
+			"files": [
+				"firewire.true.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 6931981
+				}
+			],
+			"reference-results": [
+				{
+					"property": "elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=36,deadline=200 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-36-200.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_max",
+					"value": 365,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=36,deadline=200 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-36-200.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_min",
+					"value": {
+						"num": "553",
+						"den": "4",
+						"approx": 138.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=36,deadline=200 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-36-200.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_sending",
+					"value": {
+						"num": "809",
+						"den": "4",
+						"approx": 202.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=36,deadline=200 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-36-200.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "deadline",
+					"value": 0,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=36,deadline=200 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-36-200.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "firewire.true-36-400",
+			"parameters": {
+				"explicit_timer": true,
+				"delay": 36,
+				"deadline": 400
+			},
+			"files": [
+				"firewire.true.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 44578443
+				}
+			],
+			"reference-results": [
+				{
+					"property": "elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=36,deadline=400 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-36-400.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_max",
+					"value": 365,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=36,deadline=400 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-36-400.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_min",
+					"value": {
+						"num": "553",
+						"den": "4",
+						"approx": 138.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=36,deadline=400 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-36-400.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "time_sending",
+					"value": {
+						"num": "809",
+						"den": "4",
+						"approx": 202.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=36,deadline=400 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-36-400.2018-11-22.json",
+					"date": "2018-11-22"
+				},
+				{
+					"property": "deadline",
+					"value": {
+						"num": "5",
+						"den": "8",
+						"approx": 0.625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty  --constants delay=36,deadline=400 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-36-400.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "firewire.true-36-600",
+			"parameters": {
+				"explicit_timer": true,
+				"delay": 36,
+				"deadline": 600
+			},
+			"files": [
+				"firewire.true.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 87025687
+				}
+			],
+			"reference-results": [
+				{
+					"property": "elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani firewire.true.jani --janiproperty elected --constants delay=36,deadline=600 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.true-36-600.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "firewire.true-36-800",
+			"parameters": {
+				"explicit_timer": true,
+				"delay": 36,
+				"deadline": 800
+			},
+			"files": [
+				"firewire.true.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 129479287
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/mcsta.false-3-200.2018-11-05.json",
+			"instance": "firewire.false-3-200"
+		},
+		{
+			"file": "results/mcsta.false-3-400.2018-11-05.json",
+			"instance": "firewire.false-3-400"
+		},
+		{
+			"file": "results/mcsta.false-3-600.2018-11-05.json",
+			"instance": "firewire.false-3-600"
+		},
+		{
+			"file": "results/mcsta.false-3-800.2018-11-05.json",
+			"instance": "firewire.false-3-800"
+		},
+		{
+			"file": "results/mcsta.false-36-200.2018-11-05.json",
+			"instance": "firewire.false-36-200"
+		},
+		{
+			"file": "results/mcsta.false-36-400.2018-11-05.json",
+			"instance": "firewire.false-36-400"
+		},
+		{
+			"file": "results/mcsta.false-36-600.2018-11-05.json",
+			"instance": "firewire.false-36-600"
+		},
+		{
+			"file": "results/mcsta.false-36-800.2018-11-05.json",
+			"instance": "firewire.false-36-800"
+		},
+		{
+			"file": "results/mcsta.true-3-200.2018-11-05.json",
+			"instance": "firewire.true-3-200"
+		},
+		{
+			"file": "results/mcsta.true-3-400.2018-11-05.json",
+			"instance": "firewire.true-3-400"
+		},
+		{
+			"file": "results/mcsta.true-3-600.2018-11-05.json",
+			"instance": "firewire.true-3-600"
+		},
+		{
+			"file": "results/mcsta.true-3-800.2018-11-05.json",
+			"instance": "firewire.true-3-800"
+		},
+		{
+			"file": "results/mcsta.true-36-200.2018-11-05.json",
+			"instance": "firewire.true-36-200"
+		},
+		{
+			"file": "results/mcsta.true-36-400.2018-11-06.json",
+			"instance": "firewire.true-36-400"
+		},
+		{
+			"file": "results/Storm.false-3-0.2018-10-12.json",
+			"instance": null
+		},
+		{
+			"file": "results/Storm.false-36-0.2018-10-12.json",
+			"instance": null
+		},
+		{
+			"file": "results/Storm.true-3-200.2018-10-12.json",
+			"instance": "firewire.true-3-200"
+		},
+		{
+			"file": "results/Storm.true-3-400.2018-10-12.json",
+			"instance": "firewire.true-3-400"
+		},
+		{
+			"file": "results/Storm.true-3-600.2018-10-12.json",
+			"instance": "firewire.true-3-600"
+		},
+		{
+			"file": "results/Storm.true-3-800.2018-10-12.json",
+			"instance": "firewire.true-3-800"
+		},
+		{
+			"file": "results/Storm.true-36-200.2018-10-12.json",
+			"instance": "firewire.true-36-200"
+		},
+		{
+			"file": "results/Storm.true-36-400.2018-10-12.json",
+			"instance": "firewire.true-36-400"
+		},
+		{
+			"file": "results/Storm.true-36-600.2018-10-12.json",
+			"instance": "firewire.true-36-600"
+		},
+		{
+			"file": "results/Storm.true-36-800.2018-10-12.json",
+			"instance": "firewire.true-36-800"
+		},
+		{
+			"file": "results/Storm.exact.false-3-200.2018-11-22.json",
+			"instance": "firewire.false-3-200",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.false-3-400.2018-11-22.json",
+			"instance": "firewire.false-3-400",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.false-3-600.2018-11-22.json",
+			"instance": "firewire.false-3-600",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.false-3-800.2018-11-22.json",
+			"instance": "firewire.false-3-800",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.false-36-200.2018-11-22.json",
+			"instance": "firewire.false-36-200",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.false-36-400.2018-11-22.json",
+			"instance": "firewire.false-36-400",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.false-36-600.2018-11-22.json",
+			"instance": "firewire.false-36-600",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.false-36-800.2018-11-22.json",
+			"instance": "firewire.false-36-800",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.true-3-200.2018-11-22.json",
+			"instance": "firewire.true-3-200",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.true-3-400.2018-11-22.json",
+			"instance": "firewire.true-3-400",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.true-3-600.2018-11-22.json",
+			"instance": "firewire.true-3-600",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.true-3-800.2018-11-22.json",
+			"instance": "firewire.true-3-800",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.true-36-200.2018-11-22.json",
+			"instance": "firewire.true-36-200",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.true-36-400.2018-11-22.json",
+			"instance": "firewire.true-36-400",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.true-36-600.2018-11-22.json",
+			"instance": "firewire.true-36-600",
+			"reference": true
+		}
+	]
+}

@@ -1,0 +1,255 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "boxworld",
+	"name": "Boxworld",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2018-08-01",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-08-01",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Marcel Steinmetz",
+			"email": "steinmetz@cs.uni-saarland.de"
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "https://doi.org/10.1609/aimag.v21i2.1506",
+	"description": "An IPPC 2008 [1] model of the box world. A set of `b´ boxes or packages is transported by trucks and planes between `c´ cities.",
+	"references": [
+		"http://icaps-conference.org/ipc2008/probabilistic/wiki/index.php/Results.html"
+	],
+	"notes": "IPPC 2008 benchmark",
+	"original": {
+		"language": "PPDDL"
+	},
+	"groups": [
+		"domain:planning",
+		"language:ppddl",
+		"suite:ippc-2008"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "b",
+			"kind": "file",
+			"description": "Number of boxes",
+			"type": "positive integer"
+		},
+		{
+			"name": "c",
+			"kind": "file",
+			"description": "Number of cities",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "goal",
+			"type": "prob-reach",
+			"description": "The maximum probability to reach the desired distribution of the packages across the cities."
+		}
+	],
+	"files": [
+		{
+			"file": "boxworld.10-5.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal"
+			],
+			"file-parameter-values": {
+				"b": 10,
+				"c": 5
+			},
+			"original": {
+				"language": "PPDDL",
+				"files": [
+					"p01-b10-c5-dc0-fc0-dr0-gr1-domain.pddl",
+					"p01-b10-c5-dc0-fc0-dr0-gr1-problem.pddl"
+				]
+			},
+			"conversion": {
+				"tool": "ppddl2jani",
+				"version": "31.07.2018",
+				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
+				"command": "ppddl2jani.py p01-b10-c5-dc0-fc0-dr0-gr1-domain.pddl p01-b10-c5-dc0-fc0-dr0-gr1-problem.pddl --jani boxworld.10-5.jani"
+			}
+		},
+		{
+			"file": "boxworld.10-10.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal"
+			],
+			"file-parameter-values": {
+				"b": 10,
+				"c": 10
+			},
+			"original": {
+				"language": "PPDDL",
+				"files": [
+					"p04-b10-c10-dc0-fc0-dr0-gr1-domain.pddl",
+					"p04-b10-c10-dc0-fc0-dr0-gr1-problem.pddl"
+				]
+			},
+			"conversion": {
+				"tool": "ppddl2jani",
+				"version": "31.07.2018",
+				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
+				"command": "ppddl2jani.py p04-b10-c10-dc0-fc0-dr0-gr1-domain.pddl p04-b10-c10-dc0-fc0-dr0-gr1-problem.pddl --jani boxworld.10-10.jani"
+			}
+		},
+		{
+			"file": "boxworld.15-10.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal"
+			],
+			"file-parameter-values": {
+				"b": 15,
+				"c": 10
+			},
+			"original": {
+				"language": "PPDDL",
+				"files": [
+					"p08-b15-c10-dc0-fc0-dr0-gr1-domain.pddl",
+					"p08-b15-c10-dc0-fc0-dr0-gr1-problem.pddl"
+				]
+			},
+			"conversion": {
+				"tool": "ppddl2jani",
+				"version": "31.07.2018",
+				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
+				"command": "ppddl2jani.py p08-b15-c10-dc0-fc0-dr0-gr1-domain.pddl p08-b15-c10-dc0-fc0-dr0-gr1-problem.pddl --jani boxworld.15-10.jani"
+			}
+		},
+		{
+			"file": "boxworld.15-15.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal"
+			],
+			"file-parameter-values": {
+				"b": 15,
+				"c": 15
+			},
+			"original": {
+				"language": "PPDDL",
+				"files": [
+					"p10-b15-c15-dc0-fc0-dr0-gr1-domain.pddl",
+					"p10-b15-c15-dc0-fc0-dr0-gr1-problem.pddl"
+				]
+			},
+			"conversion": {
+				"tool": "ppddl2jani",
+				"version": "31.07.2018",
+				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
+				"command": "ppddl2jani.py p10-b15-c15-dc0-fc0-dr0-gr1-domain.pddl p10-b15-c15-dc0-fc0-dr0-gr1-problem.pddl --jani boxworld.15-15.jani"
+			}
+		},
+		{
+			"file": "boxworld.20-20.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal"
+			],
+			"file-parameter-values": {
+				"b": 20,
+				"c": 20
+			},
+			"original": {
+				"language": "PPDDL",
+				"files": [
+					"p13-b20-c20-dc0-fc0-dr0-gr1-domain.pddl",
+					"p13-b20-c20-dc0-fc0-dr0-gr1-problem.pddl"
+				]
+			},
+			"conversion": {
+				"tool": "ppddl2jani",
+				"version": "31.07.2018",
+				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
+				"command": "ppddl2jani.py p13-b20-c20-dc0-fc0-dr0-gr1-domain.pddl p13-b20-c20-dc0-fc0-dr0-gr1-problem.pddl --jani boxworld.20-20.jani"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "boxworld.10-5",
+			"parameters": {
+				"b": 10,
+				"c": 5
+			},
+			"files": [
+				"boxworld.10-5.jani"
+			]
+		},
+		{
+			"id": "boxworld.10-10",
+			"parameters": {
+				"b": 10,
+				"c": 10
+			},
+			"files": [
+				"boxworld.10-10.jani"
+			]
+		},
+		{
+			"id": "boxworld.15-10",
+			"parameters": {
+				"b": 15,
+				"c": 10
+			},
+			"files": [
+				"boxworld.15-10.jani"
+			]
+		},
+		{
+			"id": "boxworld.15-15",
+			"parameters": {
+				"b": 15,
+				"c": 15
+			},
+			"files": [
+				"boxworld.15-15.jani"
+			]
+		},
+		{
+			"id": "boxworld.20-20",
+			"parameters": {
+				"b": 20,
+				"c": 20
+			},
+			"files": [
+				"boxworld.20-20.jani"
+			]
+		}
+	]
+}

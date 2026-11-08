@@ -1,0 +1,244 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "philosophers-mdp",
+	"name": "Dining Philosophers",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2018-11-12",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-11-12",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Daniel Lehmann",
+			"email": "lehmann@cs.huji.ac.il"
+		},
+		{
+			"name": "Michael O. Rabin",
+			"email": "rabin@seas.harvard.edu"
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "https://doi.org/10.1145/567532.567547",
+	"description": "This is a PRISM case study [1]. `N´ >= 3 philosophers are sitting around a table and try to pick up one chopstick with their right and one chopstick with their left hand. The problem is that they share each chopstick with the respective neighbor. See [2] for more details",
+	"references": [
+		"https://doi.org/10.1109/QEST.2012.14",
+		"http://www.prismmodelchecker.org/casestudies/phil.php"
+	],
+	"notes": "PRISM case study",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:distributed-algorithms",
+		"family:philosophers",
+		"language:prism",
+		"suite:prism-case-studies"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"description": "Number of philosophers",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "eat",
+			"description": "The maximal probability that finally someone is able to eat.",
+			"type": "prob-reach"
+		}
+	],
+	"files": [
+		{
+			"file": "philosophers-mdp.3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"eat"
+			],
+			"file-parameter-values": {
+				"N": 3
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"philosophers-mdp.3.prism",
+					"philosophers-mdp.3.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.1 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm --prism philosophers-mdp.3.prism --prop philosophers-mdp.3.props  --prism2jani --jani-output philosophers-mdp.3.jani"
+			}
+		},
+		{
+			"file": "philosophers-mdp.10.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"eat"
+			],
+			"file-parameter-values": {
+				"N": 10
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"philosophers-mdp.10.prism",
+					"philosophers-mdp.10.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.1 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm --prism philosophers-mdp.10.prism --prop philosophers-mdp.10.props  --prism2jani --jani-output philosophers-mdp.10.jani"
+			}
+		},
+		{
+			"file": "philosophers-mdp.20.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"eat"
+			],
+			"file-parameter-values": {
+				"N": 20
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"philosophers-mdp.20.prism",
+					"philosophers-mdp.20.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.1 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm --prism philosophers-mdp.20.prism --prop philosophers-mdp.20.props  --prism2jani --jani-output philosophers-mdp.20.jani"
+			}
+		},
+		{
+			"file": "philosophers-mdp.30.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"eat"
+			],
+			"file-parameter-values": {
+				"N": 30
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"philosophers-mdp.30.prism",
+					"philosophers-mdp.30.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.1 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm --prism philosophers-mdp.30.prism --prop philosophers-mdp.30.props  --prism2jani --jani-output philosophers-mdp.30.jani"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "philosophers-mdp.3",
+			"parameters": {
+				"N": 3
+			},
+			"files": [
+				"philosophers-mdp.3.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 440
+				}
+			],
+			"reference-results": [
+				{
+					"property": "eat",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani philosophers-mdp.3.jani --janiproperty  --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.3.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "philosophers-mdp.10",
+			"parameters": {
+				"N": 10
+			},
+			"files": [
+				"philosophers-mdp.10.jani"
+			]
+		},
+		{
+			"id": "philosophers-mdp.20",
+			"parameters": {
+				"N": 20
+			},
+			"files": [
+				"philosophers-mdp.20.jani"
+			]
+		},
+		{
+			"id": "philosophers-mdp.30",
+			"parameters": {
+				"N": 30
+			},
+			"files": [
+				"philosophers-mdp.30.jani"
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/mcsta.3.2018-11-13.json",
+			"instance": "philosophers-mdp.3"
+		},
+		{
+			"file": "results/Storm.exact.3.2018-11-22.json",
+			"instance": "philosophers-mdp.3",
+			"reference": true
+		}
+	]
+}

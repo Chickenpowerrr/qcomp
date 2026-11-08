@@ -1,0 +1,1262 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "sf",
+	"name": "Sensor filter",
+	"formalism": "ma",
+	"version": 1,
+	"date": "2018-10-29",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-29",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Enno Ruijters",
+			"email": "e.j.j.ruijters@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Enno Ruijters",
+		"email": "e.j.j.ruijters@utwente.nl"
+	},
+	"source": "https://doi.org/10.1007/s00165-016-0412-0",
+	"description": "The Sensor filter (SF) benchmark is a DFT that is automatically generated from an AADL (Architecture Analysis & Design Language) system model [1]. The DFT is obtained by searching for combinations of basic faults which lead to the predefined configurations in the given system. The SF benchmark is a synthetic example which contains a number of sensors that are connected to some filters. The set contains a varying number of `S´ sensors and `F´ filters. The original model was translated by the DFTRES tool [2] using the DFTCalc tool [3]. Note that the construction by DFTCalc introduces spurious nondeterminism, while the quotient of this model under weak bisimulation is a CTMC (i.e., has no nondeterminism).",
+	"references": [
+		"https://doi.org/10.1093/comjnl/bxq024",
+		"https://github.com/utwente-fmt/DFTRES",
+		"https://research.utwente.nl/en/publications/dftcalc-a-tool-for-efficient-fault-tree-analysis-extended-version"
+	],
+	"challenge": "small weak bisimulation quotient",
+	"original": {
+		"language": "Galileo"
+	},
+	"groups": [
+		"challenge:small-bisimulation-quotient",
+		"domain:dependability",
+		"language:galileo",
+		"suite:twente-arberretum"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "S",
+			"kind": "file",
+			"description": "Number of sensors",
+			"type": "positive integer"
+		},
+		{
+			"name": "F",
+			"kind": "file",
+			"description": "Number of filters",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "Unreliability",
+			"type": "prob-reach-time-bounded",
+			"description": "Probability that a system failure occurs before time 1."
+		}
+	],
+	"files": [
+		{
+			"file": "sf.1-10.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 1,
+				"F": 10
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.1-10.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.1-10.jani -r 1 sf.1-10.dft"
+			}
+		},
+		{
+			"file": "sf.1-12.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 1,
+				"F": 12
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.1-12.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.1-12.jani -r 1 sf.1-12.dft"
+			}
+		},
+		{
+			"file": "sf.1-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 1,
+				"F": 2
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.1-2.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.1-2.jani -r 1 sf.1-2.dft"
+			}
+		},
+		{
+			"file": "sf.1-4.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 1,
+				"F": 4
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.1-4.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.1-4.jani -r 1 sf.1-4.dft"
+			}
+		},
+		{
+			"file": "sf.1-6.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 1,
+				"F": 6
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.1-6.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.1-6.jani -r 1 sf.1-6.dft"
+			}
+		},
+		{
+			"file": "sf.1-8.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 1,
+				"F": 8
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.1-8.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.1-8.jani -r 1 sf.1-8.dft"
+			}
+		},
+		{
+			"file": "sf.2-10.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 2,
+				"F": 10
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.2-10.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.2-10.jani -r 1 sf.2-10.dft"
+			}
+		},
+		{
+			"file": "sf.2-12.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 2,
+				"F": 12
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.2-12.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.2-12.jani -r 1 sf.2-12.dft"
+			}
+		},
+		{
+			"file": "sf.2-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 2,
+				"F": 2
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.2-2.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.2-2.jani -r 1 sf.2-2.dft"
+			}
+		},
+		{
+			"file": "sf.2-4.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 2,
+				"F": 4
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.2-4.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.2-4.jani -r 1 sf.2-4.dft"
+			}
+		},
+		{
+			"file": "sf.2-6.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 2,
+				"F": 6
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.2-6.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.2-6.jani -r 1 sf.2-6.dft"
+			}
+		},
+		{
+			"file": "sf.2-8.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 2,
+				"F": 8
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.2-8.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.2-8.jani -r 1 sf.2-8.dft"
+			}
+		},
+		{
+			"file": "sf.3-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 3,
+				"F": 2
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.3-2.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.3-2.jani -r 1 sf.3-2.dft"
+			}
+		},
+		{
+			"file": "sf.3-4.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 3,
+				"F": 4
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.3-4.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.3-4.jani -r 1 sf.3-4.dft"
+			}
+		},
+		{
+			"file": "sf.3-6.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 3,
+				"F": 6
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.3-6.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.3-6.jani -r 1 sf.3-6.dft"
+			}
+		},
+		{
+			"file": "sf.4-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 4,
+				"F": 2
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.4-2.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.4-2.jani -r 1 sf.4-2.dft"
+			}
+		},
+		{
+			"file": "sf.4-4.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 4,
+				"F": 4
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.4-4.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.4-4.jani -r 1 sf.4-4.dft"
+			}
+		},
+		{
+			"file": "sf.4-6.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 4,
+				"F": 6
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.4-6.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.4-6.jani -r 1 sf.4-6.dft"
+			}
+		},
+		{
+			"file": "sf.5-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 5,
+				"F": 2
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.5-2.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.5-2.jani -r 1 sf.5-2.dft"
+			}
+		},
+		{
+			"file": "sf.5-4.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 5,
+				"F": 4
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.5-4.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.5-4.jani -r 1 sf.5-4.dft"
+			}
+		},
+		{
+			"file": "sf.5-6.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 5,
+				"F": 6
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.5-6.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.5-6.jani -r 1 sf.5-6.dft"
+			}
+		},
+		{
+			"file": "sf.6-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 6,
+				"F": 2
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.6-2.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.6-2.jani -r 1 sf.6-2.dft"
+			}
+		},
+		{
+			"file": "sf.6-4.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 6,
+				"F": 4
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.6-4.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.6-4.jani -r 1 sf.6-4.dft"
+			}
+		},
+		{
+			"file": "sf.6-6.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 6,
+				"F": 6
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.6-6.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.6-6.jani -r 1 sf.6-6.dft"
+			}
+		},
+		{
+			"file": "sf.7-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 7,
+				"F": 2
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.7-2.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.7-2.jani -r 1 sf.7-2.dft"
+			}
+		},
+		{
+			"file": "sf.7-4.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 7,
+				"F": 4
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.7-4.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.7-4.jani -r 1 sf.7-4.dft"
+			}
+		},
+		{
+			"file": "sf.7-6.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 7,
+				"F": 6
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.7-6.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.7-6.jani -r 1 sf.7-6.dft"
+			}
+		},
+		{
+			"file": "sf.8-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 8,
+				"F": 2
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.8-2.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.8-2.jani -r 1 sf.8-2.dft"
+			}
+		},
+		{
+			"file": "sf.8-4.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 8,
+				"F": 4
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.8-4.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.8-4.jani -r 1 sf.8-4.dft"
+			}
+		},
+		{
+			"file": "sf.8-6.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 8,
+				"F": 6
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.8-6.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.8-6.jani -r 1 sf.8-6.dft"
+			}
+		},
+		{
+			"file": "sf.9-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 9,
+				"F": 2
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.9-2.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.9-2.jani -r 1 sf.9-2.dft"
+			}
+		},
+		{
+			"file": "sf.9-4.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 9,
+				"F": 4
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.9-4.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.9-4.jani -r 1 sf.9-4.dft"
+			}
+		},
+		{
+			"file": "sf.9-6.jani",
+			"format": "jani",
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"Unreliability"
+			],
+			"file-parameter-values": {
+				"S": 9,
+				"F": 6
+			},
+			"original": {
+				"language": "Galileo",
+				"files": [
+					"sf.9-6.dft"
+				]
+			},
+			"conversion": {
+				"tool": "DFTRES",
+				"version": "090d00d4",
+				"url": "https://github.com/utwente-fmt/DFTRES",
+				"command": "java -jar DFTRES.jar --json --export-jani sf.9-6.jani -r 1 sf.9-6.dft"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "sf.1-10",
+			"parameters": {
+				"S": 1,
+				"F": 10
+			},
+			"files": [
+				"sf.1-10.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 94619952
+				}
+			]
+		},
+		{
+			"id": "sf.1-12",
+			"parameters": {
+				"S": 1,
+				"F": 12
+			},
+			"files": [
+				"sf.1-12.jani"
+			]
+		},
+		{
+			"id": "sf.1-2",
+			"parameters": {
+				"S": 1,
+				"F": 2
+			},
+			"files": [
+				"sf.1-2.jani"
+			]
+		},
+		{
+			"id": "sf.1-4",
+			"parameters": {
+				"S": 1,
+				"F": 4
+			},
+			"files": [
+				"sf.1-4.jani"
+			]
+		},
+		{
+			"id": "sf.1-6",
+			"parameters": {
+				"S": 1,
+				"F": 6
+			},
+			"files": [
+				"sf.1-6.jani"
+			]
+		},
+		{
+			"id": "sf.1-8",
+			"parameters": {
+				"S": 1,
+				"F": 8
+			},
+			"files": [
+				"sf.1-8.jani"
+			]
+		},
+		{
+			"id": "sf.2-10",
+			"parameters": {
+				"S": 2,
+				"F": 10
+			},
+			"files": [
+				"sf.2-10.jani"
+			]
+		},
+		{
+			"id": "sf.2-12",
+			"parameters": {
+				"S": 2,
+				"F": 12
+			},
+			"files": [
+				"sf.2-12.jani"
+			]
+		},
+		{
+			"id": "sf.2-2",
+			"parameters": {
+				"S": 2,
+				"F": 2
+			},
+			"files": [
+				"sf.2-2.jani"
+			]
+		},
+		{
+			"id": "sf.2-4",
+			"parameters": {
+				"S": 2,
+				"F": 4
+			},
+			"files": [
+				"sf.2-4.jani"
+			]
+		},
+		{
+			"id": "sf.2-6",
+			"parameters": {
+				"S": 2,
+				"F": 6
+			},
+			"files": [
+				"sf.2-6.jani"
+			]
+		},
+		{
+			"id": "sf.2-8",
+			"parameters": {
+				"S": 2,
+				"F": 8
+			},
+			"files": [
+				"sf.2-8.jani"
+			]
+		},
+		{
+			"id": "sf.3-2",
+			"parameters": {
+				"S": 3,
+				"F": 2
+			},
+			"files": [
+				"sf.3-2.jani"
+			]
+		},
+		{
+			"id": "sf.3-4",
+			"parameters": {
+				"S": 3,
+				"F": 4
+			},
+			"files": [
+				"sf.3-4.jani"
+			]
+		},
+		{
+			"id": "sf.3-6",
+			"parameters": {
+				"S": 3,
+				"F": 6
+			},
+			"files": [
+				"sf.3-6.jani"
+			]
+		},
+		{
+			"id": "sf.4-2",
+			"parameters": {
+				"S": 4,
+				"F": 2
+			},
+			"files": [
+				"sf.4-2.jani"
+			]
+		},
+		{
+			"id": "sf.4-4",
+			"parameters": {
+				"S": 4,
+				"F": 4
+			},
+			"files": [
+				"sf.4-4.jani"
+			]
+		},
+		{
+			"id": "sf.4-6",
+			"parameters": {
+				"S": 4,
+				"F": 6
+			},
+			"files": [
+				"sf.4-6.jani"
+			]
+		},
+		{
+			"id": "sf.5-2",
+			"parameters": {
+				"S": 5,
+				"F": 2
+			},
+			"files": [
+				"sf.5-2.jani"
+			]
+		},
+		{
+			"id": "sf.5-4",
+			"parameters": {
+				"S": 5,
+				"F": 4
+			},
+			"files": [
+				"sf.5-4.jani"
+			]
+		},
+		{
+			"id": "sf.5-6",
+			"parameters": {
+				"S": 5,
+				"F": 6
+			},
+			"files": [
+				"sf.5-6.jani"
+			]
+		},
+		{
+			"id": "sf.6-2",
+			"parameters": {
+				"S": 6,
+				"F": 2
+			},
+			"files": [
+				"sf.6-2.jani"
+			]
+		},
+		{
+			"id": "sf.6-4",
+			"parameters": {
+				"S": 6,
+				"F": 4
+			},
+			"files": [
+				"sf.6-4.jani"
+			]
+		},
+		{
+			"id": "sf.6-6",
+			"parameters": {
+				"S": 6,
+				"F": 6
+			},
+			"files": [
+				"sf.6-6.jani"
+			]
+		},
+		{
+			"id": "sf.7-2",
+			"parameters": {
+				"S": 7,
+				"F": 2
+			},
+			"files": [
+				"sf.7-2.jani"
+			]
+		},
+		{
+			"id": "sf.7-4",
+			"parameters": {
+				"S": 7,
+				"F": 4
+			},
+			"files": [
+				"sf.7-4.jani"
+			]
+		},
+		{
+			"id": "sf.7-6",
+			"parameters": {
+				"S": 7,
+				"F": 6
+			},
+			"files": [
+				"sf.7-6.jani"
+			]
+		},
+		{
+			"id": "sf.8-2",
+			"parameters": {
+				"S": 8,
+				"F": 2
+			},
+			"files": [
+				"sf.8-2.jani"
+			]
+		},
+		{
+			"id": "sf.8-4",
+			"parameters": {
+				"S": 8,
+				"F": 4
+			},
+			"files": [
+				"sf.8-4.jani"
+			]
+		},
+		{
+			"id": "sf.8-6",
+			"parameters": {
+				"S": 8,
+				"F": 6
+			},
+			"files": [
+				"sf.8-6.jani"
+			]
+		},
+		{
+			"id": "sf.9-2",
+			"parameters": {
+				"S": 9,
+				"F": 2
+			},
+			"files": [
+				"sf.9-2.jani"
+			]
+		},
+		{
+			"id": "sf.9-4",
+			"parameters": {
+				"S": 9,
+				"F": 4
+			},
+			"files": [
+				"sf.9-4.jani"
+			]
+		},
+		{
+			"id": "sf.9-6",
+			"parameters": {
+				"S": 9,
+				"F": 6
+			},
+			"files": [
+				"sf.9-6.jani"
+			]
+		}
+	]
+}

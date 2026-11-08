@@ -1,0 +1,250 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "flexible-manufacturing",
+	"name": "Flexible Manufacturing System with Repair",
+	"formalism": "ma",
+	"version": 1,
+	"date": "2018-10-19",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-19",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "GreatSPN",
+			"email": "greatspn@di.unito.it"
+		}
+	],
+	"submitter": {
+		"name": "Tim Quatmann",
+		"email": "tim.quatmann@cs.rwth-aachen.de"
+	},
+	"source": "https://doi.org/10.1007/978-3-642-02924-0_1",
+	"description": "This model represents a manufacturing system with three machines processing `N´ pallets. Machine 2 and 3 can fail during operation. In this case, a repairman repairs the failed machine. There are 3 spares for Machine 2, i.e., it only fails if the machine and all its spares have failed. This model is distributed with GreatSPN [1].",
+	"references": [
+		"https://doi.org/10.1007/978-3-319-30599-8_9"
+	],
+	"notes": "small symbolic representation",
+	"original": {
+		"language": "GreatSPN"
+	},
+	"groups": [
+		"domain:manufacturing",
+		"language:greatspn"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"description": "The number of pallets",
+			"type": "positive integer"
+		},
+		{
+			"name": "T",
+			"kind": "open",
+			"description": "Time bound for properties",
+			"type": "positive real"
+		}
+	],
+	"properties": [
+		{
+			"name": "M2Fail_S",
+			"description": "The average probability that machine 2 fails.",
+			"type": "steady-state-prob"
+		},
+		{
+			"name": "M3Fail_S",
+			"description": "The average probability that machine 3 fails.",
+			"type": "steady-state-prob"
+		},
+		{
+			"name": "M2Fail_E",
+			"description": "The expected time until machine 2 fails.",
+			"type": "exp-time"
+		},
+		{
+			"name": "M3Fail_E",
+			"description": "The expected time until machine 3 fails.",
+			"type": "exp-time"
+		},
+		{
+			"name": "M2Fail_Pb",
+			"description": "The probability that machine 2 fails within `T´ time units.",
+			"type": "prob-reach-time-bounded"
+		},
+		{
+			"name": "M3Fail_Pb",
+			"description": "The probability that machine 3 fails within `T´ time units.",
+			"type": "prob-reach-time-bounded"
+		}
+	],
+	"files": [
+		{
+			"file": "flexible-manufacturing.3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"M2Fail_S",
+				"M3Fail_S",
+				"M2Fail_E",
+				"M3Fail_E",
+				"M2Fail_Pb",
+				"M3Fail_Pb"
+			],
+			"file-parameter-values": {
+				"N": 3
+			},
+			"original": {
+				"language": "GreatSPN",
+				"files": [
+					"flexible-manufacturing.PNPRO",
+					"flexible-manufacturing.props",
+					"flexible-manufacturing.capacities"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-GSPN",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-gspn --gspnfile flexible-manufacturing.PNPRO --to-jani flexible-manufacturing.3.jani --prop flexible-manufacturing.props --capacitiesfile flexible-manufacturing.capacities --constants N=3"
+			}
+		},
+		{
+			"file": "flexible-manufacturing.9.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"M2Fail_S",
+				"M3Fail_S",
+				"M2Fail_E",
+				"M3Fail_E",
+				"M2Fail_Pb",
+				"M3Fail_Pb"
+			],
+			"file-parameter-values": {
+				"N": 9
+			},
+			"original": {
+				"language": "GreatSPN",
+				"files": [
+					"flexible-manufacturing.PNPRO",
+					"flexible-manufacturing.props",
+					"flexible-manufacturing.capacities"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-GSPN",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-gspn --gspnfile flexible-manufacturing.PNPRO --to-jani flexible-manufacturing.9.jani --prop flexible-manufacturing.props --capacitiesfile flexible-manufacturing.capacities --constants N=9"
+			}
+		},
+		{
+			"file": "flexible-manufacturing.21.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"M2Fail_S",
+				"M3Fail_S",
+				"M2Fail_E",
+				"M3Fail_E",
+				"M2Fail_Pb",
+				"M3Fail_Pb"
+			],
+			"file-parameter-values": {
+				"N": 21
+			},
+			"original": {
+				"language": "GreatSPN",
+				"files": [
+					"flexible-manufacturing.PNPRO",
+					"flexible-manufacturing.props",
+					"flexible-manufacturing.capacities"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-GSPN",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-gspn --gspnfile flexible-manufacturing.PNPRO --to-jani flexible-manufacturing.21.jani --prop flexible-manufacturing.props --capacitiesfile flexible-manufacturing.capacities --constants N=21"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "flexible-manufacturing.3-1",
+			"parameters": {
+				"N": 3,
+				"T": 1
+			},
+			"files": [
+				"flexible-manufacturing.3.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 2438
+				}
+			]
+		},
+		{
+			"id": "flexible-manufacturing.9-1",
+			"parameters": {
+				"N": 9,
+				"T": 1
+			},
+			"files": [
+				"flexible-manufacturing.9.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 315887
+				}
+			]
+		},
+		{
+			"id": "flexible-manufacturing.21-1",
+			"parameters": {
+				"N": 21,
+				"T": 1
+			},
+			"files": [
+				"flexible-manufacturing.21.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 2695484
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.3-1.2018-10-27.json",
+			"instance": "flexible-manufacturing.3-1"
+		},
+		{
+			"file": "results/Storm.9-1.2018-10-27.json",
+			"instance": "flexible-manufacturing.9-1"
+		},
+		{
+			"file": "results/Storm.21-1.2018-10-27.json",
+			"instance": "flexible-manufacturing.21-1"
+		}
+	]
+}

@@ -1,0 +1,464 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "readers-writers",
+	"name": "Readers and Writers System",
+	"formalism": "ma",
+	"version": 1,
+	"date": "2018-08-23",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-08-23",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Tim Quatmann",
+			"email": "tim.quatmann@cs.rwth-aachen.de"
+		}
+	],
+	"submitter": {
+		"name": "Tim Quatmann",
+		"email": "tim.quatmann@cs.rwth-aachen.de"
+	},
+	"source": "https://dl.acm.org/citation.cfm?id=561155",
+	"description": "GSPN Model of a readers and writers system based on the GSPN of [0], Figure 5.3. `K´ processes want to access a common resource either for reading of for writing. While writing requires exclusive access to the resource, reading can be done simultaneously. Each read or write access is followed by a network transfer phase. After completing the resource access, a process requests a new access either immediately or after an exponentially distributed delay.",
+	"notes": "standard GSPN example",
+	"original": {
+		"language": "GreatSPN"
+	},
+	"groups": [
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:performance",
+		"language:greatspn"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "K",
+			"kind": "file",
+			"description": "Number of processes",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "pr_many_requests",
+			"description": "The maximal probability that at some point more than 80% of the processes request either the resource or the network.",
+			"type": "prob-reach"
+		},
+		{
+			"name": "exp_time_many_requests",
+			"description": "The minimal expected time until more than 80% of the processes request either the resource or the network.",
+			"type": "exp-time"
+		},
+		{
+			"name": "pr_network",
+			"description": "The maximal probability that more processes request the network than the resource when first reaching a state where more than 80% of the processes are requesting.",
+			"type": "prob-reach"
+		},
+		{
+			"name": "prtb_many_requests",
+			"description": "The maximal probability that within 5 time units more than 80% of the processes request either the resource or the network.",
+			"type": "prob-reach-time-bounded"
+		}
+	],
+	"files": [
+		{
+			"file": "readers-writers.5.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"pr_many_requests",
+				"exp_time_many_requests",
+				"pr_network",
+				"prtb_many_requests"
+			],
+			"file-parameter-values": {
+				"K": 5
+			},
+			"original": {
+				"language": "GreatSPN",
+				"files": [
+					"readers-writers.pnpro",
+					"readers-writers.csl",
+					"readers-writers.capacities"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-GSPN",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-gspn --gspnfile readers-writers.pnpro --to-jani readers-writers.5.jani --prop readers-writers.csl --capacitiesfile readers-writers.capacities --constants K=5 --standard-compliant"
+			}
+		},
+		{
+			"file": "readers-writers.20.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"pr_many_requests",
+				"exp_time_many_requests",
+				"pr_network",
+				"prtb_many_requests"
+			],
+			"file-parameter-values": {
+				"K": 20
+			},
+			"original": {
+				"language": "GreatSPN",
+				"files": [
+					"readers-writers.pnpro",
+					"readers-writers.csl",
+					"readers-writers.capacities"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-GSPN",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-gspn --gspnfile readers-writers.pnpro --to-jani readers-writers.20.jani --prop readers-writers.csl --capacitiesfile readers-writers.capacities --constants K=20 --standard-compliant"
+			}
+		},
+		{
+			"file": "readers-writers.35.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"pr_many_requests",
+				"exp_time_many_requests",
+				"pr_network",
+				"prtb_many_requests"
+			],
+			"file-parameter-values": {
+				"K": 35
+			},
+			"original": {
+				"language": "GreatSPN",
+				"files": [
+					"readers-writers.pnpro",
+					"readers-writers.csl",
+					"readers-writers.capacities"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-GSPN",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-gspn --gspnfile readers-writers.pnpro --to-jani readers-writers.35.jani --prop readers-writers.csl --capacitiesfile readers-writers.capacities --constants K=35 --standard-compliant"
+			}
+		},
+		{
+			"file": "readers-writers.40.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"pr_many_requests",
+				"exp_time_many_requests",
+				"pr_network",
+				"prtb_many_requests"
+			],
+			"file-parameter-values": {
+				"K": 40
+			},
+			"original": {
+				"language": "GreatSPN",
+				"files": [
+					"readers-writers.pnpro",
+					"readers-writers.csl",
+					"readers-writers.capacities"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-GSPN",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-gspn --gspnfile readers-writers.pnpro --to-jani readers-writers.40.jani --prop readers-writers.csl --capacitiesfile readers-writers.capacities --constants K=40 --standard-compliant"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "readers-writers.5",
+			"parameters": {
+				"K": 5
+			},
+			"files": [
+				"readers-writers.5.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 1609
+				}
+			],
+			"reference-results": [
+				{
+					"property": "pr_many_requests",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani readers-writers.5.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5.2018-10-03.json",
+					"date": "2018-10-03"
+				},
+				{
+					"property": "exp_time_many_requests",
+					"value": {
+						"num": "957243805203889665971913968351286930584262258261937840396892673655347015541763074378053119970506483264608299408760626834162029985341958950793571079120856379188198522314600894348247547161760266979364315588767485863679454418542786352078834352737651231215658222861647",
+						"den": "3639300696105733895475396422590525469413281692684669636522983858982376303903906405959608743424708841082210676410520857771433992787975085184765941162603736347410512666347734109467311297041100895317051441617417355628596685681370084459269760924711958024459343380000",
+						"approx": 263.0295996778164
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani readers-writers.5.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5.2018-10-03.json",
+					"date": "2018-10-03"
+				},
+				{
+					"property": "pr_network",
+					"value": {
+						"num": "391492683134741004487826436814919764940155664069111182904512881333520891190917336158202972846366268688781241832590043113303805154763471672534706566483330743000715314474359539534727797465632922295966842479317916137965611995414377246598693913650606339862475",
+						"den": "1237857379627800644719522592717865805922884929484581509021423081286522552348267485020275082797520013973541046398136346180759861492508532375770728286599910322248473696036644254920854182667041120856139946128373250213808396490261933489547537729493863273625627",
+						"approx": 0.31626638866300993
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani readers-writers.5.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5.2018-10-03.json",
+					"date": "2018-10-03"
+				}
+			]
+		},
+		{
+			"id": "readers-writers.20",
+			"parameters": {
+				"K": 20
+			},
+			"files": [
+				"readers-writers.20.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 1903108
+				}
+			],
+			"reference-results": [
+				{
+					"property": "pr_many_requests",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani readers-writers.20.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.20.2018-10-03.json",
+					"date": "2018-10-03"
+				}
+			]
+		},
+		{
+			"id": "readers-writers.35",
+			"parameters": {
+				"K": 35
+			},
+			"files": [
+				"readers-writers.35.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 46490557
+				}
+			],
+			"reference-results": [
+				{
+					"property": "pr_many_requests",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani readers-writers.35.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.35.2018-10-03.json",
+					"date": "2018-10-03"
+				}
+			]
+		},
+		{
+			"id": "readers-writers.40",
+			"parameters": {
+				"K": 40
+			},
+			"files": [
+				"readers-writers.40.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 100949015
+				}
+			],
+			"reference-results": [
+				{
+					"property": "pr_many_requests",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani readers-writers.40.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.40.2018-10-03.json",
+					"date": "2018-10-03"
+				},
+				{
+					"property": "exp_time_many_requests",
+					"value": {
+						"lower": 3.7292673366270734,
+						"upper": 3.7292673373729266
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"sound"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani readers-writers.40.jani --janiproperty exp_time_many_requests  --timemem --sound --precision 1e-10"
+					},
+					"note": "Storm/sound",
+					"run": "results/Storm.sound.40.2018-12-03.json",
+					"date": "2018-12-03"
+				},
+				{
+					"property": "prtb_many_requests",
+					"value": {
+						"lower": 0.828884315310102,
+						"upper": 0.828884415310101
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "mcsta",
+						"version": "3.0.86",
+						"command": "mcsta.exe readers-writers.40.jani -S Memory --p1 -O mcsta.40.json Json -Y"
+					},
+					"note": "mcsta",
+					"needs-review": "interval reported, but note 'mcsta' does not say the method was sound",
+					"run": "results/mcsta.40.json",
+					"date": "2018-08-30"
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/mcsta.5.json",
+			"instance": "readers-writers.5"
+		},
+		{
+			"file": "results/Storm.5.json",
+			"instance": "readers-writers.5"
+		},
+		{
+			"file": "results/mcsta.20.json",
+			"instance": "readers-writers.20"
+		},
+		{
+			"file": "results/Storm.20.json",
+			"instance": "readers-writers.20"
+		},
+		{
+			"file": "results/mcsta.35.json",
+			"instance": "readers-writers.35"
+		},
+		{
+			"file": "results/Storm.35.json",
+			"instance": "readers-writers.35"
+		},
+		{
+			"file": "results/mcsta.40.json",
+			"instance": "readers-writers.40",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.40.json",
+			"instance": "readers-writers.40"
+		},
+		{
+			"file": "results/Storm.exact.5.2018-10-03.json",
+			"instance": "readers-writers.5",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.20.2018-10-03.json",
+			"instance": "readers-writers.20",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.35.2018-10-03.json",
+			"instance": "readers-writers.35",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.40.2018-10-03.json",
+			"instance": "readers-writers.40",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.sound.40.2018-12-03.json",
+			"instance": "readers-writers.40",
+			"reference": true
+		}
+	]
+}

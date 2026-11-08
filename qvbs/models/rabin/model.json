@@ -1,0 +1,264 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "rabin",
+	"name": "Rabin Mutual Exclusion Protocol",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2018-11-12",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-11-12",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Michael O. Rabin",
+			"email": "rabin@seas.harvard.edu"
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "https://doi.org/10.1016/0022-0000(82)90010-1",
+	"description": "This is a PRISM case study [1]. A mutual exclusion protocol describes a set of agents trying to access a shared resource, which can only be used by a single agent at once. Rabin's protocol is implemented using bounded waiting. See [2] for more details.",
+	"references": [
+		"https://doi.org/10.1109/QEST.2012.14",
+		"https://www.prismmodelchecker.org/casestudies/rabin.php"
+	],
+	"notes": "PRISM case study",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:distributed-algorithms",
+		"language:prism",
+		"suite:prism-case-studies"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"description": "Number of agents",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "live",
+			"description": "The maximal probability that the critical section is eventually reached by one of the waiting processes.",
+			"type": "prob-reach"
+		}
+	],
+	"files": [
+		{
+			"file": "rabin.3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"live"
+			],
+			"file-parameter-values": {
+				"N": 3
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"rabin.3.prism",
+					"rabin.3.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.1 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm --prism rabin.3.prism --prop rabin.3.props --prism2jani --jani-output rabin.3.jani"
+			}
+		},
+		{
+			"file": "rabin.5.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"live"
+			],
+			"file-parameter-values": {
+				"N": 5
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"rabin.5.prism",
+					"rabin.5.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.1 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm --prism rabin.5.prism --prop rabin.5.props --prism2jani --jani-output rabin.5.jani"
+			}
+		},
+		{
+			"file": "rabin.10.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"live"
+			],
+			"file-parameter-values": {
+				"N": 10
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"rabin.10.prism",
+					"rabin.10.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.1 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm --prism rabin.10.prism --prop rabin.10.props --prism2jani --jani-output rabin.10.jani"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "rabin.3",
+			"parameters": {
+				"N": 3
+			},
+			"files": [
+				"rabin.3.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 1088
+				}
+			],
+			"reference-results": [
+				{
+					"property": "live",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani rabin.3.jani --janiproperty  --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.3.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "rabin.5",
+			"parameters": {
+				"N": 5
+			},
+			"files": [
+				"rabin.5.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 157464
+				}
+			],
+			"reference-results": [
+				{
+					"property": "live",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani rabin.5.jani --janiproperty  --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "rabin.10",
+			"parameters": {
+				"N": 10
+			},
+			"files": [
+				"rabin.10.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"note": "Storm/dd",
+					"states": 358055586147376
+				}
+			],
+			"reference-results": [
+				{
+					"property": "live",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						]
+					},
+					"note": "Storm/exact"
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/mcsta.3.2018-11-13.json",
+			"instance": "rabin.3"
+		},
+		{
+			"file": "results/mcsta.5.2018-11-13.json",
+			"instance": "rabin.5"
+		},
+		{
+			"file": "results/Storm.exact.3.2018-11-22.json",
+			"instance": "rabin.3",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.5.2018-11-22.json",
+			"instance": "rabin.5",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.dd.exact.10.2018-11-26.json",
+			"instance": "rabin.10",
+			"reference": true
+		}
+	]
+}

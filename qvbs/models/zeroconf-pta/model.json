@@ -1,0 +1,187 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "zeroconf-pta",
+	"name": "IPv4 Zeroconf Protocol PTA",
+	"formalism": "pta",
+	"version": 1,
+	"date": "2018-10-11",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-11",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Stuart Cheshire",
+			"email": ""
+		},
+		{
+			"name": "Bernard Aboba",
+			"email": "bernarda@microsoft.com"
+		},
+		{
+			"name": "Erik Guttman",
+			"email": ""
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "https://www.rfc-editor.org/info/rfc3927",
+	"description": "This is a PRISM case study [1]. Upon being connected to the network, a device is first required to choose randomly an IP address from a pool of 65024 available addresses. Then the device sends messages to the other devices connected to the network, asking whether any of those devices are currently using the chosen IP address. If no reply is received even after the devices resend such messages three more times, then the device starts using the IP address, initially sending two more messages asserting that the device is claiming the address. `probes_max´ is the maximal number of probes allowed. See [2] for more details",
+	"references": [
+		"https://doi.org/10.1109/QEST.2012.14",
+		"http://www.prismmodelchecker.org/casestudies/zeroconf.php"
+	],
+	"notes": "PRISM benchmark",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:protocol",
+		"family:zeroconf",
+		"language:prism",
+		"suite:prism-benchmark-suite"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "T",
+			"kind": "open",
+			"description": "Time bound for properties",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "deadline",
+			"description": "The maximum probability of configuring IP address incorrectly by time `T´.",
+			"type": "prob-reach-time-bounded"
+		},
+		{
+			"name": "incorrect",
+			"description": "The maximum probability of configuring IP address incorrectly.",
+			"type": "prob-reach"
+		}
+	],
+	"files": [
+		{
+			"file": "zeroconf-pta.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"deadline",
+				"incorrect"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"zeroconf-pta.prism",
+					"zeroconf-pta.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism zeroconf-pta.prism --tojani zeroconf-pta.jani --prop zeroconf-pta.props --globalvars"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "zeroconf-pta.100",
+			"parameters": {
+				"T": 100
+			},
+			"files": [
+				"zeroconf-pta.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 498
+				}
+			]
+		},
+		{
+			"id": "zeroconf-pta.150",
+			"parameters": {
+				"T": 150
+			},
+			"files": [
+				"zeroconf-pta.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 498
+				}
+			]
+		},
+		{
+			"id": "zeroconf-pta.200",
+			"parameters": {
+				"T": 200
+			},
+			"files": [
+				"zeroconf-pta.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 498
+				}
+			],
+			"reference-results": [
+				{
+					"property": "incorrect",
+					"value": {
+						"num": "130321",
+						"den": "100130321",
+						"approx": 0.001301513854130159
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani converted_zeroconf-pta.jani --janiproperty incorrect  --timemem --exact"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.200.2018-12-03.json",
+					"date": "2018-12-03"
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/mcsta.100.2018-11-22.json",
+			"instance": "zeroconf-pta.100"
+		},
+		{
+			"file": "results/mcsta.150.2018-11-22.json",
+			"instance": "zeroconf-pta.150"
+		},
+		{
+			"file": "results/mcsta.200.2018-11-22.json",
+			"instance": "zeroconf-pta.200"
+		},
+		{
+			"file": "results/Storm.exact.200.2018-12-03.json",
+			"instance": "zeroconf-pta.200",
+			"reference": true
+		}
+	]
+}

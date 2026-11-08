@@ -1,0 +1,243 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "blocksworld",
+	"name": "Blocksworld",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2018-07-31",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-07-31",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Marcel Steinmetz",
+			"email": "steinmetz@cs.uni-saarland.de"
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "https://doi.org/10.1016/0004-3702(92)90028-V",
+	"description": "An IPPC 2008 [1] model of the blocks world. A set of `n´ wooden blocks is sitting on a table. Several vertical stacks should be build but only one block which does not have a block on top can be moved at a time.",
+	"references": [
+		"http://icaps-conference.org/ipc2008/probabilistic/wiki/index.php/Results.html"
+	],
+	"notes": "IPPC 2008 benchmark",
+	"original": {
+		"language": "PPDDL"
+	},
+	"groups": [
+		"domain:planning",
+		"family:blocksworld",
+		"language:ppddl",
+		"suite:ippc-2008"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "n",
+			"kind": "file",
+			"description": "Number of blocks",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "goal",
+			"type": "prob-reach",
+			"description": "The maximum probability to reach the desired stacking order of the blocks."
+		}
+	],
+	"files": [
+		{
+			"file": "blocksworld.5.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal"
+			],
+			"file-parameter-values": {
+				"n": 5
+			},
+			"original": {
+				"language": "PPDDL",
+				"files": [
+					"p01-c0-C0-g1-n5-domain.pddl",
+					"p01-c0-C0-g1-n5-problem.pddl"
+				]
+			},
+			"conversion": {
+				"tool": "ppddl2jani",
+				"version": "31.07.2018",
+				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
+				"command": "ppddl2jani.py p01-c0-C0-g1-n5-domain.pddl p01-c0-C0-g1-n5-problem.pddl --jani blocksworld.5.jani"
+			}
+		},
+		{
+			"file": "blocksworld.10.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal"
+			],
+			"file-parameter-values": {
+				"n": 10
+			},
+			"original": {
+				"language": "PPDDL",
+				"files": [
+					"p05-c0-C0-g1-n10-domain.pddl",
+					"p05-c0-C0-g1-n10-problem.pddl"
+				]
+			},
+			"conversion": {
+				"tool": "ppddl2jani",
+				"version": "31.07.2018",
+				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
+				"command": "ppddl2jani.py p05-c0-C0-g1-n10-domain.pddl p05-c0-C0-g1-n10-problem.pddl --jani blocksworld.10.jani"
+			}
+		},
+		{
+			"file": "blocksworld.14.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal"
+			],
+			"file-parameter-values": {
+				"n": 14
+			},
+			"original": {
+				"language": "PPDDL",
+				"files": [
+					"p09-c0-C0-g1-n14-domain.pddl",
+					"p09-c0-C0-g1-n14-problem.pddl"
+				]
+			},
+			"conversion": {
+				"tool": "ppddl2jani",
+				"version": "31.07.2018",
+				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
+				"command": "ppddl2jani.py p09-c0-C0-g1-n14-domain.pddl p09-c0-C0-g1-n14-problem.pddl --jani blocksworld.14.jani"
+			}
+		},
+		{
+			"file": "blocksworld.18.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal"
+			],
+			"file-parameter-values": {
+				"n": 18
+			},
+			"original": {
+				"language": "PPDDL",
+				"files": [
+					"p13-c0-C0-g1-n18-domain.pddl",
+					"p13-c0-C0-g1-n18-problem.pddl"
+				]
+			},
+			"conversion": {
+				"tool": "ppddl2jani",
+				"version": "31.07.2018",
+				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
+				"command": "ppddl2jani.py p13-c0-C0-g1-n18-domain.pddl p13-c0-C0-g1-n18-problem.pddl --jani blocksworld.18.jani"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "blocksworld.5",
+			"parameters": {
+				"n": 5
+			},
+			"files": [
+				"blocksworld.5.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 1125
+				},
+				{
+					"tool": "Storm",
+					"states": 1125
+				}
+			],
+			"reference-results": [
+				{
+					"property": "goal",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani blocksworld.5.jani --janiproperty --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5.2018-10-03.json",
+					"date": "2018-10-03"
+				}
+			]
+		},
+		{
+			"id": "blocksworld.10",
+			"parameters": {
+				"n": 10
+			},
+			"files": [
+				"blocksworld.10.jani"
+			]
+		},
+		{
+			"id": "blocksworld.14",
+			"parameters": {
+				"n": 14
+			},
+			"files": [
+				"blocksworld.14.jani"
+			]
+		},
+		{
+			"id": "blocksworld.18",
+			"parameters": {
+				"n": 18
+			},
+			"files": [
+				"blocksworld.18.jani"
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/mcsta.5.json",
+			"instance": "blocksworld.5"
+		},
+		{
+			"file": "results/Storm.exact.5.2018-10-03.json",
+			"instance": "blocksworld.5",
+			"reference": true
+		}
+	]
+}

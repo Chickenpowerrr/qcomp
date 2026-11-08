@@ -1,0 +1,333 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "erlang",
+	"name": "Erlang Stages",
+	"formalism": "ma",
+	"version": 2,
+	"date": "2018-10-24",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-08-13",
+			"notes": "Initial version."
+		},
+		{
+			"version": 2,
+			"date": "2018-10-24",
+			"notes": "Added properties `PmaxReachBound´ and `SmaxNotReach´."
+		}
+	],
+	"authors": [
+		{
+			"name": "Yuliya Butkova",
+			"email": "butkova@depend.uni-saarland.de"
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "https://doi.org/10.1007/978-3-642-12002-2_5",
+	"description": "A simple interactive Markov chain model where the goal state can be reached via a path with an Erlang(`K´, `R´)-distributed delay. The original model was translated from a MAPA file.",
+	"references": [],
+	"notes": "scalable sanity check model",
+	"original": {
+		"language": "Modest"
+	},
+	"groups": [
+		"domain:synthetic",
+		"language:modest"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "K",
+			"kind": "open",
+			"description": "The shape parameter of the Erlang distribution",
+			"type": "positive integer"
+		},
+		{
+			"name": "R",
+			"kind": "open",
+			"description": "The rate parameter of the Erlang distribution",
+			"type": "positive real number"
+		},
+		{
+			"name": "TIME_BOUND",
+			"kind": "open",
+			"description": "The time bound for property PminReachBound",
+			"type": "positive real number"
+		}
+	],
+	"properties": [
+		{
+			"name": "PminReach",
+			"type": "prob-reach",
+			"description": "The minimum probability to reach the goal state."
+		},
+		{
+			"name": "TminReach",
+			"type": "exp-time",
+			"description": "The minimum expected time to reach the goal state."
+		},
+		{
+			"name": "PmaxReachBound",
+			"type": "prob-reach-time-bounded",
+			"description": "The minimum probability to reach the goal state within the TIME-BOUND."
+		},
+		{
+			"name": "SmaxNotReach",
+			"description": "Long-run probability that goal is not reached.",
+			"type": "steady-state-prob"
+		}
+	],
+	"files": [
+		{
+			"file": "erlang.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"PminReach",
+				"TminReach",
+				"PmaxReachBound",
+				"SmaxNotReach"
+			],
+			"original": {
+				"language": "Modest",
+				"files": [
+					"erlang.modest"
+				]
+			},
+			"conversion": {
+				"tool": "moconv",
+				"version": "3.0.90",
+				"url": "http://www.modestchecker.net/",
+				"command": "moconv.exe erlang.modest -O erlang.jani"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "erlang.10-10-5",
+			"parameters": {
+				"K": 10,
+				"R": 10,
+				"TIME_BOUND": 5
+			},
+			"files": [
+				"erlang.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 29
+				},
+				{
+					"tool": "Storm",
+					"states": 67
+				}
+			],
+			"reference-results": [
+				{
+					"property": "PminReach",
+					"value": {
+						"num": "1",
+						"den": "2",
+						"approx": 0.5
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani erlang.jani --janiproperty --constants K=10,R=10 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.10-10.2018-10-03.json",
+					"date": "2018-10-03"
+				},
+				{
+					"property": "TminReach",
+					"value": 2,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani erlang.jani --janiproperty --constants K=10,R=10 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.10-10.2018-10-03.json",
+					"date": "2018-10-03"
+				}
+			]
+		},
+		{
+			"id": "erlang.5000-10-5",
+			"parameters": {
+				"K": 5000,
+				"R": 10,
+				"TIME_BOUND": 5
+			},
+			"files": [
+				"erlang.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 10009
+				},
+				{
+					"tool": "Storm",
+					"states": 20027
+				}
+			],
+			"reference-results": [
+				{
+					"property": "PminReach",
+					"value": {
+						"num": "1",
+						"den": "2",
+						"approx": 0.5
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani erlang.jani --janiproperty --constants K=5000,R=10 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5000-10.2018-10-03.json",
+					"date": "2018-10-03"
+				},
+				{
+					"property": "TminReach",
+					"value": 501,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani erlang.jani --janiproperty --constants K=5000,R=10 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5000-10.2018-10-03.json",
+					"date": "2018-10-03"
+				}
+			]
+		},
+		{
+			"id": "erlang.5000-100-5",
+			"parameters": {
+				"K": 5000,
+				"R": 100,
+				"TIME_BOUND": 5
+			},
+			"files": [
+				"erlang.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 10009
+				}
+			]
+		},
+		{
+			"id": "erlang.5000-100-50",
+			"parameters": {
+				"K": 5000,
+				"R": 100,
+				"TIME_BOUND": 50
+			},
+			"files": [
+				"erlang.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 10009
+				},
+				{
+					"tool": "Storm",
+					"states": 20027
+				}
+			],
+			"reference-results": [
+				{
+					"property": "PminReach",
+					"value": {
+						"num": "1",
+						"den": "2",
+						"approx": 0.5
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						]
+					},
+					"note": "Storm/exact"
+				},
+				{
+					"property": "TminReach",
+					"value": 51,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						]
+					},
+					"note": "Storm/exact"
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/mcsta.10-10-5.2018-10-24.json",
+			"instance": "erlang.10-10-5"
+		},
+		{
+			"file": "results/mcsta.5000-10-5.2018-10-24.json",
+			"instance": "erlang.5000-10-5"
+		},
+		{
+			"file": "results/mcsta.5000-100-5.2018-10-24.json",
+			"instance": "erlang.5000-100-5"
+		},
+		{
+			"file": "results/mcsta.5000-100-50.2018-10-24.json",
+			"instance": "erlang.5000-100-50"
+		},
+		{
+			"file": "results/Storm.exact.10-10.2018-10-03.json",
+			"instance": "erlang.10-10-5",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.5000-10.2018-10-03.json",
+			"instance": "erlang.5000-10-5",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.5000-100.2018-10-03.json",
+			"instance": null,
+			"reference": true
+		}
+	]
+}

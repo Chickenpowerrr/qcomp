@@ -1,0 +1,278 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "kanban",
+	"name": "Kanban Manufacturing System",
+	"formalism": "ctmc",
+	"version": 1,
+	"date": "2018-10-11",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-11",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Gianfranco Ciardo",
+			"email": "ciardo@iastate.edu"
+		},
+		{
+			"name": "Marco Tilgner",
+			"email": "marco@is.titech.ac.jp"
+		}
+	],
+	"submitter": {
+		"name": "Tim Quatmann",
+		"email": "tim.quatmann@cs.rwth-aachen.de"
+	},
+	"source": "http://www.dtic.mil/dtic/tr/fulltext/u2/a311983.pdf",
+	"description": "This is a PRISM case study [1]. Kanban is a scheduling system for lean manufacturing and just-in-time manufacturing which coordinates the transport of pallets and the job scheduling between machines with a ticket system. Each machine can process `t´ parts, i.e. there are `t´ tickets available. See [2] for more details",
+	"references": [
+		"https://doi.org/10.1109/QEST.2012.14",
+		"http://www.prismmodelchecker.org/casestudies/kanban.php"
+	],
+	"notes": "PRISM benchmark",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:manufacturing",
+		"language:prism",
+		"suite:prism-benchmark-suite"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "t",
+			"kind": "open",
+			"description": "Maximal number of jobs per machine",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "throughput",
+			"description": "The expected throughput of the system.",
+			"type": "steady-state-reward"
+		}
+	],
+	"files": [
+		{
+			"file": "kanban.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"throughput"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"kanban.prism",
+					"kanban.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism kanban.prism --tojani kanban.jani --prop kanban.props --globalvars --prismcompat"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "kanban.1",
+			"parameters": {
+				"t": 1
+			},
+			"files": [
+				"kanban.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 160
+				}
+			],
+			"reference-results": [
+				{
+					"property": "throughput",
+					"value": {
+						"num": "113237255213395163953677015242972426399989689654967642609491830216061334090202313396984106738516704120069048184391587092670711590526535239899047608853509681914074220789038015289373871985431257486278",
+						"den": "1223067474012215838745994023624181143448435715858923491568712969277184634645504346456117443333632535902774869182827010789201972713368729205674432492059242349591780604188152950845769793378621446766887",
+						"approx": 0.0925846346333826
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani kanban.jani --janiproperty --constants t=1 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.1.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "kanban.2",
+			"parameters": {
+				"t": 2
+			},
+			"files": [
+				"kanban.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 4600
+				}
+			]
+		},
+		{
+			"id": "kanban.3",
+			"parameters": {
+				"t": 3
+			},
+			"files": [
+				"kanban.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 58400
+				}
+			]
+		},
+		{
+			"id": "kanban.4",
+			"parameters": {
+				"t": 4
+			},
+			"files": [
+				"kanban.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 454475
+				}
+			]
+		},
+		{
+			"id": "kanban.5",
+			"parameters": {
+				"t": 5
+			},
+			"files": [
+				"kanban.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 2546432
+				}
+			],
+			"reference-results": [
+				{
+					"property": "throughput",
+					"value": {
+						"lower": 0.3071247592692875,
+						"upper": 0.3071247593307125
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"sound"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani kanban.jani --janiproperty  --constants t=5  --timemem --sound --precision 1e-10 --to-nondet"
+					},
+					"note": "Storm/sound",
+					"run": "results/Storm.sound.5.2018-12-03.json",
+					"date": "2018-12-03"
+				}
+			]
+		},
+		{
+			"id": "kanban.6",
+			"parameters": {
+				"t": 6
+			},
+			"files": [
+				"kanban.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 11261376
+				}
+			]
+		},
+		{
+			"id": "kanban.7",
+			"parameters": {
+				"t": 7
+			},
+			"files": [
+				"kanban.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 41644800
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.1.2018-10-16.json",
+			"instance": "kanban.1"
+		},
+		{
+			"file": "results/Storm.2.2018-10-16.json",
+			"instance": "kanban.2"
+		},
+		{
+			"file": "results/Storm.3.2018-10-16.json",
+			"instance": "kanban.3"
+		},
+		{
+			"file": "results/Storm.4.2018-10-16.json",
+			"instance": "kanban.4"
+		},
+		{
+			"file": "results/Storm.5.2018-10-16.json",
+			"instance": "kanban.5"
+		},
+		{
+			"file": "results/Storm.6.2018-10-16.json",
+			"instance": "kanban.6"
+		},
+		{
+			"file": "results/Storm.7.2018-10-16.json",
+			"instance": "kanban.7"
+		},
+		{
+			"file": "results/Storm.exact.1.2018-10-17.json",
+			"instance": "kanban.1",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.sound.5.2018-12-03.json",
+			"instance": "kanban.5",
+			"reference": true
+		}
+	]
+}

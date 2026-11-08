@@ -1,0 +1,144 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "speed-ind",
+	"name": "Genetic Muller C-Element Speed Independent Design",
+	"formalism": "ctmc",
+	"version": 1,
+	"date": "2018-10-26",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-26",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Curtis Madsen",
+			"email": "ckmadsen@bu.edu"
+		},
+		{
+			"name": "Zhen Zhang",
+			"email": "zhen.zhang@usu.edu"
+		},
+		{
+			"name": "Nicholas Roehner",
+			"email": "nicholas.roehner@raytheon.com"
+		},
+		{
+			"name": "Chris Winstead",
+			"email": "chris.winstead@usu.edu"
+		},
+		{
+			"name": "Chris Myers",
+			"email": "myers@ece.utah.edu"
+		}
+	],
+	"submitter": {
+		"name": "Zhen Zhang",
+		"email": "zhen.zhang@usu.edu"
+	},
+	"source": "http://doi.acm.org/10.1145/2644817",
+	"description": "This is a genetic circuit model for the Muller C-element (speed independent design). C-elements are critical state-holding gates commonly used by asynchronous designers to coordinate parallel processes. In a two-input C-element, its output goes high when both inputs are high, goes low when both inputs are low, and retains its previous state when the inputs are mixed. The inputs are IPTG and aTc and the output is GFP.",
+	"references": [],
+	"notes": "biological model",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:biology",
+		"family:muller-c-element",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "T",
+			"kind": "open",
+			"description": "Time parameter for properties",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "change_state",
+			"description": "Probability that the toggle switch changes state erroneously within `T´ time units.",
+			"type": "prob-reach-time-bounded"
+		}
+	],
+	"files": [
+		{
+			"file": "speed-ind.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"change_state"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"speed-ind.prism",
+					"speed-ind.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "Storm 1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism speed-ind.prism --tojani speed-ind.jani -jprop --prismcompat --prop speed-ind.props --globalvars"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "speed-ind.2100",
+			"parameters": {
+				"T": 2100
+			},
+			"files": [
+				"speed-ind.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 743424
+				}
+			],
+			"reference-results": [
+				{
+					"property": "change_state",
+					"value": {
+						"lower": 0.04229449788,
+						"upper": 0.04229449808
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "Storm",
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani speed-ind.jani --janiproperty --constants T=2100  --timemem"
+					},
+					"note": "Storm",
+					"needs-review": "interval reported, but note 'Storm' does not say the method was sound",
+					"run": "results/Storm.2100.2018-10-30.json",
+					"date": "2018-10-30"
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.2100.2018-10-30.json",
+			"instance": "speed-ind.2100"
+		},
+		{
+			"file": "results/Storm.2100.2018-11-29.json",
+			"instance": "speed-ind.2100",
+			"reference": true
+		}
+	]
+}

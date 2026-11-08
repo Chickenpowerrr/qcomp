@@ -1,0 +1,381 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "ij",
+	"name": "Israeli Jalfon Randomized Self-Stabilizing",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2018-11-12",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-11-12",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Amos Israeli",
+			"email": "amos@netanya.ac.il"
+		},
+		{
+			"name": "Marc Jalfon",
+			"email": ""
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "https://doi.org/10.1145/93385.93409",
+	"description": "This is a PRISM case study [1]. A self-stabilizing protocol for a network of processes is a protocol which, when started from some possibly illegal start configuration, returns to a legal/stable configuration without any outside intervention within some finite number of steps. In this randomized self-stabilizing algorithm, the configuration is stable when there is exactly one process designated as privileged, i.e., which has a token. This token should be passed around the ring forever in a fair manner. See [2] for more details.",
+	"references": [
+		"https://doi.org/10.1109/QEST.2012.14",
+		"https://www.prismmodelchecker.org/casestudies/self-stabilisation.php"
+	],
+	"notes": "PRISM case study",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:distributed-algorithms",
+		"language:prism",
+		"suite:prism-case-studies"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "num_tokens_var",
+			"kind": "file",
+			"description": "Number of tokens and processes",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "stable",
+			"description": "The maximal probability to finally reach a stable state.",
+			"type": "prob-reach"
+		}
+	],
+	"files": [
+		{
+			"file": "ij.3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"stable"
+			],
+			"file-parameter-values": {
+				"num_tokens_var": 3
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"ij.3.prism",
+					"ij.3.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.1 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm --prism ij.3.prism --prop ij.3.props --prism2jani --jani-output ij.3.jani"
+			}
+		},
+		{
+			"file": "ij.10.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"stable"
+			],
+			"file-parameter-values": {
+				"num_tokens_var": 10
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"ij.10.prism",
+					"ij.10.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.1 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm --prism ij.10.prism --prop ij.10.props --prism2jani --jani-output ij.10.jani"
+			}
+		},
+		{
+			"file": "ij.20.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"stable"
+			],
+			"file-parameter-values": {
+				"num_tokens_var": 20
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"ij.20.prism",
+					"ij.20.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.1 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm --prism ij.20.prism --prop ij.20.props --prism2jani --jani-output ij.20.jani"
+			}
+		},
+		{
+			"file": "ij.30.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"stable"
+			],
+			"file-parameter-values": {
+				"num_tokens_var": 30
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"ij.30.prism",
+					"ij.30.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.1 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm --prism ij.30.prism --prop ij.30.props --prism2jani --jani-output ij.30.jani"
+			}
+		},
+		{
+			"file": "ij.40.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"stable"
+			],
+			"file-parameter-values": {
+				"num_tokens_var": 40
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"ij.40.prism",
+					"ij.40.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.1 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm --prism ij.40.prism --prop ij.40.props --prism2jani --jani-output ij.40.jani"
+			}
+		},
+		{
+			"file": "ij.50.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"stable"
+			],
+			"file-parameter-values": {
+				"num_tokens_var": 50
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"ij.50.prism",
+					"ij.50.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.1 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm --prism ij.50.prism --prop ij.50.props --prism2jani --jani-output ij.50.jani"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "ij.3",
+			"parameters": {
+				"num_tokens_var": 3
+			},
+			"files": [
+				"ij.3.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 7
+				}
+			],
+			"reference-results": [
+				{
+					"property": "stable",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani ij.3.jani --janiproperty  --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.3.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "ij.10",
+			"parameters": {
+				"num_tokens_var": 10
+			},
+			"files": [
+				"ij.10.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 1023
+				}
+			],
+			"reference-results": [
+				{
+					"property": "stable",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani ij.10.jani --janiproperty  --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.10.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "ij.20",
+			"parameters": {
+				"num_tokens_var": 20
+			},
+			"files": [
+				"ij.20.jani"
+			],
+			"statistics": [
+				{
+					"tool": "mcsta",
+					"states": 1048575
+				}
+			],
+			"reference-results": [
+				{
+					"property": "stable",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani ij.20.jani --janiproperty  --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.20.2018-11-22.json",
+					"date": "2018-11-22"
+				}
+			]
+		},
+		{
+			"id": "ij.30",
+			"parameters": {
+				"num_tokens_var": 30
+			},
+			"files": [
+				"ij.30.jani"
+			]
+		},
+		{
+			"id": "ij.40",
+			"parameters": {
+				"num_tokens_var": 40
+			},
+			"files": [
+				"ij.40.jani"
+			]
+		},
+		{
+			"id": "ij.50",
+			"parameters": {
+				"num_tokens_var": 50
+			},
+			"files": [
+				"ij.50.jani"
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/mcsta.3.2018-11-13.json",
+			"instance": "ij.3"
+		},
+		{
+			"file": "results/mcsta.10.2018-11-13.json",
+			"instance": "ij.10"
+		},
+		{
+			"file": "results/mcsta.20.2018-11-13.json",
+			"instance": "ij.20"
+		},
+		{
+			"file": "results/Storm.exact.3.2018-11-22.json",
+			"instance": "ij.3",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.10.2018-11-22.json",
+			"instance": "ij.10",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.20.2018-11-22.json",
+			"instance": "ij.20",
+			"reference": true
+		}
+	]
+}

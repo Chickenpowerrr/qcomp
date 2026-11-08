@@ -1,0 +1,157 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "csma_abst-pta",
+	"name": "IEEE 802.3 CSMA/CD Protocol PTA (abstract model)",
+	"formalism": "pta",
+	"version": 2,
+	"date": "2021-02-17",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-11",
+			"notes": "Initial version."
+		},
+		{
+			"version": 2,
+			"date": "2021-02-17",
+			"notes": "Fixed type error of power expressions in JANI code."
+		}
+	],
+	"authors": [
+		{
+			"name": "IEEE"
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "http://www.cs.bilkent.edu.tr/~tugrul/CS518/Papers/802.3-2000.pdf",
+	"description": "This is a PRISM case study [1]. The CSMA/CD (Carrier Sense, Multiple Access with Collision Detection) IEEE protocol is designed for networks with a single channel and specifies the behaviour of `N´ stations with the aim of minimising simultaneous use of the channel (data collision). When a station has data to send, it listens to the medium, after which, if the medium was free (no one transmitting), the station starts to send its data. On the other hand, if the medium was sensed busy, the station waits a random amount of time and then repeats this process. `K´ is the maximum backoff count. The model we consider here is a probabilistic extension of the timed automata model given in [3]. The `_abst´ version is an abstraction of the original full version of this model. See [2] for more details",
+	"references": [
+		"https://doi.org/10.1109/QEST.2012.14",
+		"http://www.prismmodelchecker.org/casestudies/csma.php"
+	],
+	"notes": "PRISM benchmark",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:protocol",
+		"family:csma",
+		"language:prism",
+		"suite:prism-benchmark-suite"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "K",
+			"kind": "open",
+			"description": "Maximum backoff count",
+			"type": "positive integer"
+		},
+		{
+			"name": "T",
+			"kind": "open",
+			"description": "Time bound for properties",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "deadline_max",
+			"description": "The maximum probability that both stations have sent their packets within time `T´.",
+			"type": "prob-reach-time-bounded"
+		},
+		{
+			"name": "deadline_min",
+			"description": "The minimum probability that both stations have sent their packets within time `T´.",
+			"type": "prob-reach-time-bounded"
+		},
+		{
+			"name": "eventually",
+			"description": "The minimum probability that both stations eventually send their packets.",
+			"type": "prob-reach"
+		}
+	],
+	"files": [
+		{
+			"file": "csma_abst-pta.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"deadline_max",
+				"deadline_min",
+				"eventually"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"csma_abst-pta.prism",
+					"csma_abst-pta.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.6.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism csma_abst-pta.prism --tojani csma_abst-pta.jani --prop csma_abst-pta.props --globalvars"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "csma_abst-pta.1-1000",
+			"parameters": {
+				"K": 1,
+				"T": 1000
+			},
+			"files": [
+				"csma_abst-pta.jani"
+			]
+		},
+		{
+			"id": "csma_abst-pta.1-1750",
+			"parameters": {
+				"K": 1,
+				"T": 1750
+			},
+			"files": [
+				"csma_abst-pta.jani"
+			]
+		},
+		{
+			"id": "csma_abst-pta.1-1800",
+			"parameters": {
+				"K": 1,
+				"T": 1800
+			},
+			"files": [
+				"csma_abst-pta.jani"
+			]
+		},
+		{
+			"id": "csma_abst-pta.1-2000",
+			"parameters": {
+				"K": 1,
+				"T": 2000
+			},
+			"files": [
+				"csma_abst-pta.jani"
+			]
+		},
+		{
+			"id": "csma_abst-pta.1-3000",
+			"parameters": {
+				"K": 1,
+				"T": 3000
+			},
+			"files": [
+				"csma_abst-pta.jani"
+			]
+		}
+	]
+}

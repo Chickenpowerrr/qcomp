@@ -1,0 +1,487 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "coupon",
+	"name": "Coupon Collectors",
+	"formalism": "dtmc",
+	"version": 1,
+	"date": "2018-11-12",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-11-12",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Christian Hensel",
+			"email": "dehnert@cs.rwth-aachen.de"
+		},
+		{
+			"name": "Sebastian Junges",
+			"email": "sebastian.junges@cs.rwth-aachen.de"
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "https://doi.org/10.1007/978-3-319-46520-3_5",
+	"description": "This model describes a contest where the goal is to collect all coupons from a given set. It can be abstracted as drawing from an urn of `N´ different coupons with replacement where drawing each coupon is equally likely as described in [1] and [2]. In our case, a certain number of coupons can be drawn at once.",
+	"references": [
+		"https://doi.org/10.1016%2F0166-218X%2892%2990177-C",
+		"https://en.wikipedia.org/wiki/Coupon_collector%27s_problem"
+	],
+	"notes": "classic probabilistic programming example",
+	"original": {
+		"language": "PGCL"
+	},
+	"groups": [
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:synthetic",
+		"language:pgcl"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"description": "Number of coupons to collect",
+			"type": "positive integer"
+		},
+		{
+			"name": "DRAWS",
+			"kind": "file",
+			"description": "Number of draws from the urn",
+			"type": "positive integer"
+		},
+		{
+			"name": "B",
+			"kind": "open",
+			"description": "Bound for the number of draws",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "collect_all",
+			"description": "The probability to eventually collect all coupons.",
+			"type": "prob-reach"
+		},
+		{
+			"name": "exp_draws",
+			"description": "The expected number of draws until all coupons are collected.",
+			"type": "exp-reward"
+		},
+		{
+			"name": "collect_all_bounded",
+			"description": "The probability to collect all coupons with at most `B´ draws.",
+			"type": "prob-reach-reward-bounded"
+		}
+	],
+	"files": [
+		{
+			"file": "coupon.5-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"collect_all",
+				"exp_draws",
+				"collect_all_bounded"
+			],
+			"file-parameter-values": {
+				"N": 5,
+				"DRAWS": 2
+			},
+			"original": {
+				"language": "PGCL",
+				"files": [
+					"coupon.5-2.pgcl",
+					"coupon.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-pgcl --pgclfile coupon.5-2.pgcl --to-jani coupon.5-2.jani --prop coupon.props",
+				"note": "manually changing the model type to DTMC"
+			}
+		},
+		{
+			"file": "coupon.7-3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"collect_all",
+				"exp_draws",
+				"collect_all_bounded"
+			],
+			"file-parameter-values": {
+				"N": 7,
+				"DRAWS": 3
+			},
+			"original": {
+				"language": "PGCL",
+				"files": [
+					"coupon.7-3.pgcl",
+					"coupon.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-pgcl --pgclfile coupon.7-3.pgcl --to-jani coupon.7-3.jani --prop coupon.props",
+				"note": "manually changing the model type to DTMC"
+			}
+		},
+		{
+			"file": "coupon.9-4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"collect_all",
+				"exp_draws",
+				"collect_all_bounded"
+			],
+			"file-parameter-values": {
+				"N": 9,
+				"DRAWS": 4
+			},
+			"original": {
+				"language": "PGCL",
+				"files": [
+					"coupon.9-4.pgcl",
+					"coupon.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-pgcl --pgclfile coupon.9-4.pgcl --to-jani coupon.9-4.jani --prop coupon.props",
+				"note": "manually changing the model type to DTMC"
+			}
+		},
+		{
+			"file": "coupon.15-4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"collect_all",
+				"exp_draws",
+				"collect_all_bounded"
+			],
+			"file-parameter-values": {
+				"N": 15,
+				"DRAWS": 4
+			},
+			"original": {
+				"language": "PGCL",
+				"files": [
+					"coupon.15-4.pgcl",
+					"coupon.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-pgcl --pgclfile coupon.15-4.pgcl --to-jani coupon.5-2.jani --prop coupon.props",
+				"note": "manually changing the model type to DTMC"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "coupon.5-2-5",
+			"parameters": {
+				"N": 5,
+				"DRAWS": 2,
+				"B": 5
+			},
+			"files": [
+				"coupon.5-2.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 5397
+				}
+			],
+			"reference-results": [
+				{
+					"property": "collect_all",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						]
+					},
+					"note": "Storm/exact"
+				},
+				{
+					"property": "exp_draws",
+					"value": {
+						"num": "751",
+						"den": "126",
+						"approx": 5.9603174603174605
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						]
+					},
+					"note": "Storm/exact"
+				},
+				{
+					"property": "collect_all_bounded",
+					"value": {
+						"num": "40824",
+						"den": "78125",
+						"approx": 0.5225472
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						]
+					},
+					"note": "Storm/exact"
+				}
+			]
+		},
+		{
+			"id": "coupon.7-3-5",
+			"parameters": {
+				"N": 7,
+				"DRAWS": 3,
+				"B": 5
+			},
+			"files": [
+				"coupon.7-3.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 337710
+				}
+			],
+			"reference-results": [
+				{
+					"property": "collect_all",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						]
+					},
+					"note": "Storm/exact"
+				},
+				{
+					"property": "exp_draws",
+					"value": {
+						"num": "16529208267413",
+						"den": "2589397104660",
+						"approx": 6.383419614421544
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						]
+					},
+					"note": "Storm/exact"
+				},
+				{
+					"property": "collect_all_bounded",
+					"value": {
+						"num": "42041965680",
+						"den": "96889010407",
+						"approx": 0.4339188263291682
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						]
+					},
+					"note": "Storm/exact"
+				}
+			]
+		},
+		{
+			"id": "coupon.9-4-5",
+			"parameters": {
+				"N": 9,
+				"DRAWS": 4,
+				"B": 5
+			},
+			"files": [
+				"coupon.9-4.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"note": "Storm/dd",
+					"states": 27642923
+				}
+			],
+			"reference-results": [
+				{
+					"property": "collect_all",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						]
+					},
+					"note": "Storm/exact"
+				},
+				{
+					"property": "exp_draws",
+					"value": {
+						"num": "112175240050457",
+						"den": "16643031685280",
+						"approx": 6.74007249230144
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						]
+					},
+					"note": "Storm/exact"
+				},
+				{
+					"property": "collect_all_bounded",
+					"value": {
+						"num": "1992983194384000",
+						"den": "5559060566555523",
+						"approx": 0.35851078982197204
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						]
+					},
+					"note": "Storm/exact"
+				}
+			]
+		},
+		{
+			"id": "coupon.15-4-5",
+			"parameters": {
+				"N": 15,
+				"DRAWS": 4,
+				"B": 5
+			},
+			"files": [
+				"coupon.15-4.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"note": "Storm/dd",
+					"states": 17486977236
+				}
+			],
+			"reference-results": [
+				{
+					"property": "collect_all",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						]
+					},
+					"note": "Storm/exact"
+				},
+				{
+					"property": "exp_draws",
+					"value": {
+						"num": "68024612707482047949451796497199",
+						"den": "5306811483744700661842810539840",
+						"approx": 12.818358616251643
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						]
+					},
+					"note": "Storm/exact"
+				},
+				{
+					"property": "collect_all_bounded",
+					"value": {
+						"num": "28849226678272",
+						"den": "16218292236328125",
+						"approx": 0.0017788079199640542
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						]
+					},
+					"note": "Storm/exact"
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.dd.bisim.exact.5-2-5.2018-11-26.json",
+			"instance": "coupon.5-2-5",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.dd.bisim.exact.7-3-5.2018-11-26.json",
+			"instance": "coupon.7-3-5",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.dd.bisim.exact.9-4-5.2018-11-26.json",
+			"instance": "coupon.9-4-5",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.dd.bisim.exact.15-4-5.2018-11-26.json",
+			"instance": "coupon.15-4-5",
+			"reference": true
+		}
+	]
+}

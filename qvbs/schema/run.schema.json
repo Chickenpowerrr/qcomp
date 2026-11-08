@@ -1,0 +1,94 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://qcomp.org/qvbs/schema/run.schema.json",
+	"title": "QVBS tool run (results/*.json)",
+	"description": "Record of one tool run on one instance. This is the QVBS 1 result-file format unchanged; the instance a run belongs to is recorded in model.json ('runs').",
+	"type": "object",
+	"required": ["file", "version", "date", "submitter", "tool", "system", "command", "time", "data"],
+	"additionalProperties": false,
+	"properties": {
+		"file": { "type": "string", "description": "Model file the run used, relative to results/ (e.g. '../brp.jani')." },
+		"version": { "type": "integer", "minimum": 1, "description": "Model version the run was made with." },
+		"date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+		"submitter": { "type": "string" },
+		"log": { "type": "string" },
+		"open-parameter-values": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": ["name", "value"],
+				"additionalProperties": false,
+				"properties": {
+					"name": { "type": "string" },
+					"value": { "type": ["integer", "number", "boolean", "string"] }
+				}
+			}
+		},
+		"tool": {
+			"type": "object",
+			"required": ["name", "version"],
+			"additionalProperties": false,
+			"properties": {
+				"name": { "type": "string" },
+				"version": { "type": "string" },
+				"url": { "type": "string" },
+				"variant": { "type": "array", "items": { "type": "string" } },
+				"part-of": { "type": "string" },
+				"part-of-url": { "type": "string" }
+			}
+		},
+		"system": {
+			"type": "object",
+			"required": ["cpu", "ram", "os"],
+			"additionalProperties": false,
+			"properties": {
+				"cpu": { "type": "string", "description": "Should match a 'name' in cpu-data.json." },
+				"ram": { "type": ["number", "string"], "description": "In GB (some QVBS 1 files use a string)." },
+				"os": { "type": "string" },
+				"runtime": { "type": "string" }
+			}
+		},
+		"command": { "type": "string" },
+		"preprocessing": { "type": ["string", "object", "array"] },
+		"time": { "type": "number", "minimum": 0, "description": "Wall-clock time in seconds." },
+		"memory": { "type": "integer", "minimum": 0, "description": "Peak memory in bytes." },
+		"property-times": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": ["name", "time"],
+				"additionalProperties": false,
+				"properties": {
+					"name": { "type": "string" },
+					"time": { "type": "number", "minimum": 0 }
+				}
+			}
+		},
+		"data": { "type": "array", "items": { "$ref": "#/$defs/data-group" } }
+	},
+	"$defs": {
+		"data-group": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"group": { "type": "string" },
+				"property": { "type": "string" },
+				"value": {},
+				"values": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"required": ["name", "value"],
+						"additionalProperties": false,
+						"properties": {
+							"name": { "type": "string" },
+							"value": {},
+							"unit": { "type": "string" }
+						}
+					}
+				},
+				"data": { "type": "array", "items": { "$ref": "#/$defs/data-group" } }
+			}
+		}
+	}
+}

@@ -1,0 +1,104 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "hill-toggle",
+	"name": "Hill Toggle",
+	"formalism": "ctmc",
+	"version": 1,
+	"date": "2018-10-28",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-28",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Timothy S. Gardner",
+			"email": "timothyg@bu.edu"
+		},
+		{
+			"name": "Charles R. Cantor",
+			"email": "crcantor@bu.edu"
+		},
+		{
+			"name": "James J. Collins",
+			"email": "jimjc@mit.edu"
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "https://doi.org/10.1038/35002131",
+	"description": "The toggle switch is a gene regulatory network, that models the interaction of two proteins. Protein 1 (`p1´) represses the expression of protein 2 (`p2´) and vice versa, leading to a bimodal steady-state distribution and a transient switching behavior.",
+	"references": [
+		"https://www.csb.pitt.edu/BBSI/2005/jc_talk/erramilli.pdf"
+	],
+	"notes": "infinite-state biological model",
+	"original": {
+		"language": "PRISM-∞"
+	},
+	"groups": [
+		"challenge:infinite-state",
+		"domain:biology",
+		"language:prism-inf"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [],
+	"properties": [
+		{
+			"name": "Switching",
+			"description": "probability of protein 2 concentration being greater 10 after <= 10 steps",
+			"type": "prob-reach-step-bounded"
+		},
+		{
+			"name": "RareEvent",
+			"description": "probability of protein 1 and 2 concentration being greater 5 after <= 10 steps",
+			"type": "prob-reach-step-bounded"
+		}
+	],
+	"files": [
+		{
+			"file": "hill-toggle.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"Switching",
+				"RareEvent"
+			],
+			"original": {
+				"language": "PRISM-∞",
+				"files": [
+					"hill-toggle.prism",
+					"hill-toggle.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism hill-toggle.prism --tojani hill-toggle.jani --prop hill-toggle.props --globalvars --prismcompat",
+				"note": "since PRISM files with unbounded integers can currently not be parsed, bounds have been introduced manually and removed afterwards"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "hill-toggle",
+			"parameters": {},
+			"files": [
+				"hill-toggle.jani"
+			],
+			"statistics": [
+				{
+					"tool": "unknown",
+					"states": "∞"
+				}
+			]
+		}
+	]
+}

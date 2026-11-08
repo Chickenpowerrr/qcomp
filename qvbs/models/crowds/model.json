@@ -1,0 +1,914 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "crowds",
+	"name": "Crowds Protocol",
+	"formalism": "dtmc",
+	"version": 1,
+	"date": "2018-10-11",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-11",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Michael K. Reiter",
+			"email": "reiter@research.bell-labs.com"
+		},
+		{
+			"name": "Aviel D. Rubin",
+			"email": "rubin@research.att.com"
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "https://doi.org/10.1145/290163.290168",
+	"description": "This PRISM case study [1] provides a mechanism for anonymous Web browsing. The goal is to hide each user's communications by routing them randomly within a group of `N = CrowdSize/(1-badC)´ users, where `CrowdSize´ is the number of honest users and `badC´ the proprotion of corrupt members. With probability `pf´ (forwarding probability), the protocol selects a crowd member at random as the next router in the path, and forwards the message to it, re-encrypted with the appropriate pairwise key. The next router then repeats this step. `TotalRuns´ is the number of different paths to be analyzed. See [2] for more details",
+	"references": [
+		"https://doi.org/10.1109/QEST.2012.14",
+		"http://www.prismmodelchecker.org/casestudies/crowds.php"
+	],
+	"notes": "PRISM benchmark",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"collection:qcomp-2019",
+		"collection:qcomp-2020",
+		"domain:security",
+		"language:prism",
+		"suite:prism-benchmark-suite"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "TotalRuns",
+			"kind": "open",
+			"description": "Number of protocol runs",
+			"type": "positive integer"
+		},
+		{
+			"name": "CrowdSize",
+			"kind": "open",
+			"description": "Number of good crowd members",
+			"type": "in {5,10,15,20}"
+		}
+	],
+	"properties": [
+		{
+			"name": "positive",
+			"description": "The probability that the adversary observes the real sender more than once.",
+			"type": "prob-reach"
+		}
+	],
+	"files": [
+		{
+			"file": "crowds.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"positive"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"crowds.prism",
+					"crowds.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism crowds.prism --tojani crowds.jani --prop crowds.props --globalvars"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "crowds.3-5",
+			"parameters": {
+				"TotalRuns": 3,
+				"CrowdSize": 5
+			},
+			"files": [
+				"crowds.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 1145
+				}
+			],
+			"reference-results": [
+				{
+					"property": "positive",
+					"value": {
+						"num": "16406726260175797",
+						"den": "309779851562500000",
+						"approx": 0.05296253509523565
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani crowds.jani --janiproperty --constants TotalRuns=3,CrowdSize=5 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.3-5.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "crowds.4-5",
+			"parameters": {
+				"TotalRuns": 4,
+				"CrowdSize": 5
+			},
+			"files": [
+				"crowds.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 3190
+				}
+			],
+			"reference-results": [
+				{
+					"property": "positive",
+					"value": {
+						"num": "50809994943329740182883",
+						"den": "528174646914062500000000",
+						"approx": 0.09619923114483922
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani crowds.jani --janiproperty --constants TotalRuns=4,CrowdSize=5 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-5.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "crowds.5-5",
+			"parameters": {
+				"TotalRuns": 5,
+				"CrowdSize": 5
+			},
+			"files": [
+				"crowds.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 7421
+				}
+			],
+			"reference-results": [
+				{
+					"property": "positive",
+					"value": {
+						"num": "8206445255053100873220794209",
+						"den": "56283610811779785156250000000",
+						"approx": 0.14580523773601864
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani crowds.jani --janiproperty --constants TotalRuns=5,CrowdSize=5 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-5.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "crowds.6-5",
+			"parameters": {
+				"TotalRuns": 6,
+				"CrowdSize": 5
+			},
+			"files": [
+				"crowds.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 15233
+				}
+			],
+			"reference-results": [
+				{
+					"property": "positive",
+					"value": {
+						"num": "15289814703326650374397041147006209",
+						"den": "76770845147267626953125000000000000",
+						"approx": 0.19916173482259542
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani crowds.jani --janiproperty --constants TotalRuns=6,CrowdSize=5 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.6-5.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "crowds.3-10",
+			"parameters": {
+				"TotalRuns": 3,
+				"CrowdSize": 10
+			},
+			"files": [
+				"crowds.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 6460
+				}
+			],
+			"reference-results": [
+				{
+					"property": "positive",
+					"value": {
+						"num": "729411335557151611",
+						"den": "19825910500000000000",
+						"approx": 0.03679081147658523
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani crowds.jani --janiproperty --constants TotalRuns=3,CrowdSize=10 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.3-10.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "crowds.4-10",
+			"parameters": {
+				"TotalRuns": 4,
+				"CrowdSize": 10
+			},
+			"files": [
+				"crowds.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 28975
+				}
+			],
+			"reference-results": [
+				{
+					"property": "positive",
+					"value": {
+						"num": "9192644974659503330725843",
+						"den": "135212709610000000000000000",
+						"approx": 0.06798654506055131
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani crowds.jani --janiproperty --constants TotalRuns=4,CrowdSize=10 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-10.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "crowds.5-10",
+			"parameters": {
+				"TotalRuns": 5,
+				"CrowdSize": 10
+			},
+			"files": [
+				"crowds.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 104512
+				}
+			],
+			"reference-results": [
+				{
+					"property": "positive",
+					"value": {
+						"num": "12078651070588421522046968111351",
+						"den": "115268834942525000000000000000000",
+						"approx": 0.10478678887151971
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani crowds.jani --janiproperty --constants TotalRuns=5,CrowdSize=10 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-10.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "crowds.6-10",
+			"parameters": {
+				"TotalRuns": 6,
+				"CrowdSize": 10
+			},
+			"files": [
+				"crowds.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 321751
+				}
+			],
+			"reference-results": [
+				{
+					"property": "positive",
+					"value": {
+						"num": "45748313454827887979154898555112333321",
+						"den": "314453381723208200000000000000000000000",
+						"approx": 0.14548520103083834
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani crowds.jani --janiproperty --constants TotalRuns=6,CrowdSize=10 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.6-10.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "crowds.3-15",
+			"parameters": {
+				"TotalRuns": 3,
+				"CrowdSize": 15
+			},
+			"files": [
+				"crowds.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 19075
+				}
+			],
+			"reference-results": [
+				{
+					"property": "positive",
+					"value": {
+						"num": "309736335550733",
+						"den": "9680620361328125",
+						"approx": 0.03199550483232037
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani crowds.jani --janiproperty --constants TotalRuns=3,CrowdSize=15 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.3-15.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "crowds.4-15",
+			"parameters": {
+				"TotalRuns": 4,
+				"CrowdSize": 15
+			},
+			"files": [
+				"crowds.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 117485
+				}
+			],
+			"reference-results": [
+				{
+					"property": "positive",
+					"value": {
+						"num": "122682923728321771633",
+						"den": "2063182214508056640625",
+						"approx": 0.05946296108294738
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani crowds.jani --janiproperty --constants TotalRuns=4,CrowdSize=15 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-15.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "crowds.5-15",
+			"parameters": {
+				"TotalRuns": 5,
+				"CrowdSize": 15
+			},
+			"files": [
+				"crowds.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 572153
+				}
+			],
+			"reference-results": [
+				{
+					"property": "positive",
+					"value": {
+						"num": "40524750326215162356624821",
+						"den": "439715709467029571533203125",
+						"approx": 0.09216125204017474
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani crowds.jani --janiproperty --constants TotalRuns=5,CrowdSize=15 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-15.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "crowds.6-15",
+			"parameters": {
+				"TotalRuns": 6,
+				"CrowdSize": 15
+			},
+			"files": [
+				"crowds.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 2341309
+				}
+			],
+			"reference-results": [
+				{
+					"property": "positive",
+					"value": {
+						"num": "2411341047075878849894054815541",
+						"den": "18742882116032135486602783203125",
+						"approx": 0.12865369542143604
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani crowds.jani --janiproperty --constants TotalRuns=6,CrowdSize=15 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.6-15.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "crowds.3-20",
+			"parameters": {
+				"TotalRuns": 3,
+				"CrowdSize": 20
+			},
+			"files": [
+				"crowds.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 42115
+				}
+			],
+			"reference-results": [
+				{
+					"property": "positive",
+					"value": {
+						"num": "4712703431501482781",
+						"den": "158607284000000000000",
+						"approx": 0.029713032798049065
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani crowds.jani --janiproperty --constants TotalRuns=3,CrowdSize=20 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.3-20.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "crowds.4-20",
+			"parameters": {
+				"TotalRuns": 4,
+				"CrowdSize": 20
+			},
+			"files": [
+				"crowds.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 329470
+				}
+			],
+			"reference-results": [
+				{
+					"property": "positive",
+					"value": {
+						"num": "119805112624598770089352723",
+						"den": "2163403353760000000000000000",
+						"approx": 0.055378074743379316
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani crowds.jani --janiproperty --constants TotalRuns=4,CrowdSize=20 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-20.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "crowds.5-20",
+			"parameters": {
+				"TotalRuns": 5,
+				"CrowdSize": 20
+			},
+			"files": [
+				"crowds.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 2061951
+				}
+			],
+			"reference-results": [
+				{
+					"property": "positive",
+					"value": {
+						"num": "317474548144042278373095748974301",
+						"den": "3688602718160800000000000000000000",
+						"approx": 0.08606905443651044
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani crowds.jani --janiproperty --constants TotalRuns=5,CrowdSize=20 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5-20.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		},
+		{
+			"id": "crowds.6-20",
+			"parameters": {
+				"TotalRuns": 6,
+				"CrowdSize": 20
+			},
+			"files": [
+				"crowds.jani"
+			],
+			"statistics": [
+				{
+					"tool": "Storm",
+					"states": 10633591
+				}
+			],
+			"reference-results": [
+				{
+					"property": "positive",
+					"value": {
+						"num": "2424588943513688408580233534610158569961",
+						"den": "20125016430285324800000000000000000000000",
+						"approx": 0.12047637088459826
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"variant": [
+							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani crowds.jani --janiproperty --constants TotalRuns=6,CrowdSize=20 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.6-20.2018-10-17.json",
+					"date": "2018-10-17"
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.3-5.2018-10-12.json",
+			"instance": "crowds.3-5"
+		},
+		{
+			"file": "results/Storm.4-5.2018-10-12.json",
+			"instance": "crowds.4-5"
+		},
+		{
+			"file": "results/Storm.5-5.2018-10-12.json",
+			"instance": "crowds.5-5"
+		},
+		{
+			"file": "results/Storm.6-5.2018-10-12.json",
+			"instance": "crowds.6-5"
+		},
+		{
+			"file": "results/Storm.3-10.2018-10-12.json",
+			"instance": "crowds.3-10"
+		},
+		{
+			"file": "results/Storm.4-10.2018-10-12.json",
+			"instance": "crowds.4-10"
+		},
+		{
+			"file": "results/Storm.5-10.2018-10-12.json",
+			"instance": "crowds.5-10"
+		},
+		{
+			"file": "results/Storm.6-10.2018-10-12.json",
+			"instance": "crowds.6-10"
+		},
+		{
+			"file": "results/Storm.3-15.2018-10-12.json",
+			"instance": "crowds.3-15"
+		},
+		{
+			"file": "results/Storm.4-15.2018-10-12.json",
+			"instance": "crowds.4-15"
+		},
+		{
+			"file": "results/Storm.5-15.2018-10-12.json",
+			"instance": "crowds.5-15"
+		},
+		{
+			"file": "results/Storm.6-15.2018-10-12.json",
+			"instance": "crowds.6-15"
+		},
+		{
+			"file": "results/Storm.3-20.2018-10-12.json",
+			"instance": "crowds.3-20"
+		},
+		{
+			"file": "results/Storm.4-20.2018-10-12.json",
+			"instance": "crowds.4-20"
+		},
+		{
+			"file": "results/Storm.5-20.2018-10-12.json",
+			"instance": "crowds.5-20"
+		},
+		{
+			"file": "results/Storm.6-20.2018-10-12.json",
+			"instance": "crowds.6-20"
+		},
+		{
+			"file": "results/Storm.exact.3-5.2018-10-17.json",
+			"instance": "crowds.3-5",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.4-5.2018-10-17.json",
+			"instance": "crowds.4-5",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.5-5.2018-10-17.json",
+			"instance": "crowds.5-5",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.6-5.2018-10-17.json",
+			"instance": "crowds.6-5",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.3-10.2018-10-17.json",
+			"instance": "crowds.3-10",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.4-10.2018-10-17.json",
+			"instance": "crowds.4-10",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.5-10.2018-10-17.json",
+			"instance": "crowds.5-10",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.6-10.2018-10-17.json",
+			"instance": "crowds.6-10",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.3-15.2018-10-17.json",
+			"instance": "crowds.3-15",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.4-15.2018-10-17.json",
+			"instance": "crowds.4-15",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.5-15.2018-10-17.json",
+			"instance": "crowds.5-15",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.6-15.2018-10-17.json",
+			"instance": "crowds.6-15",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.3-20.2018-10-17.json",
+			"instance": "crowds.3-20",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.4-20.2018-10-17.json",
+			"instance": "crowds.4-20",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.5-20.2018-10-17.json",
+			"instance": "crowds.5-20",
+			"reference": true
+		},
+		{
+			"file": "results/Storm.exact.6-20.2018-10-17.json",
+			"instance": "crowds.6-20",
+			"reference": true
+		},
+		{
+			"file": "results/mcsta.3-5.2018-11-21.json",
+			"instance": "crowds.3-5"
+		},
+		{
+			"file": "results/mcsta.3-10.2018-11-21.json",
+			"instance": "crowds.3-10"
+		},
+		{
+			"file": "results/mcsta.3-15.2018-11-21.json",
+			"instance": "crowds.3-15"
+		},
+		{
+			"file": "results/mcsta.3-20.2018-11-21.json",
+			"instance": "crowds.3-20"
+		},
+		{
+			"file": "results/mcsta.4-5.2018-11-21.json",
+			"instance": "crowds.4-5"
+		},
+		{
+			"file": "results/mcsta.4-10.2018-11-21.json",
+			"instance": "crowds.4-10"
+		},
+		{
+			"file": "results/mcsta.4-15.2018-11-21.json",
+			"instance": "crowds.4-15"
+		},
+		{
+			"file": "results/mcsta.4-20.2018-11-21.json",
+			"instance": "crowds.4-20"
+		},
+		{
+			"file": "results/mcsta.5-5.2018-11-21.json",
+			"instance": "crowds.5-5"
+		},
+		{
+			"file": "results/mcsta.5-10.2018-11-21.json",
+			"instance": "crowds.5-10"
+		},
+		{
+			"file": "results/mcsta.5-15.2018-11-21.json",
+			"instance": "crowds.5-15"
+		},
+		{
+			"file": "results/mcsta.5-20.2018-11-21.json",
+			"instance": "crowds.5-20"
+		},
+		{
+			"file": "results/mcsta.6-5.2018-11-21.json",
+			"instance": "crowds.6-5"
+		},
+		{
+			"file": "results/mcsta.6-10.2018-11-21.json",
+			"instance": "crowds.6-10"
+		},
+		{
+			"file": "results/mcsta.6-15.2018-11-21.json",
+			"instance": "crowds.6-15"
+		},
+		{
+			"file": "results/mcsta.6-20.2018-11-21.json",
+			"instance": "crowds.6-20"
+		}
+	]
+}
