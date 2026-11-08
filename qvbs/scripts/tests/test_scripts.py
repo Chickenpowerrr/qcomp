@@ -67,6 +67,7 @@ class FixtureTest(unittest.TestCase):
 		# A UMB-only model hosted elsewhere.
 		f = inst["explicit-toy"]["files"][0]
 		self.assertEqual((f["format"], f["url"], "path" in f), ("umb", "https://zenodo.org/records/0000000/files/explicit-toy.umb", False))
+		self.assertEqual([pf["language"] for pf in f["property-files"]], ["prism", "modest"])
 
 		# Ancestor groups are included.
 		self.assertIn("suite:fixtures", inst["explicit-toy"]["groups"])
@@ -123,6 +124,10 @@ class FixtureTest(unittest.TestCase):
 		self.edit_model("explicit-toy", f)
 		self.assertError(self.check(), "schema")
 
+	def test_umb_properties_need_property_files(self):
+		self.edit_model("explicit-toy", lambda m: m["files"][0].pop("property-files"))
+		self.assertError(self.check(), "has no property-files")
+
 	def test_instance_contradicts_file(self):
 		self.edit_model("toy", lambda m: m["instances"][1]["files"].append("toy.0.5.umb"))
 		self.assertError(self.check(), "contradict the file-parameter-values of toy.0.5.umb")
@@ -134,6 +139,27 @@ class FixtureTest(unittest.TestCase):
 	def test_deep_checks_jani_properties(self):
 		self.edit_model("toy", lambda m: m["files"][0]["properties"].append("goal_vs_steps"))
 		self.assertError(self.check(deep=True), "toy.jani does not contain property goal_vs_steps")
+
+
+class MigrationRulesTest(unittest.TestCase):
+	"""The classification of QVBS 1 notes agreed by the maintainers."""
+
+	def test_classify(self):
+		from migrate_v1 import classify
+		interval = {"lower": 0.1, "upper": 0.2}
+		cases = [
+			("Storm/exact", 0.5, "exact"),
+			("Storm/dd/bisim/exact", 0.5, "exact"),
+			("Storm/exact/vi", 0.5, "iterative-unsound"),
+			("Storm/sound", 0.5, "interval-float"),
+			("Storm", interval, "interval-float"),
+			("mcsta", interval, "interval-float"),
+			("Storm", 0.5, "iterative-unsound"),
+			("PRISM", 0.5, "iterative-unsound"),
+		]
+		for note, value, method in cases:
+			tool, got, review = classify(note, value)
+			self.assertEqual((note, got, review), (note, method, None))
 
 
 @unittest.skipUnless(os.path.isdir(os.path.join(QVBS_ROOT, "models")), "no migrated data")

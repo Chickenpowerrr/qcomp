@@ -33,6 +33,8 @@ qvbs/
 
 A **model** (`models/<id>/model.json`) is one benchmark: a system with metadata, parameters and properties. Its `formalism` is one of the JANI model types (`dtmc ctmc mdp ctmdp ma pta sta ha pha sha`) or `pomdp`, `smg` (stochastic games), `imdp` (interval MDPs), `pmc` (parametric MCs).
 
+Formalisms that JANI cannot express use the **canonical format for that formalism**, e.g. PRISM-games for stochastic games or PRISM with observables for POMDPs. They declare it in `requires`, e.g. `["prism-games"]`. A JANI file is only expected where a JANI extension for the formalism exists.
+
 A **file** entry describes one file that realises (part of) the model:
 
 | field | meaning |
@@ -42,7 +44,7 @@ A **file** entry describes one file that realises (part of) the model:
 | `compression` | `gzip` if the file must be unpacked first |
 | `requires` | what a tool must support: `jani`, `jani:<feature>` for each entry of the JANI `features` array, `umb`, … |
 | `properties` | which of the model's properties the file contains |
-| `property-file` | separate property file, for formats that keep properties outside the model (PRISM, UMB) |
+| `property-files` | `[{file, language}]`: separate property files, for formats that keep properties outside the model (UMB, PRISM). `language` is `prism`, `modest` or `jani`. Several languages may be given for the same properties; a tool needs to read only one. |
 | `file-parameter-values` | parameters hard-coded in this file |
 | `derived-from` | the file this one was generated from |
 | `original`, `conversion` | the original-language files and how this file was converted from them |
@@ -62,8 +64,11 @@ A **run** (`results/*.json`) records one tool execution: tool, system, command, 
 
 **UMB / explicit-state models.** These are added only where useful, not for every model.
 - *Alongside JANI*: a UMB export of selected instances. It is a file entry with `format: "umb"`, `derived-from` the JANI file, a `conversion` record and `file-parameter-values` fixing all parameters, listed in the `files` of its one instance.
-- *UMB only*: a model with no JANI file at all (e.g. extracted from an industrial tool or learned from data). Parameters are usually empty, with one instance per file. Properties are given in a `property-file` over the labels and rewards stored in the UMB file.
-- *External hosting*: large files can be a `link` (preferably Zenodo, with `sha256` and `size`). QVBS scripts never upload anything; maintainers create the external record themselves. `validate.py --check-links` checks that links respond.
+- *UMB only*: a model with no JANI file at all (e.g. extracted from an industrial tool or learned from data). Parameters are usually empty, with one instance per file.
+  - Properties are defined in `property-files` over the labels and rewards stored in the UMB file.
+  - Provide them in as many languages as practical, at least PRISM and Modest property syntax where possible, each defining the same property names. Tools pick a language they support.
+  - `validate.py` rejects a UMB file that lists properties but has no property file.
+- *External hosting*: large files can be a `link`, preferably to Zenodo. `sha256` and `size` are optional but recommended. QVBS scripts never upload anything; maintainers create the external record themselves. `validate.py --check-links` checks that links respond.
 
 ## Reference results and medals
 
@@ -96,7 +101,7 @@ The **medal** is derived (`qvbs_common.medal_of`):
 | medal | when |
 |---|---|
 | **Platinum** | certificate checked by a formally verified checker (e.g. in Isabelle/HOL), or method `verified-pipeline` |
-| **Gold** | `exact` arithmetic, or `interval-safe-rounding` (sound with outward rounding) |
+| **Gold** | `exact` arithmetic, or `interval-safe-rounding` (sound with outward rounding). Both share Gold; the method is shown next to the medal. |
 | **Silver** | `interval-float`: sound algorithm (interval iteration, sound VI, …) in floating point without safe rounding |
 | **Bronze** | `iterative-unsound` (value iteration with a convergence criterion) or `simulation` |
 | **Claimed** | `analytical` or `claimed`: the modeller's claim based on how the model was built. Shown as a separate badge, outside the medal scale. |
@@ -171,14 +176,17 @@ Main changes:
 
 QVBS 1 notes were mapped to methods as follows:
 
-| QVBS 1 note | method | medal | review? |
-|---|---|---|---|
-| contains `exact` (e.g. `Storm/exact`, `Storm/dd/exact`) | exact | Gold | only `Storm/exact/vi` |
-| contains `sound` (e.g. `Storm/sound`) | interval-float | Silver | no |
-| anything else, with an interval value | interval-float | Silver | yes |
-| anything else (`Storm`, `mcsta`, `PRISM`, `Storm-dft`) | iterative-unsound | Bronze | yes |
+| QVBS 1 note | method | medal |
+|---|---|---|
+| contains `vi` (only `Storm/exact/vi`: value iteration in exact arithmetic) | iterative-unsound | Bronze |
+| contains `exact` (e.g. `Storm/exact`, `Storm/dd/exact`) | exact | Gold |
+| contains `sound` (e.g. `Storm/sound`) | interval-float | Silver |
+| anything else, with an interval value (Storm, mcsta, PRISM, Storm-dft) | interval-float | Silver |
+| anything else (plain `Storm`, …) | iterative-unsound | Bronze |
 
-Family, domain and challenge groups were seeded from hand-written tables in the script; `migration-report.md` lists those to confirm.
+These rules were agreed by the maintainers, so no migrated result carries `needs-review`. `migration-report.md` lists how many results each rule produced.
+
+Family, domain and challenge groups were seeded from hand-written tables in the script. The maintainers confirmed all of them, including the `workstation-cluster` (cluster, ftwc) and `muller-c-element` (majority, speed-ind) families.
 
 ## Roadmap
 
@@ -192,11 +200,17 @@ Family, domain and challenge groups were seeded from hand-written tables in the 
    - Curated `collection:*` subsets.
    - Zenodo releases with DOIs per version.
 
+## Decisions
+
+Taken on 2026-11-08:
+- **Exact vs. safe rounding:** both are Gold; there is no separate level for exact arithmetic.
+- **Formalisms JANI cannot express:** use the canonical format per formalism, declared in `requires`. JANI only where an extension exists.
+- **UMB-only properties:** `property-files` in several languages, at least PRISM and Modest property syntax; a tool needs to read only one.
+- **Checksums:** `sha256` on external links is optional.
+- **Collections:** QComp collections stay per model for now.
+- **Migrated v1 results:** classified by the rules under "Migration from QVBS 1", with no remaining review flags.
+
 ## Open questions
 
-- Should exact arithmetic and safe-rounding intervals both be Gold, or should exact get a level of its own?
-- Should external links be required to have `sha256`?
-- Do formalisms that JANI cannot express (POMDP, games) still need a JANI file, or is the canonical format per formalism enough (`requires: ["prism-games"]`)?
-- Which property syntax should UMB-only models use in their `property-file` (PRISM syntax, as in the test fixture, or JANI property expressions)? And should that appear in `requires`?
-- Should `collection:*` membership be per instance and property (QComp used specific ones) rather than per model?
+- Should `collection:*` membership become per instance and property (QComp used specific ones) rather than per model?
 - `wlan-large.jani` has JANI type `sta` while the model is classified `pta`. The validator accepts more general JANI types with a warning.

@@ -177,7 +177,20 @@
 					"items": { "type": "string", "pattern": "^[a-z0-9-]+(:[A-Za-z0-9-]+)?$" }
 				},
 				"properties": { "type": "array", "uniqueItems": true, "items": { "type": "string" }, "description": "Names of the model's properties contained in (or shipped with) this file." },
-				"property-file": { "type": "string", "description": "Separate property file for formats that use one, e.g. PRISM .props." },
+				"property-files": {
+					"type": "array",
+					"minItems": 1,
+					"description": "Separate property files, for formats that keep properties outside the model (UMB, PRISM). Several languages may be given; a tool needs to read only one of them. Each must define the properties listed in 'properties', under the same names.",
+					"items": {
+						"type": "object",
+						"required": ["file", "language"],
+						"additionalProperties": false,
+						"properties": {
+							"file": { "type": "string", "pattern": "^[^/\\\\]+$" },
+							"language": { "enum": ["prism", "modest", "jani"], "description": "prism: PRISM property syntax; modest: Modest property syntax; jani: a JANI 'properties' array." }
+						}
+					}
+				},
 				"file-parameter-values": { "$ref": "#/$defs/parameter-valuation" },
 				"derived-from": { "type": "string", "description": "The file this one was generated from (e.g. foo.multi.jani from foo.jani, or a UMB export from a JANI file)." },
 				"original": {

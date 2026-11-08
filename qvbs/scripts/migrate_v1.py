@@ -17,8 +17,10 @@ import re
 import shutil
 import sys
 
-from qvbs_common import (QVBS_ROOT, load_json, write_json, instance_id, same_valuation, valuation_extends)
+from qvbs_common import (QVBS_ROOT, METHOD_MEDAL, load_json, write_json, instance_id, same_valuation, valuation_extends)
 import build_catalogue
+
+classification = collections.Counter()  # (v1 note, value kind, method) -> count, for the report
 
 REPO_ROOT = os.path.dirname(QVBS_ROOT)
 V1_ROOT = os.path.join(REPO_ROOT, "benchmarks")
@@ -96,9 +98,7 @@ FAMILIES = {
 	"family:blocksworld": ("Blocksworld (IPPC)", ["blocksworld", "exploding-blocksworld"]),
 	"family:workstation-cluster": ("Fault-tolerant workstation cluster", ["cluster", "ftwc"]),
 }
-FAMILIES_TO_CONFIRM = ["family:workstation-cluster", "family:muller-c-element"]
-
-CHALLENGES = {  # seeded from the QVBS 1 'challenge' and 'notes' fields; confirm by hand
+CHALLENGES = {  # seeded from the QVBS 1 'challenge' and 'notes' fields
 	"challenge:rare-event": ("Rare events", ["breakdown-queues", "cabinets", "ftpp", "hecs"]),
 	"challenge:small-bisimulation-quotient": ("Small weak bisimulation quotient", ["cabinets", "ftpp", "hecs", "mcs", "sf", "sms"]),
 	"challenge:long-time-bounds": ("Long time bounds", ["bitcoin-attack", "wlan-large"]),
@@ -129,26 +129,26 @@ def convert_value(v):
 
 
 def classify(note, value):
-	"""QVBS 1 note (e.g. 'Storm/hybrid/exact') -> tool, method, needs-review reason."""
+	"""QVBS 1 note (e.g. 'Storm/hybrid/exact') -> tool, method, needs-review reason.
+
+	Rules agreed by the maintainers (see DESIGN.md, "Migration from QVBS 1"):
+	value iteration (even in exact arithmetic) is unsound; 'exact' is exact; 'sound' and any
+	reported interval count as sound floating point; everything else is unsound iteration.
+	"""
 	parts = note.split("/")
 	tool = {"name": parts[0]}
 	if len(parts) > 1:
 		tool["variant"] = parts[1:]
 	variant = set(parts[1:])
-	review = None
-	if "exact" in variant:
+	if "vi" in variant:
+		method = "iterative-unsound"
+	elif "exact" in variant:
 		method = "exact"
-		if "vi" in variant:
-			review = "note '%s' combines exact arithmetic with value iteration" % note
-	elif "sound" in variant:
+	elif "sound" in variant or (isinstance(value, dict) and "lower" in value):
 		method = "interval-float"
-	elif isinstance(value, dict) and "lower" in value:
-		method = "interval-float"
-		review = "interval reported, but note '%s' does not say the method was sound" % note
 	else:
 		method = "iterative-unsound"
-		review = "note '%s' does not say how the value was computed; assumed an unsound iterative method" % note
-	return tool, method, review
+	return tool, method, None
 
 
 def statistics_from_states(states):
@@ -267,6 +267,7 @@ def migrate_model(entry, groups_of, report, counts):
 				counts["reference values"][0] += 1
 				value = convert_value(r["value"])
 				tool, method, review = classify(r["note"], r["value"])
+				classification[(r["note"], "interval" if isinstance(r["value"], dict) and "lower" in r["value"] else "value", method)] += 1
 				ref = {"property": r["property"], "value": value, "method": method, "tool": tool, "note": r["note"]}
 				if review:
 					ref["needs-review"] = review
@@ -439,11 +440,8 @@ def main():
 		groups.append(g)
 	write_json(os.path.join(QVBS_ROOT, "groups.json"), {"qvbs-schema": "groups/2", "kinds": KINDS, "groups": groups})
 
-	for gid in CHALLENGES:
-		report.add("Group assignments to confirm", "`%s`: %s" % (gid, ", ".join(CHALLENGES[gid][1])))
-	for gid in FAMILIES_TO_CONFIRM:
-		report.add("Group assignments to confirm", "`%s`: %s" % (gid, ", ".join(FAMILIES[gid][1])))
-	report.add("Group assignments to confirm", "QComp collections are assigned per model; QComp used specific instances and properties, which the catalogue does not record yet.")
+	for (note, kind, method), n in sorted(classification.items()):
+		report.add("How QVBS 1 notes were classified (for information)", "`%s` (%s) → `%s` (%s): %d" % (note, kind, method, METHOD_MEDAL[method], n))
 
 	report.write(os.path.join(QVBS_ROOT, "migration-report.md"), counts)
 	build_catalogue.main([])

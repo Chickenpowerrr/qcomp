@@ -119,9 +119,14 @@ class Checker:
 			files[key] = f
 			if "file" in f and not os.path.isfile(os.path.join(mdir, f["file"])):
 				self.error(where, "file %s does not exist" % f["file"])
-			for extra in [f.get("property-file")] + f.get("original", {}).get("files", []):
-				if extra and not os.path.isfile(os.path.join(mdir, extra)):
+			for extra in [pf["file"] for pf in f.get("property-files", [])] + f.get("original", {}).get("files", []):
+				if not os.path.isfile(os.path.join(mdir, extra)):
 					self.error(where, "file %s does not exist" % extra)
+			if f["format"] == "umb" and f["properties"] and not f.get("property-files"):
+				self.error(where, "UMB file %s lists properties but has no property-files defining them" % key)
+			langs = [pf["language"] for pf in f.get("property-files", [])]
+			if len(set(langs)) != len(langs):
+				self.warn(where, "file %s has several property files in the same language" % key)
 			for p in f["properties"]:
 				if p not in props:
 					self.error(where, "file %s lists unknown property %s" % (key, p))

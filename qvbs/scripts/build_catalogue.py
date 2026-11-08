@@ -30,6 +30,8 @@ def file_entry(model_path, f):
 		e["compression"] = f["compression"]
 	e["requires"] = f["requires"]
 	e["properties"] = f["properties"]
+	if "property-files" in f:
+		e["property-files"] = [{"path": model_path + "/" + pf["file"], "language": pf["language"]} for pf in f["property-files"]]
 	return e
 
 
