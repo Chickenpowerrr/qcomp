@@ -149,6 +149,27 @@ for inst in cat["instances"]:
 
 Paths in the catalogue are relative to `qvbs/`. Where `file` and `path` are absent, `url` points to an external file.
 
+## Website
+
+`qvbs/index.html` with `site/app.js` and `site/style.css` is plain HTML, CSS and JavaScript, with no libraries and no build step.
+- **Overview.** The page reads `catalogue.json` and shows the models.
+  - Filters: free-text search, model type, property type, medal, and every group kind (OR within a kind, AND across kinds), each with live counts.
+  - The table is sortable.
+  - Filters and sorting are kept in the query string, so a filtered view can be linked, e.g. `qvbs/?g=family:firewire`.
+- **Model page.** `qvbs/#<model id>` opens a model, using the same anchors as QVBS 1. It loads that model's `model.json` and shows:
+  - description, parameters, properties and files;
+  - every instance with its best reference values and medals; clicking an instance shows all its reference results, files and statistics;
+  - the tool runs, loaded only when that section is opened.
+- **Display.** Light and dark mode follow the system setting; on narrow screens the model table turns into cards.
+
+Browsers do not allow `fetch` from `file://`, so view the site over HTTP. From the repository root:
+
+```
+python -m http.server 8731
+```
+
+Then open `http://localhost:8731/qvbs/`.
+
 ## Maintainer workflow
 
 Install the dependency once: `pip install -r qvbs/scripts/requirements.txt`. Then:
@@ -192,7 +213,10 @@ Family, domain and challenge groups were seeded from hand-written tables in the 
 
 1. **Phase 1 (this)**: data model, schemas, migration, catalogue, validator.
 2. **Phase 2: statistics.** A script that runs a pinned tool version (e.g. a Storm Docker image) on every instance and fills in all statistics fields with provenance. UMB exports are added for selected models only.
-3. **Phase 3: website.** A new static site in `qvbs/` with modern CSS and vanilla JS over `catalogue.json`, without npm or a build step. It adds filters for every group kind, medal badges, statistics columns and per-instance links. QVBS 1 gets a banner pointing to it.
+3. **Phase 3: website (first version done).** See "Website" below. Still to do:
+   - a results-comparison page like QVBS 1's `results.html`;
+   - a contributing page;
+   - a banner on QVBS 1 pointing to QVBS 2, once QVBS 2 is released.
 4. **Phase 4: content.**
    - Multi-objective siblings for models with suitable properties (candidates: consensus, firewire, wlan, brp-pta, …).
    - Models from the Revised Practitioner's Guide (end-component variety).
