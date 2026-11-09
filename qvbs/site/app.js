@@ -265,7 +265,7 @@ function renderOverview() {
 			</aside>
 			<section aria-label="Models">
 				<div class="toolbar">
-					<span class="count" id="result-count"></span>
+					<span class="toolbar-links"><span class="count" id="result-count"></span><a id="compare-link" href="results.html">Compare tool runs of these models</a></span>
 					<details class="legend"><summary>What do the medals mean?</summary>
 						<dl>${MEDALS.map(k => `<dt>${medalBadge(k)}</dt><dd>${esc(MEDAL_INFO[k][1])}</dd>`).join("")}
 						<dt><span class="xval">✓</span></dt><dd>Cross-validated: at least two different tools agree</dd></dl>
@@ -393,6 +393,9 @@ function renderTable() {
 		<thead><tr>${th("name", "Model")}${th("type", "Type")}${th("language", "Original")}${th("instances", "Instances", "num")}${th("states", "States", "num")}${th("props", "Properties")}${th("refs", "Reference results")}<th scope="col">Family / challenges</th></tr></thead>
 		<tbody>${body || `<tr><td colspan="8" class="muted">No models match these filters.</td></tr>`}</tbody>`;
 	document.getElementById("result-count").textContent = `${rows.length} of ${S.models.length} models`;
+	const compare = document.getElementById("compare-link");
+	compare.href = `results.html?models=${rows.map(m => encodeURIComponent(m.id)).join(",")}`;
+	compare.hidden = !rows.length || rows.length === S.models.length;
 }
 
 // ------------------------------------------------------------ model page
@@ -475,6 +478,7 @@ function modelHtml(m, full) {
 				${full.original ? `<span>Originally in ${esc(full.original.language)}</span>` : ""}
 				<span>Version ${full.version} (${esc(full.date)})</span>
 				<span><a href="${esc(m.path)}/model.json">model.json</a></span>
+				${(full.runs || []).length ? `<span><a href="results.html?models=${encodeURIComponent(m.id)}">Compare tool runs</a></span>` : ""}
 			</div>
 			<div class="tags">${tags}</div>
 		</div>

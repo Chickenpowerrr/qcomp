@@ -195,7 +195,9 @@ class Checker:
 			if not os.path.isfile(path):
 				self.error(where, "run %s does not exist" % run["file"])
 				continue
-			self.schema("run", load_json(path), "models/%s/%s" % (mid, run["file"]))
+			rdoc = load_json(path)
+			if self.schema("run", rdoc, "models/%s/%s" % (mid, run["file"])) and self.cpus is not None and rdoc["system"]["cpu"] not in self.cpus:
+				self.warn(where, "run %s uses CPU '%s', which is not in cpu-data.json" % (run["file"], rdoc["system"]["cpu"]))
 			if run["instance"] is None:
 				self.warn(where, "run %s is not linked to an instance" % run["file"])
 			elif run["instance"] not in ids:
@@ -236,6 +238,8 @@ class Checker:
 	# ------------------------------------------------------------ all
 
 	def run(self):
+		cpu_path = os.path.join(self.root, "cpu-data.json")
+		self.cpus = {c["name"] for c in load_json(cpu_path)} if os.path.exists(cpu_path) else None
 		groups_by_id, groups_doc = self.check_groups()
 		members = set()
 		mids = model_ids(self.root)

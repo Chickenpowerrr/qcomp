@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Contributing – QVBS</title>
+	<link rel="stylesheet" href="site/style.css">
+	<script src="site/mail.js" defer></script>
+</head>
+<body>
+	<header class="site-header">
+		<div class="wrap header-inner">
+			<a class="brand" href="./">
+				<span class="brand-mark">QVBS</span>
+				<span class="brand-name">Quantitative Verification Benchmark Set</span>
+			</a>
+			<nav class="site-nav" aria-label="Site">
+				<a href="./">Models</a>
+				<a href="results.html">Compare runs</a>
+				<a href="contributing.html" aria-current="page">Contributing</a>
+				<a href="DESIGN.md">Design</a>
+				<a href="../benchmarks/index.html">QVBS 1 archive</a>
+			</nav>
+		</div>
+	</header>
+
+	<main class="wrap prose">
+		<h1>Contributing to the benchmark set</h1>
+		<p>
+			We welcome new models, updates to existing models, and new results.
+			Please read the general rules and the steps for your kind of contribution below before you submit.
+			For questions, contact <a class="mail" data-m="n.etnewtu@snnamtrah.a:otliaml" data-t="nnamtraH dnrAs" href="#">the maintainers</a>.
+		</p>
+		<nav class="toc" aria-label="On this page">
+			<a href="#submit">How to submit</a>
+			<a href="#requirements">What makes a good model</a>
+			<a href="#add">Adding a model</a>
+			<a href="#extensions">Extension and explicit-state files</a>
+			<a href="#results">Reference results and medals</a>
+			<a href="#runs">Adding tool runs</a>
+			<a href="#update">Updating a model</a>
+			<a href="#check">Checking your contribution</a>
+		</nav>
+
+		<h2 id="submit">How to submit</h2>
+		<ul>
+			<li>Open a pull request on <a href="https://github.com/ahartmanns/qcomp">GitHub</a> with all commits in your full name, or email a <code>.zip</code> with only the added or changed files to <a class="mail" data-m="n.etnewtu@snnamtrah.a:otliaml" data-t="" href="#">the maintainers</a>. Emailed contributions are committed in your name; include your full name and the email address of your GitHub account.</li>
+			<li>Each submission should contain a single contribution: one new model, an update to one model, or new results for one model.</li>
+			<li><strong>Licensing.</strong> Everything in the benchmark set is redistributed under <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY 4.0</a>. Make sure you have the right to release your contribution under this license, and say so in an email to the maintainers before you open the pull request (or in the email with your <code>.zip</code>).</li>
+		</ul>
+
+		<h2 id="requirements">What makes a good model</h2>
+		<p>Every model must be:</p>
+		<ul>
+			<li><strong>Formal</strong>: it has a well-defined semantics as one of the formalisms the set supports (DTMC, CTMC, MDP, CTMDP, MA, PTA, STA, hybrid automata, POMDP, stochastic games, interval MDPs, parametric MCs), and it has at least one quantitative property.</li>
+			<li><strong>Machine-readable</strong>: available as JANI where JANI can express it, otherwise in the usual format for its formalism (e.g. PRISM-games for games). Models that only exist as an explicit state space can be contributed as UMB files. Please also include the original model in its own language.</li>
+			<li><strong>Tested</strong>: at least one tool has analysed at least one instance, documented as a reference result or a tool run.</li>
+			<li><strong>Maintained</strong>: you are willing to answer questions about the model and review updates to it for a reasonable number of years.</li>
+		</ul>
+		<p>
+			We want a large and <em>diverse</em> collection. Before adding a model, consider what makes it interesting.
+			For example, it may come from an established benchmark set or an industrial problem, it may use an underrepresented formalism or application domain,
+			or it may be hard to analyse because of its size, its structure (e.g. many or large end components, stiffness, rare events) or its properties.
+			Say so briefly in <code>notes</code> or <code>challenge</code>, and add the matching <a href="#groups">groups</a>.
+		</p>
+
+		<h2 id="add">Adding a model</h2>
+		<ol>
+			<li>Clone the repository and choose a short <strong>id</strong> for the model, following the existing ones (lower case, words separated by <code>-</code> or <code>_</code>).</li>
+			<li>Create the folder <code>qvbs/models/&lt;id&gt;/</code> and put the model files there: the JANI (or other) files and the original files.
+				Name files after the id. A file with hard-coded parameter values is named <code>&lt;id&gt;.&lt;value&gt;-&lt;value&gt;….&lt;ext&gt;</code>, with values in the order the parameters are declared.</li>
+			<li>Write <code>model.json</code> next to them. The easiest start is to copy the <code>model.json</code> of a similar model. Every field is documented in <a href="schema/model.schema.json">schema/model.schema.json</a>; the main parts are explained below.</li>
+			<li>Add at least one reference result or tool run.</li>
+			<li>Rebuild the catalogue and check everything, as described <a href="#check">below</a>.</li>
+		</ol>
+
+		<h3>The parts of <code>model.json</code></h3>
+<pre><code>{
+	"qvbs-schema": "model/2",
+	"id": "brp",
+	"name": "Bounded Retransmission Protocol",          <span class="c">title case</span>
+	"formalism": "dtmc",
+	"version": 1, "date": "2018-10-11",
+	"version-history": [{ "version": 1, "date": "2018-10-11", "notes": "Initial version." }],
+	"authors": [{ "name": "…", "email": "…" }],
+	"submitter": { "name": "…", "email": "…" },
+	"source": "https://doi.org/…",                      <span class="c">"first presented in"; cited as [0]</span>
+	"description": "… sends a file in `N´ chunks … [1] …",
+	"references": ["https://…"],                        <span class="c">cited as [1], [2], …</span>
+	"notes": "…", "challenge": "…",
+	"original": { "language": "PRISM" },
+	"groups": ["family:brp", "suite:prism-benchmark-suite", "domain:protocol", "language:prism"],
+	"license": "CC-BY-4.0",
+	"parameters": [{ "name": "N", "kind": "open", "type": "positive integer", "description": "…" }],
+	"properties": [{ "name": "p1", "type": "prob-reach", "description": "…" }],
+	"files": [{
+		"file": "brp.jani", "format": "jani", "requires": ["jani", "jani:derived-operators"],
+		"properties": ["p1"],
+		"original": { "language": "PRISM", "files": ["brp.prism", "brp.props"] },
+		"conversion": { "tool": "Storm-conv", "version": "…", "command": "…" }
+	}],
+	"instances": [{
+		"id": "brp.16-2",
+		"parameters": { "N": 16, "MAX": 2 },
+		"files": ["brp.jani"],
+		"statistics": [{ "tool": "Storm", "version": "…", "states": 677 }],
+		"reference-results": [{ "property": "p1", "value": { "num": "…", "den": "…", "approx": 0.000423 },
+			"method": "exact", "tool": { "name": "Storm", "version": "…", "variant": ["exact"] } }]
+	}],
+	"runs": [{ "file": "results/Storm.exact.16-2.2018-10-03.json", "instance": "brp.16-2" }]
+}</code></pre>
+		<ul>
+			<li><strong>Description.</strong> Explain every parameter; write parameter names as <code>`N´</code>. Every reference must be cited in the text as <code>[1]</code>, <code>[2]</code>, …; <code>[0]</code> cites the <code>source</code>, which users are asked to cite when they use the model, so prefer a DOI.</li>
+			<li><strong>Parameters.</strong> <code>open</code> parameters are left undefined in the file and set by the tool; <code>file</code> parameters are hard-coded per file and listed in each file's <code>file-parameter-values</code>.</li>
+			<li><strong>Properties.</strong> List every property in the model files, by the name used there. The <code>type</code> is one of <code>prob-reach</code>, <code>exp-steps</code>, <code>exp-time</code>, <code>exp-reward</code>, <code>steady-state-prob</code>, <code>steady-state-reward</code>, optionally followed by <code>-step-bounded</code>, <code>-time-bounded</code>, <code>-reward-bounded</code> or <code>-time-instant</code>; or <code>multi-objective</code>, <code>pareto</code> (with an <code>objectives</code> list) or <code>ltl</code>.</li>
+			<li><strong>Files.</strong> <code>requires</code> lists what a tool must support to read the file: <code>jani</code> plus <code>jani:&lt;feature&gt;</code> for every entry of the JANI <code>features</code> array, or e.g. <code>umb</code>, <code>prism-games</code>. Tools use it to skip files they cannot read.</li>
+			<li><strong>Instances.</strong> Provide a few representative parameter valuations, from small to hard. The id is the model id followed by the parameter values in declaration order. List every file that realises the instance.</li>
+			<li id="groups"><strong>Groups.</strong> Add the model to the existing groups that fit, from <a href="groups.json">groups.json</a>: its family, source suite, application domain, challenges and original language. To create a new group, add it to <code>groups.json</code> (id <code>&lt;kind&gt;:&lt;name&gt;</code>, optionally with a <code>parent</code>).</li>
+		</ul>
+
+		<h2 id="extensions">Extension and explicit-state files</h2>
+		<ul>
+			<li><strong>Properties that need an extension</strong>, such as multi-objective properties, go into a separate file so that tools without the extension can still use the model: e.g. <code>brp.multi.jani</code> with <code>"derived-from": "brp.jani"</code> and <code>"requires": ["jani", "jani:tradeoff-properties"]</code>. Its model part must be identical to the original file; the checker enforces this.</li>
+			<li><strong>UMB exports</strong> of selected instances can be added alongside a JANI model: a file entry with <code>"format": "umb"</code>, <code>derived-from</code> the JANI file, a <code>conversion</code> record, and <code>file-parameter-values</code> fixing all parameters; list it in that instance's <code>files</code>.</li>
+			<li><strong>Explicit-state-only models</strong> (no JANI file) are UMB files with one instance per file. Define the properties over the UMB labels and rewards in <code>property-files</code>, in as many languages as you can (PRISM and Modest property syntax at least), using the same property names in each.</li>
+			<li><strong>Large files</strong> can be hosted elsewhere, preferably on <a href="https://zenodo.org/">Zenodo</a>: use <code>"link": { "url": "https://…", "sha256": "…", "size": … }</code> instead of <code>"file"</code>. The checksum and size are optional but recommended.</li>
+		</ul>
+
+		<h2 id="results">Reference results and medals</h2>
+		<p>A reference result records <em>how</em> it was obtained; the website derives a medal from that. Choose the <code>method</code> honestly:</p>
+		<div class="table-scroll"><table>
+			<thead><tr><th>Medal</th><th><code>method</code> (and certificate)</th></tr></thead>
+			<tbody>
+				<tr><td><span class="medal medal-platinum">Platinum</span></td><td><code>verified-pipeline</code>, or any method plus a <code>certificate</code> whose checker is formally verified (<code>"verified": true</code>)</td></tr>
+				<tr><td><span class="medal medal-gold">Gold</span></td><td><code>exact</code> (exact arithmetic) or <code>interval-safe-rounding</code> (sound, with outward rounding)</td></tr>
+				<tr><td><span class="medal medal-silver">Silver</span></td><td><code>interval-float</code>: a sound algorithm (interval iteration, sound value iteration, …) in floating point</td></tr>
+				<tr><td><span class="medal medal-bronze">Bronze</span></td><td><code>iterative-unsound</code> (e.g. value iteration with a convergence threshold) or <code>simulation</code></td></tr>
+				<tr><td><span class="medal medal-claimed">Claimed</span></td><td><code>analytical</code> or <code>claimed</code>: you know the value from how the model was built</td></tr>
+			</tbody>
+		</table></div>
+		<ul>
+			<li>Write exact rationals as <code>{ "num": "…", "den": "…", "approx": … }</code> with numerator and denominator as strings, intervals as <code>{ "lower": …, "upper": … }</code>, and infinity as <code>"∞"</code>. Give the <code>precision</code> if the method has one.</li>
+			<li>Results from different tools for the same property are welcome: when two tools agree, the result is marked as cross-validated.</li>
+		</ul>
+
+		<h2 id="runs">Adding tool runs</h2>
+		<p>Tool runs document how a tool performed on an instance, for reproducibility and performance comparisons. Use publicly available tools so that runs can be replicated.</p>
+		<ol>
+			<li>Put the run's <code>.json</code> file and the tool's log into the model's <code>results/</code> folder, named <code>&lt;Tool&gt;.&lt;variant&gt;.&lt;parameter values separated by -&gt;.&lt;YYYY-MM-DD&gt;.json</code> (the variant part is optional), e.g. <code>Storm.exact.16-2.2018-10-03.json</code>.</li>
+			<li>Follow the format of existing runs (<a href="schema/run.schema.json">schema/run.schema.json</a>): state the model version used; give the exact CPU model without frequency or ™/® symbols; write the command as if run from the <code>results/</code> folder with the tool and model files there; give times in seconds with three decimals.</li>
+			<li>If the CPU is new, add it to <a href="cpu-data.json">cpu-data.json</a> with its Passmark ratings; the comparison page uses them to scale times.</li>
+			<li>Add the run to <code>runs</code> in <code>model.json</code> with its instance id, and add any new state counts to the instance's <code>statistics</code> and any new values to its <code>reference-results</code>.</li>
+		</ol>
+
+		<h2 id="update">Updating a model</h2>
+		<p>Models may be updated to fix modelling errors or to add parameters, properties, instances or files. Keep the change as small as possible, increase <code>version</code>, set <code>date</code>, and add an entry to <code>version-history</code>.</p>
+
+		<h2 id="check">Checking your contribution</h2>
+		<p>The scripts need Python 3 and the <code>jsonschema</code> package (<code>pip install -r qvbs/scripts/requirements.txt</code>). From the repository root:</p>
+<pre><code>python qvbs/scripts/build_catalogue.py      <span class="c"># regenerate catalogue.json (commit it too)</span>
+python qvbs/scripts/validate.py --deep      <span class="c"># must report 0 errors</span>
+python -m http.server 8731                  <span class="c"># then open http://localhost:8731/qvbs/#&lt;id&gt;</span></code></pre>
+		<p>On the website, check that your model's page shows everything correctly and that all links work.</p>
+	</main>
+
+	<footer class="site-footer">
+		<div class="wrap">
+			<p>All models and results are provided under the <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY 4.0</a> license.</p>
+		</div>
+	</footer>
+</body>
+</html>

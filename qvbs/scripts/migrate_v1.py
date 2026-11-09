@@ -439,6 +439,8 @@ def main():
 			g["parent"] = parent
 		groups.append(g)
 	write_json(os.path.join(QVBS_ROOT, "groups.json"), {"qvbs-schema": "groups/2", "kinds": KINDS, "groups": groups})
+	# CPU benchmark ratings, used by the website to scale run times.
+	shutil.copy2(os.path.join(V1_ROOT, "cpu-data.json"), os.path.join(QVBS_ROOT, "cpu-data.json"))
 
 	for (note, kind, method), n in sorted(classification.items()):
 		report.add("How QVBS 1 notes were classified (for information)", "`%s` (%s) → `%s` (%s): %d" % (note, kind, method, METHOD_MEDAL[method], n))
