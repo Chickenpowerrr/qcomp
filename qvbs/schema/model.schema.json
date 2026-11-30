@@ -48,7 +48,7 @@
 				"additionalProperties": false,
 				"properties": {
 					"name": { "type": "string", "minLength": 1 },
-					"kind": { "enum": ["open", "file"], "description": "open: a constant left undefined in the file, set by the tool; file: hard-coded per file." },
+					"kind": { "enum": ["open", "file", "symbolic"], "description": "open: a constant left undefined in the file, set by the tool; file: hard-coded per file; symbolic: a parameter of a parametric model that stays a variable (e.g. of the solution function)." },
 					"type": { "type": "string", "description": "Free text, e.g. 'positive integer', 'in {30, 360}', 'Boolean'." },
 					"description": { "type": "string" }
 				}
@@ -65,16 +65,31 @@
 					"name": { "type": "string", "minLength": 1 },
 					"type": { "$ref": "#/$defs/property-type" },
 					"description": { "type": "string" },
+					"query": {
+						"type": "object",
+						"required": ["kind"],
+						"additionalProperties": false,
+						"description": "For parametric models: what is asked about the symbolic parameters.",
+						"properties": {
+							"kind": { "enum": ["solution-function", "feasibility", "verification"], "description": "solution-function: compute the value as a function of the parameters; feasibility: find parameter values that satisfy the threshold; verification: show that all parameter values in the region satisfy it." },
+							"threshold": { "type": "string", "description": "e.g. '<= 0.01'" },
+							"region": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }, "description": "Interval per symbolic parameter." },
+							"graph-preserving": { "type": "boolean", "description": "Only parameter values that keep the model's graph unchanged are considered." }
+						}
+					},
+					"coalition": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "For stochastic games: the players whose joint strategy optimises the property (rPATL <<coalition>>)." },
 					"objectives": {
 						"type": "array",
 						"minItems": 2,
 						"description": "For multi-objective and Pareto properties: the single objectives combined.",
 						"items": {
 							"type": "object",
-							"required": ["property"],
+							"anyOf": [{ "required": ["property"] }, { "required": ["description"] }],
 							"additionalProperties": false,
 							"properties": {
-								"property": { "type": "string", "description": "Name of a single-objective property of this model." },
+								"property": { "type": "string", "description": "Name of the single-objective property of this model that is the objective, if there is one." },
+								"description": { "type": "string", "description": "What the objective is, when it is not a named property of the model." },
+								"direction": { "enum": ["max", "min"] },
 								"bound": { "type": "string", "description": "Threshold for achievability queries, e.g. '>= 0.9'." }
 							}
 						}
@@ -94,15 +109,14 @@
 		},
 		"runs": {
 			"type": "array",
-			"description": "Tool runs (performance and output records) in results/, validated by run.schema.json.",
+			"description": "Reference runs: the tool runs in results/ that computed reference results of this model (each is the 'run' of at least one reference result). Other runs are not stored. Validated by run.schema.json.",
 			"items": {
 				"type": "object",
 				"required": ["file", "instance"],
 				"additionalProperties": false,
 				"properties": {
 					"file": { "type": "string", "pattern": "^results/[^/]+\\.json$" },
-					"instance": { "type": ["string", "null"], "description": "Instance id the run belongs to; null if the run's parameter values match no listed instance." },
-					"reference": { "type": "boolean", "description": "Carried over from QVBS 1: the run was marked as a reference run." }
+					"instance": { "type": "string", "description": "Id of the instance whose reference results the run computed." }
 				}
 			}
 		}
@@ -112,8 +126,8 @@
 		"group-id": { "type": "string", "pattern": "^[a-z]+:[a-z0-9][a-z0-9._-]*$" },
 		"date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
 		"formalism": {
-			"enum": ["dtmc", "ctmc", "mdp", "ctmdp", "ma", "pta", "sta", "ha", "pha", "sha", "pomdp", "smg", "imdp", "pmc"],
-			"description": "Semantic model type. The first ten are JANI model types; pomdp, smg (stochastic games), imdp (interval MDPs) and pmc (parametric Markov chains) go beyond JANI."
+			"enum": ["dtmc", "ctmc", "mdp", "ctmdp", "ma", "pta", "sta", "ha", "pha", "sha", "pomdp", "smg", "imdp", "pmc", "pmdp"],
+			"description": "Semantic model type. The first ten are JANI model types; pomdp, smg (stochastic games), imdp (interval MDPs), pmc and pmdp (parametric Markov chains and MDPs) go beyond JANI."
 		},
 		"person": {
 			"type": "object",
@@ -152,7 +166,10 @@
 				"tool": { "type": "string" },
 				"version": { "type": "string" },
 				"url": { "type": "string" },
-				"command": { "type": "string" },
+				"command": { "type": "string", "description": "The command line that generated the file, run in the model's folder (in 'environment', if given)." },
+				"inputs": { "type": "array", "items": { "type": "string" }, "description": "Files of the model's folder that the command reads." },
+				"environment": { "type": "string", "description": "Where the command ran, e.g. a Docker image." },
+				"check": { "type": "string", "description": "A command whose output was compared to check the generated file." },
 				"note": { "type": "string" }
 			}
 		},
@@ -167,7 +184,7 @@
 			"properties": {
 				"file": { "type": "string", "pattern": "^[^/\\\\]+$", "description": "File name inside the model folder." },
 				"link": { "$ref": "#/$defs/link" },
-				"format": { "enum": ["jani", "umb", "prism", "prism-games", "modest", "other"] },
+				"format": { "enum": ["jani", "umb", "other"], "description": "Format tools read: JANI for symbolic models, UMB for explicit-state models. Source formats (PRISM, PRISM-games, Modest, DRN, …) are recorded as the file's 'original'." },
 				"compression": { "enum": ["gzip"], "description": "The file must be decompressed before use (file name ends in .gz)." },
 				"requires": {
 					"type": "array",
@@ -214,15 +231,15 @@
 				"id": { "$ref": "#/$defs/identifier", "description": "<model>.<value>-<value>-…, parameter values in declaration order." },
 				"parameters": { "$ref": "#/$defs/parameter-valuation", "description": "Full valuation of all parameters (file and open)." },
 				"files": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" }, "description": "Files (by 'file' name, or by link URL) that realise this instance." },
-				"statistics": { "type": "array", "items": { "$ref": "#/$defs/statistics" } },
+				"characteristics": { "type": "array", "items": { "$ref": "#/$defs/characteristics" } },
 				"reference-results": { "type": "array", "items": { "$ref": "#/$defs/reference-result" } }
 			}
 		},
-		"statistics": {
+		"characteristics": {
 			"type": "object",
 			"required": ["tool"],
 			"additionalProperties": false,
-			"description": "Structural statistics of the instance's state space as computed by one tool (counts can differ between tools, e.g. for Markov automata).",
+			"description": "Characteristics of the instance's state space as computed by one tool (counts can differ between tools, e.g. for Markov automata).",
 			"properties": {
 				"tool": { "type": "string" },
 				"version": { "type": "string" },
@@ -240,11 +257,53 @@
 				"mecs": { "$ref": "#/$defs/count" },
 				"max-mec-size": { "$ref": "#/$defs/count" },
 				"states-in-mecs": { "$ref": "#/$defs/count" },
-				"min-nonzero-probability": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+				"nontrivial-mecs": { "$ref": "#/$defs/count", "description": "Maximal end components with at least 2 states." },
+				"states-in-nontrivial-mecs": { "$ref": "#/$defs/count" },
+				"exitable-mecs": { "$ref": "#/$defs/count", "description": "Maximal end components that some choice leaves, so a scheduler can stay in them forever or leave: the ones that value iteration and interval iteration must handle." },
+				"states-in-exitable-mecs": { "$ref": "#/$defs/count" },
+				"nontrivial-bsccs": { "$ref": "#/$defs/count", "description": "Bottom SCCs with at least 2 states (Markov chains)." },
+				"cyclic-sccs": { "$ref": "#/$defs/count", "description": "Non-bottom SCCs of the state graph that contain a cycle (at least 2 states, or a self-loop)." },
+				"states-in-cyclic-sccs": { "$ref": "#/$defs/count" },
+				"mean-distance": { "type": "number", "minimum": 0, "description": "Mean shortest-path distance from the initial states over all states." },
+				"mean-branching-entropy": { "type": "number", "minimum": 0, "description": "Shannon entropy in bits of the successor distribution of a choice, averaged over all choices (CTMC: of the embedded DTMC)." },
+				"max-branching-entropy": { "type": "number", "minimum": 0, "description": "Largest Shannon entropy in bits of the successor distribution of a choice." },
+				"max-self-loop-probability": { "type": "number", "minimum": 0, "exclusiveMaximum": 1, "description": "Largest self-loop probability below 1 (CTMC: of the embedded DTMC); 0 if there is none." },
+				"relaxation-time": { "type": "number", "minimum": 1, "description": "1 / (1 - λ2), in steps (CTMC: of the uniformised chain), where λ2 is the largest eigenvalue modulus below 1 of the transition matrix after removing all copies of eigenvalue 1 and the other roots of unity of periodic bottom SCCs (λ2 = 0, so 1, if there is none): the time scale on which the transient distribution converges." },
+				"reward-models": { "$ref": "#/$defs/count", "description": "Number of reward structures in the built model." },
+				"min-nonzero-reward": { "type": "number", "exclusiveMinimum": 0, "description": "Smallest non-zero reward magnitude over all reward structures (state, state-action and transition rewards)." },
+				"max-reward": { "type": "number", "minimum": 0, "description": "Largest reward magnitude over all reward structures." },
+				"reward-ratio": { "type": "number", "minimum": 1, "description": "Largest ratio of the largest to the smallest non-zero reward magnitude within one reward structure." },
+				"reward-structures": {
+					"type": "array",
+					"description": "Per reward structure of the built model: the smallest and largest non-zero magnitude of its state, state-action and transition rewards, their ratio, and whether any reward is negative. Rewards that depend on a parameter are left out.",
+					"items": {
+						"type": "object",
+						"required": ["name", "max", "negative"],
+						"additionalProperties": false,
+						"properties": {
+							"name": { "type": "string" },
+							"min": { "type": "number", "exclusiveMinimum": 0 },
+							"max": { "type": "number", "minimum": 0 },
+							"ratio": { "type": "number", "minimum": 1 },
+							"negative": { "type": "boolean" },
+							"parametric": { "type": "boolean", "description": "Some rewards depend on a parameter; they are left out of min, max and ratio." }
+						}
+					}
+				},
+				"mixing-time": { "$ref": "#/$defs/count", "description": "Steps (CTMC: of the uniformised chain) until the distribution from the initial states is within total variation distance 1e-6 of its limit." },
+				"min-nonzero-probability": { "anyOf": [{ "type": "number", "exclusiveMinimum": 0, "maximum": 1 }, { "type": "string", "pattern": "^[0-9.]+e-[0-9]+$", "description": "Below the double range, as a decimal string, e.g. 6.75e-326." }] },
 				"max-branching": { "$ref": "#/$defs/count" },
 				"distinct-probabilities": { "$ref": "#/$defs/count" },
 				"rate-ratio": { "type": "number", "minimum": 1, "description": "Largest exit rate divided by smallest (CTMC/MA stiffness indicator)." },
-				"bfs-depth": { "$ref": "#/$defs/count" }
+				"bfs-depth": { "$ref": "#/$defs/count" },
+				"max-choices": { "$ref": "#/$defs/count", "description": "Largest number of choices of a state (nondeterministic models)." },
+				"nondeterministic-states": { "$ref": "#/$defs/count", "description": "States with more than one choice." },
+				"transient-spectral-radius": { "type": "number", "minimum": 0, "exclusiveMaximum": 1, "description": "Spectral radius of the transition matrix restricted to states outside bottom SCCs (DTMC, uniformised CTMC): the per-iteration error factor of value iteration for reachability; 0 if the transient states are acyclic." },
+				"observations": { "$ref": "#/$defs/count", "description": "Number of observations (POMDP)." },
+				"max-observation-size": { "$ref": "#/$defs/count", "description": "Largest number of states with the same observation (POMDP)." },
+				"players": { "$ref": "#/$defs/count", "description": "Number of players (stochastic games)." },
+				"parameters": { "$ref": "#/$defs/count", "description": "Number of parameters in the built model (parametric models)." },
+				"parametric-transitions": { "$ref": "#/$defs/count", "description": "Transitions whose probability depends on a parameter (parametric models)." }
 			}
 		},
 		"count": {
@@ -278,6 +337,13 @@
 						"lower": { "type": "number" },
 						"upper": { "type": "number" }
 					}
+				},
+				{
+					"type": "object",
+					"required": ["function"],
+					"additionalProperties": false,
+					"description": "Solution function of a parametric model, as a rational function in the symbolic parameters (Storm's syntax).",
+					"properties": { "function": { "type": "string" } }
 				},
 				{
 					"type": "object",
@@ -322,7 +388,8 @@
 					}
 				},
 				"date": { "$ref": "#/$defs/date" },
-				"run": { "type": "string", "pattern": "^results/", "description": "The run (in results/) that produced this value, if known." },
+				"run": { "type": "string", "pattern": "^results/", "description": "The reference run (in results/, listed in 'runs') that computed this value, if it is stored." },
+				"witness": { "$ref": "#/$defs/parameter-valuation", "description": "For feasibility queries: parameter values that satisfy the threshold." },
 				"certificate": {
 					"type": "object",
 					"required": ["checker"],

@@ -1,0 +1,162 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "refuel-pomdp",
+	"name": "Refuel (POMDP)",
+	"formalism": "pomdp",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the QComp 2023 POMDP category."
+		}
+	],
+	"authors": [
+		{
+			"name": "Alexander Bork"
+		}
+	],
+	"submitter": {
+		"name": "Alexander Bork"
+	},
+	"source": "https://github.com/moves-rwth/pomdp-collection",
+	"description": "A rover on an `N´x`N´ grid with limited fuel that can refuel at stations; only the start and the fuel level are observable. Maximise the probability of reaching the goal without hitting an obstacle. From the POMDP collection [0].",
+	"references": [],
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:planning",
+		"family:refuel",
+		"language:prism",
+		"suite:qcomp-2023-pomdp"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"type": "positive integer",
+			"description": "Grid size"
+		}
+	],
+	"properties": [
+		{
+			"name": "goal",
+			"type": "prob-reach",
+			"description": "Pmax=? [ \"notbad\" U \"goal\" ]"
+		}
+	],
+	"files": [
+		{
+			"file": "refuel-pomdp.10.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"goal"
+			],
+			"property-files": [
+				{
+					"file": "refuel-pomdp.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {
+				"N": 10
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"refuel-pomdp.prism",
+					"refuel-pomdp.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism refuel-pomdp.prism --prop refuel-pomdp.props --buildfull --exact --exportbuild refuel-pomdp.10.umb --constants N=10 --buildchoicelab",
+				"note": "Exact (rational) values. Checked by reading the UMB file back: same model information.",
+				"check": "storm --explicit-umb refuel-pomdp.10.umb --exact --buildchoicelab",
+				"inputs": [
+					"refuel-pomdp.prism",
+					"refuel-pomdp.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "refuel-pomdp.10",
+			"parameters": {
+				"N": 10
+			},
+			"files": [
+				"refuel-pomdp.10.umb"
+			],
+			"reference-results": [
+				{
+					"property": "goal",
+					"value": {
+						"lower": 0.3608804928,
+						"upper": 0.9485775972
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"storm-pomdp",
+							"belief-exploration"
+						],
+						"command": "storm-pomdp --prism refuel-pomdp.prism --prop Pmax=? [ \"notbad\" U \"goal\" ] --belief-exploration both --constants N=10"
+					},
+					"date": "2026-11-10",
+					"note": "Sound bounds from storm-pomdp's belief exploration (under- and over-approximation)."
+				},
+				{
+					"property": "goal",
+					"value": {
+						"lower": 0.4558447945,
+						"upper": 0.818486574
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "Storm"
+					},
+					"date": "2023-08-04",
+					"note": "Tightest sound bounds in the QComp 2023 POMDP logs (https://doi.org/10.5281/zenodo.8215346): best lower bound by Storm, best upper bound by Storm."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-11",
+					"note": "compute_characteristics.py",
+					"states": 892,
+					"transitions": 5392,
+					"choices": 2894,
+					"initial-states": 1,
+					"observations": 84,
+					"max-observation-size": 78,
+					"max-branching": 2,
+					"max-choices": 4,
+					"nondeterministic-states": 744,
+					"min-nonzero-probability": 0.3,
+					"distinct-probabilities": 3,
+					"sccs": 320,
+					"max-scc-size": 573,
+					"mecs": 124,
+					"max-mec-size": 99,
+					"states-in-mecs": 222,
+					"bfs-depth": 15
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,230 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "pacman-lra",
+	"name": "Pacman (LRA variant)",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the QComp 2023 LRA category."
+		}
+	],
+	"authors": [
+		{
+			"name": "Sebastian Junges",
+			"email": "sebastian.junges@cs.rwth-aachen.de"
+		},
+		{
+			"name": "Bettina Könighofer",
+			"email": "bettina.koenighofer@iaik.tugraz.at"
+		}
+	],
+	"submitter": {
+		"name": "Kush Grover"
+	},
+	"source": "https://doi.org/10.5281/zenodo.8219191",
+	"description": "A copy of `pacman´ modified for the long-run average rewards category of QComp 2023 [0]: it adds the reward structure used by the long-run average property. ",
+	"references": [],
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:planning",
+		"family:pacman",
+		"language:prism",
+		"suite:qcomp-2023-lra"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "MAXSTEPS",
+			"kind": "file",
+			"type": "integer",
+			"description": "MAXSTEPS (as in the QComp 2023 LRA benchmark)"
+		}
+	],
+	"properties": [
+		{
+			"name": "lra_default_max",
+			"type": "steady-state-reward",
+			"description": "Maximal long-run average of reward 'default'."
+		}
+	],
+	"files": [
+		{
+			"file": "pacman-lra.10.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"lra_default_max"
+			],
+			"file-parameter-values": {
+				"MAXSTEPS": 10
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"pacman-lra.10.prism",
+					"pacman-lra.10.props"
+				]
+			},
+			"conversion": {
+				"tool": "stormpy",
+				"version": "2.0.0",
+				"url": "https://github.com/moves-rwth/stormpy",
+				"command": "stormpy PrismProgram.to_jani (scripts/prop_worker.py convert)"
+			}
+		},
+		{
+			"file": "pacman-lra.15.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"lra_default_max"
+			],
+			"file-parameter-values": {
+				"MAXSTEPS": 15
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"pacman-lra.15.prism",
+					"pacman-lra.15.props"
+				]
+			},
+			"conversion": {
+				"tool": "stormpy",
+				"version": "2.0.0",
+				"url": "https://github.com/moves-rwth/stormpy",
+				"command": "stormpy PrismProgram.to_jani (scripts/prop_worker.py convert)"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "pacman-lra.10",
+			"parameters": {
+				"MAXSTEPS": 10
+			},
+			"files": [
+				"pacman-lra.10.jani"
+			],
+			"reference-results": [
+				{
+					"property": "lra_default_max",
+					"value": {
+						"num": "78032031",
+						"den": "100000000",
+						"approx": 0.78032031
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani <file> --janiproperty lra_default_max --exact"
+					},
+					"date": "2026-11-10",
+					"note": "Computed by scripts/import_lra.py for the QComp 2023 LRA benchmark (https://doi.org/10.5281/zenodo.8219191)."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"note": "storm --exact (import_lra.py)",
+					"states": 6854
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 6854,
+					"transitions": 8809,
+					"choices": 8484,
+					"initial-states": 1,
+					"max-branching": 3,
+					"min-nonzero-probability": 0.08,
+					"distinct-probabilities": 12,
+					"sccs": 6854,
+					"max-scc-size": 1,
+					"mecs": 1010,
+					"max-mec-size": 1,
+					"states-in-mecs": 1010,
+					"bfs-depth": 32
+				}
+			]
+		},
+		{
+			"id": "pacman-lra.15",
+			"parameters": {
+				"MAXSTEPS": 15
+			},
+			"files": [
+				"pacman-lra.15.jani"
+			],
+			"reference-results": [
+				{
+					"property": "lra_default_max",
+					"value": {
+						"num": "24872551",
+						"den": "25000000",
+						"approx": 0.99490204
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani <file> --janiproperty lra_default_max --exact"
+					},
+					"date": "2026-11-10",
+					"note": "Computed by scripts/import_lra.py for the QComp 2023 LRA benchmark (https://doi.org/10.5281/zenodo.8219191)."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"note": "storm --exact (import_lra.py)",
+					"states": 96894
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 96894,
+					"transitions": 129170,
+					"choices": 121101,
+					"initial-states": 1,
+					"max-branching": 3,
+					"min-nonzero-probability": 0.05,
+					"distinct-probabilities": 36,
+					"sccs": 96894,
+					"max-scc-size": 1,
+					"mecs": 3958,
+					"max-mec-size": 1,
+					"states-in-mecs": 3958,
+					"bfs-depth": 47
+				}
+			]
+		}
+	]
+}

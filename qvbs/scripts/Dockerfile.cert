@@ -1,0 +1,8 @@
+# Storm 2.0.0 plus the formally verified certificate checker "Cert" (see cert-checker/README.md).
+# Build from qvbs/scripts:  docker build -f Dockerfile.cert -t qvbs-cert:1 .
+FROM movesrwth/stormpy:2.0.0
+RUN apt-get update && apt-get install -y --no-install-recommends mlton && rm -rf /var/lib/apt/lists/*
+COPY cert-checker /opt/cert-checker
+RUN cd /opt/cert-checker \
+	&& mlton -cc-opt -O3 -default-ann 'nonexhaustiveMatch ignore' -default-ann 'nonexhaustiveBind ignore' -codegen native Cert.mlb \
+	&& ln -s /opt/cert-checker/Cert /usr/local/bin/Cert

@@ -1,0 +1,447 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "random-grid",
+	"name": "Random gridworld",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2024-06-07",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2024-06-07",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Sebastian Junges"
+		}
+	],
+	"submitter": {
+		"name": "Tim Quatmann"
+	},
+	"source": "https://github.com/sjunges/gridworld-by-storm/tree/master",
+	"description": "Grid world",
+	"references": [],
+	"notes": "hard for vi",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:planning",
+		"language:prism",
+		"suite:gridworld-by-storm",
+		"suite:practitioners-guide",
+		"suite:practitioners-set-2024",
+		"suite:sound-mo-pmc-2026"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "open",
+			"description": "N",
+			"type": "positive integer"
+		},
+		{
+			"name": "pover",
+			"kind": "open",
+			"description": "pover",
+			"type": "probability"
+		},
+		{
+			"name": "pstay",
+			"kind": "open",
+			"description": "pstay",
+			"type": "probability"
+		}
+	],
+	"properties": [
+		{
+			"name": "prob_max",
+			"description": "",
+			"type": "prob-reach"
+		},
+		{
+			"name": "time_min",
+			"description": "",
+			"type": "exp-steps"
+		},
+		{
+			"name": "multi",
+			"type": "multi-objective",
+			"description": "The tradeoff between `goal_max´ and `time_min´.",
+			"objectives": [
+				{
+					"property": "prob_max",
+					"direction": "max"
+				},
+				{
+					"property": "time_min",
+					"direction": "min"
+				}
+			]
+		}
+	],
+	"files": [
+		{
+			"file": "random-grid.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"prob_max",
+				"time_min"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"random-grid.prism",
+					"random-grid.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.8.2 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv"
+			}
+		},
+		{
+			"file": "random-grid.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"prob_max",
+				"time_min",
+				"multi"
+			],
+			"derived-from": "random-grid.jani",
+			"note": "random-grid.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
+		}
+	],
+	"instances": [
+		{
+			"id": "random-grid.40-0.3-0.3",
+			"parameters": {
+				"N": 40,
+				"pover": 0.3,
+				"pstay": 0.3
+			},
+			"files": [
+				"random-grid.jani",
+				"random-grid.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "prob_max",
+					"value": {
+						"num": "9",
+						"den": "49",
+						"approx": 0.1836734693877551
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact, Storm.rs-topo-mecq-exact."
+				},
+				{
+					"property": "time_min",
+					"value": {
+						"num": "107235199887310632150001809562008600",
+						"den": "909543680129861140820205019889143",
+						"approx": 117.9
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.pi-topo-exactlu, Storm.pi-mono-exactlu, Storm.vi2pi-mono-exactlu, Storm.rs-topo-mecq-exact, Storm.vi2pi-topo-exactlu-bisim-sylvan1, Storm.vi2pi-topo-exactlu-mono, Storm.pi-topo-exactlu-mono, Storm.pi-mono-exactlu-topo, Storm.vi2pi-mono-exactlu-topo."
+				},
+				{
+					"property": "multi",
+					"value": {
+						"points": [
+							[
+								0.1836734658,
+								125.0512864
+							],
+							[
+								0.09,
+								117.9
+							],
+							[
+								0.1285714271,
+								119.5984695
+							],
+							[
+								0.183673465,
+								125.0511333
+							],
+							[
+								0.1451020385,
+								120.3365059
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/random-grid/random-grid.jani --janiproperty multi --constants N=40,pover=0.3,pstay=0.3 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 64000,
+					"transitions": 1123200,
+					"choices": 384000,
+					"initial-states": 1,
+					"max-branching": 3,
+					"min-nonzero-probability": 0.3,
+					"distinct-probabilities": 4,
+					"sccs": 1,
+					"max-scc-size": 64000,
+					"mecs": 1,
+					"max-mec-size": 64000,
+					"states-in-mecs": 64000,
+					"bfs-depth": 60
+				}
+			]
+		},
+		{
+			"id": "random-grid.80-0.3-0.3",
+			"parameters": {
+				"N": 80,
+				"pover": 0.3,
+				"pstay": 0.3
+			},
+			"files": [
+				"random-grid.jani",
+				"random-grid.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "time_min",
+					"value": {
+						"num": "1377652241508664232478352792476482442252855071422105499708659759729200",
+						"den": "5790887942449198118866552301288096257267888893001726249456064921143",
+						"approx": 237.9
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.pi-topo-exactlu, Storm.vi2pi-mono-exactlu, Storm.pi-mono-exactlu, Storm.vi2pi-topo-exactlu-bisim-sylvan1, Storm.vi2pi-topo-exactlu-mono, Storm.vi2pi-mono-exactlu-topo, Storm.pi-mono-exactlu-topo."
+				},
+				{
+					"property": "prob_max",
+					"value": {
+						"num": "9",
+						"den": "49",
+						"approx": 0.1836734693877551
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.pi-topo-exactlu, Storm.pi-mono-exactlu, Storm.vi2pi-mono-exactlu, Storm.rs-topo-mecq-exact, Storm.vi2pi-topo-exactlu-bisim-sylvan1, Storm.vi2pi-topo-exactlu-mono, Storm.rs-mono-mecq-exact, Storm.pi-topo-exactlu-mono, Storm.pi-mono-exactlu-topo, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-mono-exactlu-topo."
+				},
+				{
+					"property": "multi",
+					"value": {
+						"points": [
+							[
+								0.1285714192,
+								239.5984703
+							],
+							[
+								0.1451020087,
+								240.3365089
+							],
+							[
+								0.1836734528,
+								245.0527677
+							],
+							[
+								0.09,
+								237.9
+							],
+							[
+								0.1836734415,
+								245.0511428
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-05
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e5-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/random-grid/random-grid.jani --janiproperty multi --constants N=80,pover=0.3,pstay=0.3 --multiobjective:precision 1e-5 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-5  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 512000,
+					"transitions": 9100800,
+					"choices": 3072000,
+					"initial-states": 1,
+					"max-branching": 3,
+					"min-nonzero-probability": 0.3,
+					"distinct-probabilities": 4,
+					"sccs": 1,
+					"max-scc-size": 512000,
+					"mecs": 1,
+					"max-mec-size": 512000,
+					"states-in-mecs": 512000,
+					"bfs-depth": 120
+				}
+			]
+		},
+		{
+			"id": "random-grid.140-0.3-0.3",
+			"parameters": {
+				"N": 140,
+				"pover": 0.3,
+				"pstay": 0.3
+			},
+			"files": [
+				"random-grid.jani",
+				"random-grid.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "prob_max",
+					"value": {
+						"num": "9",
+						"den": "49",
+						"approx": 0.1836734693877551
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.rs-topo-mecq-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 2744000,
+					"transitions": 49039200,
+					"choices": 16464000,
+					"initial-states": 1
+				}
+			]
+		},
+		{
+			"id": "random-grid.180-0.3-0.3",
+			"parameters": {
+				"N": 180,
+				"pover": 0.3,
+				"pstay": 0.3
+			},
+			"files": [
+				"random-grid.jani",
+				"random-grid.multi.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 5832000,
+					"transitions": 104392800,
+					"choices": 34992000,
+					"initial-states": 1
+				}
+			]
+		},
+		{
+			"id": "random-grid.200-0.3-0.3",
+			"parameters": {
+				"N": 200,
+				"pover": 0.3,
+				"pstay": 0.3
+			},
+			"files": [
+				"random-grid.jani",
+				"random-grid.multi.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 8000000,
+					"transitions": 143280000,
+					"choices": 48000000,
+					"initial-states": 1
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,495 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "fruit-tree-2",
+	"name": "Fruit Tree (2 Objectives)",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the multi-objective SMC artifact."
+		}
+	],
+	"authors": [
+		{
+			"name": "Pedro R. D'Argenio"
+		},
+		{
+			"name": "Arnd Hartmanns"
+		},
+		{
+			"name": "Patrick Wienhöft"
+		},
+		{
+			"name": "Mark van Wijk"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"source": "https://doi.org/10.48550/arXiv.2511.13460",
+	"description": "The fruit tree environment [1] with 2 objectives: the agent descends a tree of depth `D´ and collects a fruit with several nutrition values. Modelled in Modest for multi-objective statistical model checking [0].",
+	"references": [
+		"https://proceedings.neurips.cc/paper/2019/hash/4a46fbfca3f1465a27b210f4bdfe6ab3-Abstract.html"
+	],
+	"notes": "multi-objective RL environment",
+	"original": {
+		"language": "Modest"
+	},
+	"groups": [
+		"domain:planning",
+		"family:fruit-tree",
+		"language:modest",
+		"suite:mo-rl-environments",
+		"suite:mo-smc-2026"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "D",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Model parameter D"
+		}
+	],
+	"properties": [
+		{
+			"name": "pareto",
+			"type": "multi-objective",
+			"description": "Pareto front of expected accumulated a (maximise), expected accumulated b (maximise).",
+			"objectives": [
+				{
+					"description": "expected accumulated a",
+					"direction": "max"
+				},
+				{
+					"description": "expected accumulated b",
+					"direction": "max"
+				}
+			]
+		}
+	],
+	"files": [
+		{
+			"file": "fruit-tree-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"pareto"
+			],
+			"original": {
+				"language": "Modest",
+				"files": [
+					"fruit-tree-2.modest"
+				]
+			},
+			"note": "JANI file from the artifact (converted from the Modest model by the authors); the Pareto property was added from the Modest model's property 'Pareto0'."
+		}
+	],
+	"instances": [
+		{
+			"id": "fruit-tree-2.5",
+			"parameters": {
+				"D": 5
+			},
+			"files": [
+				"fruit-tree-2.jani"
+			],
+			"reference-results": [
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								0.1875,
+								0.91171875
+							],
+							[
+								0.2099,
+								0.91031875
+							],
+							[
+								0.2463,
+								0.90314375
+							],
+							[
+								0.2715,
+								0.89526875
+							],
+							[
+								0.338,
+								0.8641625
+							],
+							[
+								0.3632,
+								0.8499875
+							],
+							[
+								0.40415,
+								0.821440625
+							],
+							[
+								0.4325,
+								0.79840625
+							],
+							[
+								0.568125,
+								0.6613046875
+							],
+							[
+								0.593325,
+								0.6345296875
+							],
+							[
+								0.634275,
+								0.5855078125
+							],
+							[
+								0.662625,
+								0.5482984375
+							],
+							[
+								0.7374375,
+								0.4384914062
+							],
+							[
+								0.7657875,
+								0.3941945312
+							],
+							[
+								0.81185625,
+								0.3160105469
+							],
+							[
+								0.84375,
+								0.258203125
+							]
+						]
+					},
+					"method": "claimed",
+					"date": "2026-06-22",
+					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 77,
+					"transitions": 122,
+					"choices": 92,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 5,
+					"sccs": 77,
+					"max-scc-size": 1,
+					"mecs": 16,
+					"max-mec-size": 1,
+					"states-in-mecs": 16,
+					"bfs-depth": 9
+				}
+			]
+		},
+		{
+			"id": "fruit-tree-2.10",
+			"parameters": {
+				"D": 10
+			},
+			"files": [
+				"fruit-tree-2.jani"
+			],
+			"reference-results": [
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								0.199609375,
+								0.9068229675
+							],
+							[
+								0.202118175,
+								0.9067867075
+							],
+							[
+								0.206386719,
+								0.9066101465
+							],
+							[
+								0.211905183,
+								0.9062233388
+							],
+							[
+								0.217119903,
+								0.9056845593
+							],
+							[
+								0.226203439,
+								0.904465373
+							],
+							[
+								0.230841247,
+								0.9037215615
+							],
+							[
+								0.238012159,
+								0.9023369239
+							],
+							[
+								0.244094655,
+								0.9009404602
+							],
+							[
+								0.266268723,
+								0.8949397717
+							],
+							[
+								0.273235515,
+								0.8927782742
+							],
+							[
+								0.278304495,
+								0.891053695
+							],
+							[
+								0.289851765,
+								0.8866760462
+							],
+							[
+								0.295890315,
+								0.8842265952
+							],
+							[
+								0.304325007,
+								0.8804963376
+							],
+							[
+								0.3091843387,
+								0.8781958987
+							],
+							[
+								0.311773287,
+								0.8768939829
+							],
+							[
+								0.35897344,
+								0.851391372
+							],
+							[
+								0.366802072,
+								0.846978036
+							],
+							[
+								0.37303,
+								0.8432351538
+							],
+							[
+								0.383949034,
+								0.836304212
+							],
+							[
+								0.389232907,
+								0.8327970922
+							],
+							[
+								0.396703132,
+								0.8276105583
+							],
+							[
+								0.40335442,
+								0.8227645722
+							],
+							[
+								0.4258767625,
+								0.8054419217
+							],
+							[
+								0.4312065625,
+								0.8012257894
+							],
+							[
+								0.441021616,
+								0.793112721
+							],
+							[
+								0.4550226887,
+								0.7808322925
+							],
+							[
+								0.4618160575,
+								0.7746799757
+							],
+							[
+								0.4717700969,
+								0.7652911671
+							],
+							[
+								0.4772368451,
+								0.7599589005
+							],
+							[
+								0.480195625,
+								0.7569580569
+							],
+							[
+								0.481471641,
+								0.7555943552
+							],
+							[
+								0.5986728562,
+								0.6286727516
+							],
+							[
+								0.6040671682,
+								0.6227183548
+							],
+							[
+								0.6173733982,
+								0.6075667276
+							],
+							[
+								0.6257417512,
+								0.5976602022
+							],
+							[
+								0.6336201454,
+								0.5880406846
+							],
+							[
+								0.6559512907,
+								0.5597179939
+							],
+							[
+								0.6598318387,
+								0.5547451248
+							],
+							[
+								0.6673020637,
+								0.5449501389
+							],
+							[
+								0.6740954325,
+								0.5358257232
+							],
+							[
+								0.685995345,
+								0.5193918512
+							],
+							[
+								0.6916979475,
+								0.5113926844
+							],
+							[
+								0.7016060599,
+								0.4971374576
+							],
+							[
+								0.7099942972,
+								0.4847388488
+							],
+							[
+								0.7633898134,
+								0.4025009021
+							],
+							[
+								0.7650942154,
+								0.3998668172
+							],
+							[
+								0.7725644404,
+								0.3881624942
+							],
+							[
+								0.7791058485,
+								0.3776982508
+							],
+							[
+								0.7912577216,
+								0.3578473246
+							],
+							[
+								0.7982641406,
+								0.3461922619
+							],
+							[
+								0.8062031329,
+								0.3327353893
+							],
+							[
+								0.8136858319,
+								0.319800956
+							],
+							[
+								0.8410008797,
+								0.2714524001
+							],
+							[
+								0.8522868021,
+								0.2510189752
+							],
+							[
+								0.8601690234,
+								0.2364291132
+							],
+							[
+								0.8770913688,
+								0.2044690625
+							],
+							[
+								0.8889096776,
+								0.1815922517
+							],
+							[
+								0.8982421875,
+								0.163161087
+							]
+						]
+					},
+					"method": "claimed",
+					"date": "2026-06-22",
+					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 2557,
+					"transitions": 4090,
+					"choices": 3068,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 5,
+					"sccs": 2557,
+					"max-scc-size": 1,
+					"mecs": 512,
+					"max-mec-size": 1,
+					"states-in-mecs": 512,
+					"bfs-depth": 19
+				}
+			]
+		},
+		{
+			"id": "fruit-tree-2.30",
+			"parameters": {
+				"D": 30
+			},
+			"files": [
+				"fruit-tree-2.jani"
+			]
+		}
+	]
+}

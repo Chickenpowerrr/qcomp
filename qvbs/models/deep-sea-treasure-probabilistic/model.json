@@ -1,0 +1,753 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "deep-sea-treasure-probabilistic",
+	"name": "Deep Sea Treasure (Probabilistic)",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the multi-objective SMC artifact."
+		}
+	],
+	"authors": [
+		{
+			"name": "Pedro R. D'Argenio"
+		},
+		{
+			"name": "Arnd Hartmanns"
+		},
+		{
+			"name": "Patrick Wienhöft"
+		},
+		{
+			"name": "Mark van Wijk"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"source": "https://doi.org/10.48550/arXiv.2511.13460",
+	"description": "A probabilistic version of the deep sea treasure environment [1]. Modelled in Modest for multi-objective statistical model checking [0].",
+	"references": [
+		"https://doi.org/10.1007/S10994-010-5232-5"
+	],
+	"notes": "multi-objective RL environment",
+	"original": {
+		"language": "Modest"
+	},
+	"groups": [
+		"domain:planning",
+		"family:deep-sea-treasure",
+		"language:modest",
+		"suite:mo-rl-environments",
+		"suite:mo-smc-2026"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "Width",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Model parameter Width"
+		},
+		{
+			"name": "Step",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Model parameter Step"
+		}
+	],
+	"properties": [
+		{
+			"name": "pareto",
+			"type": "multi-objective",
+			"description": "Pareto front of expected accumulated timeReward (minimise), expected accumulated treasure (maximise).",
+			"objectives": [
+				{
+					"description": "expected accumulated timeReward",
+					"direction": "min"
+				},
+				{
+					"description": "expected accumulated treasure",
+					"direction": "max"
+				}
+			]
+		}
+	],
+	"files": [
+		{
+			"file": "deep-sea-treasure-probabilistic.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:arrays",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"pareto"
+			],
+			"original": {
+				"language": "Modest",
+				"files": [
+					"deep-sea-treasure-probabilistic.modest"
+				]
+			},
+			"note": "JANI file from the artifact (converted from the Modest model by the authors); the Pareto property was added from the Modest model's property 'Pareto0'."
+		}
+	],
+	"instances": [
+		{
+			"id": "deep-sea-treasure-probabilistic.5-100",
+			"parameters": {
+				"Width": 5,
+				"Step": 100
+			},
+			"files": [
+				"deep-sea-treasure-probabilistic.jani"
+			],
+			"reference-results": [
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								2.0,
+								1000.0
+							],
+							[
+								4.0,
+								1732.0
+							],
+							[
+								7.0,
+								2449.0
+							],
+							[
+								9.0,
+								2828.0
+							],
+							[
+								11.0,
+								3162.0
+							]
+						]
+					},
+					"method": "claimed",
+					"date": "2026-06-22",
+					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 2214,
+					"transitions": 6702,
+					"choices": 6702,
+					"initial-states": 1,
+					"max-branching": 1,
+					"min-nonzero-probability": 1.0,
+					"distinct-probabilities": 1,
+					"sccs": 2214,
+					"max-scc-size": 1,
+					"mecs": 23,
+					"max-mec-size": 1,
+					"states-in-mecs": 23,
+					"bfs-depth": 100
+				}
+			]
+		},
+		{
+			"id": "deep-sea-treasure-probabilistic.30-1000",
+			"parameters": {
+				"Width": 30,
+				"Step": 1000
+			},
+			"files": [
+				"deep-sea-treasure-probabilistic.jani"
+			],
+			"reference-results": [
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								2.0,
+								1000.0
+							],
+							[
+								4.0,
+								1732.0
+							],
+							[
+								7.0,
+								2449.0
+							],
+							[
+								9.0,
+								2828.0
+							],
+							[
+								11.0,
+								3162.0
+							],
+							[
+								13.0,
+								3464.0
+							],
+							[
+								16.0,
+								3872.0
+							],
+							[
+								18.0,
+								4123.0
+							],
+							[
+								21.0,
+								4472.0
+							],
+							[
+								24.0,
+								4795.0
+							],
+							[
+								26.0,
+								5000.0
+							],
+							[
+								29.0,
+								5291.0
+							],
+							[
+								30.0,
+								5385.0
+							],
+							[
+								32.0,
+								5567.0
+							],
+							[
+								34.0,
+								5744.0
+							],
+							[
+								36.0,
+								5916.0
+							],
+							[
+								39.0,
+								6164.0
+							],
+							[
+								42.0,
+								6403.0
+							],
+							[
+								43.0,
+								6480.0
+							],
+							[
+								46.0,
+								6708.0
+							],
+							[
+								47.0,
+								6782.0
+							],
+							[
+								48.0,
+								6855.0
+							],
+							[
+								51.0,
+								7071.0
+							],
+							[
+								54.0,
+								7280.0
+							],
+							[
+								56.0,
+								7416.0
+							],
+							[
+								58.0,
+								7549.0
+							],
+							[
+								60.0,
+								7681.0
+							],
+							[
+								62.0,
+								7810.0
+							],
+							[
+								64.0,
+								7937.0
+							],
+							[
+								67.0,
+								8124.0
+							]
+						]
+					},
+					"method": "claimed",
+					"date": "2026-06-22",
+					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 1045122,
+					"transitions": 4454436,
+					"choices": 4005012,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 7,
+					"sccs": 1045122,
+					"max-scc-size": 1,
+					"mecs": 1084,
+					"max-mec-size": 1,
+					"states-in-mecs": 1084,
+					"bfs-depth": 1000
+				}
+			]
+		},
+		{
+			"id": "deep-sea-treasure-probabilistic.100-5000",
+			"parameters": {
+				"Width": 100,
+				"Step": 5000
+			},
+			"files": [
+				"deep-sea-treasure-probabilistic.jani"
+			],
+			"reference-results": [
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								2.0,
+								1000.0
+							],
+							[
+								4.0,
+								1732.0
+							],
+							[
+								7.0,
+								2449.0
+							],
+							[
+								9.0,
+								2828.0
+							],
+							[
+								11.0,
+								3162.0
+							],
+							[
+								13.0,
+								3464.0
+							],
+							[
+								16.0,
+								3872.0
+							],
+							[
+								18.0,
+								4123.0
+							],
+							[
+								21.0,
+								4472.0
+							],
+							[
+								24.0,
+								4795.0
+							],
+							[
+								26.0,
+								5000.0
+							],
+							[
+								29.0,
+								5291.0
+							],
+							[
+								30.0,
+								5385.0
+							],
+							[
+								32.0,
+								5567.0
+							],
+							[
+								34.0,
+								5744.0
+							],
+							[
+								36.0,
+								5916.0
+							],
+							[
+								39.0,
+								6164.0
+							],
+							[
+								42.0,
+								6403.0
+							],
+							[
+								43.0,
+								6480.0
+							],
+							[
+								46.0,
+								6708.0
+							],
+							[
+								47.0,
+								6782.0
+							],
+							[
+								48.0,
+								6855.0
+							],
+							[
+								51.0,
+								7071.0
+							],
+							[
+								54.0,
+								7280.0
+							],
+							[
+								56.0,
+								7416.0
+							],
+							[
+								58.0,
+								7549.0
+							],
+							[
+								60.0,
+								7681.0
+							],
+							[
+								62.0,
+								7810.0
+							],
+							[
+								64.0,
+								7937.0
+							],
+							[
+								67.0,
+								8124.0
+							],
+							[
+								68.0,
+								8185.0
+							],
+							[
+								69.0,
+								8246.0
+							],
+							[
+								72.0,
+								8426.0
+							],
+							[
+								73.0,
+								8485.0
+							],
+							[
+								75.0,
+								8602.0
+							],
+							[
+								76.0,
+								8660.0
+							],
+							[
+								78.0,
+								8774.0
+							],
+							[
+								82.0,
+								9000.0
+							],
+							[
+								83.0,
+								9055.0
+							],
+							[
+								86.0,
+								9219.0
+							],
+							[
+								87.0,
+								9273.0
+							],
+							[
+								89.0,
+								9380.0
+							],
+							[
+								91.0,
+								9486.0
+							],
+							[
+								92.0,
+								9539.0
+							],
+							[
+								95.0,
+								9695.0
+							],
+							[
+								97.0,
+								9797.0
+							],
+							[
+								98.0,
+								9848.0
+							],
+							[
+								100.0,
+								9949.0
+							],
+							[
+								102.0,
+								10049.0
+							],
+							[
+								104.0,
+								10148.0
+							],
+							[
+								107.0,
+								10295.0
+							],
+							[
+								109.0,
+								10392.0
+							],
+							[
+								111.0,
+								10488.0
+							],
+							[
+								112.0,
+								10535.0
+							],
+							[
+								114.0,
+								10630.0
+							],
+							[
+								116.0,
+								10723.0
+							],
+							[
+								118.0,
+								10816.0
+							],
+							[
+								121.0,
+								10954.0
+							],
+							[
+								123.0,
+								11045.0
+							],
+							[
+								124.0,
+								11090.0
+							],
+							[
+								126.0,
+								11180.0
+							],
+							[
+								128.0,
+								11269.0
+							],
+							[
+								130.0,
+								11357.0
+							],
+							[
+								131.0,
+								11401.0
+							],
+							[
+								133.0,
+								11489.0
+							],
+							[
+								134.0,
+								11532.0
+							],
+							[
+								137.0,
+								11661.0
+							],
+							[
+								138.0,
+								11704.0
+							],
+							[
+								140.0,
+								11789.0
+							],
+							[
+								141.0,
+								11832.0
+							],
+							[
+								143.0,
+								11916.0
+							],
+							[
+								145.0,
+								12000.0
+							],
+							[
+								147.0,
+								12083.0
+							],
+							[
+								148.0,
+								12124.0
+							],
+							[
+								150.0,
+								12206.0
+							],
+							[
+								152.0,
+								12288.0
+							],
+							[
+								153.0,
+								12328.0
+							],
+							[
+								155.0,
+								12409.0
+							],
+							[
+								157.0,
+								12489.0
+							],
+							[
+								158.0,
+								12529.0
+							],
+							[
+								160.0,
+								12609.0
+							],
+							[
+								162.0,
+								12688.0
+							],
+							[
+								164.0,
+								12767.0
+							],
+							[
+								166.0,
+								12845.0
+							],
+							[
+								168.0,
+								12922.0
+							],
+							[
+								170.0,
+								13000.0
+							],
+							[
+								171.0,
+								13038.0
+							],
+							[
+								173.0,
+								13114.0
+							],
+							[
+								176.0,
+								13228.0
+							],
+							[
+								178.0,
+								13304.0
+							],
+							[
+								180.0,
+								13379.0
+							],
+							[
+								182.0,
+								13453.0
+							],
+							[
+								184.0,
+								13527.0
+							],
+							[
+								186.0,
+								13601.0
+							],
+							[
+								189.0,
+								13711.0
+							],
+							[
+								191.0,
+								13784.0
+							],
+							[
+								193.0,
+								13856.0
+							],
+							[
+								196.0,
+								13964.0
+							],
+							[
+								197.0,
+								14000.0
+							],
+							[
+								199.0,
+								14071.0
+							]
+						]
+					},
+					"method": "claimed",
+					"date": "2026-06-22",
+					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+				}
+			]
+		}
+	]
+}

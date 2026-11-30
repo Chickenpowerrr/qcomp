@@ -37,11 +37,12 @@
 		"language": "PRISM"
 	},
 	"groups": [
-		"collection:qcomp-2019",
-		"collection:qcomp-2020",
 		"domain:security",
+		"family:crowds",
 		"language:prism",
-		"suite:prism-benchmark-suite"
+		"suite:prism-benchmark-suite",
+		"suite:qcomp-2019",
+		"suite:qcomp-2020"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -101,10 +102,36 @@
 			"files": [
 				"crowds.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 1145
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1198,
+					"transitions": 2038,
+					"initial-states": 1,
+					"max-branching": 5,
+					"min-nonzero-probability": 0.091,
+					"distinct-probabilities": 5,
+					"mean-branching-entropy": 0.407105,
+					"max-branching-entropy": 2.32193,
+					"max-self-loop-probability": 0.0,
+					"sccs": 806,
+					"max-scc-size": 15,
+					"cyclic-sccs": 28,
+					"states-in-cyclic-sccs": 420,
+					"bsccs": 56,
+					"nontrivial-bsccs": 0,
+					"transient-spectral-radius": 0.8992586488,
+					"relaxation-time": 9.92641,
+					"mixing-time": 197,
+					"bfs-depth": 28,
+					"mean-distance": 20.4274
 				}
 			],
 			"reference-results": [
@@ -127,6 +154,37 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.3-5.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "positive",
+					"value": {
+						"num": "16406726260175797",
+						"den": "309779851562500000",
+						"approx": 0.05296253509523565
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani crowds.jani --janiproperty positive --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants TotalRuns=3,CrowdSize=5"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (1145 states, 1145 choices), checked in 0.0 s; certified bounds 16406726260175797/309779851562500000, 16406726260175797/309779851562500000"
 				}
 			]
 		},
@@ -139,10 +197,36 @@
 			"files": [
 				"crowds.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 3190
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 3515,
+					"transitions": 6035,
+					"initial-states": 1,
+					"max-branching": 5,
+					"min-nonzero-probability": 0.091,
+					"distinct-probabilities": 5,
+					"mean-branching-entropy": 0.416255,
+					"max-branching-entropy": 2.32193,
+					"max-self-loop-probability": 0.0,
+					"sccs": 2339,
+					"max-scc-size": 15,
+					"cyclic-sccs": 84,
+					"states-in-cyclic-sccs": 1260,
+					"bsccs": 126,
+					"nontrivial-bsccs": 0,
+					"transient-spectral-radius": 0.8992802468,
+					"relaxation-time": 9.92854,
+					"mixing-time": 223,
+					"bfs-depth": 37,
+					"mean-distance": 27.3986
 				}
 			],
 			"reference-results": [
@@ -177,10 +261,26 @@
 			"files": [
 				"crowds.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 7421
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 8653,
+					"transitions": 14953,
+					"initial-states": 1,
+					"max-branching": 5,
+					"min-nonzero-probability": 0.091,
+					"distinct-probabilities": 5,
+					"sccs": 5713,
+					"max-scc-size": 15,
+					"bsccs": 252,
+					"bfs-depth": 46
 				}
 			],
 			"reference-results": [
@@ -215,10 +315,26 @@
 			"files": [
 				"crowds.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 15233
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 18817,
+					"transitions": 32677,
+					"initial-states": 1,
+					"max-branching": 5,
+					"min-nonzero-probability": 0.091,
+					"distinct-probabilities": 5,
+					"sccs": 12349,
+					"max-scc-size": 15,
+					"bsccs": 462,
+					"bfs-depth": 55
 				}
 			],
 			"reference-results": [
@@ -253,10 +369,26 @@
 			"files": [
 				"crowds.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 6460
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 6563,
+					"transitions": 15143,
+					"initial-states": 1,
+					"max-branching": 10,
+					"min-nonzero-probability": 0.091,
+					"distinct-probabilities": 6,
+					"sccs": 4301,
+					"max-scc-size": 30,
+					"bsccs": 286,
+					"bfs-depth": 28
 				}
 			],
 			"reference-results": [
@@ -291,10 +423,26 @@
 			"files": [
 				"crowds.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 28975
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 30070,
+					"transitions": 70110,
+					"initial-states": 1,
+					"max-branching": 10,
+					"min-nonzero-probability": 0.091,
+					"distinct-probabilities": 6,
+					"sccs": 19514,
+					"max-scc-size": 30,
+					"bsccs": 1001,
+					"bfs-depth": 37
 				}
 			],
 			"reference-results": [
@@ -329,10 +477,26 @@
 			"files": [
 				"crowds.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 104512
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 111294,
+					"transitions": 261444,
+					"initial-states": 1,
+					"max-branching": 10,
+					"min-nonzero-probability": 0.091,
+					"distinct-probabilities": 6,
+					"sccs": 71709,
+					"max-scc-size": 30,
+					"bsccs": 3003,
+					"bfs-depth": 46
 				}
 			],
 			"reference-results": [
@@ -367,10 +531,26 @@
 			"files": [
 				"crowds.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 321751
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 352535,
+					"transitions": 833015,
+					"initial-states": 1,
+					"max-branching": 10,
+					"min-nonzero-probability": 0.091,
+					"distinct-probabilities": 6,
+					"sccs": 225863,
+					"max-scc-size": 30,
+					"bsccs": 8008,
+					"bfs-depth": 55
 				}
 			],
 			"reference-results": [
@@ -405,10 +585,26 @@
 			"files": [
 				"crowds.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 19075
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 19228,
+					"transitions": 55948,
+					"initial-states": 1,
+					"max-branching": 15,
+					"min-nonzero-probability": 0.0666666666667,
+					"distinct-probabilities": 6,
+					"sccs": 12496,
+					"max-scc-size": 45,
+					"bsccs": 816,
+					"bfs-depth": 28
 				}
 			],
 			"reference-results": [
@@ -443,10 +639,26 @@
 			"files": [
 				"crowds.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 117485
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 119800,
+					"transitions": 352360,
+					"initial-states": 1,
+					"max-branching": 15,
+					"min-nonzero-probability": 0.0666666666667,
+					"distinct-probabilities": 6,
+					"sccs": 77164,
+					"max-scc-size": 45,
+					"bsccs": 3876,
+					"bfs-depth": 37
 				}
 			],
 			"reference-results": [
@@ -481,10 +693,26 @@
 			"files": [
 				"crowds.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 572153
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 592060,
+					"transitions": 1754860,
+					"initial-states": 1,
+					"max-branching": 15,
+					"min-nonzero-probability": 0.0666666666667,
+					"distinct-probabilities": 6,
+					"sccs": 378880,
+					"max-scc-size": 45,
+					"bsccs": 15504,
+					"bfs-depth": 46
 				}
 			],
 			"reference-results": [
@@ -519,10 +747,19 @@
 			"files": [
 				"crowds.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 2341309
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 2464168,
+					"transitions": 7347928,
+					"initial-states": 1
 				}
 			],
 			"reference-results": [
@@ -557,10 +794,26 @@
 			"files": [
 				"crowds.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 42115
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 42318,
+					"transitions": 148578,
+					"initial-states": 1,
+					"max-branching": 20,
+					"min-nonzero-probability": 0.05,
+					"distinct-probabilities": 6,
+					"sccs": 27391,
+					"max-scc-size": 60,
+					"bsccs": 1771,
+					"bfs-depth": 28
 				}
 			],
 			"reference-results": [
@@ -595,10 +848,26 @@
 			"files": [
 				"crowds.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 329470
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 333455,
+					"transitions": 1183535,
+					"initial-states": 1,
+					"max-branching": 20,
+					"min-nonzero-probability": 0.05,
+					"distinct-probabilities": 6,
+					"sccs": 214039,
+					"max-scc-size": 60,
+					"bsccs": 10626,
+					"bfs-depth": 37
 				}
 			],
 			"reference-results": [
@@ -633,10 +902,19 @@
 			"files": [
 				"crowds.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 2061951
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 2061951,
+					"transitions": 7374951,
+					"initial-states": 1
 				}
 			],
 			"reference-results": [
@@ -671,10 +949,19 @@
 			"files": [
 				"crowds.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 10633591
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 10633591,
+					"transitions": 38261191,
+					"initial-states": 1
 				}
 			],
 			"reference-results": [
@@ -703,211 +990,67 @@
 	],
 	"runs": [
 		{
-			"file": "results/Storm.3-5.2018-10-12.json",
-			"instance": "crowds.3-5"
-		},
-		{
-			"file": "results/Storm.4-5.2018-10-12.json",
-			"instance": "crowds.4-5"
-		},
-		{
-			"file": "results/Storm.5-5.2018-10-12.json",
-			"instance": "crowds.5-5"
-		},
-		{
-			"file": "results/Storm.6-5.2018-10-12.json",
-			"instance": "crowds.6-5"
-		},
-		{
-			"file": "results/Storm.3-10.2018-10-12.json",
-			"instance": "crowds.3-10"
-		},
-		{
-			"file": "results/Storm.4-10.2018-10-12.json",
-			"instance": "crowds.4-10"
-		},
-		{
-			"file": "results/Storm.5-10.2018-10-12.json",
-			"instance": "crowds.5-10"
-		},
-		{
-			"file": "results/Storm.6-10.2018-10-12.json",
-			"instance": "crowds.6-10"
-		},
-		{
-			"file": "results/Storm.3-15.2018-10-12.json",
-			"instance": "crowds.3-15"
-		},
-		{
-			"file": "results/Storm.4-15.2018-10-12.json",
-			"instance": "crowds.4-15"
-		},
-		{
-			"file": "results/Storm.5-15.2018-10-12.json",
-			"instance": "crowds.5-15"
-		},
-		{
-			"file": "results/Storm.6-15.2018-10-12.json",
-			"instance": "crowds.6-15"
-		},
-		{
-			"file": "results/Storm.3-20.2018-10-12.json",
-			"instance": "crowds.3-20"
-		},
-		{
-			"file": "results/Storm.4-20.2018-10-12.json",
-			"instance": "crowds.4-20"
-		},
-		{
-			"file": "results/Storm.5-20.2018-10-12.json",
-			"instance": "crowds.5-20"
-		},
-		{
-			"file": "results/Storm.6-20.2018-10-12.json",
-			"instance": "crowds.6-20"
-		},
-		{
 			"file": "results/Storm.exact.3-5.2018-10-17.json",
-			"instance": "crowds.3-5",
-			"reference": true
+			"instance": "crowds.3-5"
 		},
 		{
 			"file": "results/Storm.exact.4-5.2018-10-17.json",
-			"instance": "crowds.4-5",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.5-5.2018-10-17.json",
-			"instance": "crowds.5-5",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.6-5.2018-10-17.json",
-			"instance": "crowds.6-5",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.3-10.2018-10-17.json",
-			"instance": "crowds.3-10",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.4-10.2018-10-17.json",
-			"instance": "crowds.4-10",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.5-10.2018-10-17.json",
-			"instance": "crowds.5-10",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.6-10.2018-10-17.json",
-			"instance": "crowds.6-10",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.3-15.2018-10-17.json",
-			"instance": "crowds.3-15",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.4-15.2018-10-17.json",
-			"instance": "crowds.4-15",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.5-15.2018-10-17.json",
-			"instance": "crowds.5-15",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.6-15.2018-10-17.json",
-			"instance": "crowds.6-15",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.3-20.2018-10-17.json",
-			"instance": "crowds.3-20",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.4-20.2018-10-17.json",
-			"instance": "crowds.4-20",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.5-20.2018-10-17.json",
-			"instance": "crowds.5-20",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.6-20.2018-10-17.json",
-			"instance": "crowds.6-20",
-			"reference": true
-		},
-		{
-			"file": "results/mcsta.3-5.2018-11-21.json",
-			"instance": "crowds.3-5"
-		},
-		{
-			"file": "results/mcsta.3-10.2018-11-21.json",
-			"instance": "crowds.3-10"
-		},
-		{
-			"file": "results/mcsta.3-15.2018-11-21.json",
-			"instance": "crowds.3-15"
-		},
-		{
-			"file": "results/mcsta.3-20.2018-11-21.json",
-			"instance": "crowds.3-20"
-		},
-		{
-			"file": "results/mcsta.4-5.2018-11-21.json",
 			"instance": "crowds.4-5"
 		},
 		{
-			"file": "results/mcsta.4-10.2018-11-21.json",
-			"instance": "crowds.4-10"
-		},
-		{
-			"file": "results/mcsta.4-15.2018-11-21.json",
-			"instance": "crowds.4-15"
-		},
-		{
-			"file": "results/mcsta.4-20.2018-11-21.json",
-			"instance": "crowds.4-20"
-		},
-		{
-			"file": "results/mcsta.5-5.2018-11-21.json",
+			"file": "results/Storm.exact.5-5.2018-10-17.json",
 			"instance": "crowds.5-5"
 		},
 		{
-			"file": "results/mcsta.5-10.2018-11-21.json",
-			"instance": "crowds.5-10"
-		},
-		{
-			"file": "results/mcsta.5-15.2018-11-21.json",
-			"instance": "crowds.5-15"
-		},
-		{
-			"file": "results/mcsta.5-20.2018-11-21.json",
-			"instance": "crowds.5-20"
-		},
-		{
-			"file": "results/mcsta.6-5.2018-11-21.json",
+			"file": "results/Storm.exact.6-5.2018-10-17.json",
 			"instance": "crowds.6-5"
 		},
 		{
-			"file": "results/mcsta.6-10.2018-11-21.json",
+			"file": "results/Storm.exact.3-10.2018-10-17.json",
+			"instance": "crowds.3-10"
+		},
+		{
+			"file": "results/Storm.exact.4-10.2018-10-17.json",
+			"instance": "crowds.4-10"
+		},
+		{
+			"file": "results/Storm.exact.5-10.2018-10-17.json",
+			"instance": "crowds.5-10"
+		},
+		{
+			"file": "results/Storm.exact.6-10.2018-10-17.json",
 			"instance": "crowds.6-10"
 		},
 		{
-			"file": "results/mcsta.6-15.2018-11-21.json",
+			"file": "results/Storm.exact.3-15.2018-10-17.json",
+			"instance": "crowds.3-15"
+		},
+		{
+			"file": "results/Storm.exact.4-15.2018-10-17.json",
+			"instance": "crowds.4-15"
+		},
+		{
+			"file": "results/Storm.exact.5-15.2018-10-17.json",
+			"instance": "crowds.5-15"
+		},
+		{
+			"file": "results/Storm.exact.6-15.2018-10-17.json",
 			"instance": "crowds.6-15"
 		},
 		{
-			"file": "results/mcsta.6-20.2018-11-21.json",
+			"file": "results/Storm.exact.3-20.2018-10-17.json",
+			"instance": "crowds.3-20"
+		},
+		{
+			"file": "results/Storm.exact.4-20.2018-10-17.json",
+			"instance": "crowds.4-20"
+		},
+		{
+			"file": "results/Storm.exact.5-20.2018-10-17.json",
+			"instance": "crowds.5-20"
+		},
+		{
+			"file": "results/Storm.exact.6-20.2018-10-17.json",
 			"instance": "crowds.6-20"
 		}
 	]

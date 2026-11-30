@@ -1,0 +1,36 @@
+﻿action left, right, pickup, place, giveup;
+
+const int World;
+const int Endurance;
+
+int(0..Endurance) energy = Endurance;
+
+bool finished = false;
+transient int rest = 0;
+transient int brokenBottles = 0;
+transient int bottlesDelivered = 0;
+int(0..World) location = 0;
+int bottlesHolding = 0;
+
+property "Pareto0" = multi(Xmin(S(brokenBottles), finished), Xmax(S(bottlesDelivered), finished), Xmax(S(rest), finished));
+
+process Model() {
+    alt {
+        :: when(energy > 0 && !finished && location == 0) pickup {= bottlesHolding += 1 =}
+        :: when(energy > 0 && !finished && location == World) place {= bottlesDelivered += bottlesHolding, bottlesHolding = 0 =}
+        :: when(energy > 0 && !finished && bottlesHolding > 1 && location > 0) left; palt {
+            :0.1: {= brokenBottles = 1, bottlesHolding -= 1 =}
+            :0.9: tau
+        }; {= location -= 1 =}
+        :: when(energy > 0 && !finished && bottlesHolding > 1 && location < World) right; palt {
+            :0.1: {= brokenBottles = 1, bottlesHolding -= 1 =}
+            :0.9: tau
+        }; {= location += 1 =}
+        :: when(energy > 0 && !finished && bottlesHolding <= 1 && location > 0) left {= location -= 1 =}
+        :: when(energy > 0 && !finished && bottlesHolding <= 1 && location < World) right {= location += 1 =}
+        :: when(location == World) giveup {= finished = true, bottlesDelivered += bottlesHolding, rest = energy, energy = 0 =}
+        :: when(finished || energy == 0) {= finished = true, rest = energy, energy = 0 =}
+    }; {= energy = energy > 0 ? energy - 1 : 0 =}; Model()
+}
+
+Model()

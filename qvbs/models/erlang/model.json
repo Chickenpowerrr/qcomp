@@ -36,7 +36,8 @@
 	},
 	"groups": [
 		"domain:synthetic",
-		"language:modest"
+		"language:modest",
+		"suite:sound-mo-pmc-2026"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -79,6 +80,36 @@
 			"name": "SmaxNotReach",
 			"description": "Long-run probability that goal is not reached.",
 			"type": "steady-state-prob"
+		},
+		{
+			"name": "MultiPos",
+			"type": "multi-objective",
+			"description": "The tradeoff between desired `TminReach´ and `PmaxReachBound´.",
+			"objectives": [
+				{
+					"property": "TminReach",
+					"direction": "min"
+				},
+				{
+					"property": "PmaxReachBound",
+					"direction": "max"
+				}
+			]
+		},
+		{
+			"name": "MultiNeg",
+			"type": "multi-objective",
+			"description": "The tradeoff between undesired `PminReach´ and `SmaxNotReach´.",
+			"objectives": [
+				{
+					"property": "PminReach",
+					"direction": "min"
+				},
+				{
+					"description": "Smax objective",
+					"direction": "max"
+				}
+			]
 		}
 	],
 	"files": [
@@ -107,6 +138,25 @@
 				"url": "http://www.modestchecker.net/",
 				"command": "moconv.exe erlang.modest -O erlang.jani"
 			}
+		},
+		{
+			"file": "erlang.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"PminReach",
+				"TminReach",
+				"PmaxReachBound",
+				"SmaxNotReach",
+				"MultiPos",
+				"MultiNeg"
+			],
+			"derived-from": "erlang.jani",
+			"note": "erlang.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
 		}
 	],
 	"instances": [
@@ -118,9 +168,10 @@
 				"TIME_BOUND": 5
 			},
 			"files": [
-				"erlang.jani"
+				"erlang.jani",
+				"erlang.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 29
@@ -128,6 +179,40 @@
 				{
 					"tool": "Storm",
 					"states": 67
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 67,
+					"transitions": 73,
+					"choices": 70,
+					"initial-states": 1,
+					"markovian-states": 34,
+					"reward-models": 0,
+					"max-branching": 2,
+					"max-choices": 2,
+					"nondeterministic-states": 3,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.0428571,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"rate-ratio": 10.0,
+					"sccs": 33,
+					"max-scc-size": 27,
+					"cyclic-sccs": 2,
+					"states-in-cyclic-sccs": 33,
+					"mecs": 4,
+					"max-mec-size": 24,
+					"states-in-mecs": 30,
+					"nontrivial-mecs": 4,
+					"states-in-nontrivial-mecs": 30,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 24,
+					"bfs-depth": 29,
+					"mean-distance": 13.8806
 				}
 			],
 			"reference-results": [
@@ -166,6 +251,60 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.10-10.2018-10-03.json",
 					"date": "2018-10-03"
+				},
+				{
+					"property": "MultiPos",
+					"value": {
+						"points": [
+							[
+								2.0,
+								0.9806757208
+							],
+							[
+								2.0,
+								0.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/ma/erlang/erlang.jani --janiproperty MultiPos --constants K=10,R=10,TIME_BOUND=5 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "MultiNeg",
+					"value": {
+						"points": [
+							[
+								0.5,
+								1.499999956
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/ma/erlang/erlang.jani --janiproperty MultiNeg --constants K=10,R=10,TIME_BOUND=5 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -177,9 +316,10 @@
 				"TIME_BOUND": 5
 			},
 			"files": [
-				"erlang.jani"
+				"erlang.jani",
+				"erlang.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 10009
@@ -187,6 +327,29 @@
 				{
 					"tool": "Storm",
 					"states": 20027
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-11",
+					"note": "compute_characteristics.py",
+					"states": 20027,
+					"transitions": 20033,
+					"choices": 20030,
+					"initial-states": 1,
+					"markovian-states": 10014,
+					"max-branching": 2,
+					"max-choices": 2,
+					"nondeterministic-states": 3,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"rate-ratio": 10.0,
+					"sccs": 10013,
+					"max-scc-size": 10007,
+					"mecs": 4,
+					"max-mec-size": 10004,
+					"states-in-mecs": 10010,
+					"bfs-depth": 10009
 				}
 			],
 			"reference-results": [
@@ -225,6 +388,56 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.5000-10.2018-10-03.json",
 					"date": "2018-10-03"
+				},
+				{
+					"property": "MultiPos",
+					"value": {
+						"points": [
+							[
+								501.0,
+								0.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 0.001
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e3-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/ma/erlang/erlang.jani --janiproperty MultiPos --constants K=5000,R=10,TIME_BOUND=5 --multiobjective:precision 1e-3 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-3, absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "MultiNeg",
+					"value": {
+						"points": [
+							[
+								0.5,
+								1.499999956
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/ma/erlang/erlang.jani --janiproperty MultiNeg --constants K=5000,R=10,TIME_BOUND=5 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -236,12 +449,86 @@
 				"TIME_BOUND": 5
 			},
 			"files": [
-				"erlang.jani"
+				"erlang.jani",
+				"erlang.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 10009
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-08",
+					"note": "compute_characteristics.py",
+					"states": 20027,
+					"transitions": 20033,
+					"choices": 20030,
+					"initial-states": 1,
+					"markovian-states": 10014,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"rate-ratio": 100.0,
+					"sccs": 10013,
+					"max-scc-size": 10007,
+					"mecs": 4,
+					"max-mec-size": 10004,
+					"states-in-mecs": 10010,
+					"bfs-depth": 10009
+				}
+			],
+			"reference-results": [
+				{
+					"property": "MultiPos",
+					"value": {
+						"points": [
+							[
+								51.0,
+								0.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 0.1
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e1-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/ma/erlang/erlang.jani --janiproperty MultiPos --constants K=5000,R=100,TIME_BOUND=5 --multiobjective:precision 1e-1 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-1  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "MultiNeg",
+					"value": {
+						"points": [
+							[
+								0.5,
+								1.499999956
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/ma/erlang/erlang.jani --janiproperty MultiNeg --constants K=5000,R=100,TIME_BOUND=5 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -253,9 +540,10 @@
 				"TIME_BOUND": 50
 			},
 			"files": [
-				"erlang.jani"
+				"erlang.jani",
+				"erlang.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 10009
@@ -263,6 +551,27 @@
 				{
 					"tool": "Storm",
 					"states": 20027
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-08",
+					"note": "compute_characteristics.py",
+					"states": 20027,
+					"transitions": 20033,
+					"choices": 20030,
+					"initial-states": 1,
+					"markovian-states": 10014,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"rate-ratio": 100.0,
+					"sccs": 10013,
+					"max-scc-size": 10007,
+					"mecs": 4,
+					"max-mec-size": 10004,
+					"states-in-mecs": 10010,
+					"bfs-depth": 10009
 				}
 			],
 			"reference-results": [
@@ -278,9 +587,13 @@
 						"name": "Storm",
 						"variant": [
 							"exact"
-						]
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani erlang.jani --janiproperty --constants K=5000,R=100 --exact --timemem"
 					},
-					"note": "Storm/exact"
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5000-100.2018-10-03.json",
+					"date": "2018-10-03"
 				},
 				{
 					"property": "TminReach",
@@ -290,44 +603,54 @@
 						"name": "Storm",
 						"variant": [
 							"exact"
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani erlang.jani --janiproperty --constants K=5000,R=100 --exact --timemem"
+					},
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.5000-100.2018-10-03.json",
+					"date": "2018-10-03"
+				},
+				{
+					"property": "MultiNeg",
+					"value": {
+						"points": [
+							[
+								0.5,
+								1.499999956
+							]
 						]
 					},
-					"note": "Storm/exact"
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/ma/erlang/erlang.jani --janiproperty MultiNeg --constants K=5000,R=100,TIME_BOUND=50 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		}
 	],
 	"runs": [
 		{
-			"file": "results/mcsta.10-10-5.2018-10-24.json",
+			"file": "results/Storm.exact.10-10.2018-10-03.json",
 			"instance": "erlang.10-10-5"
 		},
 		{
-			"file": "results/mcsta.5000-10-5.2018-10-24.json",
+			"file": "results/Storm.exact.5000-10.2018-10-03.json",
 			"instance": "erlang.5000-10-5"
 		},
 		{
-			"file": "results/mcsta.5000-100-5.2018-10-24.json",
-			"instance": "erlang.5000-100-5"
-		},
-		{
-			"file": "results/mcsta.5000-100-50.2018-10-24.json",
-			"instance": "erlang.5000-100-50"
-		},
-		{
-			"file": "results/Storm.exact.10-10.2018-10-03.json",
-			"instance": "erlang.10-10-5",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.5000-10.2018-10-03.json",
-			"instance": "erlang.5000-10-5",
-			"reference": true
-		},
-		{
 			"file": "results/Storm.exact.5000-100.2018-10-03.json",
-			"instance": null,
-			"reference": true
+			"instance": "erlang.5000-100-50"
 		}
 	]
 }

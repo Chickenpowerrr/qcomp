@@ -1,0 +1,1839 @@
+{
+	"jani-version": 1,
+	"name": "model",
+	"type": "mdp",
+	"features": [
+		"derived-operators",
+		"arrays",
+		"multi-objective-properties"
+	],
+	"constants": [
+		{
+			"name": "Fuel",
+			"type": "int"
+		}
+	],
+	"variables": [
+		{
+			"name": "puddleScore",
+			"type": "real",
+			"transient": true,
+			"initial-value": 0
+		},
+		{
+			"name": "s",
+			"type": "real",
+			"initial-value": 1
+		},
+		{
+			"name": "vx",
+			"type": "int",
+			"initial-value": 0
+		},
+		{
+			"name": "vy",
+			"type": "int",
+			"initial-value": 0
+		},
+		{
+			"name": "x",
+			"type": "int",
+			"initial-value": 0
+		},
+		{
+			"name": "y",
+			"type": "int",
+			"initial-value": 8
+		},
+		{
+			"name": "fuel",
+			"type": "int",
+			"initial-value": "Fuel"
+		},
+		{
+			"name": "goals",
+			"type": {
+				"kind": "array",
+				"base": "bool"
+			},
+			"initial-value": {
+				"op": "av",
+				"elements": [
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					true,
+					true,
+					true,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false,
+					false
+				]
+			}
+		},
+		{
+			"name": "puddleDistance",
+			"type": {
+				"kind": "array",
+				"base": "int"
+			},
+			"initial-value": {
+				"op": "av",
+				"elements": [
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					5,
+					4,
+					3,
+					2,
+					1,
+					0,
+					0,
+					0,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					4,
+					3,
+					2,
+					1,
+					0,
+					0,
+					0,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					3,
+					2,
+					1,
+					0,
+					0,
+					0,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					2,
+					1,
+					0,
+					0,
+					0,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					1,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					1,
+					1,
+					1,
+					1,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					2,
+					2,
+					2,
+					2,
+					1,
+					1,
+					1,
+					1,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					3,
+					3,
+					3,
+					3,
+					2,
+					2,
+					2,
+					2,
+					1,
+					1,
+					1,
+					1,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0
+				]
+			}
+		}
+	],
+	"automata": [
+		{
+			"name": "Model",
+			"locations": [
+				{
+					"name": "loc_1"
+				}
+			],
+			"initial-locations": [
+				"loc_1"
+			],
+			"edges": [
+				{
+					"location": "loc_1",
+					"guard": {
+						"exp": {
+							"op": "∧",
+							"left": {
+								"op": "¬",
+								"exp": {
+									"op": "aa",
+									"exp": "goals",
+									"index": {
+										"op": "+",
+										"left": {
+											"op": "*",
+											"left": "y",
+											"right": 35
+										},
+										"right": "x"
+									}
+								}
+							},
+							"right": {
+								"op": ">",
+								"left": "fuel",
+								"right": 0
+							}
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_1",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 9,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "vx",
+									"value": {
+										"op": "+",
+										"left": "vx",
+										"right": 1
+									}
+								},
+								{
+									"ref": "x",
+									"value": {
+										"op": "max",
+										"left": {
+											"op": "min",
+											"left": {
+												"op": "+",
+												"left": "x",
+												"right": "vx"
+											},
+											"right": 34
+										},
+										"right": 0
+									}
+								},
+								{
+									"ref": "y",
+									"value": {
+										"op": "max",
+										"left": {
+											"op": "min",
+											"left": {
+												"op": "+",
+												"left": "y",
+												"right": "vy"
+											},
+											"right": 11
+										},
+										"right": 0
+									}
+								},
+								{
+									"ref": "puddleScore",
+									"value": {
+										"op": "aa",
+										"exp": "puddleDistance",
+										"index": {
+											"op": "+",
+											"left": {
+												"op": "*",
+												"left": "y",
+												"right": 35
+											},
+											"right": "x"
+										}
+									}
+								},
+								{
+									"ref": "fuel",
+									"value": {
+										"op": "-",
+										"left": "fuel",
+										"right": {
+											"op": "+",
+											"left": {
+												"op": "abs",
+												"exp": "vx"
+											},
+											"right": {
+												"op": "abs",
+												"exp": "vy"
+											}
+										}
+									}
+								}
+							]
+						},
+						{
+							"location": "loc_1",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "x",
+									"value": {
+										"op": "max",
+										"left": {
+											"op": "min",
+											"left": {
+												"op": "+",
+												"left": "x",
+												"right": "vx"
+											},
+											"right": 34
+										},
+										"right": 0
+									}
+								},
+								{
+									"ref": "y",
+									"value": {
+										"op": "max",
+										"left": {
+											"op": "min",
+											"left": {
+												"op": "+",
+												"left": "y",
+												"right": "vy"
+											},
+											"right": 11
+										},
+										"right": 0
+									}
+								},
+								{
+									"ref": "puddleScore",
+									"value": {
+										"op": "aa",
+										"exp": "puddleDistance",
+										"index": {
+											"op": "+",
+											"left": {
+												"op": "*",
+												"left": "y",
+												"right": 35
+											},
+											"right": "x"
+										}
+									}
+								},
+								{
+									"ref": "fuel",
+									"value": {
+										"op": "-",
+										"left": "fuel",
+										"right": {
+											"op": "+",
+											"left": {
+												"op": "abs",
+												"exp": "vx"
+											},
+											"right": {
+												"op": "abs",
+												"exp": "vy"
+											}
+										}
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_1",
+					"guard": {
+						"exp": {
+							"op": "∧",
+							"left": {
+								"op": "¬",
+								"exp": {
+									"op": "aa",
+									"exp": "goals",
+									"index": {
+										"op": "+",
+										"left": {
+											"op": "*",
+											"left": "y",
+											"right": 35
+										},
+										"right": "x"
+									}
+								}
+							},
+							"right": {
+								"op": ">",
+								"left": "fuel",
+								"right": 0
+							}
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_1",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 9,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "vx",
+									"value": {
+										"op": "-",
+										"left": "vx",
+										"right": 1
+									}
+								},
+								{
+									"ref": "x",
+									"value": {
+										"op": "max",
+										"left": {
+											"op": "min",
+											"left": {
+												"op": "+",
+												"left": "x",
+												"right": "vx"
+											},
+											"right": 34
+										},
+										"right": 0
+									}
+								},
+								{
+									"ref": "y",
+									"value": {
+										"op": "max",
+										"left": {
+											"op": "min",
+											"left": {
+												"op": "+",
+												"left": "y",
+												"right": "vy"
+											},
+											"right": 11
+										},
+										"right": 0
+									}
+								},
+								{
+									"ref": "puddleScore",
+									"value": {
+										"op": "aa",
+										"exp": "puddleDistance",
+										"index": {
+											"op": "+",
+											"left": {
+												"op": "*",
+												"left": "y",
+												"right": 35
+											},
+											"right": "x"
+										}
+									}
+								},
+								{
+									"ref": "fuel",
+									"value": {
+										"op": "-",
+										"left": "fuel",
+										"right": {
+											"op": "+",
+											"left": {
+												"op": "abs",
+												"exp": "vx"
+											},
+											"right": {
+												"op": "abs",
+												"exp": "vy"
+											}
+										}
+									}
+								}
+							]
+						},
+						{
+							"location": "loc_1",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "x",
+									"value": {
+										"op": "max",
+										"left": {
+											"op": "min",
+											"left": {
+												"op": "+",
+												"left": "x",
+												"right": "vx"
+											},
+											"right": 34
+										},
+										"right": 0
+									}
+								},
+								{
+									"ref": "y",
+									"value": {
+										"op": "max",
+										"left": {
+											"op": "min",
+											"left": {
+												"op": "+",
+												"left": "y",
+												"right": "vy"
+											},
+											"right": 11
+										},
+										"right": 0
+									}
+								},
+								{
+									"ref": "puddleScore",
+									"value": {
+										"op": "aa",
+										"exp": "puddleDistance",
+										"index": {
+											"op": "+",
+											"left": {
+												"op": "*",
+												"left": "y",
+												"right": 35
+											},
+											"right": "x"
+										}
+									}
+								},
+								{
+									"ref": "fuel",
+									"value": {
+										"op": "-",
+										"left": "fuel",
+										"right": {
+											"op": "+",
+											"left": {
+												"op": "abs",
+												"exp": "vx"
+											},
+											"right": {
+												"op": "abs",
+												"exp": "vy"
+											}
+										}
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_1",
+					"guard": {
+						"exp": {
+							"op": "∧",
+							"left": {
+								"op": "¬",
+								"exp": {
+									"op": "aa",
+									"exp": "goals",
+									"index": {
+										"op": "+",
+										"left": {
+											"op": "*",
+											"left": "y",
+											"right": 35
+										},
+										"right": "x"
+									}
+								}
+							},
+							"right": {
+								"op": ">",
+								"left": "fuel",
+								"right": 0
+							}
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_1",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 9,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "vy",
+									"value": {
+										"op": "+",
+										"left": "vy",
+										"right": 1
+									}
+								},
+								{
+									"ref": "x",
+									"value": {
+										"op": "max",
+										"left": {
+											"op": "min",
+											"left": {
+												"op": "+",
+												"left": "x",
+												"right": "vx"
+											},
+											"right": 34
+										},
+										"right": 0
+									}
+								},
+								{
+									"ref": "y",
+									"value": {
+										"op": "max",
+										"left": {
+											"op": "min",
+											"left": {
+												"op": "+",
+												"left": "y",
+												"right": "vy"
+											},
+											"right": 11
+										},
+										"right": 0
+									}
+								},
+								{
+									"ref": "puddleScore",
+									"value": {
+										"op": "aa",
+										"exp": "puddleDistance",
+										"index": {
+											"op": "+",
+											"left": {
+												"op": "*",
+												"left": "y",
+												"right": 35
+											},
+											"right": "x"
+										}
+									}
+								},
+								{
+									"ref": "fuel",
+									"value": {
+										"op": "-",
+										"left": "fuel",
+										"right": {
+											"op": "+",
+											"left": {
+												"op": "abs",
+												"exp": "vx"
+											},
+											"right": {
+												"op": "abs",
+												"exp": "vy"
+											}
+										}
+									}
+								}
+							]
+						},
+						{
+							"location": "loc_1",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "x",
+									"value": {
+										"op": "max",
+										"left": {
+											"op": "min",
+											"left": {
+												"op": "+",
+												"left": "x",
+												"right": "vx"
+											},
+											"right": 34
+										},
+										"right": 0
+									}
+								},
+								{
+									"ref": "y",
+									"value": {
+										"op": "max",
+										"left": {
+											"op": "min",
+											"left": {
+												"op": "+",
+												"left": "y",
+												"right": "vy"
+											},
+											"right": 11
+										},
+										"right": 0
+									}
+								},
+								{
+									"ref": "puddleScore",
+									"value": {
+										"op": "aa",
+										"exp": "puddleDistance",
+										"index": {
+											"op": "+",
+											"left": {
+												"op": "*",
+												"left": "y",
+												"right": 35
+											},
+											"right": "x"
+										}
+									}
+								},
+								{
+									"ref": "fuel",
+									"value": {
+										"op": "-",
+										"left": "fuel",
+										"right": {
+											"op": "+",
+											"left": {
+												"op": "abs",
+												"exp": "vx"
+											},
+											"right": {
+												"op": "abs",
+												"exp": "vy"
+											}
+										}
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_1",
+					"guard": {
+						"exp": {
+							"op": "∧",
+							"left": {
+								"op": "¬",
+								"exp": {
+									"op": "aa",
+									"exp": "goals",
+									"index": {
+										"op": "+",
+										"left": {
+											"op": "*",
+											"left": "y",
+											"right": 35
+										},
+										"right": "x"
+									}
+								}
+							},
+							"right": {
+								"op": ">",
+								"left": "fuel",
+								"right": 0
+							}
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_1",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 9,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "vy",
+									"value": {
+										"op": "-",
+										"left": "vy",
+										"right": 1
+									}
+								},
+								{
+									"ref": "x",
+									"value": {
+										"op": "max",
+										"left": {
+											"op": "min",
+											"left": {
+												"op": "+",
+												"left": "x",
+												"right": "vx"
+											},
+											"right": 34
+										},
+										"right": 0
+									}
+								},
+								{
+									"ref": "y",
+									"value": {
+										"op": "max",
+										"left": {
+											"op": "min",
+											"left": {
+												"op": "+",
+												"left": "y",
+												"right": "vy"
+											},
+											"right": 11
+										},
+										"right": 0
+									}
+								},
+								{
+									"ref": "puddleScore",
+									"value": {
+										"op": "aa",
+										"exp": "puddleDistance",
+										"index": {
+											"op": "+",
+											"left": {
+												"op": "*",
+												"left": "y",
+												"right": 35
+											},
+											"right": "x"
+										}
+									}
+								},
+								{
+									"ref": "fuel",
+									"value": {
+										"op": "-",
+										"left": "fuel",
+										"right": {
+											"op": "+",
+											"left": {
+												"op": "abs",
+												"exp": "vx"
+											},
+											"right": {
+												"op": "abs",
+												"exp": "vy"
+											}
+										}
+									}
+								}
+							]
+						},
+						{
+							"location": "loc_1",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "x",
+									"value": {
+										"op": "max",
+										"left": {
+											"op": "min",
+											"left": {
+												"op": "+",
+												"left": "x",
+												"right": "vx"
+											},
+											"right": 34
+										},
+										"right": 0
+									}
+								},
+								{
+									"ref": "y",
+									"value": {
+										"op": "max",
+										"left": {
+											"op": "min",
+											"left": {
+												"op": "+",
+												"left": "y",
+												"right": "vy"
+											},
+											"right": 11
+										},
+										"right": 0
+									}
+								},
+								{
+									"ref": "puddleScore",
+									"value": {
+										"op": "aa",
+										"exp": "puddleDistance",
+										"index": {
+											"op": "+",
+											"left": {
+												"op": "*",
+												"left": "y",
+												"right": 35
+											},
+											"right": "x"
+										}
+									}
+								},
+								{
+									"ref": "fuel",
+									"value": {
+										"op": "-",
+										"left": "fuel",
+										"right": {
+											"op": "+",
+											"left": {
+												"op": "abs",
+												"exp": "vx"
+											},
+											"right": {
+												"op": "abs",
+												"exp": "vy"
+											}
+										}
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_1",
+					"guard": {
+						"exp": {
+							"op": "∨",
+							"left": {
+								"op": "≤",
+								"left": "fuel",
+								"right": 0
+							},
+							"right": {
+								"op": "aa",
+								"exp": "goals",
+								"index": {
+									"op": "+",
+									"left": {
+										"op": "*",
+										"left": "y",
+										"right": 35
+									},
+									"right": "x"
+								}
+							}
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_1"
+						}
+					]
+				}
+			]
+		}
+	],
+	"system": {
+		"elements": [
+			{
+				"automaton": "Model"
+			}
+		]
+	},
+	"properties": [
+		{
+			"name": "pareto",
+			"expression": {
+				"op": "filter",
+				"fun": "values",
+				"states": {
+					"op": "initial"
+				},
+				"values": {
+					"op": "Multi",
+					"type": "tradeoff",
+					"properties": [
+						{
+							"exp": {
+								"op": "Emin",
+								"exp": {
+									"op": "/",
+									"left": "s",
+									"right": "Fuel"
+								},
+								"accumulate": [
+									"steps"
+								],
+								"reach": {
+									"op": "∨",
+									"left": {
+										"op": "aa",
+										"exp": "goals",
+										"index": {
+											"op": "+",
+											"left": {
+												"op": "*",
+												"left": "y",
+												"right": 35
+											},
+											"right": "x"
+										}
+									},
+									"right": {
+										"op": "≤",
+										"left": "fuel",
+										"right": 0
+									}
+								}
+							},
+							"opt": "min"
+						},
+						{
+							"exp": {
+								"op": "Emin",
+								"exp": {
+									"op": "/",
+									"left": "puddleScore",
+									"right": "Fuel"
+								},
+								"accumulate": [
+									"steps"
+								],
+								"reach": {
+									"op": "∨",
+									"left": {
+										"op": "aa",
+										"exp": "goals",
+										"index": {
+											"op": "+",
+											"left": {
+												"op": "*",
+												"left": "y",
+												"right": 35
+											},
+											"right": "x"
+										}
+									},
+									"right": {
+										"op": "≤",
+										"left": "fuel",
+										"right": 0
+									}
+								}
+							},
+							"opt": "min"
+						}
+					]
+				}
+			}
+		}
+	]
+}

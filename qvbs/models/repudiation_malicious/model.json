@@ -36,13 +36,14 @@
 		"language": "PRISM"
 	},
 	"groups": [
-		"collection:qcomp-2019",
-		"collection:qcomp-2020",
 		"domain:protocol",
 		"domain:security",
 		"family:repudiation",
 		"language:prism",
-		"suite:prism-benchmark-suite"
+		"suite:prism-benchmark-suite",
+		"suite:qcomp-2019",
+		"suite:qcomp-2020",
+		"suite:sound-mo-pmc-2026"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -63,6 +64,21 @@
 			"name": "eventually",
 			"description": "The maximum probability that the malicious recipient eventually gains information.",
 			"type": "prob-reach"
+		},
+		{
+			"name": "multi",
+			"type": "multi-objective",
+			"description": "The tradeoff between `deadline´ and `eventually´.",
+			"objectives": [
+				{
+					"property": "deadline",
+					"direction": "max"
+				},
+				{
+					"property": "eventually",
+					"direction": "max"
+				}
+			]
 		}
 	],
 	"files": [
@@ -90,6 +106,21 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv --prism repudiation_malicious.prism --tojani repudiation_malicious.jani --prop repudiation_malicious.props --globalvars"
 			}
+		},
+		{
+			"file": "repudiation_malicious.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"deadline",
+				"eventually",
+				"multi"
+			],
+			"note": "The FM 2026 artifact's version of repudiation_malicious.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from repudiation_malicious.jani."
 		}
 	],
 	"instances": [
@@ -99,7 +130,8 @@
 				"T": 5
 			},
 			"files": [
-				"repudiation_malicious.jani"
+				"repudiation_malicious.jani",
+				"repudiation_malicious.multi.jani"
 			]
 		},
 		{
@@ -108,7 +140,8 @@
 				"T": 10
 			},
 			"files": [
-				"repudiation_malicious.jani"
+				"repudiation_malicious.jani",
+				"repudiation_malicious.multi.jani"
 			]
 		},
 		{
@@ -117,7 +150,8 @@
 				"T": 20
 			},
 			"files": [
-				"repudiation_malicious.jani"
+				"repudiation_malicious.jani",
+				"repudiation_malicious.multi.jani"
 			],
 			"reference-results": [
 				{
@@ -139,8 +173,8 @@
 				{
 					"property": "eventually",
 					"value": {
-						"lower": 0.001072402434,
-						"upper": 0.001072402634
+						"lower": 0.10565798458017008,
+						"upper": 0.10565798500782994
 					},
 					"method": "interval-float",
 					"tool": {
@@ -148,7 +182,7 @@
 						"version": "4.4.dev",
 						"command": "prism --javamaxmem 11g repudiation_malicious.prism repudiation_malicious.props --property eventually -const T=20"
 					},
-					"note": "PRISM",
+					"note": "PRISM; QVBS 1 recorded [0.001072402434, 0.001072402634], which is not what this run computed. The bounds are the final lower/upper bounds in the run's log (PRISM's game-based abstraction-refinement), corrected on 2026-11-30.",
 					"run": "results/PRISM.20.eventually.2020-02-29.json",
 					"date": "2020-02-29"
 				}
@@ -158,13 +192,11 @@
 	"runs": [
 		{
 			"file": "results/PRISM.20.deadline.2020-02-29.json",
-			"instance": "repudiation_malicious.20",
-			"reference": true
+			"instance": "repudiation_malicious.20"
 		},
 		{
 			"file": "results/PRISM.20.eventually.2020-02-29.json",
-			"instance": "repudiation_malicious.20",
-			"reference": true
+			"instance": "repudiation_malicious.20"
 		}
 	]
 }

@@ -1,0 +1,1138 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "mars-rover",
+	"name": "Mars Rover",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2025-11-13",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2025-11-13",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Arnd Hartmanns"
+		},
+		{
+			"name": "Sebastian Junges"
+		},
+		{
+			"name": "Joost-Pieter Katoen"
+		},
+		{
+			"name": "Tim Quatmann"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"source": "https://github.com/tquatmann/qcomp23-multi/tree/main/models/rov",
+	"description": "This model was part of the multi-objective benchmarking suite for QComp 2023 [0]. We consider a Mars rover that has to plan tasks with probabilistic success, under time, energy, and scientific value constraints. See [1] for more details",
+	"references": [
+		"https://doi.org/10.1007/s10817-020-09574-9"
+	],
+	"notes": "QComp 2023 multi-objective benchmark",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:planning",
+		"language:prism",
+		"suite:mo-smc-2026",
+		"suite:qcomp-2023-multi",
+		"suite:sound-mo-pmc-2026"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "Unf",
+			"kind": "open",
+			"description": "0: Don't unfold any rewards, 1: Unfold the value rewards, 2: Unfold all rewards",
+			"type": "positive integer"
+		},
+		{
+			"name": "B",
+			"kind": "open",
+			"description": "Magnitude of bounds for global rewards",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "lazy",
+			"description": "The tradeoff between the minimum time and energy spent.",
+			"type": "multi-objective",
+			"objectives": [
+				{
+					"description": "Emin of reward time",
+					"direction": "min"
+				},
+				{
+					"description": "Emin of reward energy",
+					"direction": "min"
+				}
+			]
+		},
+		{
+			"name": "max_value_bounded",
+			"description": "The maximum probability of obtaining at least a given scientific value, while staying in the time and energy constraints.",
+			"type": "prob-reach-reward-bounded"
+		},
+		{
+			"name": "bounded_tradeoff",
+			"description": "The maximum probability of obtaining any value without exceeding time or energy constraints.",
+			"type": "multi-objective",
+			"objectives": [
+				{
+					"description": "Pmax objective",
+					"direction": "max"
+				},
+				{
+					"description": "Pmax objective",
+					"direction": "max"
+				}
+			]
+		},
+		{
+			"name": "safe_collection",
+			"description": "The maximum probability of obtaining at least a given scientific value, while staying in the time and energy constraints.",
+			"type": "prob-reach"
+		},
+		{
+			"name": "safe_collection_tradeoff",
+			"description": "The tradeoff between maximising the probability of obtaining at least a given scientific value, and the maximum probability of staying in the time and energy constraints.",
+			"type": "multi-objective",
+			"objectives": [
+				{
+					"description": "Pmax objective",
+					"direction": "max"
+				},
+				{
+					"description": "Pmax objective",
+					"direction": "max"
+				}
+			]
+		}
+	],
+	"files": [
+		{
+			"file": "mars-rover.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"max_value_bounded",
+				"safe_collection"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"mars-rover.prism",
+					"mars-rover.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.11.1 (dev)",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism mars-rover.prism --prop mars-rover.props --tojani mars-rover.jani"
+			}
+		},
+		{
+			"file": "mars-rover.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"lazy",
+				"max_value_bounded",
+				"bounded_tradeoff",
+				"safe_collection",
+				"safe_collection_tradeoff"
+			],
+			"derived-from": "mars-rover.jani",
+			"note": "mars-rover.jani plus its multi-objective properties, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
+		}
+	],
+	"instances": [
+		{
+			"id": "mars-rover.1-10",
+			"parameters": {
+				"Unf": 1,
+				"B": 10
+			},
+			"files": [
+				"mars-rover.jani",
+				"mars-rover.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "lazy",
+					"value": {
+						"points": [
+							[
+								41.66666671,
+								50.00000005
+							],
+							[
+								100.0000003,
+								40.00000006
+							],
+							[
+								100.0,
+								40.00000006
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/mars-rover/mars-rover.jani --janiproperty lazy --constants Unf=1,B=10 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "safe_collection_tradeoff",
+					"value": {
+						"points": [
+							[
+								0.9999999538,
+								0.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/mars-rover/mars-rover.jani --janiproperty safe_collection_tradeoff --constants Unf=1,B=10 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 376,
+					"transitions": 701,
+					"choices": 451,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 7,
+					"sccs": 201,
+					"max-scc-size": 8,
+					"mecs": 1,
+					"max-mec-size": 1,
+					"states-in-mecs": 1,
+					"bfs-depth": 13
+				}
+			]
+		},
+		{
+			"id": "mars-rover.2-10",
+			"parameters": {
+				"Unf": 2,
+				"B": 10
+			},
+			"files": [
+				"mars-rover.jani",
+				"mars-rover.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "lazy",
+					"value": {
+						"points": [
+							[
+								0.0,
+								0.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/mars-rover/mars-rover.jani --janiproperty lazy --constants Unf=2,B=10 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "safe_collection_tradeoff",
+					"value": {
+						"points": [
+							[
+								0.7784782737,
+								0.9937880737
+							],
+							[
+								0.7797852844,
+								0.9926046875
+							],
+							[
+								0.999999999,
+								0.7723899719
+							],
+							[
+								0.7777513347,
+								0.9943238403
+							],
+							[
+								0.7692824687,
+								0.9999700732
+							],
+							[
+								0.7692345859,
+								1.0
+							],
+							[
+								0.7789293137,
+								0.993412207
+							],
+							[
+								1.0,
+								0.0
+							],
+							[
+								0.7781172234,
+								0.9940587036
+							],
+							[
+								0.7777436003,
+								0.9943293188
+							],
+							[
+								0.7783168494,
+								0.9939114868
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/mars-rover/mars-rover.jani --janiproperty safe_collection_tradeoff --constants Unf=2,B=10 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 161410,
+					"transitions": 302642,
+					"choices": 201762,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 7,
+					"sccs": 161235,
+					"max-scc-size": 8,
+					"mecs": 10089,
+					"max-mec-size": 1,
+					"states-in-mecs": 10089,
+					"bfs-depth": 27
+				}
+			]
+		},
+		{
+			"id": "mars-rover.1-20",
+			"parameters": {
+				"Unf": 1,
+				"B": 20
+			},
+			"files": [
+				"mars-rover.jani",
+				"mars-rover.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "lazy",
+					"value": {
+						"points": [
+							[
+								83.33333339,
+								100.0000001
+							],
+							[
+								200.0000001,
+								80.00000006
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/mars-rover/mars-rover.jani --janiproperty lazy --constants Unf=1,B=20 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "safe_collection_tradeoff",
+					"value": {
+						"points": [
+							[
+								0.9999999521,
+								0.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/mars-rover/mars-rover.jani --janiproperty safe_collection_tradeoff --constants Unf=1,B=20 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 751,
+					"transitions": 1401,
+					"choices": 901,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 7,
+					"sccs": 401,
+					"max-scc-size": 8,
+					"mecs": 1,
+					"max-mec-size": 1,
+					"states-in-mecs": 1,
+					"bfs-depth": 17
+				}
+			]
+		},
+		{
+			"id": "mars-rover.2-20",
+			"parameters": {
+				"Unf": 2,
+				"B": 20
+			},
+			"files": [
+				"mars-rover.jani",
+				"mars-rover.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "lazy",
+					"value": {
+						"points": [
+							[
+								0.0,
+								0.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/mars-rover/mars-rover.jani --janiproperty lazy --constants Unf=2,B=20 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "safe_collection_tradeoff",
+					"value": {
+						"points": [
+							[
+								0.8063453323,
+								0.9999955821
+							],
+							[
+								0.8164275415,
+								0.9930127294
+							],
+							[
+								0.8153591325,
+								0.9939491911
+							],
+							[
+								0.8151685368,
+								0.9940980941
+							],
+							[
+								0.8160023814,
+								0.9934138048
+							],
+							[
+								0.8153754449,
+								0.9939362449
+							],
+							[
+								0.8063375541,
+								1.0
+							],
+							[
+								0.8153770045,
+								0.9939349541
+							],
+							[
+								0.8149256741,
+								0.9942804885
+							],
+							[
+								1.0,
+								0.0
+							],
+							[
+								0.8146663038,
+								0.9944641992
+							],
+							[
+								0.8160027832,
+								0.9934134447
+							],
+							[
+								0.9999999991,
+								0.8094402709
+							],
+							[
+								0.8150198686,
+								0.9942117548
+							],
+							[
+								0.0,
+								1.0
+							],
+							[
+								0.8067276923,
+								0.9997566068
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/mars-rover/mars-rover.jani --janiproperty safe_collection_tradeoff --constants Unf=2,B=20 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 1376194,
+					"transitions": 2580362,
+					"choices": 1720242,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 7,
+					"sccs": 1375844,
+					"max-scc-size": 8,
+					"mecs": 86013,
+					"max-mec-size": 1,
+					"states-in-mecs": 86013,
+					"bfs-depth": 45
+				}
+			]
+		},
+		{
+			"id": "mars-rover.1-30",
+			"parameters": {
+				"Unf": 1,
+				"B": 30
+			},
+			"files": [
+				"mars-rover.jani",
+				"mars-rover.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "lazy",
+					"value": {
+						"points": [
+							[
+								125.0000001,
+								150.0000001
+							],
+							[
+								300.0000001,
+								120.0000001
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/mars-rover/mars-rover.jani --janiproperty lazy --constants Unf=1,B=30 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "safe_collection_tradeoff",
+					"value": {
+						"points": [
+							[
+								0.9999999419,
+								0.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/mars-rover/mars-rover.jani --janiproperty safe_collection_tradeoff --constants Unf=1,B=30 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 1126,
+					"transitions": 2101,
+					"choices": 1351,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 7,
+					"sccs": 601,
+					"max-scc-size": 8,
+					"mecs": 1,
+					"max-mec-size": 1,
+					"states-in-mecs": 1,
+					"bfs-depth": 21
+				}
+			]
+		},
+		{
+			"id": "mars-rover.2-30",
+			"parameters": {
+				"Unf": 2,
+				"B": 30
+			},
+			"files": [
+				"mars-rover.jani",
+				"mars-rover.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "lazy",
+					"value": {
+						"points": [
+							[
+								0.0,
+								0.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/mars-rover/mars-rover.jani --janiproperty lazy --constants Unf=2,B=30 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "safe_collection_tradeoff",
+					"value": {
+						"points": [
+							[
+								0.8363041455,
+								0.9999937842
+							],
+							[
+								0.8426384577,
+								0.9957668236
+							],
+							[
+								0.8428501926,
+								0.9956022526
+							],
+							[
+								0.8433832102,
+								0.9951580689
+							],
+							[
+								1.0,
+								0.0
+							],
+							[
+								0.842702468,
+								0.9957178861
+							],
+							[
+								0.8428486781,
+								0.9956035059
+							],
+							[
+								0.8433839129,
+								0.9951574381
+							],
+							[
+								0.0,
+								1.0
+							],
+							[
+								0.836528665,
+								0.999853459
+							],
+							[
+								0.9999999993,
+								0.8385537237
+							],
+							[
+								0.8423573636,
+								0.9959676599
+							],
+							[
+								0.84255246,
+								0.9958294966
+							],
+							[
+								0.8362930856,
+								1.0
+							],
+							[
+								0.8423573637,
+								0.9959676598
+							],
+							[
+								0.843602649,
+								0.9949510743
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/mars-rover/mars-rover.jani --janiproperty safe_collection_tradeoff --constants Unf=2,B=30 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 4743010,
+					"transitions": 8893142,
+					"choices": 5928762,
+					"initial-states": 1
+				}
+			]
+		},
+		{
+			"id": "mars-rover.1-100",
+			"parameters": {
+				"Unf": 1,
+				"B": 100
+			},
+			"files": [
+				"mars-rover.jani",
+				"mars-rover.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "lazy",
+					"value": {
+						"points": [
+							[
+								416.6666667,
+								500.0000001
+							],
+							[
+								1000.0,
+								400.0000001
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/mars-rover/mars-rover.jani --janiproperty lazy --constants Unf=1,B=100 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "safe_collection_tradeoff",
+					"value": {
+						"points": [
+							[
+								0.9999999187,
+								0.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/mars-rover/mars-rover.jani --janiproperty safe_collection_tradeoff --constants Unf=1,B=100 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 3751,
+					"transitions": 7001,
+					"choices": 4501,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 7,
+					"sccs": 2001,
+					"max-scc-size": 8,
+					"mecs": 1,
+					"max-mec-size": 1,
+					"states-in-mecs": 1,
+					"bfs-depth": 43
+				}
+			]
+		},
+		{
+			"id": "mars-rover.2-100",
+			"parameters": {
+				"Unf": 2,
+				"B": 100
+			},
+			"files": [
+				"mars-rover.jani",
+				"mars-rover.multi.jani"
+			]
+		},
+		{
+			"id": "mars-rover.1-500",
+			"parameters": {
+				"Unf": 1,
+				"B": 500
+			},
+			"files": [
+				"mars-rover.jani",
+				"mars-rover.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "lazy",
+					"value": {
+						"points": [
+							[
+								5000.0,
+								2000.0
+							],
+							[
+								2083.333333,
+								2500.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/mars-rover/mars-rover.jani --janiproperty lazy --constants Unf=1,B=500 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "safe_collection_tradeoff",
+					"value": {
+						"points": [
+							[
+								0.999999914,
+								0.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/mars-rover/mars-rover.jani --janiproperty safe_collection_tradeoff --constants Unf=1,B=500 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 18751,
+					"transitions": 35001,
+					"choices": 22501,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 7,
+					"sccs": 10001,
+					"max-scc-size": 8,
+					"mecs": 1,
+					"max-mec-size": 1,
+					"states-in-mecs": 1,
+					"bfs-depth": 177
+				}
+			]
+		},
+		{
+			"id": "mars-rover.2-500",
+			"parameters": {
+				"Unf": 2,
+				"B": 500
+			},
+			"files": [
+				"mars-rover.jani",
+				"mars-rover.multi.jani"
+			]
+		},
+		{
+			"id": "mars-rover.1-1000",
+			"parameters": {
+				"Unf": 1,
+				"B": 1000
+			},
+			"files": [
+				"mars-rover.jani",
+				"mars-rover.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "lazy",
+					"value": {
+						"points": [
+							[
+								10000.0,
+								4000.0
+							],
+							[
+								4166.666667,
+								5000.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/mars-rover/mars-rover.jani --janiproperty lazy --constants Unf=1,B=1000 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "safe_collection_tradeoff",
+					"value": {
+						"points": [
+							[
+								0.9999999125,
+								0.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/mars-rover/mars-rover.jani --janiproperty safe_collection_tradeoff --constants Unf=1,B=1000 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 37501,
+					"transitions": 70001,
+					"choices": 45001,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 7,
+					"sccs": 20001,
+					"max-scc-size": 8,
+					"mecs": 1,
+					"max-mec-size": 1,
+					"states-in-mecs": 1,
+					"bfs-depth": 343
+				}
+			]
+		},
+		{
+			"id": "mars-rover.2-1000",
+			"parameters": {
+				"Unf": 2,
+				"B": 1000
+			},
+			"files": [
+				"mars-rover.jani",
+				"mars-rover.multi.jani"
+			]
+		}
+	]
+}

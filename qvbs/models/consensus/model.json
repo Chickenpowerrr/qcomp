@@ -37,11 +37,14 @@
 		"language": "PRISM"
 	},
 	"groups": [
-		"collection:qcomp-2019",
-		"collection:qcomp-2020",
 		"domain:distributed-algorithms",
+		"family:consensus",
 		"language:prism",
-		"suite:prism-benchmark-suite"
+		"suite:practitioners-set-2024",
+		"suite:prism-benchmark-suite",
+		"suite:qcomp-2019",
+		"suite:qcomp-2020",
+		"suite:sound-mo-pmc-2026"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -83,6 +86,41 @@
 			"name": "steps_min",
 			"description": "Minimum expected steps to finish.",
 			"type": "exp-reward"
+		},
+		{
+			"name": "multi_pos",
+			"type": "multi-objective",
+			"description": "The best value for `steps_min´ given that `c1´ must be satisfied.",
+			"objectives": [
+				{
+					"description": "Pmax objective",
+					"direction": "max"
+				},
+				{
+					"property": "steps_min",
+					"direction": "min"
+				}
+			]
+		},
+		{
+			"name": "multi_neg",
+			"type": "multi-objective",
+			"description": "The tradeoff between undesired properties `disagree´ and `steps_max´.",
+			"objectives": [
+				{
+					"property": "disagree",
+					"direction": "max"
+				},
+				{
+					"property": "steps_max",
+					"direction": "max"
+				}
+			]
+		},
+		{
+			"name": "lra_steps_max",
+			"type": "steady-state-reward",
+			"description": "Maximal long-run average of reward 'steps'. From the QComp 2023 LRA category."
 		}
 	],
 	"files": [
@@ -99,7 +137,8 @@
 				"c2",
 				"disagree",
 				"steps_max",
-				"steps_min"
+				"steps_min",
+				"lra_steps_max"
 			],
 			"file-parameter-values": {
 				"N": 2
@@ -131,7 +170,8 @@
 				"c2",
 				"disagree",
 				"steps_max",
-				"steps_min"
+				"steps_min",
+				"lra_steps_max"
 			],
 			"file-parameter-values": {
 				"N": 4
@@ -245,6 +285,126 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv --prism consensus.10.prism --tojani consensus.10.jani --prop consensus.props --globalvars"
 			}
+		},
+		{
+			"file": "consensus.2.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:state-exit-rewards",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"c1",
+				"c2",
+				"disagree",
+				"steps_max",
+				"steps_min",
+				"multi_pos",
+				"multi_neg"
+			],
+			"file-parameter-values": {
+				"N": 2
+			},
+			"derived-from": "consensus.2.jani",
+			"note": "consensus.2.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
+		},
+		{
+			"file": "consensus.4.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:state-exit-rewards",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"c1",
+				"c2",
+				"disagree",
+				"steps_max",
+				"steps_min",
+				"multi_pos",
+				"multi_neg"
+			],
+			"file-parameter-values": {
+				"N": 4
+			},
+			"derived-from": "consensus.4.jani",
+			"note": "consensus.4.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
+		},
+		{
+			"file": "consensus.6.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:state-exit-rewards",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"c1",
+				"c2",
+				"disagree",
+				"steps_max",
+				"steps_min",
+				"multi_pos",
+				"multi_neg"
+			],
+			"file-parameter-values": {
+				"N": 6
+			},
+			"derived-from": "consensus.6.jani",
+			"note": "consensus.6.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
+		},
+		{
+			"file": "consensus.8.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:state-exit-rewards",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"c1",
+				"c2",
+				"disagree",
+				"steps_max",
+				"steps_min",
+				"multi_pos",
+				"multi_neg"
+			],
+			"file-parameter-values": {
+				"N": 8
+			},
+			"derived-from": "consensus.8.jani",
+			"note": "consensus.8.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
+		},
+		{
+			"file": "consensus.10.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:state-exit-rewards",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"c1",
+				"c2",
+				"disagree",
+				"steps_max",
+				"steps_min",
+				"multi_pos",
+				"multi_neg"
+			],
+			"file-parameter-values": {
+				"N": 10
+			},
+			"derived-from": "consensus.10.jani",
+			"note": "consensus.10.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
 		}
 	],
 	"instances": [
@@ -255,12 +415,57 @@
 				"K": 2
 			},
 			"files": [
-				"consensus.2.jani"
+				"consensus.2.jani",
+				"consensus.2.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 272
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 272,
+					"transitions": 492,
+					"choices": 400,
+					"initial-states": 1,
+					"reward-models": 1,
+					"reward-structures": [
+						{
+							"name": "steps",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
+					"max-branching": 2,
+					"max-choices": 2,
+					"nondeterministic-states": 128,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.23,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 55,
+					"max-scc-size": 118,
+					"cyclic-sccs": 5,
+					"states-in-cyclic-sccs": 222,
+					"mecs": 8,
+					"max-mec-size": 1,
+					"states-in-mecs": 8,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 36,
+					"mean-distance": 15.3603
 				}
 			],
 			"reference-results": [
@@ -351,6 +556,176 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.2-2.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								0.9999999719,
+								48.00000003
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/consensus/consensus.2.jani --janiproperty multi_pos --constants K=2 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "multi_neg",
+					"value": {
+						"points": [
+							[
+								0.0,
+								75.0
+							],
+							[
+								0.10833333,
+								51.6
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/consensus/consensus.2.jani --janiproperty multi_neg --constants K=2 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "c2",
+					"value": {
+						"num": "49",
+						"den": "128",
+						"approx": 0.3828125
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani consensus.2.jani --janiproperty c2 --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants K=2"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (272 states, 400 choices), checked in 0.0 s; certified bounds 49/128, 49/128"
+				},
+				{
+					"property": "disagree",
+					"value": {
+						"num": "13",
+						"den": "120",
+						"approx": 0.10833333333333334
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani consensus.2.jani --janiproperty disagree --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants K=2"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (272 states, 400 choices), checked in 0.0 s; certified bounds 13/120, 13/120"
+				},
+				{
+					"property": "steps_max",
+					"value": 75,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani consensus.2.jani --janiproperty steps_max --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants K=2"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (272 states, 400 choices), checked in 0.0 s; certified bounds 75, 75"
+				},
+				{
+					"property": "steps_min",
+					"value": 48,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani consensus.2.jani --janiproperty steps_min --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants K=2"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (272 states, 400 choices), checked in 0.0 s; certified bounds 48, 48"
 				}
 			]
 		},
@@ -361,12 +736,44 @@
 				"K": 4
 			},
 			"files": [
-				"consensus.2.jani"
+				"consensus.2.jani",
+				"consensus.2.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 528
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 528,
+					"transitions": 972,
+					"choices": 784,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 2,
+					"nondeterministic-states": 256,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.239796,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 55,
+					"max-scc-size": 246,
+					"cyclic-sccs": 5,
+					"states-in-cyclic-sccs": 478,
+					"mecs": 8,
+					"max-mec-size": 1,
+					"states-in-mecs": 8,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 72,
+					"mean-distance": 30.2765
 				}
 			],
 			"reference-results": [
@@ -457,6 +864,60 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.2-4.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								0.9999999672,
+								192.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/consensus/consensus.2.jani --janiproperty multi_pos --constants K=4 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "multi_neg",
+					"value": {
+						"points": [
+							[
+								0.06151960592,
+								192.8
+							],
+							[
+								0.0,
+								243.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/consensus/consensus.2.jani --janiproperty multi_neg --constants K=4 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -467,12 +928,44 @@
 				"K": 8
 			},
 			"files": [
-				"consensus.2.jani"
+				"consensus.2.jani",
+				"consensus.2.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 1040
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1040,
+					"transitions": 1932,
+					"choices": 1552,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 2,
+					"nondeterministic-states": 512,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.244845,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 55,
+					"max-scc-size": 502,
+					"cyclic-sccs": 5,
+					"states-in-cyclic-sccs": 990,
+					"mecs": 8,
+					"max-mec-size": 1,
+					"states-in-mecs": 8,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 144,
+					"mean-distance": 60.2327
 				}
 			],
 			"reference-results": [
@@ -563,6 +1056,60 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.2-8.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								0.9999999447,
+								768.0000001
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/consensus/consensus.2.jani --janiproperty multi_pos --constants K=8 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "multi_neg",
+					"value": {
+						"points": [
+							[
+								0.03124618461,
+								768.0120851
+							],
+							[
+								0.0,
+								867.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/consensus/consensus.2.jani --janiproperty multi_neg --constants K=8 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -573,12 +1120,44 @@
 				"K": 16
 			},
 			"files": [
-				"consensus.2.jani"
+				"consensus.2.jani",
+				"consensus.2.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 2064
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 2064,
+					"transitions": 3852,
+					"choices": 3088,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 2,
+					"nondeterministic-states": 1024,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.247409,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 55,
+					"max-scc-size": 1014,
+					"cyclic-sccs": 5,
+					"states-in-cyclic-sccs": 2014,
+					"mecs": 8,
+					"max-mec-size": 1,
+					"states-in-mecs": 8,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 288,
+					"mean-distance": 120.21
 				}
 			],
 			"reference-results": [
@@ -669,6 +1248,60 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.2-16.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								0.9999999706,
+								3072.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/consensus/consensus.2.jani --janiproperty multi_pos --constants K=16 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "multi_neg",
+					"value": {
+						"points": [
+							[
+								0.01562499976,
+								3072.000001
+							],
+							[
+								0.0,
+								3267.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/consensus/consensus.2.jani --janiproperty multi_neg --constants K=16 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -679,12 +1312,44 @@
 				"K": 2
 			},
 			"files": [
-				"consensus.4.jani"
+				"consensus.4.jani",
+				"consensus.4.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 22656
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 22656,
+					"transitions": 75232,
+					"choices": 60544,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 4,
+					"nondeterministic-states": 20224,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.2426,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 2611,
+					"max-scc-size": 4206,
+					"cyclic-sccs": 65,
+					"states-in-cyclic-sccs": 20110,
+					"mecs": 64,
+					"max-mec-size": 1,
+					"states-in-mecs": 64,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 98,
+					"mean-distance": 49.0975
 				}
 			],
 			"reference-results": [
@@ -775,6 +1440,64 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.4-2.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								0.9999999729,
+								192.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/consensus/consensus.4.jani --janiproperty multi_pos --constants K=2 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "multi_neg",
+					"value": {
+						"points": [
+							[
+								0.2355943647,
+								303.6302178
+							],
+							[
+								0.2944318404,
+								286.8615359
+							],
+							[
+								0.0,
+								363.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/consensus/consensus.4.jani --janiproperty multi_neg --constants K=2 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -785,12 +1508,44 @@
 				"K": 4
 			},
 			"files": [
-				"consensus.4.jani"
+				"consensus.4.jani",
+				"consensus.4.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 43136
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 43136,
+					"transitions": 144352,
+					"choices": 115840,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 4,
+					"nondeterministic-states": 38656,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.246133,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 2611,
+					"max-scc-size": 8302,
+					"cyclic-sccs": 65,
+					"states-in-cyclic-sccs": 40590,
+					"mecs": 64,
+					"max-mec-size": 1,
+					"states-in-mecs": 64,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 194,
+					"mean-distance": 97.8583
 				}
 			],
 			"reference-results": [
@@ -881,6 +1636,72 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.4-4.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								0.9999999905,
+								768.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/consensus/consensus.4.jani --janiproperty multi_pos --constants K=4 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "multi_neg",
+					"value": {
+						"points": [
+							[
+								0.0,
+								1083.0
+							],
+							[
+								0.1560730544,
+								940.2867896
+							],
+							[
+								0.1560730541,
+								955.7380237
+							],
+							[
+								0.1387316077,
+								972.1256947
+							],
+							[
+								0.1560730522,
+								955.7380261
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/consensus/consensus.4.jani --janiproperty multi_neg --constants K=4 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -891,12 +1712,32 @@
 				"K": 2
 			},
 			"files": [
-				"consensus.6.jani"
+				"consensus.6.jani",
+				"consensus.6.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 1258240
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-08",
+					"note": "compute_characteristics.py",
+					"states": 1258240,
+					"transitions": 6236736,
+					"choices": 5008128,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"sccs": 121251,
+					"max-scc-size": 104214,
+					"mecs": 384,
+					"max-mec-size": 1,
+					"states-in-mecs": 384,
+					"bfs-depth": 148
 				}
 			],
 			"reference-results": [
@@ -987,6 +1828,68 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.6-2.2018-11-22.json",
 					"date": "2018-11-22"
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								0.9999999777,
+								432.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/consensus/consensus.6.jani --janiproperty multi_pos --constants K=2 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "multi_neg",
+					"value": {
+						"points": [
+							[
+								0.3636447303,
+								648.8071734
+							],
+							[
+								0.3636447299,
+								737.179164
+							],
+							[
+								0.0,
+								867.0
+							],
+							[
+								0.272750529,
+								770.9918092
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/consensus/consensus.6.jani --janiproperty multi_neg --constants K=2 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -997,9 +1900,10 @@
 				"K": 2
 			},
 			"files": [
-				"consensus.8.jani"
+				"consensus.8.jani",
+				"consensus.8.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"note": "Storm/dd",
@@ -1052,97 +1956,104 @@
 				"K": 2
 			},
 			"files": [
-				"consensus.10.jani"
+				"consensus.10.jani",
+				"consensus.10.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"note": "Storm/dd",
 					"states": 2761248768
 				}
 			]
+		},
+		{
+			"id": "consensus.2-5",
+			"parameters": {
+				"N": 2,
+				"K": 5
+			},
+			"files": [
+				"consensus.2.jani"
+			],
+			"reference-results": [
+				{
+					"property": "lra_steps_max",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani <file> --janiproperty lra_steps_max --constants K=5 --exact"
+					},
+					"date": "2026-11-10",
+					"note": "Computed by scripts/import_lra.py for the QComp 2023 LRA benchmark (https://doi.org/10.5281/zenodo.8219191)."
+				}
+			]
+		},
+		{
+			"id": "consensus.4-10",
+			"parameters": {
+				"N": 4,
+				"K": 10
+			},
+			"files": [
+				"consensus.4.jani"
+			],
+			"reference-results": [
+				{
+					"property": "lra_steps_max",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani <file> --janiproperty lra_steps_max --constants K=10 --exact"
+					},
+					"date": "2026-11-10",
+					"note": "Computed by scripts/import_lra.py for the QComp 2023 LRA benchmark (https://doi.org/10.5281/zenodo.8219191)."
+				}
+			]
 		}
 	],
 	"runs": [
 		{
-			"file": "results/Storm.2-2.2018-10-12.json",
+			"file": "results/Storm.exact.2-2.2018-10-17.json",
 			"instance": "consensus.2-2"
 		},
 		{
-			"file": "results/Storm.2-4.2018-10-12.json",
+			"file": "results/Storm.exact.2-4.2018-10-17.json",
 			"instance": "consensus.2-4"
 		},
 		{
-			"file": "results/Storm.2-8.2018-10-12.json",
+			"file": "results/Storm.exact.2-8.2018-10-17.json",
 			"instance": "consensus.2-8"
 		},
 		{
-			"file": "results/Storm.2-16.2018-10-12.json",
+			"file": "results/Storm.exact.2-16.2018-10-17.json",
 			"instance": "consensus.2-16"
 		},
 		{
-			"file": "results/Storm.4-2.2018-10-12.json",
+			"file": "results/Storm.exact.4-2.2018-10-17.json",
 			"instance": "consensus.4-2"
 		},
 		{
-			"file": "results/Storm.4-4.2018-10-12.json",
+			"file": "results/Storm.exact.4-4.2018-10-17.json",
 			"instance": "consensus.4-4"
 		},
 		{
-			"file": "results/Storm.6-2.2018-10-12.json",
-			"instance": "consensus.6-2"
-		},
-		{
-			"file": "results/Storm.dd-bisim.6-2.2018-10-22.json",
-			"instance": "consensus.6-2"
-		},
-		{
-			"file": "results/Storm.dd-bisim.8-2.2018-10-22.json",
-			"instance": "consensus.8-2"
-		},
-		{
-			"file": "results/Storm.dd-bisim.10-2.2018-10-22.json",
-			"instance": "consensus.10-2"
-		},
-		{
-			"file": "results/Storm.exact.2-2.2018-10-17.json",
-			"instance": "consensus.2-2",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.2-4.2018-10-17.json",
-			"instance": "consensus.2-4",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.2-8.2018-10-17.json",
-			"instance": "consensus.2-8",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.2-16.2018-10-17.json",
-			"instance": "consensus.2-16",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.4-2.2018-10-17.json",
-			"instance": "consensus.4-2",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.4-4.2018-10-17.json",
-			"instance": "consensus.4-4",
-			"reference": true
-		},
-		{
 			"file": "results/Storm.exact.6-2.2018-11-22.json",
-			"instance": "consensus.6-2",
-			"reference": true
+			"instance": "consensus.6-2"
 		},
 		{
 			"file": "results/Storm.exact.8-2.2018-11-22.json",
-			"instance": "consensus.8-2",
-			"reference": true
+			"instance": "consensus.8-2"
 		}
 	]
 }

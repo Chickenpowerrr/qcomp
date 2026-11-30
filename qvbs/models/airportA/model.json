@@ -1,0 +1,3698 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "airportA",
+	"name": "airportA",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2022-10-05",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2022-10-05",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Sebastian Junges"
+		}
+	],
+	"submitter": {
+		"name": "Sebastian Junges"
+	},
+	"source": "https://github.com/sjunges/premise-mdp-benchmarks",
+	"description": "Set of challenging MDP model checking queries from the Premise tool (https://github.com/monitoring-MDPs/premise). We created a set of challenging benchmarks by scaling up the original benchmarks and filtering such that not all the standard configurations solved every benchmark within a second. This model only exists as an explicit state space: one UMB file per instance (exact values), converted from the original DRN file.",
+	"references": [
+		"https://doi.org/10.1007/978-3-030-81688-9_26"
+	],
+	"notes": "Challenging",
+	"original": {
+		"language": "DRN"
+	},
+	"groups": [
+		"domain:planning",
+		"family:airport",
+		"language:drn",
+		"suite:practitioners-guide",
+		"suite:premise-mdp-benchmarks"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N0",
+			"kind": "file",
+			"description": "File parameter 0",
+			"type": "integer"
+		},
+		{
+			"name": "N1",
+			"kind": "file",
+			"description": "File parameter 1",
+			"type": "integer"
+		},
+		{
+			"name": "N2",
+			"kind": "file",
+			"description": "File parameter 2",
+			"type": "integer"
+		},
+		{
+			"name": "N3",
+			"kind": "file",
+			"description": "File parameter 3",
+			"type": "integer"
+		},
+		{
+			"name": "N4",
+			"kind": "file",
+			"description": "File parameter 4",
+			"type": "integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "MaxGoal",
+			"description": "The maximal probability to finally reach a goal state.",
+			"type": "prob-reach"
+		}
+	],
+	"files": [
+		{
+			"file": "airportA.7-200-30-1-200.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 1,
+				"N4": 200
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-1-200.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-1-200.drn.gz && storm --explicit-drn airportA.7-200-30-1-200.drn --exact --exportbuild airportA.7-200-30-1-200.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-1-200.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-1-200.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-1-200.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-1-200.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-4-350.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 4,
+				"N4": 350
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-4-350.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-4-350.drn.gz && storm --explicit-drn airportA.7-200-30-4-350.drn --exact --exportbuild airportA.7-200-30-4-350.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-4-350.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-4-350.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-4-350.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-4-350.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-4-150.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 4,
+				"N4": 150
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-4-150.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-4-150.drn.gz && storm --explicit-drn airportA.7-200-30-4-150.drn --exact --exportbuild airportA.7-200-30-4-150.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-4-150.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-4-150.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-4-150.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-4-150.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-0-400.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 0,
+				"N4": 400
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-0-400.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-0-400.drn.gz && storm --explicit-drn airportA.7-200-30-0-400.drn --exact --exportbuild airportA.7-200-30-0-400.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-0-400.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-0-400.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-0-400.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-0-400.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-1-400.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 1,
+				"N4": 400
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-1-400.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-1-400.drn.gz && storm --explicit-drn airportA.7-200-30-1-400.drn --exact --exportbuild airportA.7-200-30-1-400.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-1-400.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-1-400.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-1-400.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-1-400.drn.gz."
+		},
+		{
+			"file": "airportA.7-400-40-4-450.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 400,
+				"N2": 40,
+				"N3": 4,
+				"N4": 450
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-400-40-4-450.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-400-40-4-450.drn.gz && storm --explicit-drn airportA.7-400-40-4-450.drn --exact --exportbuild airportA.7-400-40-4-450.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-400-40-4-450.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-400-40-4-450.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-400-40-4-450.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-400-40-4-450.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-3-300.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 3,
+				"N4": 300
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-3-300.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-3-300.drn.gz && storm --explicit-drn airportA.7-200-30-3-300.drn --exact --exportbuild airportA.7-200-30-3-300.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-3-300.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-3-300.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-3-300.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-3-300.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-0-200.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 0,
+				"N4": 200
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-0-200.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-0-200.drn.gz && storm --explicit-drn airportA.7-200-30-0-200.drn --exact --exportbuild airportA.7-200-30-0-200.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-0-200.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-0-200.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-0-200.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-0-200.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-3-400.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 3,
+				"N4": 400
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-3-400.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-3-400.drn.gz && storm --explicit-drn airportA.7-200-30-3-400.drn --exact --exportbuild airportA.7-200-30-3-400.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-3-400.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-3-400.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-3-400.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-3-400.drn.gz."
+		},
+		{
+			"file": "airportA.7-400-40-2-100.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 400,
+				"N2": 40,
+				"N3": 2,
+				"N4": 100
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-400-40-2-100.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-400-40-2-100.drn.gz && storm --explicit-drn airportA.7-400-40-2-100.drn --exact --exportbuild airportA.7-400-40-2-100.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-400-40-2-100.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-400-40-2-100.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-400-40-2-100.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-400-40-2-100.drn.gz."
+		},
+		{
+			"file": "airportA.7-400-40-2-50.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 400,
+				"N2": 40,
+				"N3": 2,
+				"N4": 50
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-400-40-2-50.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-400-40-2-50.drn.gz && storm --explicit-drn airportA.7-400-40-2-50.drn --exact --exportbuild airportA.7-400-40-2-50.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-400-40-2-50.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-400-40-2-50.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-400-40-2-50.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-400-40-2-50.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-2-200.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 2,
+				"N4": 200
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-2-200.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-2-200.drn.gz && storm --explicit-drn airportA.7-200-30-2-200.drn --exact --exportbuild airportA.7-200-30-2-200.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-2-200.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-2-200.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-2-200.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-2-200.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-1-300.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 1,
+				"N4": 300
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-1-300.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-1-300.drn.gz && storm --explicit-drn airportA.7-200-30-1-300.drn --exact --exportbuild airportA.7-200-30-1-300.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-1-300.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-1-300.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-1-300.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-1-300.drn.gz."
+		},
+		{
+			"file": "airportA.7-400-40-1-200.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 400,
+				"N2": 40,
+				"N3": 1,
+				"N4": 200
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-400-40-1-200.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-400-40-1-200.drn.gz && storm --explicit-drn airportA.7-400-40-1-200.drn --exact --exportbuild airportA.7-400-40-1-200.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-400-40-1-200.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-400-40-1-200.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-400-40-1-200.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-400-40-1-200.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-4-250.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 4,
+				"N4": 250
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-4-250.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-4-250.drn.gz && storm --explicit-drn airportA.7-200-30-4-250.drn --exact --exportbuild airportA.7-200-30-4-250.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-4-250.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-4-250.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-4-250.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-4-250.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-3-200.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 3,
+				"N4": 200
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-3-200.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-3-200.drn.gz && storm --explicit-drn airportA.7-200-30-3-200.drn --exact --exportbuild airportA.7-200-30-3-200.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-3-200.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-3-200.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-3-200.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-3-200.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-0-300.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 0,
+				"N4": 300
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-0-300.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-0-300.drn.gz && storm --explicit-drn airportA.7-200-30-0-300.drn --exact --exportbuild airportA.7-200-30-0-300.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-0-300.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-0-300.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-0-300.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-0-300.drn.gz."
+		},
+		{
+			"file": "airportA.7-400-40-1-400.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 400,
+				"N2": 40,
+				"N3": 1,
+				"N4": 400
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-400-40-1-400.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-400-40-1-400.drn.gz && storm --explicit-drn airportA.7-400-40-1-400.drn --exact --exportbuild airportA.7-400-40-1-400.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-400-40-1-400.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-400-40-1-400.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-400-40-1-400.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-400-40-1-400.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-2-400.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 2,
+				"N4": 400
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-2-400.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-2-400.drn.gz && storm --explicit-drn airportA.7-200-30-2-400.drn --exact --exportbuild airportA.7-200-30-2-400.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-2-400.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-2-400.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-2-400.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-2-400.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-3-150.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 3,
+				"N4": 150
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-3-150.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-3-150.drn.gz && storm --explicit-drn airportA.7-200-30-3-150.drn --exact --exportbuild airportA.7-200-30-3-150.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-3-150.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-3-150.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-3-150.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-3-150.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-3-350.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 3,
+				"N4": 350
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-3-350.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-3-350.drn.gz && storm --explicit-drn airportA.7-200-30-3-350.drn --exact --exportbuild airportA.7-200-30-3-350.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-3-350.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-3-350.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-3-350.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-3-350.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-2-350.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 2,
+				"N4": 350
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-2-350.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-2-350.drn.gz && storm --explicit-drn airportA.7-200-30-2-350.drn --exact --exportbuild airportA.7-200-30-2-350.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-2-350.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-2-350.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-2-350.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-2-350.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-2-150.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 2,
+				"N4": 150
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-2-150.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-2-150.drn.gz && storm --explicit-drn airportA.7-200-30-2-150.drn --exact --exportbuild airportA.7-200-30-2-150.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-2-150.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-2-150.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-2-150.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-2-150.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-0-350.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 0,
+				"N4": 350
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-0-350.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-0-350.drn.gz && storm --explicit-drn airportA.7-200-30-0-350.drn --exact --exportbuild airportA.7-200-30-0-350.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-0-350.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-0-350.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-0-350.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-0-350.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-0-150.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 0,
+				"N4": 150
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-0-150.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-0-150.drn.gz && storm --explicit-drn airportA.7-200-30-0-150.drn --exact --exportbuild airportA.7-200-30-0-150.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-0-150.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-0-150.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-0-150.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-0-150.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-4-400.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 4,
+				"N4": 400
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-4-400.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-4-400.drn.gz && storm --explicit-drn airportA.7-200-30-4-400.drn --exact --exportbuild airportA.7-200-30-4-400.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-4-400.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-4-400.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-4-400.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-4-400.drn.gz."
+		},
+		{
+			"file": "airportA.7-400-40-4-500.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 400,
+				"N2": 40,
+				"N3": 4,
+				"N4": 500
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-400-40-4-500.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-400-40-4-500.drn.gz && storm --explicit-drn airportA.7-400-40-4-500.drn --exact --exportbuild airportA.7-400-40-4-500.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-400-40-4-500.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-400-40-4-500.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-400-40-4-500.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-400-40-4-500.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-1-150.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 1,
+				"N4": 150
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-1-150.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-1-150.drn.gz && storm --explicit-drn airportA.7-200-30-1-150.drn --exact --exportbuild airportA.7-200-30-1-150.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-1-150.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-1-150.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-1-150.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-1-150.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-2-250.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 2,
+				"N4": 250
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-2-250.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-2-250.drn.gz && storm --explicit-drn airportA.7-200-30-2-250.drn --exact --exportbuild airportA.7-200-30-2-250.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-2-250.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-2-250.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-2-250.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-2-250.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-1-350.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 1,
+				"N4": 350
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-1-350.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-1-350.drn.gz && storm --explicit-drn airportA.7-200-30-1-350.drn --exact --exportbuild airportA.7-200-30-1-350.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-1-350.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-1-350.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-1-350.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-1-350.drn.gz."
+		},
+		{
+			"file": "airportA.7-400-40-4-300.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 400,
+				"N2": 40,
+				"N3": 4,
+				"N4": 300
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-400-40-4-300.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-400-40-4-300.drn.gz && storm --explicit-drn airportA.7-400-40-4-300.drn --exact --exportbuild airportA.7-400-40-4-300.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-400-40-4-300.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-400-40-4-300.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-400-40-4-300.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-400-40-4-300.drn.gz."
+		},
+		{
+			"file": "airportA.7-200-30-4-200.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "airportA.props",
+					"language": "prism"
+				},
+				{
+					"file": "airportA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 4,
+				"N4": 200
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"airportA.7-200-30-4-200.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k airportA.7-200-30-4-200.drn.gz && storm --explicit-drn airportA.7-200-30-4-200.drn --exact --exportbuild airportA.7-200-30-4-200.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb airportA.7-200-30-4-200.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"airportA.7-200-30-4-200.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file airportA-7-200-30-4-200.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as airportA.7-200-30-4-200.drn.gz."
+		}
+	],
+	"instances": [
+		{
+			"id": "airportA.7-200-30-1-200",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 1,
+				"N4": 200
+			},
+			"files": [
+				"airportA.7-200-30-1-200.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "4521020664319922087949564249032941781816154219982638076786416062301491456940577545974473718056412815733852852617621113631395781202978684792613407407841188595153857895415109498139575852031178665144978708111655455359569005307506388439065803938615755841194775920401923015216845020617010415686232923544473395476393053051405902057737530005184386650513082875558878705795152842385251284173",
+						"den": "7706094578878727349212466298512076297358256220991547329999545614150178645349902390319829008693183776375415866568447123365959572383045512515586375619705673307304381787867943795367234595429492743967763307144877713046243473319193300773302066917931229491005641018712573926041187500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 5.866811804660917e-124
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-mecq-topo-exactlu, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.vi2pi-topo-exactlu."
+				},
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "4521020664319922087949564249032941781816154219982638076786416062301491456940577545974473718056412815733852852617621113631395781202978684792613407407841188595153857895415109498139575852031178665144978708111655455359569005307506388439065803938615755841194775920401923015216845020617010415686232923544473395476393053051405902057737530005184386650513082875558878705795152842385251284173",
+						"den": "7706094578878727349212466298512076297358256220991547329999545614150178645349902390319829008693183776375415866568447123365959572383045512515586375619705673307304381787867943795367234595429492743967763307144877713046243473319193300773302066917931229491005641018712573926041187500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 5.866811804660917e-124
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --explicit-umb airportA.7-200-30-1-200.umb --prop airportA.props MaxGoal --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (837 states, 1251 choices), checked in 0.2 s; certified bounds 4521020664319922087949564249032941781816154219982638076786416062301491456940577545974473718056412815733852852617621113631395781202978684792613407407841188595153857895415109498139575852031178665144978708111655455359569005307506388439065803938615755841194775920401923015216845020617010415686232923544473395476393053051405902057737530005184386650513082875558878705795152842385251284173/7706094578878727349212466298512076297358256220991547329999545614150178645349902390319829008693183776375415866568447123365959572383045512515586375619705673307304381787867943795367234595429492743967763307144877713046243473319193300773302066917931229491005641018712573926041187500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000, 4521020664319922087949564249032941781816154219982638076786416062301491456940577545974473718056412815733852852617621113631395781202978684792613407407841188595153857895415109498139575852031178665144978708111655455359569005307506388439065803938615755841194775920401923015216845020617010415686232923544473395476393053051405902057737530005184386650513082875558878705795152842385251284173/7706094578878727349212466298512076297358256220991547329999545614150178645349902390319829008693183776375415866568447123365959572383045512515586375619705673307304381787867943795367234595429492743967763307144877713046243473319193300773302066917931229491005641018712573926041187500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 837,
+					"transitions": 2004,
+					"choices": 1251,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 338,
+					"min-nonzero-probability": 4.08729290552e-129,
+					"distinct-probabilities": 696,
+					"mean-branching-entropy": 0.416027,
+					"max-branching-entropy": 0.999999,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 831,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 831,
+					"mecs": 3,
+					"max-mec-size": 717,
+					"states-in-mecs": 719,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 717,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 717,
+					"bfs-depth": 201,
+					"mean-distance": 98.3035
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-4-350",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 4,
+				"N4": 350
+			},
+			"files": [
+				"airportA.7-200-30-4-350.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "109953838445946305217781267263839375203706809363542010879544486506689533315510942543567464500380098187753698808059611290161042419403227269938531",
+						"den": "5471601302280650042101193340011203606187454977727209137949267080641401589248398699847435506673025401382064620078437500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 2.0095367401882117e-62
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1535,
+					"transitions": 3558,
+					"choices": 2190,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 611,
+					"min-nonzero-probability": 6.49630831026e-67,
+					"distinct-probabilities": 1240,
+					"mean-branching-entropy": 0.391194,
+					"max-branching-entropy": 0.999999,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 1529,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1529,
+					"mecs": 3,
+					"max-mec-size": 1263,
+					"states-in-mecs": 1265,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1263,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 1263,
+					"bfs-depth": 351,
+					"mean-distance": 164.773
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-4-150",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 4,
+				"N4": 150
+			},
+			"files": [
+				"airportA.7-200-30-4-150.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "76612195955766527944864154975695421619436713054376827553470787408896882352285293516340873143192606879098795843807239112185406186266177657173264078590439103192009746498246381898608656412474619087340811343294134274142885197358349758194520556083701484661152217230334285809601808006646941319784578524888375056271853790383444614040722927404538311015666137854500514616930078448063255000534796184054985892376904656712860603468544823226696337873785926224366148538335984953843096173728206460252516884227",
+						"den": "18654388384398700641879769274118434585051647795252170353111284378586611270060449471168397943860564845897073027278282733006857747042143678567234474578737048521529951550794977739995276241443177080183660220420175892284769145270624850698004848413736858376553001496240266752403946180582828481053612026367072701360343838115023919311788491845244475026000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 4.106926176139868e-144
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 735,
+					"transitions": 1758,
+					"choices": 1090,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 311,
+					"min-nonzero-probability": 1.38920928666e-149,
+					"distinct-probabilities": 474,
+					"mean-branching-entropy": 0.432653,
+					"max-branching-entropy": 0.999999,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 729,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 729,
+					"mecs": 3,
+					"max-mec-size": 663,
+					"states-in-mecs": 665,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 663,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 663,
+					"bfs-depth": 151,
+					"mean-distance": 70.9197
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-0-400",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 0,
+				"N4": 400
+			},
+			"files": [
+				"airportA.7-200-30-0-400.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "933120281992176304149823179873360805789814346404285438927",
+						"den": "4565040780592587404765491376993723136918381368525000000000000000000000000000000000000",
+						"approx": 2.0440568372557846e-28
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-z3-exact, Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-soplex-exact, Storm.vi2pi-mecq-topo-exactlu, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1765,
+					"transitions": 4068,
+					"choices": 2498,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 701,
+					"min-nonzero-probability": 3.15844136452e-32,
+					"distinct-probabilities": 1444,
+					"mean-branching-entropy": 0.369897,
+					"max-branching-entropy": 0.999884,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 1759,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1759,
+					"mecs": 3,
+					"max-mec-size": 1447,
+					"states-in-mecs": 1449,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1447,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 1447,
+					"bfs-depth": 401,
+					"mean-distance": 187.972
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-1-400",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 1,
+				"N4": 400
+			},
+			"files": [
+				"airportA.7-200-30-1-400.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "30071119651276252697799467730436163588836827778029911",
+						"den": "235489307045901111464919937980134629216157367500000000000000000000000000000000",
+						"approx": 1.276963273980625e-25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-soplex-exact, Storm.lp-mecq-topo-z3-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-mecq-topo-exactlu, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1637,
+					"transitions": 3804,
+					"choices": 2351,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 638,
+					"min-nonzero-probability": 2.38719720883e-29,
+					"distinct-probabilities": 1442,
+					"mean-branching-entropy": 0.357514,
+					"max-branching-entropy": 0.999999,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 1631,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1631,
+					"mecs": 3,
+					"max-mec-size": 1317,
+					"states-in-mecs": 1319,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1317,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 1317,
+					"bfs-depth": 401,
+					"mean-distance": 197.361
+				}
+			]
+		},
+		{
+			"id": "airportA.7-400-40-4-450",
+			"parameters": {
+				"N0": 7,
+				"N1": 400,
+				"N2": 40,
+				"N3": 4,
+				"N4": 450
+			},
+			"files": [
+				"airportA.7-400-40-4-450.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "14977180697360896636530771627880017401325512851852148864458113921418342132255425465661922324085161342897042778515581923597342796531299186342693347955754725214473898866183079473144113656028736392690885928319695874253982192901199992121168034318324234672757627744008742254125996831200356445896959901201027176152889838194126337519808833222631698398953968971528745153613467934321574516138101409094836854752460221327940066092557456117264076340666292879484616490680933207703808861773522713281538579234183760432078375391446765363529002336405983957565600943489730943953810464350076081",
+						"den": "814267144864468765536588405510294028941211070040833691541656434753504795339213813264293774412707705010307073230370334818243609794183946938715852812704072503990485136149439649118095691428081040691804159044340116863625152927242263836973580048884315145993255546048217959541613834404654356066106935905088111797143578313688548252763171871770347942919710394729525011823936229229942021339880731783553629800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 1.8393448380941102e-227
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-z3-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-mecq-topo-exactlu, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1950,
+					"transitions": 4504,
+					"choices": 2771,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 777,
+					"min-nonzero-probability": 1.01038583024e-232,
+					"distinct-probabilities": 1628,
+					"mean-branching-entropy": 0.425546,
+					"max-branching-entropy": 0.999914,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 1944,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1944,
+					"mecs": 3,
+					"max-mec-size": 1610,
+					"states-in-mecs": 1612,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1610,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 1610,
+					"bfs-depth": 451,
+					"mean-distance": 212.708
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-3-300",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 3,
+				"N4": 300
+			},
+			"files": [
+				"airportA.7-200-30-3-300.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "79494808384471036833005112142802731562835353083722098260784196042100121908742532022122230003163245245481958985771519537390423455074656931772250662204696723755952749139559862051269431391228458167199764419351222264928827",
+						"den": "412184269155252387952572021795210298466858518693082242384274139608447492512209057849262479177210727670185863608885464804596090718484403823921102170416875725904853200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 1.928623053650034e-85
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1337,
+					"transitions": 3137,
+					"choices": 1939,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 536,
+					"min-nonzero-probability": 3.16392468297e-90,
+					"distinct-probabilities": 1070,
+					"mean-branching-entropy": 0.403115,
+					"max-branching-entropy": 0.999975,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 1331,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1331,
+					"mecs": 3,
+					"max-mec-size": 1109,
+					"states-in-mecs": 1111,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1109,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 1109,
+					"bfs-depth": 301,
+					"mean-distance": 141.134
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-0-200",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 0,
+				"N4": 200
+			},
+			"files": [
+				"airportA.7-200-30-0-200.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "17320627665413366131844560573819420319140725589939063145331246485873135565682650344484422913245255094476435647598607422557486715194159015678822350031798432354536939522513648016770510395951932236763443789572243764825612206837755044530469695350804939514650798472726085159837760204071209964610742913472470785035348002621177258121193797259782036126813015333688425301169042502041386597438431705221",
+						"den": "819838514947407310351526359480601766453893757572763012431407273951881833039455708090548750828113536452601124545753564871675632045571259553983229909464662349968107505644672595359923446224126157610632464793474878151945642833714788777712021146710856574059586853508771976662101822826250000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 2.112687724426375e-125
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-mecq-topo-exactlu, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 965,
+					"transitions": 2268,
+					"choices": 1398,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 401,
+					"min-nonzero-probability": 1.43133703029e-130,
+					"distinct-probabilities": 700,
+					"mean-branching-entropy": 0.428536,
+					"max-branching-entropy": 0.999884,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 959,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 959,
+					"mecs": 3,
+					"max-mec-size": 847,
+					"states-in-mecs": 849,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 847,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 847,
+					"bfs-depth": 201,
+					"mean-distance": 94.2705
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-3-400",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 3,
+				"N4": 400
+			},
+			"files": [
+				"airportA.7-200-30-3-400.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "16681505244532035969366493241014453278743966818037344005512783",
+						"den": "1933622340600556356514817112459690833787498460794905000000000000000000000000000000000000000",
+						"approx": 8.62707515023383e-30
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-soplex-exact, Storm.lp-mecq-topo-z3-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1737,
+					"transitions": 4037,
+					"choices": 2489,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 686,
+					"min-nonzero-probability": 1.22052332126e-33,
+					"distinct-probabilities": 1426,
+					"mean-branching-entropy": 0.368323,
+					"max-branching-entropy": 0.999975,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 1731,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1731,
+					"mecs": 3,
+					"max-mec-size": 1409,
+					"states-in-mecs": 1411,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1409,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 1409,
+					"bfs-depth": 401,
+					"mean-distance": 189.462
+				}
+			]
+		},
+		{
+			"id": "airportA.7-400-40-2-100",
+			"parameters": {
+				"N0": 7,
+				"N1": 400,
+				"N2": 40,
+				"N3": 2,
+				"N4": 100
+			},
+			"files": [
+				"airportA.7-400-40-2-100.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "1517012429872483586650456472999726174552966365862963420953048897929307754844675490337251860697178112695325828880116857290992723009880484858684230029730922050111255856518085605967601055773863391343008931037748302541937595029388522678938147228878624877480390504291194987734763856370288720738019034205162756773120392342987413297960117536725248888597018058780053380298083379529990055830878597849896561002977320482720116247469299516217064449130790584037916474247705127221764910107068409513805974298991928270865422549946791516038427546054907322576141912344141991817920952699033474027884251101428873204995410715250309860528407298283283856796240712456271597388056434253983045227624300074952091706805371979417487214097843857563795298677696660675723862351811685643830306467535235682265798216896954081978584570442043762889299819034201303613189693683566602299507263420491238656389586290518707811789896422573322009196472746840585049895548217682516995066514371880973483383750400340608868674556717141568334161278440285891858796269941880626695387014104486829277386274688943313739464459250759579867917638777624689866463238261809373345397875618767210561356532441030909736854915303070207078292808334199",
+						"den": "10562350288719734564611363308989941103132571387778121548021311731653110369023666693069854090715288464163624436702965925607089186456443617206595628307058277094515395873727726836985469872823375061958791693361406954425837899787409584175857353070126476369685106073266372753624960977698932204745489489791571364514763896013153270863254743079527475094981381433717989268612947177854143639909928126377936741432241396249202740888872156449795222926350640498172095485043742056276257739465365334473378524857993980307333275940635948971751365352405419140042123507809749868107983931989803008040427005557349877336928181283173891858620899200444428816629430388854078202390748412607754852230142960101325759209875253021161475266017798968562397913112250603834547700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 1.4362451428e-313
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-mecq-topo-exactlu, Storm.lp-z3-exactnobnds, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 522,
+					"transitions": 1343,
+					"choices": 852,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 232,
+					"min-nonzero-probability": "6.74749e-326",
+					"distinct-probabilities": 225,
+					"mean-branching-entropy": 0.412689,
+					"max-branching-entropy": 0.98285,
+					"max-self-loop-probability": 0.0,
+					"sccs": 9,
+					"max-scc-size": 514,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 514,
+					"mecs": 3,
+					"max-mec-size": 508,
+					"states-in-mecs": 510,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 508,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 508,
+					"bfs-depth": 101,
+					"mean-distance": 49.682
+				}
+			]
+		},
+		{
+			"id": "airportA.7-400-40-2-50",
+			"parameters": {
+				"N0": 7,
+				"N1": 400,
+				"N2": 40,
+				"N3": 2,
+				"N4": 50
+			},
+			"files": [
+				"airportA.7-400-40-2-50.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "1038290306318237433569164257352132684631006687023887159033606867402931614954152494235759520695215053101480638192333762470366836985613548404284274118383280780335103230228059505848490808911193914462945253814245380622415118071954856134952984723836947337542392818162927947071426451150928081499182684020349654145656121245929219278794555455487750455568069851379834533327792466717988334507870933113969589204448652701583226735404499291950438353877899552657024227186095923139229416781529991882451225558607623726939912515246297438348885586780796640835331576012678287502416306507044162882369534387547644062629319077708178004867297333185879949938270866340567290441647138097924365661927867282879812210340979720620497857090523694069056405364392435044698044677494227331776547491342970456981708767528597838921956701206229879785765829774059235297199532763084788408889948689964776901928882185947546003291386403865604233438850252275709681857578002123083396695053269485239277181659030812284842024844310370019782201010806548114923637885947599507126493017423034888259968148850279922973297505319921897713389882667311038915807969523889335764956258976929679200588659145751673787475070069550445200756743449501847792782922166848710279874142752866262260893762153564039",
+						"den": "2936637628138435371305539291416134422820561922684003435102856396992484966260816631175394830587276902382961762249339590348221256759669022849983297466935512580396635692744428058962736607946149889287701168601732045614213779374697195265672237176985002658875098700642793879103296418784574759710924057530773777224469185318905754015631390993767608441881207472814677975927245411901304237905394287938283022981318819248430315876993062921003025798649940529050173077536285933009001610332661202089527757971082833456619634742912851177949527948604396608616957090122957450425673191713951431330267631954467280511530278008715269837810955606395960290189545940211347541291120245992282922553249323580859247446561810170755251719383557057178394875186336949255099942275000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 3.535643268919156e-274
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-mecq-topo-exactlu, Storm.lp-z3-exactnobnds, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 285,
+					"transitions": 788,
+					"choices": 509,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 126,
+					"min-nonzero-probability": 1.44168424128e-284,
+					"distinct-probabilities": 161,
+					"mean-branching-entropy": 0.38813,
+					"max-branching-entropy": 0.979045,
+					"max-self-loop-probability": 0.0,
+					"sccs": 9,
+					"max-scc-size": 277,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 277,
+					"mecs": 3,
+					"max-mec-size": 270,
+					"states-in-mecs": 272,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 270,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 270,
+					"bfs-depth": 51,
+					"mean-distance": 27.793
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-2-200",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 2,
+				"N4": 200
+			},
+			"files": [
+				"airportA.7-200-30-2-200.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "383825627212769579043200225385705725564817449545827474677544229216519843383827291880402721977348896192055686886725024133160164823108102009818131617018806682539884784790339722859494169636449959813572968904604354333292044467561166221178874513843900086772986525758107474705631582617472241841910724659763865234740831987522990433207279164893495026256395825344038420552178551774805285531981511912885867553650401710070399",
+						"den": "226499907583537924629827498681314371724294943596869956034188326251916107141474376800057864817777785800993438156280939526634643972235565984449075449437442420654342650515511607073206032023329458349020254317691329306475343798477952160721317771107020035393544500918189713754591927797037440477331490000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 1.6945950720585023e-129
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 892,
+					"transitions": 2163,
+					"choices": 1354,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 366,
+					"min-nonzero-probability": 7.43176949761e-135,
+					"distinct-probabilities": 656,
+					"mean-branching-entropy": 0.419905,
+					"max-branching-entropy": 0.999953,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 886,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 886,
+					"mecs": 3,
+					"max-mec-size": 774,
+					"states-in-mecs": 776,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 774,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 774,
+					"bfs-depth": 201,
+					"mean-distance": 96.3341
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-1-300",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 1,
+				"N4": 300
+			},
+			"files": [
+				"airportA.7-200-30-1-300.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "6901460496820831620427489205243315435713619699149665872971096072150103143043555622820835278178238047785322658436292330440089758119474197521436855165375551644369440605423297331557441139558714168204950607048893",
+						"den": "54873008250488106524029855280049871523727209848629346542934943992901591982607878093613316248531745881135712550298877061910015096435838936934284068140930405275000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 1.2577149890008886e-82
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-z3-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-mecq-topo-exactlu, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1237,
+					"transitions": 2904,
+					"choices": 1801,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 488,
+					"min-nonzero-probability": 2.2217800382e-87,
+					"distinct-probabilities": 1088,
+					"mean-branching-entropy": 0.394019,
+					"max-branching-entropy": 0.999999,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 1231,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1231,
+					"mecs": 3,
+					"max-mec-size": 1017,
+					"states-in-mecs": 1019,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1017,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 1017,
+					"bfs-depth": 301,
+					"mean-distance": 147.68
+				}
+			]
+		},
+		{
+			"id": "airportA.7-400-40-1-200",
+			"parameters": {
+				"N0": 7,
+				"N1": 400,
+				"N2": 40,
+				"N3": 1,
+				"N4": 200
+			},
+			"files": [
+				"airportA.7-400-40-1-200.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "772621915252236203143988425626770959349555736638127864183767661474678504454663235301196727598931562542409507174602576817952201855075537645921136932176010161489548480567277386512591288440017155101579993552805371558212440273365652241350166455517789268614713244864752780914368034924301636853114215169758378764422640318203806790801759327671063952032202469536405961776854876231571060917467200396103263048713762304554303051300243322794136741969917907750379748522068180043791028959954903652488468527374674203382688595484472374806016563613447417314492007474602234677765999534057975957022153611686522911612981539736739157553136641158970113074397467965657289581537995821227157792764539281404940236907277261950221054754292409530971295112526007273185748838325716184725497581505886147183458243037317062116554820955290104177715063532304234843763822540513303837675499461693082408176867026034835309297684940981111459156931785742227557137034547272897658055390492678893538594365328129833010767",
+						"den": "421726792538554136024243370109731725869817524331796791421296552844458256763422033651648942051985542128536816557874827845186087816950759645674850571707666745962059923396644601287702326417232379917736193908385716250085590861067711159866279142923924986375369793262594054331198931232469696358171371635748429015965815049039299334905985726421365528768824095445238617250427436658700304169137705168099493950956212262214097263322348365826861517555236727533581837622310543319957731392640515723641503235085854051468673567853198614916898080455985537367957489586977755332448410131569722803037018804186948425319599906742062710123210527576516956811000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 1.832043704415e-312
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 843,
+					"transitions": 2025,
+					"choices": 1266,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 347,
+					"min-nonzero-probability": 2.660677e-318,
+					"distinct-probabilities": 646,
+					"mean-branching-entropy": 0.431482,
+					"max-branching-entropy": 0.999167,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 837,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 837,
+					"mecs": 3,
+					"max-mec-size": 753,
+					"states-in-mecs": 755,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 753,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 753,
+					"bfs-depth": 201,
+					"mean-distance": 98.6204
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-4-250",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 4,
+				"N4": 250
+			},
+			"files": [
+				"airportA.7-200-30-4-250.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "4389550840387070160689094734811367929555898671439100923462098235662998672384569309330900943283828021534077133762376153141279777613142042689266957122044103462198511140307572829559660554358946391087124372626174732440482035990690498612677466431175129083789454278464773089172992294497896055044771932181784039356719179",
+						"den": "4311124229558538901056656743205584338526460772331419248872116437930424318828515352094154674685947182481329172661209094134189627935991053575828987081777823948844357531283219398208090317900402308815854716929121283625808118541003075000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 1.0181916842689923e-108
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1135,
+					"transitions": 2658,
+					"choices": 1640,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 461,
+					"min-nonzero-probability": 9.67317719998e-114,
+					"distinct-probabilities": 864,
+					"mean-branching-entropy": 0.419645,
+					"max-branching-entropy": 0.999999,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 1129,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1129,
+					"mecs": 3,
+					"max-mec-size": 963,
+					"states-in-mecs": 965,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 963,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 963,
+					"bfs-depth": 251,
+					"mean-distance": 116.763
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-3-200",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 3,
+				"N4": 200
+			},
+			"files": [
+				"airportA.7-200-30-3-200.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "24186383617272356092020991048096327386669785272542368974061864349197725869064734706083042427435266197269364494134907712853587097239478883794777114498375235816268369989704890352274140560444531443631450539551887315416235830116829344242639993451968825026526658125553159300309571797897136594111116448607143615782117414410576438780369887962046633155378434155228352904730552689329827446387281778580831",
+						"den": "5961811686931352459484043682854056957550837219149087287280142946179623189110488800768731806121241509582563243493827769018146543186606703132313472073109056368042314839072336119193473986848054846464531986131111846416769117264144876220455929427116088420630721810678697932302076951421000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 4.0568848677811066e-126
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 937,
+					"transitions": 2237,
+					"choices": 1389,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 386,
+					"min-nonzero-probability": 2.71090917947e-131,
+					"distinct-probabilities": 686,
+					"mean-branching-entropy": 0.423869,
+					"max-branching-entropy": 0.999975,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 931,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 931,
+					"mecs": 3,
+					"max-mec-size": 809,
+					"states-in-mecs": 811,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 809,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 809,
+					"bfs-depth": 201,
+					"mean-distance": 94.2327
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-0-300",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 0,
+				"N4": 300
+			},
+			"files": [
+				"airportA.7-200-30-0-300.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "356784275540476738239682607355734058272316863553569436280601625862761411039719740317346133616469938267482243029516608015300781890708867763518691176648045363244102903166676385647020668003750573731761921265176777459803",
+						"den": "216117583934165293582738304435709229278024043481352445038932807052082441993450641861775765944317454171218184184408406213909179605150603017965012590882777136191128558593750000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 1.650880363576348e-84
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-z3-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-mecq-topo-exactlu, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1365,
+					"transitions": 3168,
+					"choices": 1948,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 551,
+					"min-nonzero-probability": 2.77488326096e-89,
+					"distinct-probabilities": 1094,
+					"mean-branching-entropy": 0.405726,
+					"max-branching-entropy": 0.999884,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 1359,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1359,
+					"mecs": 3,
+					"max-mec-size": 1147,
+					"states-in-mecs": 1149,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1147,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 1147,
+					"bfs-depth": 301,
+					"mean-distance": 140.199
+				}
+			]
+		},
+		{
+			"id": "airportA.7-400-40-1-400",
+			"parameters": {
+				"N0": 7,
+				"N1": 400,
+				"N2": 40,
+				"N3": 1,
+				"N4": 400
+			},
+			"files": [
+				"airportA.7-400-40-1-400.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "42356745456177722004325594735204527483281181000288520883868804185381828884335114192407796196769521781683017406306465123775489057610441007948102322752275405543237304078002446024760365923842421723984186897993420604459569254564209033042824837568307621019565646677624756987706356001585843242571458667319895345005026920541364235147024464186446354387951461834675680322665405061426475210999366985900997143652631801089748374123282459569140479939044305566148663142518071172620221214653177042137090817485090077894784060076084570133367893694786109883596743935602026869372565666259766507591315262960036145212675160708158061606924336231650351945372763114533450843",
+						"den": "12076833135389051142714738065943868065958987055123856354867188409758816681154209308900116411625724042537907142185421388249458994180956383091255554508271417105029642039113357065702520137724063853154651852615097461293012409084989227003584579336888654806779626044009169901417577570687719489200557772516249514882783133704697990343398893508608831177874055873014292747520870738339260912335112878594073162689810451034647881933263979444581606681461927500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 3.5072725590667204e-246
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.pi-mecq-topo-exactlu, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1643,
+					"transitions": 3825,
+					"choices": 2366,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 647,
+					"min-nonzero-probability": 6.57223856952e-252,
+					"distinct-probabilities": 1438,
+					"mean-branching-entropy": 0.424918,
+					"max-branching-entropy": 0.999994,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 1637,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1637,
+					"mecs": 3,
+					"max-mec-size": 1353,
+					"states-in-mecs": 1355,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1353,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 1353,
+					"bfs-depth": 401,
+					"mean-distance": 197.162
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-2-400",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 2,
+				"N4": 400
+			},
+			"files": [
+				"airportA.7-200-30-2-400.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "103916069396395486398592406631154205451382501312858322008821848952732287161",
+						"den": "55009513568140981004369794543320087064307766456646956697417975000000000000000000000000000000000000000000000000",
+						"approx": 1.8890563223700086e-36
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.pi-mecq-topo-exactlu, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1692,
+					"transitions": 3963,
+					"choices": 2454,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 666,
+					"min-nonzero-probability": 1.81799400247e-40,
+					"distinct-probabilities": 1402,
+					"mean-branching-entropy": 0.369778,
+					"max-branching-entropy": 0.999953,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 1686,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1686,
+					"mecs": 3,
+					"max-mec-size": 1374,
+					"states-in-mecs": 1376,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1374,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 1374,
+					"bfs-depth": 401,
+					"mean-distance": 193.103
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-3-150",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 3,
+				"N4": 150
+			},
+			"files": [
+				"airportA.7-200-30-3-150.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "27874315670086298366648949397669642668261861559034630953241099634789464434457953917296298227147118389016922070455921446399409230965997604142272225654187611027414595075920571676285609949808592562355268229539523282799732906657516846209810047935908266097078520950442688981460886161672125776752971266553405848338001999444667736993303458569066303921294293425671367729583905376749025419570424262815131895975599527378760788191305040431887202019219014294995743951175064502822194504999776710427",
+						"den": "516982519371912551183132674581651837115211272293518677970704510842698185038254310529220060199653394132144259765857525579048599567609917298110351388321734966979108086201833771716989152552226972114439971660846620399368195847582844059269844779089083380505394504210182676560897811470126029654802294831145043587507204763961232780384486413552575000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 5.391732723178164e-143
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-z3-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-mecq-topo-exactlu, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 737,
+					"transitions": 1787,
+					"choices": 1114,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 311,
+					"min-nonzero-probability": 2.64111462624e-148,
+					"distinct-probabilities": 488,
+					"mean-branching-entropy": 0.427619,
+					"max-branching-entropy": 0.999975,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 731,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 731,
+					"mecs": 3,
+					"max-mec-size": 659,
+					"states-in-mecs": 661,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 659,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 659,
+					"bfs-depth": 151,
+					"mean-distance": 72.0434
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-3-350",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 3,
+				"N4": 350
+			},
+			"files": [
+				"airportA.7-200-30-3-350.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "104198078495415500820192983113856287511652430309998370754913233399375715612985355415332246550021405111348848669481440254624938741899070361",
+						"den": "34509014134388441469622552870241683593385999513363364399092711426350350735167858242670818098076625797148266625000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 3.019445240876397e-60
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-mecq-topo-exactlu, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1537,
+					"transitions": 3587,
+					"choices": 2214,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 611,
+					"min-nonzero-probability": 1.05181469258e-64,
+					"distinct-probabilities": 1262,
+					"mean-branching-entropy": 0.38754,
+					"max-branching-entropy": 0.999975,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 1531,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1531,
+					"mecs": 3,
+					"max-mec-size": 1259,
+					"states-in-mecs": 1261,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1259,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 1259,
+					"bfs-depth": 351,
+					"mean-distance": 165.189
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-2-350",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 2,
+				"N4": 350
+			},
+			"files": [
+				"airportA.7-200-30-2-350.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "123919823659560796972589333133135350545909380650734407241883353781928121472152231406434847402888948328015381664698868284877296793786097461645355382565816127",
+						"den": "9929712151636658073626514652799238414734440938154530015822798050650181375378460617967094069533092552697968548577441209520000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 1.2479699488482734e-65
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-mecq-topo-exactlu, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1492,
+					"transitions": 3513,
+					"choices": 2179,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 591,
+					"min-nonzero-probability": 3.62826277568e-70,
+					"distinct-probabilities": 1234,
+					"mean-branching-entropy": 0.387659,
+					"max-branching-entropy": 0.999953,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 1486,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1486,
+					"mecs": 3,
+					"max-mec-size": 1224,
+					"states-in-mecs": 1226,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1224,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 1224,
+					"bfs-depth": 351,
+					"mean-distance": 168.586
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-2-150",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 2,
+				"N4": 150
+			},
+			"files": [
+				"airportA.7-200-30-2-150.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "6244234104418236223130007423254369432805002041677139603049328226893085429920276734569910696587470620862549630193803723895858910876516700337937498676072839740621963331083419418005495086842515723087280760556146685122092134525004844885626323206634336639259038329935271133683846750722105971534451632528564975489892658650699915409027416481750315300320006899626925164543674959183943740623690690028549720875885842770725282768782544736031496243366593625494133496429347321494726113938806632271387621936569565297",
+						"den": "164435200831015390226795734465427101209021395376827206553566969907879879879014011885302595639609533469508058331869627408839724589741481192260760340949616483588947168930550751193762719618480865720874841050221282502442893536939723877691810646205579676876995680333836689212918356985321721718437080117851161233880921399014025776584493903460142331945772000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 3.7973828431268975e-146
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-z3-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-mecq-topo-exactlu, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 692,
+					"transitions": 1713,
+					"choices": 1079,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 291,
+					"min-nonzero-probability": 1.75980036397e-151,
+					"distinct-probabilities": 464,
+					"mean-branching-entropy": 0.420677,
+					"max-branching-entropy": 0.999953,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 686,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 686,
+					"mecs": 3,
+					"max-mec-size": 624,
+					"states-in-mecs": 626,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 624,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 624,
+					"bfs-depth": 151,
+					"mean-distance": 73.3092
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-0-350",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 0,
+				"N4": 350
+			},
+			"files": [
+				"airportA.7-200-30-0-350.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "27653162549826427248033979437642444265384347821382162435595778033358739018954523848670848029860724011009014716909795563335264551782279",
+						"den": "726617812204643144177312667345854209609712733067281920652259573057880259374623326667674775456049855293486250000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 3.805736948000698e-59
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1565,
+					"transitions": 3618,
+					"choices": 2223,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 626,
+					"min-nonzero-probability": 1.37795341555e-63,
+					"distinct-probabilities": 1284,
+					"mean-branching-entropy": 0.389384,
+					"max-branching-entropy": 0.999884,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 1559,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1559,
+					"mecs": 3,
+					"max-mec-size": 1297,
+					"states-in-mecs": 1299,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1297,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 1297,
+					"bfs-depth": 351,
+					"mean-distance": 163.943
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-0-150",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 0,
+				"N4": 150
+			},
+			"files": [
+				"airportA.7-200-30-0-150.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "389144107724005477666623768144561210601623380109817991774406993690198644258279356967466405610638366613641315927859637148781233612643452121239016885213582326309723518425522259554454979636404287673477865194357582925067812165659058159010719582779957999700107398906579145628570924983595093260114556116603311623147713520626851433912258576034558379963088993155385560952045311652390979222304096660324210081137571980572333633902591117271381005390327549975497375344723805034938130477016228329",
+						"den": "1169578018975046388267929870461154238208227443558314769453898526689494032423050344723981722078163645448031462266344295863195062083280181916263832217440141473954692167416288419442550021586417135065375818807307687110052475973501243587551418217793399320455144571676252000330506670036131924895159472382577653171695236471385972894233817943953000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 3.327218034287528e-142
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.pi-mecq-topo-exactlu, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 765,
+					"transitions": 1818,
+					"choices": 1123,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 326,
+					"min-nonzero-probability": 1.16304892813e-147,
+					"distinct-probabilities": 504,
+					"mean-branching-entropy": 0.433709,
+					"max-branching-entropy": 0.999884,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 759,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 759,
+					"mecs": 3,
+					"max-mec-size": 697,
+					"states-in-mecs": 699,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 697,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 697,
+					"bfs-depth": 151,
+					"mean-distance": 72.9033
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-4-400",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 4,
+				"N4": 400
+			},
+			"files": [
+				"airportA.7-200-30-4-400.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "17826785680249158814044205589927590181986225729611806177470651430227",
+						"den": "1048241526970783475564268958565667603305044126822847155600000000000000000000000000000000000000000000",
+						"approx": 1.700637231169914e-32
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.lp-mecq-topo-soplex-exact, Storm.vi2pi-mecq-topo-exactlu, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1735,
+					"transitions": 4008,
+					"choices": 2465,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 686,
+					"min-nonzero-probability": 2.04146171265e-36,
+					"distinct-probabilities": 1412,
+					"mean-branching-entropy": 0.372131,
+					"max-branching-entropy": 0.999999,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 1729,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1729,
+					"mecs": 3,
+					"max-mec-size": 1413,
+					"states-in-mecs": 1415,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1413,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 1413,
+					"bfs-depth": 401,
+					"mean-distance": 189.122
+				}
+			]
+		},
+		{
+			"id": "airportA.7-400-40-4-500",
+			"parameters": {
+				"N0": 7,
+				"N1": 400,
+				"N2": 40,
+				"N3": 4,
+				"N4": 500
+			},
+			"files": [
+				"airportA.7-400-40-4-500.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "14834701250753550585838140442056752221007385073348726076932757529339549883212037611717450753058736310693238230862958742294567348107849497634660606049690359693406397164419448025250770474804953133875699246965221146561449293917943648305689641976728991599402149212132731819910315522073970551645896081701476219219820683086513185394315640891162714367206624840615636052196503750186550262503601913731444926707790781327013316731357860986436533607584348340175571864472062881640303398792400765164170127251",
+						"den": "3961497252266054683334071959786640552605086595271032863785914830757945478405117173396504361970285028892693350067884313198259113329791458338036283964882553923563961232438797078208057903816978361557461776835533595029534801884038008955350278911206903856378334639559444763565695557831724775200741198654583248107876523085528254940710935818732029677414250000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 3.744720822983737e-207
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 2150,
+					"transitions": 4954,
+					"choices": 3046,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 852,
+					"min-nonzero-probability": 2.869371713e-212,
+					"distinct-probabilities": 1824,
+					"mean-branching-entropy": 0.418687,
+					"max-branching-entropy": 0.999914,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 2144,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 2144,
+					"mecs": 3,
+					"max-mec-size": 1760,
+					"states-in-mecs": 1762,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1760,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 1760,
+					"bfs-depth": 501,
+					"mean-distance": 237.2
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-1-150",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 1,
+				"N4": 150
+			},
+			"files": [
+				"airportA.7-200-30-1-150.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "581698200310083875210558247969229734978887680459880727918078479407285768450128449281688870793447305764353302027639667429445072287760339397763515966260618471530563774875312433960385272673317910489255011827285294610710407092593798003592328674266028706748494570476088128920776269710563754957420263332112505310652874939069044354570805405455820831995507179865644326811135157603948927813810588742463529748833791812617573612547918979901435653317262096373118127898105699004477811",
+						"den": "128144415980811129576052437822387480060598324713991170184124959658024750934569464294362667511657141085151241588601779085229390246853625433886737322506502086096600798112018396404552315648429954014601774733172212624840169136546308903938060881295286936829296212460538286230057523411832953752107066803802720803762877152047143268146800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 4.5393956174976034e-141
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 637,
+					"transitions": 1554,
+					"choices": 976,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 263,
+					"min-nonzero-probability": 2.30100234067e-146,
+					"distinct-probabilities": 502,
+					"mean-branching-entropy": 0.419172,
+					"max-branching-entropy": 0.999999,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 631,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 631,
+					"mecs": 3,
+					"max-mec-size": 567,
+					"states-in-mecs": 569,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 567,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 567,
+					"bfs-depth": 151,
+					"mean-distance": 73.9089
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-2-250",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 2,
+				"N4": 250
+			},
+			"files": [
+				"airportA.7-200-30-2-250.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "39623128833174975340067731413410980857973182777915409382887274042403943572443366275487184474609274914725137943048912886061444301691466312206065369478666047895015811547138994430859361238138253057474222519236107014317909416078440735960048128611536844614871454344463324961581560639049007885324194588794682652142043978306828261",
+						"den": "9427156092718624620358811909651572941941270709798418005594203109891575210972130682127715211126148364652210290059766726452305119328962258874682823313192701255272572244149685529838858025012004623368055606905688161567865965190596186539850000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 4.203083988794798e-111
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-z3-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-mecq-topo-exactlu, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1092,
+					"transitions": 2613,
+					"choices": 1629,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 441,
+					"min-nonzero-probability": 3.79615722506e-116,
+					"distinct-probabilities": 852,
+					"mean-branching-entropy": 0.413097,
+					"max-branching-entropy": 0.999953,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 1086,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1086,
+					"mecs": 3,
+					"max-mec-size": 924,
+					"states-in-mecs": 926,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 924,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 924,
+					"bfs-depth": 251,
+					"mean-distance": 120.082
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-1-350",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 1,
+				"N4": 350
+			},
+			"files": [
+				"airportA.7-200-30-1-350.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "2396309798956089986308799612385038373835113387388048041373903075615010735968749579804934554882540406829080112525639089012702022731",
+						"den": "374220927592238547995355586355968630856490490190785885481813603962055654225753963516302115054599730128000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 6.403462827090139e-57
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1437,
+					"transitions": 3354,
+					"choices": 2076,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 563,
+					"min-nonzero-probability": 2.51183263555e-61,
+					"distinct-probabilities": 1278,
+					"mean-branching-entropy": 0.37746,
+					"max-branching-entropy": 0.999999,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 1431,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1431,
+					"mecs": 3,
+					"max-mec-size": 1167,
+					"states-in-mecs": 1169,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1167,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 1167,
+					"bfs-depth": 351,
+					"mean-distance": 172.498
+				}
+			]
+		},
+		{
+			"id": "airportA.7-400-40-4-300",
+			"parameters": {
+				"N0": 7,
+				"N1": 400,
+				"N2": 40,
+				"N3": 4,
+				"N4": 300
+			},
+			"files": [
+				"airportA.7-400-40-4-300.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "29154937342765676936291966463150030464051228886080365968696893855407398564672105983201873456764020416355528965839632592536699559404853264734919873116666343293375258387482857220471476516199304958800203890409307803223790288133274179182752043444453002525071234208729255853066256399109281823024150360097926222548146663358132700037140646760060189138412145658035463290375440290045170293484376025504438459648125894296032733047397603339216920978964539592302201703223246924881092247160181606455535250703421677440215523757991060012467360700894807030542543843718475113465502068788774706494783439747307526882385743326332789927013777139413475364630576539704901982366515224019736891496849421682389008300739161415216364349767979254752584712441022201602062704039657907415334733500025746660051052149047984433879384885630655217217",
+						"den": "1251187602706566286354634553009361294744201180624519546866624103222315969829735555556494823929900775114413871894108423186789584678716085683889394178849269820874122688707500780177487052699922905010599182363057288963852049968171203780312686189391996320901911273716300292979455468752997911602709964756143436656593455191161466817295365680041241137482259291955339811303747430162296097835883052916797213933023081963007690894620445203302597241631186268974806703824592682926312211983379694937933338859495814781802842669484420837808806346290911299850000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 2.3301811238936337e-281
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1350,
+					"transitions": 3154,
+					"choices": 1946,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 552,
+					"min-nonzero-probability": 5.47895812748e-287,
+					"distinct-probabilities": 1038,
+					"mean-branching-entropy": 0.440188,
+					"max-branching-entropy": 0.999914,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 1344,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1344,
+					"mecs": 3,
+					"max-mec-size": 1160,
+					"states-in-mecs": 1162,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1160,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 1160,
+					"bfs-depth": 301,
+					"mean-distance": 140.133
+				}
+			]
+		},
+		{
+			"id": "airportA.7-200-30-4-200",
+			"parameters": {
+				"N0": 7,
+				"N1": 200,
+				"N2": 30,
+				"N3": 4,
+				"N4": 200
+			},
+			"files": [
+				"airportA.7-200-30-4-200.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "56161661129424757264727561534863033278934476063847470786141084687432271942739666048052435908594891721809566112933186749334735805805853103596916781144429534974734023513400400071973584608430273752934355304617907268908041768809033236103274584781121460583588835230034944721385788168935504455025970695241052014355570466962199630827768885260307824942511610866438930835075033480283961784988245685285569003517",
+						"den": "366761687842828079788485356058515125790241718427978829448451287546863460751378163016691316191285276180182900875469907018865723838922057788853690495849228920149344993178269224357616849595141148856378948866551332096146798835226812060819942986131363213917950715122137705885995161133277760000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 1.5312848367491495e-127
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-z3-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-mecq-topo-exactlu, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 935,
+					"transitions": 2208,
+					"choices": 1365,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 386,
+					"min-nonzero-probability": 9.95780174033e-133,
+					"distinct-probabilities": 668,
+					"mean-branching-entropy": 0.428626,
+					"max-branching-entropy": 0.999999,
+					"max-self-loop-probability": 0.0,
+					"sccs": 7,
+					"max-scc-size": 929,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 929,
+					"mecs": 3,
+					"max-mec-size": 813,
+					"states-in-mecs": 815,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 813,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 813,
+					"bfs-depth": 201,
+					"mean-distance": 93.3968
+				}
+			]
+		}
+	]
+}

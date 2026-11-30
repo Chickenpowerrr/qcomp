@@ -1,0 +1,38 @@
+const int Fuel;
+transient real puddleScore = 0;
+real s = 1;
+int vx = 0;
+int vy = 0;
+int x = 0;
+int y = 8;
+int fuel = Fuel;
+
+property "Pareto0" = multi(Xmin(S(s / Fuel), goals[y*35+x] || fuel <= 0), Xmin(S(puddleScore  / Fuel), goals[y*35+x] || fuel <= 0));
+
+bool[] goals = [false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true,true,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false];
+int[] puddleDistance = [5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,4,3,2,1,0,0,0,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3,2,1,0,0,0,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,2,1,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,3,3,2,2,2,2,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+
+process Model() {
+	alt {
+		:: when(!goals[y*35+x] && fuel > 0) palt {
+			:0.9: {= vx += 1, x = max(min(x + vx, 34), 0), y = max(min(y + vy, 11), 0), puddleScore = puddleDistance[y*35+x], fuel -= abs(vx) + abs(vy) =}
+			:0.1: {= x = max(min(x + vx, 34), 0), y = max(min(y + vy, 11), 0), puddleScore = puddleDistance[y*35+x], fuel -= abs(vx) + abs(vy) =}
+		}
+		:: when(!goals[y*35+x] && fuel > 0) palt {
+			:0.9: {= vx -= 1, x = max(min(x + vx, 34), 0), y = max(min(y + vy, 11), 0), puddleScore = puddleDistance[y*35+x], fuel -= abs(vx) + abs(vy) =}
+			:0.1: {= x = max(min(x + vx, 34), 0), y = max(min(y + vy, 11), 0), puddleScore = puddleDistance[y*35+x], fuel -= abs(vx) + abs(vy) =}
+		}
+		:: when(!goals[y*35+x] && fuel > 0) palt {
+			:0.9: {= vy += 1, x = max(min(x + vx, 34), 0), y = max(min(y + vy, 11), 0), puddleScore = puddleDistance[y*35+x], fuel -= abs(vx) + abs(vy) =}
+			:0.1: {= x = max(min(x + vx, 34), 0), y = max(min(y + vy, 11), 0), puddleScore = puddleDistance[y*35+x], fuel -= abs(vx) + abs(vy) =}
+		}
+		:: when(!goals[y*35+x] && fuel > 0) palt {
+			:0.9: {= vy -= 1, x = max(min(x + vx, 34), 0), y = max(min(y + vy, 11), 0), puddleScore = puddleDistance[y*35+x], fuel -= abs(vx) + abs(vy) =}
+			:0.1: {= x = max(min(x + vx, 34), 0), y = max(min(y + vy, 11), 0), puddleScore = puddleDistance[y*35+x], fuel -= abs(vx) + abs(vy) =}
+		}
+		:: when(fuel <= 0) tau
+		:: when(goals[y*35+x]) tau
+	}; Model()
+}
+
+Model()

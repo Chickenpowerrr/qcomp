@@ -1,0 +1,167 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "zeroconf-param",
+	"name": "IPv4 Zeroconf Protocol (Parametric)",
+	"formalism": "pmc",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the parametric Markov model collection."
+		}
+	],
+	"authors": [
+		{
+			"name": "Sebastian Junges"
+		}
+	],
+	"submitter": {
+		"name": "Sebastian Junges"
+	},
+	"source": "https://github.com/sjunges/parametric-Markov-models",
+	"description": "This model is based on the Zeroconf model from the prism benchmark suite [1] and adapted as a pMC [2]. From the parametric Markov model collection [0] of the QComp 2023 parametric category.",
+	"references": [
+		"Marta Kwiatkowska, Gethin Norman and David Parker. The PRISM Benchmark Suite. QEST 2012.",
+		"Ernst Moritz Hahn, Holger Hermanns, Björn Wachter & Lijun Zhang, PARAM: A Model Checker for Parametric Markov Models, CAV 2010"
+	],
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:protocol",
+		"family:zeroconf",
+		"language:prism",
+		"suite:parametric-markov-models"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "pK",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Symbolic parameter"
+		},
+		{
+			"name": "pL",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Symbolic parameter"
+		},
+		{
+			"name": "n",
+			"kind": "open",
+			"type": "integer",
+			"description": "Model constant n"
+		}
+	],
+	"properties": [
+		{
+			"name": "solution",
+			"type": "prob-reach",
+			"description": "Solution function query for P=? [F s=n+1 ]",
+			"query": {
+				"kind": "solution-function",
+				"graph-preserving": true
+			}
+		},
+		{
+			"name": "feasibility",
+			"type": "prob-reach",
+			"description": "Feasibility query for P>=0.9 [F s=n+1 ]",
+			"query": {
+				"kind": "feasibility",
+				"graph-preserving": true,
+				"threshold": ">= 0.9"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "zeroconf.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"solution",
+				"feasibility"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"zeroconf.pm",
+					"zeroconf-param.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism zeroconf.pm --prop zeroconf-param.props --tojani zeroconf.jani",
+				"note": "Symbolic parameters are undefined JANI constants. Checked with storm-pars on every instance: same model and the same solution functions.",
+				"inputs": [
+					"zeroconf.pm",
+					"zeroconf-param.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "zeroconf-param.10",
+			"parameters": {
+				"n": 10
+			},
+			"files": [
+				"zeroconf.jani"
+			],
+			"reference-results": [
+				{
+					"property": "solution",
+					"value": {
+						"function": "((pL) * (pK)^10)/(pL*pK^10+(-1)*pL+1). Exact solution."
+					},
+					"method": "exact",
+					"tool": {
+						"name": "storm-pars",
+						"version": "2.0.0",
+						"command": "storm-pars --mode solutionfunction --prism zeroconf.pm --prop zeroconf-param.props solution --constants n=10"
+					},
+					"date": "2026-11-10",
+					"note": "Solution function computed by storm-pars."
+				}
+			]
+		},
+		{
+			"id": "zeroconf-param.100",
+			"parameters": {
+				"n": 100
+			},
+			"files": [
+				"zeroconf.jani"
+			],
+			"reference-results": [
+				{
+					"property": "feasibility",
+					"value": true,
+					"method": "iterative-unsound",
+					"tool": {
+						"name": "storm-pars",
+						"version": "2.0.0",
+						"command": "storm-pars --mode feasibility --feasibility:method gd --prism zeroconf.pm --prop zeroconf-param.props feasibility --constants n=100"
+					},
+					"date": "2026-11-10",
+					"note": "storm-pars feasibility: value 0.9039469074 at the witness.",
+					"witness": {
+						"pL": 0.9039469471670977,
+						"pK": 0.999999999
+					}
+				}
+			]
+		}
+	]
+}

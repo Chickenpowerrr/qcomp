@@ -1,0 +1,306 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "manymecs",
+	"name": "Many Mecs",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2024-06-07",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2024-06-07",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Maximilian Weininger"
+		}
+	],
+	"submitter": {
+		"name": "Tim Quatmann"
+	},
+	"source": "https://doi.org/10.1007/978-3-031-19992-9_18",
+	"description": "MDP Variant of the Many Mecs Model from [0]. Handcrafted. Contains many small but non-trivial mecs.",
+	"references": [],
+	"notes": "mecs",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"challenge:end-components",
+		"domain:synthetic",
+		"family:manymecs",
+		"language:prism",
+		"suite:practitioners-guide",
+		"suite:practitioners-set-2024"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "open",
+			"description": "N",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "prob_max",
+			"description": "",
+			"type": "prob-reach"
+		}
+	],
+	"files": [
+		{
+			"file": "manymecs.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"prob_max"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"manymecs.prism",
+					"manymecs.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.8.2 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "manymecs.1000",
+			"parameters": {
+				"N": 1000
+			},
+			"files": [
+				"manymecs.jani"
+			],
+			"reference-results": [
+				{
+					"property": "prob_max",
+					"value": {
+						"num": "1",
+						"den": "2",
+						"approx": 0.5
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.rs-topo-mecq-exact, Storm.vi2lp-topo-mecq-soplex-exact."
+				},
+				{
+					"property": "prob_max",
+					"value": {
+						"num": "1",
+						"den": "2",
+						"approx": 0.5
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani manymecs.jani --janiproperty prob_max --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants N=1000"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (3002 states, 6002 choices), checked in 0.1 s; certified bounds 1/2, 1/2"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 3002,
+					"transitions": 9002,
+					"choices": 6002,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 2,
+					"nondeterministic-states": 3000,
+					"min-nonzero-probability": 0.4,
+					"distinct-probabilities": 4,
+					"mean-branching-entropy": 0.490158,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 1002,
+					"max-scc-size": 3,
+					"cyclic-sccs": 1000,
+					"states-in-cyclic-sccs": 3000,
+					"mecs": 1002,
+					"max-mec-size": 3,
+					"states-in-mecs": 3002,
+					"nontrivial-mecs": 1000,
+					"states-in-nontrivial-mecs": 3000,
+					"exitable-mecs": 1000,
+					"states-in-exitable-mecs": 3000,
+					"bfs-depth": 2000,
+					"mean-distance": 1000.33
+				}
+			]
+		},
+		{
+			"id": "manymecs.10000",
+			"parameters": {
+				"N": 10000
+			},
+			"files": [
+				"manymecs.jani"
+			],
+			"reference-results": [
+				{
+					"property": "prob_max",
+					"value": {
+						"num": "1",
+						"den": "2",
+						"approx": 0.5
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-soplex-exact, Storm.pi-topo-exactlu, Storm.lp-topo-soplex-exact, Storm.lp-topo-z3-exact, Storm.vi2lp-mono-soplex-exact, Storm.lp-mono-soplex-exact, Storm.vi2pi-mono-exactlu, Storm.pi-mono-exactlu, Storm.rs-topo-mecq-exact, Storm.pi-topo-exactlu-mono, Storm.vi2pi-topo-exactlu-bisim-sylvan1, Storm.rs-mono-mecq-exact, Storm.vi2pi-topo-exactlu-mono, Storm.pi-mono-exactlu-topo, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-mono-exactlu-topo."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 30002,
+					"transitions": 90002,
+					"choices": 60002,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.4,
+					"distinct-probabilities": 4,
+					"sccs": 10002,
+					"max-scc-size": 3,
+					"mecs": 10002,
+					"max-mec-size": 3,
+					"states-in-mecs": 30002,
+					"bfs-depth": 20000
+				}
+			]
+		},
+		{
+			"id": "manymecs.100000",
+			"parameters": {
+				"N": 100000
+			},
+			"files": [
+				"manymecs.jani"
+			],
+			"reference-results": [
+				{
+					"property": "prob_max",
+					"value": {
+						"num": "1",
+						"den": "2",
+						"approx": 0.5
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.lp-topo-z3-exact, Storm.pi-topo-exactlu, Storm.lp-topo-soplex-exact, Storm.vi2lp-topo-soplex-exact, Storm.pi-mono-exactlu, Storm.vi2pi-mono-exactlu, Storm.rs-topo-mecq-exact, Storm.pi-topo-exactlu-mono, Storm.rs-mono-mecq-exact, Storm.vi2pi-topo-exactlu-mono, Storm.pi-mono-exactlu-topo, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-mono-exactlu-topo."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 300002,
+					"transitions": 900002,
+					"choices": 600002,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.4,
+					"distinct-probabilities": 4,
+					"sccs": 100002,
+					"max-scc-size": 3,
+					"mecs": 100002,
+					"max-mec-size": 3,
+					"states-in-mecs": 300002,
+					"bfs-depth": 200000
+				}
+			]
+		},
+		{
+			"id": "manymecs.1000000",
+			"parameters": {
+				"N": 1000000
+			},
+			"files": [
+				"manymecs.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 3000002,
+					"transitions": 9000002,
+					"choices": 6000002,
+					"initial-states": 1
+				}
+			]
+		},
+		{
+			"id": "manymecs.100000000",
+			"parameters": {
+				"N": 100000000
+			},
+			"files": [
+				"manymecs.jani"
+			]
+		}
+	]
+}

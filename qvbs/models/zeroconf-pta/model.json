@@ -41,12 +41,13 @@
 		"language": "PRISM"
 	},
 	"groups": [
-		"collection:qcomp-2019",
-		"collection:qcomp-2020",
 		"domain:protocol",
 		"family:zeroconf",
 		"language:prism",
-		"suite:prism-benchmark-suite"
+		"suite:prism-benchmark-suite",
+		"suite:qcomp-2019",
+		"suite:qcomp-2020",
+		"suite:sound-mo-pmc-2026"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -67,6 +68,21 @@
 			"name": "incorrect",
 			"description": "The maximum probability of configuring IP address incorrectly.",
 			"type": "prob-reach"
+		},
+		{
+			"name": "multi",
+			"type": "multi-objective",
+			"description": "The tradeoff between `deadline´ and `incorrect´.",
+			"objectives": [
+				{
+					"property": "deadline",
+					"direction": "max"
+				},
+				{
+					"property": "incorrect",
+					"direction": "max"
+				}
+			]
 		}
 	],
 	"files": [
@@ -94,6 +110,21 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv --prism zeroconf-pta.prism --tojani zeroconf-pta.jani --prop zeroconf-pta.props --globalvars"
 			}
+		},
+		{
+			"file": "zeroconf-pta.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"deadline",
+				"incorrect",
+				"multi"
+			],
+			"note": "The FM 2026 artifact's version of zeroconf-pta.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from zeroconf-pta.jani."
 		}
 	],
 	"instances": [
@@ -103,9 +134,10 @@
 				"T": 100
 			},
 			"files": [
-				"zeroconf-pta.jani"
+				"zeroconf-pta.jani",
+				"zeroconf-pta.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 498
@@ -118,9 +150,10 @@
 				"T": 150
 			},
 			"files": [
-				"zeroconf-pta.jani"
+				"zeroconf-pta.jani",
+				"zeroconf-pta.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 498
@@ -133,9 +166,10 @@
 				"T": 200
 			},
 			"files": [
-				"zeroconf-pta.jani"
+				"zeroconf-pta.jani",
+				"zeroconf-pta.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 498
@@ -167,21 +201,8 @@
 	],
 	"runs": [
 		{
-			"file": "results/mcsta.100.2018-11-22.json",
-			"instance": "zeroconf-pta.100"
-		},
-		{
-			"file": "results/mcsta.150.2018-11-22.json",
-			"instance": "zeroconf-pta.150"
-		},
-		{
-			"file": "results/mcsta.200.2018-11-22.json",
-			"instance": "zeroconf-pta.200"
-		},
-		{
 			"file": "results/Storm.exact.200.2018-12-03.json",
-			"instance": "zeroconf-pta.200",
-			"reference": true
+			"instance": "zeroconf-pta.200"
 		}
 	]
 }

@@ -1,0 +1,702 @@
+{
+	"jani-version": 1,
+	"name": "model",
+	"type": "mdp",
+	"features": [
+		"derived-operators",
+		"multi-objective-properties"
+	],
+	"actions": [
+		{
+			"name": "pickup"
+		},
+		{
+			"name": "place"
+		},
+		{
+			"name": "left"
+		},
+		{
+			"name": "right"
+		},
+		{
+			"name": "giveup"
+		}
+	],
+	"constants": [
+		{
+			"name": "World",
+			"type": "int"
+		},
+		{
+			"name": "Endurance",
+			"type": "int"
+		}
+	],
+	"variables": [
+		{
+			"name": "energy",
+			"type": {
+				"kind": "bounded",
+				"base": "int",
+				"lower-bound": 0,
+				"upper-bound": "Endurance"
+			},
+			"initial-value": "Endurance"
+		},
+		{
+			"name": "finished",
+			"type": "bool",
+			"initial-value": false
+		},
+		{
+			"name": "rest",
+			"type": "int",
+			"transient": true,
+			"initial-value": 0
+		},
+		{
+			"name": "brokenBottles",
+			"type": "int",
+			"transient": true,
+			"initial-value": 0
+		},
+		{
+			"name": "bottlesDelivered",
+			"type": "int",
+			"transient": true,
+			"initial-value": 0
+		},
+		{
+			"name": "location",
+			"type": {
+				"kind": "bounded",
+				"base": "int",
+				"lower-bound": 0,
+				"upper-bound": "World"
+			},
+			"initial-value": 0
+		},
+		{
+			"name": "bottlesHolding",
+			"type": "int",
+			"initial-value": 0
+		}
+	],
+	"automata": [
+		{
+			"name": "Model",
+			"locations": [
+				{
+					"name": "loc_1"
+				},
+				{
+					"name": "loc_28"
+				},
+				{
+					"name": "loc_30"
+				},
+				{
+					"name": "loc_40"
+				},
+				{
+					"name": "loc_39"
+				},
+				{
+					"name": "loc_29"
+				},
+				{
+					"name": "loc_38"
+				},
+				{
+					"name": "loc_37"
+				}
+			],
+			"initial-locations": [
+				"loc_1"
+			],
+			"edges": [
+				{
+					"location": "loc_1",
+					"action": "pickup",
+					"guard": {
+						"exp": {
+							"op": "∧",
+							"left": {
+								"op": "∧",
+								"left": {
+									"op": ">",
+									"left": "energy",
+									"right": 0
+								},
+								"right": {
+									"op": "¬",
+									"exp": "finished"
+								}
+							},
+							"right": {
+								"op": "=",
+								"left": "location",
+								"right": 0
+							}
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_28",
+							"assignments": [
+								{
+									"ref": "bottlesHolding",
+									"value": {
+										"op": "+",
+										"left": "bottlesHolding",
+										"right": 1
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_1",
+					"action": "place",
+					"guard": {
+						"exp": {
+							"op": "∧",
+							"left": {
+								"op": "∧",
+								"left": {
+									"op": ">",
+									"left": "energy",
+									"right": 0
+								},
+								"right": {
+									"op": "¬",
+									"exp": "finished"
+								}
+							},
+							"right": {
+								"op": "=",
+								"left": "location",
+								"right": "World"
+							}
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_28",
+							"assignments": [
+								{
+									"ref": "bottlesDelivered",
+									"value": {
+										"op": "+",
+										"left": "bottlesDelivered",
+										"right": "bottlesHolding"
+									}
+								},
+								{
+									"ref": "bottlesHolding",
+									"value": 0
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_1",
+					"action": "left",
+					"guard": {
+						"exp": {
+							"op": "∧",
+							"left": {
+								"op": "∧",
+								"left": {
+									"op": "∧",
+									"left": {
+										"op": ">",
+										"left": "energy",
+										"right": 0
+									},
+									"right": {
+										"op": "¬",
+										"exp": "finished"
+									}
+								},
+								"right": {
+									"op": ">",
+									"left": "bottlesHolding",
+									"right": 1
+								}
+							},
+							"right": {
+								"op": ">",
+								"left": "location",
+								"right": 0
+							}
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_29"
+						}
+					]
+				},
+				{
+					"location": "loc_1",
+					"action": "right",
+					"guard": {
+						"exp": {
+							"op": "∧",
+							"left": {
+								"op": "∧",
+								"left": {
+									"op": "∧",
+									"left": {
+										"op": ">",
+										"left": "energy",
+										"right": 0
+									},
+									"right": {
+										"op": "¬",
+										"exp": "finished"
+									}
+								},
+								"right": {
+									"op": ">",
+									"left": "bottlesHolding",
+									"right": 1
+								}
+							},
+							"right": {
+								"op": "<",
+								"left": "location",
+								"right": "World"
+							}
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_30"
+						}
+					]
+				},
+				{
+					"location": "loc_1",
+					"action": "left",
+					"guard": {
+						"exp": {
+							"op": "∧",
+							"left": {
+								"op": "∧",
+								"left": {
+									"op": "∧",
+									"left": {
+										"op": ">",
+										"left": "energy",
+										"right": 0
+									},
+									"right": {
+										"op": "¬",
+										"exp": "finished"
+									}
+								},
+								"right": {
+									"op": "≤",
+									"left": "bottlesHolding",
+									"right": 1
+								}
+							},
+							"right": {
+								"op": ">",
+								"left": "location",
+								"right": 0
+							}
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_28",
+							"assignments": [
+								{
+									"ref": "location",
+									"value": {
+										"op": "-",
+										"left": "location",
+										"right": 1
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_1",
+					"action": "right",
+					"guard": {
+						"exp": {
+							"op": "∧",
+							"left": {
+								"op": "∧",
+								"left": {
+									"op": "∧",
+									"left": {
+										"op": ">",
+										"left": "energy",
+										"right": 0
+									},
+									"right": {
+										"op": "¬",
+										"exp": "finished"
+									}
+								},
+								"right": {
+									"op": "≤",
+									"left": "bottlesHolding",
+									"right": 1
+								}
+							},
+							"right": {
+								"op": "<",
+								"left": "location",
+								"right": "World"
+							}
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_28",
+							"assignments": [
+								{
+									"ref": "location",
+									"value": {
+										"op": "+",
+										"left": "location",
+										"right": 1
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_1",
+					"action": "giveup",
+					"guard": {
+						"exp": {
+							"op": "=",
+							"left": "location",
+							"right": "World"
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_28",
+							"assignments": [
+								{
+									"ref": "finished",
+									"value": true
+								},
+								{
+									"ref": "bottlesDelivered",
+									"value": {
+										"op": "+",
+										"left": "bottlesDelivered",
+										"right": "bottlesHolding"
+									}
+								},
+								{
+									"ref": "rest",
+									"value": "energy"
+								},
+								{
+									"ref": "energy",
+									"value": 0
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_1",
+					"guard": {
+						"exp": {
+							"op": "∨",
+							"left": "finished",
+							"right": {
+								"op": "=",
+								"left": "energy",
+								"right": 0
+							}
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_28",
+							"assignments": [
+								{
+									"ref": "finished",
+									"value": true
+								},
+								{
+									"ref": "rest",
+									"value": "energy"
+								},
+								{
+									"ref": "energy",
+									"value": 0
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_28",
+					"destinations": [
+						{
+							"location": "loc_1",
+							"assignments": [
+								{
+									"ref": "energy",
+									"value": {
+										"op": "ite",
+										"if": {
+											"op": ">",
+											"left": "energy",
+											"right": 0
+										},
+										"then": {
+											"op": "-",
+											"left": "energy",
+											"right": 1
+										},
+										"else": 0
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_30",
+					"destinations": [
+						{
+							"location": "loc_39",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "brokenBottles",
+									"value": 1
+								},
+								{
+									"ref": "bottlesHolding",
+									"value": {
+										"op": "-",
+										"left": "bottlesHolding",
+										"right": 1
+									}
+								}
+							]
+						},
+						{
+							"location": "loc_40",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 9,
+									"right": 10
+								}
+							}
+						}
+					]
+				},
+				{
+					"location": "loc_40",
+					"destinations": [
+						{
+							"location": "loc_39"
+						}
+					]
+				},
+				{
+					"location": "loc_39",
+					"destinations": [
+						{
+							"location": "loc_28",
+							"assignments": [
+								{
+									"ref": "location",
+									"value": {
+										"op": "+",
+										"left": "location",
+										"right": 1
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_29",
+					"destinations": [
+						{
+							"location": "loc_37",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "brokenBottles",
+									"value": 1
+								},
+								{
+									"ref": "bottlesHolding",
+									"value": {
+										"op": "-",
+										"left": "bottlesHolding",
+										"right": 1
+									}
+								}
+							]
+						},
+						{
+							"location": "loc_38",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 9,
+									"right": 10
+								}
+							}
+						}
+					]
+				},
+				{
+					"location": "loc_38",
+					"destinations": [
+						{
+							"location": "loc_37"
+						}
+					]
+				},
+				{
+					"location": "loc_37",
+					"destinations": [
+						{
+							"location": "loc_28",
+							"assignments": [
+								{
+									"ref": "location",
+									"value": {
+										"op": "-",
+										"left": "location",
+										"right": 1
+									}
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	],
+	"system": {
+		"elements": [
+			{
+				"automaton": "Model"
+			}
+		],
+		"syncs": [
+			{
+				"synchronise": [
+					"pickup"
+				],
+				"result": "pickup"
+			},
+			{
+				"synchronise": [
+					"place"
+				],
+				"result": "place"
+			},
+			{
+				"synchronise": [
+					"left"
+				],
+				"result": "left"
+			},
+			{
+				"synchronise": [
+					"right"
+				],
+				"result": "right"
+			},
+			{
+				"synchronise": [
+					"giveup"
+				],
+				"result": "giveup"
+			}
+		]
+	},
+	"properties": [
+		{
+			"name": "pareto",
+			"expression": {
+				"op": "filter",
+				"fun": "values",
+				"states": {
+					"op": "initial"
+				},
+				"values": {
+					"op": "Multi",
+					"type": "tradeoff",
+					"properties": [
+						{
+							"exp": {
+								"op": "Emin",
+								"exp": "brokenBottles",
+								"accumulate": [
+									"steps"
+								],
+								"reach": "finished"
+							},
+							"opt": "min"
+						},
+						{
+							"exp": {
+								"op": "Emax",
+								"exp": "bottlesDelivered",
+								"accumulate": [
+									"steps"
+								],
+								"reach": "finished"
+							},
+							"opt": "max"
+						},
+						{
+							"exp": {
+								"op": "Emax",
+								"exp": "rest",
+								"accumulate": [
+									"steps"
+								],
+								"reach": "finished"
+							},
+							"opt": "max"
+						}
+					]
+				}
+			}
+		}
+	]
+}

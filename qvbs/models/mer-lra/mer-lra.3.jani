@@ -1,0 +1,4731 @@
+{
+    "actions": [
+        {
+            "name": "u1_cancel_comm"
+        },
+        {
+            "name": "u1_cancel_drive"
+        },
+        {
+            "name": "u1_canceling_comm"
+        },
+        {
+            "name": "u1_canceling_drive"
+        },
+        {
+            "name": "u1_deny_comm"
+        },
+        {
+            "name": "u1_deny_drive"
+        },
+        {
+            "name": "u1_grant_comm"
+        },
+        {
+            "name": "u1_grant_drive"
+        },
+        {
+            "name": "u1_request_comm"
+        },
+        {
+            "name": "u1_request_drive"
+        },
+        {
+            "name": "u1_rescind_drive"
+        },
+        {
+            "name": "u2_cancel_comm"
+        },
+        {
+            "name": "u2_cancel_drive"
+        },
+        {
+            "name": "u2_canceling_comm"
+        },
+        {
+            "name": "u2_canceling_drive"
+        },
+        {
+            "name": "u2_deny_comm"
+        },
+        {
+            "name": "u2_deny_drive"
+        },
+        {
+            "name": "u2_grant_comm"
+        },
+        {
+            "name": "u2_grant_drive"
+        },
+        {
+            "name": "u2_request_comm"
+        },
+        {
+            "name": "u2_request_drive"
+        },
+        {
+            "name": "u2_rescind_drive"
+        },
+        {
+            "name": "u3_cancel_comm"
+        },
+        {
+            "name": "u3_cancel_drive"
+        },
+        {
+            "name": "u3_canceling_comm"
+        },
+        {
+            "name": "u3_canceling_drive"
+        },
+        {
+            "name": "u3_deny_comm"
+        },
+        {
+            "name": "u3_deny_drive"
+        },
+        {
+            "name": "u3_grant_comm"
+        },
+        {
+            "name": "u3_grant_drive"
+        },
+        {
+            "name": "u3_request_comm"
+        },
+        {
+            "name": "u3_request_drive"
+        },
+        {
+            "name": "u3_rescind_drive"
+        }
+    ],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(s = 2)",
+                        "exp": {
+                            "left": "s",
+                            "op": "=",
+                            "right": 2
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "gc <- true",
+                                    "ref": "gc",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "r <- 0",
+                                    "ref": "r",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r != 0) & (driveUser = 0))",
+                        "exp": {
+                            "left": {
+                                "left": "r",
+                                "op": "≠",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "driveUser",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(s = 3)",
+                        "exp": {
+                            "left": "s",
+                            "op": "=",
+                            "right": 3
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(s = 1)",
+                        "exp": {
+                            "left": "s",
+                            "op": "=",
+                            "right": 1
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_cancel_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "commUser <- 0",
+                                    "ref": "commUser",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(commUser = 1)",
+                        "exp": {
+                            "left": "commUser",
+                            "op": "=",
+                            "right": 1
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_cancel_drive",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "driveUser <- 0",
+                                    "ref": "driveUser",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(driveUser = 1)",
+                        "exp": {
+                            "left": "driveUser",
+                            "op": "=",
+                            "right": 1
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_deny_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "dc <- false",
+                                    "ref": "dc",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "s <- 0",
+                                    "ref": "s",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s = 1) & dc)",
+                        "exp": {
+                            "left": {
+                                "left": "s",
+                                "op": "=",
+                                "right": 1
+                            },
+                            "op": "∧",
+                            "right": "dc"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_deny_drive",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "dd <- false",
+                                    "ref": "dd",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "s <- 0",
+                                    "ref": "s",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s = 1) & dd)",
+                        "exp": {
+                            "left": {
+                                "left": "s",
+                                "op": "=",
+                                "right": 1
+                            },
+                            "op": "∧",
+                            "right": "dd"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_grant_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 0",
+                            "ref": "grants",
+                            "value": 0
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "gc <- false",
+                                    "ref": "gc",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "s <- 0",
+                                    "ref": "s",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "commUser <- 1",
+                                    "ref": "commUser",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((gc & (commUser = 0)) & (driveUser = 0)) & ((s = 1) & !(gd)))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": {
+                                        "left": "s",
+                                        "op": "=",
+                                        "right": 1
+                                    },
+                                    "op": "∧",
+                                    "right": {
+                                        "left": "commUser",
+                                        "op": "=",
+                                        "right": 0
+                                    }
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "driveUser",
+                                    "op": "=",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "exp": "gd",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": "gc"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_grant_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 0",
+                            "ref": "grants",
+                            "value": 0
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "gc <- false",
+                                    "ref": "gc",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "s <- 0",
+                                    "ref": "s",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "commUser <- 1",
+                                    "ref": "commUser",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s = -1) & gc)",
+                        "exp": {
+                            "left": {
+                                "left": "s",
+                                "op": "=",
+                                "right": -1
+                            },
+                            "op": "∧",
+                            "right": "gc"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_grant_drive",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 0",
+                            "ref": "grants",
+                            "value": 0
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "gd <- false",
+                                    "ref": "gd",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "s <- 0",
+                                    "ref": "s",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "driveUser <- 1",
+                                    "ref": "driveUser",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((s = 1) & (driveUser = 0)) & gd)",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "s",
+                                    "op": "=",
+                                    "right": 1
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "driveUser",
+                                    "op": "=",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": "gd"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_request_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 2",
+                            "ref": "grants",
+                            "value": 2
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "dc <- true",
+                                    "ref": "dc",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "s <- 1",
+                                    "ref": "s",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s = 0) & (commUser != 0))",
+                        "exp": {
+                            "left": {
+                                "left": "s",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "commUser",
+                                "op": "≠",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_request_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 2",
+                            "ref": "grants",
+                            "value": 2
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s <- 1",
+                                    "ref": "s",
+                                    "value": 1
+                                },
+                                {
+                                    "comment": "r <- driveUser",
+                                    "ref": "r",
+                                    "value": "driveUser"
+                                },
+                                {
+                                    "comment": "k <- (k + 1)",
+                                    "ref": "k",
+                                    "value": {
+                                        "left": "k",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "9/10",
+                                "exp": {
+                                    "left": 9.0,
+                                    "op": "/",
+                                    "right": 10.0
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "gc <- true",
+                                    "ref": "gc",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "s <- -1",
+                                    "ref": "s",
+                                    "value": -1
+                                },
+                                {
+                                    "comment": "k <- (k + 1)",
+                                    "ref": "k",
+                                    "value": {
+                                        "left": "k",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/10",
+                                "exp": {
+                                    "left": 1.0,
+                                    "op": "/",
+                                    "right": 10.0
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((driveUser != 0) & (commUser = 0)) & ((s = 0) & (k < 2)))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "s",
+                                    "op": "=",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "commUser",
+                                    "op": "=",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "left": "k",
+                                    "op": "<",
+                                    "right": 2
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "driveUser",
+                                    "op": "≠",
+                                    "right": 0
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_request_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 2",
+                            "ref": "grants",
+                            "value": 2
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "gc <- true",
+                                    "ref": "gc",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "s <- 1",
+                                    "ref": "s",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((s = 0) & (commUser = 0)) & (driveUser = 0))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "s",
+                                    "op": "=",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "commUser",
+                                    "op": "=",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "driveUser",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_request_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 2",
+                            "ref": "grants",
+                            "value": 2
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s <- 1",
+                                    "ref": "s",
+                                    "value": 1
+                                },
+                                {
+                                    "comment": "r <- driveUser",
+                                    "ref": "r",
+                                    "value": "driveUser"
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((driveUser != 0) & (commUser = 0)) & ((s = 0) & (k = 2)))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "s",
+                                    "op": "=",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "commUser",
+                                    "op": "=",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "left": "k",
+                                    "op": "=",
+                                    "right": 2
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "driveUser",
+                                    "op": "≠",
+                                    "right": 0
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_request_drive",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 2",
+                            "ref": "grants",
+                            "value": 2
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "gd <- true",
+                                    "ref": "gd",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "s <- 1",
+                                    "ref": "s",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((s = 0) & (commUser = 0)) & (driveUser = 0))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "s",
+                                    "op": "=",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "commUser",
+                                    "op": "=",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "driveUser",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_request_drive",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 2",
+                            "ref": "grants",
+                            "value": 2
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "dd <- true",
+                                    "ref": "dd",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "s <- 1",
+                                    "ref": "s",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s = 0) & ((commUser != 0) | (driveUser != 0)))",
+                        "exp": {
+                            "left": {
+                                "left": "s",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "left": "commUser",
+                                    "op": "≠",
+                                    "right": 0
+                                },
+                                "op": "∨",
+                                "right": {
+                                    "left": "driveUser",
+                                    "op": "≠",
+                                    "right": 0
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_rescind_drive",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "gc <- true",
+                                    "ref": "gc",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "r <- 0",
+                                    "ref": "r",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r = 1) & (driveUser = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "r",
+                                "op": "=",
+                                "right": 1
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "driveUser",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_cancel_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "commUser <- 0",
+                                    "ref": "commUser",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(commUser = 2)",
+                        "exp": {
+                            "left": "commUser",
+                            "op": "=",
+                            "right": 2
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_cancel_drive",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "driveUser <- 0",
+                                    "ref": "driveUser",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(driveUser = 2)",
+                        "exp": {
+                            "left": "driveUser",
+                            "op": "=",
+                            "right": 2
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_deny_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "dc <- false",
+                                    "ref": "dc",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "s <- 0",
+                                    "ref": "s",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s = 2) & dc)",
+                        "exp": {
+                            "left": {
+                                "left": "s",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": "dc"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_deny_drive",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "dd <- false",
+                                    "ref": "dd",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "s <- 0",
+                                    "ref": "s",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s = 2) & dd)",
+                        "exp": {
+                            "left": {
+                                "left": "s",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": "dd"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_grant_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 0",
+                            "ref": "grants",
+                            "value": 0
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "gc <- false",
+                                    "ref": "gc",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "s <- 0",
+                                    "ref": "s",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "commUser <- 2",
+                                    "ref": "commUser",
+                                    "value": 2
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((gc & (commUser = 0)) & (driveUser = 0)) & ((s = 2) & !(gd)))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": {
+                                        "left": "s",
+                                        "op": "=",
+                                        "right": 2
+                                    },
+                                    "op": "∧",
+                                    "right": {
+                                        "left": "commUser",
+                                        "op": "=",
+                                        "right": 0
+                                    }
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "driveUser",
+                                    "op": "=",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "exp": "gd",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": "gc"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_grant_drive",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 0",
+                            "ref": "grants",
+                            "value": 0
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "gd <- false",
+                                    "ref": "gd",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "s <- 0",
+                                    "ref": "s",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "driveUser <- 2",
+                                    "ref": "driveUser",
+                                    "value": 2
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((s = 2) & (driveUser = 0)) & gd)",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "s",
+                                    "op": "=",
+                                    "right": 2
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "driveUser",
+                                    "op": "=",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": "gd"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_request_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 2",
+                            "ref": "grants",
+                            "value": 2
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "dc <- true",
+                                    "ref": "dc",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "s <- 2",
+                                    "ref": "s",
+                                    "value": 2
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s = 0) & (commUser != 0))",
+                        "exp": {
+                            "left": {
+                                "left": "s",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "commUser",
+                                "op": "≠",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_request_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 2",
+                            "ref": "grants",
+                            "value": 2
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s <- 2",
+                                    "ref": "s",
+                                    "value": 2
+                                },
+                                {
+                                    "comment": "r <- driveUser",
+                                    "ref": "r",
+                                    "value": "driveUser"
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((s = 0) & (commUser = 0)) & (driveUser != 0))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "s",
+                                    "op": "=",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "commUser",
+                                    "op": "=",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "driveUser",
+                                "op": "≠",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_request_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 2",
+                            "ref": "grants",
+                            "value": 2
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "gc <- true",
+                                    "ref": "gc",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "s <- 2",
+                                    "ref": "s",
+                                    "value": 2
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((s = 0) & (commUser = 0)) & (driveUser = 0))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "s",
+                                    "op": "=",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "commUser",
+                                    "op": "=",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "driveUser",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_request_drive",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 2",
+                            "ref": "grants",
+                            "value": 2
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "gd <- true",
+                                    "ref": "gd",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "s <- 2",
+                                    "ref": "s",
+                                    "value": 2
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((s = 0) & (commUser = 0)) & (driveUser = 0))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "s",
+                                    "op": "=",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "commUser",
+                                    "op": "=",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "driveUser",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_request_drive",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 2",
+                            "ref": "grants",
+                            "value": 2
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "dd <- true",
+                                    "ref": "dd",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "s <- 2",
+                                    "ref": "s",
+                                    "value": 2
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s = 0) & ((commUser != 0) | (driveUser != 0)))",
+                        "exp": {
+                            "left": {
+                                "left": "s",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "left": "commUser",
+                                    "op": "≠",
+                                    "right": 0
+                                },
+                                "op": "∨",
+                                "right": {
+                                    "left": "driveUser",
+                                    "op": "≠",
+                                    "right": 0
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_rescind_drive",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "gc <- true",
+                                    "ref": "gc",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "r <- 0",
+                                    "ref": "r",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r = 2) & (driveUser = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "r",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "driveUser",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_cancel_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "commUser <- 0",
+                                    "ref": "commUser",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(commUser = 3)",
+                        "exp": {
+                            "left": "commUser",
+                            "op": "=",
+                            "right": 3
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_cancel_drive",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "driveUser <- 0",
+                                    "ref": "driveUser",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(driveUser = 3)",
+                        "exp": {
+                            "left": "driveUser",
+                            "op": "=",
+                            "right": 3
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_deny_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "dc <- false",
+                                    "ref": "dc",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "s <- 0",
+                                    "ref": "s",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s = 3) & dc)",
+                        "exp": {
+                            "left": {
+                                "left": "s",
+                                "op": "=",
+                                "right": 3
+                            },
+                            "op": "∧",
+                            "right": "dc"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_deny_drive",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "dd <- false",
+                                    "ref": "dd",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "s <- 0",
+                                    "ref": "s",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s = 3) & dd)",
+                        "exp": {
+                            "left": {
+                                "left": "s",
+                                "op": "=",
+                                "right": 3
+                            },
+                            "op": "∧",
+                            "right": "dd"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_grant_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 0",
+                            "ref": "grants",
+                            "value": 0
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "gc <- false",
+                                    "ref": "gc",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "s <- 0",
+                                    "ref": "s",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "commUser <- 3",
+                                    "ref": "commUser",
+                                    "value": 3
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((gc & (commUser = 0)) & (driveUser = 0)) & ((s = 3) & !(gd)))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": {
+                                        "left": "s",
+                                        "op": "=",
+                                        "right": 3
+                                    },
+                                    "op": "∧",
+                                    "right": {
+                                        "left": "commUser",
+                                        "op": "=",
+                                        "right": 0
+                                    }
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "driveUser",
+                                    "op": "=",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "exp": "gd",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": "gc"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_grant_drive",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 0",
+                            "ref": "grants",
+                            "value": 0
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "gd <- false",
+                                    "ref": "gd",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "s <- 0",
+                                    "ref": "s",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "driveUser <- 3",
+                                    "ref": "driveUser",
+                                    "value": 3
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((s = 3) & (driveUser = 0)) & gd)",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "s",
+                                    "op": "=",
+                                    "right": 3
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "driveUser",
+                                    "op": "=",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": "gd"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_request_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 2",
+                            "ref": "grants",
+                            "value": 2
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "gc <- true",
+                                    "ref": "gc",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "s <- 3",
+                                    "ref": "s",
+                                    "value": 3
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((s = 0) & (commUser = 0)) & (driveUser = 0))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "s",
+                                    "op": "=",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "commUser",
+                                    "op": "=",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "driveUser",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_request_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 2",
+                            "ref": "grants",
+                            "value": 2
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "dc <- true",
+                                    "ref": "dc",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "s <- 3",
+                                    "ref": "s",
+                                    "value": 3
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s = 0) & (commUser != 0))",
+                        "exp": {
+                            "left": {
+                                "left": "s",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "commUser",
+                                "op": "≠",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_request_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 2",
+                            "ref": "grants",
+                            "value": 2
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s <- 3",
+                                    "ref": "s",
+                                    "value": 3
+                                },
+                                {
+                                    "comment": "r <- driveUser",
+                                    "ref": "r",
+                                    "value": "driveUser"
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((s = 0) & (commUser = 0)) & (driveUser != 0))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "s",
+                                    "op": "=",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "commUser",
+                                    "op": "=",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "driveUser",
+                                "op": "≠",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_request_drive",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 2",
+                            "ref": "grants",
+                            "value": 2
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "gd <- true",
+                                    "ref": "gd",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "s <- 3",
+                                    "ref": "s",
+                                    "value": 3
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((s = 0) & (commUser = 0)) & (driveUser = 0))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "s",
+                                    "op": "=",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "commUser",
+                                    "op": "=",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "driveUser",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_request_drive",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 2",
+                            "ref": "grants",
+                            "value": 2
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "dd <- true",
+                                    "ref": "dd",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "s <- 3",
+                                    "ref": "s",
+                                    "value": 3
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s = 0) & ((commUser != 0) | (driveUser != 0)))",
+                        "exp": {
+                            "left": {
+                                "left": "s",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "left": "commUser",
+                                    "op": "≠",
+                                    "right": 0
+                                },
+                                "op": "∨",
+                                "right": {
+                                    "left": "driveUser",
+                                    "op": "≠",
+                                    "right": 0
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_rescind_drive",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "gc <- true",
+                                    "ref": "gc",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "r <- 0",
+                                    "ref": "r",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r = 3) & (driveUser = 3))",
+                        "exp": {
+                            "left": {
+                                "left": "r",
+                                "op": "=",
+                                "right": 3
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "driveUser",
+                                "op": "=",
+                                "right": 3
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "arbiter",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s1 <- 1",
+                                    "ref": "s1",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s1 = 0) & (r1 = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "s1",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r1",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s1 <- 1",
+                                    "ref": "s1",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s1 = 0) & (r1 = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s1",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r1",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r1 <- 1",
+                                    "ref": "r1",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s1 = 0) & (r1 = 0))",
+                        "exp": {
+                            "left": {
+                                "left": "s1",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r1",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r1 <- 2",
+                                    "ref": "r1",
+                                    "value": 2
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s1 = 0) & (r1 = 0))",
+                        "exp": {
+                            "left": {
+                                "left": "s1",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r1",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_cancel_comm",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s1 <- 0",
+                                    "ref": "s1",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "r1 <- 0",
+                                    "ref": "r1",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s1 = 4) & (r1 = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "s1",
+                                "op": "=",
+                                "right": 4
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r1",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_cancel_comm",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s1 <- 0",
+                                    "ref": "s1",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "r1 <- 0",
+                                    "ref": "r1",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s1 = 2) & (r1 = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "s1",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r1",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_cancel_drive",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s1 <- 0",
+                                    "ref": "s1",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "r1 <- 0",
+                                    "ref": "r1",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s1 = 4) & (r1 = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s1",
+                                "op": "=",
+                                "right": 4
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r1",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_cancel_drive",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "rescind1 <- false",
+                                    "ref": "rescind1",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "s1 <- 1",
+                                    "ref": "s1",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((s1 = 3) & (r1 = 2)) & rescind1)",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "s1",
+                                    "op": "=",
+                                    "right": 3
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r1",
+                                    "op": "=",
+                                    "right": 2
+                                }
+                            },
+                            "op": "∧",
+                            "right": "rescind1"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_cancel_drive",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s1 <- 0",
+                                    "ref": "s1",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "r1 <- 0",
+                                    "ref": "r1",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s1 = 2) & (r1 = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s1",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r1",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_canceling_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s1 <- 4",
+                                    "ref": "s1",
+                                    "value": 4
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s1 <- 0",
+                                    "ref": "s1",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "r1 <- 0",
+                                    "ref": "r1",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s1 = 3) & (r1 = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "s1",
+                                "op": "=",
+                                "right": 3
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r1",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_canceling_drive",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s1 <- 4",
+                                    "ref": "s1",
+                                    "value": 4
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s1 <- 0",
+                                    "ref": "s1",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "r1 <- 0",
+                                    "ref": "r1",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((s1 = 3) & (r1 = 2)) & !(rescind1))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "s1",
+                                    "op": "=",
+                                    "right": 3
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r1",
+                                    "op": "=",
+                                    "right": 2
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "exp": "rescind1",
+                                "op": "¬"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_deny_comm",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s1 <- 1",
+                                    "ref": "s1",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s1 = 2) & (r1 = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "s1",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r1",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_deny_drive",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s1 <- 1",
+                                    "ref": "s1",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s1 = 2) & (r1 = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s1",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r1",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_grant_comm",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s1 <- 3",
+                                    "ref": "s1",
+                                    "value": 3
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s1 = 2) & (r1 = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "s1",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r1",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_grant_drive",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s1 <- 3",
+                                    "ref": "s1",
+                                    "value": 3
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s1 = 2) & (r1 = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s1",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r1",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_request_comm",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s1 <- 2",
+                                    "ref": "s1",
+                                    "value": 2
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s1 = 1) & (r1 = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "s1",
+                                "op": "=",
+                                "right": 1
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r1",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_request_drive",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s1 <- 2",
+                                    "ref": "s1",
+                                    "value": 2
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s1 = 1) & (r1 = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s1",
+                                "op": "=",
+                                "right": 1
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r1",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u1_rescind_drive",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "rescind1 <- true",
+                                    "ref": "rescind1",
+                                    "value": true
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s1 = 3) & (r1 = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s1",
+                                "op": "=",
+                                "right": 3
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r1",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "user1",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s2 <- 1",
+                                    "ref": "s2",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s2 = 0) & (r2 = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "s2",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s2 <- 1",
+                                    "ref": "s2",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s2 = 0) & (r2 = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s2",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r2 <- 1",
+                                    "ref": "r2",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s2 = 0) & (r2 = 0))",
+                        "exp": {
+                            "left": {
+                                "left": "s2",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r2 <- 2",
+                                    "ref": "r2",
+                                    "value": 2
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s2 = 0) & (r2 = 0))",
+                        "exp": {
+                            "left": {
+                                "left": "s2",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_cancel_comm",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s2 <- 0",
+                                    "ref": "s2",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "r2 <- 0",
+                                    "ref": "r2",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s2 = 4) & (r2 = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "s2",
+                                "op": "=",
+                                "right": 4
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_cancel_comm",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s2 <- 0",
+                                    "ref": "s2",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "r2 <- 0",
+                                    "ref": "r2",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s2 = 2) & (r2 = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "s2",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_cancel_drive",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s2 <- 0",
+                                    "ref": "s2",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "r2 <- 0",
+                                    "ref": "r2",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s2 = 4) & (r2 = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s2",
+                                "op": "=",
+                                "right": 4
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_cancel_drive",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "rescind2 <- false",
+                                    "ref": "rescind2",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "s2 <- 1",
+                                    "ref": "s2",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((s2 = 3) & (r2 = 2)) & rescind2)",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "s2",
+                                    "op": "=",
+                                    "right": 3
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r2",
+                                    "op": "=",
+                                    "right": 2
+                                }
+                            },
+                            "op": "∧",
+                            "right": "rescind2"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_cancel_drive",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s2 <- 0",
+                                    "ref": "s2",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "r2 <- 0",
+                                    "ref": "r2",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s2 = 2) & (r2 = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s2",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_canceling_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s2 <- 4",
+                                    "ref": "s2",
+                                    "value": 4
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s2 <- 0",
+                                    "ref": "s2",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "r2 <- 0",
+                                    "ref": "r2",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s2 = 3) & (r2 = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "s2",
+                                "op": "=",
+                                "right": 3
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_canceling_drive",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s2 <- 4",
+                                    "ref": "s2",
+                                    "value": 4
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s2 <- 0",
+                                    "ref": "s2",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "r2 <- 0",
+                                    "ref": "r2",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((s2 = 3) & (r2 = 2)) & !(rescind2))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "s2",
+                                    "op": "=",
+                                    "right": 3
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r2",
+                                    "op": "=",
+                                    "right": 2
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "exp": "rescind2",
+                                "op": "¬"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_deny_comm",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s2 <- 1",
+                                    "ref": "s2",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s2 = 2) & (r2 = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "s2",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_deny_drive",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s2 <- 1",
+                                    "ref": "s2",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s2 = 2) & (r2 = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s2",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_grant_comm",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s2 <- 3",
+                                    "ref": "s2",
+                                    "value": 3
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s2 = 2) & (r2 = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "s2",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_grant_drive",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s2 <- 3",
+                                    "ref": "s2",
+                                    "value": 3
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s2 = 2) & (r2 = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s2",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_request_comm",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s2 <- 2",
+                                    "ref": "s2",
+                                    "value": 2
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s2 = 1) & (r2 = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "s2",
+                                "op": "=",
+                                "right": 1
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_request_drive",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s2 <- 2",
+                                    "ref": "s2",
+                                    "value": 2
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s2 = 1) & (r2 = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s2",
+                                "op": "=",
+                                "right": 1
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u2_rescind_drive",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "rescind2 <- true",
+                                    "ref": "rescind2",
+                                    "value": true
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s2 = 3) & (r2 = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s2",
+                                "op": "=",
+                                "right": 3
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "user2",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s3 <- 1",
+                                    "ref": "s3",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s3 = 0) & (r3 = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "s3",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s3 <- 1",
+                                    "ref": "s3",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s3 = 0) & (r3 = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s3",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r3 <- 1",
+                                    "ref": "r3",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s3 = 0) & (r3 = 0))",
+                        "exp": {
+                            "left": {
+                                "left": "s3",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r3 <- 2",
+                                    "ref": "r3",
+                                    "value": 2
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s3 = 0) & (r3 = 0))",
+                        "exp": {
+                            "left": {
+                                "left": "s3",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_cancel_comm",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s3 <- 0",
+                                    "ref": "s3",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "r3 <- 0",
+                                    "ref": "r3",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s3 = 4) & (r3 = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "s3",
+                                "op": "=",
+                                "right": 4
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_cancel_comm",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s3 <- 0",
+                                    "ref": "s3",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "r3 <- 0",
+                                    "ref": "r3",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s3 = 2) & (r3 = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "s3",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_cancel_drive",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s3 <- 0",
+                                    "ref": "s3",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "r3 <- 0",
+                                    "ref": "r3",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s3 = 4) & (r3 = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s3",
+                                "op": "=",
+                                "right": 4
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_cancel_drive",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "rescind3 <- false",
+                                    "ref": "rescind3",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "s3 <- 1",
+                                    "ref": "s3",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((s3 = 3) & (r3 = 2)) & rescind3)",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "s3",
+                                    "op": "=",
+                                    "right": 3
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r3",
+                                    "op": "=",
+                                    "right": 2
+                                }
+                            },
+                            "op": "∧",
+                            "right": "rescind3"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_cancel_drive",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s3 <- 0",
+                                    "ref": "s3",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "r3 <- 0",
+                                    "ref": "r3",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s3 = 2) & (r3 = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s3",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_canceling_comm",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s3 <- 4",
+                                    "ref": "s3",
+                                    "value": 4
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s3 <- 0",
+                                    "ref": "s3",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "r3 <- 0",
+                                    "ref": "r3",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s3 = 3) & (r3 = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "s3",
+                                "op": "=",
+                                "right": 3
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_canceling_drive",
+                    "assignments": [
+                        {
+                            "comment": "grants <- 1",
+                            "ref": "grants",
+                            "value": 1
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s3 <- 4",
+                                    "ref": "s3",
+                                    "value": 4
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s3 <- 0",
+                                    "ref": "s3",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "r3 <- 0",
+                                    "ref": "r3",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((s3 = 3) & (r3 = 2)) & !(rescind3))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "s3",
+                                    "op": "=",
+                                    "right": 3
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r3",
+                                    "op": "=",
+                                    "right": 2
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "exp": "rescind3",
+                                "op": "¬"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_deny_comm",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s3 <- 1",
+                                    "ref": "s3",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s3 = 2) & (r3 = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "s3",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_deny_drive",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s3 <- 1",
+                                    "ref": "s3",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s3 = 2) & (r3 = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s3",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_grant_comm",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s3 <- 3",
+                                    "ref": "s3",
+                                    "value": 3
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s3 = 2) & (r3 = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "s3",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_grant_drive",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s3 <- 3",
+                                    "ref": "s3",
+                                    "value": 3
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s3 = 2) & (r3 = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s3",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_request_comm",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s3 <- 2",
+                                    "ref": "s3",
+                                    "value": 2
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s3 = 1) & (r3 = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "s3",
+                                "op": "=",
+                                "right": 1
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_request_drive",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s3 <- 2",
+                                    "ref": "s3",
+                                    "value": 2
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s3 = 1) & (r3 = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s3",
+                                "op": "=",
+                                "right": 1
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "u3_rescind_drive",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "rescind3 <- true",
+                                    "ref": "rescind3",
+                                    "value": true
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s3 = 3) & (r3 = 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s3",
+                                "op": "=",
+                                "right": 3
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "user3",
+            "variables": []
+        }
+    ],
+    "constants": [
+        {
+            "name": "p",
+            "type": "real",
+            "value": {
+                "left": 9.0,
+                "op": "/",
+                "right": 10.0
+            }
+        },
+        {
+            "name": "q",
+            "type": "real",
+            "value": {
+                "left": 1.0,
+                "op": "/",
+                "right": 10.0
+            }
+        },
+        {
+            "name": "n",
+            "type": "int",
+            "value": 2
+        },
+        {
+            "name": "x",
+            "type": "real",
+            "value": 0.5
+        },
+        {
+            "name": "y",
+            "type": "real",
+            "value": 0.5
+        }
+    ],
+    "features": [
+        "derived-operators"
+    ],
+    "jani-version": 1,
+    "name": "jani_from_prism",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "steps"
+                    ],
+                    "exp": "grants",
+                    "op": "Smax"
+                }
+            },
+            "name": "lra_grants_max"
+        }
+    ],
+    "restrict-initial": {
+        "exp": true
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "arbiter"
+            },
+            {
+                "automaton": "user1"
+            },
+            {
+                "automaton": "user2"
+            },
+            {
+                "automaton": "user3"
+            }
+        ],
+        "syncs": [
+            {
+                "result": "u1_cancel_comm",
+                "synchronise": [
+                    "u1_cancel_comm",
+                    "u1_cancel_comm",
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "u1_cancel_drive",
+                "synchronise": [
+                    "u1_cancel_drive",
+                    "u1_cancel_drive",
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "u1_canceling_comm",
+                "synchronise": [
+                    null,
+                    "u1_canceling_comm",
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "u1_canceling_drive",
+                "synchronise": [
+                    null,
+                    "u1_canceling_drive",
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "u1_deny_comm",
+                "synchronise": [
+                    "u1_deny_comm",
+                    "u1_deny_comm",
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "u1_deny_drive",
+                "synchronise": [
+                    "u1_deny_drive",
+                    "u1_deny_drive",
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "u1_grant_comm",
+                "synchronise": [
+                    "u1_grant_comm",
+                    "u1_grant_comm",
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "u1_grant_drive",
+                "synchronise": [
+                    "u1_grant_drive",
+                    "u1_grant_drive",
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "u1_request_comm",
+                "synchronise": [
+                    "u1_request_comm",
+                    "u1_request_comm",
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "u1_request_drive",
+                "synchronise": [
+                    "u1_request_drive",
+                    "u1_request_drive",
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "u1_rescind_drive",
+                "synchronise": [
+                    "u1_rescind_drive",
+                    "u1_rescind_drive",
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "u2_cancel_comm",
+                "synchronise": [
+                    "u2_cancel_comm",
+                    null,
+                    "u2_cancel_comm",
+                    null
+                ]
+            },
+            {
+                "result": "u2_cancel_drive",
+                "synchronise": [
+                    "u2_cancel_drive",
+                    null,
+                    "u2_cancel_drive",
+                    null
+                ]
+            },
+            {
+                "result": "u2_canceling_comm",
+                "synchronise": [
+                    null,
+                    null,
+                    "u2_canceling_comm",
+                    null
+                ]
+            },
+            {
+                "result": "u2_canceling_drive",
+                "synchronise": [
+                    null,
+                    null,
+                    "u2_canceling_drive",
+                    null
+                ]
+            },
+            {
+                "result": "u2_deny_comm",
+                "synchronise": [
+                    "u2_deny_comm",
+                    null,
+                    "u2_deny_comm",
+                    null
+                ]
+            },
+            {
+                "result": "u2_deny_drive",
+                "synchronise": [
+                    "u2_deny_drive",
+                    null,
+                    "u2_deny_drive",
+                    null
+                ]
+            },
+            {
+                "result": "u2_grant_comm",
+                "synchronise": [
+                    "u2_grant_comm",
+                    null,
+                    "u2_grant_comm",
+                    null
+                ]
+            },
+            {
+                "result": "u2_grant_drive",
+                "synchronise": [
+                    "u2_grant_drive",
+                    null,
+                    "u2_grant_drive",
+                    null
+                ]
+            },
+            {
+                "result": "u2_request_comm",
+                "synchronise": [
+                    "u2_request_comm",
+                    null,
+                    "u2_request_comm",
+                    null
+                ]
+            },
+            {
+                "result": "u2_request_drive",
+                "synchronise": [
+                    "u2_request_drive",
+                    null,
+                    "u2_request_drive",
+                    null
+                ]
+            },
+            {
+                "result": "u2_rescind_drive",
+                "synchronise": [
+                    "u2_rescind_drive",
+                    null,
+                    "u2_rescind_drive",
+                    null
+                ]
+            },
+            {
+                "result": "u3_cancel_comm",
+                "synchronise": [
+                    "u3_cancel_comm",
+                    null,
+                    null,
+                    "u3_cancel_comm"
+                ]
+            },
+            {
+                "result": "u3_cancel_drive",
+                "synchronise": [
+                    "u3_cancel_drive",
+                    null,
+                    null,
+                    "u3_cancel_drive"
+                ]
+            },
+            {
+                "result": "u3_canceling_comm",
+                "synchronise": [
+                    null,
+                    null,
+                    null,
+                    "u3_canceling_comm"
+                ]
+            },
+            {
+                "result": "u3_canceling_drive",
+                "synchronise": [
+                    null,
+                    null,
+                    null,
+                    "u3_canceling_drive"
+                ]
+            },
+            {
+                "result": "u3_deny_comm",
+                "synchronise": [
+                    "u3_deny_comm",
+                    null,
+                    null,
+                    "u3_deny_comm"
+                ]
+            },
+            {
+                "result": "u3_deny_drive",
+                "synchronise": [
+                    "u3_deny_drive",
+                    null,
+                    null,
+                    "u3_deny_drive"
+                ]
+            },
+            {
+                "result": "u3_grant_comm",
+                "synchronise": [
+                    "u3_grant_comm",
+                    null,
+                    null,
+                    "u3_grant_comm"
+                ]
+            },
+            {
+                "result": "u3_grant_drive",
+                "synchronise": [
+                    "u3_grant_drive",
+                    null,
+                    null,
+                    "u3_grant_drive"
+                ]
+            },
+            {
+                "result": "u3_request_comm",
+                "synchronise": [
+                    "u3_request_comm",
+                    null,
+                    null,
+                    "u3_request_comm"
+                ]
+            },
+            {
+                "result": "u3_request_drive",
+                "synchronise": [
+                    "u3_request_drive",
+                    null,
+                    null,
+                    "u3_request_drive"
+                ]
+            },
+            {
+                "result": "u3_rescind_drive",
+                "synchronise": [
+                    "u3_rescind_drive",
+                    null,
+                    null,
+                    "u3_rescind_drive"
+                ]
+            }
+        ]
+    },
+    "type": "mdp",
+    "variables": [
+        {
+            "initial-value": 0.0,
+            "name": "grants",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": 0,
+            "name": "s",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": -1,
+                "upper-bound": 3
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "r",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 3
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "k",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 2
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "commUser",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 3
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "driveUser",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 3
+            }
+        },
+        {
+            "initial-value": false,
+            "name": "gc",
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "dc",
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "gd",
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "dd",
+            "type": "bool"
+        },
+        {
+            "initial-value": 0,
+            "name": "s1",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 4
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "r1",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 5
+            }
+        },
+        {
+            "initial-value": false,
+            "name": "rescind1",
+            "type": "bool"
+        },
+        {
+            "initial-value": 0,
+            "name": "s2",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 4
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "r2",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 5
+            }
+        },
+        {
+            "initial-value": false,
+            "name": "rescind2",
+            "type": "bool"
+        },
+        {
+            "initial-value": 0,
+            "name": "s3",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 4
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "r3",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 5
+            }
+        },
+        {
+            "initial-value": false,
+            "name": "rescind3",
+            "type": "bool"
+        }
+    ]
+}

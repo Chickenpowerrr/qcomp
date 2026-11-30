@@ -30,10 +30,10 @@
 	},
 	"groups": [
 		"challenge:adversarial-value-iteration",
-		"collection:qcomp-2019",
-		"collection:qcomp-2020",
 		"domain:synthetic",
-		"language:prism"
+		"language:prism",
+		"suite:qcomp-2019",
+		"suite:qcomp-2020"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -99,10 +99,35 @@
 			"files": [
 				"haddad-monmege.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 41
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 41,
+					"transitions": 80,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.3,
+					"distinct-probabilities": 4,
+					"mean-branching-entropy": 0.948324,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 3,
+					"max-scc-size": 39,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 39,
+					"bsccs": 2,
+					"nontrivial-bsccs": 0,
+					"transient-spectral-radius": 0.9999993642,
+					"relaxation-time": 1572840.0,
+					"bfs-depth": 20,
+					"mean-distance": 10.2439
 				}
 			],
 			"reference-results": [
@@ -137,6 +162,64 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.20-0.7.2018-10-03.json",
 					"date": "2018-10-03"
+				},
+				{
+					"property": "target",
+					"value": {
+						"num": "7",
+						"den": "10",
+						"approx": 0.7
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani haddad-monmege.jani --janiproperty target --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants N=20,p=0.7"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (41 states, 41 choices), checked in 0.0 s; certified bounds 7/10, 7/10"
+				},
+				{
+					"property": "exp_steps",
+					"value": 1572862,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani haddad-monmege.jani --janiproperty exp_steps --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants N=20,p=0.7"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (41 states, 41 choices), checked in 0.0 s; certified bounds 1572862, 1572862"
 				}
 			]
 		},
@@ -149,10 +232,26 @@
 			"files": [
 				"haddad-monmege.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 201
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-11",
+					"note": "compute_characteristics.py",
+					"states": 201,
+					"transitions": 400,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.3,
+					"distinct-probabilities": 4,
+					"sccs": 3,
+					"max-scc-size": 199,
+					"bsccs": 2,
+					"bfs-depth": 100
 				}
 			],
 			"reference-results": [
@@ -203,10 +302,26 @@
 			"files": [
 				"haddad-monmege.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 601
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-11",
+					"note": "compute_characteristics.py",
+					"states": 601,
+					"transitions": 1200,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.3,
+					"distinct-probabilities": 4,
+					"sccs": 3,
+					"max-scc-size": 599,
+					"bsccs": 2,
+					"bfs-depth": 300
 				}
 			],
 			"reference-results": [
@@ -252,18 +367,15 @@
 	"runs": [
 		{
 			"file": "results/Storm.exact.20-0.7.2018-10-03.json",
-			"instance": "haddad-monmege.20-0.7",
-			"reference": true
+			"instance": "haddad-monmege.20-0.7"
 		},
 		{
 			"file": "results/Storm.exact.100-0.7.2018-10-03.json",
-			"instance": "haddad-monmege.100-0.7",
-			"reference": true
+			"instance": "haddad-monmege.100-0.7"
 		},
 		{
 			"file": "results/Storm.exact.300-0.7.2018-10-03.json",
-			"instance": "haddad-monmege.300-0.7",
-			"reference": true
+			"instance": "haddad-monmege.300-0.7"
 		}
 	]
 }

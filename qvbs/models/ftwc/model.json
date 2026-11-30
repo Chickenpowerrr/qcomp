@@ -48,11 +48,13 @@
 		"language": "Modest"
 	},
 	"groups": [
-		"collection:qcomp-2019",
-		"collection:qcomp-2020",
 		"domain:dependability",
 		"family:workstation-cluster",
-		"language:modest"
+		"language:modest",
+		"suite:practitioners-set-2024",
+		"suite:qcomp-2019",
+		"suite:qcomp-2020",
+		"suite:sound-mo-pmc-2026"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -94,6 +96,25 @@
 			"name": "SmaxReach",
 			"description": "Long-run probability that all left workstations or the left switch are down and similar for the right side.",
 			"type": "steady-state-prob"
+		},
+		{
+			"name": "Multi",
+			"type": "multi-objective",
+			"description": "The tradeoff between `TimeMin´, `SmaxReach´, and `PmaxReachBound´.",
+			"objectives": [
+				{
+					"property": "TimeMax",
+					"direction": "max"
+				},
+				{
+					"description": "Smax objective",
+					"direction": "max"
+				},
+				{
+					"property": "PmaxReachBound",
+					"direction": "max"
+				}
+			]
 		}
 	],
 	"files": [
@@ -124,6 +145,26 @@
 				"url": "http://www.modestchecker.net/",
 				"command": "moconv.exe ftwc.modest -O ftwc.jani"
 			}
+		},
+		{
+			"file": "ftwc.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:arrays",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"ReachMinIsOne",
+				"TimeMax",
+				"TimeMin",
+				"PmaxReachBound",
+				"SmaxReach",
+				"Multi"
+			],
+			"derived-from": "ftwc.jani",
+			"note": "ftwc.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
 		}
 	],
 	"instances": [
@@ -134,9 +175,10 @@
 				"TIME_BOUND": 5
 			},
 			"files": [
-				"ftwc.jani"
+				"ftwc.jani",
+				"ftwc.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 3259
@@ -144,6 +186,27 @@
 				{
 					"tool": "Storm",
 					"states": 3888
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 3888,
+					"transitions": 17424,
+					"choices": 7122,
+					"initial-states": 1,
+					"markovian-states": 3882,
+					"max-branching": 6,
+					"min-nonzero-probability": 9.92703628332e-05,
+					"distinct-probabilities": 610,
+					"rate-ratio": 10073.5,
+					"sccs": 16,
+					"max-scc-size": 1440,
+					"mecs": 1,
+					"max-mec-size": 1440,
+					"states-in-mecs": 1440,
+					"bfs-depth": 19
 				}
 			],
 			"reference-results": [
@@ -212,12 +275,34 @@
 				"TIME_BOUND": 5
 			},
 			"files": [
-				"ftwc.jani"
+				"ftwc.jani",
+				"ftwc.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 11745
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 11760,
+					"transitions": 55024,
+					"choices": 21714,
+					"initial-states": 1,
+					"markovian-states": 11754,
+					"max-branching": 6,
+					"min-nonzero-probability": 9.84882060373e-05,
+					"distinct-probabilities": 1758,
+					"rate-ratio": 10153.5,
+					"sccs": 16,
+					"max-scc-size": 4896,
+					"mecs": 1,
+					"max-mec-size": 4896,
+					"states-in-mecs": 4896,
+					"bfs-depth": 27
 				}
 			],
 			"reference-results": [
@@ -282,27 +367,16 @@
 	],
 	"runs": [
 		{
-			"file": "results/mcsta.4-5.2018-10-24.json",
+			"file": "results/Storm.exact.4.2018-10-03.json",
 			"instance": "ftwc.4-5"
 		},
 		{
-			"file": "results/mcsta.8-5.2018-10-24.json",
+			"file": "results/Storm.exact.8.2018-10-03.json",
 			"instance": "ftwc.8-5"
 		},
 		{
-			"file": "results/Storm.exact.4.2018-10-03.json",
-			"instance": "ftwc.4-5",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.8.2018-10-03.json",
-			"instance": "ftwc.8-5",
-			"reference": true
-		},
-		{
 			"file": "results/Storm.exact.8-5.2018-12-03.json",
-			"instance": "ftwc.8-5",
-			"reference": true
+			"instance": "ftwc.8-5"
 		}
 	]
 }

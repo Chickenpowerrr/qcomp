@@ -41,7 +41,9 @@
 	"groups": [
 		"domain:protocol",
 		"family:brp",
-		"language:modest"
+		"language:modest",
+		"suite:practitioners-set-2024",
+		"suite:sound-mo-pmc-2026"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -140,6 +142,37 @@
 			"name": "Emin",
 			"type": "exp-time",
 			"description": "The minimum expected time until the transfer of the first file is finished (successfully or unsuccessfully)."
+		},
+		{
+			"name": "Multi",
+			"type": "multi-objective",
+			"description": "The multi-objective tradeoff between `P_1´, `P_2´, `P_3´, `P_4´, `Dmin´, and `Emax´.",
+			"objectives": [
+				{
+					"property": "P_1",
+					"direction": "max"
+				},
+				{
+					"property": "P_2",
+					"direction": "max"
+				},
+				{
+					"property": "P_3",
+					"direction": "max"
+				},
+				{
+					"property": "P_4",
+					"direction": "max"
+				},
+				{
+					"property": "Dmin",
+					"direction": "min"
+				},
+				{
+					"property": "Emax",
+					"direction": "max"
+				}
+			]
 		}
 	],
 	"files": [
@@ -178,6 +211,33 @@
 				"url": "http://www.modestchecker.net/",
 				"command": "moconv.exe brp-pta.modest -O brp-pta.jani"
 			}
+		},
+		{
+			"file": "brp-pta.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"T_1",
+				"T_2",
+				"T_A1",
+				"T_A2",
+				"P_A",
+				"P_B",
+				"P_1",
+				"P_2",
+				"P_3",
+				"P_4",
+				"Dmax",
+				"Dmin",
+				"Emax",
+				"Emin",
+				"Multi"
+			],
+			"note": "The FM 2026 artifact's version of brp-pta.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from brp-pta.jani."
 		}
 	],
 	"instances": [
@@ -190,9 +250,10 @@
 				"TIME_BOUND": 64
 			},
 			"files": [
-				"brp-pta.jani"
+				"brp-pta.jani",
+				"brp-pta.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"note": "mcsta, digital clocks",
@@ -471,9 +532,10 @@
 				"TIME_BOUND": 256
 			},
 			"files": [
-				"brp-pta.jani"
+				"brp-pta.jani",
+				"brp-pta.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"note": "mcsta, digital clocks",
@@ -666,18 +728,12 @@
 	],
 	"runs": [
 		{
-			"file": "results/mcsta.16-2-1-64.2018-08-30.json",
+			"file": "results/Storm.exact.16-2-1-64.2018-10-08.json",
 			"instance": "brp-pta.16-2-1-64"
 		},
 		{
-			"file": "results/Storm.exact.16-2-1-64.2018-10-08.json",
-			"instance": "brp-pta.16-2-1-64",
-			"reference": true
-		},
-		{
 			"file": "results/Storm.exact.64-12-32-256.2018-10-08.json",
-			"instance": "brp-pta.64-12-32-256",
-			"reference": true
+			"instance": "brp-pta.64-12-32-256"
 		}
 	]
 }

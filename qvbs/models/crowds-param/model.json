@@ -1,0 +1,217 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "crowds-param",
+	"name": "Crowds Protocol (Parametric)",
+	"formalism": "pmc",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the parametric Markov model collection."
+		}
+	],
+	"authors": [
+		{
+			"name": "Michael K. Reiter",
+			"email": "reiter@research.bell-labs.com"
+		},
+		{
+			"name": "Aviel D. Rubin",
+			"email": "rubin@research.att.com"
+		}
+	],
+	"submitter": {
+		"name": "Sebastian Junges"
+	},
+	"source": "https://github.com/sjunges/parametric-Markov-models",
+	"description": "This model is based on the Crowds model from the prism benchmark suite [1] and adapted as a pMC [2]. From the parametric Markov model collection [0] of the QComp 2023 parametric category.",
+	"references": [
+		"",
+		"Marta Kwiatkowska, Gethin Norman and David Parker. The PRISM Benchmark Suite. QEST 2012.",
+		"Ernst Moritz Hahn, Holger Hermanns, Björn Wachter & Lijun Zhang, PARAM: A Model Checker for Parametric Markov Models, CAV 2010"
+	],
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:security",
+		"family:crowds",
+		"language:prism",
+		"suite:parametric-markov-models"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "pK",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Symbolic parameter"
+		},
+		{
+			"name": "pL",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Symbolic parameter"
+		},
+		{
+			"name": "CrowdSize",
+			"kind": "open",
+			"type": "integer",
+			"description": "Model constant CrowdSize"
+		},
+		{
+			"name": "TotalRuns",
+			"kind": "open",
+			"type": "integer",
+			"description": "Model constant TotalRuns"
+		}
+	],
+	"properties": [
+		{
+			"name": "solution",
+			"type": "prob-reach",
+			"description": "Solution function query for P=? [F observe0>1 ]",
+			"query": {
+				"kind": "solution-function",
+				"graph-preserving": true
+			}
+		},
+		{
+			"name": "feasibility",
+			"type": "prob-reach",
+			"description": "Feasibility query for P>0.9 [F observe0>1 ]",
+			"query": {
+				"kind": "feasibility",
+				"graph-preserving": true,
+				"threshold": "> 0.9"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "crowds.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"solution",
+				"feasibility"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"crowds.pm",
+					"crowds-param.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism crowds.pm --prop crowds-param.props --tojani crowds.jani",
+				"note": "Symbolic parameters are undefined JANI constants. Checked with storm-pars on every instance: same model and the same solution functions.",
+				"inputs": [
+					"crowds.pm",
+					"crowds-param.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "crowds-param.3-3",
+			"parameters": {
+				"CrowdSize": 3,
+				"TotalRuns": 3
+			},
+			"files": [
+				"crowds.jani"
+			],
+			"reference-results": [
+				{
+					"property": "solution",
+					"value": {
+						"function": "(-1 * ((pL)^2 * (16*pL^4*pK^3+54*pL+189*pK+36*pK^3+(-144)*pK^2+(-297)*pL*pK+156*pL^2*pK^3+(-288)*pL^2*pK^2+(-124)*pL*pK^3+360*pL*pK^2+(-84)*pL^3*pK^3+72*pL^3*pK^2+108*pL^2*pK+(-81))))/(27 * ((pL*pK+(-1)*pK+1)^3)). Exact solution."
+					},
+					"method": "exact",
+					"tool": {
+						"name": "storm-pars",
+						"version": "2.0.0",
+						"command": "storm-pars --mode solutionfunction --prism crowds.pm --prop crowds-param.props solution --constants CrowdSize=3,TotalRuns=3"
+					},
+					"date": "2026-11-10",
+					"note": "Solution function computed by storm-pars."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-11",
+					"note": "compute_characteristics.py",
+					"states": 396,
+					"transitions": 576,
+					"initial-states": 1,
+					"parameters": 2,
+					"max-branching": 3,
+					"parametric-transitions": 180,
+					"sccs": 276,
+					"max-scc-size": 9,
+					"bsccs": 20,
+					"bfs-depth": 28
+				}
+			]
+		},
+		{
+			"id": "crowds-param.5-5",
+			"parameters": {
+				"CrowdSize": 5,
+				"TotalRuns": 5
+			},
+			"files": [
+				"crowds.jani"
+			],
+			"reference-results": [
+				{
+					"property": "feasibility",
+					"value": true,
+					"method": "iterative-unsound",
+					"tool": {
+						"name": "storm-pars",
+						"version": "2.0.0",
+						"command": "storm-pars --mode feasibility --feasibility:method gd --prism crowds.pm --prop crowds-param.props feasibility --constants CrowdSize=5,TotalRuns=5"
+					},
+					"date": "2026-11-10",
+					"note": "storm-pars feasibility: value 0.9389400532 at the witness.",
+					"witness": {
+						"pL": 0.6000009999056564,
+						"pK": 0.6000009989622194
+					}
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-11",
+					"note": "compute_characteristics.py",
+					"states": 8653,
+					"transitions": 14953,
+					"initial-states": 1,
+					"parameters": 2,
+					"max-branching": 5,
+					"parametric-transitions": 4200,
+					"sccs": 5713,
+					"max-scc-size": 15,
+					"bsccs": 252,
+					"bfs-depth": 46
+				}
+			]
+		}
+	]
+}

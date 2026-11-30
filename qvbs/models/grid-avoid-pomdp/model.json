@@ -1,0 +1,146 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "grid-avoid-pomdp",
+	"name": "Grid with Obstacles (POMDP)",
+	"formalism": "pomdp",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the QComp 2023 POMDP category."
+		}
+	],
+	"authors": [
+		{
+			"name": "Michael L. Littman"
+		},
+		{
+			"name": "Anthony R. Cassandra"
+		},
+		{
+			"name": "Leslie Pack Kaelbling"
+		}
+	],
+	"submitter": {
+		"name": "Alexander Bork"
+	},
+	"source": "https://github.com/moves-rwth/pomdp-collection",
+	"description": "A 4x4 grid POMDP [1] with an obstacle to avoid; moves slip with probability 0.1. Maximise the probability of reaching the goal without hitting the obstacle. From the POMDP collection [0].",
+	"references": [
+		"Littman, Cassandra and Kaelbling: Learning policies for partially observable environments: Scaling up. Technical Report CS, Brown University"
+	],
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:planning",
+		"family:grid-4x4",
+		"language:prism",
+		"suite:qcomp-2023-pomdp"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [],
+	"properties": [
+		{
+			"name": "goal",
+			"type": "prob-reach",
+			"description": "Pmax=? [ !\"bad\" U \"goal\" ]"
+		}
+	],
+	"files": [
+		{
+			"file": "grid-avoid-pomdp.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"goal"
+			],
+			"property-files": [
+				{
+					"file": "grid-avoid-pomdp.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"grid-avoid-pomdp.prism",
+					"grid-avoid-pomdp.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism grid-avoid-pomdp.prism --prop grid-avoid-pomdp.props --buildfull --exact --exportbuild grid-avoid-pomdp.umb --buildchoicelab",
+				"note": "Exact (rational) values. Checked by reading the UMB file back: same model information.",
+				"check": "storm --explicit-umb grid-avoid-pomdp.umb --exact --buildchoicelab",
+				"inputs": [
+					"grid-avoid-pomdp.prism",
+					"grid-avoid-pomdp.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "grid-avoid-pomdp",
+			"parameters": {},
+			"files": [
+				"grid-avoid-pomdp.umb"
+			],
+			"reference-results": [
+				{
+					"property": "goal",
+					"value": {
+						"lower": 0.7463010304,
+						"upper": 1.0
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"storm-pomdp",
+							"belief-exploration"
+						],
+						"command": "storm-pomdp --prism grid-avoid-pomdp.prism --prop Pmax=? [ !\"bad\" U \"goal\" ] --belief-exploration both"
+					},
+					"date": "2026-11-10",
+					"note": "Sound bounds from storm-pomdp's belief exploration (under- and over-approximation)."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-11",
+					"note": "compute_characteristics.py",
+					"states": 17,
+					"transitions": 114,
+					"choices": 59,
+					"initial-states": 1,
+					"observations": 4,
+					"max-observation-size": 14,
+					"max-branching": 14,
+					"max-choices": 4,
+					"nondeterministic-states": 14,
+					"min-nonzero-probability": 0.0714285714286,
+					"distinct-probabilities": 4,
+					"sccs": 4,
+					"max-scc-size": 14,
+					"mecs": 3,
+					"max-mec-size": 14,
+					"states-in-mecs": 16,
+					"bfs-depth": 2
+				}
+			]
+		}
+	]
+}

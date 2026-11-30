@@ -1,0 +1,107 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "larger-grid",
+	"name": "Larger Grid (Frozen Lake Style)",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the QComp 2023 LRA category."
+		}
+	],
+	"authors": [
+		{
+			"name": "Kush Grover"
+		},
+		{
+			"name": "Maximilian Weininger"
+		},
+		{
+			"name": "Jan Křetínský"
+		}
+	],
+	"submitter": {
+		"name": "Kush Grover"
+	},
+	"source": "https://doi.org/10.5281/zenodo.8219191",
+	"description": "Benchmark of the long-run average rewards category of QComp 2023 [0]. The PRISM file starts with: Another MDP in the \"frozen lake\" style.",
+	"references": [],
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:planning",
+		"language:prism",
+		"suite:qcomp-2023-lra"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [],
+	"properties": [
+		{
+			"name": "lra_default_max",
+			"type": "steady-state-reward",
+			"description": "Maximal long-run average of reward 'default'."
+		}
+	],
+	"files": [
+		{
+			"file": "larger-grid.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"lra_default_max"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"larger-grid.prism",
+					"larger-grid.props"
+				]
+			},
+			"conversion": {
+				"tool": "stormpy",
+				"version": "2.0.0",
+				"url": "https://github.com/moves-rwth/stormpy",
+				"command": "stormpy PrismProgram.to_jani (scripts/prop_worker.py convert)"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "larger-grid",
+			"parameters": {},
+			"files": [
+				"larger-grid.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 2500,
+					"transitions": 29992,
+					"choices": 10000,
+					"initial-states": 1,
+					"max-branching": 3,
+					"min-nonzero-probability": 0.333333333333,
+					"distinct-probabilities": 2,
+					"sccs": 1,
+					"max-scc-size": 2500,
+					"mecs": 1,
+					"max-mec-size": 2500,
+					"states-in-mecs": 2500,
+					"bfs-depth": 98
+				}
+			]
+		}
+	]
+}

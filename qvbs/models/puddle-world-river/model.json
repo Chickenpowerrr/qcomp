@@ -1,0 +1,187 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "puddle-world-river",
+	"name": "Puddle World (River Track)",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the multi-objective SMC artifact."
+		}
+	],
+	"authors": [
+		{
+			"name": "Pedro R. D'Argenio"
+		},
+		{
+			"name": "Arnd Hartmanns"
+		},
+		{
+			"name": "Patrick Wienhöft"
+		},
+		{
+			"name": "Mark van Wijk"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"source": "https://doi.org/10.48550/arXiv.2511.13460",
+	"description": "A racetrack [1] in which the car has to reach the goal with limited `Fuel´, made multi-objective with the puddle-world reward scheme [2]: minimise the (normalised) number of steps and the (normalised) time spent in puddles. Modelled in Modest for multi-objective statistical model checking [0].",
+	"references": [
+		"https://doi.org/10.1038/scientificamerican0173-108",
+		"https://proceedings.neurips.cc/paper_files/paper/1994/hash/ef50c335cca9f340bde656363ebd02fd-Abstract.html"
+	],
+	"notes": "multi-objective RL environment",
+	"original": {
+		"language": "Modest"
+	},
+	"groups": [
+		"domain:planning",
+		"family:puddle-world",
+		"language:modest",
+		"suite:mo-rl-environments",
+		"suite:mo-smc-2026"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "Fuel",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Model parameter Fuel"
+		}
+	],
+	"properties": [
+		{
+			"name": "pareto",
+			"type": "multi-objective",
+			"description": "Pareto front of expected accumulated s / Fuel (minimise), expected accumulated puddleScore / Fuel (minimise).",
+			"objectives": [
+				{
+					"description": "expected accumulated s / Fuel",
+					"direction": "min"
+				},
+				{
+					"description": "expected accumulated puddleScore / Fuel",
+					"direction": "min"
+				}
+			]
+		}
+	],
+	"files": [
+		{
+			"file": "puddle-world-river.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:arrays",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"pareto"
+			],
+			"original": {
+				"language": "Modest",
+				"files": [
+					"puddle-world-river.modest"
+				]
+			},
+			"note": "JANI file from the artifact (converted from the Modest model by the authors); the Pareto property was added from the Modest model's property 'Pareto0'."
+		}
+	],
+	"instances": [
+		{
+			"id": "puddle-world-river.30",
+			"parameters": {
+				"Fuel": 30
+			},
+			"files": [
+				"puddle-world-river.jani"
+			],
+			"reference-results": [
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								0.3097479287,
+								0.0
+							]
+						]
+					},
+					"method": "claimed",
+					"date": "2026-06-22",
+					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+				}
+			]
+		},
+		{
+			"id": "puddle-world-river.50",
+			"parameters": {
+				"Fuel": 50
+			},
+			"files": [
+				"puddle-world-river.jani"
+			],
+			"reference-results": [
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								0.2296883499000001,
+								1.187683418381746
+							],
+							[
+								0.2297257731766913,
+								1.1018014434544652
+							],
+							[
+								0.2297291409860317,
+								1.0947482268959332
+							],
+							[
+								0.22975171010363526,
+								1.067963390289166
+							],
+							[
+								0.22978289014670605,
+								1.032056152133797
+							],
+							[
+								0.230960939990011,
+								0.07166354320399826
+							],
+							[
+								0.2310508749836343,
+								0.004897293007028125
+							],
+							[
+								0.23106075189999997,
+								0.0
+							]
+						]
+					},
+					"method": "claimed",
+					"date": "2026-06-22",
+					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+				}
+			]
+		},
+		{
+			"id": "puddle-world-river.500",
+			"parameters": {
+				"Fuel": 500
+			},
+			"files": [
+				"puddle-world-river.jani"
+			]
+		}
+	]
+}

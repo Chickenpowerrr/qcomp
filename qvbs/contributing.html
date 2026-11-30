@@ -5,6 +5,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Contributing – QVBS</title>
 	<link rel="stylesheet" href="site/style.css">
+	<script src="site/theme.js"></script>
 	<script src="site/mail.js" defer></script>
 </head>
 <body>
@@ -16,9 +17,7 @@
 			</a>
 			<nav class="site-nav" aria-label="Site">
 				<a href="./">Models</a>
-				<a href="results.html">Compare runs</a>
 				<a href="contributing.html" aria-current="page">Contributing</a>
-				<a href="DESIGN.md">Design</a>
 				<a href="../benchmarks/index.html">QVBS 1 archive</a>
 			</nav>
 		</div>
@@ -37,9 +36,10 @@
 			<a href="#add">Adding a model</a>
 			<a href="#extensions">Extension and explicit-state files</a>
 			<a href="#results">Reference results and medals</a>
-			<a href="#runs">Adding tool runs</a>
+			<a href="#runs">Adding reference runs</a>
 			<a href="#update">Updating a model</a>
 			<a href="#check">Checking your contribution</a>
+			<a href="#tools">For tool authors</a>
 		</nav>
 
 		<h2 id="submit">How to submit</h2>
@@ -52,9 +52,9 @@
 		<h2 id="requirements">What makes a good model</h2>
 		<p>Every model must be:</p>
 		<ul>
-			<li><strong>Formal</strong>: it has a well-defined semantics as one of the formalisms the set supports (DTMC, CTMC, MDP, CTMDP, MA, PTA, STA, hybrid automata, POMDP, stochastic games, interval MDPs, parametric MCs), and it has at least one quantitative property.</li>
-			<li><strong>Machine-readable</strong>: available as JANI where JANI can express it, otherwise in the usual format for its formalism (e.g. PRISM-games for games). Models that only exist as an explicit state space can be contributed as UMB files. Please also include the original model in its own language.</li>
-			<li><strong>Tested</strong>: at least one tool has analysed at least one instance, documented as a reference result or a tool run.</li>
+			<li><strong>Formal</strong>: it has a well-defined semantics as one of the formalisms the set supports (DTMC, CTMC, MDP, CTMDP, MA, PTA, STA, hybrid automata, POMDP, stochastic games, interval MDPs, parametric MCs and MDPs), and it has at least one quantitative property.</li>
+			<li><strong>Machine-readable</strong>: available as JANI, or as UMB files for explicit-state models and for formalisms JANI cannot express (POMDPs, stochastic games). These are the only formats tools are expected to read. Please also include the original model (PRISM, PRISM-games, Modest, DRN, …): it is kept as the <code>original</code> of the converted file.</li>
+			<li><strong>Tested</strong>: at least one tool has analysed at least one instance, documented as a reference result.</li>
 			<li><strong>Maintained</strong>: you are willing to answer questions about the model and review updates to it for a reasonable number of years.</li>
 		</ul>
 		<p>
@@ -70,7 +70,7 @@
 			<li>Create the folder <code>qvbs/models/&lt;id&gt;/</code> and put the model files there: the JANI (or other) files and the original files.
 				Name files after the id. A file with hard-coded parameter values is named <code>&lt;id&gt;.&lt;value&gt;-&lt;value&gt;….&lt;ext&gt;</code>, with values in the order the parameters are declared.</li>
 			<li>Write <code>model.json</code> next to them. The easiest start is to copy the <code>model.json</code> of a similar model. Every field is documented in <a href="schema/model.schema.json">schema/model.schema.json</a>; the main parts are explained below.</li>
-			<li>Add at least one reference result or tool run.</li>
+			<li>Add at least one reference result, with the reference run that computed it if you have it.</li>
 			<li>Rebuild the catalogue and check everything, as described <a href="#check">below</a>.</li>
 		</ol>
 
@@ -97,32 +97,39 @@
 		"file": "brp.jani", "format": "jani", "requires": ["jani", "jani:derived-operators"],
 		"properties": ["p1"],
 		"original": { "language": "PRISM", "files": ["brp.prism", "brp.props"] },
-		"conversion": { "tool": "Storm-conv", "version": "…", "command": "…" }
+		"conversion": { "tool": "Storm-conv", "version": "…", "command": "storm-conv --prism brp.prism --prop brp.props --tojani brp.jani",
+		                "inputs": ["brp.prism", "brp.props"], "environment": "Docker image movesrwth/stormpy:2.0.0" }
 	}],
 	"instances": [{
 		"id": "brp.16-2",
 		"parameters": { "N": 16, "MAX": 2 },
 		"files": ["brp.jani"],
-		"statistics": [{ "tool": "Storm", "version": "…", "states": 677 }],
+		"characteristics": [{ "tool": "Storm", "version": "…", "states": 677 }],
 		"reference-results": [{ "property": "p1", "value": { "num": "…", "den": "…", "approx": 0.000423 },
-			"method": "exact", "tool": { "name": "Storm", "version": "…", "variant": ["exact"] } }]
+			"method": "exact", "tool": { "name": "Storm", "version": "…", "variant": ["exact"] },
+			"run": "results/Storm.exact.16-2.2018-10-03.json" }]
 	}],
 	"runs": [{ "file": "results/Storm.exact.16-2.2018-10-03.json", "instance": "brp.16-2" }]
 }</code></pre>
 		<ul>
 			<li><strong>Description.</strong> Explain every parameter; write parameter names as <code>`N´</code>. Every reference must be cited in the text as <code>[1]</code>, <code>[2]</code>, …; <code>[0]</code> cites the <code>source</code>, which users are asked to cite when they use the model, so prefer a DOI.</li>
-			<li><strong>Parameters.</strong> <code>open</code> parameters are left undefined in the file and set by the tool; <code>file</code> parameters are hard-coded per file and listed in each file's <code>file-parameter-values</code>.</li>
+			<li><strong>Parameters.</strong> <code>open</code> parameters are left undefined in the file and set by the tool; <code>file</code> parameters are hard-coded per file and listed in each file's <code>file-parameter-values</code>; <code>symbolic</code> parameters (parametric models only) stay symbols and are never set in an instance.</li>
 			<li><strong>Properties.</strong> List every property in the model files, by the name used there. The <code>type</code> is one of <code>prob-reach</code>, <code>exp-steps</code>, <code>exp-time</code>, <code>exp-reward</code>, <code>steady-state-prob</code>, <code>steady-state-reward</code>, optionally followed by <code>-step-bounded</code>, <code>-time-bounded</code>, <code>-reward-bounded</code> or <code>-time-instant</code>; or <code>multi-objective</code>, <code>pareto</code> (with an <code>objectives</code> list) or <code>ltl</code>.</li>
-			<li><strong>Files.</strong> <code>requires</code> lists what a tool must support to read the file: <code>jani</code> plus <code>jani:&lt;feature&gt;</code> for every entry of the JANI <code>features</code> array, or e.g. <code>umb</code>, <code>prism-games</code>. Tools use it to skip files they cannot read.</li>
+			<li><strong>Files.</strong> <code>format</code> is <code>jani</code> or <code>umb</code>. <code>requires</code> lists what a tool must support to read the file: <code>jani</code> plus <code>jani:&lt;feature&gt;</code> for every entry of the JANI <code>features</code> array, or <code>umb</code>. Tools use it to skip files they cannot read. Record the source files in <code>original</code> and how you converted them in <code>conversion</code>: the <code>tool</code> and <code>version</code>, the exact <code>command</code> as you ran it in the model folder, its <code>inputs</code>, and, if you used one, the <code>environment</code> (e.g. <code>"Docker image movesrwth/stormpy:2.0.0"</code>) and the <code>check</code> command you used to verify the result. The website shows these next to the file, so others can regenerate it.</li>
 			<li><strong>Instances.</strong> Provide a few representative parameter valuations, from small to hard. The id is the model id followed by the parameter values in declaration order. List every file that realises the instance.</li>
-			<li id="groups"><strong>Groups.</strong> Add the model to the existing groups that fit, from <a href="groups.json">groups.json</a>: its family, source suite, application domain, challenges and original language. To create a new group, add it to <code>groups.json</code> (id <code>&lt;kind&gt;:&lt;name&gt;</code>, optionally with a <code>parent</code>).</li>
+			<li id="groups"><strong>Groups.</strong> Add the model to the existing groups that fit, from <a href="groups.json">groups.json</a>: its family, suites (where it comes from, and competitions or papers that used it), application domain, challenges and original language. To create a new group, add it to <code>groups.json</code> (id <code>&lt;kind&gt;:&lt;name&gt;</code>, optionally with a <code>parent</code>).</li>
 		</ul>
 
 		<h2 id="extensions">Extension and explicit-state files</h2>
 		<ul>
-			<li><strong>Properties that need an extension</strong>, such as multi-objective properties, go into a separate file so that tools without the extension can still use the model: e.g. <code>brp.multi.jani</code> with <code>"derived-from": "brp.jani"</code> and <code>"requires": ["jani", "jani:tradeoff-properties"]</code>. Its model part must be identical to the original file; the checker enforces this.</li>
+			<li><strong>Properties that need an extension</strong>, such as multi-objective properties, go into a separate file so that tools without the extension can still use the model: e.g. <code>brp.multi.jani</code> with <code>"derived-from": "brp.jani"</code> and <code>"requires": ["jani", "jani:multi-objective-properties"]</code>. Its model part must be identical to the original file; the checker enforces this.
+				Write multi-objective properties in the format Storm reads and writes: add <code>"multi-objective-properties"</code> to the file's <code>features</code>, and use <code>{"op": "Multi", "type": "tradeoff", "properties": [{"exp": …, "opt": "max"}, …]}</code> with one quantitative objective (a <code>Pmax</code>/<code>Pmin</code>/<code>Emax</code>/<code>Emin</code>/<code>Smax</code>/<code>Smin</code> expression) per entry. In <code>model.json</code>, give the property type <code>multi-objective</code> and list its <code>objectives</code>; a reference result is a Pareto curve <code>{"points": [[…], …]}</code>.</li>
 			<li><strong>UMB exports</strong> of selected instances can be added alongside a JANI model: a file entry with <code>"format": "umb"</code>, <code>derived-from</code> the JANI file, a <code>conversion</code> record, and <code>file-parameter-values</code> fixing all parameters; list it in that instance's <code>files</code>.</li>
-			<li><strong>Explicit-state-only models</strong> (no JANI file) are UMB files with one instance per file. Define the properties over the UMB labels and rewards in <code>property-files</code>, in as many languages as you can (PRISM and Modest property syntax at least), using the same property names in each.</li>
+			<li><strong>Explicit-state-only models</strong> (no JANI file) are UMB files with one instance per file. Define the properties over the UMB labels and rewards in <code>property-files</code>, in as many languages as you can (PRISM and Modest property syntax at least), using the same property names in each.
+				If the model comes as a DRN file (Storm's explicit format), convert it to UMB with exact values (<code>storm --explicit-drn model.drn --exact --exportbuild model.umb</code>) and include the DRN file (e.g. as <code>&lt;instance&gt;.drn.gz</code>) as the UMB file's original: <code>"original": { "language": "DRN", "files": ["….drn.gz"] }</code>, just like a PRISM file is the original of a JANI file.</li>
+			<li><strong>Parametric models</strong> (<code>pmc</code>, <code>pmdp</code>) are JANI files whose parameters are undefined constants, e.g. converted from PRISM with <code>storm-conv --prism model.pm --prop model.props --tojani model.jani</code>; mark those parameters <code>"kind": "symbolic"</code>. Give each property a <code>query</code>: <code>{"kind": "solution-function"}</code>, or <code>"feasibility"</code> / <code>"verification"</code> with a <code>threshold</code> and optionally a <code>region</code> (<code>{"p": [0.1, 0.9]}</code>) and <code>"graph-preserving": true</code>. A solution function result is <code>{"function": "…"}</code>; a feasibility result may give the <code>witness</code> valuation.</li>
+			<li><strong>POMDPs</strong> are UMB files, one per instance, e.g. exported from PRISM with <code>storm --prism model.prism --buildfull --exact --buildchoicelab --exportbuild model.umb</code>; provide the properties in <code>property-files</code>. Give reference results as sound bounds <code>{"lower": …, "upper": …}</code>.</li>
+			<li><strong>Stochastic games</strong> are UMB files, one per instance (UMB stores the players and their names), e.g. exported from PRISM-games with <code>storm --prism model.prism --buildfull --exact --exportbuild model.umb</code>; write the properties in PRISM syntax (rPATL) in <code>property-files</code> and give each property its <code>coalition</code>, the players inside <code>&lt;&lt;…&gt;&gt;</code>.</li>
 			<li><strong>Large files</strong> can be hosted elsewhere, preferably on <a href="https://zenodo.org/">Zenodo</a>: use <code>"link": { "url": "https://…", "sha256": "…", "size": … }</code> instead of <code>"file"</code>. The checksum and size are optional but recommended.</li>
 		</ul>
 
@@ -131,7 +138,7 @@
 		<div class="table-scroll"><table>
 			<thead><tr><th>Medal</th><th><code>method</code> (and certificate)</th></tr></thead>
 			<tbody>
-				<tr><td><span class="medal medal-platinum">Platinum</span></td><td><code>verified-pipeline</code>, or any method plus a <code>certificate</code> whose checker is formally verified (<code>"verified": true</code>)</td></tr>
+				<tr><td><span class="medal medal-platinum">Platinum</span></td><td><code>verified-pipeline</code>, or any method plus a <code>certificate</code> whose checker is formally verified (<code>"verified": true</code>). The maintainers add such results for reachability probabilities and expected rewards of DTMCs and MDPs with <code>scripts/certify.py</code>.</td></tr>
 				<tr><td><span class="medal medal-gold">Gold</span></td><td><code>exact</code> (exact arithmetic) or <code>interval-safe-rounding</code> (sound, with outward rounding)</td></tr>
 				<tr><td><span class="medal medal-silver">Silver</span></td><td><code>interval-float</code>: a sound algorithm (interval iteration, sound value iteration, …) in floating point</td></tr>
 				<tr><td><span class="medal medal-bronze">Bronze</span></td><td><code>iterative-unsound</code> (e.g. value iteration with a convergence threshold) or <code>simulation</code></td></tr>
@@ -143,13 +150,13 @@
 			<li>Results from different tools for the same property are welcome: when two tools agree, the result is marked as cross-validated.</li>
 		</ul>
 
-		<h2 id="runs">Adding tool runs</h2>
-		<p>Tool runs document how a tool performed on an instance, for reproducibility and performance comparisons. Use publicly available tools so that runs can be replicated.</p>
+		<h2 id="runs">Adding reference runs</h2>
+		<p>A reference run is the tool run that computed one or more reference results. It documents how they were obtained, so that they can be reproduced. Only reference runs are stored: runs that only measure performance belong in tool papers or competitions such as QComp. Use publicly available tools so that runs can be replicated.</p>
 		<ol>
 			<li>Put the run's <code>.json</code> file and the tool's log into the model's <code>results/</code> folder, named <code>&lt;Tool&gt;.&lt;variant&gt;.&lt;parameter values separated by -&gt;.&lt;YYYY-MM-DD&gt;.json</code> (the variant part is optional), e.g. <code>Storm.exact.16-2.2018-10-03.json</code>.</li>
 			<li>Follow the format of existing runs (<a href="schema/run.schema.json">schema/run.schema.json</a>): state the model version used; give the exact CPU model without frequency or ™/® symbols; write the command as if run from the <code>results/</code> folder with the tool and model files there; give times in seconds with three decimals.</li>
-			<li>If the CPU is new, add it to <a href="cpu-data.json">cpu-data.json</a> with its Passmark ratings; the comparison page uses them to scale times.</li>
-			<li>Add the run to <code>runs</code> in <code>model.json</code> with its instance id, and add any new state counts to the instance's <code>statistics</code> and any new values to its <code>reference-results</code>.</li>
+			<li>If the CPU is new, add it to <a href="cpu-data.json">cpu-data.json</a> with its Passmark ratings; they put the run times of reference runs on different machines in context.</li>
+			<li>Add the values it computed to the instance's <code>reference-results</code>, each with <code>"run"</code> set to the run's file, and add the run to <code>runs</code> in <code>model.json</code> with its instance id. <code>validate.py</code> rejects a run that no reference result names.</li>
 		</ol>
 
 		<h2 id="update">Updating a model</h2>
@@ -157,15 +164,37 @@
 
 		<h2 id="check">Checking your contribution</h2>
 		<p>The scripts need Python 3 and the <code>jsonschema</code> package (<code>pip install -r qvbs/scripts/requirements.txt</code>). From the repository root:</p>
-<pre><code>python qvbs/scripts/build_catalogue.py      <span class="c"># regenerate catalogue.json (commit it too)</span>
+<pre><code>python qvbs/scripts/compute_characteristics.py --models &lt;id&gt;   <span class="c"># optional, needs Docker: characteristics</span>
+python qvbs/scripts/build_catalogue.py      <span class="c"># regenerate catalogue.json (commit it too)</span>
 python qvbs/scripts/validate.py --deep      <span class="c"># must report 0 errors</span>
 python -m http.server 8731                  <span class="c"># then open http://localhost:8731/qvbs/#&lt;id&gt;</span></code></pre>
 		<p>On the website, check that your model's page shows everything correctly and that all links work.</p>
+
+		<h2 id="tools">For tool authors</h2>
+		<p>Everything a tool needs to run the benchmarks is in one file, <a href="catalogue.json" download><code>catalogue.json</code></a> (about 3 MB). It lists every instance with its model, formalism and groups, the files that realise it (a local <code>path</code>, or a <code>url</code> for large external files, with their <code>size</code> in bytes), the capabilities a tool needs to read each file (<code>requires</code>, e.g. <code>jani</code>, <code>jani:derived-operators</code> or <code>umb</code>), the parameter values, the key <code>characteristics</code> (states, transitions, …), and for each property the best reference result with its medal. Paths are relative to the <code>qvbs/</code> folder. The file is regenerated whenever a model changes, and its structure is described by <code>schema/catalogue.schema.json</code>.</p>
+		<p>A tool can pick the instances it supports by their <code>requires</code> lists:</p>
+<pre><code>import json
+cat = json.load(open("qvbs/catalogue.json", encoding="utf-8"))
+for inst in cat["instances"]:
+	for f in inst["files"]:
+		if set(f["requires"]) &lt;= {"jani", "jani:derived-operators"}:   <span class="c"># what my tool supports</span>
+			for p in inst["properties"]:
+				ref = p.get("reference")   <span class="c"># may be absent</span>
+				<span class="c"># run on f["path"] with inst.get("open-parameters", {}) and compare with ref["value"]</span>
+			break</code></pre>
+		<p>To get one file for one instance, open the instance on its model page and use <em>Download a tailored JANI file</em>: choose the properties and the JANI extensions your tool supports, and the parameter values can be filled in. The file is built in your browser from the stored JANI files; values are copied exactly.</p>
+		<p>The <a href="DESIGN.md">design notes</a> explain the data model, the medals and the scripts in detail. Problems found in models that are not fixed yet, such as probabilities that do not sum to one, are listed in <a href="known-issues.md">known issues</a>.</p>
 	</main>
 
 	<footer class="site-footer">
 		<div class="wrap">
 			<p>All models and results are provided under the <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY 4.0</a> license.</p>
+			<p class="footer-links">
+				<a href="contributing.html#tools">For tool authors</a>
+				<a href="catalogue.json" download>Catalogue (JSON, 3 MB)</a>
+				<a href="DESIGN.md">Design notes (Markdown)</a>
+				<a href="known-issues.md">Known issues (Markdown)</a>
+			</p>
 		</div>
 	</footer>
 </body>

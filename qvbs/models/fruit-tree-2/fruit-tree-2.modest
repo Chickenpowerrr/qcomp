@@ -1,0 +1,32 @@
+action a, b;
+
+const int D;
+
+bool finished = false;
+
+transient real a;
+transient real b;
+
+property "Pareto0" = multi(Xmax(S(a), finished), Xmax(S(b), finished));
+
+process State(int state, int depth) {
+    alt {
+        :: when(depth < D) alt {
+            :: a; palt {
+                :0.8: State(2 * state, depth + 1)
+                :0.2: State(2 * state + 1, depth + 1)
+            }
+            :: b; palt {
+                :0.1: State(2 * state, depth + 1)
+                :0.9: State(2 * state + 1, depth + 1)
+            }
+        }
+        :: when(depth >= D) {= finished = true, a = state / pow(2, D-1) - 1, b = 1 -pow(state / pow(2, D-1) - 1, 2)=}; Finished()
+    }
+}
+
+process Finished() {
+   tau; Finished()
+}
+
+State(1, 1)

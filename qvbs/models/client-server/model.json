@@ -1,0 +1,756 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "client-server",
+	"name": "Client-Server Mutual Exclusion Protocol",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2025-11-13",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2025-11-13",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Anvesh Komuravelli"
+		},
+		{
+			"name": "Corina S. Păsăreanu"
+		},
+		{
+			"name": "Edmund M. Clarke"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"source": "https://github.com/tquatmann/qcomp23-multi/tree/main/models/csn",
+	"description": "This model was part of the multi-objective benchmarking suite for QComp 2023 [0]. We consider a client-server protocol with a probabilistic mutual exclusion failure for clients. See [1] for more details",
+	"references": [
+		"https://doi.org/10.1007/978-3-642-31424-7_25"
+	],
+	"notes": "QComp 2023 multi-objective benchmark",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:protocol",
+		"language:prism",
+		"suite:qcomp-2023-multi",
+		"suite:sound-mo-pmc-2026"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"description": "Number of clients",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "qual1",
+			"description": "Whether it is possible to obtain at least as many grants for each client as given.",
+			"type": "multi-objective",
+			"objectives": [
+				{
+					"description": "≥ objective",
+					"direction": "max"
+				},
+				{
+					"description": "≥ objective",
+					"direction": "max"
+				},
+				{
+					"description": "≥ objective",
+					"direction": "max"
+				}
+			]
+		},
+		{
+			"name": "qual2",
+			"description": "Whether it is possible to obtain at least as many grants for each client as given.",
+			"type": "multi-objective",
+			"objectives": [
+				{
+					"description": "≥ objective",
+					"direction": "max"
+				},
+				{
+					"description": "≥ objective",
+					"direction": "max"
+				},
+				{
+					"description": "≥ objective",
+					"direction": "max"
+				}
+			]
+		},
+		{
+			"name": "quant",
+			"description": "The maximum number of grants for client 1 given that each client needs at least as many clients as given.",
+			"type": "multi-objective",
+			"objectives": [
+				{
+					"description": "Smax objective",
+					"direction": "max"
+				},
+				{
+					"description": "≥ objective",
+					"direction": "max"
+				},
+				{
+					"description": "≥ objective",
+					"direction": "max"
+				}
+			]
+		},
+		{
+			"name": "pareto",
+			"description": "The tradeoff between the grants for each client.",
+			"type": "multi-objective",
+			"objectives": [
+				{
+					"description": "Smax objective",
+					"direction": "max"
+				},
+				{
+					"description": "Smax objective",
+					"direction": "max"
+				},
+				{
+					"description": "Smax objective",
+					"direction": "max"
+				}
+			]
+		}
+	],
+	"files": [
+		{
+			"file": "client-server.3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"qual1",
+				"qual2",
+				"quant",
+				"pareto"
+			],
+			"file-parameter-values": {
+				"N": 3
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"client-server.3.prism",
+					"client-server.3.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.11.1 (dev)",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism client-server.3.prism --prop client-server.3.props --tojani client-server.3.jani"
+			}
+		},
+		{
+			"file": "client-server.4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"qual1",
+				"qual2",
+				"quant",
+				"pareto"
+			],
+			"file-parameter-values": {
+				"N": 4
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"client-server.4.prism",
+					"client-server.4.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.11.1 (dev)",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism client-server.4.prism --prop client-server.4.props --tojani client-server.4.jani"
+			}
+		},
+		{
+			"file": "client-server.5.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"qual1",
+				"qual2",
+				"quant",
+				"pareto"
+			],
+			"file-parameter-values": {
+				"N": 5
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"client-server.5.prism",
+					"client-server.5.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.11.1 (dev)",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism client-server.5.prism --prop client-server.5.props --tojani client-server.5.jani"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "client-server.3",
+			"parameters": {
+				"N": 3
+			},
+			"files": [
+				"client-server.3.jani"
+			],
+			"reference-results": [
+				{
+					"property": "qual1",
+					"value": true,
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/client-server/client-server.3.jani --janiproperty qual1 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Storm's result, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "qual2",
+					"value": false,
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/client-server/client-server.3.jani --janiproperty qual2 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Storm's result, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "quant",
+					"value": 0.02499911228,
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/client-server/client-server.3.jani --janiproperty quant --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Storm's result, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								0.00299997732,
+								0.2999999651,
+								0.0299999659
+							],
+							[
+								0.02999995809,
+								0.002999958309,
+								0.2999999559
+							],
+							[
+								0.299999976,
+								0.02999997595,
+								0.002999975945
+							],
+							[
+								0.002999975945,
+								0.02999996415,
+								0.2999999667
+							],
+							[
+								0.2999999651,
+								0.002999975945,
+								0.0299999659
+							],
+							[
+								0.002999975945,
+								0.002999975945,
+								0.299999976
+							],
+							[
+								0.02999997595,
+								0.299999976,
+								0.002999975945
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/client-server/client-server.3.jani --janiproperty pareto --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 184,
+					"transitions": 541,
+					"choices": 439,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 4,
+					"nondeterministic-states": 147,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.108969,
+					"max-branching-entropy": 0.468996,
+					"max-self-loop-probability": 0.0,
+					"sccs": 64,
+					"max-scc-size": 13,
+					"cyclic-sccs": 30,
+					"states-in-cyclic-sccs": 114,
+					"mecs": 38,
+					"max-mec-size": 13,
+					"states-in-mecs": 158,
+					"nontrivial-mecs": 37,
+					"states-in-nontrivial-mecs": 157,
+					"exitable-mecs": 30,
+					"states-in-exitable-mecs": 114,
+					"bfs-depth": 7,
+					"mean-distance": 4.17391
+				}
+			]
+		},
+		{
+			"id": "client-server.4",
+			"parameters": {
+				"N": 4
+			},
+			"files": [
+				"client-server.4.jani"
+			],
+			"reference-results": [
+				{
+					"property": "qual1",
+					"value": true,
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/client-server/client-server.4.jani --janiproperty qual1 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Storm's result, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "qual2",
+					"value": false,
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/client-server/client-server.4.jani --janiproperty qual2 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Storm's result, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "quant",
+					"value": 0.0224990999,
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/client-server/client-server.4.jani --janiproperty quant --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Storm's result, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								0.0001437588724,
+								0.002843838724,
+								0.0001437588724,
+								0.2998526224
+							],
+							[
+								0.0,
+								0.002692598687,
+								0.0296929649,
+								0.2996990935
+							],
+							[
+								0.02977889987,
+								0.2997888981,
+								0.0001437588724,
+								0.0001437588724
+							],
+							[
+								0.0,
+								0.2997982848,
+								0.0,
+								0.02976772435
+							],
+							[
+								0.0001437588724,
+								0.02977987584,
+								0.0001437588724,
+								0.2997879359
+							],
+							[
+								0.002727494342,
+								0.0297308798,
+								0.0001437588724,
+								0.2997374644
+							],
+							[
+								0.0001437588724,
+								0.0001437588724,
+								0.02976750453,
+								0.2997985168
+							],
+							[
+								0.0296947278,
+								0.0,
+								0.002694350486,
+								0.2996983076
+							],
+							[
+								0.02977984499,
+								0.002843838724,
+								0.0001437588724,
+								0.2997879667
+							],
+							[
+								0.2997371898,
+								0.02973068596,
+								0.002727976324,
+								0.0001437588724
+							],
+							[
+								0.299787896,
+								0.0001437588724,
+								0.02977991582,
+								0.0001437588724
+							],
+							[
+								0.2997374587,
+								0.0001437588724,
+								0.02973011729,
+								0.002728279688
+							],
+							[
+								0.002852774811,
+								0.299787896,
+								0.02977991582,
+								0.0001526949597
+							],
+							[
+								0.002712831417,
+								0.0,
+								0.02973640395,
+								0.2997427136
+							],
+							[
+								0.02973725545,
+								0.002710204994,
+								0.2997457311,
+								0.0001437588724
+							],
+							[
+								0.002843838724,
+								0.002843838724,
+								0.2998526224,
+								0.0001437588724
+							],
+							[
+								0.2997946002,
+								0.02976787846,
+								0.001852259213,
+								0.0001437588724
+							],
+							[
+								0.0001437588724,
+								0.02973009518,
+								0.2997364044,
+								0.002729370055
+							],
+							[
+								0.002843838724,
+								0.2998526224,
+								0.002843838724,
+								0.0001437588724
+							],
+							[
+								0.2997984589,
+								0.002843838724,
+								0.0001437588724,
+								0.02976758362
+							],
+							[
+								0.2998526224,
+								0.005543918576,
+								0.002843838724,
+								0.0001437588724
+							],
+							[
+								0.02976857548,
+								0.0001437588724,
+								0.2997975782,
+								0.0
+							],
+							[
+								0.002843838724,
+								0.02976866254,
+								0.2997976574,
+								0.0001437588724
+							],
+							[
+								0.0297375205,
+								0.2997453185,
+								0.002710413262,
+								0.0001437588724
+							],
+							[
+								0.0001526949597,
+								0.0001526949597,
+								0.299787896,
+								0.02977991582
+							],
+							[
+								0.2997419615,
+								0.002717922877,
+								0.02973477434,
+								0.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 0.01
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e2-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/client-server/client-server.4.jani --janiproperty pareto --multiobjective:precision 1e-2 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-2  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 960,
+					"transitions": 3521,
+					"choices": 2785,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 5,
+					"nondeterministic-states": 839,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.123943,
+					"max-branching-entropy": 0.468996,
+					"max-self-loop-probability": 0.0,
+					"sccs": 256,
+					"max-scc-size": 21,
+					"cyclic-sccs": 160,
+					"states-in-cyclic-sccs": 752,
+					"mecs": 176,
+					"max-mec-size": 21,
+					"states-in-mecs": 880,
+					"nontrivial-mecs": 175,
+					"states-in-nontrivial-mecs": 879,
+					"exitable-mecs": 160,
+					"states-in-exitable-mecs": 752,
+					"bfs-depth": 9,
+					"mean-distance": 5.4
+				}
+			]
+		},
+		{
+			"id": "client-server.5",
+			"parameters": {
+				"N": 5
+			},
+			"files": [
+				"client-server.5.jani"
+			],
+			"reference-results": [
+				{
+					"property": "qual1",
+					"value": true,
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/client-server/client-server.5.jani --janiproperty qual1 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Storm's result, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "qual2",
+					"value": false,
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/client-server/client-server.5.jani --janiproperty qual2 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Storm's result, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "quant",
+					"value": 0.02224910539,
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/client-server/client-server.5.jani --janiproperty quant --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Storm's result, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 4864,
+					"transitions": 21121,
+					"choices": 16321,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 4443,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.137931,
+					"max-branching-entropy": 0.468996,
+					"max-self-loop-probability": 0.0,
+					"sccs": 1024,
+					"max-scc-size": 31,
+					"cyclic-sccs": 750,
+					"states-in-cyclic-sccs": 4270,
+					"mecs": 782,
+					"max-mec-size": 31,
+					"states-in-mecs": 4622,
+					"nontrivial-mecs": 781,
+					"states-in-nontrivial-mecs": 4621,
+					"exitable-mecs": 750,
+					"states-in-exitable-mecs": 4270,
+					"bfs-depth": 11,
+					"mean-distance": 6.57895
+				}
+			]
+		}
+	]
+}

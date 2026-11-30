@@ -1,0 +1,258 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "routing",
+	"name": "Routing",
+	"formalism": "pmdp",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the parametric Markov model collection."
+		}
+	],
+	"authors": [
+		{
+			"name": "Sebastian Junges"
+		}
+	],
+	"submitter": {
+		"name": "Sebastian Junges"
+	},
+	"source": "https://github.com/sjunges/parametric-Markov-models",
+	"description": "The model describes routing through a network with four stations. Typical model instances In paper [1], the following combination is used. From the parametric Markov model collection [0] of the QComp 2023 parametric category.",
+	"references": [
+		"Sebastian Junges and Matthijs Spaan, [*Abstraction-Refinement for Hierarchical Probabilistic Models*](https://doi.org/10.1007/978-3-031-13185-1_6), CAV 2022."
+	],
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:protocol",
+		"language:prism",
+		"suite:parametric-markov-models"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "open",
+			"type": "integer",
+			"description": "Model constant N"
+		},
+		{
+			"name": "Z",
+			"kind": "open",
+			"type": "integer",
+			"description": "Model constant Z"
+		},
+		{
+			"name": "M",
+			"kind": "open",
+			"type": "integer",
+			"description": "Model constant M"
+		},
+		{
+			"name": "pA",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Symbolic parameter"
+		},
+		{
+			"name": "pB",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Symbolic parameter"
+		},
+		{
+			"name": "pC",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Symbolic parameter"
+		},
+		{
+			"name": "pD",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Symbolic parameter"
+		}
+	],
+	"properties": [
+		{
+			"name": "feasibility",
+			"type": "exp-reward",
+			"description": "Feasibility query for Rmin>=0.3 [F \"done\"]",
+			"query": {
+				"kind": "feasibility",
+				"graph-preserving": true,
+				"threshold": ">= 0.3"
+			}
+		},
+		{
+			"name": "verification",
+			"type": "exp-reward",
+			"description": "Verification query for Rmin>=0.3 [F \"done\"]",
+			"query": {
+				"kind": "verification",
+				"graph-preserving": true,
+				"threshold": ">= 0.3"
+			}
+		},
+		{
+			"name": "verification2",
+			"type": "exp-reward",
+			"description": "Verification query for Rmin<=0.2 [F \"done\"]",
+			"query": {
+				"kind": "verification",
+				"graph-preserving": true,
+				"threshold": "<= 0.2"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "routing.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"feasibility",
+				"verification",
+				"verification2"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"routing.nm",
+					"routing.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism routing.nm --prop routing.props --tojani routing.jani",
+				"note": "Symbolic parameters are undefined JANI constants. Checked with storm-pars on every instance: same model.",
+				"inputs": [
+					"routing.nm",
+					"routing.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "routing.2-2-2",
+			"parameters": {
+				"N": 2,
+				"Z": 2,
+				"M": 2
+			},
+			"files": [
+				"routing.jani"
+			],
+			"reference-results": [
+				{
+					"property": "feasibility",
+					"value": true,
+					"method": "iterative-unsound",
+					"tool": {
+						"name": "storm-pars",
+						"version": "2.0.0",
+						"command": "storm-pars --mode feasibility --feasibility:method pla --regionbound 0.03 --prism routing.nm --prop routing.props feasibility --constants N=2,Z=2,M=2"
+					},
+					"date": "2026-11-10",
+					"note": "storm-pars feasibility: value 1849.009894 at the witness.",
+					"witness": {
+						"pA": 0.5,
+						"pB": 0.5,
+						"pC": 0.5,
+						"pD": 0.5
+					}
+				},
+				{
+					"property": "verification",
+					"value": true,
+					"method": "interval-float",
+					"tool": {
+						"name": "storm-pars",
+						"version": "2.0.0",
+						"command": "storm-pars --mode verification --regionbound 0.03 --prism routing.nm --prop routing.props verification --constants N=2,Z=2,M=2"
+					},
+					"date": "2026-11-10",
+					"note": "storm-pars parameter lifting: satisfied in the whole region."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-11",
+					"note": "compute_characteristics.py",
+					"states": 49,
+					"transitions": 92,
+					"choices": 55,
+					"initial-states": 1,
+					"parameters": 4,
+					"max-branching": 4,
+					"max-choices": 2,
+					"nondeterministic-states": 6,
+					"parametric-transitions": 56,
+					"sccs": 34,
+					"max-scc-size": 2,
+					"bfs-depth": 9
+				}
+			]
+		},
+		{
+			"id": "routing.8-4-4",
+			"parameters": {
+				"N": 8,
+				"Z": 4,
+				"M": 4
+			},
+			"files": [
+				"routing.jani"
+			],
+			"reference-results": [
+				{
+					"property": "verification2",
+					"value": true,
+					"method": "interval-float",
+					"tool": {
+						"name": "storm-pars",
+						"version": "2.0.0",
+						"command": "storm-pars --mode verification --regionbound 0.03 --prism routing.nm --prop routing.props verification2 --constants N=8,Z=4,M=4"
+					},
+					"date": "2026-11-10",
+					"note": "storm-pars parameter lifting: satisfied in the whole region."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-11",
+					"note": "compute_characteristics.py",
+					"states": 2802,
+					"transitions": 9202,
+					"choices": 3455,
+					"initial-states": 1,
+					"parameters": 4,
+					"max-branching": 16,
+					"max-choices": 2,
+					"nondeterministic-states": 653,
+					"parametric-transitions": 6660,
+					"sccs": 2196,
+					"max-scc-size": 2,
+					"bfs-depth": 21
+				}
+			]
+		}
+	]
+}

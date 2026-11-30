@@ -3,13 +3,18 @@
 	"id": "zeroconf",
 	"name": "IPv4 Zeroconf Protocol",
 	"formalism": "mdp",
-	"version": 1,
-	"date": "2018-10-11",
+	"version": 2,
+	"date": "2026-11-30",
 	"version-history": [
 		{
 			"version": 1,
 			"date": "2018-10-11",
 			"notes": "Initial version."
+		},
+		{
+			"version": 2,
+			"date": "2026-11-30",
+			"notes": "Added the long-run average property lra_default_max of QComp 2023 in the sibling file zeroconf.lra.jani (formerly the separate model zeroconf-lra)."
 		}
 	],
 	"authors": [
@@ -41,12 +46,14 @@
 		"language": "PRISM"
 	},
 	"groups": [
-		"collection:qcomp-2019",
-		"collection:qcomp-2020",
 		"domain:protocol",
 		"family:zeroconf",
 		"language:prism",
-		"suite:prism-benchmark-suite"
+		"suite:practitioners-set-2024",
+		"suite:prism-benchmark-suite",
+		"suite:qcomp-2019",
+		"suite:qcomp-2020",
+		"suite:qcomp-2023-lra"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -79,6 +86,11 @@
 			"name": "correct_min",
 			"description": "The minimum probability of configuring correctly.",
 			"type": "prob-reach"
+		},
+		{
+			"name": "lra_default_max",
+			"type": "steady-state-reward",
+			"description": "Maximal long-run average of reward 'default'."
 		}
 	],
 	"files": [
@@ -106,6 +118,41 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv --prism zeroconf.prism --tojani zeroconf.jani --prop zeroconf.props --globalvars"
 			}
+		},
+		{
+			"file": "zeroconf.lra.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"correct_max",
+				"correct_min",
+				"lra_default_max"
+			],
+			"derived-from": "zeroconf.jani",
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"zeroconf-lra.prism",
+					"zeroconf-lra.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"inputs": [
+					"zeroconf.jani",
+					"zeroconf-lra.prism",
+					"zeroconf-lra.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0",
+				"check": "storm --jani zeroconf.lra.jani --janiproperty <property> --exact --constants N=20,K=4,reset=true",
+				"note": "zeroconf.jani with the long-run average property lra_default_max of QComp 2023 added: the transient reward variable 'default', its value in location 'l' of automaton 'environment', the property, and the feature 'state-exit-rewards' are taken from the JANI file that stormpy 2.0.0 made from zeroconf-lra.prism (PrismProgram.to_jani). Only a reward variable is added, so the model is the same as zeroconf.jani. Checked with Storm 2.0.0 (exact): the same state space and the same values for all original properties as zeroconf.jani; the long-run average value equals the QComp 2023 result."
+			}
 		}
 	],
 	"instances": [
@@ -119,10 +166,29 @@
 			"files": [
 				"zeroconf.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 670
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 670,
+					"transitions": 997,
+					"choices": 827,
+					"initial-states": 1,
+					"max-branching": 6,
+					"min-nonzero-probability": 0.000102526246719,
+					"distinct-probabilities": 5,
+					"sccs": 210,
+					"max-scc-size": 461,
+					"mecs": 23,
+					"max-mec-size": 1,
+					"states-in-mecs": 23,
+					"bfs-depth": 141
 				}
 			],
 			"reference-results": [
@@ -165,6 +231,68 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.20-2-true.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "correct_max",
+					"value": {
+						"num": "65341",
+						"den": "3250265341",
+						"approx": 2.0103281776956928e-05
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani zeroconf.jani --janiproperty correct_max --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants N=20,K=2,reset=true"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (659 states, 803 choices), checked in 0.0 s; certified bounds 65341/3250265341, 65341/3250265341"
+				},
+				{
+					"property": "correct_min",
+					"value": {
+						"num": "6859",
+						"den": "3250206859",
+						"approx": 2.110327218406747e-06
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani zeroconf.jani --janiproperty correct_min --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants N=20,K=2,reset=true"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (659 states, 803 choices), checked in 0.0 s; certified bounds 6859/3250206859, 6859/3250206859"
 				}
 			]
 		},
@@ -176,12 +304,32 @@
 				"reset": true
 			},
 			"files": [
-				"zeroconf.jani"
+				"zeroconf.jani",
+				"zeroconf.lra.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 1088
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 1088,
+					"transitions": 1613,
+					"choices": 1355,
+					"initial-states": 1,
+					"max-branching": 6,
+					"min-nonzero-probability": 0.000102526246719,
+					"distinct-probabilities": 5,
+					"sccs": 342,
+					"max-scc-size": 747,
+					"mecs": 23,
+					"max-mec-size": 1,
+					"states-in-mecs": 23,
+					"bfs-depth": 149
 				}
 			],
 			"reference-results": [
@@ -224,6 +372,25 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.20-4-true.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "lra_default_max",
+					"value": {
+						"num": "23588101",
+						"den": "32502023588101",
+						"approx": 7.257425352628078e-07
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani <file> --janiproperty lra_default_max --exact"
+					},
+					"date": "2026-11-10",
+					"note": "Computed by scripts/import_lra.py for the QComp 2023 LRA benchmark (https://doi.org/10.5281/zenodo.8219191)."
 				}
 			]
 		},
@@ -237,10 +404,29 @@
 			"files": [
 				"zeroconf.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 1506
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 1506,
+					"transitions": 2229,
+					"choices": 1883,
+					"initial-states": 1,
+					"max-branching": 6,
+					"min-nonzero-probability": 0.000102526246719,
+					"distinct-probabilities": 5,
+					"sccs": 474,
+					"max-scc-size": 1033,
+					"mecs": 23,
+					"max-mec-size": 1,
+					"states-in-mecs": 23,
+					"bfs-depth": 157
 				}
 			],
 			"reference-results": [
@@ -296,10 +482,29 @@
 			"files": [
 				"zeroconf.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 1924
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 1924,
+					"transitions": 2845,
+					"choices": 2411,
+					"initial-states": 1,
+					"max-branching": 6,
+					"min-nonzero-probability": 0.000102526246719,
+					"distinct-probabilities": 5,
+					"sccs": 606,
+					"max-scc-size": 1319,
+					"mecs": 23,
+					"max-mec-size": 1,
+					"states-in-mecs": 23,
+					"bfs-depth": 165
 				}
 			],
 			"reference-results": [
@@ -355,10 +560,29 @@
 			"files": [
 				"zeroconf.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 670
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 670,
+					"transitions": 997,
+					"choices": 827,
+					"initial-states": 1,
+					"max-branching": 6,
+					"min-nonzero-probability": 0.00512631233596,
+					"distinct-probabilities": 5,
+					"sccs": 210,
+					"max-scc-size": 461,
+					"mecs": 23,
+					"max-mec-size": 1,
+					"states-in-mecs": 23,
+					"bfs-depth": 141
 				}
 			],
 			"reference-results": [
@@ -414,10 +638,29 @@
 			"files": [
 				"zeroconf.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 1088
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 1088,
+					"transitions": 1613,
+					"choices": 1355,
+					"initial-states": 1,
+					"max-branching": 6,
+					"min-nonzero-probability": 0.00512631233596,
+					"distinct-probabilities": 5,
+					"sccs": 342,
+					"max-scc-size": 747,
+					"mecs": 23,
+					"max-mec-size": 1,
+					"states-in-mecs": 23,
+					"bfs-depth": 149
 				}
 			],
 			"reference-results": [
@@ -473,10 +716,29 @@
 			"files": [
 				"zeroconf.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 1506
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 1506,
+					"transitions": 2229,
+					"choices": 1883,
+					"initial-states": 1,
+					"max-branching": 6,
+					"min-nonzero-probability": 0.00512631233596,
+					"distinct-probabilities": 5,
+					"sccs": 474,
+					"max-scc-size": 1033,
+					"mecs": 23,
+					"max-mec-size": 1,
+					"states-in-mecs": 23,
+					"bfs-depth": 157
 				}
 			],
 			"reference-results": [
@@ -532,10 +794,29 @@
 			"files": [
 				"zeroconf.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 1924
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 1924,
+					"transitions": 2845,
+					"choices": 2411,
+					"initial-states": 1,
+					"max-branching": 6,
+					"min-nonzero-probability": 0.00512631233596,
+					"distinct-probabilities": 5,
+					"sccs": 606,
+					"max-scc-size": 1319,
+					"mecs": 23,
+					"max-mec-size": 1,
+					"states-in-mecs": 23,
+					"bfs-depth": 165
 				}
 			],
 			"reference-results": [
@@ -591,10 +872,29 @@
 			"files": [
 				"zeroconf.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 89586
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 89586,
+					"transitions": 207825,
+					"choices": 164169,
+					"initial-states": 1,
+					"max-branching": 6,
+					"min-nonzero-probability": 0.000102526246719,
+					"distinct-probabilities": 5,
+					"sccs": 29915,
+					"max-scc-size": 59672,
+					"mecs": 3519,
+					"max-mec-size": 1,
+					"states-in-mecs": 3519,
+					"bfs-depth": 316
 				}
 			],
 			"reference-results": [
@@ -650,10 +950,29 @@
 			"files": [
 				"zeroconf.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 307768
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 307768,
+					"transitions": 712132,
+					"choices": 569227,
+					"initial-states": 1,
+					"max-branching": 6,
+					"min-nonzero-probability": 0.000102526246719,
+					"distinct-probabilities": 5,
+					"sccs": 94501,
+					"max-scc-size": 213268,
+					"mecs": 7645,
+					"max-mec-size": 1,
+					"states-in-mecs": 7645,
+					"bfs-depth": 333
 				}
 			],
 			"reference-results": [
@@ -709,7 +1028,7 @@
 			"files": [
 				"zeroconf.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"note": "Storm/dd",
@@ -722,6 +1041,25 @@
 				{
 					"tool": "Storm",
 					"states": 798471
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 798471,
+					"transitions": 1833673,
+					"choices": 1478204,
+					"initial-states": 1,
+					"max-branching": 6,
+					"min-nonzero-probability": 0.000102526246719,
+					"distinct-probabilities": 5,
+					"sccs": 248375,
+					"max-scc-size": 550097,
+					"mecs": 13493,
+					"max-mec-size": 1,
+					"states-in-mecs": 13493,
+					"bfs-depth": 448
 				}
 			],
 			"reference-results": [
@@ -757,7 +1095,7 @@
 			"files": [
 				"zeroconf.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"note": "Storm/dd",
@@ -770,6 +1108,25 @@
 				{
 					"tool": "Storm",
 					"states": 1870338
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 1870338,
+					"transitions": 4245554,
+					"choices": 3443961,
+					"initial-states": 1,
+					"max-branching": 6,
+					"min-nonzero-probability": 0.000102526246719,
+					"distinct-probabilities": 5,
+					"sccs": 629274,
+					"max-scc-size": 1241065,
+					"mecs": 19059,
+					"max-mec-size": 1,
+					"states-in-mecs": 19059,
+					"bfs-depth": 591
 				}
 			],
 			"reference-results": [
@@ -805,10 +1162,29 @@
 			"files": [
 				"zeroconf.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 89586
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 89586,
+					"transitions": 207825,
+					"choices": 164169,
+					"initial-states": 1,
+					"max-branching": 6,
+					"min-nonzero-probability": 0.00512631233596,
+					"distinct-probabilities": 5,
+					"sccs": 29915,
+					"max-scc-size": 59672,
+					"mecs": 3519,
+					"max-mec-size": 1,
+					"states-in-mecs": 3519,
+					"bfs-depth": 316
 				}
 			],
 			"reference-results": [
@@ -864,10 +1240,29 @@
 			"files": [
 				"zeroconf.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 307768
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 307768,
+					"transitions": 712132,
+					"choices": 569227,
+					"initial-states": 1,
+					"max-branching": 6,
+					"min-nonzero-probability": 0.00512631233596,
+					"distinct-probabilities": 5,
+					"sccs": 94501,
+					"max-scc-size": 213268,
+					"mecs": 7645,
+					"max-mec-size": 1,
+					"states-in-mecs": 7645,
+					"bfs-depth": 333
 				}
 			],
 			"reference-results": [
@@ -923,7 +1318,7 @@
 			"files": [
 				"zeroconf.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"note": "Storm/dd",
@@ -936,6 +1331,25 @@
 				{
 					"tool": "Storm",
 					"states": 798471
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 798471,
+					"transitions": 1833673,
+					"choices": 1478204,
+					"initial-states": 1,
+					"max-branching": 6,
+					"min-nonzero-probability": 0.00512631233596,
+					"distinct-probabilities": 5,
+					"sccs": 248375,
+					"max-scc-size": 550097,
+					"mecs": 13493,
+					"max-mec-size": 1,
+					"states-in-mecs": 13493,
+					"bfs-depth": 448
 				}
 			],
 			"reference-results": [
@@ -971,10 +1385,29 @@
 			"files": [
 				"zeroconf.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 1870338
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 1870338,
+					"transitions": 4245554,
+					"choices": 3443961,
+					"initial-states": 1,
+					"max-branching": 6,
+					"min-nonzero-probability": 0.00512631233596,
+					"distinct-probabilities": 5,
+					"sccs": 629274,
+					"max-scc-size": 1241065,
+					"mecs": 19059,
+					"max-mec-size": 1,
+					"states-in-mecs": 19059,
+					"bfs-depth": 591
 				}
 			],
 			"reference-results": [
@@ -1023,121 +1456,72 @@
 	],
 	"runs": [
 		{
-			"file": "results/Storm.20-2-true.2018-10-12.json",
+			"file": "results/Storm.exact.20-2-true.2018-10-17.json",
 			"instance": "zeroconf.20-2-true"
 		},
 		{
-			"file": "results/Storm.20-4-true.2018-10-12.json",
+			"file": "results/Storm.exact.20-4-true.2018-10-17.json",
 			"instance": "zeroconf.20-4-true"
 		},
 		{
-			"file": "results/Storm.20-6-true.2018-10-12.json",
+			"file": "results/Storm.exact.20-6-true.2018-10-17.json",
 			"instance": "zeroconf.20-6-true"
 		},
 		{
-			"file": "results/Storm.20-8-true.2018-10-12.json",
+			"file": "results/Storm.exact.20-8-true.2018-10-17.json",
 			"instance": "zeroconf.20-8-true"
 		},
 		{
-			"file": "results/Storm.1000-2-true.2018-10-12.json",
+			"file": "results/Storm.exact.1000-2-true.2018-10-17.json",
 			"instance": "zeroconf.1000-2-true"
 		},
 		{
-			"file": "results/Storm.1000-4-true.2018-10-12.json",
+			"file": "results/Storm.exact.1000-4-true.2018-10-17.json",
 			"instance": "zeroconf.1000-4-true"
 		},
 		{
-			"file": "results/Storm.1000-6-true.2018-10-12.json",
+			"file": "results/Storm.exact.1000-6-true.2018-10-17.json",
 			"instance": "zeroconf.1000-6-true"
 		},
 		{
-			"file": "results/Storm.1000-8-true.2018-10-12.json",
+			"file": "results/Storm.exact.1000-8-true.2018-10-17.json",
 			"instance": "zeroconf.1000-8-true"
 		},
 		{
-			"file": "results/Storm.exact.20-2-true.2018-10-17.json",
-			"instance": "zeroconf.20-2-true",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.20-4-true.2018-10-17.json",
-			"instance": "zeroconf.20-4-true",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.20-6-true.2018-10-17.json",
-			"instance": "zeroconf.20-6-true",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.20-8-true.2018-10-17.json",
-			"instance": "zeroconf.20-8-true",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.1000-2-true.2018-10-17.json",
-			"instance": "zeroconf.1000-2-true",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.1000-4-true.2018-10-17.json",
-			"instance": "zeroconf.1000-4-true",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.1000-6-true.2018-10-17.json",
-			"instance": "zeroconf.1000-6-true",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.1000-8-true.2018-10-17.json",
-			"instance": "zeroconf.1000-8-true",
-			"reference": true
-		},
-		{
 			"file": "results/Storm.exact.20-2-false.2018-10-17.json",
-			"instance": "zeroconf.20-2-false",
-			"reference": true
+			"instance": "zeroconf.20-2-false"
 		},
 		{
 			"file": "results/Storm.exact.20-4-false.2018-10-17.json",
-			"instance": "zeroconf.20-4-false",
-			"reference": true
+			"instance": "zeroconf.20-4-false"
 		},
 		{
 			"file": "results/Storm.exact.1000-2-false.2018-10-17.json",
-			"instance": "zeroconf.1000-2-false",
-			"reference": true
+			"instance": "zeroconf.1000-2-false"
 		},
 		{
 			"file": "results/Storm.exact.1000-4-false.2018-10-17.json",
-			"instance": "zeroconf.1000-4-false",
-			"reference": true
+			"instance": "zeroconf.1000-4-false"
 		},
 		{
 			"file": "results/Storm.exact.20-6-false.2018-11-22.json",
-			"instance": "zeroconf.20-6-false",
-			"reference": true
+			"instance": "zeroconf.20-6-false"
 		},
 		{
 			"file": "results/Storm.exact.1000-6-false.2018-11-22.json",
-			"instance": "zeroconf.1000-6-false",
-			"reference": true
+			"instance": "zeroconf.1000-6-false"
 		},
 		{
 			"file": "results/Storm.exact.20-8-false.2018-11-22.json",
-			"instance": "zeroconf.20-8-false",
-			"reference": true
+			"instance": "zeroconf.20-8-false"
 		},
 		{
 			"file": "results/Storm.exact.1000-8-false.2018-11-22.json",
-			"instance": "zeroconf.1000-8-false",
-			"reference": true
+			"instance": "zeroconf.1000-8-false"
 		},
 		{
 			"file": "results/Storm.exact.1000-8-false.2018-12-03.json",
-			"instance": "zeroconf.1000-8-false",
-			"reference": true
+			"instance": "zeroconf.1000-8-false"
 		}
 	]
 }

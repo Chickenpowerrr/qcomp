@@ -1,0 +1,171 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "consensus-param",
+	"name": "Randomized Consensus Protocol (Parametric)",
+	"formalism": "pmdp",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the parametric Markov model collection."
+		}
+	],
+	"authors": [
+		{
+			"name": "James Aspnes",
+			"email": "james.aspnes@yale.edu"
+		},
+		{
+			"name": "Maurice Herlihy",
+			"email": "mph@cs.brown.edu"
+		}
+	],
+	"submitter": {
+		"name": "Sebastian Junges"
+	},
+	"source": "https://github.com/sjunges/parametric-Markov-models",
+	"description": "Prism Benchmark Suite Consensus model, adapted as a parametric model. From the parametric Markov model collection [0] of the QComp 2023 parametric category.",
+	"references": [],
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:distributed-algorithms",
+		"family:consensus",
+		"language:prism",
+		"suite:parametric-markov-models"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"type": "integer",
+			"description": "Hard-coded per file"
+		},
+		{
+			"name": "K",
+			"kind": "open",
+			"type": "integer",
+			"description": "Model constant K"
+		},
+		{
+			"name": "p1",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Symbolic parameter"
+		},
+		{
+			"name": "p2",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Symbolic parameter"
+		}
+	],
+	"properties": [
+		{
+			"name": "feasibility",
+			"type": "exp-reward",
+			"description": "Feasibility query for R{\"steps\"}min=? [ F \"finished\" ]",
+			"query": {
+				"kind": "feasibility",
+				"graph-preserving": true
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "consensus2.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"feasibility"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"consensus2.nm",
+					"consensus-param.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism consensus2.nm --prop consensus-param.props --tojani consensus2.jani",
+				"note": "Symbolic parameters are undefined JANI constants. Checked with storm-pars on every instance: same model.",
+				"inputs": [
+					"consensus2.nm",
+					"consensus-param.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"file-parameter-values": {
+				"N": 2
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "consensus-param.2-2",
+			"parameters": {
+				"N": 2,
+				"K": 2
+			},
+			"files": [
+				"consensus2.jani"
+			],
+			"reference-results": [
+				{
+					"property": "feasibility",
+					"value": {
+						"num": "7186582427949757",
+						"den": "562949953421312",
+						"approx": 12.765934847802209
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "storm-pars",
+						"version": "2.0.0",
+						"command": "storm-pars --mode feasibility --feasibility:method pla --direction min --guarantee 0.01 rel --regionbound 0.03 --prism consensus2.nm --prop consensus-param.props feasibility --constants K=2"
+					},
+					"date": "2026-11-10",
+					"note": "storm-pars feasibility (parameter lifting): optimum within the requested guarantee, attained at the witness.",
+					"witness": {
+						"p1": 0.969999971985817,
+						"p2": 0.969999971985817
+					}
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 272,
+					"transitions": 492,
+					"choices": 400,
+					"initial-states": 1,
+					"parameters": 2,
+					"max-branching": 2,
+					"max-choices": 2,
+					"nondeterministic-states": 128,
+					"parametric-transitions": 184,
+					"sccs": 55,
+					"max-scc-size": 118,
+					"cyclic-sccs": 5,
+					"states-in-cyclic-sccs": 222,
+					"bfs-depth": 36,
+					"mean-distance": 15.3603
+				}
+			]
+		}
+	]
+}

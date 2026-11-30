@@ -1,0 +1,478 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "investors-game",
+	"name": "Futures Market Investors (Game)",
+	"formalism": "smg",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the QComp 2023 stochastic games category."
+		}
+	],
+	"authors": [
+		{
+			"name": "Tobias Meggendorfer"
+		}
+	],
+	"submitter": {
+		"name": "Tobias Meggendorfer"
+	},
+	"source": "https://doi.org/10.5281/zenodo.7831409",
+	"description": "Turn-based stochastic game from the QComp 2023 stochastic games category [0], in PRISM-games format.",
+	"references": [],
+	"original": {
+		"language": "PRISM-games"
+	},
+	"groups": [
+		"domain:planning",
+		"family:futures-market",
+		"suite:qcomp-2023-games"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"type": "integer",
+			"description": "Model parameter N"
+		},
+		{
+			"name": "vmax",
+			"kind": "file",
+			"type": "integer",
+			"description": "Model parameter vmax"
+		}
+	],
+	"properties": [
+		{
+			"name": "greater",
+			"type": "prob-reach",
+			"description": "<<investor1>> Pmax=? [ F (\"done1\"&v>5) ]",
+			"coalition": [
+				"investor1"
+			]
+		}
+	],
+	"files": [
+		{
+			"file": "investors-game.2-10.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"greater"
+			],
+			"property-files": [
+				{
+					"file": "greater.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"vmax": 10
+			},
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"investors2.prism",
+					"greater.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism investors2.prism --prop greater.props --buildfull --exact --exportbuild investors-game.2-10.umb --constants vmax=10",
+				"note": "Exact (rational) values. Checked by reading the UMB file back: same model information.",
+				"check": "storm --explicit-umb investors-game.2-10.umb --exact",
+				"inputs": [
+					"investors2.prism",
+					"greater.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		},
+		{
+			"file": "investors-game.2-20.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"greater"
+			],
+			"property-files": [
+				{
+					"file": "greater.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"vmax": 20
+			},
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"investors2.prism",
+					"greater.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism investors2.prism --prop greater.props --buildfull --exact --exportbuild investors-game.2-20.umb --constants vmax=20",
+				"note": "Exact (rational) values. Checked by reading the UMB file back: same model information.",
+				"check": "storm --explicit-umb investors-game.2-20.umb --exact",
+				"inputs": [
+					"investors2.prism",
+					"greater.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		},
+		{
+			"file": "investors-game.2-40.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"greater"
+			],
+			"property-files": [
+				{
+					"file": "greater.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"vmax": 40
+			},
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"investors2.prism",
+					"greater.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism investors2.prism --prop greater.props --buildfull --exact --exportbuild investors-game.2-40.umb --constants vmax=40",
+				"note": "Exact (rational) values. Checked by reading the UMB file back: same model information.",
+				"check": "storm --explicit-umb investors-game.2-40.umb --exact",
+				"inputs": [
+					"investors2.prism",
+					"greater.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		},
+		{
+			"file": "investors-game.3-10.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"greater"
+			],
+			"property-files": [
+				{
+					"file": "greater.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"vmax": 10
+			},
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"investors3.prism",
+					"greater.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism investors3.prism --prop greater.props --buildfull --exact --exportbuild investors-game.3-10.umb --constants vmax=10",
+				"note": "Exact (rational) values. Checked by reading the UMB file back: same model information.",
+				"check": "storm --explicit-umb investors-game.3-10.umb --exact",
+				"inputs": [
+					"investors3.prism",
+					"greater.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		},
+		{
+			"file": "investors-game.3-20.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"greater"
+			],
+			"property-files": [
+				{
+					"file": "greater.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"vmax": 20
+			},
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"investors3.prism",
+					"greater.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism investors3.prism --prop greater.props --buildfull --exact --exportbuild investors-game.3-20.umb --constants vmax=20",
+				"note": "Exact (rational) values. Checked by reading the UMB file back: same model information.",
+				"check": "storm --explicit-umb investors-game.3-20.umb --exact",
+				"inputs": [
+					"investors3.prism",
+					"greater.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "investors-game.2-10",
+			"parameters": {
+				"N": 2,
+				"vmax": 10
+			},
+			"files": [
+				"investors-game.2-10.umb"
+			],
+			"reference-results": [
+				{
+					"property": "greater",
+					"value": 0.480298005,
+					"method": "interval-float",
+					"tool": {
+						"name": "PET",
+						"variant": [
+							"ssg",
+							"precision 1e-6"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409).",
+					"precision": {
+						"absolute": 1e-06
+					}
+				},
+				{
+					"property": "greater",
+					"value": 0.480298005,
+					"method": "interval-float",
+					"tool": {
+						"name": "PRISM-games",
+						"variant": [
+							"explicit",
+							"interval iteration"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409)."
+				}
+			]
+		},
+		{
+			"id": "investors-game.2-20",
+			"parameters": {
+				"N": 2,
+				"vmax": 20
+			},
+			"files": [
+				"investors-game.2-20.umb"
+			],
+			"reference-results": [
+				{
+					"property": "greater",
+					"value": 0.6255484924548457,
+					"method": "interval-float",
+					"tool": {
+						"name": "PET",
+						"variant": [
+							"ssg",
+							"precision 1e-6"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409).",
+					"precision": {
+						"absolute": 1e-06
+					}
+				},
+				{
+					"property": "greater",
+					"value": 0.6255483772305431,
+					"method": "interval-float",
+					"tool": {
+						"name": "PRISM-games",
+						"variant": [
+							"explicit",
+							"interval iteration"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409)."
+				}
+			]
+		},
+		{
+			"id": "investors-game.2-40",
+			"parameters": {
+				"N": 2,
+				"vmax": 40
+			},
+			"files": [
+				"investors-game.2-40.umb"
+			],
+			"reference-results": [
+				{
+					"property": "greater",
+					"value": 0.6938669163621677,
+					"method": "interval-float",
+					"tool": {
+						"name": "PET",
+						"variant": [
+							"ssg",
+							"precision 1e-6"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409).",
+					"precision": {
+						"absolute": 1e-06
+					}
+				},
+				{
+					"property": "greater",
+					"value": 0.6938669023525189,
+					"method": "interval-float",
+					"tool": {
+						"name": "PRISM-games",
+						"variant": [
+							"explicit",
+							"interval iteration"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409)."
+				}
+			]
+		},
+		{
+			"id": "investors-game.3-10",
+			"parameters": {
+				"N": 3,
+				"vmax": 10
+			},
+			"files": [
+				"investors-game.3-10.umb"
+			],
+			"reference-results": [
+				{
+					"property": "greater",
+					"value": 0.47074007470049994,
+					"method": "interval-float",
+					"tool": {
+						"name": "PET",
+						"variant": [
+							"ssg",
+							"precision 1e-6"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409).",
+					"precision": {
+						"absolute": 1e-06
+					}
+				},
+				{
+					"property": "greater",
+					"value": 0.47074007470049994,
+					"method": "interval-float",
+					"tool": {
+						"name": "PRISM-games",
+						"variant": [
+							"explicit",
+							"interval iteration"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409)."
+				}
+			]
+		},
+		{
+			"id": "investors-game.3-20",
+			"parameters": {
+				"N": 3,
+				"vmax": 20
+			},
+			"files": [
+				"investors-game.3-20.umb"
+			],
+			"reference-results": [
+				{
+					"property": "greater",
+					"value": 0.5520777796579528,
+					"method": "interval-float",
+					"tool": {
+						"name": "PET",
+						"variant": [
+							"ssg",
+							"precision 1e-6"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409).",
+					"precision": {
+						"absolute": 1e-06
+					}
+				},
+				{
+					"property": "greater",
+					"value": 0.5520777631607943,
+					"method": "interval-float",
+					"tool": {
+						"name": "PRISM-games",
+						"variant": [
+							"explicit",
+							"interval iteration"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409)."
+				}
+			]
+		}
+	]
+}

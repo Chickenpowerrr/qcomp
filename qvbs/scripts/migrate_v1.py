@@ -31,8 +31,7 @@ LICENSE = "CC-BY-4.0"
 
 KINDS = [
 	{"id": "family", "name": "Family", "description": "Variants of the same system: different abstractions, formalisms or extensions of one case study."},
-	{"id": "suite", "name": "Source suite", "description": "The benchmark suite or case-study collection a model was taken from."},
-	{"id": "collection", "name": "Collection", "description": "Curated selections of instances, e.g. those used in a competition."},
+	{"id": "suite", "name": "Suite", "description": "The benchmark suite, case-study collection, competition or paper benchmark set a model comes from or is part of."},
 	{"id": "domain", "name": "Application domain", "description": "The kind of system that is modelled."},
 	{"id": "challenge", "name": "Challenge", "description": "What makes the model interesting or hard for tools."},
 	{"id": "language", "name": "Original language", "description": "The modelling language the model was originally written in."},
@@ -68,8 +67,8 @@ LANGUAGES = {  # v1 'original' -> (group id, display name, parent)
 }
 
 COLLECTIONS = [
-	("collection:qcomp-2019", "QComp 2019", "Instances used in the performance evaluation of QComp 2019.", "competition/2019/benchmarks.html", "https://qcomp.org/competition/2019/"),
-	("collection:qcomp-2020", "QComp 2020", "Instances used in the performance evaluation of QComp 2020.", "competition/2020/benchmarks.html", "https://qcomp.org/competition/2020/"),
+	("suite:qcomp-2019", "QComp 2019", "Instances used in the performance evaluation of QComp 2019.", "competition/2019/benchmarks.html", "https://qcomp.org/competition/2019/"),
+	("suite:qcomp-2020", "QComp 2020", "Instances used in the performance evaluation of QComp 2020.", "competition/2020/benchmarks.html", "https://qcomp.org/competition/2020/"),
 ]
 
 DOMAINS = {
@@ -195,9 +194,11 @@ class Report:
 			f.write("\n".join(lines) + "\n")
 
 
-def migrate_model(entry, groups_of, report, counts):
-	short, v1_dir = entry["short"], os.path.join(V1_ROOT, entry["path"])
-	m = load_json(os.path.join(v1_dir, "index.json"))
+def migrate_model(entry, groups_of, report, counts, v1_root=V1_ROOT, index=None):
+	"""Convert one QVBS 1 model folder (v1_root/<type>/<short>) into qvbs/models/<short>. Also used by import_pguide.py,
+	which passes a corrected copy of the folder's index.json as 'index'."""
+	short, v1_dir = entry["short"], os.path.join(v1_root, entry["path"])
+	m = index if index is not None else load_json(os.path.join(v1_dir, "index.json"))
 	out_dir = os.path.join(QVBS_ROOT, "models", short)
 
 	# Copy everything except the v1 metadata file.
@@ -261,7 +262,7 @@ def migrate_model(entry, groups_of, report, counts):
 				report.add("Instances with unset parameters", "`%s/%s`: %s not set" % (short, f["file"], ", ".join(missing)))
 			inst = {"id": instance_id(short, param_names, valuation), "parameters": {p: valuation[p] for p in param_names if p in valuation}, "files": [f["file"]]}
 			if opv.get("states"):
-				inst["statistics"] = statistics_from_states(opv["states"])
+				inst["characteristics"] = statistics_from_states(opv["states"])
 			refs = []
 			for r in opv.get("results", []):
 				counts["reference values"][0] += 1
@@ -333,8 +334,9 @@ def migrate_model(entry, groups_of, report, counts):
 	groups = list(groups_of.get(short, []))
 	if m.get("part-of"):
 		groups.append(SUITES[m["part-of"]["name"]])
-	groups.append(LANGUAGES[m["original"]][0])
-	if any(s.get("states") == "∞" for i in instances for s in i.get("statistics", [])):
+	if m["original"] in LANGUAGES:
+		groups.append(LANGUAGES[m["original"]][0])
+	if any(s.get("states") == "∞" for i in instances for s in i.get("characteristics", [])):
 		groups.append(INFINITE_STATE[0])
 
 	model = collections.OrderedDict()
@@ -355,7 +357,11 @@ def migrate_model(entry, groups_of, report, counts):
 			prev = v
 		model["version-history"] = history
 	model["authors"] = [parse_person(a) for a in as_list(m["author"])]
-	model["submitter"] = parse_person(m["submitter"])
+	if m.get("submitter"):
+		model["submitter"] = parse_person(m["submitter"])
+	else:
+		model["submitter"] = model["authors"][0]
+		report.add("Metadata to complete", "`%s`: no submitter; set to the first author (%s)" % (short, model["authors"][0]["name"]))
 	model["source"] = m["source"]
 	model["description"] = m["description"]
 	for key in ("references", "notes", "challenge"):
@@ -388,6 +394,12 @@ def main():
 	if os.path.exists(models_dir):
 		if not args.force:
 			sys.exit("qvbs/models already exists; pass --force to regenerate it from benchmarks/ (hand edits in qvbs/models are lost).")
+		# Data that did not come from QVBS 1 (e.g. computed statistics, which carry a date) would be lost.
+		for mid in sorted(os.listdir(models_dir)):
+			path = os.path.join(models_dir, mid, "model.json")
+			if os.path.exists(path) and any("date" in s for i in load_json(path)["instances"] for s in i.get("characteristics", [])):
+				sys.exit("qvbs/models/%s contains data added after the migration (e.g. computed statistics); refusing to overwrite it. "
+					"The migration is a one-time step; edit qvbs/models directly instead." % mid)
 		shutil.rmtree(models_dir)
 
 	index = load_json(os.path.join(V1_ROOT, "index.json"))
@@ -428,7 +440,7 @@ def main():
 			g["parent"] = SUITE_PARENT_OF[gid]
 		groups.append(g)
 	for gid, name, desc, page, url in COLLECTIONS:
-		groups.append({"id": gid, "kind": "collection", "name": name, "description": desc, "url": url})
+		groups.append({"id": gid, "kind": "suite", "name": name, "description": desc, "url": url})
 	for table in (FAMILIES, DOMAINS, CHALLENGES):
 		for gid, (name, members) in table.items():
 			groups.append({"id": gid, "kind": gid.split(":")[0], "name": name})

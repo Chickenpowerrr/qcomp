@@ -41,12 +41,14 @@
 		"language": "PRISM"
 	},
 	"groups": [
-		"collection:qcomp-2019",
-		"collection:qcomp-2020",
 		"domain:protocol",
 		"family:wlan",
 		"language:prism",
-		"suite:prism-benchmark-suite"
+		"suite:practitioners-set-2024",
+		"suite:prism-benchmark-suite",
+		"suite:qcomp-2019",
+		"suite:qcomp-2020",
+		"suite:sound-mo-pmc-2026"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -98,6 +100,45 @@
 			"name": "time_min",
 			"description": "Minimum expected time for both stations to send correctly.",
 			"type": "exp-reward"
+		},
+		{
+			"name": "multi_pos",
+			"type": "multi-objective",
+			"description": "The tradeoff between desired properties `cost_min´ and `time_min´.",
+			"objectives": [
+				{
+					"property": "cost_min",
+					"direction": "min"
+				},
+				{
+					"property": "time_min",
+					"direction": "min"
+				}
+			]
+		},
+		{
+			"name": "multi_neg",
+			"type": "multi-objective",
+			"description": "The tradeoff between undesired properties `collisions´, `cost_max´, `num_collisions´, and `time_max´.",
+			"objectives": [
+				{
+					"property": "cost_max",
+					"direction": "max"
+				},
+				{
+					"property": "num_collisions",
+					"direction": "max"
+				},
+				{
+					"property": "time_max",
+					"direction": "max"
+				}
+			]
+		},
+		{
+			"name": "lra_collisions_min",
+			"type": "steady-state-reward",
+			"description": "Minimal long-run average of reward 'collisions'. From the QComp 2023 LRA category."
 		}
 	],
 	"files": [
@@ -218,7 +259,8 @@
 				"num_collisions",
 				"sent",
 				"time_max",
-				"time_min"
+				"time_min",
+				"lra_collisions_min"
 			],
 			"file-parameter-values": {
 				"MAX_BACKOFF": 3
@@ -338,6 +380,181 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv --prism wlan.6.prism --tojani wlan.6.jani --prop wlan.props --globalvars"
 			}
+		},
+		{
+			"file": "wlan.0.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"collisions",
+				"cost_max",
+				"cost_min",
+				"num_collisions",
+				"sent",
+				"time_max",
+				"time_min",
+				"multi_pos",
+				"multi_neg"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 0
+			},
+			"note": "The FM 2026 artifact's version of wlan.0.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from wlan.0.jani."
+		},
+		{
+			"file": "wlan.1.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"collisions",
+				"cost_max",
+				"cost_min",
+				"num_collisions",
+				"sent",
+				"time_max",
+				"time_min",
+				"multi_pos",
+				"multi_neg"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 1
+			},
+			"note": "The FM 2026 artifact's version of wlan.1.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from wlan.1.jani."
+		},
+		{
+			"file": "wlan.2.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"collisions",
+				"cost_max",
+				"cost_min",
+				"num_collisions",
+				"sent",
+				"time_max",
+				"time_min",
+				"multi_pos",
+				"multi_neg"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 2
+			},
+			"note": "The FM 2026 artifact's version of wlan.2.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from wlan.2.jani."
+		},
+		{
+			"file": "wlan.3.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"collisions",
+				"cost_max",
+				"cost_min",
+				"num_collisions",
+				"sent",
+				"time_max",
+				"time_min",
+				"multi_pos",
+				"multi_neg"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 3
+			},
+			"note": "The FM 2026 artifact's version of wlan.3.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from wlan.3.jani."
+		},
+		{
+			"file": "wlan.4.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"collisions",
+				"cost_max",
+				"cost_min",
+				"num_collisions",
+				"sent",
+				"time_max",
+				"time_min",
+				"multi_pos",
+				"multi_neg"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 4
+			},
+			"note": "The FM 2026 artifact's version of wlan.4.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from wlan.4.jani."
+		},
+		{
+			"file": "wlan.5.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"collisions",
+				"cost_max",
+				"cost_min",
+				"num_collisions",
+				"sent",
+				"time_max",
+				"time_min",
+				"multi_pos",
+				"multi_neg"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 5
+			},
+			"note": "The FM 2026 artifact's version of wlan.5.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from wlan.5.jani."
+		},
+		{
+			"file": "wlan.6.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"collisions",
+				"cost_max",
+				"cost_min",
+				"num_collisions",
+				"sent",
+				"time_max",
+				"time_min",
+				"multi_pos",
+				"multi_neg"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 6
+			},
+			"note": "The FM 2026 artifact's version of wlan.6.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from wlan.6.jani."
 		}
 	],
 	"instances": [
@@ -348,12 +565,71 @@
 				"COL": 0
 			},
 			"files": [
-				"wlan.0.jani"
+				"wlan.0.jani",
+				"wlan.0.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 2954
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 2954,
+					"transitions": 5202,
+					"choices": 3972,
+					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "collisions",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "cost",
+							"max": 1000.0,
+							"negative": false,
+							"min": 50.0,
+							"ratio": 20.0
+						},
+						{
+							"name": "time",
+							"max": 50.0,
+							"negative": false,
+							"min": 50.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1000.0,
+					"reward-ratio": 20.0,
+					"max-branching": 16,
+					"max-choices": 3,
+					"nondeterministic-states": 995,
+					"min-nonzero-probability": 0.0625,
+					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.082578,
+					"max-branching-entropy": 4.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 2160,
+					"max-scc-size": 795,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 795,
+					"mecs": 1,
+					"max-mec-size": 1,
+					"states-in-mecs": 1,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 44,
+					"mean-distance": 28.239
 				}
 			],
 			"reference-results": [
@@ -480,6 +756,236 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.0-0.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								7625.0,
+								1325.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/wlan/wlan.0.jani --janiproperty multi_pos --constants COL=0 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "multi_neg",
+					"value": {
+						"points": [
+							[
+								27972.85714,
+								1.219047619,
+								3791.904762
+							],
+							[
+								28000.95694,
+								1.224880383,
+								3764.593301
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/wlan/wlan.0.jani --janiproperty multi_neg --constants COL=0 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "collisions",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani wlan.0.jani --janiproperty collisions --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants COL=0"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (1 states, 1 choices), checked in 0.0 s; certified bounds 1, 1"
+				},
+				{
+					"property": "cost_max",
+					"value": {
+						"num": "5852200",
+						"den": "209",
+						"approx": 28000.956937799045
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani wlan.0.jani --janiproperty cost_max --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants COL=0"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (2954 states, 3972 choices), checked in 0.1 s; certified bounds 5852200/209, 5852200/209"
+				},
+				{
+					"property": "cost_min",
+					"value": 7625,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani wlan.0.jani --janiproperty cost_min --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants COL=0"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (2954 states, 3972 choices), checked in 0.1 s; certified bounds 7625, 7625"
+				},
+				{
+					"property": "num_collisions",
+					"value": {
+						"num": "256",
+						"den": "209",
+						"approx": 1.2248803827751196
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani wlan.0.jani --janiproperty num_collisions --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants COL=0"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (2954 states, 3972 choices), checked in 0.1 s; certified bounds 256/209, 256/209"
+				},
+				{
+					"property": "time_max",
+					"value": {
+						"num": "79630",
+						"den": "21",
+						"approx": 3791.904761904762
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani wlan.0.jani --janiproperty time_max --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants COL=0"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (2954 states, 3972 choices), checked in 0.1 s; certified bounds 79630/21, 79630/21"
+				},
+				{
+					"property": "time_min",
+					"value": 1325,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani wlan.0.jani --janiproperty time_min --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants COL=0"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (2954 states, 3972 choices), checked in 0.1 s; certified bounds 1325, 1325"
 				}
 			]
 		},
@@ -490,12 +996,32 @@
 				"COL": 0
 			},
 			"files": [
-				"wlan.1.jani"
+				"wlan.1.jani",
+				"wlan.1.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 8625
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 8625,
+					"transitions": 16196,
+					"choices": 11356,
+					"initial-states": 1,
+					"max-branching": 16,
+					"min-nonzero-probability": 0.0625,
+					"distinct-probabilities": 3,
+					"sccs": 7012,
+					"max-scc-size": 1614,
+					"mecs": 1,
+					"max-mec-size": 1,
+					"states-in-mecs": 1,
+					"bfs-depth": 69
 				}
 			],
 			"reference-results": [
@@ -622,6 +1148,67 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.1-0.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								7625.0,
+								1325.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/wlan/wlan.1.jani --janiproperty multi_pos --constants COL=0 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "multi_neg",
+					"value": {
+						"points": [
+							[
+								223715.6754,
+								1.197849462,
+								3865.137769
+							],
+							[
+								228206.3072,
+								1.202368138,
+								3839.353471
+							],
+							[
+								227993.8949,
+								1.202150538,
+								3844.432544
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/wlan/wlan.1.jani --janiproperty multi_neg --constants COL=0 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -632,12 +1219,32 @@
 				"COL": 0
 			},
 			"files": [
-				"wlan.2.jani"
+				"wlan.2.jani",
+				"wlan.2.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 28480
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 28480,
+					"transitions": 57164,
+					"choices": 36982,
+					"initial-states": 1,
+					"max-branching": 16,
+					"min-nonzero-probability": 0.0625,
+					"distinct-probabilities": 4,
+					"sccs": 25229,
+					"max-scc-size": 3252,
+					"mecs": 1,
+					"max-mec-size": 1,
+					"states-in-mecs": 1,
+					"bfs-depth": 94
 				}
 			],
 			"reference-results": [
@@ -764,6 +1371,72 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.2-0.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								7625.0,
+								1325.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/wlan/wlan.2.jani --janiproperty multi_pos --constants COL=0 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "multi_neg",
+					"value": {
+						"points": [
+							[
+								222867.9246,
+								1.196984607,
+								3881.809883
+							],
+							[
+								227315.3246,
+								1.201459467,
+								3856.587303
+							],
+							[
+								227311.2061,
+								1.201454893,
+								3857.040444
+							],
+							[
+								227127.7147,
+								1.201266881,
+								3861.467095
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/wlan/wlan.2.jani --janiproperty multi_neg --constants COL=0 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -774,12 +1447,32 @@
 				"COL": 0
 			},
 			"files": [
-				"wlan.3.jani"
+				"wlan.3.jani",
+				"wlan.3.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 96302
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 96302,
+					"transitions": 204576,
+					"choices": 123730,
+					"initial-states": 1,
+					"max-branching": 16,
+					"min-nonzero-probability": 0.0625,
+					"distinct-probabilities": 5,
+					"sccs": 89775,
+					"max-scc-size": 6528,
+					"mecs": 1,
+					"max-mec-size": 1,
+					"states-in-mecs": 1,
+					"bfs-depth": 119
 				}
 			],
 			"reference-results": [
@@ -906,6 +1599,77 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.3-0.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								7625.0,
+								1325.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/wlan/wlan.3.jani --janiproperty multi_pos --constants COL=0 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "multi_neg",
+					"value": {
+						"points": [
+							[
+								227293.3092,
+								1.201435322,
+								3858.705091
+							],
+							[
+								227110.0062,
+								1.201247516,
+								3863.114219
+							],
+							[
+								227297.1415,
+								1.201439579,
+								3858.281841
+							],
+							[
+								222850.5929,
+								1.196965654,
+								3883.421961
+							],
+							[
+								227297.1717,
+								1.20143963,
+								3858.261302
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/wlan/wlan.3.jani --janiproperty multi_neg --constants COL=0 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -916,12 +1680,32 @@
 				"COL": 0
 			},
 			"files": [
-				"wlan.4.jani"
+				"wlan.4.jani",
+				"wlan.4.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 345000
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 345000,
+					"transitions": 762252,
+					"choices": 440206,
+					"initial-states": 1,
+					"max-branching": 16,
+					"min-nonzero-probability": 0.0625,
+					"distinct-probabilities": 5,
+					"sccs": 331921,
+					"max-scc-size": 13080,
+					"mecs": 1,
+					"max-mec-size": 1,
+					"states-in-mecs": 1,
+					"bfs-depth": 144
 				}
 			],
 			"reference-results": [
@@ -1048,6 +1832,82 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.4-0.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								7625.0,
+								1325.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/wlan/wlan.4.jani --janiproperty multi_pos --constants COL=0 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "multi_neg",
+					"value": {
+						"points": [
+							[
+								227109.8643,
+								1.201247296,
+								3863.191754
+							],
+							[
+								222850.454,
+								1.196965439,
+								3883.497847
+							],
+							[
+								93055.05976,
+								1.201439406,
+								2419.585373
+							],
+							[
+								227297.0264,
+								1.201439405,
+								3858.340762
+							],
+							[
+								227293.1658,
+								1.2014351,
+								3858.783451
+							],
+							[
+								227296.9973,
+								1.201439356,
+								3858.360614
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/wlan/wlan.4.jani --janiproperty multi_neg --constants COL=0 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -1058,12 +1918,32 @@
 				"COL": 0
 			},
 			"files": [
-				"wlan.5.jani"
+				"wlan.5.jani",
+				"wlan.5.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 1295218
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 1295218,
+					"transitions": 2929960,
+					"choices": 1646074,
+					"initial-states": 1,
+					"max-branching": 32,
+					"min-nonzero-probability": 0.03125,
+					"distinct-probabilities": 6,
+					"sccs": 1269035,
+					"max-scc-size": 26184,
+					"mecs": 1,
+					"max-mec-size": 1,
+					"states-in-mecs": 1,
+					"bfs-depth": 169
 				}
 			],
 			"reference-results": [
@@ -1190,6 +2070,82 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.5-0.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								7625.0,
+								1325.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/wlan/wlan.5.jani --janiproperty multi_pos --constants COL=0 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "multi_neg",
+					"value": {
+						"points": [
+							[
+								93055.06095,
+								1.201439404,
+								2419.587079
+							],
+							[
+								222850.4545,
+								1.196965438,
+								3883.499625
+							],
+							[
+								227109.8649,
+								1.201247295,
+								3863.193571
+							],
+							[
+								227297.027,
+								1.201439404,
+								3858.342612
+							],
+							[
+								227293.1663,
+								1.201435099,
+								3858.785287
+							],
+							[
+								227296.9978,
+								1.201439355,
+								3858.36246
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/wlan/wlan.5.jani --janiproperty multi_neg --constants COL=0 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -1200,12 +2156,23 @@
 				"COL": 0
 			},
 			"files": [
-				"wlan.6.jani"
+				"wlan.6.jani",
+				"wlan.6.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 5007548
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 5007548,
+					"transitions": 11475748,
+					"choices": 6350470,
+					"initial-states": 1
 				}
 			],
 			"reference-results": [
@@ -1332,73 +2299,141 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.6-0.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								7625.0,
+								1325.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/wlan/wlan.6.jani --janiproperty multi_pos --constants COL=0 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "multi_neg",
+					"value": {
+						"points": [
+							[
+								222850.4545,
+								1.196965438,
+								3883.499646
+							],
+							[
+								227109.8649,
+								1.201247295,
+								3863.193592
+							],
+							[
+								93055.06097,
+								1.201439404,
+								2419.5871
+							],
+							[
+								227297.027,
+								1.201439404,
+								3858.342634
+							],
+							[
+								227293.1664,
+								1.201435099,
+								3858.785309
+							],
+							[
+								227296.9979,
+								1.201439355,
+								3858.362482
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/wlan/wlan.6.jani --janiproperty multi_neg --constants COL=0 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			]
+		},
+		{
+			"id": "wlan.3-6",
+			"parameters": {
+				"MAX_BACKOFF": 3,
+				"COL": 6
+			},
+			"files": [
+				"wlan.3.jani"
+			],
+			"reference-results": [
+				{
+					"property": "lra_collisions_min",
+					"value": 0,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani <file> --janiproperty lra_collisions_min --constants COL=6 --exact"
+					},
+					"date": "2026-11-10",
+					"note": "Computed by scripts/import_lra.py for the QComp 2023 LRA benchmark (https://doi.org/10.5281/zenodo.8219191)."
 				}
 			]
 		}
 	],
 	"runs": [
 		{
-			"file": "results/Storm.0-0.2018-10-12.json",
+			"file": "results/Storm.exact.0-0.2018-10-17.json",
 			"instance": "wlan.0-0"
 		},
 		{
-			"file": "results/Storm.1-0.2018-10-12.json",
+			"file": "results/Storm.exact.1-0.2018-10-17.json",
 			"instance": "wlan.1-0"
 		},
 		{
-			"file": "results/Storm.2-0.2018-10-12.json",
+			"file": "results/Storm.exact.2-0.2018-10-17.json",
 			"instance": "wlan.2-0"
 		},
 		{
-			"file": "results/Storm.3-0.2018-10-12.json",
+			"file": "results/Storm.exact.3-0.2018-10-17.json",
 			"instance": "wlan.3-0"
 		},
 		{
-			"file": "results/Storm.4-0.2018-10-12.json",
+			"file": "results/Storm.exact.4-0.2018-10-17.json",
 			"instance": "wlan.4-0"
 		},
 		{
-			"file": "results/Storm.5-0.2018-10-12.json",
+			"file": "results/Storm.exact.5-0.2018-10-17.json",
 			"instance": "wlan.5-0"
 		},
 		{
-			"file": "results/Storm.6-0.2018-10-12.json",
-			"instance": "wlan.6-0"
-		},
-		{
-			"file": "results/Storm.exact.0-0.2018-10-17.json",
-			"instance": "wlan.0-0",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.1-0.2018-10-17.json",
-			"instance": "wlan.1-0",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.2-0.2018-10-17.json",
-			"instance": "wlan.2-0",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.3-0.2018-10-17.json",
-			"instance": "wlan.3-0",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.4-0.2018-10-17.json",
-			"instance": "wlan.4-0",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.5-0.2018-10-17.json",
-			"instance": "wlan.5-0",
-			"reference": true
-		},
-		{
 			"file": "results/Storm.exact.6-0.2018-10-17.json",
-			"instance": "wlan.6-0",
-			"reference": true
+			"instance": "wlan.6-0"
 		}
 	]
 }

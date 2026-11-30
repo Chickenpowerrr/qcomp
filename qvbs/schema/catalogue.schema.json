@@ -30,7 +30,9 @@
 					"challenge": { "type": "string" },
 					"parameters": { "type": "array" },
 					"properties": { "type": "array" },
-					"instances": { "type": "array", "items": { "type": "string" } }
+					"instances": { "type": "array", "items": { "type": "string" } },
+					"file-sizes": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 },
+						"description": "Size in bytes of every file in the model folder, as stored in the repository (text files with LF line endings)." }
 				}
 			}
 		},
@@ -57,7 +59,7 @@
 								"path": { "type": "string", "description": "Relative to the QVBS root." },
 								"url": { "type": "string" },
 								"sha256": { "type": "string" },
-								"size": { "type": "integer" },
+								"size": { "type": "integer", "description": "Size in bytes: of the local file as stored in the repository, or of the external file if known." },
 								"format": { "type": "string" },
 								"compression": { "type": "string" },
 								"requires": { "type": "array", "items": { "type": "string" } },
@@ -78,7 +80,7 @@
 							}
 						}
 					},
-					"statistics": { "type": "array" },
+					"characteristics": { "type": "array" },
 					"properties": {
 						"type": "array",
 						"items": {

@@ -41,7 +41,8 @@
 		"domain:protocol",
 		"family:firewire",
 		"language:prism",
-		"suite:prism-benchmark-suite"
+		"suite:prism-benchmark-suite",
+		"suite:sound-mo-pmc-2026"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -72,6 +73,21 @@
 			"name": "time_min",
 			"description": "Minimum expected time to elect a leader.",
 			"type": "exp-reward"
+		},
+		{
+			"name": "multi",
+			"type": "multi-objective",
+			"description": "The tradeoff between `elected´, `rounds´, and `time_min´.",
+			"objectives": [
+				{
+					"property": "rounds",
+					"direction": "min"
+				},
+				{
+					"property": "time_min",
+					"direction": "min"
+				}
+			]
 		}
 	],
 	"files": [
@@ -101,6 +117,23 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv --prism firewire_abst.prism --tojani firewire_abst.jani --prop firewire_abst.props --globalvars"
 			}
+		},
+		{
+			"file": "firewire_abst.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"elected",
+				"rounds",
+				"time_max",
+				"time_min",
+				"multi"
+			],
+			"note": "The FM 2026 artifact's version of firewire_abst.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from firewire_abst.jani."
 		}
 	],
 	"instances": [
@@ -110,12 +143,32 @@
 				"delay": 3
 			},
 			"files": [
-				"firewire_abst.jani"
+				"firewire_abst.jani",
+				"firewire_abst.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 611
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 611,
+					"transitions": 718,
+					"choices": 694,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"sccs": 338,
+					"max-scc-size": 274,
+					"mecs": 1,
+					"max-mec-size": 1,
+					"states-in-mecs": 1,
+					"bfs-depth": 169
 				}
 			],
 			"reference-results": [
@@ -186,6 +239,116 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.3.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "multi",
+					"value": {
+						"points": [
+							[
+								1.0,
+								135.25
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/firewire_abst/firewire_abst.jani --janiproperty multi --constants delay=3 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "rounds",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani firewire_abst.jani --janiproperty rounds --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants delay=3"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (611 states, 694 choices), checked in 0.0 s; certified bounds 1, 1"
+				},
+				{
+					"property": "time_max",
+					"value": 299,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani firewire_abst.jani --janiproperty time_max --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants delay=3"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (611 states, 694 choices), checked in 0.0 s; certified bounds 299, 299"
+				},
+				{
+					"property": "time_min",
+					"value": {
+						"num": "541",
+						"den": "4",
+						"approx": 135.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani firewire_abst.jani --janiproperty time_min --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants delay=3"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (611 states, 694 choices), checked in 0.0 s; certified bounds 541/4, 541/4"
 				}
 			]
 		},
@@ -195,12 +358,32 @@
 				"delay": 36
 			},
 			"files": [
-				"firewire_abst.jani"
+				"firewire_abst.jani",
+				"firewire_abst.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 776
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 776,
+					"transitions": 1411,
+					"choices": 1189,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"sccs": 338,
+					"max-scc-size": 439,
+					"mecs": 1,
+					"max-mec-size": 1,
+					"states-in-mecs": 1,
+					"bfs-depth": 169
 				}
 			],
 			"reference-results": [
@@ -271,28 +454,43 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.36.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "multi",
+					"value": {
+						"points": [
+							[
+								1.0,
+								102.25
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/firewire_abst/firewire_abst.jani --janiproperty multi --constants delay=36 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		}
 	],
 	"runs": [
 		{
-			"file": "results/Storm.3.2018-10-12.json",
+			"file": "results/Storm.exact.3.2018-10-17.json",
 			"instance": "firewire_abst.3"
 		},
 		{
-			"file": "results/Storm.36.2018-10-12.json",
-			"instance": "firewire_abst.36"
-		},
-		{
-			"file": "results/Storm.exact.3.2018-10-17.json",
-			"instance": "firewire_abst.3",
-			"reference": true
-		},
-		{
 			"file": "results/Storm.exact.36.2018-10-17.json",
-			"instance": "firewire_abst.36",
-			"reference": true
+			"instance": "firewire_abst.36"
 		}
 	]
 }

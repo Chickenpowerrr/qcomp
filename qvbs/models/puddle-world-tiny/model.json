@@ -1,0 +1,262 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "puddle-world-tiny",
+	"name": "Puddle World (Tiny Track)",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the multi-objective SMC artifact."
+		}
+	],
+	"authors": [
+		{
+			"name": "Pedro R. D'Argenio"
+		},
+		{
+			"name": "Arnd Hartmanns"
+		},
+		{
+			"name": "Patrick Wienhöft"
+		},
+		{
+			"name": "Mark van Wijk"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"source": "https://doi.org/10.48550/arXiv.2511.13460",
+	"description": "A racetrack [1] in which the car has to reach the goal with limited `Fuel´, made multi-objective with the puddle-world reward scheme [2]: minimise the (normalised) number of steps and the (normalised) time spent in puddles. Modelled in Modest for multi-objective statistical model checking [0].",
+	"references": [
+		"https://doi.org/10.1038/scientificamerican0173-108",
+		"https://proceedings.neurips.cc/paper_files/paper/1994/hash/ef50c335cca9f340bde656363ebd02fd-Abstract.html"
+	],
+	"notes": "multi-objective RL environment",
+	"original": {
+		"language": "Modest"
+	},
+	"groups": [
+		"domain:planning",
+		"family:puddle-world",
+		"language:modest",
+		"suite:mo-rl-environments",
+		"suite:mo-smc-2026"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "Fuel",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Model parameter Fuel"
+		}
+	],
+	"properties": [
+		{
+			"name": "pareto",
+			"type": "multi-objective",
+			"description": "Pareto front of expected accumulated s / Fuel (minimise), expected accumulated puddleScore / Fuel (minimise).",
+			"objectives": [
+				{
+					"description": "expected accumulated s / Fuel",
+					"direction": "min"
+				},
+				{
+					"description": "expected accumulated puddleScore / Fuel",
+					"direction": "min"
+				}
+			]
+		}
+	],
+	"files": [
+		{
+			"file": "puddle-world-tiny.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:arrays",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"pareto"
+			],
+			"original": {
+				"language": "Modest",
+				"files": [
+					"puddle-world-tiny.modest"
+				]
+			},
+			"note": "JANI file from the artifact (converted from the Modest model by the authors); the Pareto property was added from the Modest model's property 'Pareto0'."
+		}
+	],
+	"instances": [
+		{
+			"id": "puddle-world-tiny.5",
+			"parameters": {
+				"Fuel": 5
+			},
+			"files": [
+				"puddle-world-tiny.jani"
+			],
+			"reference-results": [
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								0.6602222,
+								0.019999997585068763
+							],
+							[
+								0.8424219744000008,
+								0.0
+							]
+						]
+					},
+					"method": "claimed",
+					"date": "2026-06-22",
+					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 1268,
+					"transitions": 4922,
+					"choices": 2834,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 3,
+					"sccs": 1268,
+					"max-scc-size": 1,
+					"mecs": 746,
+					"max-mec-size": 1,
+					"states-in-mecs": 746,
+					"bfs-depth": 9
+				}
+			]
+		},
+		{
+			"id": "puddle-world-tiny.10",
+			"parameters": {
+				"Fuel": 10
+			},
+			"files": [
+				"puddle-world-tiny.jani"
+			],
+			"reference-results": [
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								0.33111110360000007,
+								0.020000005177531532
+							],
+							[
+								0.34001114350611705,
+								0.009999994853830074
+							],
+							[
+								0.5403116839,
+								0.0
+							]
+						]
+					},
+					"method": "claimed",
+					"date": "2026-06-22",
+					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 4546,
+					"transitions": 24258,
+					"choices": 12994,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 3,
+					"sccs": 4546,
+					"max-scc-size": 1,
+					"mecs": 1730,
+					"max-mec-size": 1,
+					"states-in-mecs": 1730,
+					"bfs-depth": 10
+				}
+			]
+		},
+		{
+			"id": "puddle-world-tiny.100",
+			"parameters": {
+				"Fuel": 100
+			},
+			"files": [
+				"puddle-world-tiny.jani"
+			],
+			"reference-results": [
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								0.03311111109999987,
+								0.0020000000136031204
+							],
+							[
+								0.035111111665079076,
+								0.0009999999841586726
+							],
+							[
+								0.09789847851444156,
+								5.136255931681433e-08
+							],
+							[
+								0.09794878829994824,
+								0.0
+							]
+						]
+					},
+					"method": "claimed",
+					"date": "2026-06-22",
+					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 130774,
+					"transitions": 929754,
+					"choices": 473194,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 3,
+					"sccs": 130774,
+					"max-scc-size": 1,
+					"mecs": 16634,
+					"max-mec-size": 1,
+					"states-in-mecs": 16634,
+					"bfs-depth": 24
+				}
+			]
+		}
+	]
+}

@@ -33,12 +33,14 @@
 		"language": "PRISM"
 	},
 	"groups": [
-		"collection:qcomp-2019",
-		"collection:qcomp-2020",
 		"domain:protocol",
 		"family:csma",
 		"language:prism",
-		"suite:prism-benchmark-suite"
+		"suite:practitioners-set-2024",
+		"suite:prism-benchmark-suite",
+		"suite:qcomp-2019",
+		"suite:qcomp-2020",
+		"suite:sound-mo-pmc-2026"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -80,6 +82,45 @@
 			"name": "time_min",
 			"description": "Minimum expected time for all messages to be sent.",
 			"type": "exp-reward"
+		},
+		{
+			"name": "multi_pos",
+			"type": "multi-objective",
+			"description": "The tradeoff between desired properties `all_before_max´ and `time_min´.",
+			"objectives": [
+				{
+					"property": "all_before_max",
+					"direction": "max"
+				},
+				{
+					"property": "time_min",
+					"direction": "min"
+				}
+			]
+		},
+		{
+			"name": "multi_neg",
+			"type": "multi-objective",
+			"description": "The tradeoff between undesired properties `all_before_min´, `some_before´, and `time_max´.",
+			"objectives": [
+				{
+					"property": "all_before_min",
+					"direction": "min"
+				},
+				{
+					"property": "some_before",
+					"direction": "min"
+				},
+				{
+					"property": "time_max",
+					"direction": "max"
+				}
+			]
+		},
+		{
+			"name": "lra_time_max",
+			"type": "steady-state-reward",
+			"description": "Maximal long-run average of reward 'time'. From the QComp 2023 LRA category."
 		}
 	],
 	"files": [
@@ -129,7 +170,8 @@
 				"all_before_min",
 				"some_before",
 				"time_max",
-				"time_min"
+				"time_min",
+				"lra_time_max"
 			],
 			"file-parameter-values": {
 				"N": 2,
@@ -379,6 +421,222 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv --prism csma.4-6.prism --tojani csma.4-6.jani --prop csma.props --globalvars"
 			}
+		},
+		{
+			"file": "csma.2-2.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"all_before_max",
+				"all_before_min",
+				"some_before",
+				"time_max",
+				"time_min",
+				"multi_pos",
+				"multi_neg"
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"K": 2
+			},
+			"note": "The FM 2026 artifact's version of csma.2-2.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from csma.2-2.jani."
+		},
+		{
+			"file": "csma.2-4.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"all_before_max",
+				"all_before_min",
+				"some_before",
+				"time_max",
+				"time_min",
+				"multi_pos",
+				"multi_neg"
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"K": 4
+			},
+			"note": "The FM 2026 artifact's version of csma.2-4.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from csma.2-4.jani."
+		},
+		{
+			"file": "csma.2-6.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"all_before_max",
+				"all_before_min",
+				"some_before",
+				"time_max",
+				"time_min",
+				"multi_pos",
+				"multi_neg"
+			],
+			"file-parameter-values": {
+				"N": 2,
+				"K": 6
+			},
+			"note": "The FM 2026 artifact's version of csma.2-6.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from csma.2-6.jani."
+		},
+		{
+			"file": "csma.3-2.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"all_before_max",
+				"all_before_min",
+				"some_before",
+				"time_max",
+				"time_min",
+				"multi_pos",
+				"multi_neg"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"K": 2
+			},
+			"note": "The FM 2026 artifact's version of csma.3-2.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from csma.3-2.jani."
+		},
+		{
+			"file": "csma.3-4.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"all_before_max",
+				"all_before_min",
+				"some_before",
+				"time_max",
+				"time_min",
+				"multi_pos",
+				"multi_neg"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"K": 4
+			},
+			"note": "The FM 2026 artifact's version of csma.3-4.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from csma.3-4.jani."
+		},
+		{
+			"file": "csma.3-6.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"all_before_max",
+				"all_before_min",
+				"some_before",
+				"time_max",
+				"time_min",
+				"multi_pos",
+				"multi_neg"
+			],
+			"file-parameter-values": {
+				"N": 3,
+				"K": 6
+			},
+			"note": "The FM 2026 artifact's version of csma.3-6.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from csma.3-6.jani."
+		},
+		{
+			"file": "csma.4-2.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"all_before_max",
+				"all_before_min",
+				"some_before",
+				"time_max",
+				"time_min",
+				"multi_pos",
+				"multi_neg"
+			],
+			"file-parameter-values": {
+				"N": 4,
+				"K": 2
+			},
+			"note": "The FM 2026 artifact's version of csma.4-2.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from csma.4-2.jani."
+		},
+		{
+			"file": "csma.4-4.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"all_before_max",
+				"all_before_min",
+				"some_before",
+				"time_max",
+				"time_min",
+				"multi_pos",
+				"multi_neg"
+			],
+			"file-parameter-values": {
+				"N": 4,
+				"K": 4
+			},
+			"note": "The FM 2026 artifact's version of csma.4-4.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from csma.4-4.jani."
+		},
+		{
+			"file": "csma.4-6.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"all_before_max",
+				"all_before_min",
+				"some_before",
+				"time_max",
+				"time_min",
+				"multi_pos",
+				"multi_neg"
+			],
+			"file-parameter-values": {
+				"N": 4,
+				"K": 6
+			},
+			"note": "The FM 2026 artifact's version of csma.4-6.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from csma.4-6.jani."
 		}
 	],
 	"instances": [
@@ -389,12 +647,57 @@
 				"K": 2
 			},
 			"files": [
-				"csma.2-2.jani"
+				"csma.2-2.jani",
+				"csma.2-2.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 1038
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1038,
+					"transitions": 1282,
+					"choices": 1054,
+					"initial-states": 1,
+					"reward-models": 1,
+					"reward-structures": [
+						{
+							"name": "time",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
+					"max-branching": 4,
+					"max-choices": 2,
+					"nondeterministic-states": 16,
+					"min-nonzero-probability": 0.25,
+					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.14611,
+					"max-branching-entropy": 2.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 1014,
+					"max-scc-size": 25,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 25,
+					"mecs": 3,
+					"max-mec-size": 1,
+					"states-in-mecs": 3,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 84,
+					"mean-distance": 35.5222
 				}
 			],
 			"reference-results": [
@@ -497,6 +800,212 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.2-2.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								0.875,
+								66.99932286
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/csma/csma.2-2.jani --janiproperty multi_pos --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "multi_neg",
+					"value": {
+						"points": [
+							[
+								0.875,
+								0.5,
+								70.66575977
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/csma/csma.2-2.jani --janiproperty multi_neg --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "some_before",
+					"value": {
+						"num": "1",
+						"den": "2",
+						"approx": 0.5
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani csma.2-2.jani --janiproperty some_before --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (966 states, 982 choices), checked in 0.0 s; certified bounds 1/2, 1/2"
+				},
+				{
+					"property": "time_max",
+					"value": {
+						"num": "227630345357",
+						"den": "3221225472",
+						"approx": 70.66575976616393
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani csma.2-2.jani --janiproperty time_max --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (1038 states, 1054 choices), checked in 0.0 s; certified bounds 227630345357/3221225472, 227630345357/3221225472"
+				},
+				{
+					"property": "time_min",
+					"value": {
+						"num": "53954981353",
+						"den": "805306368",
+						"approx": 66.99932286267479
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani csma.2-2.jani --janiproperty time_min --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (1038 states, 1054 choices), checked in 0.0 s; certified bounds 53954981353/805306368, 53954981353/805306368"
+				},
+				{
+					"property": "all_before_min",
+					"value": {
+						"num": "7",
+						"den": "8",
+						"approx": 0.875
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani csma.2-2.jani --janiproperty all_before_min --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (1038 states, 1053 choices), checked in 0.0 s; certified bounds 7/8, 7/8"
+				},
+				{
+					"property": "all_before_max",
+					"value": {
+						"num": "7",
+						"den": "8",
+						"approx": 0.875
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani csma.2-2.jani --janiproperty all_before_max --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (1038 states, 1053 choices), checked in 0.0 s; certified bounds 7/8, 7/8"
 				}
 			]
 		},
@@ -507,12 +1016,32 @@
 				"K": 4
 			},
 			"files": [
-				"csma.2-4.jani"
+				"csma.2-4.jani",
+				"csma.2-4.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 7958
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 7958,
+					"transitions": 10594,
+					"choices": 7988,
+					"initial-states": 1,
+					"max-branching": 16,
+					"min-nonzero-probability": 0.0625,
+					"distinct-probabilities": 5,
+					"sccs": 7874,
+					"max-scc-size": 85,
+					"mecs": 7,
+					"max-mec-size": 1,
+					"states-in-mecs": 7,
+					"bfs-depth": 92
 				}
 			],
 			"reference-results": [
@@ -615,6 +1144,72 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.2-4.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								0.9990234375,
+								75.65078329
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/csma/csma.2-4.jani --janiproperty multi_pos --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "multi_neg",
+					"value": {
+						"points": [
+							[
+								0.9990234375,
+								0.984375,
+								78.97127495
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/csma/csma.2-4.jani --janiproperty multi_neg --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "lra_time_max",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani <file> --janiproperty lra_time_max --exact"
+					},
+					"date": "2026-11-10",
+					"note": "Computed by scripts/import_lra.py for the QComp 2023 LRA benchmark (https://doi.org/10.5281/zenodo.8219191)."
 				}
 			]
 		},
@@ -625,12 +1220,32 @@
 				"K": 6
 			},
 			"files": [
-				"csma.2-6.jani"
+				"csma.2-6.jani",
+				"csma.2-6.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 66718
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 66718,
+					"transitions": 93072,
+					"choices": 66788,
+					"initial-states": 1,
+					"max-branching": 64,
+					"min-nonzero-probability": 0.015625,
+					"distinct-probabilities": 7,
+					"sccs": 66394,
+					"max-scc-size": 325,
+					"mecs": 27,
+					"max-mec-size": 1,
+					"states-in-mecs": 27,
+					"bfs-depth": 106
 				}
 			],
 			"reference-results": [
@@ -733,6 +1348,57 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.2-6.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								0.9999995232,
+								84.59041297
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/csma/csma.2-6.jani --janiproperty multi_pos --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "multi_neg",
+					"value": {
+						"points": [
+							[
+								0.9999995232,
+								0.9999694824,
+								89.26394168
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/csma/csma.2-6.jani --janiproperty multi_neg --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -743,12 +1409,32 @@
 				"K": 2
 			},
 			"files": [
-				"csma.3-2.jani"
+				"csma.3-2.jani",
+				"csma.3-2.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 36850
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 36850,
+					"transitions": 55862,
+					"choices": 38456,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.25,
+					"distinct-probabilities": 3,
+					"sccs": 36242,
+					"max-scc-size": 393,
+					"mecs": 7,
+					"max-mec-size": 1,
+					"states-in-mecs": 7,
+					"bfs-depth": 134
 				}
 			],
 			"reference-results": [
@@ -851,6 +1537,57 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.3-2.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								0.8596150365,
+								93.62411801
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/csma/csma.3-2.jani --janiproperty multi_pos --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "multi_neg",
+					"value": {
+						"points": [
+							[
+								0.4349666249,
+								0.5859375,
+								105.2113538
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/csma/csma.3-2.jani --janiproperty multi_neg --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -861,12 +1598,32 @@
 				"K": 4
 			},
 			"files": [
-				"csma.3-4.jani"
+				"csma.3-4.jani",
+				"csma.3-4.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 1460287
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 1460287,
+					"transitions": 2396727,
+					"choices": 1471059,
+					"initial-states": 1,
+					"max-branching": 16,
+					"min-nonzero-probability": 0.0625,
+					"distinct-probabilities": 5,
+					"sccs": 1452497,
+					"max-scc-size": 6531,
+					"mecs": 13,
+					"max-mec-size": 1,
+					"states-in-mecs": 13,
+					"bfs-depth": 134
 				}
 			],
 			"reference-results": [
@@ -969,6 +1726,159 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.3-4.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								0.9320525436,
+								107.3114785
+							],
+							[
+								0.9324469288,
+								111.459008
+							],
+							[
+								0.9323733609,
+								110.3869853
+							],
+							[
+								0.9324422143,
+								111.3657809
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/csma/csma.3-4.jani --janiproperty multi_pos --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "multi_neg",
+					"value": {
+						"points": [
+							[
+								0.9048026494,
+								0.9895345646,
+								115.2384031
+							],
+							[
+								0.9048736972,
+								0.9895246314,
+								116.8158486
+							],
+							[
+								0.9048387089,
+								0.9895288162,
+								115.2379923
+							],
+							[
+								0.9049065284,
+								0.9895225981,
+								116.815403
+							],
+							[
+								0.9048207519,
+								0.9895315279,
+								116.816568
+							],
+							[
+								0.9048564009,
+								0.9895268902,
+								116.816152
+							],
+							[
+								0.9048564009,
+								0.9895264939,
+								115.2377924
+							],
+							[
+								0.904691431,
+								0.9895985583,
+								116.8182558
+							],
+							[
+								0.9047844296,
+								0.9895378677,
+								116.817115
+							],
+							[
+								0.9048387089,
+								0.9895294488,
+								116.8164166
+							],
+							[
+								0.9047844296,
+								0.9895394211,
+								116.8172892
+							],
+							[
+								0.904691431,
+								0.989595696,
+								116.818209
+							],
+							[
+								0.904802532,
+								0.9895360755,
+								116.8170155
+							],
+							[
+								0.904691431,
+								0.9895941426,
+								116.8180349
+							],
+							[
+								0.9048904568,
+								0.9895233773,
+								116.8156439
+							],
+							[
+								0.904691431,
+								0.9895942146,
+								116.8180571
+							],
+							[
+								0.904691431,
+								0.9895945389,
+								116.818104
+							],
+							[
+								0.9048904568,
+								0.9895233054,
+								115.237411
+							],
+							[
+								0.904802532,
+								0.9895352274,
+								116.8169358
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/csma/csma.3-4.jani --janiproperty multi_neg --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -979,9 +1889,10 @@
 				"K": 6
 			},
 			"files": [
-				"csma.3-6.jani"
+				"csma.3-6.jani",
+				"csma.3-6.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 84856004
@@ -1057,12 +1968,32 @@
 				"K": 2
 			},
 			"files": [
-				"csma.4-2.jani"
+				"csma.4-2.jani",
+				"csma.4-2.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 761962
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 761962,
+					"transitions": 1327068,
+					"choices": 825504,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.25,
+					"distinct-probabilities": 3,
+					"sccs": 749916,
+					"max-scc-size": 6623,
+					"mecs": 9,
+					"max-mec-size": 1,
+					"states-in-mecs": 9,
+					"bfs-depth": 192
 				}
 			],
 			"reference-results": [
@@ -1165,6 +2096,76 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.4-2.2018-10-17.json",
 					"date": "2018-10-17"
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								0.7764601493,
+								128.7274748
+							],
+							[
+								0.7485725128,
+								124.4634955
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/csma/csma.4-2.jani --janiproperty multi_pos --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "multi_neg",
+					"value": {
+						"points": [
+							[
+								0.1064962278,
+								0.35546875,
+								142.2121691
+							],
+							[
+								0.09245051391,
+								0.35546875,
+								141.1165902
+							],
+							[
+								0.09335319342,
+								0.35546875,
+								141.8552121
+							],
+							[
+								0.1676438215,
+								0.35546875,
+								142.2121691
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/csma/csma.4-2.jani --janiproperty multi_neg --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -1175,9 +2176,10 @@
 				"K": 4
 			},
 			"files": [
-				"csma.4-4.jani"
+				"csma.4-4.jani",
+				"csma.4-4.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 133301572
@@ -1213,9 +2215,10 @@
 				"K": 6
 			},
 			"files": [
-				"csma.4-6.jani"
+				"csma.4-6.jani",
+				"csma.4-6.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"note": "Storm/dd",
@@ -1226,100 +2229,36 @@
 	],
 	"runs": [
 		{
-			"file": "results/mcsta.2-2.2018-11-22.json",
-			"instance": "csma.2-2"
-		},
-		{
-			"file": "results/mcsta.2-4.2018-11-22.json",
-			"instance": "csma.2-4"
-		},
-		{
-			"file": "results/mcsta.2-6.2018-11-22.json",
-			"instance": "csma.2-6"
-		},
-		{
-			"file": "results/mcsta.3-2.2018-11-22.json",
-			"instance": "csma.3-2"
-		},
-		{
-			"file": "results/mcsta.3-4.2018-11-22.json",
-			"instance": "csma.3-4"
-		},
-		{
-			"file": "results/mcsta.4-2.2018-11-22.json",
-			"instance": "csma.4-2"
-		},
-		{
-			"file": "results/Storm.2-2.2018-10-12.json",
-			"instance": "csma.2-2"
-		},
-		{
-			"file": "results/Storm.2-4.2018-10-12.json",
-			"instance": "csma.2-4"
-		},
-		{
-			"file": "results/Storm.2-6.2018-10-12.json",
-			"instance": "csma.2-6"
-		},
-		{
-			"file": "results/Storm.3-2.2018-10-12.json",
-			"instance": "csma.3-2"
-		},
-		{
-			"file": "results/Storm.3-4.2018-10-12.json",
-			"instance": "csma.3-4"
-		},
-		{
-			"file": "results/Storm.3-6.2018-10-12.json",
-			"instance": "csma.3-6"
-		},
-		{
-			"file": "results/Storm.4-2.2018-10-12.json",
-			"instance": "csma.4-2"
-		},
-		{
-			"file": "results/Storm.4-4.2018-10-12.json",
-			"instance": "csma.4-4"
-		},
-		{
 			"file": "results/Storm.exact.2-2.2018-10-17.json",
-			"instance": "csma.2-2",
-			"reference": true
+			"instance": "csma.2-2"
 		},
 		{
 			"file": "results/Storm.exact.2-4.2018-10-17.json",
-			"instance": "csma.2-4",
-			"reference": true
+			"instance": "csma.2-4"
 		},
 		{
 			"file": "results/Storm.exact.2-6.2018-10-17.json",
-			"instance": "csma.2-6",
-			"reference": true
+			"instance": "csma.2-6"
 		},
 		{
 			"file": "results/Storm.exact.3-2.2018-10-17.json",
-			"instance": "csma.3-2",
-			"reference": true
+			"instance": "csma.3-2"
 		},
 		{
 			"file": "results/Storm.exact.3-4.2018-10-17.json",
-			"instance": "csma.3-4",
-			"reference": true
+			"instance": "csma.3-4"
 		},
 		{
 			"file": "results/Storm.exact.3-6.2018-10-17.json",
-			"instance": "csma.3-6",
-			"reference": true
+			"instance": "csma.3-6"
 		},
 		{
 			"file": "results/Storm.exact.4-2.2018-10-17.json",
-			"instance": "csma.4-2",
-			"reference": true
+			"instance": "csma.4-2"
 		},
 		{
 			"file": "results/Storm.exact.4-4.2018-11-22.json",
-			"instance": "csma.4-4",
-			"reference": true
+			"instance": "csma.4-4"
 		}
 	]
 }

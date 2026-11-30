@@ -1,0 +1,268 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "manymecs-game",
+	"name": "Many MECs (Game)",
+	"formalism": "smg",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the QComp 2023 stochastic games category."
+		}
+	],
+	"authors": [
+		{
+			"name": "Tobias Meggendorfer"
+		}
+	],
+	"submitter": {
+		"name": "Tobias Meggendorfer"
+	},
+	"source": "https://doi.org/10.5281/zenodo.7831409",
+	"description": "Turn-based stochastic game from the QComp 2023 stochastic games category [0], in PRISM-games format.",
+	"references": [],
+	"original": {
+		"language": "PRISM-games"
+	},
+	"groups": [
+		"challenge:end-components",
+		"domain:synthetic",
+		"family:manymecs",
+		"suite:qcomp-2023-games"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"type": "integer",
+			"description": "Model parameter N"
+		}
+	],
+	"properties": [
+		{
+			"name": "goal",
+			"type": "prob-reach",
+			"description": "<<P1>> Pmax=? [ F \"p1win\" ]",
+			"coalition": [
+				"P1"
+			]
+		}
+	],
+	"files": [
+		{
+			"file": "manymecs-game.1000.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"goal"
+			],
+			"property-files": [
+				{
+					"file": "ManyMecs.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {
+				"N": 1000
+			},
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"ManyMecs.prism",
+					"ManyMecs.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism ManyMecs.prism --prop ManyMecs.props --buildfull --exact --exportbuild manymecs-game.1000.umb --constants N=1000",
+				"note": "Exact (rational) values. Checked by reading the UMB file back: same model information.",
+				"check": "storm --explicit-umb manymecs-game.1000.umb --exact",
+				"inputs": [
+					"ManyMecs.prism",
+					"ManyMecs.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		},
+		{
+			"file": "manymecs-game.10000.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"goal"
+			],
+			"property-files": [
+				{
+					"file": "ManyMecs.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {
+				"N": 10000
+			},
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"ManyMecs.prism",
+					"ManyMecs.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism ManyMecs.prism --prop ManyMecs.props --buildfull --exact --exportbuild manymecs-game.10000.umb --constants N=10000",
+				"note": "Exact (rational) values. Checked by reading the UMB file back: same model information.",
+				"check": "storm --explicit-umb manymecs-game.10000.umb --exact",
+				"inputs": [
+					"ManyMecs.prism",
+					"ManyMecs.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		},
+		{
+			"file": "manymecs-game.25000.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"goal"
+			],
+			"property-files": [
+				{
+					"file": "ManyMecs.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {
+				"N": 25000
+			},
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"ManyMecs.prism",
+					"ManyMecs.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism ManyMecs.prism --prop ManyMecs.props --buildfull --exact --exportbuild manymecs-game.25000.umb --constants N=25000",
+				"note": "Exact (rational) values. Checked by reading the UMB file back: same model information.",
+				"check": "storm --explicit-umb manymecs-game.25000.umb --exact",
+				"inputs": [
+					"ManyMecs.prism",
+					"ManyMecs.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "manymecs-game.1000",
+			"parameters": {
+				"N": 1000
+			},
+			"files": [
+				"manymecs-game.1000.umb"
+			],
+			"reference-results": [
+				{
+					"property": "goal",
+					"value": 0.4999995096690738,
+					"method": "interval-float",
+					"tool": {
+						"name": "PET",
+						"variant": [
+							"ssg",
+							"precision 1e-6"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409).",
+					"precision": {
+						"absolute": 1e-06
+					}
+				},
+				{
+					"property": "goal",
+					"value": 0.49999266456911334,
+					"method": "iterative-unsound",
+					"tool": {
+						"name": "PRISM-games",
+						"variant": [
+							"explicit",
+							"value iteration"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409)."
+				}
+			]
+		},
+		{
+			"id": "manymecs-game.10000",
+			"parameters": {
+				"N": 10000
+			},
+			"files": [
+				"manymecs-game.10000.umb"
+			],
+			"reference-results": [
+				{
+					"property": "goal",
+					"value": 0.49999951165209994,
+					"method": "interval-float",
+					"tool": {
+						"name": "PET",
+						"variant": [
+							"ssg",
+							"precision 1e-6"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409).",
+					"precision": {
+						"absolute": 1e-06
+					}
+				},
+				{
+					"property": "goal",
+					"value": 0.4999765025632522,
+					"method": "iterative-unsound",
+					"tool": {
+						"name": "PRISM-games",
+						"variant": [
+							"explicit",
+							"value iteration"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409)."
+				}
+			]
+		},
+		{
+			"id": "manymecs-game.25000",
+			"parameters": {
+				"N": 25000
+			},
+			"files": [
+				"manymecs-game.25000.umb"
+			]
+		}
+	]
+}

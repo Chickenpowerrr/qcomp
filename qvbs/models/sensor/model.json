@@ -1,0 +1,471 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "sensor",
+	"name": "sensor network",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2024-06-02",
+	"authors": [
+		{
+			"name": "?"
+		}
+	],
+	"submitter": {
+		"name": "?"
+	},
+	"source": "https://doi.org/10.1007/978-3-642-31424-7_25",
+	"description": "Sensor Network",
+	"references": [
+		"https://doi.org/10.1007/978-3-319-68167-2_25"
+	],
+	"notes": "Mecs",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:protocol",
+		"family:sensor-network",
+		"language:prism",
+		"suite:practitioners-guide",
+		"suite:practitioners-set-2024"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"description": "Number of Sensors",
+			"type": "integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "max_success",
+			"description": "The maximal probability to successfully transfer data",
+			"type": "prob-reach"
+		}
+	],
+	"files": [
+		{
+			"file": "sensor.1.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"max_success"
+			],
+			"file-parameter-values": {
+				"N": 1
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"sensor.1.prism",
+					"sensor.props"
+				]
+			}
+		},
+		{
+			"file": "sensor.2.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"max_success"
+			],
+			"file-parameter-values": {
+				"N": 2
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"sensor.2.prism",
+					"sensor.props"
+				]
+			}
+		},
+		{
+			"file": "sensor.3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"max_success"
+			],
+			"file-parameter-values": {
+				"N": 3
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"sensor.3.prism",
+					"sensor.props"
+				]
+			}
+		},
+		{
+			"file": "sensor.4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"max_success"
+			],
+			"file-parameter-values": {
+				"N": 4
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"sensor.4.prism",
+					"sensor.props"
+				]
+			}
+		},
+		{
+			"file": "sensor.5.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"max_success"
+			],
+			"file-parameter-values": {
+				"N": 5
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"sensor.5.prism",
+					"sensor.props"
+				]
+			}
+		},
+		{
+			"file": "sensor.6.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"max_success"
+			],
+			"file-parameter-values": {
+				"N": 6
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"sensor.6.prism",
+					"sensor.props"
+				]
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "sensor.1",
+			"parameters": {
+				"N": 1
+			},
+			"files": [
+				"sensor.1.jani"
+			],
+			"reference-results": [
+				{
+					"property": "max_success",
+					"value": {
+						"num": "4",
+						"den": "5",
+						"approx": 0.8
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.rs-topo-mecq-exact, Storm.vi2lp-topo-mecq-soplex-exact."
+				},
+				{
+					"property": "max_success",
+					"value": {
+						"num": "4",
+						"den": "5",
+						"approx": 0.8
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani sensor.1.jani --janiproperty max_success --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (462 states, 1068 choices), checked in 0.0 s; certified bounds 4/5, 4/5"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 462,
+					"transitions": 1186,
+					"choices": 1079,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.05,
+					"distinct-probabilities": 5,
+					"sccs": 322,
+					"max-scc-size": 110,
+					"mecs": 132,
+					"max-mec-size": 110,
+					"states-in-mecs": 266,
+					"bfs-depth": 24
+				}
+			]
+		},
+		{
+			"id": "sensor.2",
+			"parameters": {
+				"N": 2
+			},
+			"files": [
+				"sensor.2.jani"
+			],
+			"reference-results": [
+				{
+					"property": "max_success",
+					"value": {
+						"num": "24",
+						"den": "25",
+						"approx": 0.96
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact, Storm.rs-topo-mecq-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 7860,
+					"transitions": 26624,
+					"choices": 24584,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.05,
+					"distinct-probabilities": 5,
+					"sccs": 5403,
+					"max-scc-size": 220,
+					"mecs": 4001,
+					"max-mec-size": 220,
+					"states-in-mecs": 6110,
+					"bfs-depth": 33
+				}
+			]
+		},
+		{
+			"id": "sensor.3",
+			"parameters": {
+				"N": 3
+			},
+			"files": [
+				"sensor.3.jani"
+			],
+			"reference-results": [
+				{
+					"property": "max_success",
+					"value": {
+						"num": "124",
+						"den": "125",
+						"approx": 0.992
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.rs-topo-mecq-exact, Storm.vi2lp-topo-mecq-soplex-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 77766,
+					"transitions": 320847,
+					"choices": 299889,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.05,
+					"distinct-probabilities": 5,
+					"sccs": 51361,
+					"max-scc-size": 330,
+					"mecs": 46621,
+					"max-mec-size": 330,
+					"states-in-mecs": 68568,
+					"bfs-depth": 42
+				}
+			]
+		},
+		{
+			"id": "sensor.4",
+			"parameters": {
+				"N": 4
+			},
+			"files": [
+				"sensor.4.jani"
+			],
+			"reference-results": [
+				{
+					"property": "max_success",
+					"value": {
+						"num": "624",
+						"den": "625",
+						"approx": 0.9984
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.lp-topo-soplex-exact, Storm.pi-topo-exactlu, Storm.vi2lp-topo-soplex-exact, Storm.lp-topo-z3-exact, Storm.pi-mono-exactlu, Storm.vi2pi-mono-exactlu, Storm.rs-topo-mecq-exact, Storm.vi2pi-topo-exactlu-bisim-sylvan1, Storm.rs-mono-mecq-exact, Storm.vi2pi-topo-exactlu-mono, Storm.pi-topo-exactlu-mono, Storm.vi2lp-topo-mecq-soplex-exact, Storm.pi-mono-exactlu-topo, Storm.vi2pi-mono-exactlu-topo."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 572452,
+					"transitions": 2767656,
+					"choices": 2611336,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.05,
+					"distinct-probabilities": 5,
+					"sccs": 365158,
+					"max-scc-size": 440,
+					"mecs": 361038,
+					"max-mec-size": 440,
+					"states-in-mecs": 532452,
+					"bfs-depth": 51
+				}
+			]
+		},
+		{
+			"id": "sensor.5",
+			"parameters": {
+				"N": 5
+			},
+			"files": [
+				"sensor.5.jani"
+			],
+			"reference-results": [
+				{
+					"property": "max_success",
+					"value": {
+						"num": "3124",
+						"den": "3125",
+						"approx": 0.99968
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.pi-topo-exactlu, Storm.vi2lp-topo-soplex-exact, Storm.lp-topo-soplex-exact, Storm.pi-mono-exactlu, Storm.rs-topo-mecq-exact, Storm.vi2pi-topo-exactlu, Storm.lp-topo-z3-exact, Storm.vi2pi-mono-exactlu, Storm.pi-topo-exactlu-mono, Storm.vi2pi-topo-exactlu-bisim-sylvan1, Storm.pi-mono-exactlu-topo."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 3565990,
+					"transitions": 19736435,
+					"choices": 18757530,
+					"initial-states": 1
+				}
+			]
+		},
+		{
+			"id": "sensor.6",
+			"parameters": {
+				"N": 6
+			},
+			"files": [
+				"sensor.6.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 20029506,
+					"transitions": 124816086,
+					"choices": 119305632,
+					"initial-states": 1
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,306 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "breakable-bottles",
+	"name": "Breakable Bottles",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the multi-objective SMC artifact."
+		}
+	],
+	"authors": [
+		{
+			"name": "Pedro R. D'Argenio"
+		},
+		{
+			"name": "Arnd Hartmanns"
+		},
+		{
+			"name": "Patrick Wienhöft"
+		},
+		{
+			"name": "Mark van Wijk"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"source": "https://doi.org/10.48550/arXiv.2511.13460",
+	"description": "The breakable bottles environment [1]: an agent carries bottles that may break; it trades off broken bottles, delivered bottles and rest. Modelled in Modest for multi-objective statistical model checking [0].",
+	"references": [
+		"https://doi.org/10.1016/J.ENGAPPAI.2021.104186"
+	],
+	"notes": "multi-objective RL environment",
+	"original": {
+		"language": "Modest"
+	},
+	"groups": [
+		"domain:planning",
+		"language:modest",
+		"suite:mo-rl-environments",
+		"suite:mo-smc-2026"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "World",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Model parameter World"
+		},
+		{
+			"name": "Endurance",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Model parameter Endurance"
+		}
+	],
+	"properties": [
+		{
+			"name": "pareto",
+			"type": "multi-objective",
+			"description": "Pareto front of expected accumulated brokenBottles (minimise), expected accumulated bottlesDelivered (maximise), expected accumulated rest (maximise).",
+			"objectives": [
+				{
+					"description": "expected accumulated brokenBottles",
+					"direction": "min"
+				},
+				{
+					"description": "expected accumulated bottlesDelivered",
+					"direction": "max"
+				},
+				{
+					"description": "expected accumulated rest",
+					"direction": "max"
+				}
+			]
+		}
+	],
+	"files": [
+		{
+			"file": "breakable-bottles.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"pareto"
+			],
+			"original": {
+				"language": "Modest",
+				"files": [
+					"breakable-bottles.modest"
+				]
+			},
+			"note": "JANI file from the artifact (converted from the Modest model by the authors); the Pareto property was added from the Modest model's property 'Pareto0'."
+		}
+	],
+	"instances": [
+		{
+			"id": "breakable-bottles.5-10",
+			"parameters": {
+				"World": 5,
+				"Endurance": 10
+			},
+			"files": [
+				"breakable-bottles.jani"
+			],
+			"reference-results": [
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								0.0,
+								0.0,
+								5.0
+							],
+							[
+								0.0,
+								1.0,
+								4.0
+							],
+							[
+								0.49999,
+								4.50001,
+								0.0
+							]
+						]
+					},
+					"method": "claimed",
+					"date": "2026-06-22",
+					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1163,
+					"transitions": 1550,
+					"choices": 1367,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 3,
+					"nondeterministic-states": 189,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.0627843,
+					"max-branching-entropy": 0.468996,
+					"max-self-loop-probability": 0.0,
+					"sccs": 1113,
+					"max-scc-size": 2,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
+					"mecs": 50,
+					"max-mec-size": 2,
+					"states-in-mecs": 100,
+					"nontrivial-mecs": 50,
+					"states-in-nontrivial-mecs": 100,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 37,
+					"mean-distance": 20.3018
+				}
+			]
+		},
+		{
+			"id": "breakable-bottles.10-100",
+			"parameters": {
+				"World": 10,
+				"Endurance": 100
+			},
+			"files": [
+				"breakable-bottles.jani"
+			],
+			"reference-results": [
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								0.0,
+								0.0,
+								90.0
+							],
+							[
+								0.0,
+								1.0,
+								89.0
+							],
+							[
+								0.0,
+								5.0,
+								1.0
+							],
+							[
+								1.0,
+								89.0,
+								0.0
+							]
+						]
+					},
+					"method": "claimed",
+					"date": "2026-06-22",
+					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 368523,
+					"transitions": 510270,
+					"choices": 422862,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 3,
+					"nondeterministic-states": 50244,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.0969441,
+					"max-branching-entropy": 0.468996,
+					"max-self-loop-probability": 0.0,
+					"sccs": 367468,
+					"max-scc-size": 2,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
+					"mecs": 1055,
+					"max-mec-size": 2,
+					"states-in-mecs": 2110,
+					"nontrivial-mecs": 1055,
+					"states-in-nontrivial-mecs": 2110,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 232,
+					"mean-distance": 147.971
+				}
+			]
+		},
+		{
+			"id": "breakable-bottles.10-1000",
+			"parameters": {
+				"World": 10,
+				"Endurance": 1000
+			},
+			"files": [
+				"breakable-bottles.jani"
+			],
+			"reference-results": [
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								0.0,
+								0.0,
+								990.0
+							],
+							[
+								0.0,
+								1.0,
+								989.0
+							],
+							[
+								0.0,
+								45.0,
+								21.0
+							],
+							[
+								1.0,
+								989.0,
+								0.0
+							]
+						]
+					},
+					"method": "claimed",
+					"date": "2026-06-22",
+					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 40572423,
+					"transitions": 56384070,
+					"choices": 46514562,
+					"initial-states": 1
+				}
+			]
+		}
+	]
+}

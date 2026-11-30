@@ -40,7 +40,8 @@
 		"domain:security",
 		"family:repudiation",
 		"language:prism",
-		"suite:prism-benchmark-suite"
+		"suite:prism-benchmark-suite",
+		"suite:sound-mo-pmc-2026"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -61,6 +62,21 @@
 			"name": "eventually",
 			"description": "The minimum probability that the protocol eventually terminates successfully.",
 			"type": "prob-reach"
+		},
+		{
+			"name": "multi",
+			"type": "multi-objective",
+			"description": "The tradeoff between `deadline´ and `eventually´.",
+			"objectives": [
+				{
+					"property": "deadline",
+					"direction": "min"
+				},
+				{
+					"property": "eventually",
+					"direction": "min"
+				}
+			]
 		}
 	],
 	"files": [
@@ -88,6 +104,21 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv --prism repudiation_honest.prism --tojani repudiation_honest.jani --prop repudiation_honest.props --globalvars"
 			}
+		},
+		{
+			"file": "repudiation_honest.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"deadline",
+				"eventually",
+				"multi"
+			],
+			"note": "The FM 2026 artifact's version of repudiation_honest.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from repudiation_honest.jani."
 		}
 	],
 	"instances": [
@@ -97,7 +128,8 @@
 				"T": 40
 			},
 			"files": [
-				"repudiation_honest.jani"
+				"repudiation_honest.jani",
+				"repudiation_honest.multi.jani"
 			]
 		},
 		{
@@ -106,7 +138,8 @@
 				"T": 80
 			},
 			"files": [
-				"repudiation_honest.jani"
+				"repudiation_honest.jani",
+				"repudiation_honest.multi.jani"
 			]
 		},
 		{
@@ -115,7 +148,8 @@
 				"T": 100
 			},
 			"files": [
-				"repudiation_honest.jani"
+				"repudiation_honest.jani",
+				"repudiation_honest.multi.jani"
 			]
 		}
 	]

@@ -177,10 +177,29 @@
 			"files": [
 				"philosophers-mdp.3.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 440
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 956,
+					"transitions": 3696,
+					"choices": 3342,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"sccs": 1,
+					"max-scc-size": 956,
+					"mecs": 1,
+					"max-mec-size": 956,
+					"states-in-mecs": 956,
+					"bfs-depth": 17
 				}
 			],
 			"reference-results": [
@@ -199,6 +218,33 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.3.2018-11-22.json",
 					"date": "2018-11-22"
+				},
+				{
+					"property": "eat",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani philosophers-mdp.3.jani --janiproperty eat --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (440 states, 1239 choices), checked in 0.0 s; certified bounds 1, 1"
 				}
 			]
 		},
@@ -232,13 +278,8 @@
 	],
 	"runs": [
 		{
-			"file": "results/mcsta.3.2018-11-13.json",
-			"instance": "philosophers-mdp.3"
-		},
-		{
 			"file": "results/Storm.exact.3.2018-11-22.json",
-			"instance": "philosophers-mdp.3",
-			"reference": true
+			"instance": "philosophers-mdp.3"
 		}
 	]
 }

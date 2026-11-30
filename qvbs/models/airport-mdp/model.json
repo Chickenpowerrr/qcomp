@@ -1,0 +1,374 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "airport-mdp",
+	"name": "Airport gridworld",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2024-06-07",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2024-06-07",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Sebastian Junges"
+		}
+	],
+	"submitter": {
+		"name": "Tim Quatmann"
+	},
+	"source": "https://github.com/sjunges/gridworld-by-storm/tree/master",
+	"description": "Grid world",
+	"references": [],
+	"notes": "hard for vi",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:planning",
+		"family:airport",
+		"language:prism",
+		"suite:gridworld-by-storm",
+		"suite:practitioners-guide",
+		"suite:practitioners-set-2024"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "DMAX",
+			"kind": "open",
+			"description": "DMAX",
+			"type": "positive integer"
+		},
+		{
+			"name": "PMAX",
+			"kind": "open",
+			"description": "PMAX",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "time_min",
+			"description": "",
+			"type": "exp-steps"
+		}
+	],
+	"files": [
+		{
+			"file": "airport-mdp.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"time_min"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"airport-mdp.prism",
+					"airport-mdp.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.8.2 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "airport-mdp.100-100",
+			"parameters": {
+				"DMAX": 100,
+				"PMAX": 100
+			},
+			"files": [
+				"airport-mdp.jani"
+			],
+			"reference-results": [
+				{
+					"property": "time_min",
+					"value": {
+						"num": "214835330864673143439406819032164273984685417253968260876061758256390230728429750183931894887705849381693181614316583020580746359781950352663201211153013408376102431318741943145037",
+						"den": "918758273140107337356097322568001199189124632916565995603646107857669568544373870914500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 233.8322681225114
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 294400,
+					"transitions": 2190844,
+					"choices": 435404,
+					"initial-states": 1,
+					"max-branching": 7,
+					"max-choices": 6,
+					"nondeterministic-states": 135450,
+					"min-nonzero-probability": 0.0001,
+					"distinct-probabilities": 2552,
+					"mean-branching-entropy": 1.22782,
+					"max-branching-entropy": 2.7656,
+					"max-self-loop-probability": 0.0,
+					"sccs": 30700,
+					"max-scc-size": 28,
+					"cyclic-sccs": 9900,
+					"states-in-cyclic-sccs": 273600,
+					"mecs": 208,
+					"max-mec-size": 20,
+					"states-in-mecs": 3608,
+					"nontrivial-mecs": 200,
+					"states-in-nontrivial-mecs": 3600,
+					"exitable-mecs": 200,
+					"states-in-exitable-mecs": 3600,
+					"bfs-depth": 198,
+					"mean-distance": 131.7
+				}
+			]
+		},
+		{
+			"id": "airport-mdp.130-130",
+			"parameters": {
+				"DMAX": 130,
+				"PMAX": 130
+			},
+			"files": [
+				"airport-mdp.jani"
+			],
+			"reference-results": [
+				{
+					"property": "time_min",
+					"value": {
+						"num": "69361519025671746727049573861995588980274563293144165520237565541813099350419189860833278359751429195464570012568647896244385841813350065672781322612015750092655388486873975437900570737415092912284069616849030238071070929944317078277070842165556583602367457588341",
+						"den": "228620085710960318381663764284439716858238387162104935839618176113948280945047137682814784170260465719384334476591047178926002085000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 303.3920611567091
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.lp-topo-soplex-exact, Storm.pi-topo-exactlu, Storm.pi-mono-exactlu, Storm.vi2pi-mono-exactlu, Storm.lp-topo-z3-exact, Storm.vi2pi-topo-exactlu-bisim-sylvan1, Storm.pi-topo-exactlu-mono, Storm.vi2pi-topo-exactlu-mono, Storm.pi-mono-exactlu-topo, Storm.vi2pi-mono-exactlu-topo."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 499720,
+					"transitions": 3721684,
+					"choices": 737624,
+					"initial-states": 1,
+					"max-branching": 7,
+					"max-choices": 6,
+					"nondeterministic-states": 230670,
+					"min-nonzero-probability": 0.0001,
+					"distinct-probabilities": 3314,
+					"mean-branching-entropy": 1.23249,
+					"max-branching-entropy": 2.7656,
+					"max-self-loop-probability": 0.0,
+					"sccs": 51610,
+					"max-scc-size": 28,
+					"cyclic-sccs": 16770,
+					"states-in-cyclic-sccs": 464880,
+					"mecs": 268,
+					"max-mec-size": 20,
+					"states-in-mecs": 4688,
+					"nontrivial-mecs": 260,
+					"states-in-nontrivial-mecs": 4680,
+					"exitable-mecs": 260,
+					"states-in-exitable-mecs": 4680,
+					"bfs-depth": 258,
+					"mean-distance": 171.697
+				}
+			]
+		},
+		{
+			"id": "airport-mdp.160-160",
+			"parameters": {
+				"DMAX": 160,
+				"PMAX": 160
+			},
+			"files": [
+				"airport-mdp.jani"
+			],
+			"reference-results": [
+				{
+					"property": "time_min",
+					"value": {
+						"num": "4633451304894978446990236731208031645537335836850029018360820735063365188201940293501173417042790471322572782039055877712872960005261470915195036479331420776918634721173712537350500366399772155038015733291866519870126073816779642444919663275449959805638266290900560699001932572361263374556638675398601208565456481002510208766598556483072005721834041078307",
+						"den": "12421793389087611761792022243124555065819661622460486835767353169793215788268902590493721235888637456293703483662021453945133989470988441252637004799149693668346080941248921273871500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 373.0098512961427
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-11",
+					"note": "compute_characteristics.py",
+					"states": 759040,
+					"transitions": 5655724,
+					"choices": 1119044,
+					"initial-states": 1,
+					"max-branching": 7,
+					"max-choices": 6,
+					"nondeterministic-states": 351090,
+					"min-nonzero-probability": 0.0001,
+					"distinct-probabilities": 4086,
+					"sccs": 77920,
+					"max-scc-size": 28,
+					"mecs": 328,
+					"max-mec-size": 20,
+					"states-in-mecs": 5768,
+					"bfs-depth": 318
+				}
+			]
+		},
+		{
+			"id": "airport-mdp.200-200",
+			"parameters": {
+				"DMAX": 200,
+				"PMAX": 200
+			},
+			"files": [
+				"airport-mdp.jani"
+			],
+			"reference-results": [
+				{
+					"property": "time_min",
+					"value": {
+						"num": "109561409276730661467908177828335324187689770713100748836034974906856661057679410955029466838420874112113416261394181330260653279234664203834214307011249798726090676770993696335846372325675770461586943888756001645736657836638151638572869346444545387863917413528844670485942236826262664484106936262549441812640519880571893746881152495562461422652294092038909223902155193446034455513333673297772759816631909390107601325884700476946834949920953226800277541583413734562043569668812336657129153590868963380129774021319",
+						"den": "235173956003447610462714589654810848815364939829362275795395928049195618251677425512847979095561624376713899426796658208029398340560309702084285578766214981680583264157014300686698872993197679909518835955598602469873086394299845649510641692760164933993822290400420402123559085750000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 465.8739051662868
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-11",
+					"note": "compute_characteristics.py",
+					"states": 1188800,
+					"transitions": 8861644,
+					"choices": 1750804,
+					"initial-states": 1,
+					"max-branching": 7,
+					"max-choices": 6,
+					"nondeterministic-states": 550850,
+					"min-nonzero-probability": 0.0001,
+					"distinct-probabilities": 5168,
+					"sccs": 121400,
+					"max-scc-size": 28,
+					"mecs": 408,
+					"max-mec-size": 20,
+					"states-in-mecs": 7208,
+					"bfs-depth": 398
+				}
+			]
+		},
+		{
+			"id": "airport-mdp.250-250",
+			"parameters": {
+				"DMAX": 250,
+				"PMAX": 250
+			},
+			"files": [
+				"airport-mdp.jani"
+			],
+			"reference-results": [
+				{
+					"property": "time_min",
+					"value": {
+						"num": "150604139209324853546227970120359814179290615495600914253576344393896862504621948676961510324096102775956913676037493726641485954655476328638386859513311839762556670543717098593053323901136309200728572963276189875672343229809253428918020357236914158775705113463983504805850550865619616102898520127922950743522693075145876483867066123533682000927855144260448048112538580268381985830289111277012900542455839617088976217310045698414847704593728115625949394129058568709758493109942311049330588354523883485209310776012611491561774310483410757570359744484266939094812728550747701686536794636999798389620630808938086895052902953548251928651316566680621437",
+						"den": "258776524586883188853654887825780311454611075869252080737549318573558400257361506872194437247713634405299175624465381762560157354554928806331436229795329367174712678352510332633817222001044779215709644502388725852847759572857881178355039487107970572025449318148976810713772555981056279217372555229946863989795912780338488514702405181576500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+						"approx": 581.9853228562861
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.lp-topo-soplex-exact, Storm.pi-topo-exactlu, Storm.vi2pi-mono-exactlu, Storm.pi-mono-exactlu, Storm.vi2pi-topo-exactlu-bisim-sylvan1, Storm.pi-topo-exactlu-mono, Storm.vi2pi-topo-exactlu-mono, Storm.pi-mono-exactlu-topo, Storm.vi2pi-mono-exactlu-topo."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-11",
+					"note": "compute_characteristics.py",
+					"states": 1861000,
+					"transitions": 13877044,
+					"choices": 2738504,
+					"initial-states": 1,
+					"max-branching": 7,
+					"max-choices": 6,
+					"nondeterministic-states": 863550,
+					"min-nonzero-probability": 0.0001,
+					"distinct-probabilities": 6381,
+					"sccs": 189250,
+					"max-scc-size": 28,
+					"mecs": 508,
+					"max-mec-size": 20,
+					"states-in-mecs": 9008,
+					"bfs-depth": 498
+				}
+			]
+		}
+	]
+}

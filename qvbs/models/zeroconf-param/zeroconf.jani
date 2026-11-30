@@ -1,0 +1,318 @@
+{
+    "actions": [
+        {
+            "name": "a"
+        },
+        {
+            "name": "b"
+        }
+    ],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "action": "a",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s <- -1",
+                                    "ref": "s",
+                                    "value": -1
+                                },
+                                {
+                                    "comment": "default_reward_model <- 1",
+                                    "ref": "default_reward_model",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - pL)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "pL"
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s <- 1",
+                                    "ref": "s",
+                                    "value": 1
+                                },
+                                {
+                                    "comment": "default_reward_model <- 1",
+                                    "ref": "default_reward_model",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "pL",
+                                "exp": "pL"
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(s = 0)",
+                        "exp": {
+                            "left": "s",
+                            "op": "=",
+                            "right": 0
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "a",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s <- 0",
+                                    "ref": "s",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "default_reward_model <- 1",
+                                    "ref": "default_reward_model",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - pK)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "pK"
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s <- (s + 1)",
+                                    "ref": "s",
+                                    "value": {
+                                        "left": "s",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "default_reward_model <- 1",
+                                    "ref": "default_reward_model",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "pK",
+                                "exp": "pK"
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s > 0) & (s < (n + 1)))",
+                        "exp": {
+                            "left": {
+                                "left": "s",
+                                "op": ">",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "s",
+                                "op": "<",
+                                "right": {
+                                    "left": "n",
+                                    "op": "+",
+                                    "right": 1
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "b",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "s <- -2",
+                                    "ref": "s",
+                                    "value": -2
+                                },
+                                {
+                                    "comment": "default_reward_model <- (n - 1)",
+                                    "ref": "default_reward_model",
+                                    "value": {
+                                        "left": "n",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(s = -(1))",
+                        "exp": {
+                            "left": "s",
+                            "op": "=",
+                            "right": -1
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "main",
+            "variables": []
+        }
+    ],
+    "constants": [
+        {
+            "name": "pK",
+            "type": "real"
+        },
+        {
+            "name": "pL",
+            "type": "real"
+        },
+        {
+            "name": "n",
+            "type": "int"
+        }
+    ],
+    "features": [
+        "derived-operators"
+    ],
+    "jani-version": 1,
+    "name": "zeroconf",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": true,
+                        "op": "U",
+                        "right": {
+                            "left": "s",
+                            "op": "=",
+                            "right": {
+                                "left": "n",
+                                "op": "+",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "op": "Pmin"
+                }
+            },
+            "name": "solution"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "left": {
+                        "exp": {
+                            "left": true,
+                            "op": "U",
+                            "right": {
+                                "left": "s",
+                                "op": "=",
+                                "right": {
+                                    "left": "n",
+                                    "op": "+",
+                                    "right": 1
+                                }
+                            }
+                        },
+                        "op": "Pmin"
+                    },
+                    "op": "≥",
+                    "right": {
+                        "left": 9.0,
+                        "op": "/",
+                        "right": 10.0
+                    }
+                }
+            },
+            "name": "feasibility"
+        }
+    ],
+    "restrict-initial": {
+        "exp": {
+            "left": "s",
+            "op": "=",
+            "right": 0
+        }
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "main"
+            }
+        ],
+        "syncs": [
+            {
+                "result": "a",
+                "synchronise": [
+                    "a"
+                ]
+            },
+            {
+                "result": "b",
+                "synchronise": [
+                    "b"
+                ]
+            }
+        ]
+    },
+    "type": "dtmc",
+    "variables": [
+        {
+            "initial-value": 0.0,
+            "name": "default_reward_model",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "name": "s",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": -2,
+                "upper-bound": {
+                    "left": "n",
+                    "op": "+",
+                    "right": 1
+                }
+            }
+        }
+    ]
+}

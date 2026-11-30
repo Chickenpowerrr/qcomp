@@ -1,0 +1,286 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "evade-mdp",
+	"name": "evade Gridworld",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2024-06-04",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2024-06-04",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Sebastian Junges"
+		}
+	],
+	"submitter": {
+		"name": "Tim Quatmann"
+	},
+	"source": "https://github.com/sjunges/gridworld-by-storm/tree/master",
+	"description": "Grid world",
+	"references": [],
+	"notes": "hard for vi",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:planning",
+		"family:evade",
+		"language:prism",
+		"suite:gridworld-by-storm",
+		"suite:practitioners-guide",
+		"suite:practitioners-set-2024"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "open",
+			"description": "N",
+			"type": "positive integer"
+		},
+		{
+			"name": "slippery",
+			"kind": "open",
+			"description": "slippery",
+			"type": "probability"
+		}
+	],
+	"properties": [
+		{
+			"name": "prob_max",
+			"description": "",
+			"type": "prob-reach"
+		}
+	],
+	"files": [
+		{
+			"file": "evade-mdp.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"prob_max"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"evade-mdp.prism",
+					"evade-mdp.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.8.2 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "evade-mdp.4-0.7",
+			"parameters": {
+				"N": 4,
+				"slippery": 0.7
+			},
+			"files": [
+				"evade-mdp.jani"
+			],
+			"reference-results": [
+				{
+					"property": "prob_max",
+					"value": {
+						"num": "54641086978953564832908680134019652733142136416346378505379447979481481886648422280737301203810351333656219139874134410862721575379783157005205798503619289636941347736777395556355916522687346974508769",
+						"den": "60236265409745609977213814633941646205949843141503996831482861703870465822659409565698225251481248113367132215592840545835478667336460458124883270072012759629357537854359391373844353737369905604922889",
+						"approx": 0.907112793385647
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact."
+				},
+				{
+					"property": "prob_max",
+					"value": {
+						"num": "54641086978953564832908680134019652733142136416346378505379447979481481886648422280737301203810351333656219139874134410862721575379783157005205798503619289636941347736777395556355916522687346974508769",
+						"den": "60236265409745609977213814633941646205949843141503996831482861703870465822659409565698225251481248113367132215592840545835478667336460458124883270072012759629357537854359391373844353737369905604922889",
+						"approx": 0.907112793385647
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani evade-mdp.jani --janiproperty prob_max --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants N=4,slippery=0.7"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (4463 states, 12091 choices), checked in 1.9 s; certified bounds 54641086978953564832908680134019652733142136416346378505379447979481481886648422280737301203810351333656219139874134410862721575379783157005205798503619289636941347736777395556355916522687346974508769/60236265409745609977213814633941646205949843141503996831482861703870465822659409565698225251481248113367132215592840545835478667336460458124883270072012759629357537854359391373844353737369905604922889, 54641086978953564832908680134019652733142136416346378505379447979481481886648422280737301203810351333656219139874134410862721575379783157005205798503619289636941347736777395556355916522687346974508769/60236265409745609977213814633941646205949843141503996831482861703870465822659409565698225251481248113367132215592840545835478667336460458124883270072012759629357537854359391373844353737369905604922889"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 4465,
+					"transitions": 46609,
+					"choices": 13105,
+					"initial-states": 1,
+					"max-branching": 16,
+					"min-nonzero-probability": 0.0625,
+					"distinct-probabilities": 6,
+					"sccs": 146,
+					"max-scc-size": 4320,
+					"mecs": 145,
+					"max-mec-size": 4320,
+					"states-in-mecs": 4464,
+					"bfs-depth": 13
+				}
+			]
+		},
+		{
+			"id": "evade-mdp.6-0.7",
+			"parameters": {
+				"N": 6,
+				"slippery": 0.7
+			},
+			"files": [
+				"evade-mdp.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 63901,
+					"transitions": 735561,
+					"choices": 189901,
+					"initial-states": 1,
+					"max-branching": 16,
+					"min-nonzero-probability": 0.0625,
+					"distinct-probabilities": 6,
+					"sccs": 902,
+					"max-scc-size": 63000,
+					"mecs": 901,
+					"max-mec-size": 63000,
+					"states-in-mecs": 63900,
+					"bfs-depth": 21
+				}
+			]
+		},
+		{
+			"id": "evade-mdp.8-0.7",
+			"parameters": {
+				"N": 8,
+				"slippery": 0.7
+			},
+			"files": [
+				"evade-mdp.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 398273,
+					"transitions": 4736369,
+					"choices": 1188545,
+					"initial-states": 1,
+					"max-branching": 16,
+					"min-nonzero-probability": 0.0625,
+					"distinct-probabilities": 6,
+					"sccs": 3138,
+					"max-scc-size": 395136,
+					"mecs": 3137,
+					"max-mec-size": 395136,
+					"states-in-mecs": 398272,
+					"bfs-depth": 29
+				}
+			]
+		},
+		{
+			"id": "evade-mdp.10-0.7",
+			"parameters": {
+				"N": 10,
+				"slippery": 0.7
+			},
+			"files": [
+				"evade-mdp.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 1611901,
+					"transitions": 19464265,
+					"choices": 4819501,
+					"initial-states": 1,
+					"max-branching": 16,
+					"min-nonzero-probability": 0.0625,
+					"distinct-probabilities": 6,
+					"sccs": 8102,
+					"max-scc-size": 1603800,
+					"mecs": 8101,
+					"max-mec-size": 1603800,
+					"states-in-mecs": 1611900,
+					"bfs-depth": 37
+				}
+			]
+		},
+		{
+			"id": "evade-mdp.12-0.7",
+			"parameters": {
+				"N": 12,
+				"slippery": 0.7
+			},
+			"files": [
+				"evade-mdp.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 5000689,
+					"transitions": 60904977,
+					"choices": 14967217,
+					"initial-states": 1
+				}
+			]
+		}
+	]
+}

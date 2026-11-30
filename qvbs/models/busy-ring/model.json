@@ -1,0 +1,152 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "busy-ring",
+	"name": "Busy-Ring Asynchronous Arbiter",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the QComp 2023 LRA category."
+		}
+	],
+	"authors": [
+		{
+			"name": "Kush Grover"
+		},
+		{
+			"name": "Maximilian Weininger"
+		},
+		{
+			"name": "Jan Křetínský"
+		}
+	],
+	"submitter": {
+		"name": "Kush Grover"
+	},
+	"source": "https://doi.org/10.5281/zenodo.8219191",
+	"description": "Benchmark of the long-run average rewards category of QComp 2023 [0]. The PRISM file starts with: Busy-ring asynchronous arbiter.",
+	"references": [],
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:distributed-algorithms",
+		"language:prism",
+		"suite:qcomp-2023-lra"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"type": "integer",
+			"description": "N (as in the QComp 2023 LRA benchmark)"
+		}
+	],
+	"properties": [
+		{
+			"name": "lra_r_min",
+			"type": "steady-state-reward",
+			"description": "Minimal long-run average of reward 'r'."
+		}
+	],
+	"files": [
+		{
+			"file": "busy-ring.4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"lra_r_min"
+			],
+			"file-parameter-values": {
+				"N": 4
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"busy-ring.4.prism",
+					"busy-ring.4.props"
+				]
+			},
+			"conversion": {
+				"tool": "stormpy",
+				"version": "2.0.0",
+				"url": "https://github.com/moves-rwth/stormpy",
+				"command": "stormpy PrismProgram.to_jani (scripts/prop_worker.py convert)"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "busy-ring.4",
+			"parameters": {
+				"N": 4
+			},
+			"files": [
+				"busy-ring.4.jani"
+			],
+			"reference-results": [
+				{
+					"property": "lra_r_min",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani <file> --janiproperty lra_r_min --exact"
+					},
+					"date": "2026-11-10",
+					"note": "Computed by scripts/import_lra.py for the QComp 2023 LRA benchmark (https://doi.org/10.5281/zenodo.8219191)."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"note": "storm --exact (import_lra.py)",
+					"states": 1912
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1912,
+					"transitions": 12381,
+					"choices": 6103,
+					"initial-states": 1,
+					"max-branching": 3,
+					"max-choices": 5,
+					"nondeterministic-states": 1805,
+					"min-nonzero-probability": 0.125,
+					"distinct-probabilities": 4,
+					"mean-branching-entropy": 0.989133,
+					"max-branching-entropy": 1.5,
+					"max-self-loop-probability": 0.5,
+					"sccs": 1,
+					"max-scc-size": 1912,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
+					"mecs": 1,
+					"max-mec-size": 1912,
+					"states-in-mecs": 1912,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1912,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 26,
+					"mean-distance": 13.2103
+				}
+			]
+		}
+	]
+}

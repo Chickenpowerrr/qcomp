@@ -1,0 +1,137 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "safe-nav-game",
+	"name": "Safe Navigation (Game)",
+	"formalism": "smg",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the QComp 2023 stochastic games category."
+		}
+	],
+	"authors": [
+		{
+			"name": "Tobias Meggendorfer"
+		}
+	],
+	"submitter": {
+		"name": "Tobias Meggendorfer"
+	},
+	"source": "https://doi.org/10.5281/zenodo.7831409",
+	"description": "Turn-based stochastic game from the QComp 2023 stochastic games category [0], in PRISM-games format.",
+	"references": [],
+	"original": {
+		"language": "PRISM-games"
+	},
+	"groups": [
+		"domain:planning",
+		"suite:qcomp-2023-games"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "variant",
+			"kind": "file",
+			"type": "in {A, B, C, D}",
+			"description": "Model parameter variant"
+		}
+	],
+	"properties": [
+		{
+			"name": "reach",
+			"type": "prob-reach",
+			"description": "<<1>> Pmax=? [ !\"crash\" U (\"robot_goal\" | \"human_goal\" | dl) ]",
+			"coalition": [
+				"1"
+			]
+		}
+	],
+	"files": [
+		{
+			"file": "safe-nav-game.D.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"reach"
+			],
+			"property-files": [
+				{
+					"file": "reach.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {
+				"variant": "D"
+			},
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"safe_nav8x8_D.prism",
+					"reach.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism safe_nav8x8_D.prism --prop reach.props --buildfull --exact --exportbuild safe-nav-game.D.umb",
+				"note": "Exact (rational) values. Checked by reading the UMB file back: same model information.",
+				"check": "storm --explicit-umb safe-nav-game.D.umb --exact",
+				"inputs": [
+					"safe_nav8x8_D.prism",
+					"reach.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "safe-nav-game.D",
+			"parameters": {
+				"variant": "D"
+			},
+			"files": [
+				"safe-nav-game.D.umb"
+			],
+			"reference-results": [
+				{
+					"property": "reach",
+					"value": 1.0,
+					"method": "interval-float",
+					"tool": {
+						"name": "PET",
+						"variant": [
+							"ssg",
+							"precision 1e-6"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409).",
+					"precision": {
+						"absolute": 1e-06
+					}
+				},
+				{
+					"property": "reach",
+					"value": 1.0,
+					"method": "interval-float",
+					"tool": {
+						"name": "PRISM-games",
+						"variant": [
+							"explicit",
+							"interval iteration"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409)."
+				}
+			]
+		}
+	]
+}

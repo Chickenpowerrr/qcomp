@@ -3,13 +3,18 @@
 	"id": "ij",
 	"name": "Israeli Jalfon Randomized Self-Stabilizing",
 	"formalism": "mdp",
-	"version": 1,
-	"date": "2018-11-12",
+	"version": 2,
+	"date": "2026-11-30",
 	"version-history": [
 		{
 			"version": 1,
 			"date": "2018-11-12",
 			"notes": "Initial version."
+		},
+		{
+			"version": 2,
+			"date": "2026-11-30",
+			"notes": "Added the long-run average property lra_default_max of QComp 2023 in the sibling file ij.10.lra.jani (formerly the separate model ij-lra)."
 		}
 	],
 	"authors": [
@@ -39,7 +44,8 @@
 	"groups": [
 		"domain:distributed-algorithms",
 		"language:prism",
-		"suite:prism-case-studies"
+		"suite:prism-case-studies",
+		"suite:qcomp-2023-lra"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -55,6 +61,11 @@
 			"name": "stable",
 			"description": "The maximal probability to finally reach a stable state.",
 			"type": "prob-reach"
+		},
+		{
+			"name": "lra_default_max",
+			"type": "steady-state-reward",
+			"description": "Maximal long-run average of reward 'default'."
 		}
 	],
 	"files": [
@@ -219,6 +230,43 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm --prism ij.50.prism --prop ij.50.props --prism2jani --jani-output ij.50.jani"
 			}
+		},
+		{
+			"file": "ij.10.lra.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"stable",
+				"lra_default_max"
+			],
+			"derived-from": "ij.10.jani",
+			"file-parameter-values": {
+				"num_tokens_var": 10
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"ij-lra.10.prism",
+					"ij-lra.10.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"inputs": [
+					"ij.10.jani",
+					"ij-lra.10.prism",
+					"ij-lra.10.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0",
+				"check": "storm --jani ij.10.lra.jani --janiproperty <property> --exact",
+				"note": "ij.10.jani with the long-run average property lra_default_max of QComp 2023 added: the transient reward variable 'default', its value in location 'l' of automaton 'process1', the property, and the feature 'state-exit-rewards' are taken from the JANI file that stormpy 2.0.0 made from ij-lra.10.prism (PrismProgram.to_jani). Only a reward variable is added, so the model is the same as ij.10.jani. Checked with Storm 2.0.0 (exact): the same state space and the same values for all original properties as ij.10.jani; the long-run average value equals the QComp 2023 result."
+			}
 		}
 	],
 	"instances": [
@@ -230,10 +278,29 @@
 			"files": [
 				"ij.3.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 7
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 7,
+					"transitions": 21,
+					"choices": 12,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"sccs": 3,
+					"max-scc-size": 3,
+					"mecs": 1,
+					"max-mec-size": 3,
+					"states-in-mecs": 3,
+					"bfs-depth": 2
 				}
 			],
 			"reference-results": [
@@ -252,6 +319,33 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.3.2018-11-22.json",
 					"date": "2018-11-22"
+				},
+				{
+					"property": "stable",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani ij.3.jani --janiproperty stable --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (7 states, 12 choices), checked in 0.0 s; certified bounds 1, 1"
 				}
 			]
 		},
@@ -261,12 +355,32 @@
 				"num_tokens_var": 10
 			},
 			"files": [
-				"ij.10.jani"
+				"ij.10.jani",
+				"ij.10.lra.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 1023
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 1023,
+					"transitions": 8960,
+					"choices": 5120,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"sccs": 10,
+					"max-scc-size": 252,
+					"mecs": 1,
+					"max-mec-size": 10,
+					"states-in-mecs": 10,
+					"bfs-depth": 9
 				}
 			],
 			"reference-results": [
@@ -285,6 +399,21 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.10.2018-11-22.json",
 					"date": "2018-11-22"
+				},
+				{
+					"property": "lra_default_max",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani <file> --janiproperty lra_default_max --exact"
+					},
+					"date": "2026-11-10",
+					"note": "Computed by scripts/import_lra.py for the QComp 2023 LRA benchmark (https://doi.org/10.5281/zenodo.8219191)."
 				}
 			]
 		},
@@ -296,10 +425,29 @@
 			"files": [
 				"ij.20.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 1048575
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 1048575,
+					"transitions": 18350080,
+					"choices": 10485760,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"sccs": 20,
+					"max-scc-size": 184756,
+					"mecs": 1,
+					"max-mec-size": 20,
+					"states-in-mecs": 20,
+					"bfs-depth": 19
 				}
 			],
 			"reference-results": [
@@ -351,31 +499,16 @@
 	],
 	"runs": [
 		{
-			"file": "results/mcsta.3.2018-11-13.json",
+			"file": "results/Storm.exact.3.2018-11-22.json",
 			"instance": "ij.3"
 		},
 		{
-			"file": "results/mcsta.10.2018-11-13.json",
+			"file": "results/Storm.exact.10.2018-11-22.json",
 			"instance": "ij.10"
 		},
 		{
-			"file": "results/mcsta.20.2018-11-13.json",
-			"instance": "ij.20"
-		},
-		{
-			"file": "results/Storm.exact.3.2018-11-22.json",
-			"instance": "ij.3",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.10.2018-11-22.json",
-			"instance": "ij.10",
-			"reference": true
-		},
-		{
 			"file": "results/Storm.exact.20.2018-11-22.json",
-			"instance": "ij.20",
-			"reference": true
+			"instance": "ij.20"
 		}
 	]
 }

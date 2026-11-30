@@ -1,0 +1,130 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "hotel-room",
+	"name": "Hotel Room",
+	"formalism": "pmdp",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the parametric Markov model collection."
+		}
+	],
+	"authors": [
+		{
+			"name": "Sebastian Junges"
+		}
+	],
+	"submitter": {
+		"name": "Sebastian Junges"
+	},
+	"source": "https://github.com/sjunges/parametric-Markov-models",
+	"description": "The model describes a slippery grid in which a bin must be emptied and the robot must return. From the parametric Markov model collection [0] of the QComp 2023 parametric category.",
+	"references": [
+		"Sebastian Junges and Matthijs Spaan, [*Abstraction-Refinement for Hierarchical Probabilistic Models*](https://doi.org/10.1007/978-3-031-13185-1_6), CAV 2022."
+	],
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:planning",
+		"language:prism",
+		"suite:parametric-markov-models"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "slippiness",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Symbolic parameter"
+		},
+		{
+			"name": "mode",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Symbolic parameter"
+		},
+		{
+			"name": "N",
+			"kind": "open",
+			"type": "integer",
+			"description": "Model constant N"
+		}
+	],
+	"properties": [
+		{
+			"name": "feasibility",
+			"type": "exp-reward",
+			"description": "Feasibility query for Rmin=? [F \"done\"]",
+			"query": {
+				"kind": "feasibility",
+				"graph-preserving": true
+			}
+		},
+		{
+			"name": "verification",
+			"type": "exp-reward",
+			"description": "Verification query for Rmin=? [F \"done\"]",
+			"query": {
+				"kind": "verification",
+				"graph-preserving": true
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "room.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"feasibility",
+				"verification"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"room.nm",
+					"hotel-room.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism room.nm --prop hotel-room.props --tojani room.jani",
+				"note": "Symbolic parameters are undefined JANI constants. Checked with storm-pars on every instance: same model.",
+				"inputs": [
+					"room.nm",
+					"hotel-room.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "hotel-room.5",
+			"parameters": {
+				"N": 5
+			},
+			"files": [
+				"room.jani"
+			]
+		},
+		{
+			"id": "hotel-room.20",
+			"parameters": {
+				"N": 20
+			},
+			"files": [
+				"room.jani"
+			]
+		}
+	]
+}

@@ -1,0 +1,336 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "intercept-mdp",
+	"name": "intercept Gridworld",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2024-06-04",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2024-06-04",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Sebastian Junges"
+		}
+	],
+	"submitter": {
+		"name": "Tim Quatmann"
+	},
+	"source": "https://github.com/sjunges/gridworld-by-storm/tree/master",
+	"description": "Grid world",
+	"references": [],
+	"notes": "hard for vi",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:planning",
+		"language:prism",
+		"suite:gridworld-by-storm",
+		"suite:practitioners-guide",
+		"suite:practitioners-set-2024"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "open",
+			"description": "N",
+			"type": "positive integer"
+		},
+		{
+			"name": "slippery",
+			"kind": "open",
+			"description": "slippery",
+			"type": "probability"
+		}
+	],
+	"properties": [
+		{
+			"name": "time_min",
+			"description": "",
+			"type": "exp-steps"
+		}
+	],
+	"files": [
+		{
+			"file": "intercept-mdp.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"time_min"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"intercept-mdp.prism",
+					"intercept-mdp.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.8.2 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "intercept-mdp.10-0",
+			"parameters": {
+				"N": 10,
+				"slippery": 0.0
+			},
+			"files": [
+				"intercept-mdp.jani"
+			],
+			"reference-results": [
+				{
+					"property": "time_min",
+					"value": {
+						"num": "262733638509848065982395471880866751704135073615443743078109",
+						"den": "10313270736291668655893518695009064932711094812672000000000",
+						"approx": 25.47529733562671
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact, Storm.rs-topo-mecq-exact."
+				},
+				{
+					"property": "time_min",
+					"value": {
+						"num": "262733638509848065982395471880866751704135073615443743078109",
+						"den": "10313270736291668655893518695009064932711094812672000000000",
+						"approx": 25.47529733562671
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani intercept-mdp.jani --janiproperty time_min --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants N=10,slippery=0.0"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (19981 states, 49287 choices), checked in 1.9 s; certified bounds 262733638509848065982395471880866751704135073615443743078109/10313270736291668655893518695009064932711094812672000000000, 262733638509848065982395471880866751704135073615443743078109/10313270736291668655893518695009064932711094812672000000000"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 19981,
+					"transitions": 78095,
+					"choices": 49385,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.25,
+					"distinct-probabilities": 3,
+					"sccs": 489,
+					"max-scc-size": 19493,
+					"mecs": 576,
+					"max-mec-size": 1,
+					"states-in-mecs": 576,
+					"bfs-depth": 36
+				}
+			]
+		},
+		{
+			"id": "intercept-mdp.20-0",
+			"parameters": {
+				"N": 20,
+				"slippery": 0.0
+			},
+			"files": [
+				"intercept-mdp.jani"
+			],
+			"reference-results": [
+				{
+					"property": "time_min",
+					"value": {
+						"num": "41228220586864374316793934175039469841815454694511407859815676011423924784651323676864918152569052646443643528493841137849180839283073236028238826061721090596675347046612421255591664391562363695230682301164468087754460795343403072375595171899126711921262151923858053306265565192682357588374421491090249",
+						"den": "670944074784538019922547230206536381712827913056491911517866728668778249605460947211018333583048389796064816165774490049081540195726930718062817408265917061165563177326657423766650046621772492474954980087117935698241355224873783397792877096463119583699886458712638466392705980170240000000000000000000",
+						"approx": 61.448073149918045
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 319961,
+					"transitions": 1272375,
+					"choices": 797565,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.25,
+					"distinct-probabilities": 3,
+					"sccs": 1979,
+					"max-scc-size": 317983,
+					"mecs": 2356,
+					"max-mec-size": 1,
+					"states-in-mecs": 2356,
+					"bfs-depth": 76
+				}
+			]
+		},
+		{
+			"id": "intercept-mdp.30-0",
+			"parameters": {
+				"N": 30,
+				"slippery": 0.0
+			},
+			"files": [
+				"intercept-mdp.jani"
+			],
+			"reference-results": [
+				{
+					"property": "time_min",
+					"value": {
+						"num": "59187092731019969158966491296086814245605832244653673773865385174244821224451213302450900829430849903863734092205657735887689585696488062507018497164935990129853863243636548718917293874008086558259658013236681490462015812707682410949937400777248084495087475670517930380703924360630259767540835790005462282463952189013709734216842971006730406602720647747011338972898443959599325025588252009773549463398452420116416675383536168452762593064574864027964925284859069161142260239800723511771849545116316469432088061426604549381407950974290974928510606200647157804284617008434958784776180845020637628861081166163384634354948178231302613318986010590012689979441826295804102730632410614511638846024175525718872204217",
+						"den": "602074626036791513333214899016330463287427374181254519619835948388604907336024655021578542147828061324099209613055831927186491794009200926670633101900919792530750913152720569774300322754696513641958563171300299173776919147837998461647277885780239875103753384940314193595130398189039762527852197614973989715591925769202875505179457354623284641088468246971087429020769151613307805535323384434557160005970219572141877798509888302485121738638800571834358515093855017556824789481758540478165192145224223568323973329146795583056417418435177864705212449912185356408151797753621363213243722761115593265927057072658660423690538301132468392759274498082010720732399883248063114826376806400000000000000000000000000000",
+						"approx": 98.30524352209318
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.vi2pi-mono-exactlu, Storm.vi2pi-topo-exactlu-bisim-sylvan1, Storm.vi2pi-mono-exactlu-topo."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 1619941,
+					"transitions": 6462855,
+					"choices": 4044545,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.25,
+					"distinct-probabilities": 3,
+					"sccs": 4469,
+					"max-scc-size": 1615473,
+					"mecs": 5336,
+					"max-mec-size": 1,
+					"states-in-mecs": 5336,
+					"bfs-depth": 116
+				}
+			]
+		},
+		{
+			"id": "intercept-mdp.40-0",
+			"parameters": {
+				"N": 40,
+				"slippery": 0.0
+			},
+			"files": [
+				"intercept-mdp.jani"
+			],
+			"reference-results": [
+				{
+					"property": "time_min",
+					"value": {
+						"num": "33216733803506143699002008416808197886343660321541089652663275590364515869723186640407428565452527640150932325006902228594027152006853613637593523823711834355413570111557676539449669779567671904624073678373514727560903014436279477944639424845486289921482011276320724252064529166958393685841897068991704363891439072534610952024323547653922263032853268868547233058118868932567956444332501786003553677643197659513100115034598371061924145193495745459348468406441462100172236520720103142955067370580663209644561661106725176860237313986638613402514237476328822387369435747607418268046920208617699106594297458357766699226450105383206470206174137826686017828299025764236474835321842722133305179775102164987586562374112332442147215195645143404892573918525093974540969101349311113853891732769373065133907476818284738031201821745677112694183159480187905545867086228331836727036359383362725166515710741061451942405736647042671230902664736643636108743912267245899242518904159995861393318962830687689490368518889447944674419383619759451613062762665371283449328429085760730313789631436389590444681871784820585325446806953501389704699057281612309921628869630942511846000863535795421802869119496777998229697498242908337171014684543270017961301600587457944737737445807242889137234809734811990370669374021300451361",
+						"den": "244892901861778573207427479540490196252469074597117785059552808110375762095332469866437391670337655159018574151574876349758192328281741376055051070581480741516080331776475503051894722156745228634343051284012889418722966705162633638186921659203299868931242957262175521050953142595727778536453318155870675694504948939340854510886345090377732738370844225040175865227242489549424076447544443387114648179123310019232432710459307276352946052643165432182788647675947042714665043854665041755067178966661416199648715634760783164781839127117583087839471767441745379459559240521615648743012354520395768765855991277488101307986790315076738432055676486507116013437647206003029074000354707726041257685868274271737685594416389567530883940860387972905876456215809429658145494231265804556409416738727960698190547742118055895424856301935800005442166972629404278377277175249033649996877199944885174068975672706938544429618034368506706807053751807144915580635678850641779148125312174685937548469329268060849618888958425279150981783894624670877651296196510077840113842545383951957054640572548422470421230646724088353597015371304011407851636567042829039586955994996392645484681906070530367677721124477277825214362667643224620157575274648308928839745212851410382624835059580928000000000000000000000000000000000000000",
+						"approx": 135.63779738399356
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.vi2pi-mono-exactlu, Storm.vi2pi-mono-exactlu-topo."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 5119921,
+					"transitions": 20449535,
+					"choices": 12790325,
+					"initial-states": 1
+				}
+			]
+		},
+		{
+			"id": "intercept-mdp.50-0",
+			"parameters": {
+				"N": 50,
+				"slippery": 0.0
+			},
+			"files": [
+				"intercept-mdp.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 12499901,
+					"transitions": 49952415,
+					"choices": 31234905,
+					"initial-states": 1
+				}
+			]
+		}
+	]
+}

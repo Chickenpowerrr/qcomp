@@ -46,7 +46,9 @@
 	},
 	"groups": [
 		"domain:performance",
-		"language:modest"
+		"language:modest",
+		"suite:practitioners-set-2024",
+		"suite:sound-mo-pmc-2026"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -94,6 +96,25 @@
 			"name": "SmaxBothFull",
 			"description": "Long-run probability that both queues are full.",
 			"type": "steady-state-prob"
+		},
+		{
+			"name": "Multi",
+			"type": "multi-objective",
+			"description": "The tradeoff between `TminBothFull´ and `PmaxBothFullBound´, and `SmaxBothFull´.",
+			"objectives": [
+				{
+					"property": "TminBothFull",
+					"direction": "min"
+				},
+				{
+					"property": "PmaxBothFullBound",
+					"direction": "max"
+				},
+				{
+					"description": "Smax objective",
+					"direction": "max"
+				}
+			]
 		}
 	],
 	"files": [
@@ -125,6 +146,27 @@
 				"url": "http://www.modestchecker.net/",
 				"command": "moconv.exe polling-system.modest -O polling-system.jani"
 			}
+		},
+		{
+			"file": "polling-system.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:nondet-selection",
+				"jani:arrays",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"PminBothFullIsOne",
+				"TminBothFull",
+				"TmaxBothFull",
+				"PmaxBothFullBound",
+				"SmaxBothFull",
+				"Multi"
+			],
+			"derived-from": "polling-system.jani",
+			"note": "polling-system.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
 		}
 	],
 	"instances": [
@@ -136,9 +178,10 @@
 				"TIME_BOUND": 5
 			},
 			"files": [
-				"polling-system.jani"
+				"polling-system.jani",
+				"polling-system.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 10934
@@ -204,19 +247,55 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.3-3.2018-10-03.json",
 					"date": "2018-10-03"
+				},
+				{
+					"property": "Multi",
+					"value": {
+						"points": [
+							[
+								12.80157794,
+								0.0,
+								24.99999929
+							],
+							[
+								10.95910685,
+								0.08705599037,
+								0.001179707015
+							],
+							[
+								10.95910863,
+								0.08720036677,
+								24.99995959
+							],
+							[
+								10.95983883,
+								0.08720040824,
+								0.001179707015
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 0.001
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e3-g99"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/ma/polling-system/converted_polling-system.JOB_TYPES=3,C=3,TIME_BOUND=5.jani --janiproperty Multi --multiobjective:precision 1e-3 abs --sound --multiobjective:approxtradeoff 0.99 --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-3, absolute precision, and gamma=0.99 Used moconv to handle currently unsupported jani feature 'nondet-selection'.."
 				}
 			]
 		}
 	],
 	"runs": [
 		{
-			"file": "results/mcsta.3-3-5.2018-10-24.json",
-			"instance": "polling-system.3-3-5"
-		},
-		{
 			"file": "results/Storm.exact.3-3.2018-10-03.json",
-			"instance": "polling-system.3-3-5",
-			"reference": true
+			"instance": "polling-system.3-3-5"
 		}
 	]
 }

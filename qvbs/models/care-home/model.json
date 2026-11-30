@@ -1,0 +1,750 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "care-home",
+	"name": "Care Home",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2025-11-13",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2025-11-13",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Bruno Lacerda"
+		},
+		{
+			"name": "David Parker"
+		},
+		{
+			"name": "Nick Hawes"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"source": "https://github.com/tquatmann/qcomp23-multi/tree/main/models/srv",
+	"description": "This model was part of the multi-objective benchmarking suite for QComp 2023 [0]. We consider a robot in a care home which has to make deliveries and entertain patients. See [1] for more details",
+	"references": [
+		"https://doi.org/10.1609/icaps.v27i1.13865"
+	],
+	"notes": "QComp 2023 multi-objective benchmark",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:planning",
+		"language:prism",
+		"suite:mo-smc-2026",
+		"suite:qcomp-2023-multi",
+		"suite:sound-mo-pmc-2026"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "Unf",
+			"kind": "open",
+			"description": "0: Don't unfold any rewards, 1: Unfold the value rewards, 2: Unfold all rewards",
+			"type": "positive integer"
+		},
+		{
+			"name": "B",
+			"kind": "open",
+			"description": "Magnitude of reward bounds",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "social",
+			"description": "The tradeoff between the minimising time spent, while maximising interaction.",
+			"type": "multi-objective",
+			"objectives": [
+				{
+					"description": "Emin of reward time",
+					"direction": "min"
+				},
+				{
+					"description": "Emax of reward interaction",
+					"direction": "max"
+				}
+			]
+		},
+		{
+			"name": "performant",
+			"description": "The maximum probability of finishing the task, while staying in time bounds.",
+			"type": "prob-reach-reward-bounded"
+		},
+		{
+			"name": "efficient_bounded",
+			"description": "The tradeoff between the maximum probability and interaction, while staying in time bounds.",
+			"type": "multi-objective",
+			"objectives": [
+				{
+					"property": "performant",
+					"direction": "max"
+				},
+				{
+					"description": "Emax of reward interaction",
+					"direction": "max"
+				}
+			]
+		},
+		{
+			"name": "effective",
+			"description": "The maximum probability of finishing the task, without exceeding time.",
+			"type": "prob-reach"
+		},
+		{
+			"name": "efficient",
+			"description": "The tradeoff between maximising the probability of finishing the task and maximising interaction, before the time is exceeded.",
+			"type": "multi-objective",
+			"objectives": [
+				{
+					"property": "effective",
+					"direction": "max"
+				},
+				{
+					"description": "Emax of reward interaction",
+					"direction": "max"
+				}
+			]
+		}
+	],
+	"files": [
+		{
+			"file": "care-home.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"performant",
+				"effective"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"care-home.prism",
+					"care-home.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.11.1 (dev)",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism care-home.prism --prop care-home.props --tojani care-home.jani"
+			}
+		},
+		{
+			"file": "care-home.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"social",
+				"performant",
+				"efficient_bounded",
+				"effective",
+				"efficient"
+			],
+			"derived-from": "care-home.jani",
+			"note": "care-home.jani plus its multi-objective properties, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
+		}
+	],
+	"instances": [
+		{
+			"id": "care-home.0-0",
+			"parameters": {
+				"Unf": 0,
+				"B": 0
+			},
+			"files": [
+				"care-home.jani",
+				"care-home.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "efficient_bounded",
+					"value": {
+						"points": [
+							[
+								-8.838834765e-08,
+								-8.838834765e-08
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/care-home/care-home.jani --janiproperty efficient_bounded --constants Unf=0,B=0 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "efficient",
+					"value": {
+						"points": [
+							[
+								0.0,
+								0.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/care-home/care-home.jani --janiproperty efficient --constants Unf=0,B=0 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 47296,
+					"transitions": 99424,
+					"choices": 90448,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 5,
+					"nondeterministic-states": 20464,
+					"min-nonzero-probability": 0.2,
+					"distinct-probabilities": 5,
+					"mean-branching-entropy": 0.0732763,
+					"max-branching-entropy": 0.918296,
+					"max-self-loop-probability": 0.666666666667,
+					"sccs": 4864,
+					"max-scc-size": 25,
+					"cyclic-sccs": 1768,
+					"states-in-cyclic-sccs": 44200,
+					"mecs": 4816,
+					"max-mec-size": 25,
+					"states-in-mecs": 47248,
+					"nontrivial-mecs": 1768,
+					"states-in-nontrivial-mecs": 44200,
+					"exitable-mecs": 1768,
+					"states-in-exitable-mecs": 44200,
+					"bfs-depth": 48,
+					"mean-distance": 26.8293
+				}
+			]
+		},
+		{
+			"id": "care-home.1-160",
+			"parameters": {
+				"Unf": 1,
+				"B": 160
+			},
+			"files": [
+				"care-home.jani",
+				"care-home.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "efficient_bounded",
+					"value": {
+						"points": [
+							[
+								0.9954240566,
+								0.1015161165
+							],
+							[
+								0.9913750174,
+								3.796606439
+							],
+							[
+								0.8686769703,
+								3.999116117
+							],
+							[
+								0.9731146396,
+								3.850117184
+							],
+							[
+								0.9259824497,
+								3.941810637
+							],
+							[
+								0.9367410283,
+								3.926600105
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 0.01
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e2-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/care-home/care-home.jani --janiproperty efficient_bounded --constants Unf=1,B=160 --multiobjective:precision 1e-2 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-2  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "efficient",
+					"value": {
+						"points": [
+							[
+								0.9925419162,
+								3.904483776
+							],
+							[
+								0.9581260472,
+								3.973989462
+							],
+							[
+								0.9946519464,
+								3.896307132
+							],
+							[
+								0.9786826578,
+								3.940899804
+							],
+							[
+								0.9813975552,
+								3.934558468
+							],
+							[
+								0.9315983519,
+								4.0
+							],
+							[
+								0.9633938534,
+								3.967713196
+							],
+							[
+								0.9604697624,
+								3.971367883
+							],
+							[
+								0.9605118482,
+								3.971315702
+							],
+							[
+								0.9796560402,
+								3.938658875
+							],
+							[
+								0.9596515133,
+								3.972349782
+							],
+							[
+								0.957891537,
+								3.974233991
+							],
+							[
+								0.9328943704,
+								3.999231158
+							],
+							[
+								0.9723969577,
+								3.954106754
+							],
+							[
+								0.9639265852,
+								3.967006793
+							],
+							[
+								0.9947063157,
+								3.896025464
+							],
+							[
+								0.9589198176,
+								3.973156003
+							],
+							[
+								0.9921583376,
+								3.905759912
+							],
+							[
+								0.9682141369,
+								3.960910474
+							],
+							[
+								0.9939864018,
+								3.899474502
+							],
+							[
+								0.9938555164,
+								3.899997247
+							],
+							[
+								0.9652912151,
+								3.965121186
+							],
+							[
+								0.9680436628,
+								3.961157662
+							],
+							[
+								0.9715740304,
+								3.955588023
+							],
+							[
+								0.9709611915,
+								3.956630204
+							],
+							[
+								0.9956207709,
+								3.890560682
+							],
+							[
+								0.9957048268,
+								3.890020931
+							],
+							[
+								0.9749149419,
+								3.949090775
+							],
+							[
+								0.995826676,
+								3.889102663
+							],
+							[
+								0.9322178475,
+								3.999842497
+							],
+							[
+								0.9961332801,
+								3.886333751
+							],
+							[
+								0.9866815861,
+								3.921758665
+							],
+							[
+								0.9943109981,
+								3.898011874
+							],
+							[
+								0.9941971005,
+								3.898559571
+							],
+							[
+								0.9754322508,
+								3.947999424
+							],
+							[
+								0.9910410011,
+								3.909383757
+							],
+							[
+								0.9873560676,
+								3.920042164
+							],
+							[
+								0.9883567989,
+								3.917392849
+							],
+							[
+								0.9934011029,
+								3.90158664
+							],
+							[
+								0.9957260308,
+								3.889867729
+							],
+							[
+								0.9872508367,
+								3.920315764
+							],
+							[
+								0.9899483442,
+								3.912737981
+							],
+							[
+								0.987167977,
+								3.920527255
+							],
+							[
+								0.9908962598,
+								3.909844464
+							],
+							[
+								0.9321111559,
+								3.999890157
+							],
+							[
+								0.990791334,
+								3.910172547
+							],
+							[
+								0.9640091794,
+								3.966894465
+							],
+							[
+								0.9908520773,
+								3.909984552
+							],
+							[
+								0.972468863,
+								3.953972666
+							],
+							[
+								0.9768469351,
+								3.944978383
+							],
+							[
+								0.9806475132,
+								3.936328913
+							],
+							[
+								0.9866229486,
+								3.921902651
+							],
+							[
+								0.9936579528,
+								3.900697864
+							],
+							[
+								0.9744744009,
+								3.949976766
+							],
+							[
+								0.9724029494,
+								3.954095611
+							],
+							[
+								0.9880117253,
+								3.918326653
+							],
+							[
+								0.9323100951,
+								3.999779473
+							],
+							[
+								0.9895074264,
+								3.914065996
+							],
+							[
+								0.9961270442,
+								3.88639611
+							],
+							[
+								0.9321363994,
+								3.999880254
+							],
+							[
+								0.9916173278,
+								3.907525464
+							],
+							[
+								0.9948357231,
+								3.895309608
+							],
+							[
+								0.9878510277,
+								3.918753865
+							],
+							[
+								0.9771299841,
+								3.944365585
+							],
+							[
+								0.9782622991,
+								3.941845611
+							],
+							[
+								0.9942554595,
+								3.898284159
+							],
+							[
+								0.9836127782,
+								3.929250116
+							],
+							[
+								0.9887903964,
+								3.916182482
+							],
+							[
+								0.9888674185,
+								3.915958328
+							],
+							[
+								0.9846313703,
+								3.926787506
+							],
+							[
+								0.9886514456,
+								3.91658257
+							],
+							[
+								0.9595622328,
+								3.97245248
+							],
+							[
+								0.9833891336,
+								3.929786819
+							],
+							[
+								0.9890376164,
+								3.915458231
+							],
+							[
+								0.9905284524,
+								3.9109795
+							],
+							[
+								0.9912632781,
+								3.908670955
+							],
+							[
+								0.9842108066,
+								3.927809799
+							],
+							[
+								0.932060669,
+								3.999907537
+							],
+							[
+								0.9922304296,
+								3.905522695
+							],
+							[
+								0.9903521133,
+								3.911517357
+							],
+							[
+								0.988089149,
+								3.918118533
+							],
+							[
+								0.996114827,
+								3.886515209
+							],
+							[
+								0.9937168454,
+								3.900492873
+							],
+							[
+								0.9593193665,
+								3.97272449
+							],
+							[
+								0.9327935492,
+								3.999331979
+							],
+							[
+								0.9809055182,
+								3.935721747
+							],
+							[
+								0.9938277354,
+								3.900097953
+							],
+							[
+								0.9775889261,
+								3.943350046
+							],
+							[
+								0.9322561442,
+								3.999823618
+							],
+							[
+								0.9947882607,
+								3.895574737
+							],
+							[
+								0.9958130413,
+								3.889222137
+							],
+							[
+								0.9730998213,
+								3.952726271
+							],
+							[
+								0.9322566418,
+								3.999823337
+							],
+							[
+								0.9893815244,
+								3.914443702
+							],
+							[
+								0.9730145842,
+								3.952896745
+							],
+							[
+								0.9772348129,
+								3.944137104
+							],
+							[
+								0.9952217597,
+								3.893053881
+							],
+							[
+								0.9637348017,
+								3.967265701
+							],
+							[
+								0.9953326199,
+								3.892400054
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/care-home/care-home.jani --janiproperty efficient --constants Unf=1,B=160 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 3408977,
+					"transitions": 7252749,
+					"choices": 6576217,
+					"initial-states": 1
+				}
+			]
+		}
+	]
+}

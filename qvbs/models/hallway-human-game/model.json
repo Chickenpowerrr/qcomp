@@ -1,0 +1,311 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "hallway-human-game",
+	"name": "Hallway with a Human (Game)",
+	"formalism": "smg",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the QComp 2023 stochastic games category."
+		}
+	],
+	"authors": [
+		{
+			"name": "Tobias Meggendorfer"
+		}
+	],
+	"submitter": {
+		"name": "Tobias Meggendorfer"
+	},
+	"source": "https://doi.org/10.5281/zenodo.7831409",
+	"description": "Turn-based stochastic game from the QComp 2023 stochastic games category [0], in PRISM-games format.",
+	"references": [],
+	"original": {
+		"language": "PRISM-games"
+	},
+	"groups": [
+		"domain:planning",
+		"suite:qcomp-2023-games"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "X_MAX",
+			"kind": "file",
+			"type": "integer",
+			"description": "Model parameter X_MAX"
+		},
+		{
+			"name": "Y_MAX",
+			"kind": "file",
+			"type": "integer",
+			"description": "Model parameter Y_MAX"
+		}
+	],
+	"properties": [
+		{
+			"name": "save",
+			"type": "prob-reach",
+			"description": "<<p1>> P>=1 [ F \"saved\" ]",
+			"coalition": [
+				"p1"
+			]
+		}
+	],
+	"files": [
+		{
+			"file": "hallway-human-game.5-5.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"save"
+			],
+			"property-files": [
+				{
+					"file": "save.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {
+				"X_MAX": 5,
+				"Y_MAX": 5
+			},
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"hallway_human.prism",
+					"save.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism hallway_human.prism --prop save.props --buildfull --exact --exportbuild hallway-human-game.5-5.umb --constants X_MAX=5,Y_MAX=5",
+				"note": "Exact (rational) values. Checked by reading the UMB file back: same model information.",
+				"check": "storm --explicit-umb hallway-human-game.5-5.umb --exact",
+				"inputs": [
+					"hallway_human.prism",
+					"save.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		},
+		{
+			"file": "hallway-human-game.10-10.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"save"
+			],
+			"property-files": [
+				{
+					"file": "save.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {
+				"X_MAX": 10,
+				"Y_MAX": 10
+			},
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"hallway_human.prism",
+					"save.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism hallway_human.prism --prop save.props --buildfull --exact --exportbuild hallway-human-game.10-10.umb --constants X_MAX=10,Y_MAX=10",
+				"note": "Exact (rational) values. Checked by reading the UMB file back: same model information.",
+				"check": "storm --explicit-umb hallway-human-game.10-10.umb --exact",
+				"inputs": [
+					"hallway_human.prism",
+					"save.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		},
+		{
+			"file": "hallway-human-game.15-15.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"save"
+			],
+			"property-files": [
+				{
+					"file": "save.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {
+				"X_MAX": 15,
+				"Y_MAX": 15
+			},
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"hallway_human.prism",
+					"save.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism hallway_human.prism --prop save.props --buildfull --exact --exportbuild hallway-human-game.15-15.umb --constants X_MAX=15,Y_MAX=15",
+				"note": "Exact (rational) values. Checked by reading the UMB file back: same model information.",
+				"check": "storm --explicit-umb hallway-human-game.15-15.umb --exact",
+				"inputs": [
+					"hallway_human.prism",
+					"save.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "hallway-human-game.5-5",
+			"parameters": {
+				"X_MAX": 5,
+				"Y_MAX": 5
+			},
+			"files": [
+				"hallway-human-game.5-5.umb"
+			],
+			"reference-results": [
+				{
+					"property": "save",
+					"value": true,
+					"method": "interval-float",
+					"tool": {
+						"name": "PET",
+						"variant": [
+							"ssg",
+							"precision 1e-6"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409).",
+					"precision": {
+						"absolute": 1e-06
+					}
+				},
+				{
+					"property": "save",
+					"value": true,
+					"method": "interval-float",
+					"tool": {
+						"name": "PRISM-games",
+						"variant": [
+							"explicit",
+							"interval iteration"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409)."
+				}
+			]
+		},
+		{
+			"id": "hallway-human-game.10-10",
+			"parameters": {
+				"X_MAX": 10,
+				"Y_MAX": 10
+			},
+			"files": [
+				"hallway-human-game.10-10.umb"
+			],
+			"reference-results": [
+				{
+					"property": "save",
+					"value": true,
+					"method": "interval-float",
+					"tool": {
+						"name": "PET",
+						"variant": [
+							"ssg",
+							"precision 1e-6"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409).",
+					"precision": {
+						"absolute": 1e-06
+					}
+				},
+				{
+					"property": "save",
+					"value": true,
+					"method": "interval-float",
+					"tool": {
+						"name": "PRISM-games",
+						"variant": [
+							"explicit",
+							"interval iteration"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409)."
+				}
+			]
+		},
+		{
+			"id": "hallway-human-game.15-15",
+			"parameters": {
+				"X_MAX": 15,
+				"Y_MAX": 15
+			},
+			"files": [
+				"hallway-human-game.15-15.umb"
+			],
+			"reference-results": [
+				{
+					"property": "save",
+					"value": true,
+					"method": "interval-float",
+					"tool": {
+						"name": "PET",
+						"variant": [
+							"ssg",
+							"precision 1e-6"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409).",
+					"precision": {
+						"absolute": 1e-06
+					}
+				},
+				{
+					"property": "save",
+					"value": true,
+					"method": "interval-float",
+					"tool": {
+						"name": "PRISM-games",
+						"variant": [
+							"explicit",
+							"interval iteration"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409)."
+				}
+			]
+		}
+	]
+}

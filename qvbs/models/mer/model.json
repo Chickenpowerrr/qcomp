@@ -1,0 +1,299 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "mer",
+	"name": "Mars Exploration Rovers Resource Arbiter",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2024-06-07",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2024-06-07",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Maximilian Weininger"
+		}
+	],
+	"submitter": {
+		"name": "Tim Quatmann"
+	},
+	"source": "https://doi.org/10.1007/978-3-319-96145-3_36",
+	"description": "A module of the flight software of JPL's Mars Exploration Rovers (MER), modelled probabilistically in [1]: a resource arbiter controls which of two user threads may use the rover's communication and drive resources. Communication has priority over driving: when communication is requested while the rover drives, the arbiter rescinds the drive permission. With probability `p` = 0.2 this goes wrong and communication is granted while driving is still permitted, which can happen at most `n` times. The property asks for the maximal probability that the arbiter violates mutual exclusion of communication and driving. Used as a benchmark in [0].",
+	"references": [
+		"https://doi.org/10.1007/978-3-642-19811-3_2"
+	],
+	"notes": "mecs",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:planning",
+		"family:mer",
+		"language:prism",
+		"suite:practitioners-guide",
+		"suite:practitioners-set-2024"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "n",
+			"kind": "open",
+			"description": "Maximal number of communication requests during driving that can go wrong",
+			"type": "positive integer"
+		},
+		{
+			"name": "x",
+			"kind": "open",
+			"description": "Probability that a user holding a resource goes on to cancel it (otherwise it returns to idle)",
+			"type": "probability"
+		}
+	],
+	"properties": [
+		{
+			"name": "prob_max",
+			"description": "The maximal probability that communication and driving are granted at the same time (label err_G).",
+			"type": "prob-reach"
+		}
+	],
+	"files": [
+		{
+			"file": "mer.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"prob_max"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"mer.prism",
+					"mer.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.8.2 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "mer.100-0.1",
+			"parameters": {
+				"n": 100,
+				"x": 0.1
+			},
+			"files": [
+				"mer.jani"
+			],
+			"reference-results": [
+				{
+					"property": "prob_max",
+					"value": {
+						"num": "2705658816461365959627853936426140974169674855965724840478746354256390797406688452688671662228571137807376778012329313957344827531573790663",
+						"den": "12446030555722283414288128107560248481180504337442334266202233229579397668070766882367889646251427233913933179110244964249432086944580078125",
+						"approx": 0.21739130434782608
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.lp-topo-soplex-exact, Storm.vi2lp-topo-soplex-exact, Storm.lp-topo-z3-exact, Storm.pi-topo-exactlu, Storm.lp-mono-soplex-exact, Storm.vi2pi-mono-exactlu, Storm.pi-mono-exactlu, Storm.vi2lp-mono-soplex-exact, Storm.rs-topo-mecq-exact, Storm.vi2pi-topo-exactlu-mono, Storm.vi2pi-topo-exactlu-bisim-sylvan1, Storm.pi-topo-exactlu-mono, Storm.vi2lp-topo-mecq-soplex-exact, Storm.pi-mono-exactlu-topo, Storm.vi2pi-mono-exactlu-topo."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 592264,
+					"transitions": 2333054,
+					"choices": 2274539,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 5,
+					"sccs": 371648,
+					"max-scc-size": 620,
+					"mecs": 493310,
+					"max-mec-size": 3,
+					"states-in-mecs": 592264,
+					"bfs-depth": 1028
+				}
+			]
+		},
+		{
+			"id": "mer.250-0.1",
+			"parameters": {
+				"n": 250,
+				"x": 0.1
+			},
+			"files": [
+				"mer.jani"
+			],
+			"reference-results": [
+				{
+					"property": "prob_max",
+					"value": {
+						"num": "1328233201521567253066077997049398999908435974161881158214614743165778968054226285957329232655658794894293544649387159632746892794697514769450057875739529517230749748058162109661754603834579079869920221159969643255614636256494370659289121270740052189236992213573516281827008443725868599037759882837135959461592322307209979859225441749798468479956087",
+						"den": "6109872726999209364103958786427235399578805481144653327787227818562583253049440915403714470216030456513750305387180934310635706855608567939470266228401835779261448841067545704444071177639063767401633017335860358975827326779874105032729957845404240070490164182438174896404239202989274422186806159710153565673036724081867987479199655354022979736328125",
+						"approx": 0.21739130434782608
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.lp-topo-soplex-exact, Storm.lp-topo-z3-exact, Storm.vi2lp-topo-soplex-exact, Storm.pi-topo-exactlu, Storm.vi2pi-mono-exactlu, Storm.pi-mono-exactlu, Storm.lp-mono-soplex-exact, Storm.vi2lp-mono-soplex-exact, Storm.vi2pi-topo-exactlu-mono, Storm.pi-topo-exactlu-mono, Storm.pi-mono-exactlu-topo, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-mono-exactlu-topo."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 1478314,
+					"transitions": 5823104,
+					"choices": 5676839,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 5,
+					"sccs": 928298,
+					"max-scc-size": 620,
+					"mecs": 1231310,
+					"max-mec-size": 3,
+					"states-in-mecs": 1478314,
+					"bfs-depth": 2528
+				}
+			]
+		},
+		{
+			"id": "mer.500-0.1",
+			"parameters": {
+				"n": 500,
+				"x": 0.1
+			},
+			"files": [
+				"mer.jani"
+			],
+			"reference-results": [
+				{
+					"property": "prob_max",
+					"value": {
+						"num": "40576679065357342564786501944513789983351802016161218461813666947650735259816331932801753352081787059112825649144532288009369022667566625862674818139301337227583072440796745664086742434169644848308716991141961439923500544121562338730659924831539787122204277341496803526933470183854824314000767952627947758963889082049889849043753407324028149098340428789791425791099543200309471767985597437627817631770353753069558470697476265270140418689978356283243908878896029059184556215305862037592072083778958583481127669088771212861831233264262850288193229300961483761737332822241006813342925153458706861276043672867657940896340864273785882945366115433515581680567073569837996088596113826639993941004918382663",
+						"den": "186652723700643775798017908944763433923418289274341604924342867959193382195155126890888065419576220471918997986064848524843097504270806478968304163440786151246882133227665030054799015197180366302220098159253022623648102502959186758161035654225083020762139675770885296223893962845732191844403532582088559691233889777429493305601265673690529485852365972433040558639057898721423570132733748213087961106143627264119968965208390820242645925973900438902921980842921733672248958590406965372923531585383209484013187277808347579164423673015609111325688854785077503425570959356311269280742975536353379971078413853087884801742394734940349972525338149459352507160785875246766796209385574911721050739288330078125",
+						"approx": 0.21739130434782608
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.lp-topo-soplex-exact, Storm.vi2lp-topo-soplex-exact, Storm.lp-topo-z3-exact, Storm.pi-topo-exactlu, Storm.vi2pi-mono-exactlu, Storm.pi-mono-exactlu, Storm.vi2pi-topo-exactlu-mono, Storm.pi-topo-exactlu-mono, Storm.vi2lp-topo-mecq-soplex-exact, Storm.pi-mono-exactlu-topo, Storm.vi2pi-mono-exactlu-topo."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 2955064,
+					"transitions": 11639854,
+					"choices": 11347339,
+					"initial-states": 1
+				}
+			]
+		},
+		{
+			"id": "mer.1000-0.1",
+			"parameters": {
+				"n": 1000,
+				"x": 0.1
+			},
+			"files": [
+				"mer.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 5908564,
+					"transitions": 23273354,
+					"choices": 22688339,
+					"initial-states": 1
+				}
+			]
+		},
+		{
+			"id": "mer.1500-0.1",
+			"parameters": {
+				"n": 1500,
+				"x": 0.1
+			},
+			"files": [
+				"mer.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 8862064,
+					"transitions": 34906854,
+					"choices": 34029339,
+					"initial-states": 1
+				}
+			]
+		},
+		{
+			"id": "mer.3000-0.1",
+			"parameters": {
+				"n": 3000,
+				"x": 0.1
+			},
+			"files": [
+				"mer.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 17722564,
+					"transitions": 69807354,
+					"choices": 68052339,
+					"initial-states": 1
+				}
+			]
+		}
+	]
+}

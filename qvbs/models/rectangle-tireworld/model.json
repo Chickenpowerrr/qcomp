@@ -32,12 +32,12 @@
 		"language": "PPDDL"
 	},
 	"groups": [
-		"collection:qcomp-2019",
-		"collection:qcomp-2020",
 		"domain:planning",
 		"family:tireworld",
 		"language:ppddl",
-		"suite:ippc-2008"
+		"suite:ippc-2008",
+		"suite:qcomp-2019",
+		"suite:qcomp-2020"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -148,10 +148,29 @@
 			"files": [
 				"rectangle-tireworld.5.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 50
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-08",
+					"note": "compute_characteristics.py",
+					"states": 50,
+					"transitions": 855,
+					"choices": 743,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.2,
+					"distinct-probabilities": 3,
+					"sccs": 2,
+					"max-scc-size": 25,
+					"mecs": 2,
+					"max-mec-size": 25,
+					"states-in-mecs": 50,
+					"bfs-depth": 4
 				}
 			],
 			"reference-results": [
@@ -170,6 +189,33 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.5.2018-10-03.json",
 					"date": "2018-10-03"
+				},
+				{
+					"property": "goal",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani rectangle-tireworld.5.jani --janiproperty goal --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (50 states, 741 choices), checked in 0.0 s; certified bounds 1, 1"
 				}
 			]
 		},
@@ -181,10 +227,29 @@
 			"files": [
 				"rectangle-tireworld.11.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 242
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-08",
+					"note": "compute_characteristics.py",
+					"states": 242,
+					"transitions": 16089,
+					"choices": 15369,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.2,
+					"distinct-probabilities": 3,
+					"sccs": 37,
+					"max-scc-size": 121,
+					"mecs": 4,
+					"max-mec-size": 121,
+					"states-in-mecs": 205,
+					"bfs-depth": 11
 				}
 			],
 			"reference-results": [
@@ -218,22 +283,12 @@
 	],
 	"runs": [
 		{
-			"file": "results/mcsta.5.json",
+			"file": "results/Storm.exact.5.2018-10-03.json",
 			"instance": "rectangle-tireworld.5"
 		},
 		{
-			"file": "results/mcsta.11.json",
-			"instance": "rectangle-tireworld.11"
-		},
-		{
-			"file": "results/Storm.exact.5.2018-10-03.json",
-			"instance": "rectangle-tireworld.5",
-			"reference": true
-		},
-		{
 			"file": "results/Storm.exact.11.2018-10-03.json",
-			"instance": "rectangle-tireworld.11",
-			"reference": true
+			"instance": "rectangle-tireworld.11"
 		}
 	]
 }

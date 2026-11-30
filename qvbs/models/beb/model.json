@@ -33,10 +33,11 @@
 	},
 	"groups": [
 		"challenge:partial-order-reduction",
-		"collection:qcomp-2019",
-		"collection:qcomp-2020",
 		"domain:protocol",
-		"language:modest"
+		"language:modest",
+		"suite:practitioners-set-2024",
+		"suite:qcomp-2019",
+		"suite:qcomp-2020"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -196,7 +197,7 @@
 			"files": [
 				"beb.3-4.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 4528
@@ -204,6 +205,37 @@
 				{
 					"tool": "Storm",
 					"states": 4660
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 4660,
+					"transitions": 7031,
+					"choices": 5006,
+					"initial-states": 1,
+					"max-branching": 4,
+					"max-choices": 3,
+					"nondeterministic-states": 320,
+					"min-nonzero-probability": 0.25,
+					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.271474,
+					"max-branching-entropy": 2.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 4660,
+					"max-scc-size": 1,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
+					"mecs": 385,
+					"max-mec-size": 1,
+					"states-in-mecs": 385,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 37,
+					"mean-distance": 25.3923
 				}
 			],
 			"reference-results": [
@@ -246,6 +278,68 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.3-4-3.2018-10-03.json",
 					"date": "2018-10-03"
+				},
+				{
+					"property": "GaveUp",
+					"value": {
+						"num": "683",
+						"den": "8192",
+						"approx": 0.0833740234375
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani beb.3-4.jani --janiproperty GaveUp --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants N=3"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (4632 states, 4966 choices), checked in 0.1 s; certified bounds 683/8192, 683/8192"
+				},
+				{
+					"property": "LineSeized",
+					"value": {
+						"num": "7509",
+						"den": "8192",
+						"approx": 0.9166259765625
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani beb.3-4.jani --janiproperty LineSeized --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants N=3"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (4660 states, 5006 choices), checked in 0.1 s; certified bounds 7509/8192, 7509/8192"
 				}
 			]
 		},
@@ -259,10 +353,20 @@
 			"files": [
 				"beb.4-8.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 20186888
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 20186888,
+					"transitions": 35508778,
+					"choices": 20949082,
+					"initial-states": 1
 				}
 			],
 			"reference-results": [
@@ -318,7 +422,7 @@
 			"files": [
 				"beb.5-16.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"note": "Storm/dd",
@@ -336,7 +440,7 @@
 			"files": [
 				"beb.6-16.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"note": "Storm/dd",
@@ -347,30 +451,12 @@
 	],
 	"runs": [
 		{
-			"file": "results/mcsta.3-4-3.2018-08-30.json",
-			"instance": "beb.3-4-3"
-		},
-		{
-			"file": "results/mcsta.3-4-3.2018-11-22.json",
-			"instance": "beb.3-4-3"
-		},
-		{
-			"file": "results/mcsta.4-8-7.2018-08-30.json",
-			"instance": "beb.4-8-7"
-		},
-		{
-			"file": "results/mcsta.4-8-7.2018-11-22.json",
-			"instance": "beb.4-8-7"
-		},
-		{
 			"file": "results/Storm.exact.3-4-3.2018-10-03.json",
-			"instance": "beb.3-4-3",
-			"reference": true
+			"instance": "beb.3-4-3"
 		},
 		{
 			"file": "results/Storm.exact.4-8-7.2018-10-03.json",
-			"instance": "beb.4-8-7",
-			"reference": true
+			"instance": "beb.4-8-7"
 		}
 	]
 }

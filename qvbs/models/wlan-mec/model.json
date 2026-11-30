@@ -1,0 +1,623 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "wlan-mec",
+	"name": "IEEE 802.11 Wireless LAN",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2018-10-11",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2018-10-11",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Marta Kwiatkowska",
+			"email": "Marta.Kwiatkowska@cs.ox.ac.uk"
+		},
+		{
+			"name": "Gethin Norman",
+			"email": "gethin.norman@glasgow.ac.uk"
+		},
+		{
+			"name": "Jeremy Sproston",
+			"email": "sproston@di.unito.it"
+		}
+	],
+	"submitter": {
+		"name": "Michaela Klauck",
+		"email": "klauck@depend.uni-saarland.de"
+	},
+	"source": "https://doi.org/10.1007/3-540-45605-8_11",
+	"description": "This is a PRISM case study [1]. We consider an MDP representing the IEEE 802.11 Wireless LAN which models two stations colliding - trying to send messages at the same time over one channel - and then entering the randomised exponential backoff procedure. The timing constraints (values of parameters not listed here) of the model correspond to the Frequency Hopping Spread Spectrum (FHSS) physical layer, rounded by a factor of 50 (i.e. 1 time unit equals 50 μs) to reduce complexity. We used the integer semantics given in [0]. `COL´ is the maximum number of collisions, `MAX_BACKOFF´ the maximum backoff counter and `TRANS_TIME_MAX/MIN´ the transition times.  See [2] for more details",
+	"references": [
+		"https://doi.org/10.1109/QEST.2012.14",
+		"http://www.prismmodelchecker.org/casestudies/wlan.php"
+	],
+	"notes": "PRISM benchmark",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"challenge:end-components",
+		"domain:protocol",
+		"family:wlan",
+		"language:prism",
+		"suite:practitioners-guide",
+		"suite:practitioners-set-2024",
+		"suite:prism-benchmark-suite",
+		"suite:sound-mo-pmc-2026"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "MAX_BACKOFF",
+			"kind": "file",
+			"description": "Maximum backoff counter",
+			"type": "positive integer"
+		},
+		{
+			"name": "COL",
+			"kind": "open",
+			"description": "Maximum collision counter",
+			"type": "integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "cost_min",
+			"description": "Minimum expected cost for both stations to send correctly.",
+			"type": "exp-reward"
+		},
+		{
+			"name": "time_min",
+			"description": "Minimum expected time for both stations to send correctly.",
+			"type": "exp-reward"
+		},
+		{
+			"name": "multi_pos",
+			"type": "multi-objective",
+			"description": "The tradeoff between desired properties `cost_min´ and `time_min´.",
+			"objectives": [
+				{
+					"property": "cost_min",
+					"direction": "min"
+				},
+				{
+					"property": "time_min",
+					"direction": "min"
+				}
+			]
+		}
+	],
+	"files": [
+		{
+			"file": "wlan-mec.1.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"cost_min",
+				"time_min"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 1
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"wlan-mec.1.prism",
+					"wlan-mec.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism wlan-mec.1.prism --tojani wlan-mec.1.jani --prop wlan-mec.props"
+			}
+		},
+		{
+			"file": "wlan-mec.2.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"cost_min",
+				"time_min"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 2
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"wlan-mec.2.prism",
+					"wlan-mec.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism wlan-mec.0.prism --tojani wlan-mec.0.jani --prop wlan-mec.props --globalvars"
+			}
+		},
+		{
+			"file": "wlan-mec.3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"cost_min",
+				"time_min"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 3
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"wlan-mec.3.prism",
+					"wlan-mec.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism wlan-mec.0.prism --tojani wlan-mec.0.jani --prop wlan-mec.props --globalvars"
+			}
+		},
+		{
+			"file": "wlan-mec.4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"cost_min",
+				"time_min"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 4
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"wlan-mec.4.prism",
+					"wlan-mec.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism wlan-mec.0.prism --tojani wlan-mec.0.jani --prop wlan-mec.props --globalvars"
+			}
+		},
+		{
+			"file": "wlan-mec.5.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"cost_min",
+				"time_min"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 5
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"wlan-mec.5.prism",
+					"wlan-mec.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism wlan-mec.0.prism --tojani wlan-mec.0.jani --prop wlan-mec.props --globalvars"
+			}
+		},
+		{
+			"file": "wlan-mec.1.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"cost_min",
+				"time_min",
+				"multi_pos"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 1
+			},
+			"derived-from": "wlan-mec.1.jani",
+			"note": "wlan-mec.1.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
+		},
+		{
+			"file": "wlan-mec.2.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"cost_min",
+				"time_min",
+				"multi_pos"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 2
+			},
+			"derived-from": "wlan-mec.2.jani",
+			"note": "wlan-mec.2.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
+		},
+		{
+			"file": "wlan-mec.3.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"cost_min",
+				"time_min",
+				"multi_pos"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 3
+			},
+			"derived-from": "wlan-mec.3.jani",
+			"note": "wlan-mec.3.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
+		},
+		{
+			"file": "wlan-mec.4.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"cost_min",
+				"time_min",
+				"multi_pos"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 4
+			},
+			"derived-from": "wlan-mec.4.jani",
+			"note": "wlan-mec.4.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
+		},
+		{
+			"file": "wlan-mec.5.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"cost_min",
+				"time_min",
+				"multi_pos"
+			],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 5
+			},
+			"derived-from": "wlan-mec.5.jani",
+			"note": "wlan-mec.5.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
+		}
+	],
+	"instances": [
+		{
+			"id": "wlan-mec.1-0",
+			"parameters": {
+				"MAX_BACKOFF": 1,
+				"COL": 0
+			},
+			"files": [
+				"wlan-mec.1.jani",
+				"wlan-mec.1.multi.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 8625,
+					"transitions": 16196,
+					"choices": 11356,
+					"initial-states": 1,
+					"max-branching": 16,
+					"min-nonzero-probability": 0.0625,
+					"distinct-probabilities": 3,
+					"sccs": 7012,
+					"max-scc-size": 1614,
+					"mecs": 1,
+					"max-mec-size": 1,
+					"states-in-mecs": 1,
+					"bfs-depth": 69
+				}
+			]
+		},
+		{
+			"id": "wlan-mec.2-0",
+			"parameters": {
+				"MAX_BACKOFF": 2,
+				"COL": 0
+			},
+			"files": [
+				"wlan-mec.2.jani",
+				"wlan-mec.2.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "cost_min",
+					"value": 7625,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact, Storm.rs-topo-mecq-exact."
+				},
+				{
+					"property": "time_min",
+					"value": 1325,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact, Storm.rs-topo-mecq-exact."
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								7625.0,
+								1325.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/wlan-mec/wlan-mec.1.jani --janiproperty multi_pos --constants COL=0 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 284800,
+					"transitions": 1112760,
+					"choices": 654620,
+					"initial-states": 1,
+					"max-branching": 16,
+					"min-nonzero-probability": 0.0625,
+					"distinct-probabilities": 4,
+					"sccs": 25229,
+					"max-scc-size": 32520,
+					"mecs": 28480,
+					"max-mec-size": 10,
+					"states-in-mecs": 284800,
+					"bfs-depth": 103
+				}
+			]
+		},
+		{
+			"id": "wlan-mec.3-0",
+			"parameters": {
+				"MAX_BACKOFF": 3,
+				"COL": 0
+			},
+			"files": [
+				"wlan-mec.3.jani",
+				"wlan-mec.3.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "time_min",
+					"value": 1325,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.pi-topo-exactlu, Storm.vi2lp-topo-soplex-exact, Storm.pi-mono-exactlu, Storm.vi2pi-mono-exactlu, Storm.rs-topo-mecq-exact, Storm.lp-topo-z3-exact, Storm.vi2pi-topo-exactlu-mono, Storm.pi-topo-exactlu-mono, Storm.vi2pi-topo-exactlu-bisim-sylvan1, Storm.rs-mono-mecq-exact, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-mono-exactlu-topo, Storm.pi-mono-exactlu-topo."
+				},
+				{
+					"property": "cost_min",
+					"value": 7625,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.lp-topo-soplex-exact, Storm.pi-topo-exactlu, Storm.vi2lp-topo-soplex-exact, Storm.pi-mono-exactlu, Storm.vi2pi-mono-exactlu, Storm.rs-topo-mecq-exact, Storm.lp-topo-z3-exact, Storm.vi2pi-topo-exactlu-mono, Storm.pi-topo-exactlu-mono, Storm.vi2pi-topo-exactlu-bisim-sylvan1, Storm.rs-mono-mecq-exact, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-mono-exactlu-topo, Storm.pi-mono-exactlu-topo."
+				},
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								0.0,
+								0.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/wlan-mec/wlan-mec.3.jani --janiproperty multi_pos --constants COL=0 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 963020,
+					"transitions": 3875498,
+					"choices": 2200320,
+					"initial-states": 1,
+					"max-branching": 16,
+					"min-nonzero-probability": 0.0625,
+					"distinct-probabilities": 5,
+					"sccs": 89775,
+					"max-scc-size": 65280,
+					"mecs": 96302,
+					"max-mec-size": 10,
+					"states-in-mecs": 963020,
+					"bfs-depth": 128
+				}
+			]
+		},
+		{
+			"id": "wlan-mec.4-0",
+			"parameters": {
+				"MAX_BACKOFF": 4,
+				"COL": 0
+			},
+			"files": [
+				"wlan-mec.4.jani",
+				"wlan-mec.4.multi.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 3450000,
+					"transitions": 14177520,
+					"choices": 7852060,
+					"initial-states": 1
+				}
+			],
+			"reference-results": [
+				{
+					"property": "multi_pos",
+					"value": {
+						"points": [
+							[
+								0.0,
+								0.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/wlan-mec/wlan-mec.4.jani --janiproperty multi_pos --constants COL=0 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			]
+		},
+		{
+			"id": "wlan-mec.5-0",
+			"parameters": {
+				"MAX_BACKOFF": 5,
+				"COL": 0
+			},
+			"files": [
+				"wlan-mec.5.jani",
+				"wlan-mec.5.multi.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 12952180,
+					"transitions": 53908742,
+					"choices": 29412920,
+					"initial-states": 1
+				}
+			]
+		}
+	]
+}

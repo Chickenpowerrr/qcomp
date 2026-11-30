@@ -62,7 +62,7 @@ class FixtureTest(unittest.TestCase):
 		# The UMB export is only offered for the instance it was made for.
 		self.assertEqual([f["format"] for f in inst["toy.0.5"]["files"]], ["jani", "jani", "umb"])
 		self.assertEqual([f["format"] for f in inst["toy.0.25"]["files"]], ["jani", "jani"])
-		self.assertEqual(inst["toy.0.5"]["files"][1]["requires"], ["jani", "jani:tradeoff-properties"])
+		self.assertEqual(inst["toy.0.5"]["files"][1]["requires"], ["jani", "jani:multi-objective-properties"])
 
 		# A UMB-only model hosted elsewhere.
 		f = inst["explicit-toy"]["files"][0]
@@ -141,6 +141,84 @@ class FixtureTest(unittest.TestCase):
 		self.assertError(self.check(deep=True), "toy.jani does not contain property goal_vs_steps")
 
 
+	def test_only_reference_runs_are_stored(self):
+		run = load_json(os.path.join(os.path.dirname(FIXTURES), "..", "..", "models", "brp", "results", "Storm.exact.16-2.2018-10-17.json"))
+		os.makedirs(os.path.join(self.root, "models", "toy", "results"))
+		write_json(os.path.join(self.root, "models", "toy", "results", "ToolA.0.5.json"), run)
+		self.edit_model("toy", lambda m: m.update(runs=[{"file": "results/ToolA.0.5.json", "instance": "toy.0.5"}]))
+		self.assertError(self.check(), "computed no reference result")
+		self.edit_model("toy", lambda m: m["instances"][0]["reference-results"][0].update(run="results/ToolA.0.5.json"))
+		self.assertEqual(self.check().errors, [])
+		self.edit_model("toy", lambda m: m.pop("runs"))
+		self.assertError(self.check(), "not listed in runs")
+
+	def test_parametric_and_game_fields(self):
+		def edit(m):
+			m["parameters"].append({"name": "q", "kind": "symbolic", "type": "real", "description": "Symbolic parameter"})
+			m["properties"][0]["query"] = {"kind": "feasibility", "threshold": ">= 0.4", "region": {"q": [0.1, 0.9]}, "graph-preserving": True}
+			m["properties"][1]["coalition"] = ["p1"]
+			m["instances"][0]["reference-results"].append({"property": "goal", "value": {"function": "q/(1+q)"}, "method": "exact",
+				"witness": {"q": 0.5}, "tool": {"name": "ToolA"}})
+		self.edit_model("toy", edit)
+		c = self.check(deep=False)
+		self.assertEqual(c.errors, [])
+		self.assertFalse(any("parameters not set" in w for w in c.warnings), c.warnings)
+
+
+	def test_drn_is_an_original_not_a_format(self):
+		def as_original(m):
+			m["files"][0]["original"] = {"language": "DRN", "files": ["explicit-toy.drn.gz"]}
+		self.edit_model("explicit-toy", as_original)
+		self.assertError(self.check(deep=False), "file explicit-toy.drn.gz does not exist")
+		open(os.path.join(self.root, "models", "explicit-toy", "explicit-toy.drn.gz"), "wb").close()
+		self.assertError(self.check(deep=False), "catalogue.json: out of date")  # it lists the sizes of the model's files
+		build_catalogue.main(["--root", self.root])
+		self.assertEqual(self.check(deep=False).errors, [])
+		self.edit_model("explicit-toy", lambda m: m["files"][0].update(format="drn"))
+		self.assertTrue(self.check(deep=False).errors)
+
+
+class DerivedJaniTest(unittest.TestCase):
+	def test_added_reward_variables_do_not_change_the_model_part(self):
+		from validate import drop_added_transients
+		base = {"variables": [{"name": "x", "type": "int", "initial-value": 0}],
+			"automata": [{"name": "a", "locations": [{"name": "l"}], "edges": []}], "properties": []}
+		reward = {"name": "r", "type": "real", "transient": True, "initial-value": 0}
+		derived = {"variables": base["variables"] + [reward],
+			"automata": [{"name": "a", "locations": [{"name": "l", "transient-values": [{"ref": "r", "value": 1}]}], "edges": []}],
+			"properties": [{"name": "lra"}], "features": ["state-exit-rewards"]}
+		strip = lambda j: {k: v for k, v in j.items() if k not in ("properties", "features")}
+		self.assertEqual(strip(drop_added_transients(base, derived)), strip(base))
+		# a new state variable does change the model
+		changed = dict(derived, variables=derived["variables"] + [{"name": "y", "type": "int", "initial-value": 0}])
+		self.assertNotEqual(strip(drop_added_transients(base, changed)), strip(base))
+
+
+class FileSizeTest(unittest.TestCase):
+	def test_published_size_counts_crlf_as_lf_in_text_files(self):
+		tmp = tempfile.mkdtemp()
+		try:
+			cases = {"lf.txt": b"a\nb\n", "crlf.txt": b"a\r\nb\r\n", "bin.umb": b"\x1f\x8b\0\r\n\r\n"}
+			for name, data in cases.items():
+				with open(os.path.join(tmp, name), "wb") as f:
+					f.write(data)
+			self.assertEqual(build_catalogue.file_sizes(tmp), {"bin.umb": 7, "crlf.txt": 4, "lf.txt": 4})
+		finally:
+			shutil.rmtree(tmp)
+
+
+class GamesImportTest(unittest.TestCase):
+	def test_named_and_unnamed_properties(self):
+		from import_games import named_properties, tool_result
+		text = '// comment\n"exit": <<p1>> Pmax=? [ F "at_exit" ];\n\n<<P1>> Pmax=? [ F "p1win" ]\n'
+		self.assertEqual(named_properties(text, "goal"), [("exit", '<<p1>> Pmax=? [ F "at_exit" ]'), ("goal", '<<P1>> Pmax=? [ F "p1win" ]')])
+		run = lambda v: {"tools": {"t": {"result": {"type": "terminated", "outcome": {"result": v}}}}}
+		self.assertEqual(tool_result(run("[1.0,1.0]"), "t"), 1.0)
+		self.assertEqual(tool_result(run("[0.25,0.5]"), "t"), {"lower": 0.25, "upper": 0.5})
+		self.assertIs(tool_result(run("true"), "t"), True)
+		self.assertIsNone(tool_result({"tools": {"t": {"result": {"type": "timeout"}}}}, "t"))
+
+
 class MigrationRulesTest(unittest.TestCase):
 	"""The classification of QVBS 1 notes agreed by the maintainers."""
 
@@ -160,6 +238,168 @@ class MigrationRulesTest(unittest.TestCase):
 		for note, value, method in cases:
 			tool, got, review = classify(note, value)
 			self.assertEqual((note, got, review), (note, method, None))
+
+
+class CharacteristicsWorkerTest(unittest.TestCase):
+	"""Graph helpers of characteristics_worker.py (stormpy itself only exists in the Docker image)."""
+
+	@classmethod
+	def setUpClass(cls):
+		import types
+		sys.modules.setdefault("stormpy", types.ModuleType("stormpy"))
+		import characteristics_worker
+		cls.w = characteristics_worker
+
+	def test_component_shapes(self):
+		# 0 -> 1 <-> 2 -> 3 (absorbing, self-loop), 0 -> 4 -> 4 (self-loop), 4 -> 5 <-> 6 (bottom)
+		succ = [[1, 4], [2], [1, 3], [3], [4, 5], [6], [5]]
+		ncomp, largest, comp = self.w.strongly_connected_components(succ)
+		size, bottom, cyclic = self.w.component_shapes(succ, comp, ncomp)
+		shape = sorted((size[c], bottom[c], cyclic[c]) for c in range(ncomp))
+		# {0}: transient, acyclic; {3}: bottom with self-loop; {4}: transient with self-loop; {1,2}: transient cycle; {5,6}: bottom
+		self.assertEqual(shape, [(1, False, False), (1, False, True), (1, True, True), (2, False, True), (2, True, True)])
+
+	def test_distances_and_entropy(self):
+		succ = [[1, 2], [3], [3], [3]]
+		depth, mean = self.w.bfs_distances(succ, [0])
+		self.assertEqual((depth, mean), (2, (0 + 1 + 1 + 2) / 4))
+		self.assertEqual(self.w.branching_entropy([1.0]), 0)
+		self.assertAlmostEqual(self.w.branching_entropy([0.25] * 4), 2.0)
+		self.assertAlmostEqual(self.w.branching_entropy([0.5, 0.5, 0.0]), 1.0)
+
+	def test_reward_summary(self):
+		self.assertEqual(self.w.reward_summary([0, 50, 1000, 50]), {"max": 1000.0, "negative": False, "min": 50.0, "ratio": 20.0})
+		self.assertEqual(self.w.reward_summary([0, -2, 1]), {"max": 2.0, "negative": True, "min": 1.0, "ratio": 2.0})
+		self.assertEqual(self.w.reward_summary([0, 0]), {"max": 0.0, "negative": False})
+
+
+class CharacteristicsDriverTest(unittest.TestCase):
+	"""Helpers of compute_characteristics.py that do not need Docker."""
+
+	def setUp(self):
+		self.model = load_json(os.path.join(FIXTURES, "models", "toy", "model.json"))
+
+	def test_constants_use_open_parameters_only(self):
+		from compute_characteristics import constant_string
+		inst = {"parameters": {"p": 0.5}}
+		self.assertEqual(constant_string(self.model, inst), "p=0.5")
+		model = {"parameters": [{"name": "N", "kind": "file"}, {"name": "B", "kind": "open"}]}
+		self.assertEqual(constant_string(model, {"parameters": {"N": 3, "B": True}}), "B=true")
+
+	def test_picks_plain_jani_file(self):
+		from compute_characteristics import pick_file
+		# toy.multi.jani is derived from toy.jani and needs an extension; the UMB file is not JANI.
+		self.assertEqual(pick_file(self.model, self.model["instances"][0]), "toy.jani")
+		explicit = load_json(os.path.join(FIXTURES, "models", "explicit-toy", "model.json"))
+		self.assertIsNone(pick_file(explicit, explicit["instances"][0]))
+
+
+class CertificationTest(unittest.TestCase):
+	DRN = """// Exported by storm
+@type: MDP
+@value_type: rational
+@parameters
+
+@reward_models
+cost
+@nr_states
+3
+@nr_choices
+4
+@model
+state 0 [1] init
+	action 0 [0]
+		1 : 1/2
+		2 : 1/2
+	action 1 [2]
+		2 : 1
+state 1 [0] goal
+	action 0 [0]
+		1 : 1
+state 2 [0] goal
+	action 0 [0]
+		2 : 1
+"""
+
+	def setUp(self):
+		self.tmp = tempfile.mkdtemp()
+		self.drn = os.path.join(self.tmp, "m.drn")
+		with open(self.drn, "w") as f:
+			f.write(self.DRN)
+
+	def tearDown(self):
+		shutil.rmtree(self.tmp)
+
+	def cert(self, **changes):
+		c = {"kind": "reachability-reward", "direction": "min", "reward-model": "cost",
+			"target": {"label": '"goal"', "states": [1, 2]}, "choice-rewards": ["1", "3", "0", "0"],
+			"lower": {"values": ["1", "0", "0"], "ranks": ["inf", "inf", "inf"]},
+			"upper": {"values": ["1", "0", "0"], "ranks": [1, 0, 0]}}
+		c.update(changes)
+		return c
+
+	def convert(self, cert):
+		import cert_worker
+		cem, txt = os.path.join(self.tmp, "m.cem"), os.path.join(self.tmp, "c.txt")
+		init, choices = cert_worker.convert(cert_worker.parse_drn(self.drn), cert, cem, txt)
+		with open(cem) as f1, open(txt) as f2:
+			return init, choices, f1.read().splitlines(), f2.read().splitlines()
+
+	def test_conversion_to_checker_formats(self):
+		init, choices, cem, txt = self.convert(self.cert())
+		self.assertEqual((init, choices), (0, 4))
+		# state reward + action reward per choice, successors with exact probabilities
+		self.assertEqual(cem, ["3 4", "0 0 (1 1/2) (2 1/2) 1", "0 1 (2 1) 3", "1 0 (1 1) 0", "2 0 (2 1) 0"])
+		self.assertEqual(txt, ["reachrew min 2 1 2 vectors", "0 1 inf 1 1", "1 0 inf 0 0", "2 0 inf 0 0"])
+
+	def test_rewards_and_targets_come_from_the_model(self):
+		with self.assertRaises(ValueError):
+			self.convert(self.cert(**{"choice-rewards": ["0", "0", "0", "0"]}))
+		with self.assertRaises(ValueError):
+			self.convert(self.cert(target={"label": '"goal"', "states": [1]}))
+		# targets given by a variable expression cannot be recomputed from labels: Storm's states are used
+		self.assertEqual(self.convert(self.cert(target={"label": "(x = 1)", "states": [1, 2]}))[3][0], "reachrew min 2 1 2 vectors")
+
+	def test_until_and_steps(self):
+		# P(a U goal) with a only in state 0: nothing to make absorbing here, but with a = {} state 0 is absorbing
+		reach = {"kind": "reachability-probability", "direction": "max", "target": {"label": '"goal"', "states": [1, 2]},
+			"lower": {"values": ["1", "1", "1"], "ranks": [1, 0, 0]}, "upper": {"values": ["1", "1", "1"]}}
+		cem = self.convert(dict(reach, constraint={"label": "(x = 1)", "states": [0]}))[2]
+		self.assertEqual(cem[1:3], ["0 0 (1 1/2) (2 1/2) 0", "0 1 (2 1) 0"])
+		cem = self.convert(dict(reach, constraint={"label": "(x = 2)", "states": []}))[2]
+		self.assertEqual(cem[0:2], ["3 3", "0 0 (0 1) 0"])
+		# a label that occurs in no state cannot be evaluated: Storm's states are used
+		self.convert(dict(reach, constraint={"label": '!"unknown"', "states": [0]}))
+		# expected steps: Storm's implicit reward model "time" with reward 1 per choice
+		cem = self.convert(self.cert(**{"reward-model": "time", "choice-rewards": ["1", "1", "1", "1"]}))[2]
+		self.assertEqual([l.split()[-1] for l in cem[1:]], ["1", "1", "1", "1"])
+		with self.assertRaises(ValueError):
+			self.convert(self.cert(**{"reward-model": "time", "choice-rewards": ["2", "1", "1", "1"]}))
+
+	def test_label_expressions(self):
+		from cert_worker import eval_label_expression as ev
+		self.assertTrue(ev('"a" & !"b"', {"a"}))
+		self.assertTrue(ev('("a" | "b") & true', {"b"}))
+		self.assertFalse(ev('!("a")', {"a"}))
+		with self.assertRaises(ValueError):
+			ev("(s = 5)", set())
+
+	def test_certified_values(self):
+		from certify import certified_value, contradicts
+		self.assertEqual(certified_value("75", "75"), 75)
+		self.assertEqual(certified_value("49/128", "49/128"), {"num": "49", "den": "128", "approx": 0.3828125})
+		self.assertEqual(certified_value("inf", "inf"), "∞")
+		self.assertIsNone(certified_value("1", "inf"))
+		v = certified_value("1/3", "2/3")
+		from fractions import Fraction
+		self.assertLessEqual(Fraction(v["lower"]), Fraction(1, 3))  # rounded outward
+		self.assertGreaterEqual(Fraction(v["upper"]), Fraction(2, 3))
+		self.assertFalse(contradicts("49/128", "49/128", {"num": "49", "den": "128", "approx": 0.3828125}))
+		self.assertTrue(contradicts("49/128", "49/128", {"num": "50", "den": "128", "approx": 0.39}))
+		self.assertFalse(contradicts("1/3", "1/3", 0.3333333333))
+		self.assertTrue(contradicts("1/3", "1/3", 0.34))
+		self.assertFalse(contradicts("1/3", "1/2", {"lower": 0.4, "upper": 0.6}))
+		self.assertTrue(contradicts("inf", "inf", 5))
 
 
 @unittest.skipUnless(os.path.isdir(os.path.join(QVBS_ROOT, "models")), "no migrated data")

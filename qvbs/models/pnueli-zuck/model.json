@@ -3,13 +3,18 @@
 	"id": "pnueli-zuck",
 	"name": "Pnueli Zuck Mutual Exclusion Protocol",
 	"formalism": "mdp",
-	"version": 1,
-	"date": "2018-11-12",
+	"version": 2,
+	"date": "2026-11-30",
 	"version-history": [
 		{
 			"version": 1,
 			"date": "2018-11-12",
 			"notes": "Initial version."
+		},
+		{
+			"version": 2,
+			"date": "2026-11-30",
+			"notes": "Added the long-run average property lra_live_max of QComp 2023 in the sibling file pnueli-zuck.3.lra.jani (formerly the separate model pnueli-zuck-lra)."
 		}
 	],
 	"authors": [
@@ -37,11 +42,12 @@
 		"language": "PRISM"
 	},
 	"groups": [
-		"collection:qcomp-2019",
-		"collection:qcomp-2020",
 		"domain:distributed-algorithms",
 		"language:prism",
-		"suite:prism-case-studies"
+		"suite:prism-case-studies",
+		"suite:qcomp-2019",
+		"suite:qcomp-2020",
+		"suite:qcomp-2023-lra"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -57,6 +63,11 @@
 			"name": "live",
 			"description": "The maximal probability that the critical section is eventually reached by one of the waiting processes.",
 			"type": "prob-reach"
+		},
+		{
+			"name": "lra_live_max",
+			"type": "steady-state-reward",
+			"description": "Maximal long-run average of reward 'live'."
 		}
 	],
 	"files": [
@@ -167,6 +178,43 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm --prism pnueli-zuck.15.prism --prop pnueli-zuck.props --prism2jani --prism-output pnueli-zuck.15.jani"
 			}
+		},
+		{
+			"file": "pnueli-zuck.3.lra.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"live",
+				"lra_live_max"
+			],
+			"derived-from": "pnueli-zuck.3.jani",
+			"file-parameter-values": {
+				"N": 3
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"pnueli-zuck-lra.3.prism",
+					"pnueli-zuck-lra.3.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"inputs": [
+					"pnueli-zuck.3.jani",
+					"pnueli-zuck-lra.3.prism",
+					"pnueli-zuck-lra.3.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0",
+				"check": "storm --jani pnueli-zuck.3.lra.jani --janiproperty <property> --exact",
+				"note": "pnueli-zuck.3.jani with the long-run average property lra_live_max of QComp 2023 added: the transient reward variable 'live', its value in location 'l' of automaton 'process0', the property, and the feature 'state-exit-rewards' are taken from the JANI file that stormpy 2.0.0 made from pnueli-zuck-lra.3.prism (PrismProgram.to_jani). Only a reward variable is added, so the model is the same as pnueli-zuck.3.jani. Checked with Storm 2.0.0 (exact): the same state space and the same values for all original properties as pnueli-zuck.3.jani; the long-run average value equals the QComp 2023 result."
+			}
 		}
 	],
 	"instances": [
@@ -176,12 +224,45 @@
 				"N": 3
 			},
 			"files": [
-				"pnueli-zuck.3.jani"
+				"pnueli-zuck.3.jani",
+				"pnueli-zuck.3.lra.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 1949
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 2701,
+					"transitions": 9981,
+					"choices": 9345,
+					"initial-states": 1,
+					"reward-models": 0,
+					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 2701,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.0680578,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 1,
+					"max-scc-size": 2701,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
+					"mecs": 1,
+					"max-mec-size": 2701,
+					"states-in-mecs": 2701,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 2701,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 23,
+					"mean-distance": 12.2651
 				}
 			],
 			"reference-results": [
@@ -200,6 +281,48 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.3.2018-11-22.json",
 					"date": "2018-11-22"
+				},
+				{
+					"property": "live",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani pnueli-zuck.3.jani --janiproperty live --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (1949 states, 6457 choices), checked in 0.1 s; certified bounds 1, 1"
+				},
+				{
+					"property": "lra_live_max",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani <file> --janiproperty lra_live_max --exact"
+					},
+					"date": "2026-11-10",
+					"note": "Computed by scripts/import_lra.py for the QComp 2023 LRA benchmark (https://doi.org/10.5281/zenodo.8219191)."
 				}
 			]
 		},
@@ -211,10 +334,29 @@
 			"files": [
 				"pnueli-zuck.5.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 397435
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 397435,
+					"transitions": 2492035,
+					"choices": 2323315,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"sccs": 1,
+					"max-scc-size": 397435,
+					"mecs": 1,
+					"max-mec-size": 397435,
+					"states-in-mecs": 397435,
+					"bfs-depth": 37
 				}
 			],
 			"reference-results": [
@@ -244,7 +386,7 @@
 			"files": [
 				"pnueli-zuck.10.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"note": "Storm/dd",
@@ -259,10 +401,15 @@
 					"tool": {
 						"name": "Storm",
 						"variant": [
+							"dd",
 							"exact"
-						]
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani pnueli-zuck.10.jani --janiproperty  --engine dd --ddlib sylvan --exact --timemem"
 					},
-					"note": "Storm/exact"
+					"note": "Storm/exact",
+					"run": "results/Storm.dd.exact.10.2018-11-26.json",
+					"date": "2018-11-26"
 				}
 			]
 		},
@@ -282,42 +429,35 @@
 					"tool": {
 						"name": "Storm",
 						"variant": [
+							"dd",
 							"exact"
-						]
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani pnueli-zuck.15.jani --janiproperty  --engine dd --ddlib sylvan --exact --timemem"
 					},
-					"note": "Storm/exact"
+					"note": "Storm/exact",
+					"run": "results/Storm.dd.exact.15.2018-11-26.json",
+					"date": "2018-11-26"
 				}
 			]
 		}
 	],
 	"runs": [
 		{
-			"file": "results/mcsta.3.2018-11-13.json",
+			"file": "results/Storm.exact.3.2018-11-22.json",
 			"instance": "pnueli-zuck.3"
 		},
 		{
-			"file": "results/mcsta.5.2018-11-13.json",
+			"file": "results/Storm.exact.5.2018-11-22.json",
 			"instance": "pnueli-zuck.5"
 		},
 		{
-			"file": "results/Storm.exact.3.2018-11-22.json",
-			"instance": "pnueli-zuck.3",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.5.2018-11-22.json",
-			"instance": "pnueli-zuck.5",
-			"reference": true
-		},
-		{
 			"file": "results/Storm.dd.exact.10.2018-11-26.json",
-			"instance": "pnueli-zuck.10",
-			"reference": true
+			"instance": "pnueli-zuck.10"
 		},
 		{
 			"file": "results/Storm.dd.exact.15.2018-11-26.json",
-			"instance": "pnueli-zuck.15",
-			"reference": true
+			"instance": "pnueli-zuck.15"
 		}
 	]
 }

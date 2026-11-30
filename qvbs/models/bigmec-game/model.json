@@ -1,0 +1,301 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "bigmec-game",
+	"name": "Big MEC (Game)",
+	"formalism": "smg",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the QComp 2023 stochastic games category."
+		}
+	],
+	"authors": [
+		{
+			"name": "Tobias Meggendorfer"
+		}
+	],
+	"submitter": {
+		"name": "Tobias Meggendorfer"
+	},
+	"source": "https://doi.org/10.5281/zenodo.7831409",
+	"description": "Turn-based stochastic game from the QComp 2023 stochastic games category [0], in PRISM-games format.",
+	"references": [],
+	"original": {
+		"language": "PRISM-games"
+	},
+	"groups": [
+		"challenge:end-components",
+		"domain:synthetic",
+		"family:bigmec",
+		"suite:qcomp-2023-games"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"type": "integer",
+			"description": "Model parameter N"
+		}
+	],
+	"properties": [
+		{
+			"name": "goal",
+			"type": "prob-reach",
+			"description": "<<P1>> Pmax=? [ F \"p1win\" ]",
+			"coalition": [
+				"P1"
+			]
+		}
+	],
+	"files": [
+		{
+			"file": "bigmec-game.1000.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"goal"
+			],
+			"property-files": [
+				{
+					"file": "BigMec.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {
+				"N": 1000
+			},
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"BigMec.prism",
+					"BigMec.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism BigMec.prism --prop BigMec.props --buildfull --exact --exportbuild bigmec-game.1000.umb --constants N=1000",
+				"note": "Exact (rational) values. Checked by reading the UMB file back: same model information.",
+				"check": "storm --explicit-umb bigmec-game.1000.umb --exact",
+				"inputs": [
+					"BigMec.prism",
+					"BigMec.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		},
+		{
+			"file": "bigmec-game.10000.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"goal"
+			],
+			"property-files": [
+				{
+					"file": "BigMec.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {
+				"N": 10000
+			},
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"BigMec.prism",
+					"BigMec.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism BigMec.prism --prop BigMec.props --buildfull --exact --exportbuild bigmec-game.10000.umb --constants N=10000",
+				"note": "Exact (rational) values. Checked by reading the UMB file back: same model information.",
+				"check": "storm --explicit-umb bigmec-game.10000.umb --exact",
+				"inputs": [
+					"BigMec.prism",
+					"BigMec.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		},
+		{
+			"file": "bigmec-game.25000.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"goal"
+			],
+			"property-files": [
+				{
+					"file": "BigMec.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {
+				"N": 25000
+			},
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"BigMec.prism",
+					"BigMec.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism BigMec.prism --prop BigMec.props --buildfull --exact --exportbuild bigmec-game.25000.umb --constants N=25000",
+				"note": "Exact (rational) values. Checked by reading the UMB file back: same model information.",
+				"check": "storm --explicit-umb bigmec-game.25000.umb --exact",
+				"inputs": [
+					"BigMec.prism",
+					"BigMec.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "bigmec-game.1000",
+			"parameters": {
+				"N": 1000
+			},
+			"files": [
+				"bigmec-game.1000.umb"
+			],
+			"reference-results": [
+				{
+					"property": "goal",
+					"value": 0.4,
+					"method": "interval-float",
+					"tool": {
+						"name": "PET",
+						"variant": [
+							"ssg",
+							"precision 1e-6"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409).",
+					"precision": {
+						"absolute": 1e-06
+					}
+				},
+				{
+					"property": "goal",
+					"value": 0.4,
+					"method": "interval-float",
+					"tool": {
+						"name": "PRISM-games",
+						"variant": [
+							"explicit",
+							"interval iteration"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409)."
+				}
+			]
+		},
+		{
+			"id": "bigmec-game.10000",
+			"parameters": {
+				"N": 10000
+			},
+			"files": [
+				"bigmec-game.10000.umb"
+			],
+			"reference-results": [
+				{
+					"property": "goal",
+					"value": 0.4,
+					"method": "interval-float",
+					"tool": {
+						"name": "PET",
+						"variant": [
+							"ssg",
+							"precision 1e-6"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409).",
+					"precision": {
+						"absolute": 1e-06
+					}
+				},
+				{
+					"property": "goal",
+					"value": 0.4,
+					"method": "iterative-unsound",
+					"tool": {
+						"name": "PRISM-games",
+						"variant": [
+							"explicit",
+							"value iteration"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409)."
+				}
+			]
+		},
+		{
+			"id": "bigmec-game.25000",
+			"parameters": {
+				"N": 25000
+			},
+			"files": [
+				"bigmec-game.25000.umb"
+			],
+			"reference-results": [
+				{
+					"property": "goal",
+					"value": 0.4,
+					"method": "interval-float",
+					"tool": {
+						"name": "PET",
+						"variant": [
+							"ssg",
+							"precision 1e-6"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409).",
+					"precision": {
+						"absolute": 1e-06
+					}
+				},
+				{
+					"property": "goal",
+					"value": 0.4,
+					"method": "iterative-unsound",
+					"tool": {
+						"name": "PRISM-games",
+						"variant": [
+							"explicit",
+							"value iteration"
+						]
+					},
+					"date": "2023-04-15",
+					"note": "From the QComp 2023 stochastic games evaluation (https://doi.org/10.5281/zenodo.7831409)."
+				}
+			]
+		}
+	]
+}

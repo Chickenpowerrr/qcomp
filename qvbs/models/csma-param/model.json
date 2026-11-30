@@ -1,0 +1,136 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "csma-param",
+	"name": "IEEE 802.3 CSMA/CD Protocol (Parametric)",
+	"formalism": "pmdp",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the parametric Markov model collection."
+		}
+	],
+	"authors": [
+		{
+			"name": "IEEE"
+		}
+	],
+	"submitter": {
+		"name": "Sebastian Junges"
+	},
+	"source": "https://github.com/sjunges/parametric-Markov-models",
+	"description": "Parametric Markov model. From the parametric Markov model collection [0] of the QComp 2023 parametric category.",
+	"references": [],
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:protocol",
+		"family:csma",
+		"language:prism",
+		"suite:parametric-markov-models"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"type": "integer",
+			"description": "Hard-coded per file"
+		},
+		{
+			"name": "p1",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Symbolic parameter"
+		},
+		{
+			"name": "p2",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Symbolic parameter"
+		}
+	],
+	"properties": [
+		{
+			"name": "feasibility",
+			"type": "exp-reward",
+			"description": "Feasibility query for R{\"time\"}min=? [ F \"all_delivered\" ]",
+			"query": {
+				"kind": "feasibility",
+				"graph-preserving": true
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "csma2-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"feasibility"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"csma2-2.nm",
+					"csma-param.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism csma2-2.nm --prop csma-param.props --tojani csma2-2.jani",
+				"note": "Symbolic parameters are undefined JANI constants. Checked with storm-pars on every instance: same model.",
+				"inputs": [
+					"csma2-2.nm",
+					"csma-param.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"file-parameter-values": {
+				"N": 2
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "csma-param.2",
+			"parameters": {
+				"N": 2
+			},
+			"files": [
+				"csma2-2.jani"
+			],
+			"reference-results": [
+				{
+					"property": "feasibility",
+					"value": {
+						"num": "789834506340505",
+						"den": "8796093022208",
+						"approx": 89.7937873492657
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "storm-pars",
+						"version": "2.0.0",
+						"command": "storm-pars --mode feasibility --feasibility:method pla --direction max --guarantee 0.1 rel --regionbound 0.03 --prism csma2-2.nm --prop csma-param.props feasibility"
+					},
+					"date": "2026-11-10",
+					"note": "storm-pars feasibility (parameter lifting): optimum within the requested guarantee, attained at the witness.",
+					"witness": {
+						"p1": 0.030000000000000103,
+						"p2": 0.030000000000000103
+					}
+				}
+			]
+		}
+	]
+}

@@ -46,11 +46,11 @@
 		"language": "PRISM"
 	},
 	"groups": [
-		"collection:qcomp-2019",
-		"collection:qcomp-2020",
 		"domain:biology",
 		"family:muller-c-element",
-		"language:prism"
+		"language:prism",
+		"suite:qcomp-2019",
+		"suite:qcomp-2020"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -103,10 +103,27 @@
 			"files": [
 				"majority.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 192000
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 192000,
+					"transitions": 1961600,
+					"initial-states": 1,
+					"max-branching": 12,
+					"min-nonzero-probability": 7.01458034957e-05,
+					"distinct-probabilities": 700408,
+					"rate-ratio": 23.63393318719915,
+					"sccs": 1,
+					"max-scc-size": 192000,
+					"bsccs": 1,
+					"bfs-depth": 43
 				}
 			],
 			"reference-results": [
@@ -120,24 +137,19 @@
 					"tool": {
 						"name": "Storm",
 						"version": "1.2.4 (dev)",
-						"command": "storm --jani majority.jani --janiproperty --constants T=2100  --timemem"
+						"command": "storm --jani majority.jani --janiproperty  --constants T=2100 --precision 1e-10 --timemem"
 					},
 					"note": "Storm",
-					"run": "results/Storm.2100.2018-10-30.json",
-					"date": "2018-10-30"
+					"run": "results/Storm.2100.2018-11-29.json",
+					"date": "2018-11-29"
 				}
 			]
 		}
 	],
 	"runs": [
 		{
-			"file": "results/Storm.2100.2018-10-30.json",
-			"instance": "majority.2100"
-		},
-		{
 			"file": "results/Storm.2100.2018-11-29.json",
-			"instance": "majority.2100",
-			"reference": true
+			"instance": "majority.2100"
 		}
 	]
 }

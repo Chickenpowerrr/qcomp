@@ -1,0 +1,221 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "mer-lra",
+	"name": "Mars Exploration Rovers Resource Arbiter (LRA variant)",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the QComp 2023 LRA category."
+		}
+	],
+	"authors": [
+		{
+			"name": "Maximilian Weininger"
+		}
+	],
+	"submitter": {
+		"name": "Kush Grover"
+	},
+	"source": "https://doi.org/10.5281/zenodo.8219191",
+	"description": "A copy of `mer´ modified for the long-run average rewards category of QComp 2023 [0]: it adds the reward structure used by the long-run average property. ",
+	"references": [],
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:planning",
+		"family:mer",
+		"language:prism",
+		"suite:qcomp-2023-lra"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"type": "integer",
+			"description": "N (as in the QComp 2023 LRA benchmark)"
+		}
+	],
+	"properties": [
+		{
+			"name": "lra_grants_max",
+			"type": "steady-state-reward",
+			"description": "Maximal long-run average of reward 'grants'."
+		}
+	],
+	"files": [
+		{
+			"file": "mer-lra.3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"lra_grants_max"
+			],
+			"file-parameter-values": {
+				"N": 3
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"mer-lra.3.prism",
+					"mer-lra.3.props"
+				]
+			},
+			"conversion": {
+				"tool": "stormpy",
+				"version": "2.0.0",
+				"url": "https://github.com/moves-rwth/stormpy",
+				"command": "stormpy PrismProgram.to_jani (scripts/prop_worker.py convert)"
+			}
+		},
+		{
+			"file": "mer-lra.4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"lra_grants_max"
+			],
+			"file-parameter-values": {
+				"N": 4
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"mer-lra.4.prism",
+					"mer-lra.4.props"
+				]
+			},
+			"conversion": {
+				"tool": "stormpy",
+				"version": "2.0.0",
+				"url": "https://github.com/moves-rwth/stormpy",
+				"command": "stormpy PrismProgram.to_jani (scripts/prop_worker.py convert)"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "mer-lra.3",
+			"parameters": {
+				"N": 3
+			},
+			"files": [
+				"mer-lra.3.jani"
+			],
+			"reference-results": [
+				{
+					"property": "lra_grants_max",
+					"value": {
+						"num": "3",
+						"den": "2",
+						"approx": 1.5
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani <file> --janiproperty lra_grants_max --exact"
+					},
+					"date": "2026-11-10",
+					"note": "Computed by scripts/import_lra.py for the QComp 2023 LRA benchmark (https://doi.org/10.5281/zenodo.8219191)."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"note": "storm --exact (import_lra.py)",
+					"states": 15622
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 15622,
+					"transitions": 57064,
+					"choices": 55272,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 4,
+					"sccs": 8993,
+					"max-scc-size": 1145,
+					"mecs": 9451,
+					"max-mec-size": 4,
+					"states-in-mecs": 13348,
+					"bfs-depth": 33
+				}
+			]
+		},
+		{
+			"id": "mer-lra.4",
+			"parameters": {
+				"N": 4
+			},
+			"files": [
+				"mer-lra.4.jani"
+			],
+			"reference-results": [
+				{
+					"property": "lra_grants_max",
+					"value": {
+						"num": "3",
+						"den": "2",
+						"approx": 1.5
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani <file> --janiproperty lra_grants_max --exact"
+					},
+					"date": "2026-11-10",
+					"note": "Computed by scripts/import_lra.py for the QComp 2023 LRA benchmark (https://doi.org/10.5281/zenodo.8219191)."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"note": "storm --exact (import_lra.py)",
+					"states": 119305
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 119305,
+					"transitions": 544984,
+					"choices": 530279,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 4,
+					"sccs": 63353,
+					"max-scc-size": 8825,
+					"mecs": 71952,
+					"max-mec-size": 5,
+					"states-in-mecs": 108032,
+					"bfs-depth": 35
+				}
+			]
+		}
+	]
+}

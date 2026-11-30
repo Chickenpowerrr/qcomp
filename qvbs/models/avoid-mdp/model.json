@@ -1,0 +1,641 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "avoid-mdp",
+	"name": "Avoid Gridworld",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2024-06-04",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2024-06-04",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Sebastian Junges"
+		}
+	],
+	"submitter": {
+		"name": "Tim Quatmann"
+	},
+	"source": "https://github.com/sjunges/gridworld-by-storm/tree/master",
+	"description": "Grid world",
+	"references": [],
+	"notes": "hard for vi",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:planning",
+		"language:prism",
+		"suite:gridworld-by-storm",
+		"suite:practitioners-guide",
+		"suite:practitioners-set-2024",
+		"suite:sound-mo-pmc-2026"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "open",
+			"description": "N",
+			"type": "positive integer"
+		},
+		{
+			"name": "slippery",
+			"kind": "open",
+			"description": "slippery",
+			"type": "probability"
+		}
+	],
+	"properties": [
+		{
+			"name": "goal_max",
+			"description": "",
+			"type": "prob-reach"
+		},
+		{
+			"name": "time_min",
+			"description": "",
+			"type": "exp-steps"
+		},
+		{
+			"name": "multi",
+			"type": "multi-objective",
+			"description": "The tradeoff between `goal_max´ and `time_min´.",
+			"objectives": [
+				{
+					"property": "goal_max",
+					"direction": "max"
+				},
+				{
+					"property": "time_min",
+					"direction": "min"
+				}
+			]
+		}
+	],
+	"files": [
+		{
+			"file": "avoid-mdp.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"goal_max",
+				"time_min"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"avoid-mdp.prism",
+					"avoid-mdp.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.8.2 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv"
+			}
+		},
+		{
+			"file": "avoid-mdp.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"goal_max",
+				"time_min",
+				"multi"
+			],
+			"derived-from": "avoid-mdp.jani",
+			"note": "avoid-mdp.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
+		}
+	],
+	"instances": [
+		{
+			"id": "avoid-mdp.15-0.2",
+			"parameters": {
+				"N": 15,
+				"slippery": 0.2
+			},
+			"files": [
+				"avoid-mdp.jani",
+				"avoid-mdp.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "goal_max",
+					"value": {
+						"num": "3458086116029131165265024",
+						"den": "8138022036054083916015625",
+						"approx": 0.4249295591371816
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.vi2pi-mono-exactlu, Storm.vi2pi-topo-exactlu-mono, Storm.vi2pi-topo-exactlu-bisim-sylvan1, Storm.vi2pi-mono-exactlu-topo."
+				},
+				{
+					"property": "time_min",
+					"value": 71,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.vi2pi-mono-exactlu, Storm.rs-topo-mecq-exact, Storm.rs-mono-mecq-exact, Storm.vi2pi-topo-exactlu-bisim-sylvan1, Storm.vi2pi-mono-exactlu-topo."
+				},
+				{
+					"property": "multi",
+					"value": {
+						"points": [
+							[
+								0.3904940222,
+								71.06754676
+							],
+							[
+								0.3871554624,
+								71.0324045
+							],
+							[
+								0.3828938687,
+								71.01109047
+							],
+							[
+								0.4098184075,
+								71.5054565
+							],
+							[
+								0.4017279749,
+								71.28696297
+							],
+							[
+								0.4178716273,
+								71.89504832
+							],
+							[
+								0.4091853045,
+								71.48630328
+							],
+							[
+								0.4158921633,
+								71.77372467
+							],
+							[
+								0.397237074,
+								71.1914255
+							],
+							[
+								0.3916435439,
+								71.08666259
+							],
+							[
+								0.4054044584,
+								71.3725319
+							],
+							[
+								0.4228904274,
+								72.79062243
+							],
+							[
+								0.4165539669,
+								71.81343607
+							],
+							[
+								0.4249276119,
+								17406.73209
+							],
+							[
+								0.4235932324,
+								73.24335947
+							],
+							[
+								0.4247968314,
+								75.81436252
+							],
+							[
+								0.3897461272,
+								71.05613901
+							],
+							[
+								0.3940163387,
+								71.12911693
+							],
+							[
+								0.3885509809,
+								71.04139627
+							],
+							[
+								0.4244191286,
+								74.18047711
+							],
+							[
+								0.3880415678,
+								71.03754448
+							],
+							[
+								0.3889782689,
+								71.04583517
+							],
+							[
+								0.4129620248,
+								71.60952546
+							],
+							[
+								0.4198554415,
+								72.14116411
+							],
+							[
+								0.4001560938,
+								71.251095
+							],
+							[
+								0.424639725,
+								75.0145806
+							],
+							[
+								0.4211460875,
+								72.30873138
+							],
+							[
+								0.4242859248,
+								73.9466621
+							],
+							[
+								0.3806760848,
+								71.00000002
+							],
+							[
+								0.4222619695,
+								72.6038569
+							],
+							[
+								0.4248946087,
+								77.75754412
+							],
+							[
+								0.4249207618,
+								81.19218744
+							],
+							[
+								0.4240213399,
+								73.55027281
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 0.0001
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e4-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/avoid-mdp/avoid-mdp.jani --janiproperty multi --constants N=15,slippery=0.2 --multiobjective:precision 1e-4 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-4  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 404101,
+					"transitions": 2211765,
+					"choices": 956701,
+					"initial-states": 1,
+					"max-branching": 4,
+					"max-choices": 4,
+					"nondeterministic-states": 201600,
+					"min-nonzero-probability": 0.2,
+					"distinct-probabilities": 5,
+					"mean-branching-entropy": 0.934376,
+					"max-branching-entropy": 2.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 902,
+					"max-scc-size": 403200,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 403200,
+					"mecs": 901,
+					"max-mec-size": 403200,
+					"states-in-mecs": 404100,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 403200,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 403200,
+					"bfs-depth": 63,
+					"mean-distance": 40.1832
+				}
+			]
+		},
+		{
+			"id": "avoid-mdp.20-0.2",
+			"parameters": {
+				"N": 20,
+				"slippery": 0.2
+			},
+			"files": [
+				"avoid-mdp.jani",
+				"avoid-mdp.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "goal_max",
+					"value": {
+						"num": "396509521178498310563749440012288",
+						"den": "1220703169792011360027738037109375",
+						"approx": 0.324820587830584
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu."
+				},
+				{
+					"property": "time_min",
+					"value": 96,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.rs-topo-mecq-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-11",
+					"note": "compute_characteristics.py",
+					"states": 1278401,
+					"transitions": 7163825,
+					"choices": 3068801,
+					"initial-states": 1,
+					"max-branching": 4,
+					"max-choices": 4,
+					"nondeterministic-states": 638400,
+					"min-nonzero-probability": 0.2,
+					"distinct-probabilities": 5,
+					"sccs": 1602,
+					"max-scc-size": 1276800,
+					"mecs": 1601,
+					"max-mec-size": 1276800,
+					"states-in-mecs": 1278400,
+					"bfs-depth": 91
+				}
+			]
+		},
+		{
+			"id": "avoid-mdp.25-0.2",
+			"parameters": {
+				"N": 25,
+				"slippery": 0.2
+			},
+			"files": [
+				"avoid-mdp.jani",
+				"avoid-mdp.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "goal_max",
+					"value": {
+						"num": "1898493463952474729556179483833463380410368",
+						"den": "3051757812568811845134444456464935302734375",
+						"approx": 0.6220983382539197
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.vi2pi-mono-exactlu, Storm.vi2pi-topo-exactlu-mono, Storm.vi2pi-topo-exactlu-bisim-sylvan1, Storm.vi2pi-mono-exactlu-topo."
+				},
+				{
+					"property": "time_min",
+					"value": 121,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.rs-topo-mecq-exact, Storm.rs-mono-mecq-exact, Storm.vi2pi-topo-exactlu-bisim-sylvan1."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-11",
+					"note": "compute_characteristics.py",
+					"states": 3122501,
+					"transitions": 17743285,
+					"choices": 7557501,
+					"initial-states": 1
+				}
+			]
+		},
+		{
+			"id": "avoid-mdp.35-0",
+			"parameters": {
+				"N": 35,
+				"slippery": 0.0
+			},
+			"files": [
+				"avoid-mdp.jani",
+				"avoid-mdp.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "goal_max",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-11",
+					"note": "compute_characteristics.py",
+					"states": 12000101,
+					"transitions": 45958205,
+					"choices": 29316701,
+					"initial-states": 1
+				}
+			]
+		},
+		{
+			"id": "avoid-mdp.35-0.2",
+			"parameters": {
+				"N": 35,
+				"slippery": 0.2
+			},
+			"files": [
+				"avoid-mdp.jani",
+				"avoid-mdp.multi.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-11",
+					"note": "compute_characteristics.py",
+					"states": 12000101,
+					"transitions": 69272405,
+					"choices": 29316701,
+					"initial-states": 1
+				}
+			]
+		},
+		{
+			"id": "avoid-mdp.40-0",
+			"parameters": {
+				"N": 40,
+				"slippery": 0.0
+			},
+			"files": [
+				"avoid-mdp.jani",
+				"avoid-mdp.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "goal_max",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 20473601,
+					"transitions": 78842865,
+					"choices": 50163201,
+					"initial-states": 1
+				}
+			]
+		},
+		{
+			"id": "avoid-mdp.40-0.2",
+			"parameters": {
+				"N": 40,
+				"slippery": 0.2
+			},
+			"files": [
+				"avoid-mdp.jani",
+				"avoid-mdp.multi.jani"
+			],
+			"reference-results": [
+				{
+					"property": "goal_max",
+					"value": {
+						"num": "207593292217354101801791165698914236543199149466244717912662620398157824",
+						"den": "238418579101562535960004535106360707297156330707340840995311737060546875",
+						"approx": 0.8707093759204171
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mono-exactlu, Storm.vi2pi-topo-exactlu."
+				},
+				{
+					"property": "time_min",
+					"value": 196,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu-bisim-sylvan1."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 20473601,
+					"transitions": 118766065,
+					"choices": 50163201,
+					"initial-states": 1
+				}
+			]
+		}
+	]
+}

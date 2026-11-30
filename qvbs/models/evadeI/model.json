@@ -1,0 +1,1734 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "evadeI",
+	"name": "evadeI",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2022-10-05",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2022-10-05",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Sebastian Junges"
+		}
+	],
+	"submitter": {
+		"name": "Sebastian Junges"
+	},
+	"source": "https://github.com/sjunges/premise-mdp-benchmarks",
+	"description": "Set of challenging MDP model checking queries from the Premise tool (https://github.com/monitoring-MDPs/premise). We created a set of challenging benchmarks by scaling up the original benchmarks and filtering such that not all the standard configurations solved every benchmark within a second. This model only exists as an explicit state space: one UMB file per instance (exact values), converted from the original DRN file.",
+	"references": [
+		"https://doi.org/10.1007/978-3-030-81688-9_26"
+	],
+	"notes": "Challenging",
+	"original": {
+		"language": "DRN"
+	},
+	"groups": [
+		"domain:planning",
+		"family:evade",
+		"language:drn",
+		"suite:practitioners-guide",
+		"suite:premise-mdp-benchmarks"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N0",
+			"kind": "file",
+			"description": "File parameter 0",
+			"type": "integer"
+		},
+		{
+			"name": "N1",
+			"kind": "file",
+			"description": "File parameter 1",
+			"type": "integer"
+		},
+		{
+			"name": "N2",
+			"kind": "file",
+			"description": "File parameter 2",
+			"type": "integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "MaxGoal",
+			"description": "The maximal probability to finally reach a goal state.",
+			"type": "prob-reach"
+		}
+	],
+	"files": [
+		{
+			"file": "evadeI.19-0-450.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "evadeI.props",
+					"language": "prism"
+				},
+				{
+					"file": "evadeI.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 19,
+				"N1": 0,
+				"N2": 450
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"evadeI.19-0-450.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k evadeI.19-0-450.drn.gz && storm --explicit-drn evadeI.19-0-450.drn --exact --exportbuild evadeI.19-0-450.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb evadeI.19-0-450.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"evadeI.19-0-450.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file evadeI-19-0-450.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as evadeI.19-0-450.drn.gz."
+		},
+		{
+			"file": "evadeI.19-4-300.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "evadeI.props",
+					"language": "prism"
+				},
+				{
+					"file": "evadeI.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 19,
+				"N1": 4,
+				"N2": 300
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"evadeI.19-4-300.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k evadeI.19-4-300.drn.gz && storm --explicit-drn evadeI.19-4-300.drn --exact --exportbuild evadeI.19-4-300.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb evadeI.19-4-300.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"evadeI.19-4-300.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file evadeI-19-4-300.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as evadeI.19-4-300.drn.gz."
+		},
+		{
+			"file": "evadeI.19-0-250.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "evadeI.props",
+					"language": "prism"
+				},
+				{
+					"file": "evadeI.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 19,
+				"N1": 0,
+				"N2": 250
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"evadeI.19-0-250.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k evadeI.19-0-250.drn.gz && storm --explicit-drn evadeI.19-0-250.drn --exact --exportbuild evadeI.19-0-250.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb evadeI.19-0-250.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"evadeI.19-0-250.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file evadeI-19-0-250.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as evadeI.19-0-250.drn.gz."
+		},
+		{
+			"file": "evadeI.19-3-350.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "evadeI.props",
+					"language": "prism"
+				},
+				{
+					"file": "evadeI.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 19,
+				"N1": 3,
+				"N2": 350
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"evadeI.19-3-350.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k evadeI.19-3-350.drn.gz && storm --explicit-drn evadeI.19-3-350.drn --exact --exportbuild evadeI.19-3-350.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb evadeI.19-3-350.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"evadeI.19-3-350.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file evadeI-19-3-350.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as evadeI.19-3-350.drn.gz."
+		},
+		{
+			"file": "evadeI.19-4-200.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "evadeI.props",
+					"language": "prism"
+				},
+				{
+					"file": "evadeI.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 19,
+				"N1": 4,
+				"N2": 200
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"evadeI.19-4-200.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k evadeI.19-4-200.drn.gz && storm --explicit-drn evadeI.19-4-200.drn --exact --exportbuild evadeI.19-4-200.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb evadeI.19-4-200.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"evadeI.19-4-200.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file evadeI-19-4-200.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as evadeI.19-4-200.drn.gz."
+		},
+		{
+			"file": "evadeI.19-3-450.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "evadeI.props",
+					"language": "prism"
+				},
+				{
+					"file": "evadeI.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 19,
+				"N1": 3,
+				"N2": 450
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"evadeI.19-3-450.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k evadeI.19-3-450.drn.gz && storm --explicit-drn evadeI.19-3-450.drn --exact --exportbuild evadeI.19-3-450.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb evadeI.19-3-450.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"evadeI.19-3-450.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file evadeI-19-3-450.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as evadeI.19-3-450.drn.gz."
+		},
+		{
+			"file": "evadeI.19-4-400.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "evadeI.props",
+					"language": "prism"
+				},
+				{
+					"file": "evadeI.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 19,
+				"N1": 4,
+				"N2": 400
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"evadeI.19-4-400.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k evadeI.19-4-400.drn.gz && storm --explicit-drn evadeI.19-4-400.drn --exact --exportbuild evadeI.19-4-400.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb evadeI.19-4-400.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"evadeI.19-4-400.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file evadeI-19-4-400.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as evadeI.19-4-400.drn.gz."
+		},
+		{
+			"file": "evadeI.19-3-250.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "evadeI.props",
+					"language": "prism"
+				},
+				{
+					"file": "evadeI.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 19,
+				"N1": 3,
+				"N2": 250
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"evadeI.19-3-250.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k evadeI.19-3-250.drn.gz && storm --explicit-drn evadeI.19-3-250.drn --exact --exportbuild evadeI.19-3-250.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb evadeI.19-3-250.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"evadeI.19-3-250.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file evadeI-19-3-250.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as evadeI.19-3-250.drn.gz."
+		},
+		{
+			"file": "evadeI.19-3-300.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "evadeI.props",
+					"language": "prism"
+				},
+				{
+					"file": "evadeI.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 19,
+				"N1": 3,
+				"N2": 300
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"evadeI.19-3-300.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k evadeI.19-3-300.drn.gz && storm --explicit-drn evadeI.19-3-300.drn --exact --exportbuild evadeI.19-3-300.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb evadeI.19-3-300.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"evadeI.19-3-300.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file evadeI-19-3-300.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as evadeI.19-3-300.drn.gz."
+		},
+		{
+			"file": "evadeI.19-2-500.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "evadeI.props",
+					"language": "prism"
+				},
+				{
+					"file": "evadeI.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 19,
+				"N1": 2,
+				"N2": 500
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"evadeI.19-2-500.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k evadeI.19-2-500.drn.gz && storm --explicit-drn evadeI.19-2-500.drn --exact --exportbuild evadeI.19-2-500.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb evadeI.19-2-500.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"evadeI.19-2-500.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file evadeI-19-2-500.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as evadeI.19-2-500.drn.gz."
+		},
+		{
+			"file": "evadeI.19-4-150.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "evadeI.props",
+					"language": "prism"
+				},
+				{
+					"file": "evadeI.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 19,
+				"N1": 4,
+				"N2": 150
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"evadeI.19-4-150.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k evadeI.19-4-150.drn.gz && storm --explicit-drn evadeI.19-4-150.drn --exact --exportbuild evadeI.19-4-150.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb evadeI.19-4-150.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"evadeI.19-4-150.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file evadeI-19-4-150.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as evadeI.19-4-150.drn.gz."
+		},
+		{
+			"file": "evadeI.19-0-400.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "evadeI.props",
+					"language": "prism"
+				},
+				{
+					"file": "evadeI.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 19,
+				"N1": 0,
+				"N2": 400
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"evadeI.19-0-400.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k evadeI.19-0-400.drn.gz && storm --explicit-drn evadeI.19-0-400.drn --exact --exportbuild evadeI.19-0-400.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb evadeI.19-0-400.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"evadeI.19-0-400.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file evadeI-19-0-400.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as evadeI.19-0-400.drn.gz."
+		},
+		{
+			"file": "evadeI.19-3-500.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "evadeI.props",
+					"language": "prism"
+				},
+				{
+					"file": "evadeI.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 19,
+				"N1": 3,
+				"N2": 500
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"evadeI.19-3-500.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k evadeI.19-3-500.drn.gz && storm --explicit-drn evadeI.19-3-500.drn --exact --exportbuild evadeI.19-3-500.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb evadeI.19-3-500.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"evadeI.19-3-500.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file evadeI-19-3-500.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as evadeI.19-3-500.drn.gz."
+		},
+		{
+			"file": "evadeI.19-4-350.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "evadeI.props",
+					"language": "prism"
+				},
+				{
+					"file": "evadeI.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 19,
+				"N1": 4,
+				"N2": 350
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"evadeI.19-4-350.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k evadeI.19-4-350.drn.gz && storm --explicit-drn evadeI.19-4-350.drn --exact --exportbuild evadeI.19-4-350.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb evadeI.19-4-350.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"evadeI.19-4-350.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file evadeI-19-4-350.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as evadeI.19-4-350.drn.gz."
+		},
+		{
+			"file": "evadeI.19-4-250.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "evadeI.props",
+					"language": "prism"
+				},
+				{
+					"file": "evadeI.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 19,
+				"N1": 4,
+				"N2": 250
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"evadeI.19-4-250.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k evadeI.19-4-250.drn.gz && storm --explicit-drn evadeI.19-4-250.drn --exact --exportbuild evadeI.19-4-250.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb evadeI.19-4-250.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"evadeI.19-4-250.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file evadeI-19-4-250.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as evadeI.19-4-250.drn.gz."
+		},
+		{
+			"file": "evadeI.19-0-500.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "evadeI.props",
+					"language": "prism"
+				},
+				{
+					"file": "evadeI.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 19,
+				"N1": 0,
+				"N2": 500
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"evadeI.19-0-500.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k evadeI.19-0-500.drn.gz && storm --explicit-drn evadeI.19-0-500.drn --exact --exportbuild evadeI.19-0-500.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb evadeI.19-0-500.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"evadeI.19-0-500.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file evadeI-19-0-500.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as evadeI.19-0-500.drn.gz."
+		},
+		{
+			"file": "evadeI.19-3-400.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "evadeI.props",
+					"language": "prism"
+				},
+				{
+					"file": "evadeI.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 19,
+				"N1": 3,
+				"N2": 400
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"evadeI.19-3-400.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k evadeI.19-3-400.drn.gz && storm --explicit-drn evadeI.19-3-400.drn --exact --exportbuild evadeI.19-3-400.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb evadeI.19-3-400.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"evadeI.19-3-400.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file evadeI-19-3-400.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as evadeI.19-3-400.drn.gz."
+		}
+	],
+	"instances": [
+		{
+			"id": "evadeI.19-0-450",
+			"parameters": {
+				"N0": 19,
+				"N1": 0,
+				"N2": 450
+			},
+			"files": [
+				"evadeI.19-0-450.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "186908701086253",
+						"den": "10737418240000000",
+						"approx": 0.017407229271368403
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-soplex-exact, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact, Storm.rs-topo-mecq-exact."
+				},
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "186908701086253",
+						"den": "10737418240000000",
+						"approx": 0.017407229271368403
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --explicit-umb evadeI.19-0-450.umb --prop evadeI.props MaxGoal --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (1529 states, 2232 choices), checked in 0.1 s; certified bounds 186908701086253/10737418240000000, 186908701086253/10737418240000000"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 1529,
+					"transitions": 4690,
+					"choices": 2232,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.010363368368,
+					"distinct-probabilities": 14,
+					"sccs": 7,
+					"max-scc-size": 1523,
+					"mecs": 3,
+					"max-mec-size": 1519,
+					"states-in-mecs": 1521,
+					"bfs-depth": 451
+				}
+			]
+		},
+		{
+			"id": "evadeI.19-4-300",
+			"parameters": {
+				"N0": 19,
+				"N1": 4,
+				"N2": 300
+			},
+			"files": [
+				"evadeI.19-4-300.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "38054959756153",
+						"den": "5242880000000000",
+						"approx": 0.007258407546263313
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-soplex-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-topo-exactlu, Storm.rs-topo-mecq-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 975,
+					"transitions": 2954,
+					"choices": 1390,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.00176765138478,
+					"distinct-probabilities": 13,
+					"sccs": 6,
+					"max-scc-size": 970,
+					"mecs": 3,
+					"max-mec-size": 967,
+					"states-in-mecs": 969,
+					"bfs-depth": 301
+				}
+			]
+		},
+		{
+			"id": "evadeI.19-0-250",
+			"parameters": {
+				"N0": 19,
+				"N1": 0,
+				"N2": 250
+			},
+			"files": [
+				"evadeI.19-0-250.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "6983368158139",
+						"den": "163840000000000",
+						"approx": 0.04262309666832886
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-mecq-topo-exactlu, Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-soplex-exact, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-topo-exactlu, Storm.rs-topo-mecq-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 823,
+					"transitions": 2505,
+					"choices": 1189,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.010072901015,
+					"distinct-probabilities": 12,
+					"sccs": 5,
+					"max-scc-size": 819,
+					"mecs": 3,
+					"max-mec-size": 817,
+					"states-in-mecs": 819,
+					"bfs-depth": 251
+				}
+			]
+		},
+		{
+			"id": "evadeI.19-3-350",
+			"parameters": {
+				"N0": 19,
+				"N1": 3,
+				"N2": 350
+			},
+			"files": [
+				"evadeI.19-3-350.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "14852010300667",
+						"den": "327680000000000",
+						"approx": 0.04532473846639099
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-soplex-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.rs-topo-mecq-exact, Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 1171,
+					"transitions": 3542,
+					"choices": 1690,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.0104148771817,
+					"distinct-probabilities": 12,
+					"sccs": 6,
+					"max-scc-size": 1166,
+					"mecs": 3,
+					"max-mec-size": 1163,
+					"states-in-mecs": 1165,
+					"bfs-depth": 351
+				}
+			]
+		},
+		{
+			"id": "evadeI.19-4-200",
+			"parameters": {
+				"N0": 19,
+				"N1": 4,
+				"N2": 200
+			},
+			"files": [
+				"evadeI.19-4-200.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "327911923",
+						"den": "640000000000",
+						"approx": 0.0005123623796875
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-soplex-exact, Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-mecq-topo-exactlu, Storm.vi2pi-exactlu, Storm.lp-z3-exactnobnds, Storm.pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-topo-exactlu, Storm.rs-topo-mecq-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 645,
+					"transitions": 1977,
+					"choices": 900,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 2.75260970688e-05,
+					"distinct-probabilities": 13,
+					"sccs": 7,
+					"max-scc-size": 639,
+					"mecs": 3,
+					"max-mec-size": 633,
+					"states-in-mecs": 635,
+					"bfs-depth": 201
+				}
+			]
+		},
+		{
+			"id": "evadeI.19-3-450",
+			"parameters": {
+				"N0": 19,
+				"N1": 3,
+				"N2": 450
+			},
+			"files": [
+				"evadeI.19-3-450.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "1008842515265751",
+						"den": "5242880000000000",
+						"approx": 0.19242143922152538
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-soplex-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.rs-topo-mecq-exact, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 1479,
+					"transitions": 4435,
+					"choices": 2146,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.0615970661587,
+					"distinct-probabilities": 12,
+					"sccs": 5,
+					"max-scc-size": 1475,
+					"mecs": 3,
+					"max-mec-size": 1473,
+					"states-in-mecs": 1475,
+					"bfs-depth": 451
+				}
+			]
+		},
+		{
+			"id": "evadeI.19-4-400",
+			"parameters": {
+				"N0": 19,
+				"N1": 4,
+				"N2": 400
+			},
+			"files": [
+				"evadeI.19-4-400.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "455756980614141263",
+						"den": "1342177280000000000",
+						"approx": 0.339565411667631
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-soplex-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact, Storm.rs-topo-mecq-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 1287,
+					"transitions": 3860,
+					"choices": 1851,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 13,
+					"sccs": 7,
+					"max-scc-size": 1281,
+					"mecs": 3,
+					"max-mec-size": 1275,
+					"states-in-mecs": 1277,
+					"bfs-depth": 401
+				}
+			]
+		},
+		{
+			"id": "evadeI.19-3-250",
+			"parameters": {
+				"N0": 19,
+				"N1": 3,
+				"N2": 250
+			},
+			"files": [
+				"evadeI.19-3-250.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "73855282057",
+						"den": "163840000000000",
+						"approx": 0.00045077686802368164
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-soplex-exact, Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-mecq-topo-exactlu, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.rs-topo-mecq-exact, Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 835,
+					"transitions": 2524,
+					"choices": 1195,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.000254206299438,
+					"distinct-probabilities": 12,
+					"sccs": 5,
+					"max-scc-size": 831,
+					"mecs": 3,
+					"max-mec-size": 829,
+					"states-in-mecs": 831,
+					"bfs-depth": 251
+				}
+			]
+		},
+		{
+			"id": "evadeI.19-3-300",
+			"parameters": {
+				"N0": 19,
+				"N1": 3,
+				"N2": 300
+			},
+			"files": [
+				"evadeI.19-3-300.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "14355911952323",
+						"den": "41943040000000000",
+						"approx": 0.00034227161293799875
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-mecq-topo-exactlu, Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-soplex-exact, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.rs-topo-mecq-exact, Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 997,
+					"transitions": 3022,
+					"choices": 1435,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.000287965845004,
+					"distinct-probabilities": 12,
+					"sccs": 5,
+					"max-scc-size": 993,
+					"mecs": 3,
+					"max-mec-size": 991,
+					"states-in-mecs": 993,
+					"bfs-depth": 301
+				}
+			]
+		},
+		{
+			"id": "evadeI.19-2-500",
+			"parameters": {
+				"N0": 19,
+				"N1": 2,
+				"N2": 500
+			},
+			"files": [
+				"evadeI.19-2-500.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "2850849263218931",
+						"den": "671088640000000000",
+						"approx": 0.004248096441058712
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.lp-mecq-topo-soplex-exact, Storm.pi-mecq-topo-exactlu, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-topo-exactlu, Storm.rs-topo-mecq-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 1737,
+					"transitions": 5294,
+					"choices": 2486,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.00219659073346,
+					"distinct-probabilities": 13,
+					"sccs": 7,
+					"max-scc-size": 1731,
+					"mecs": 3,
+					"max-mec-size": 1727,
+					"states-in-mecs": 1729,
+					"bfs-depth": 501
+				}
+			]
+		},
+		{
+			"id": "evadeI.19-4-150",
+			"parameters": {
+				"N0": 19,
+				"N1": 4,
+				"N2": 150
+			},
+			"files": [
+				"evadeI.19-4-150.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "327911923",
+						"den": "640000000000",
+						"approx": 0.0005123623796875
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.lp-mecq-topo-soplex-exact, Storm.pi-mecq-topo-exactlu, Storm.pi-exactlu, Storm.lp-z3-exactnobnds, Storm.vi2pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-topo-exactlu, Storm.rs-topo-mecq-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 495,
+					"transitions": 1545,
+					"choices": 694,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 2.75260970688e-05,
+					"distinct-probabilities": 11,
+					"sccs": 6,
+					"max-scc-size": 490,
+					"mecs": 3,
+					"max-mec-size": 487,
+					"states-in-mecs": 489,
+					"bfs-depth": 151
+				}
+			]
+		},
+		{
+			"id": "evadeI.19-0-400",
+			"parameters": {
+				"N0": 19,
+				"N1": 0,
+				"N2": 400
+			},
+			"files": [
+				"evadeI.19-0-400.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "3343594755259",
+						"den": "8388608000000000",
+						"approx": 0.0003985875553201437
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-soplex-exact, Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-mecq-topo-exactlu, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact, Storm.rs-topo-mecq-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 1351,
+					"transitions": 4121,
+					"choices": 1974,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.000352848842902,
+					"distinct-probabilities": 12,
+					"sccs": 6,
+					"max-scc-size": 1346,
+					"mecs": 3,
+					"max-mec-size": 1343,
+					"states-in-mecs": 1345,
+					"bfs-depth": 401
+				}
+			]
+		},
+		{
+			"id": "evadeI.19-3-500",
+			"parameters": {
+				"N0": 19,
+				"N1": 3,
+				"N2": 500
+			},
+			"files": [
+				"evadeI.19-3-500.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "10292312115348973",
+						"den": "536870912000000000",
+						"approx": 0.019170925236025774
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-soplex-exact, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.rs-topo-mecq-exact, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 1655,
+					"transitions": 4979,
+					"choices": 2400,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.0104254396053,
+					"distinct-probabilities": 12,
+					"sccs": 7,
+					"max-scc-size": 1649,
+					"mecs": 3,
+					"max-mec-size": 1639,
+					"states-in-mecs": 1641,
+					"bfs-depth": 501
+				}
+			]
+		},
+		{
+			"id": "evadeI.19-4-350",
+			"parameters": {
+				"N0": 19,
+				"N1": 4,
+				"N2": 350
+			},
+			"files": [
+				"evadeI.19-4-350.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "518114016275481863",
+						"den": "1342177280000000000",
+						"approx": 0.3860250236656382
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-mecq-topo-exactlu, Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-soplex-exact, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-topo-exactlu, Storm.rs-topo-mecq-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 1129,
+					"transitions": 3390,
+					"choices": 1620,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 13,
+					"sccs": 7,
+					"max-scc-size": 1123,
+					"mecs": 3,
+					"max-mec-size": 1119,
+					"states-in-mecs": 1121,
+					"bfs-depth": 351
+				}
+			]
+		},
+		{
+			"id": "evadeI.19-4-250",
+			"parameters": {
+				"N0": 19,
+				"N1": 4,
+				"N2": 250
+			},
+			"files": [
+				"evadeI.19-4-250.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "3294700423991671",
+						"den": "671088640000000000",
+						"approx": 0.0049094862103338105
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-soplex-exact, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-topo-exactlu, Storm.rs-topo-mecq-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 797,
+					"transitions": 2424,
+					"choices": 1122,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.00231967341541,
+					"distinct-probabilities": 11,
+					"sccs": 7,
+					"max-scc-size": 791,
+					"mecs": 3,
+					"max-mec-size": 787,
+					"states-in-mecs": 789,
+					"bfs-depth": 251
+				}
+			]
+		},
+		{
+			"id": "evadeI.19-0-500",
+			"parameters": {
+				"N0": 19,
+				"N1": 0,
+				"N2": 500
+			},
+			"files": [
+				"evadeI.19-0-500.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "48625039825867",
+						"den": "33554432000000000",
+						"approx": 0.0014491391130050124
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-soplex-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-mecq-topo-exactlu, Storm.vi2pi-exactlu, Storm.pi-exactlu, Storm.rs-mecq-topo-exact, Storm.lp-mecq-topo-z3-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact, Storm.rs-topo-mecq-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 1691,
+					"transitions": 5159,
+					"choices": 2476,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.00144913911301,
+					"distinct-probabilities": 10,
+					"sccs": 6,
+					"max-scc-size": 1686,
+					"mecs": 3,
+					"max-mec-size": 1683,
+					"states-in-mecs": 1685,
+					"bfs-depth": 501
+				}
+			]
+		},
+		{
+			"id": "evadeI.19-3-400",
+			"parameters": {
+				"N0": 19,
+				"N1": 3,
+				"N2": 400
+			},
+			"files": [
+				"evadeI.19-3-400.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "3206172163762969897",
+						"den": "10737418240000000000",
+						"approx": 0.2985980514216209
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-mecq-topo-exactlu, Storm.pi-mecq-topo-exactlu, Storm.lp-mecq-topo-soplex-exact, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.rs-topo-mecq-exact, Storm.vi2lp-topo-mecq-soplex-exact, Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 1311,
+					"transitions": 3927,
+					"choices": 1899,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 12,
+					"sccs": 7,
+					"max-scc-size": 1305,
+					"mecs": 3,
+					"max-mec-size": 1301,
+					"states-in-mecs": 1303,
+					"bfs-depth": 401
+				}
+			]
+		}
+	]
+}

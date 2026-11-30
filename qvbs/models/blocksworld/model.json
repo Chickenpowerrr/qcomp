@@ -172,7 +172,7 @@
 			"files": [
 				"blocksworld.5.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 1125
@@ -180,6 +180,37 @@
 				{
 					"tool": "Storm",
 					"states": 1125
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 1126,
+					"transitions": 5755,
+					"choices": 3190,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 5,
+					"nondeterministic-states": 1126,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 5,
+					"mean-branching-entropy": 0.562198,
+					"max-branching-entropy": 0.811278,
+					"max-self-loop-probability": 0.9,
+					"sccs": 1,
+					"max-scc-size": 1126,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
+					"mecs": 1,
+					"max-mec-size": 1126,
+					"states-in-mecs": 1126,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1126,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 11,
+					"mean-distance": 7.03286
 				}
 			],
 			"reference-results": [
@@ -198,6 +229,33 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.5.2018-10-03.json",
 					"date": "2018-10-03"
+				},
+				{
+					"property": "goal",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani blocksworld.5.jani --janiproperty goal --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (1125 states, 3187 choices), checked in 0.1 s; certified bounds 1, 1"
 				}
 			]
 		},
@@ -231,13 +289,8 @@
 	],
 	"runs": [
 		{
-			"file": "results/mcsta.5.json",
-			"instance": "blocksworld.5"
-		},
-		{
 			"file": "results/Storm.exact.5.2018-10-03.json",
-			"instance": "blocksworld.5",
-			"reference": true
+			"instance": "blocksworld.5"
 		}
 	]
 }

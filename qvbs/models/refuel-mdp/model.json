@@ -1,0 +1,295 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "refuel-mdp",
+	"name": "Refuel-mdp gridworld",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2024-06-04",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2024-06-04",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Sebastian Junges"
+		}
+	],
+	"submitter": {
+		"name": "Tim Quatmann"
+	},
+	"source": "https://github.com/sjunges/gridworld-by-storm/tree/master",
+	"description": "Grid world",
+	"references": [],
+	"notes": "hard for vi",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:planning",
+		"family:refuel",
+		"language:prism",
+		"suite:gridworld-by-storm",
+		"suite:practitioners-guide",
+		"suite:practitioners-set-2024"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "open",
+			"description": "N",
+			"type": "positive integer"
+		},
+		{
+			"name": "ENERGY",
+			"kind": "open",
+			"description": "Energy",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "reach_max",
+			"description": "",
+			"type": "prob-reach"
+		}
+	],
+	"files": [
+		{
+			"file": "refuel-mdp.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"reach_max"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"refuel-mdp.prism",
+					"refuel-mdp.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.8.2 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "refuel-mdp.50-25",
+			"parameters": {
+				"N": 50,
+				"ENERGY": 25
+			},
+			"files": [
+				"refuel-mdp.jani"
+			],
+			"reference-results": [
+				{
+					"property": "reach_max",
+					"value": {
+						"num": "41345518199871781263128835226117556312021362583619",
+						"den": "46183660916655877207211917471775212000000000000000",
+						"approx": 0.8952412472126209
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 39760,
+					"transitions": 293652,
+					"choices": 149194,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.3,
+					"distinct-probabilities": 3,
+					"sccs": 20036,
+					"max-scc-size": 19725,
+					"mecs": 2512,
+					"max-mec-size": 1457,
+					"states-in-mecs": 3968,
+					"bfs-depth": 60
+				}
+			]
+		},
+		{
+			"id": "refuel-mdp.80-40",
+			"parameters": {
+				"N": 80,
+				"ENERGY": 40
+			},
+			"files": [
+				"refuel-mdp.jani"
+			],
+			"reference-results": [
+				{
+					"property": "reach_max",
+					"value": {
+						"num": "3653380653778819704498802052281330342937979832521752121999684138390592205782461",
+						"den": "3681807200483612150698388711959446722028150995086913681600000000000000000000000",
+						"approx": 0.9922791865089898
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.pi-topo-exactlu, Storm.lp-mono-soplex-exact, Storm.pi-mono-exactlu, Storm.vi2pi-mono-exactlu, Storm.vi2lp-mono-soplex-exact, Storm.pi-topo-exactlu-mono, Storm.vi2pi-topo-exactlu-mono, Storm.vi2pi-topo-exactlu-bisim-sylvan1, Storm.pi-mono-exactlu-topo, Storm.vi2pi-mono-exactlu-topo."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 161070,
+					"transitions": 1226247,
+					"choices": 619179,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.3,
+					"distinct-probabilities": 3,
+					"sccs": 79832,
+					"max-scc-size": 81239,
+					"mecs": 6422,
+					"max-mec-size": 5487,
+					"states-in-mecs": 11908,
+					"bfs-depth": 95
+				}
+			]
+		},
+		{
+			"id": "refuel-mdp.120-60",
+			"parameters": {
+				"N": 120,
+				"ENERGY": 60
+			},
+			"files": [
+				"refuel-mdp.jani"
+			],
+			"reference-results": [
+				{
+					"property": "reach_max",
+					"value": {
+						"num": "229974416169851086768458049487834012018265304990795083165515188073447320775947249097507583142110978981901468767803319819",
+						"den": "230003583931924928049979413028395895570175488257394655319806856039068818796125151000000000000000000000000000000000000000",
+						"approx": 0.9998731856192186
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 541438,
+					"transitions": 4191273,
+					"choices": 2109307,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.3,
+					"distinct-probabilities": 3,
+					"sccs": 264858,
+					"max-scc-size": 276581,
+					"mecs": 14438,
+					"max-mec-size": 17660,
+					"states-in-mecs": 32097,
+					"bfs-depth": 143
+				}
+			]
+		},
+		{
+			"id": "refuel-mdp.180-90",
+			"parameters": {
+				"N": 180,
+				"ENERGY": 90
+			},
+			"files": [
+				"refuel-mdp.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 1818158,
+					"transitions": 14230503,
+					"choices": 7145957,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.3,
+					"distinct-probabilities": 3,
+					"sccs": 885488,
+					"max-scc-size": 932671,
+					"mecs": 32458,
+					"max-mec-size": 57690,
+					"states-in-mecs": 90147,
+					"bfs-depth": 213
+				}
+			]
+		},
+		{
+			"id": "refuel-mdp.220-110",
+			"parameters": {
+				"N": 220,
+				"ENERGY": 110
+			},
+			"files": [
+				"refuel-mdp.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 3308906,
+					"transitions": 26001769,
+					"choices": 13046675,
+					"initial-states": 1
+				}
+			]
+		}
+	]
+}

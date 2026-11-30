@@ -1,0 +1,500 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "refuelA",
+	"name": "refuelA",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2022-10-05",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2022-10-05",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Sebastian Junges"
+		}
+	],
+	"submitter": {
+		"name": "Sebastian Junges"
+	},
+	"source": "https://github.com/sjunges/premise-mdp-benchmarks",
+	"description": "Set of challenging MDP model checking queries from the Premise tool (https://github.com/monitoring-MDPs/premise). We created a set of challenging benchmarks by scaling up the original benchmarks and filtering such that not all the standard configurations solved every benchmark within a second. This model only exists as an explicit state space: one UMB file per instance (exact values), converted from the original DRN file.",
+	"references": [
+		"https://doi.org/10.1007/978-3-030-81688-9_26"
+	],
+	"notes": "Challenging",
+	"original": {
+		"language": "DRN"
+	},
+	"groups": [
+		"domain:planning",
+		"family:refuel",
+		"language:drn",
+		"suite:practitioners-guide",
+		"suite:premise-mdp-benchmarks"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N0",
+			"kind": "file",
+			"description": "File parameter 0",
+			"type": "integer"
+		},
+		{
+			"name": "N1",
+			"kind": "file",
+			"description": "File parameter 1",
+			"type": "integer"
+		},
+		{
+			"name": "N2",
+			"kind": "file",
+			"description": "File parameter 2",
+			"type": "integer"
+		},
+		{
+			"name": "N3",
+			"kind": "file",
+			"description": "File parameter 3",
+			"type": "integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "MaxGoal",
+			"description": "The maximal probability to finally reach a goal state.",
+			"type": "prob-reach"
+		}
+	],
+	"files": [
+		{
+			"file": "refuelA.25-100-11-800.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "refuelA.props",
+					"language": "prism"
+				},
+				{
+					"file": "refuelA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 25,
+				"N1": 100,
+				"N2": 11,
+				"N3": 800
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"refuelA.25-100-11-800.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k refuelA.25-100-11-800.drn.gz && storm --explicit-drn refuelA.25-100-11-800.drn --exact --exportbuild refuelA.25-100-11-800.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb refuelA.25-100-11-800.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"refuelA.25-100-11-800.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file refuelA-25-100-11-800.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as refuelA.25-100-11-800.drn.gz."
+		},
+		{
+			"file": "refuelA.30-70-16-600.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "refuelA.props",
+					"language": "prism"
+				},
+				{
+					"file": "refuelA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 30,
+				"N1": 70,
+				"N2": 16,
+				"N3": 600
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"refuelA.30-70-16-600.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k refuelA.30-70-16-600.drn.gz && storm --explicit-drn refuelA.30-70-16-600.drn --exact --exportbuild refuelA.30-70-16-600.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb refuelA.30-70-16-600.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"refuelA.30-70-16-600.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file refuelA-30-70-16-600.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as refuelA.30-70-16-600.drn.gz."
+		},
+		{
+			"file": "refuelA.30-70-11-850.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "refuelA.props",
+					"language": "prism"
+				},
+				{
+					"file": "refuelA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 30,
+				"N1": 70,
+				"N2": 11,
+				"N3": 850
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"refuelA.30-70-11-850.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k refuelA.30-70-11-850.drn.gz && storm --explicit-drn refuelA.30-70-11-850.drn --exact --exportbuild refuelA.30-70-11-850.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb refuelA.30-70-11-850.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"refuelA.30-70-11-850.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file refuelA-30-70-11-850.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as refuelA.30-70-11-850.drn.gz."
+		},
+		{
+			"file": "refuelA.25-100-3-900.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"MaxGoal"
+			],
+			"property-files": [
+				{
+					"file": "refuelA.props",
+					"language": "prism"
+				},
+				{
+					"file": "refuelA.modest-props",
+					"language": "modest"
+				}
+			],
+			"file-parameter-values": {
+				"N0": 25,
+				"N1": 100,
+				"N2": 3,
+				"N3": 900
+			},
+			"original": {
+				"language": "DRN",
+				"files": [
+					"refuelA.25-100-3-900.drn.gz"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "gunzip -k refuelA.25-100-3-900.drn.gz && storm --explicit-drn refuelA.25-100-3-900.drn --exact --exportbuild refuelA.25-100-3-900.umb --prop 'Pmax=? [F \"_goal\"]'",
+				"note": "Exact (rational) values. Checked by reading the UMB file back with --exact: same model information and the same exact MaxGoal value.",
+				"check": "storm --explicit-umb refuelA.25-100-3-900.umb --exact --prop 'Pmax=? [F \"_goal\"]'",
+				"inputs": [
+					"refuelA.25-100-3-900.drn.gz"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			},
+			"note": "Converted from the original file refuelA-25-100-3-900.drn of the Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423), which is kept gzip-compressed as refuelA.25-100-3-900.drn.gz."
+		}
+	],
+	"instances": [
+		{
+			"id": "refuelA.25-100-11-800",
+			"parameters": {
+				"N0": 25,
+				"N1": 100,
+				"N2": 11,
+				"N3": 800
+			},
+			"files": [
+				"refuelA.25-100-11-800.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "3445293479355667544391",
+						"den": "20000000000000000000000",
+						"approx": 0.1722646739677834
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-soplex-exact, Storm.lp-mecq-topo-z3-exact, Storm.vi2pi-mecq-topo-exactlu, Storm.pi-mecq-topo-exactlu, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.rs-topo-mecq-exact, Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact."
+				},
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "3445293479355667544391",
+						"den": "20000000000000000000000",
+						"approx": 0.1722646739677834
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --explicit-umb refuelA.25-100-11-800.umb --prop refuelA.props MaxGoal --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (2998 states, 11349 choices), checked in 0.2 s; certified bounds 3445293479355667544391/20000000000000000000000, 3445293479355667544391/20000000000000000000000"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 2998,
+					"transitions": 15763,
+					"choices": 11349,
+					"initial-states": 1,
+					"max-branching": 3,
+					"min-nonzero-probability": 0.0015,
+					"distinct-probabilities": 55,
+					"sccs": 8,
+					"max-scc-size": 2991,
+					"mecs": 3,
+					"max-mec-size": 2991,
+					"states-in-mecs": 2993,
+					"bfs-depth": 801
+				}
+			]
+		},
+		{
+			"id": "refuelA.30-70-16-600",
+			"parameters": {
+				"N0": 30,
+				"N1": 70,
+				"N2": 16,
+				"N3": 600
+			},
+			"files": [
+				"refuelA.30-70-16-600.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "90819",
+						"den": "200000",
+						"approx": 0.454095
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-soplex-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.rs-topo-mecq-exact, Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 2268,
+					"transitions": 12047,
+					"choices": 8694,
+					"initial-states": 1,
+					"max-branching": 3,
+					"min-nonzero-probability": 0.0015,
+					"distinct-probabilities": 55,
+					"sccs": 7,
+					"max-scc-size": 2262,
+					"mecs": 3,
+					"max-mec-size": 2262,
+					"states-in-mecs": 2264,
+					"bfs-depth": 601
+				}
+			]
+		},
+		{
+			"id": "refuelA.30-70-11-850",
+			"parameters": {
+				"N0": 30,
+				"N1": 70,
+				"N2": 11,
+				"N3": 850
+			},
+			"files": [
+				"refuelA.30-70-11-850.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "104975037",
+						"den": "20000000000",
+						"approx": 0.00524875185
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-soplex-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.rs-topo-mecq-exact, Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 3217,
+					"transitions": 17198,
+					"choices": 12430,
+					"initial-states": 1,
+					"max-branching": 3,
+					"min-nonzero-probability": 6.12e-07,
+					"distinct-probabilities": 59,
+					"sccs": 8,
+					"max-scc-size": 3210,
+					"mecs": 3,
+					"max-mec-size": 3210,
+					"states-in-mecs": 3212,
+					"bfs-depth": 851
+				}
+			]
+		},
+		{
+			"id": "refuelA.25-100-3-900",
+			"parameters": {
+				"N0": 25,
+				"N1": 100,
+				"N2": 3,
+				"N3": 900
+			},
+			"files": [
+				"refuelA.25-100-3-900.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "908181818181819",
+						"den": "2000000000000000",
+						"approx": 0.4540909090909095
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.lp-mecq-topo-soplex-exact, Storm.pi-mecq-topo-exactlu, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.rs-topo-mecq-exact, Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 3357,
+					"transitions": 17734,
+					"choices": 12791,
+					"initial-states": 1,
+					"max-branching": 3,
+					"min-nonzero-probability": 0.0015,
+					"distinct-probabilities": 51,
+					"sccs": 7,
+					"max-scc-size": 3351,
+					"mecs": 3,
+					"max-mec-size": 3351,
+					"states-in-mecs": 3353,
+					"bfs-depth": 901
+				}
+			]
+		}
+	]
+}

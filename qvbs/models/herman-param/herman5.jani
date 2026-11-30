@@ -1,0 +1,1104 @@
+{
+    "actions": [
+        {
+            "name": "initial"
+        },
+        {
+            "name": "step"
+        }
+    ],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "action": "initial",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "i1 <- true",
+                                    "ref": "i1",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "x1 <- 0",
+                                    "ref": "x1",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "i1 <- true",
+                                    "ref": "i1",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "x1 <- 1",
+                                    "ref": "x1",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "!(i1)",
+                        "exp": {
+                            "exp": "i1",
+                            "op": "¬"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "step",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x1 <- 0",
+                                    "ref": "x1",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "p",
+                                "exp": "p"
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x1 <- 1",
+                                    "ref": "x1",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - p)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "p"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(i1 & (x1 = x0))",
+                        "exp": {
+                            "left": "i1",
+                            "op": "∧",
+                            "right": {
+                                "left": "x1",
+                                "op": "=",
+                                "right": "x0"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "step",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x1 <- x0",
+                                    "ref": "x1",
+                                    "value": "x0"
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(i1 & (x1 != x0))",
+                        "exp": {
+                            "left": "i1",
+                            "op": "∧",
+                            "right": {
+                                "left": "x1",
+                                "op": "≠",
+                                "right": "x0"
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l",
+                    "transient-values": [
+                        {
+                            "comment": "stable <- ((num_tokens(x1, x2, x3, x4, x0) = 1) & initialized(i1, i2, i3, i4, i5))",
+                            "ref": "stable",
+                            "value": {
+                                "left": {
+                                    "left": {
+                                        "args": [
+                                            "x1",
+                                            "x2",
+                                            "x3",
+                                            "x4",
+                                            "x0"
+                                        ],
+                                        "function": "num_tokens",
+                                        "op": "call"
+                                    },
+                                    "op": "=",
+                                    "right": 1
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "args": [
+                                        "i1",
+                                        "i2",
+                                        "i3",
+                                        "i4",
+                                        "i5"
+                                    ],
+                                    "function": "initialized",
+                                    "op": "call"
+                                }
+                            }
+                        },
+                        {
+                            "comment": "steps <- (initialized(i1, i2, i3, i4, i5) ? 1 : 0)",
+                            "ref": "steps",
+                            "value": {
+                                "else": 0.0,
+                                "if": {
+                                    "args": [
+                                        "i1",
+                                        "i2",
+                                        "i3",
+                                        "i4",
+                                        "i5"
+                                    ],
+                                    "function": "initialized",
+                                    "op": "call"
+                                },
+                                "op": "ite",
+                                "then": 1
+                            }
+                        }
+                    ]
+                }
+            ],
+            "name": "process1",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "initial",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "i2 <- true",
+                                    "ref": "i2",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "x2 <- 0",
+                                    "ref": "x2",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "i2 <- true",
+                                    "ref": "i2",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "x2 <- 1",
+                                    "ref": "x2",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "!(i2)",
+                        "exp": {
+                            "exp": "i2",
+                            "op": "¬"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "step",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x2 <- 0",
+                                    "ref": "x2",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "p",
+                                "exp": "p"
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x2 <- 1",
+                                    "ref": "x2",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - p)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "p"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(i2 & (x2 = x1))",
+                        "exp": {
+                            "left": "i2",
+                            "op": "∧",
+                            "right": {
+                                "left": "x2",
+                                "op": "=",
+                                "right": "x1"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "step",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x2 <- x1",
+                                    "ref": "x2",
+                                    "value": "x1"
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(i2 & (x2 != x1))",
+                        "exp": {
+                            "left": "i2",
+                            "op": "∧",
+                            "right": {
+                                "left": "x2",
+                                "op": "≠",
+                                "right": "x1"
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "process2",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "initial",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "i3 <- true",
+                                    "ref": "i3",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "x3 <- 0",
+                                    "ref": "x3",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "i3 <- true",
+                                    "ref": "i3",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "x3 <- 1",
+                                    "ref": "x3",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "!(i3)",
+                        "exp": {
+                            "exp": "i3",
+                            "op": "¬"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "step",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x3 <- 0",
+                                    "ref": "x3",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "p",
+                                "exp": "p"
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x3 <- 1",
+                                    "ref": "x3",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - p)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "p"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(i3 & (x3 = x2))",
+                        "exp": {
+                            "left": "i3",
+                            "op": "∧",
+                            "right": {
+                                "left": "x3",
+                                "op": "=",
+                                "right": "x2"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "step",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x3 <- x2",
+                                    "ref": "x3",
+                                    "value": "x2"
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(i3 & (x3 != x2))",
+                        "exp": {
+                            "left": "i3",
+                            "op": "∧",
+                            "right": {
+                                "left": "x3",
+                                "op": "≠",
+                                "right": "x2"
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "process3",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "initial",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "i4 <- true",
+                                    "ref": "i4",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "x4 <- 0",
+                                    "ref": "x4",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "i4 <- true",
+                                    "ref": "i4",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "x4 <- 1",
+                                    "ref": "x4",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "!(i4)",
+                        "exp": {
+                            "exp": "i4",
+                            "op": "¬"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "step",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x4 <- 0",
+                                    "ref": "x4",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "p",
+                                "exp": "p"
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x4 <- 1",
+                                    "ref": "x4",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - p)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "p"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(i4 & (x4 = x3))",
+                        "exp": {
+                            "left": "i4",
+                            "op": "∧",
+                            "right": {
+                                "left": "x4",
+                                "op": "=",
+                                "right": "x3"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "step",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x4 <- x3",
+                                    "ref": "x4",
+                                    "value": "x3"
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(i4 & (x4 != x3))",
+                        "exp": {
+                            "left": "i4",
+                            "op": "∧",
+                            "right": {
+                                "left": "x4",
+                                "op": "≠",
+                                "right": "x3"
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "process4",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "initial",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "i5 <- true",
+                                    "ref": "i5",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "x0 <- 0",
+                                    "ref": "x0",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "i5 <- true",
+                                    "ref": "i5",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "x0 <- 1",
+                                    "ref": "x0",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "1/2",
+                                "exp": 0.5
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "!(i5)",
+                        "exp": {
+                            "exp": "i5",
+                            "op": "¬"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "step",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x0 <- 0",
+                                    "ref": "x0",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "p",
+                                "exp": "p"
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x0 <- 1",
+                                    "ref": "x0",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - p)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "p"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(i5 & (x0 = x4))",
+                        "exp": {
+                            "left": "i5",
+                            "op": "∧",
+                            "right": {
+                                "left": "x0",
+                                "op": "=",
+                                "right": "x4"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "step",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x0 <- x4",
+                                    "ref": "x0",
+                                    "value": "x4"
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(i5 & (x0 != x4))",
+                        "exp": {
+                            "left": "i5",
+                            "op": "∧",
+                            "right": {
+                                "left": "x0",
+                                "op": "≠",
+                                "right": "x4"
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "process5",
+            "variables": []
+        }
+    ],
+    "constants": [
+        {
+            "name": "p",
+            "type": "real"
+        }
+    ],
+    "features": [
+        "derived-operators",
+        "functions",
+        "state-exit-rewards"
+    ],
+    "functions": [
+        {
+            "body": {
+                "left": {
+                    "left": {
+                        "left": {
+                            "else": 0,
+                            "if": {
+                                "left": "num_tokens__param__x0",
+                                "op": "=",
+                                "right": "num_tokens__param__x4"
+                            },
+                            "op": "ite",
+                            "then": 1
+                        },
+                        "op": "+",
+                        "right": {
+                            "else": 0,
+                            "if": {
+                                "left": "num_tokens__param__x2",
+                                "op": "=",
+                                "right": "num_tokens__param__x1"
+                            },
+                            "op": "ite",
+                            "then": 1
+                        }
+                    },
+                    "op": "+",
+                    "right": {
+                        "else": 0,
+                        "if": {
+                            "left": "num_tokens__param__x3",
+                            "op": "=",
+                            "right": "num_tokens__param__x2"
+                        },
+                        "op": "ite",
+                        "then": 1
+                    }
+                },
+                "op": "+",
+                "right": {
+                    "left": {
+                        "else": 0,
+                        "if": {
+                            "left": "num_tokens__param__x4",
+                            "op": "=",
+                            "right": "num_tokens__param__x3"
+                        },
+                        "op": "ite",
+                        "then": 1
+                    },
+                    "op": "+",
+                    "right": {
+                        "else": 0,
+                        "if": {
+                            "left": "num_tokens__param__x1",
+                            "op": "=",
+                            "right": "num_tokens__param__x0"
+                        },
+                        "op": "ite",
+                        "then": 1
+                    }
+                }
+            },
+            "name": "num_tokens",
+            "parameters": [
+                {
+                    "name": "num_tokens__param__x1",
+                    "type": "int"
+                },
+                {
+                    "name": "num_tokens__param__x2",
+                    "type": "int"
+                },
+                {
+                    "name": "num_tokens__param__x3",
+                    "type": "int"
+                },
+                {
+                    "name": "num_tokens__param__x4",
+                    "type": "int"
+                },
+                {
+                    "name": "num_tokens__param__x0",
+                    "type": "int"
+                }
+            ],
+            "type": "int"
+        },
+        {
+            "body": {
+                "left": {
+                    "left": {
+                        "left": "initialized__param__i5",
+                        "op": "∧",
+                        "right": "initialized__param__i2"
+                    },
+                    "op": "∧",
+                    "right": "initialized__param__i3"
+                },
+                "op": "∧",
+                "right": {
+                    "left": "initialized__param__i4",
+                    "op": "∧",
+                    "right": "initialized__param__i1"
+                }
+            },
+            "name": "initialized",
+            "parameters": [
+                {
+                    "name": "initialized__param__i1",
+                    "type": "bool"
+                },
+                {
+                    "name": "initialized__param__i2",
+                    "type": "bool"
+                },
+                {
+                    "name": "initialized__param__i3",
+                    "type": "bool"
+                },
+                {
+                    "name": "initialized__param__i4",
+                    "type": "bool"
+                },
+                {
+                    "name": "initialized__param__i5",
+                    "type": "bool"
+                }
+            ],
+            "type": "bool"
+        }
+    ],
+    "jani-version": 1,
+    "name": "herman5",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "exit"
+                    ],
+                    "exp": "steps",
+                    "op": "Emin",
+                    "reach": "stable"
+                }
+            },
+            "name": "solution"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "left": {
+                        "accumulate": [
+                            "exit"
+                        ],
+                        "exp": "steps",
+                        "op": "Emax",
+                        "reach": "stable"
+                    },
+                    "op": "≤",
+                    "right": 10
+                }
+            },
+            "name": "feasibility"
+        }
+    ],
+    "restrict-initial": {
+        "exp": true
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "process1"
+            },
+            {
+                "automaton": "process2"
+            },
+            {
+                "automaton": "process3"
+            },
+            {
+                "automaton": "process4"
+            },
+            {
+                "automaton": "process5"
+            }
+        ],
+        "syncs": [
+            {
+                "result": "initial",
+                "synchronise": [
+                    "initial",
+                    "initial",
+                    "initial",
+                    "initial",
+                    "initial"
+                ]
+            },
+            {
+                "result": "step",
+                "synchronise": [
+                    "step",
+                    "step",
+                    "step",
+                    "step",
+                    "step"
+                ]
+            }
+        ]
+    },
+    "type": "dtmc",
+    "variables": [
+        {
+            "initial-value": false,
+            "name": "stable",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "steps",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": 0,
+            "name": "x1",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 1
+            }
+        },
+        {
+            "initial-value": false,
+            "name": "i1",
+            "type": "bool"
+        },
+        {
+            "initial-value": 0,
+            "name": "x2",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 1
+            }
+        },
+        {
+            "initial-value": false,
+            "name": "i2",
+            "type": "bool"
+        },
+        {
+            "initial-value": 0,
+            "name": "x3",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 1
+            }
+        },
+        {
+            "initial-value": false,
+            "name": "i3",
+            "type": "bool"
+        },
+        {
+            "initial-value": 0,
+            "name": "x4",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 1
+            }
+        },
+        {
+            "initial-value": false,
+            "name": "i4",
+            "type": "bool"
+        },
+        {
+            "initial-value": 0,
+            "name": "x0",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 1
+            }
+        },
+        {
+            "initial-value": false,
+            "name": "i5",
+            "type": "bool"
+        }
+    ]
+}

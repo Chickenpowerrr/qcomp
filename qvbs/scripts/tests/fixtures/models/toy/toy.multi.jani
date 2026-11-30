@@ -2,7 +2,7 @@
 	"jani-version": 1,
 	"name": "toy",
 	"type": "mdp",
-	"features": ["tradeoff-properties"],
+	"features": ["multi-objective-properties"],
 	"actions": [{ "name": "a" }, { "name": "b" }],
 	"constants": [{ "name": "p", "type": "real" }],
 	"variables": [
@@ -25,10 +25,16 @@
 		},
 		{
 			"name": "goal_vs_steps",
-			"comment": "Test fixture: placeholder expression. Only the property name matters to the QVBS scripts; this is not real multi-objective JANI syntax.",
+			"comment": "Pareto trade-off between goal (max) and steps (min), in the format Storm reads and writes.",
 			"expression": {
 				"op": "filter", "fun": "values", "states": { "op": "initial" },
-				"values": { "op": "Pmax", "exp": { "op": "U", "left": true, "right": { "op": "=", "left": "s", "right": 2 } } }
+				"values": {
+					"op": "Multi", "type": "tradeoff",
+					"properties": [
+						{ "opt": "max", "exp": { "op": "Pmax", "exp": { "op": "U", "left": true, "right": { "op": "=", "left": "s", "right": 2 } } } },
+						{ "opt": "min", "exp": { "op": "Emin", "exp": 1, "accumulate": ["steps"], "reach": { "op": "≥", "left": "s", "right": 1 } } }
+					]
+				}
 			}
 		}
 	],

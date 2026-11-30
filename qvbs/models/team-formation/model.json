@@ -1,0 +1,667 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "team-formation",
+	"name": "Team Formation Protocol",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2025-11-13",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2025-11-13",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Taolue Chen"
+		},
+		{
+			"name": "Marta Kwiatkowska"
+		},
+		{
+			"name": "David Parker"
+		},
+		{
+			"name": "Aistis Simaitis"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"source": "https://github.com/tquatmann/qcomp23-multi/tree/main/models/tea",
+	"description": "This model was part of the multi-objective benchmarking suite for QComp 2023 [0]. Models a network with different sensors that form teams to solve tasks. See [1] for more details",
+	"references": [
+		"https://doi.org/10.1007/978-3-642-22359-4_14"
+	],
+	"notes": "QComp 2023 multi-objective benchmark",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:distributed-algorithms",
+		"language:prism",
+		"suite:qcomp-2023-multi",
+		"suite:sound-mo-pmc-2026"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"description": "Number of sensors",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "tradeoff_finish1_teamsize",
+			"description": "The tradeoff between maximising the probability of success for the first task, and maximising the size of a successful team.",
+			"type": "multi-objective",
+			"objectives": [
+				{
+					"description": "Pmax objective",
+					"direction": "max"
+				},
+				{
+					"description": "Emax of reward w_1_total",
+					"direction": "max"
+				}
+			]
+		},
+		{
+			"name": "tradeoff_finish1_finish_teamsize",
+			"description": "The tradeoff between maximising the probability of success for the first task, second task, and maximising the size of a successful team.",
+			"type": "multi-objective",
+			"objectives": [
+				{
+					"description": "Pmax objective",
+					"direction": "max"
+				},
+				{
+					"description": "Emax of reward w_1_total",
+					"direction": "max"
+				},
+				{
+					"description": "Pmax objective",
+					"direction": "max"
+				}
+			]
+		}
+	],
+	"files": [
+		{
+			"file": "team-formation.2.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"tradeoff_finish1_teamsize",
+				"tradeoff_finish1_finish_teamsize"
+			],
+			"file-parameter-values": {
+				"N": 2
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"team-formation.2.prism",
+					"team-formation.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.11.1 (dev)",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism team-formation.2.prism --prop team-formation.props --tojani team-formation.2.jani"
+			}
+		},
+		{
+			"file": "team-formation.3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"tradeoff_finish1_teamsize",
+				"tradeoff_finish1_finish_teamsize"
+			],
+			"file-parameter-values": {
+				"N": 3
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"team-formation.3.prism",
+					"team-formation.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.11.1 (dev)",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism team-formation.3.prism --prop team-formation.props --tojani team-formation.3.jani"
+			}
+		},
+		{
+			"file": "team-formation.4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"tradeoff_finish1_teamsize",
+				"tradeoff_finish1_finish_teamsize"
+			],
+			"file-parameter-values": {
+				"N": 4
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"team-formation.4.prism",
+					"team-formation.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.11.1 (dev)",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism team-formation.4.prism --prop team-formation.props --tojani team-formation.4.jani"
+			}
+		},
+		{
+			"file": "team-formation.5.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"tradeoff_finish1_teamsize",
+				"tradeoff_finish1_finish_teamsize"
+			],
+			"file-parameter-values": {
+				"N": 5
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"team-formation.5.prism",
+					"team-formation.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.11.1 (dev)",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism team-formation.5.prism --prop team-formation.props --tojani team-formation.5.jani"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "team-formation.2",
+			"parameters": {
+				"N": 2
+			},
+			"files": [
+				"team-formation.2.jani"
+			],
+			"reference-results": [
+				{
+					"property": "tradeoff_finish1_teamsize",
+					"value": {
+						"points": [
+							[
+								0.4285714286,
+								0.9387755102
+							],
+							[
+								0.387755102,
+								0.9795918367
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/team-formation/team-formation.2.jani --janiproperty tradeoff_finish1_teamsize --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "tradeoff_finish1_finish_teamsize",
+					"value": {
+						"points": [
+							[
+								0.4285714286,
+								0.9387755102,
+								0.2857142857
+							],
+							[
+								0.387755102,
+								0.9795918367,
+								0.3265306122
+							],
+							[
+								0.3265306122,
+								0.9795918367,
+								0.387755102
+							],
+							[
+								0.2857142857,
+								0.9387755102,
+								0.4285714286
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/team-formation/team-formation.2.jani --janiproperty tradeoff_finish1_finish_teamsize --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 1847,
+					"transitions": 2288,
+					"choices": 2191,
+					"initial-states": 1,
+					"max-branching": 49,
+					"min-nonzero-probability": 0.0204081632653,
+					"distinct-probabilities": 3,
+					"sccs": 1847,
+					"max-scc-size": 1,
+					"mecs": 442,
+					"max-mec-size": 1,
+					"states-in-mecs": 442,
+					"bfs-depth": 9
+				}
+			]
+		},
+		{
+			"id": "team-formation.3",
+			"parameters": {
+				"N": 3
+			},
+			"files": [
+				"team-formation.3.jani"
+			],
+			"reference-results": [
+				{
+					"property": "tradeoff_finish1_teamsize",
+					"value": {
+						"points": [
+							[
+								1.0,
+								2.020408163
+							],
+							[
+								0.9387755102,
+								2.142857143
+							],
+							[
+								0.7551020408,
+								2.326530612
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/team-formation/team-formation.3.jani --janiproperty tradeoff_finish1_teamsize --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "tradeoff_finish1_finish_teamsize",
+					"value": {
+						"points": [
+							[
+								0.2448979592,
+								2.020408163,
+								1.0
+							],
+							[
+								0.306122449,
+								2.142857143,
+								0.9387755102
+							],
+							[
+								0.4897959184,
+								2.326530612,
+								0.7551020408
+							],
+							[
+								0.7551020408,
+								2.326530612,
+								0.4897959184
+							],
+							[
+								0.9387755102,
+								2.142857143,
+								0.306122449
+							],
+							[
+								1.0,
+								2.020408163,
+								0.2448979592
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/team-formation/team-formation.3.jani --janiproperty tradeoff_finish1_finish_teamsize --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 12475,
+					"transitions": 15228,
+					"choices": 14935,
+					"initial-states": 1,
+					"max-branching": 49,
+					"min-nonzero-probability": 0.0204081632653,
+					"distinct-probabilities": 3,
+					"sccs": 12475,
+					"max-scc-size": 1,
+					"mecs": 2754,
+					"max-mec-size": 1,
+					"states-in-mecs": 2754,
+					"bfs-depth": 12
+				}
+			]
+		},
+		{
+			"id": "team-formation.4",
+			"parameters": {
+				"N": 4
+			},
+			"files": [
+				"team-formation.4.jani"
+			],
+			"reference-results": [
+				{
+					"property": "tradeoff_finish1_teamsize",
+					"value": {
+						"points": [
+							[
+								1.0,
+								2.326530612
+							],
+							[
+								0.9591836735,
+								2.408163265
+							],
+							[
+								0.8163265306,
+								2.551020408
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/team-formation/team-formation.4.jani --janiproperty tradeoff_finish1_teamsize --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "tradeoff_finish1_finish_teamsize",
+					"value": {
+						"points": [
+							[
+								0.8163265306,
+								2.551020408,
+								0.612244898
+							],
+							[
+								0.9591836735,
+								2.408163265,
+								0.4693877551
+							],
+							[
+								1.0,
+								2.326530612,
+								0.4285714286
+							],
+							[
+								0.612244898,
+								2.551020408,
+								0.8163265306
+							],
+							[
+								0.4693877551,
+								2.408163265,
+								0.9591836735
+							],
+							[
+								0.4285714286,
+								2.326530612,
+								1.0
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/team-formation/team-formation.4.jani --janiproperty tradeoff_finish1_finish_teamsize --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 96665,
+					"transitions": 116464,
+					"choices": 115289,
+					"initial-states": 1,
+					"max-branching": 49,
+					"min-nonzero-probability": 0.0204081632653,
+					"distinct-probabilities": 3,
+					"sccs": 96665,
+					"max-scc-size": 1,
+					"mecs": 19800,
+					"max-mec-size": 1,
+					"states-in-mecs": 19800,
+					"bfs-depth": 15
+				}
+			]
+		},
+		{
+			"id": "team-formation.5",
+			"parameters": {
+				"N": 5
+			},
+			"files": [
+				"team-formation.5.jani"
+			],
+			"reference-results": [
+				{
+					"property": "tradeoff_finish1_teamsize",
+					"value": {
+						"points": [
+							[
+								1.0,
+								2.775510204
+							],
+							[
+								0.8979591837,
+								2.897959184
+							],
+							[
+								0.9795918367,
+								2.816326531
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/team-formation/team-formation.5.jani --janiproperty tradeoff_finish1_teamsize --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "tradeoff_finish1_finish_teamsize",
+					"value": {
+						"points": [
+							[
+								0.693877551,
+								2.816326531,
+								0.9795918367
+							],
+							[
+								0.6734693878,
+								2.775510204,
+								1.0
+							],
+							[
+								0.7755102041,
+								2.897959184,
+								0.8979591837
+							],
+							[
+								1.0,
+								2.775510204,
+								0.6734693878
+							],
+							[
+								0.9795918367,
+								2.816326531,
+								0.693877551
+							],
+							[
+								0.8979591837,
+								2.897959184,
+								0.7755102041
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/team-formation/team-formation.5.jani --janiproperty tradeoff_finish1_finish_teamsize --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 907993,
+					"transitions": 1084752,
+					"choices": 1078873,
+					"initial-states": 1,
+					"max-branching": 120,
+					"min-nonzero-probability": 0.00833333333333,
+					"distinct-probabilities": 3,
+					"sccs": 907993,
+					"max-scc-size": 1,
+					"mecs": 176760,
+					"max-mec-size": 1,
+					"states-in-mecs": 176760,
+					"bfs-depth": 18
+				}
+			]
+		}
+	]
+}

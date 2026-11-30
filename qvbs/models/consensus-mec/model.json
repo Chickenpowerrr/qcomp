@@ -1,0 +1,346 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "consensus-mec",
+	"name": "Randomized Consensus Protocol with MECs",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2024-06-07",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2024-06-07",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "James Aspnes",
+			"email": "james.aspnes@yale.edu"
+		},
+		{
+			"name": "Maurice Herlihy",
+			"email": "mph@cs.brown.edu"
+		}
+	],
+	"submitter": {
+		"name": "Tim Quatmann",
+		"email": "tim.quatmann@cs.rwth-aachen.de"
+	},
+	"source": "https://doi.org/10.1016/0196-6774(90)90021-6",
+	"description": "This is a PRISM case study [1], with artificially introduced MECs. The randomised consensus protocol consists of `N´ asynchronous processes that communicate via read/write shared registers. The processes proceed through possibly unboundedly many rounds. At each round, they read the status of all other processes and attempt to agree. The agreement attempt involves a distributed random walk (`K´ bounds on random walk): when the processes disagree, they use a shared coin-flipping protocol to decide their next preferred value. See [2] for more details",
+	"references": [
+		"https://doi.org/10.1109/QEST.2012.14",
+		"http://www.prismmodelchecker.org/casestudies/consensus.php"
+	],
+	"notes": "mecs",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"challenge:end-components",
+		"domain:distributed-algorithms",
+		"family:consensus",
+		"language:prism",
+		"suite:practitioners-guide",
+		"suite:practitioners-set-2024",
+		"suite:prism-benchmark-suite"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"description": "Number of processes",
+			"type": "positive integer"
+		},
+		{
+			"name": "K",
+			"kind": "open",
+			"description": "Bounds on random walk",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "disagree",
+			"description": "The max probability of finishing protocol with coins not all equal.",
+			"type": "prob-reach"
+		}
+	],
+	"files": [
+		{
+			"file": "consensus-mec.4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"disagree"
+			],
+			"file-parameter-values": {
+				"N": 4
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"consensus-mec.4.prism",
+					"consensus-mec.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism consensus-mec.2.prism --tojani consensus-mec.2.jani --prop consensus-mec.props --globalvars"
+			}
+		},
+		{
+			"file": "consensus-mec.6.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"disagree"
+			],
+			"file-parameter-values": {
+				"N": 6
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"consensus-mec.6.prism",
+					"consensus-mec.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.2.4 (dev)",
+				"url": "http://www.stormchecker.org",
+				"command": "storm-conv --prism consensus-mec.6.prism --tojani consensus-mec.6.jani --prop consensus-mec.props --globalvars"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "consensus-mec.4-2",
+			"parameters": {
+				"N": 4,
+				"K": 2
+			},
+			"files": [
+				"consensus-mec.4.jani"
+			],
+			"reference-results": [
+				{
+					"property": "disagree",
+					"value": {
+						"num": "170112531",
+						"den": "577765376",
+						"approx": 0.29443185428958624
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.lp-topo-soplex-exact, Storm.vi2lp-topo-soplex-exact, Storm.pi-topo-exactlu, Storm.pi-mono-exactlu, Storm.vi2pi-mono-exactlu, Storm.rs-topo-mecq-exact, Storm.lp-mono-soplex-exact, Storm.vi2lp-mono-soplex-exact, Storm.pi-topo-exactlu-mono, Storm.vi2pi-topo-exactlu-mono, Storm.vi2pi-topo-exactlu-bisim-sylvan1, Storm.rs-mono-mecq-exact, Storm.pi-mono-exactlu-topo, Storm.vi2pi-mono-exactlu-topo, Storm.vi2lp-topo-mecq-soplex-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 226560,
+					"transitions": 1182784,
+					"choices": 832000,
+					"initial-states": 1,
+					"max-branching": 2,
+					"max-choices": 5,
+					"nondeterministic-states": 226560,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.421615,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.5,
+					"sccs": 2611,
+					"max-scc-size": 42060,
+					"cyclic-sccs": 2547,
+					"states-in-cyclic-sccs": 225920,
+					"mecs": 22656,
+					"max-mec-size": 10,
+					"states-in-mecs": 226560,
+					"nontrivial-mecs": 22656,
+					"states-in-nontrivial-mecs": 226560,
+					"exitable-mecs": 22592,
+					"states-in-exitable-mecs": 225920,
+					"bfs-depth": 107,
+					"mean-distance": 53.5975
+				}
+			]
+		},
+		{
+			"id": "consensus-mec.4-6",
+			"parameters": {
+				"N": 4,
+				"K": 6
+			},
+			"files": [
+				"consensus-mec.4.jani"
+			],
+			"reference-results": [
+				{
+					"property": "disagree",
+					"value": {
+						"num": "2302120529738341426816867",
+						"den": "22100608869361422843248640",
+						"approx": 0.10416547993525298
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.pi-topo-exactlu, Storm.pi-mono-exactlu, Storm.vi2pi-mono-exactlu, Storm.vi2pi-topo-exactlu-mono, Storm.vi2pi-topo-exactlu-bisim-sylvan1, Storm.pi-topo-exactlu-mono, Storm.vi2pi-mono-exactlu-topo, Storm.vi2lp-topo-mecq-soplex-exact, Storm.pi-mono-exactlu-topo."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 636160,
+					"transitions": 3343424,
+					"choices": 2347520,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"sccs": 2611,
+					"max-scc-size": 123980,
+					"mecs": 63616,
+					"max-mec-size": 10,
+					"states-in-mecs": 636160,
+					"bfs-depth": 299
+				}
+			]
+		},
+		{
+			"id": "consensus-mec.4-8",
+			"parameters": {
+				"N": 4,
+				"K": 8
+			},
+			"files": [
+				"consensus-mec.4.jani"
+			],
+			"reference-results": [
+				{
+					"property": "disagree",
+					"value": {
+						"num": "11326691754767232514292117377945",
+						"den": "144981666381545266007796300644352",
+						"approx": 0.07812499357649133
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 840960,
+					"transitions": 4423744,
+					"choices": 3105280,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"sccs": 2611,
+					"max-scc-size": 164940,
+					"mecs": 84096,
+					"max-mec-size": 10,
+					"states-in-mecs": 840960,
+					"bfs-depth": 395
+				}
+			]
+		},
+		{
+			"id": "consensus-mec.4-10",
+			"parameters": {
+				"N": 4,
+				"K": 10
+			},
+			"files": [
+				"consensus-mec.4.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 1045760,
+					"transitions": 5504064,
+					"choices": 3863040,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"sccs": 2611,
+					"max-scc-size": 205900,
+					"mecs": 104576,
+					"max-mec-size": 10,
+					"states-in-mecs": 1045760,
+					"bfs-depth": 491
+				}
+			]
+		},
+		{
+			"id": "consensus-mec.6-2",
+			"parameters": {
+				"N": 6,
+				"K": 2
+			},
+			"files": [
+				"consensus-mec.6.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 12582400,
+					"transitions": 86273920,
+					"choices": 62663680,
+					"initial-states": 1
+				}
+			]
+		}
+	]
+}

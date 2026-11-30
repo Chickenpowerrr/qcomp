@@ -1,0 +1,827 @@
+{
+    "actions": [
+        {
+            "name": "done"
+        },
+        {
+            "name": "invest"
+        },
+        {
+            "name": "month"
+        }
+    ],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "action": "done",
+                    "assignments": [
+                        {
+                            "comment": "payoff <- (v / 10)",
+                            "ref": "payoff",
+                            "value": {
+                                "left": "v",
+                                "op": "/",
+                                "right": 10
+                            }
+                        }
+                    ],
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "m <- 0",
+                                    "ref": "m",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(m = 0)",
+                        "exp": {
+                            "left": "m",
+                            "op": "=",
+                            "right": 0
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "invest",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "m <- 1",
+                                    "ref": "m",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(m = 0)",
+                        "exp": {
+                            "left": "m",
+                            "op": "=",
+                            "right": 0
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "month",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "m <- 0",
+                                    "ref": "m",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(m = 1)",
+                        "exp": {
+                            "left": "m",
+                            "op": "=",
+                            "right": 1
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "month",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "done",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "i <- 1",
+                                    "ref": "i",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((i = 1) & (b = 0))",
+                        "exp": {
+                            "left": {
+                                "left": "i",
+                                "op": "=",
+                                "right": 1
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "b",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "invest",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "i <- 0",
+                                    "ref": "i",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(i = 0)",
+                        "exp": {
+                            "left": "i",
+                            "op": "=",
+                            "right": 0
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "invest",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "i <- 1",
+                                    "ref": "i",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(i = 0)",
+                        "exp": {
+                            "left": "i",
+                            "op": "=",
+                            "right": 0
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "invest",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "i <- 0",
+                                    "ref": "i",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((i = 1) & (b = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "i",
+                                "op": "=",
+                                "right": 1
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "b",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "invest",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "i <- 1",
+                                    "ref": "i",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((i = 1) & (b = 1))",
+                        "exp": {
+                            "left": {
+                                "left": "i",
+                                "op": "=",
+                                "right": 1
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "b",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "investor",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "invest",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "b <- 0",
+                                    "ref": "b",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "location": "l"
+                },
+                {
+                    "action": "invest",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "b <- 1",
+                                    "ref": "b",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(b = 0)",
+                        "exp": {
+                            "left": "b",
+                            "op": "=",
+                            "right": 0
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "barred",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "month",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "v <- (min((v + 1), c))",
+                                    "ref": "v",
+                                    "value": {
+                                        "left": {
+                                            "left": "v",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": "c"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(p / 10)",
+                                "exp": {
+                                    "left": "p",
+                                    "op": "/",
+                                    "right": 10
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "v <- (min((max((v - 1), 0)), c))",
+                                    "ref": "v",
+                                    "value": {
+                                        "left": {
+                                            "left": {
+                                                "left": "v",
+                                                "op": "-",
+                                                "right": 1
+                                            },
+                                            "op": "max",
+                                            "right": 0
+                                        },
+                                        "op": "min",
+                                        "right": "c"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (p / 10))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": "p",
+                                        "op": "/",
+                                        "right": 10
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "value",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "month",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "p <- (min((p + 1), 10))",
+                                    "ref": "p",
+                                    "value": {
+                                        "left": {
+                                            "left": "p",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": 10
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(2 / 3)",
+                                "exp": {
+                                    "left": 2,
+                                    "op": "/",
+                                    "right": 3
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "p <- (max((p - 1), 0))",
+                                    "ref": "p",
+                                    "value": {
+                                        "left": {
+                                            "left": "p",
+                                            "op": "-",
+                                            "right": 1
+                                        },
+                                        "op": "max",
+                                        "right": 0
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 3)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 3
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(v < 5)",
+                        "exp": {
+                            "left": "v",
+                            "op": "<",
+                            "right": 5
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "month",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "p <- (min((p + 1), 10))",
+                                    "ref": "p",
+                                    "value": {
+                                        "left": {
+                                            "left": "p",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": 10
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "p <- (max((p - 1), 0))",
+                                    "ref": "p",
+                                    "value": {
+                                        "left": {
+                                            "left": "p",
+                                            "op": "-",
+                                            "right": 1
+                                        },
+                                        "op": "max",
+                                        "right": 0
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(v = 5)",
+                        "exp": {
+                            "left": "v",
+                            "op": "=",
+                            "right": 5
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "month",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "p <- (min((p + 1), 10))",
+                                    "ref": "p",
+                                    "value": {
+                                        "left": {
+                                            "left": "p",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": 10
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 3)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 3
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "p <- (max((p - 1), 0))",
+                                    "ref": "p",
+                                    "value": {
+                                        "left": {
+                                            "left": "p",
+                                            "op": "-",
+                                            "right": 1
+                                        },
+                                        "op": "max",
+                                        "right": 0
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(2 / 3)",
+                                "exp": {
+                                    "left": 2,
+                                    "op": "/",
+                                    "right": 3
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(v > 5)",
+                        "exp": {
+                            "left": "v",
+                            "op": ">",
+                            "right": 5
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "probability",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "month",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "c <- (max((c - 1), 0))",
+                                    "ref": "c",
+                                    "value": {
+                                        "left": {
+                                            "left": "c",
+                                            "op": "-",
+                                            "right": 1
+                                        },
+                                        "op": "max",
+                                        "right": 0
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        }
+                    ],
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "cap",
+            "variables": []
+        }
+    ],
+    "constants": [],
+    "features": [
+        "derived-operators"
+    ],
+    "jani-version": 1,
+    "name": "jani_from_prism",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "steps"
+                    ],
+                    "exp": "payoff",
+                    "op": "Smax"
+                }
+            },
+            "name": "lra_payoff_max"
+        }
+    ],
+    "restrict-initial": {
+        "exp": true
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "month"
+            },
+            {
+                "automaton": "investor"
+            },
+            {
+                "automaton": "barred"
+            },
+            {
+                "automaton": "value"
+            },
+            {
+                "automaton": "probability"
+            },
+            {
+                "automaton": "cap"
+            }
+        ],
+        "syncs": [
+            {
+                "result": "done",
+                "synchronise": [
+                    "done",
+                    "done",
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "invest",
+                "synchronise": [
+                    "invest",
+                    "invest",
+                    "invest",
+                    null,
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "month",
+                "synchronise": [
+                    "month",
+                    null,
+                    null,
+                    "month",
+                    "month",
+                    "month"
+                ]
+            }
+        ]
+    },
+    "type": "mdp",
+    "variables": [
+        {
+            "initial-value": 0.0,
+            "name": "payoff",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": 0,
+            "name": "m",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 1
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "i",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 1
+            }
+        },
+        {
+            "initial-value": 1,
+            "name": "b",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 1
+            }
+        },
+        {
+            "initial-value": 10,
+            "name": "v",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 10
+            }
+        },
+        {
+            "initial-value": 5,
+            "name": "p",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 10
+            }
+        },
+        {
+            "initial-value": 10,
+            "name": "c",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 10
+            }
+        }
+    ]
+}

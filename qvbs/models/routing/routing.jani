@@ -1,0 +1,1612 @@
+{
+    "actions": [
+        {
+            "name": "process"
+        },
+        {
+            "name": "send"
+        }
+    ],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "action": "process",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "t <- !(t)",
+                                    "ref": "t",
+                                    "value": {
+                                        "exp": "t",
+                                        "op": "¬"
+                                    }
+                                },
+                                {
+                                    "comment": "time <- 1",
+                                    "ref": "time",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "t",
+                        "exp": "t"
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "send",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "t <- !(t)",
+                                    "ref": "t",
+                                    "value": {
+                                        "exp": "t",
+                                        "op": "¬"
+                                    }
+                                },
+                                {
+                                    "comment": "time <- 1",
+                                    "ref": "time",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "!(t)",
+                        "exp": {
+                            "exp": "t",
+                            "op": "¬"
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l",
+                    "transient-values": [
+                        {
+                            "comment": "done <- (outBufferD = N)",
+                            "ref": "done",
+                            "value": {
+                                "left": "outBufferD",
+                                "op": "=",
+                                "right": "N"
+                            }
+                        }
+                    ]
+                }
+            ],
+            "name": "sync",
+            "variables": [
+                {
+                    "initial-value": false,
+                    "name": "t",
+                    "type": "bool"
+                }
+            ]
+        },
+        {
+            "edges": [
+                {
+                    "action": "process",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "inBufferAAux <- 0",
+                                    "ref": "inBufferAAux",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "outBufferA <- (outBufferA + 1)",
+                                    "ref": "outBufferA",
+                                    "value": {
+                                        "left": "outBufferA",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(pA / 100)",
+                                "exp": {
+                                    "left": "pA",
+                                    "op": "/",
+                                    "right": 100
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "inBufferA <- (inBufferA + 1)",
+                                    "ref": "inBufferA",
+                                    "value": {
+                                        "left": "inBufferA",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "inBufferAAux <- 0",
+                                    "ref": "inBufferAAux",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (pA / 100))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": "pA",
+                                        "op": "/",
+                                        "right": 100
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((inBufferAAux > 0) & (outBufferA < M))",
+                        "exp": {
+                            "left": {
+                                "left": "inBufferAAux",
+                                "op": ">",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "outBufferA",
+                                "op": "<",
+                                "right": "M"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "process",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "inBufferA <- (inBufferA - 1)",
+                                    "ref": "inBufferA",
+                                    "value": {
+                                        "left": "inBufferA",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "outBufferA <- (outBufferA + 1)",
+                                    "ref": "outBufferA",
+                                    "value": {
+                                        "left": "outBufferA",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(pA / 100)",
+                                "exp": {
+                                    "left": "pA",
+                                    "op": "/",
+                                    "right": 100
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (pA / 100))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": "pA",
+                                        "op": "/",
+                                        "right": 100
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((inBufferAAux = 0) & (inBufferA > 0)) & (outBufferA < M))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "inBufferAAux",
+                                    "op": "=",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "inBufferA",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "outBufferA",
+                                "op": "<",
+                                "right": "M"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "process",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((inBufferA + inBufferAAux) = 0)",
+                        "exp": {
+                            "left": {
+                                "left": "inBufferA",
+                                "op": "+",
+                                "right": "inBufferAAux"
+                            },
+                            "op": "=",
+                            "right": 0
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "process",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(outBufferA = M)",
+                        "exp": {
+                            "left": "outBufferA",
+                            "op": "=",
+                            "right": "M"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "send",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "inBufferB <- (inBufferB + 1)",
+                                    "ref": "inBufferB",
+                                    "value": {
+                                        "left": "inBufferB",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "outBufferA <- (outBufferA - 1)",
+                                    "ref": "outBufferA",
+                                    "value": {
+                                        "left": "outBufferA",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((outBufferA > 0) & BCap)",
+                        "exp": {
+                            "left": {
+                                "left": "outBufferA",
+                                "op": ">",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "args": [],
+                                "function": "BCap",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "send",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "inBufferC <- (inBufferC + 1)",
+                                    "ref": "inBufferC",
+                                    "value": {
+                                        "left": "inBufferC",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "outBufferA <- (outBufferA - 1)",
+                                    "ref": "outBufferA",
+                                    "value": {
+                                        "left": "outBufferA",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((outBufferA > 0) & CCap)",
+                        "exp": {
+                            "left": {
+                                "left": "outBufferA",
+                                "op": ">",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "args": [],
+                                "function": "CCap",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "send",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((outBufferA = 0) | (!(BCap) & !(CCap)))",
+                        "exp": {
+                            "left": {
+                                "left": "outBufferA",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∨",
+                            "right": {
+                                "left": {
+                                    "exp": {
+                                        "args": [],
+                                        "function": "BCap",
+                                        "op": "call"
+                                    },
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "exp": {
+                                        "args": [],
+                                        "function": "CCap",
+                                        "op": "call"
+                                    },
+                                    "op": "¬"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "A",
+            "variables": [
+                {
+                    "initial-value": 0,
+                    "name": "outBufferA",
+                    "type": {
+                        "base": "int",
+                        "kind": "bounded",
+                        "lower-bound": 0,
+                        "upper-bound": "M"
+                    }
+                }
+            ]
+        },
+        {
+            "edges": [
+                {
+                    "action": "process",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "inBufferBAux <- 0",
+                                    "ref": "inBufferBAux",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "outBufferB <- (outBufferB + 1)",
+                                    "ref": "outBufferB",
+                                    "value": {
+                                        "left": "outBufferB",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(pB / 100)",
+                                "exp": {
+                                    "left": "pB",
+                                    "op": "/",
+                                    "right": 100
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "inBufferB <- (inBufferB + 1)",
+                                    "ref": "inBufferB",
+                                    "value": {
+                                        "left": "inBufferB",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "inBufferBAux <- 0",
+                                    "ref": "inBufferBAux",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (pB / 100))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": "pB",
+                                        "op": "/",
+                                        "right": 100
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((inBufferBAux > 0) & (outBufferB < M))",
+                        "exp": {
+                            "left": {
+                                "left": "inBufferBAux",
+                                "op": ">",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "outBufferB",
+                                "op": "<",
+                                "right": "M"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "process",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "inBufferB <- (inBufferB - 1)",
+                                    "ref": "inBufferB",
+                                    "value": {
+                                        "left": "inBufferB",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "outBufferB <- (outBufferB + 1)",
+                                    "ref": "outBufferB",
+                                    "value": {
+                                        "left": "outBufferB",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(pB / 100)",
+                                "exp": {
+                                    "left": "pB",
+                                    "op": "/",
+                                    "right": 100
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (pB / 100))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": "pB",
+                                        "op": "/",
+                                        "right": 100
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((inBufferBAux = 0) & (inBufferB > 0)) & (outBufferB < M))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "inBufferBAux",
+                                    "op": "=",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "inBufferB",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "outBufferB",
+                                "op": "<",
+                                "right": "M"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "process",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((inBufferB + inBufferBAux) = 0)",
+                        "exp": {
+                            "left": {
+                                "left": "inBufferB",
+                                "op": "+",
+                                "right": "inBufferBAux"
+                            },
+                            "op": "=",
+                            "right": 0
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "process",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(outBufferB = M)",
+                        "exp": {
+                            "left": "outBufferB",
+                            "op": "=",
+                            "right": "M"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "send",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "inBufferD <- (inBufferD + 1)",
+                                    "ref": "inBufferD",
+                                    "value": {
+                                        "left": "inBufferD",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "outBufferB <- (outBufferB - 1)",
+                                    "ref": "outBufferB",
+                                    "value": {
+                                        "left": "outBufferB",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((outBufferB > 0) & DCap)",
+                        "exp": {
+                            "left": {
+                                "left": "outBufferB",
+                                "op": ">",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "args": [],
+                                "function": "DCap",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "send",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((outBufferB = 0) | !(DCap))",
+                        "exp": {
+                            "left": {
+                                "left": "outBufferB",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∨",
+                            "right": {
+                                "exp": {
+                                    "args": [],
+                                    "function": "DCap",
+                                    "op": "call"
+                                },
+                                "op": "¬"
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "B",
+            "variables": [
+                {
+                    "initial-value": 0,
+                    "name": "outBufferB",
+                    "type": {
+                        "base": "int",
+                        "kind": "bounded",
+                        "lower-bound": 0,
+                        "upper-bound": "M"
+                    }
+                }
+            ]
+        },
+        {
+            "edges": [
+                {
+                    "action": "process",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "inBufferCAux <- 0",
+                                    "ref": "inBufferCAux",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "outBufferC <- (outBufferC + 1)",
+                                    "ref": "outBufferC",
+                                    "value": {
+                                        "left": "outBufferC",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(pC / 100)",
+                                "exp": {
+                                    "left": "pC",
+                                    "op": "/",
+                                    "right": 100
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "inBufferC <- (inBufferC + 1)",
+                                    "ref": "inBufferC",
+                                    "value": {
+                                        "left": "inBufferC",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "inBufferCAux <- 0",
+                                    "ref": "inBufferCAux",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (pC / 100))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": "pC",
+                                        "op": "/",
+                                        "right": 100
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((inBufferCAux > 0) & (outBufferC < M))",
+                        "exp": {
+                            "left": {
+                                "left": "inBufferCAux",
+                                "op": ">",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "outBufferC",
+                                "op": "<",
+                                "right": "M"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "process",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "inBufferC <- (inBufferC - 1)",
+                                    "ref": "inBufferC",
+                                    "value": {
+                                        "left": "inBufferC",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "outBufferC <- (outBufferC + 1)",
+                                    "ref": "outBufferC",
+                                    "value": {
+                                        "left": "outBufferC",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(pC / 100)",
+                                "exp": {
+                                    "left": "pC",
+                                    "op": "/",
+                                    "right": 100
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (pC / 100))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": "pC",
+                                        "op": "/",
+                                        "right": 100
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((inBufferCAux = 0) & (inBufferC > 0)) & (outBufferC < M))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "inBufferCAux",
+                                    "op": "=",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "inBufferC",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "outBufferC",
+                                "op": "<",
+                                "right": "M"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "process",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((inBufferC + inBufferCAux) = 0)",
+                        "exp": {
+                            "left": {
+                                "left": "inBufferC",
+                                "op": "+",
+                                "right": "inBufferCAux"
+                            },
+                            "op": "=",
+                            "right": 0
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "process",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(outBufferC = M)",
+                        "exp": {
+                            "left": "outBufferC",
+                            "op": "=",
+                            "right": "M"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "send",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "inBufferDAux <- (inBufferDAux + 1)",
+                                    "ref": "inBufferDAux",
+                                    "value": {
+                                        "left": "inBufferDAux",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "outBufferC <- (outBufferC - 1)",
+                                    "ref": "outBufferC",
+                                    "value": {
+                                        "left": "outBufferC",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((outBufferC > 0) & DCap)",
+                        "exp": {
+                            "left": {
+                                "left": "outBufferC",
+                                "op": ">",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "args": [],
+                                "function": "DCap",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "send",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((outBufferC = 0) | !(DCap))",
+                        "exp": {
+                            "left": {
+                                "left": "outBufferC",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∨",
+                            "right": {
+                                "exp": {
+                                    "args": [],
+                                    "function": "DCap",
+                                    "op": "call"
+                                },
+                                "op": "¬"
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "C",
+            "variables": [
+                {
+                    "initial-value": 0,
+                    "name": "outBufferC",
+                    "type": {
+                        "base": "int",
+                        "kind": "bounded",
+                        "lower-bound": 0,
+                        "upper-bound": "M"
+                    }
+                }
+            ]
+        },
+        {
+            "edges": [
+                {
+                    "action": "process",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "inBufferDAux <- 0",
+                                    "ref": "inBufferDAux",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "outBufferD <- (outBufferD + 1)",
+                                    "ref": "outBufferD",
+                                    "value": {
+                                        "left": "outBufferD",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(pD / 100)",
+                                "exp": {
+                                    "left": "pD",
+                                    "op": "/",
+                                    "right": 100
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "inBufferD <- (inBufferD + 1)",
+                                    "ref": "inBufferD",
+                                    "value": {
+                                        "left": "inBufferD",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "inBufferDAux <- 0",
+                                    "ref": "inBufferDAux",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (pD / 100))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": "pD",
+                                        "op": "/",
+                                        "right": 100
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((inBufferDAux > 0) & (outBufferD < N))",
+                        "exp": {
+                            "left": {
+                                "left": "inBufferDAux",
+                                "op": ">",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "outBufferD",
+                                "op": "<",
+                                "right": "N"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "process",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "inBufferD <- (inBufferD - 1)",
+                                    "ref": "inBufferD",
+                                    "value": {
+                                        "left": "inBufferD",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "outBufferD <- (outBufferD + 1)",
+                                    "ref": "outBufferD",
+                                    "value": {
+                                        "left": "outBufferD",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(pD / 100)",
+                                "exp": {
+                                    "left": "pD",
+                                    "op": "/",
+                                    "right": 100
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (pD / 100))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": "pD",
+                                        "op": "/",
+                                        "right": 100
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((inBufferDAux = 0) & (inBufferD > 0)) & (outBufferD < N))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "inBufferDAux",
+                                    "op": "=",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "inBufferD",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "outBufferD",
+                                "op": "<",
+                                "right": "N"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "process",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((inBufferD + inBufferDAux) = 0)",
+                        "exp": {
+                            "left": {
+                                "left": "inBufferD",
+                                "op": "+",
+                                "right": "inBufferDAux"
+                            },
+                            "op": "=",
+                            "right": 0
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "process",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(outBufferD = N)",
+                        "exp": {
+                            "left": "outBufferD",
+                            "op": "=",
+                            "right": "N"
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "D",
+            "variables": []
+        }
+    ],
+    "constants": [
+        {
+            "name": "N",
+            "type": "int"
+        },
+        {
+            "name": "Z",
+            "type": "int"
+        },
+        {
+            "name": "M",
+            "type": "int"
+        },
+        {
+            "name": "pA",
+            "type": "real"
+        },
+        {
+            "name": "pB",
+            "type": "real"
+        },
+        {
+            "name": "pC",
+            "type": "real"
+        },
+        {
+            "name": "pD",
+            "type": "real"
+        },
+        {
+            "name": "inBufSizeA",
+            "type": "int",
+            "value": "N"
+        },
+        {
+            "name": "inBufSizeB",
+            "type": "int",
+            "value": "Z"
+        },
+        {
+            "name": "inBufSizeC",
+            "type": "int",
+            "value": "Z"
+        },
+        {
+            "name": "inBufSizeD",
+            "type": "int",
+            "value": "Z"
+        },
+        {
+            "name": "outBufSizeA",
+            "type": "int",
+            "value": "M"
+        },
+        {
+            "name": "outBufSizeB",
+            "type": "int",
+            "value": "M"
+        },
+        {
+            "name": "outBufSizeC",
+            "type": "int",
+            "value": "M"
+        },
+        {
+            "name": "outBufSizeD",
+            "type": "int",
+            "value": "N"
+        },
+        {
+            "name": "SINKSIZE",
+            "type": "int",
+            "value": 0
+        }
+    ],
+    "features": [
+        "derived-operators",
+        "functions"
+    ],
+    "functions": [
+        {
+            "body": {
+                "left": "inBufferD",
+                "op": "<",
+                "right": {
+                    "left": "Z",
+                    "op": "-",
+                    "right": 1
+                }
+            },
+            "name": "DCap",
+            "parameters": [],
+            "type": "bool"
+        },
+        {
+            "body": {
+                "left": "inBufferC",
+                "op": "<",
+                "right": {
+                    "left": "Z",
+                    "op": "-",
+                    "right": 1
+                }
+            },
+            "name": "CCap",
+            "parameters": [],
+            "type": "bool"
+        },
+        {
+            "body": {
+                "left": "inBufferB",
+                "op": "<",
+                "right": {
+                    "left": "Z",
+                    "op": "-",
+                    "right": 1
+                }
+            },
+            "name": "BCap",
+            "parameters": [],
+            "type": "bool"
+        },
+        {
+            "body": {
+                "left": "inBufferA",
+                "op": "<",
+                "right": {
+                    "left": "N",
+                    "op": "-",
+                    "right": 1
+                }
+            },
+            "name": "ACap",
+            "parameters": [],
+            "type": "bool"
+        }
+    ],
+    "jani-version": 1,
+    "name": "routing",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "left": {
+                        "accumulate": [
+                            "steps"
+                        ],
+                        "exp": "time",
+                        "op": "Emin",
+                        "reach": "done"
+                    },
+                    "op": "≥",
+                    "right": 0.3
+                }
+            },
+            "name": "feasibility"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "left": {
+                        "accumulate": [
+                            "steps"
+                        ],
+                        "exp": "time",
+                        "op": "Emin",
+                        "reach": "done"
+                    },
+                    "op": "≥",
+                    "right": 0.3
+                }
+            },
+            "name": "verification"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "left": {
+                        "accumulate": [
+                            "steps"
+                        ],
+                        "exp": "time",
+                        "op": "Emin",
+                        "reach": "done"
+                    },
+                    "op": "≤",
+                    "right": {
+                        "left": 1.0,
+                        "op": "/",
+                        "right": 5.0
+                    }
+                }
+            },
+            "name": "verification2"
+        }
+    ],
+    "restrict-initial": {
+        "exp": true
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "sync"
+            },
+            {
+                "automaton": "A"
+            },
+            {
+                "automaton": "B"
+            },
+            {
+                "automaton": "C"
+            },
+            {
+                "automaton": "D"
+            }
+        ],
+        "syncs": [
+            {
+                "result": "process",
+                "synchronise": [
+                    "process",
+                    "process",
+                    "process",
+                    "process",
+                    "process"
+                ]
+            },
+            {
+                "result": "send",
+                "synchronise": [
+                    "send",
+                    "send",
+                    "send",
+                    "send",
+                    null
+                ]
+            }
+        ]
+    },
+    "type": "mdp",
+    "variables": [
+        {
+            "initial-value": "N",
+            "name": "inBufferA",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "N"
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "inBufferB",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "Z"
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "inBufferC",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "Z"
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "inBufferD",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "Z"
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "inBufferAAux",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 1
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "inBufferBAux",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 1
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "inBufferCAux",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 1
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "inBufferDAux",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 1
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "sinkBuffer",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 1
+            }
+        },
+        {
+            "initial-value": false,
+            "name": "done",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "time",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": 0,
+            "name": "outBufferD",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "N"
+            }
+        }
+    ]
+}

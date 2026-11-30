@@ -33,12 +33,12 @@
 		"language": "PPDDL"
 	},
 	"groups": [
-		"collection:qcomp-2019",
-		"collection:qcomp-2020",
 		"domain:planning",
 		"family:blocksworld",
 		"language:ppddl",
-		"suite:ippc-2008"
+		"suite:ippc-2008",
+		"suite:qcomp-2019",
+		"suite:qcomp-2020"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -175,7 +175,7 @@
 			"files": [
 				"exploding-blocksworld.5.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 81693
@@ -183,6 +183,25 @@
 				{
 					"tool": "Storm",
 					"states": 81693
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 87426,
+					"transitions": 159920,
+					"choices": 134045,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 5,
+					"sccs": 39821,
+					"max-scc-size": 866,
+					"mecs": 19775,
+					"max-mec-size": 11,
+					"states-in-mecs": 42095,
+					"bfs-depth": 22
 				}
 			],
 			"reference-results": [
@@ -238,13 +257,8 @@
 	],
 	"runs": [
 		{
-			"file": "results/mcsta.5.json",
-			"instance": "exploding-blocksworld.5"
-		},
-		{
 			"file": "results/Storm.exact.5.2018-10-03.json",
-			"instance": "exploding-blocksworld.5",
-			"reference": true
+			"instance": "exploding-blocksworld.5"
 		}
 	]
 }

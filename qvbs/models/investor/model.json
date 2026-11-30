@@ -1,0 +1,129 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "investor",
+	"name": "Investing in the Futures Market",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the QComp 2023 LRA category."
+		}
+	],
+	"authors": [
+		{
+			"name": "Annabelle McIver"
+		},
+		{
+			"name": "Carroll Morgan"
+		}
+	],
+	"submitter": {
+		"name": "Kush Grover"
+	},
+	"source": "https://doi.org/10.5281/zenodo.8219191",
+	"description": "Benchmark of the long-run average rewards category of QComp 2023 [0]. The PRISM file starts with: EXAMPLE: INVESTING IN THE FUTURES MARKET (McIver and Morgan 03)",
+	"references": [],
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:planning",
+		"family:futures-market",
+		"language:prism",
+		"suite:qcomp-2023-lra"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [],
+	"properties": [
+		{
+			"name": "lra_payoff_max",
+			"type": "steady-state-reward",
+			"description": "Maximal long-run average of reward 'payoff'."
+		}
+	],
+	"files": [
+		{
+			"file": "investor.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"lra_payoff_max"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"investor.prism",
+					"investor.props"
+				]
+			},
+			"conversion": {
+				"tool": "stormpy",
+				"version": "2.0.0",
+				"url": "https://github.com/moves-rwth/stormpy",
+				"command": "stormpy PrismProgram.to_jani (scripts/prop_worker.py convert)"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "investor",
+			"parameters": {},
+			"files": [
+				"investor.jani"
+			],
+			"reference-results": [
+				{
+					"property": "lra_payoff_max",
+					"value": {
+						"num": "19",
+						"den": "20",
+						"approx": 0.95
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani <file> --janiproperty lra_payoff_max --exact"
+					},
+					"date": "2026-11-10",
+					"note": "Computed by scripts/import_lra.py for the QComp 2023 LRA benchmark (https://doi.org/10.5281/zenodo.8219191)."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"note": "storm --exact (import_lra.py)",
+					"states": 6688
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 6688,
+					"transitions": 30084,
+					"choices": 10868,
+					"initial-states": 1,
+					"max-branching": 8,
+					"min-nonzero-probability": 0.0166666666667,
+					"distinct-probabilities": 23,
+					"sccs": 2343,
+					"max-scc-size": 726,
+					"mecs": 837,
+					"max-mec-size": 66,
+					"states-in-mecs": 902,
+					"bfs-depth": 23
+				}
+			]
+		}
+	]
+}

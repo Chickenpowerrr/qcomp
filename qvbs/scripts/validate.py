@@ -25,7 +25,37 @@ from qvbs_common import (QVBS_ROOT, load_json, load_schema, dump_json, model_ids
 import build_catalogue
 
 JANI_MODEL_PART_IGNORED = ("properties", "features", "metadata")
+
+
+def drop_added_transients(base, derived):
+	"""A derived JANI file may add transient variables (reward structures for extra properties, e.g. long-run
+	averages) with their values in locations: they do not change the state space. Returns the derived file without
+	the global transient variables that the base file does not have, and without their location values."""
+	have = {v["name"] for v in base.get("variables", [])}
+	added = {v["name"] for v in derived.get("variables", []) if v.get("transient") and v["name"] not in have}
+	if not added:
+		return derived
+	derived = dict(derived, variables=[v for v in derived["variables"] if v["name"] not in added])
+	automata = []
+	for au in derived.get("automata", []):
+		locs = []
+		for loc in au["locations"]:
+			if "transient-values" in loc:
+				tvs = [tv for tv in loc["transient-values"] if tv["ref"] not in added]
+				loc = {k: v for k, v in loc.items() if k != "transient-values"}
+				if tvs:
+					loc["transient-values"] = tvs
+			locs.append(loc)
+		automata.append(dict(au, locations=locs))
+	derived["automata"] = automata
+	if not derived["variables"] and "variables" not in base:
+		del derived["variables"]
+	return derived
+
+
 # (formalism, JANI type) pairs where the file uses a more general JANI type than the model needs.
+# JANI has no parametric model types: parametric models are JANI DTMCs/MDPs with undefined (symbolic) constants.
+JANI_TYPE_OF = {"pmc": "dtmc", "pmdp": "mdp"}
 JANI_MORE_GENERAL = {("pta", "sta"), ("dtmc", "mdp"), ("ctmc", "ma"), ("mdp", "ma"), ("ctmc", "ctmdp")}
 
 
@@ -106,7 +136,7 @@ class Checker:
 				self.error(where, "duplicate %s names" % kind)
 		for p in m["properties"]:
 			for o in p.get("objectives", []):
-				if o["property"] not in props:
+				if "property" in o and o["property"] not in props:
 					self.error(where, "property %s: objective %s is not a property of this model" % (p["name"], o["property"]))
 			if p["type"] in ("multi-objective", "pareto") and "objectives" not in p:
 				self.warn(where, "property %s is %s but lists no objectives" % (p["name"], p["type"]))
@@ -119,11 +149,11 @@ class Checker:
 			files[key] = f
 			if "file" in f and not os.path.isfile(os.path.join(mdir, f["file"])):
 				self.error(where, "file %s does not exist" % f["file"])
-			for extra in [pf["file"] for pf in f.get("property-files", [])] + f.get("original", {}).get("files", []):
+			for extra in [pf["file"] for pf in f.get("property-files", [])] + f.get("original", {}).get("files", []) + f.get("conversion", {}).get("inputs", []):
 				if not os.path.isfile(os.path.join(mdir, extra)):
 					self.error(where, "file %s does not exist" % extra)
 			if f["format"] == "umb" and f["properties"] and not f.get("property-files"):
-				self.error(where, "UMB file %s lists properties but has no property-files defining them" % key)
+				self.error(where, "%s file %s lists properties but has no property-files defining them" % (f["format"].upper(), key))
 			langs = [pf["language"] for pf in f.get("property-files", [])]
 			if len(set(langs)) != len(langs):
 				self.warn(where, "file %s has several property files in the same language" % key)
@@ -150,6 +180,7 @@ class Checker:
 		if self.deep:
 			for f in m["files"]:
 				if f["format"] == "jani" and "file" in f:
+					self.current_symbolic = [p["name"] for p in m["parameters"] if p["kind"] == "symbolic"]
 					self.check_jani(where, mdir, f, m["formalism"])
 
 		used_files = set()
@@ -164,7 +195,8 @@ class Checker:
 			for k in inst["parameters"]:
 				if k not in params:
 					self.error(iw, "unknown parameter %s" % k)
-			unset = [p for p in params if p not in inst["parameters"]]
+			symbolic = {p["name"] for p in m["parameters"] if p.get("kind") == "symbolic"}
+			unset = [p for p in params if p not in inst["parameters"] and p not in symbolic]
 			if unset:
 				self.warn(iw, "parameters not set: %s" % ", ".join(unset))
 			available = set()
@@ -190,22 +222,26 @@ class Checker:
 			if key not in used_files:
 				self.warn(where, "file %s is not used by any instance" % key)
 
+		used_runs = {r["run"] for i in m["instances"] for r in i.get("reference-results", []) if "run" in r}
+		listed_runs = {run["file"] for run in m.get("runs", [])}
+		for missing in sorted(used_runs - listed_runs):
+			self.error(where, "reference results name the run %s, which is not listed in runs" % missing)
 		for run in m.get("runs", []):
 			path = os.path.join(mdir, run["file"])
+			if run["file"] not in used_runs:
+				self.error(where, "run %s computed no reference result; only reference runs are stored" % run["file"])
 			if not os.path.isfile(path):
 				self.error(where, "run %s does not exist" % run["file"])
 				continue
 			rdoc = load_json(path)
 			if self.schema("run", rdoc, "models/%s/%s" % (mid, run["file"])) and self.cpus is not None and rdoc["system"]["cpu"] not in self.cpus:
 				self.warn(where, "run %s uses CPU '%s', which is not in cpu-data.json" % (run["file"], rdoc["system"]["cpu"]))
-			if run["instance"] is None:
-				self.warn(where, "run %s is not linked to an instance" % run["file"])
-			elif run["instance"] not in ids:
+			if run["instance"] not in ids:
 				self.error(where, "run %s refers to unknown instance %s" % (run["file"], run["instance"]))
 
 	def check_same_jani_model(self, where, mdir, src, derived):
 		a = load_json(os.path.join(mdir, src))
-		b = load_json(os.path.join(mdir, derived))
+		b = drop_added_transients(load_json(os.path.join(mdir, src)), load_json(os.path.join(mdir, derived)))
 		strip = lambda j: {k: v for k, v in j.items() if k not in JANI_MODEL_PART_IGNORED}
 		if strip(a) != strip(b):
 			diff = sorted(k for k in set(a) | set(b) if k not in JANI_MODEL_PART_IGNORED and a.get(k) != b.get(k))
@@ -218,6 +254,12 @@ class Checker:
 			if p not in names:
 				self.error(where, "%s does not contain property %s" % (f["file"], p))
 		jtype = jani.get("type")
+		if formalism in JANI_TYPE_OF:
+			undefined = {c["name"] for c in jani.get("constants", []) if "value" not in c}
+			for p in self.current_symbolic:
+				if p not in undefined:
+					self.error(where, "%s: symbolic parameter %s is not an undefined constant" % (f["file"], p))
+			formalism = JANI_TYPE_OF[formalism]
 		if (formalism, jtype) in JANI_MORE_GENERAL:
 			self.warn(where, "%s has the more general JANI type %s, model formalism is %s" % (f["file"], jtype, formalism))
 		elif jtype != formalism:

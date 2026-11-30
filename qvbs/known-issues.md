@@ -1,0 +1,106 @@
+# Known issues
+
+Problems found in the models of the benchmark set that are not fixed yet. This file is maintained by hand: add an entry when a check or a user finds a problem, and remove it (or move it to "Resolved") when a new model version fixes it. Fixing a model file means a new model version with a `version-history` entry.
+
+Each entry says where the problem comes from:
+- **QVBS 1**: the problem was already in the benchmark set before the QVBS 2 rework (`benchmarks/`), and was carried over unchanged.
+- **Import**: the problem is in a source that was imported during the rework.
+
+The generated reports have the raw output of the checks: `migration-report.md`, `characteristics-report.md`, `bounds-check-report.md`, `convert-prism-report.md` and the `import-*-report.md` files.
+
+## Model errors
+
+### `boxworld`: probabilities do not sum to 1 (QVBS 1)
+
+The PPDDL source sends a truck to a wrong city with probability 0.2, split evenly over 3 cities (1/15 each), and to the right city with probability 0.8. The JANI files (converted with ppddl2jani in 2018) use rounded decimals instead of these fractions:
+
+| File | 1/15 written as | 13/15 written as | Sum of an edge |
+|---|---|---|---|
+| `boxworld.10-5.jani` | 0.0666667 | 0.8666666 | 1 or 1.0000001 |
+| `boxworld.10-10.jani`, `15-10`, `15-15`, `20-20` | 0.0666667 | 0.866667 | 1.0000001 or 1.0000004 |
+
+Storm accepts the files within its default tolerance, but rejects them with `--explchecks` ("Probabilities do not sum to one for edge"). Tools with exact arithmetic or a strict check reject them too.
+
+- Found by `scripts/check_bounds.py` on 2026-11-11.
+- Fix: replace the decimals by the JANI expressions `1/15` and `13/15` (`{"op": "/", "left": 1, "right": 15}`), in a new model version. No reference results or reference runs depend on the current values.
+- Status: left as is for now (maintainers' decision, 2026-11-11).
+
+### `drone-weather`: out-of-bounds updates (Import, not imported)
+
+From the parametric collection (author Sebastian Junges). The weather updates `x' = x - 2` and `y' = y - 2` can leave the declared range `[0..15]`. Storm does not report this by default: it wraps -1 to 15 in its bit-packed state and corrupts the neighbouring variable `c`. Because the PRISM and JANI variable layouts differ, the JANI build reaches 8 more states than the PRISM build. `storm --explchecks` reports: "The update pc0w0x0y0z1eff4 : (x' = (x - 2)) leads to an out-of-bounds value (-1) for the variable 'x'".
+
+- Status: not imported. A likely fix is widening the ranges to `[-1..MAXX+1]`; the author should confirm what the model intends.
+
+### `zenotravel`: rounded probabilities, one edge does not sum to 1 (QVBS 1)
+
+Like `boxworld`, converted from PPDDL with ppddl2jani in 2018. The PPDDL source uses the exact probability 1/15 (zooming), which the JANI files write as 0.0666667 (with 0.9333333 for the other branch): those edges sum to 1, but the probability differs from the source by about 3·10⁻⁸. In `zenotravel.10-5-3.jani`, one edge has 0.0666667 and 0.93333333 (an extra digit), which sums to 1.00000003; Storm rejects that file with `--explchecks` ("Probabilities do not sum to one for edge").
+
+- Found by `scripts/check_bounds.py` on 2026-11-11.
+- Fix: write `1/15` and `14/15` as JANI expressions in all four files, in a new model version. The reference results were computed on the rounded model.
+- Status: not fixed yet.
+
+### `pacman-lra`: probabilities written as 0.27999999999999997 (Import)
+
+The QComp 2023 long-run average copy of `pacman` writes the ghost-move probability 0.28 as `0.27999999999999997` in two commands (`g0` and `g1`, when the ghost is at x=3, y=4 facing direction 2), so those branches sum to 0.99999999999999997 instead of 1; it also renames the label `Crash` to `crash`. Otherwise it is `pacman` plus a reward structure. Its exact long-run average results belong to this slightly different model, so it stays a separate model in the `pacman` family.
+
+- Found when comparing the LRA copies with their base models on 2026-11-30.
+- Fix: write 0.28, then add its property to `pacman` like the other LRA copies (a `pacman.lra.jani` sibling) and recompute the results.
+- Status: not fixed yet.
+
+## Data inconsistencies
+
+### State counts of QVBS 1 that differ from Storm 2.0 (QVBS 1)
+
+For 29 instances, the state count recorded in QVBS 1 (tool "Storm") differs from the number of states Storm 2.0.0 builds from the same JANI file with `--buildfull`. The largest differences:
+
+| Instance | Storm 2.0.0 | QVBS 1 |
+|---|---|---|
+| `hecs.false-1-1` | 5,155,917 | 42,773 |
+| `tireworld.25` | 819,150 | 196,560 |
+| `tireworld.35` | 18,350,010 | 9,174,970 |
+| `flexible-manufacturing.9-1` | 107,670 | 315,887 |
+| `dpm.6-6-5` | 12,353,145 | 10,537,989 |
+| `crowds.6-15` | 2,464,168 | 2,341,309 |
+
+The others are in `blocksworld`, `cdrive`, `crowds`, `dpm`, `elevators`, `exploding-blocksworld` and `ftwc`; the full list is in `characteristics-report.md` ("State counts that differ from earlier Storm entries").
+
+- The cause has not been investigated. Possible causes: QVBS 1 counted states of a model built for a specific property (Storm then cuts the state space), built from the original PRISM file instead of the JANI file, or used an older Storm with different semantics. An instance with a 100× difference (`hecs.false-1-1`) may also have wrong parameter values in QVBS 1.
+- Both counts are kept as separate `characteristics` entries of the instance: the QVBS 1 entry (tool "Storm", no version) and the computed entry (stormpy 2.0.0).
+
+### `wlan-large`: JANI type differs from the model type (QVBS 1)
+
+`wlan-large.jani` (and its sibling `wlan-large.multi.jani`) declare the JANI type `sta`, while QVBS 1 lists the model as a `pta`. The model has formalism `pta` in QVBS 2. Either the JANI type should be `pta`, or the model uses something that a PTA does not allow.
+
+### `csma_abst-pta`: version-history entry without a version (QVBS 1)
+
+The `version-history` entry of 2021-02-17 has no version number. The migration set it to 2.
+
+### `repudiation_malicious`: unknown CPU (QVBS 1)
+
+The runs `PRISM.20.deadline.2020-02-29.json` and `PRISM.20.eventually.2020-02-29.json` use the CPU "Intel Core i7-920", which is not in `cpu-data.json`, so their times cannot be compared with other runs.
+
+## Instances left out during import
+
+These are not errors in the models, but the instances could not be converted on the maintainers' hardware. They can be added again with a larger time or memory limit.
+
+- `safe-nav-game` variants A, B and C (Import): the exact UMB build took more than 30 minutes each. Only variant D (2,592,845 states) is in the set.
+- `investors-game.3-40` (Import): out of memory during the exact UMB build.
+- `consensus-param` with 4 and 6 processes (Import): storm-pars does not accept undefined constants outside probabilities and rewards.
+
+## Checks that could not cover everything
+
+`scripts/check_bounds.py` (2026-11-11, limits 300 s and 4 GB per instance) built 594 JANI instances of at most 2 million states with `storm --explchecks`. 389 passed; no instance has an out-of-bounds update. Only `boxworld` and `zenotravel.10-5-3` failed because of a model error (above). Not covered:
+- 103 timeouts and 93 out-of-memory kills (reported as "exit code 9" in `bounds-check-report.md`), and the 130 instances known to have more than 2 million states. To repeat on the server.
+- `polling-system` and `reentrant-queues`: Storm does not support their `nondet-selection` feature.
+- `rectangle-tireworld.30`: its JANI file is gzip-compressed, which Storm cannot read directly.
+- PTAs (37 instances): Storm cannot build them.
+
+## Resolved
+
+### `repudiation_malicious`: wrong reference value for `eventually` (QVBS 1, fixed 2026-11-30)
+
+QVBS 1 recorded [0.001072402434, 0.001072402634] for `eventually` at T=20. The PRISM run it comes from (`PRISM.20.eventually.2020-02-29.json`) computed [0.10565798458017008, 0.10565798500782994] (the final bounds in its log), which also matches the comment in the PRISM property file (0.105658) and is just above the time-bounded value for T=20, as it must be. The reference result now has the bounds from the log.
+
+### Tool runs linked to the wrong reference results, or to none (QVBS 1, fixed 2026-11-30)
+
+The migration linked each reference result to the first run of the same tool, so 6 results pointed to a run that did not compute them (`cluster` ×2, `majority`, `mapk_cascade`, `speed-ind`, `tireworld`), with that run's command and date. Seven runs could not be linked to a single instance because they leave a time bound unset. All reference results are now linked by value: the 6 point to the run whose output is the value, and the runs without a time bound (`dpm` 4-4, 4-6, 4-8 and `erlang` 5000-100) are the reference runs of the instances whose values they computed. Runs that computed no reference result, including the other unlinked ones, were removed (only reference runs are stored).

@@ -1,0 +1,2519 @@
+{
+    "actions": [
+        {
+            "name": "c0"
+        },
+        {
+            "name": "c1"
+        },
+        {
+            "name": "c2"
+        },
+        {
+            "name": "c3"
+        },
+        {
+            "name": "inv"
+        },
+        {
+            "name": "m0"
+        },
+        {
+            "name": "m1"
+        },
+        {
+            "name": "m2"
+        },
+        {
+            "name": "m3"
+        },
+        {
+            "name": "u0"
+        },
+        {
+            "name": "u1"
+        },
+        {
+            "name": "u2"
+        },
+        {
+            "name": "u3"
+        }
+    ],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "action": "inv",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "t0 <- !(t4)",
+                                    "ref": "t0",
+                                    "value": {
+                                        "exp": "t4",
+                                        "op": "¬"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(7 / 8)",
+                                "exp": {
+                                    "left": 7,
+                                    "op": "/",
+                                    "right": 8
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (7 / 8))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 7,
+                                        "op": "/",
+                                        "right": 8
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(t0 = t4)",
+                        "exp": {
+                            "left": "t0",
+                            "op": "=",
+                            "right": "t4"
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l",
+                    "transient-values": [
+                        {
+                            "comment": "label_r0 <- r0",
+                            "ref": "label_r0",
+                            "value": "r0"
+                        },
+                        {
+                            "comment": "label_r1 <- r1",
+                            "ref": "label_r1",
+                            "value": "r1"
+                        },
+                        {
+                            "comment": "label_r2 <- r2",
+                            "ref": "label_r2",
+                            "value": "r2"
+                        },
+                        {
+                            "comment": "label_r3 <- r3",
+                            "ref": "label_r3",
+                            "value": "r3"
+                        },
+                        {
+                            "comment": "label_a0 <- a0",
+                            "ref": "label_a0",
+                            "value": "a0"
+                        },
+                        {
+                            "comment": "label_a1 <- a1",
+                            "ref": "label_a1",
+                            "value": "a1"
+                        },
+                        {
+                            "comment": "label_a2 <- a2",
+                            "ref": "label_a2",
+                            "value": "a2"
+                        },
+                        {
+                            "comment": "label_a3 <- a3",
+                            "ref": "label_a3",
+                            "value": "a3"
+                        },
+                        {
+                            "comment": "g0 <- (r0 & a0)",
+                            "ref": "g0",
+                            "value": {
+                                "left": "r0",
+                                "op": "∧",
+                                "right": "a0"
+                            }
+                        },
+                        {
+                            "comment": "g1 <- (r1 & a1)",
+                            "ref": "g1",
+                            "value": {
+                                "left": "r1",
+                                "op": "∧",
+                                "right": "a1"
+                            }
+                        },
+                        {
+                            "comment": "g2 <- (r2 & a2)",
+                            "ref": "g2",
+                            "value": {
+                                "left": "r2",
+                                "op": "∧",
+                                "right": "a2"
+                            }
+                        },
+                        {
+                            "comment": "g3 <- (r3 & a3)",
+                            "ref": "g3",
+                            "value": {
+                                "left": "r3",
+                                "op": "∧",
+                                "right": "a3"
+                            }
+                        },
+                        {
+                            "comment": "r <- ((l0 ? 0 : 0) + 1)",
+                            "ref": "r",
+                            "value": {
+                                "left": {
+                                    "else": 0.0,
+                                    "if": "l0",
+                                    "op": "ite",
+                                    "then": 0
+                                },
+                                "op": "+",
+                                "right": 1
+                            }
+                        }
+                    ]
+                }
+            ],
+            "name": "inverter",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "u0",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r0 <- !(a0)",
+                                    "ref": "r0",
+                                    "value": {
+                                        "exp": "a0",
+                                        "op": "¬"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(r0 = a0)",
+                        "exp": {
+                            "left": "r0",
+                            "op": "=",
+                            "right": "a0"
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "client0",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "u1",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r1 <- !(a1)",
+                                    "ref": "r1",
+                                    "value": {
+                                        "exp": "a1",
+                                        "op": "¬"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(r1 = a1)",
+                        "exp": {
+                            "left": "r1",
+                            "op": "=",
+                            "right": "a1"
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "client1",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "u2",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r2 <- !(a2)",
+                                    "ref": "r2",
+                                    "value": {
+                                        "exp": "a2",
+                                        "op": "¬"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(r2 = a2)",
+                        "exp": {
+                            "left": "r2",
+                            "op": "=",
+                            "right": "a2"
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "client2",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "u3",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r3 <- !(a3)",
+                                    "ref": "r3",
+                                    "value": {
+                                        "exp": "a3",
+                                        "op": "¬"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(r3 = a3)",
+                        "exp": {
+                            "left": "r3",
+                            "op": "=",
+                            "right": "a3"
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "client3",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "m0",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l0 <- false",
+                                    "ref": "l0",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "t1 <- false",
+                                    "ref": "t1",
+                                    "value": false
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(r0) & !(t0)) & (l0 | t1))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "exp": "r0",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "exp": "t0",
+                                    "op": "¬"
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "l0",
+                                "op": "∨",
+                                "right": "t1"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "m0",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l0 <- false",
+                                    "ref": "l0",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "t1 <- true",
+                                    "ref": "t1",
+                                    "value": true
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(r0) & t0) & (l0 | !(t1)))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "exp": "r0",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": "t0"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "l0",
+                                "op": "∨",
+                                "right": {
+                                    "exp": "t1",
+                                    "op": "¬"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "m0",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l0 <- true",
+                                    "ref": "l0",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "t1 <- false",
+                                    "ref": "t1",
+                                    "value": false
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r0 & !(t0)) & (!(l0) | t1))",
+                        "exp": {
+                            "left": {
+                                "left": "r0",
+                                "op": "∧",
+                                "right": {
+                                    "exp": "t0",
+                                    "op": "¬"
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "exp": "l0",
+                                    "op": "¬"
+                                },
+                                "op": "∨",
+                                "right": "t1"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "m0",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l0 <- false",
+                                    "ref": "l0",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "t1 <- true",
+                                    "ref": "t1",
+                                    "value": true
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 / 2) * (1 / 2))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    },
+                                    "op": "*",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l0 <- true",
+                                    "ref": "l0",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "t1 <- false",
+                                    "ref": "t1",
+                                    "value": false
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 / 2) * (1 - (1 / 2)))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    },
+                                    "op": "*",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": 1,
+                                            "op": "/",
+                                            "right": 2
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(l0) & t0) & (r0 & !(t1)))",
+                        "exp": {
+                            "left": {
+                                "left": "r0",
+                                "op": "∧",
+                                "right": "t0"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "exp": "t1",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "exp": "l0",
+                                    "op": "¬"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "mutex0",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "m1",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l1 <- false",
+                                    "ref": "l1",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "t2 <- false",
+                                    "ref": "t2",
+                                    "value": false
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(r1) & !(t1)) & (l1 | t2))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "exp": "r1",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "exp": "t1",
+                                    "op": "¬"
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "l1",
+                                "op": "∨",
+                                "right": "t2"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "m1",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l1 <- false",
+                                    "ref": "l1",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "t2 <- true",
+                                    "ref": "t2",
+                                    "value": true
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(r1) & t1) & (l1 | !(t2)))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "exp": "r1",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": "t1"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "l1",
+                                "op": "∨",
+                                "right": {
+                                    "exp": "t2",
+                                    "op": "¬"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "m1",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l1 <- true",
+                                    "ref": "l1",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "t2 <- false",
+                                    "ref": "t2",
+                                    "value": false
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r1 & !(t1)) & (!(l1) | t2))",
+                        "exp": {
+                            "left": {
+                                "left": "r1",
+                                "op": "∧",
+                                "right": {
+                                    "exp": "t1",
+                                    "op": "¬"
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "exp": "l1",
+                                    "op": "¬"
+                                },
+                                "op": "∨",
+                                "right": "t2"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "m1",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l1 <- false",
+                                    "ref": "l1",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "t2 <- true",
+                                    "ref": "t2",
+                                    "value": true
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 / 2) * (1 / 2))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    },
+                                    "op": "*",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l1 <- true",
+                                    "ref": "l1",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "t2 <- false",
+                                    "ref": "t2",
+                                    "value": false
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 / 2) * (1 - (1 / 2)))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    },
+                                    "op": "*",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": 1,
+                                            "op": "/",
+                                            "right": 2
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(l1) & t1) & (r1 & !(t2)))",
+                        "exp": {
+                            "left": {
+                                "left": "r1",
+                                "op": "∧",
+                                "right": "t1"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "exp": "t2",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "exp": "l1",
+                                    "op": "¬"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "mutex1",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "m2",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l2 <- false",
+                                    "ref": "l2",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "t3 <- false",
+                                    "ref": "t3",
+                                    "value": false
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(r2) & !(t2)) & (l2 | t3))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "exp": "r2",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "exp": "t2",
+                                    "op": "¬"
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "l2",
+                                "op": "∨",
+                                "right": "t3"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "m2",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l2 <- false",
+                                    "ref": "l2",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "t3 <- true",
+                                    "ref": "t3",
+                                    "value": true
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(r2) & t2) & (l2 | !(t3)))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "exp": "r2",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": "t2"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "l2",
+                                "op": "∨",
+                                "right": {
+                                    "exp": "t3",
+                                    "op": "¬"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "m2",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l2 <- true",
+                                    "ref": "l2",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "t3 <- false",
+                                    "ref": "t3",
+                                    "value": false
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r2 & !(t2)) & (!(l2) | t3))",
+                        "exp": {
+                            "left": {
+                                "left": "r2",
+                                "op": "∧",
+                                "right": {
+                                    "exp": "t2",
+                                    "op": "¬"
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "exp": "l2",
+                                    "op": "¬"
+                                },
+                                "op": "∨",
+                                "right": "t3"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "m2",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l2 <- false",
+                                    "ref": "l2",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "t3 <- true",
+                                    "ref": "t3",
+                                    "value": true
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 / 2) * (1 / 2))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    },
+                                    "op": "*",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l2 <- true",
+                                    "ref": "l2",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "t3 <- false",
+                                    "ref": "t3",
+                                    "value": false
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 / 2) * (1 - (1 / 2)))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    },
+                                    "op": "*",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": 1,
+                                            "op": "/",
+                                            "right": 2
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(l2) & t2) & (r2 & !(t3)))",
+                        "exp": {
+                            "left": {
+                                "left": "r2",
+                                "op": "∧",
+                                "right": "t2"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "exp": "t3",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "exp": "l2",
+                                    "op": "¬"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "mutex2",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "m3",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l3 <- false",
+                                    "ref": "l3",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "t4 <- false",
+                                    "ref": "t4",
+                                    "value": false
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(r3) & !(t3)) & (l3 | t4))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "exp": "r3",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "exp": "t3",
+                                    "op": "¬"
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "l3",
+                                "op": "∨",
+                                "right": "t4"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "m3",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l3 <- false",
+                                    "ref": "l3",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "t4 <- true",
+                                    "ref": "t4",
+                                    "value": true
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(r3) & t3) & (l3 | !(t4)))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "exp": "r3",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": "t3"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "l3",
+                                "op": "∨",
+                                "right": {
+                                    "exp": "t4",
+                                    "op": "¬"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "m3",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l3 <- true",
+                                    "ref": "l3",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "t4 <- false",
+                                    "ref": "t4",
+                                    "value": false
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r3 & !(t3)) & (!(l3) | t4))",
+                        "exp": {
+                            "left": {
+                                "left": "r3",
+                                "op": "∧",
+                                "right": {
+                                    "exp": "t3",
+                                    "op": "¬"
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "exp": "l3",
+                                    "op": "¬"
+                                },
+                                "op": "∨",
+                                "right": "t4"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "m3",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l3 <- false",
+                                    "ref": "l3",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "t4 <- true",
+                                    "ref": "t4",
+                                    "value": true
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 / 2) * (1 / 2))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    },
+                                    "op": "*",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l3 <- true",
+                                    "ref": "l3",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "t4 <- false",
+                                    "ref": "t4",
+                                    "value": false
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 / 2) * (1 - (1 / 2)))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    },
+                                    "op": "*",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": 1,
+                                            "op": "/",
+                                            "right": 2
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(l3) & t3) & (r3 & !(t4)))",
+                        "exp": {
+                            "left": {
+                                "left": "r3",
+                                "op": "∧",
+                                "right": "t3"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "exp": "t4",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "exp": "l3",
+                                    "op": "¬"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "mutex3",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "c0",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "a0 <- l0",
+                                    "ref": "a0",
+                                    "value": "l0"
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((l0 = t0) & (a0 != l0))",
+                        "exp": {
+                            "left": {
+                                "left": "l0",
+                                "op": "=",
+                                "right": "t0"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "a0",
+                                "op": "≠",
+                                "right": "l0"
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "celem0",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "c1",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "a1 <- l1",
+                                    "ref": "a1",
+                                    "value": "l1"
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((l1 = t1) & (a1 != l1))",
+                        "exp": {
+                            "left": {
+                                "left": "l1",
+                                "op": "=",
+                                "right": "t1"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "a1",
+                                "op": "≠",
+                                "right": "l1"
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "celem1",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "c2",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "a2 <- l2",
+                                    "ref": "a2",
+                                    "value": "l2"
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((l2 = t2) & (a2 != l2))",
+                        "exp": {
+                            "left": {
+                                "left": "l2",
+                                "op": "=",
+                                "right": "t2"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "a2",
+                                "op": "≠",
+                                "right": "l2"
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "celem2",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "c3",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "a3 <- l3",
+                                    "ref": "a3",
+                                    "value": "l3"
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((l3 = t3) & (a3 != l3))",
+                        "exp": {
+                            "left": {
+                                "left": "l3",
+                                "op": "=",
+                                "right": "t3"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "a3",
+                                "op": "≠",
+                                "right": "l3"
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "celem3",
+            "variables": []
+        }
+    ],
+    "constants": [
+        {
+            "name": "p1",
+            "type": "real",
+            "value": {
+                "left": 7,
+                "op": "/",
+                "right": 8
+            }
+        },
+        {
+            "name": "p2",
+            "type": "real",
+            "value": {
+                "left": 1,
+                "op": "/",
+                "right": 2
+            }
+        },
+        {
+            "name": "p3",
+            "type": "real",
+            "value": {
+                "left": 1,
+                "op": "/",
+                "right": 2
+            }
+        }
+    ],
+    "features": [
+        "derived-operators",
+        "state-exit-rewards"
+    ],
+    "jani-version": 1,
+    "name": "jani_from_prism",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "exit"
+                    ],
+                    "exp": "r",
+                    "op": "Smin"
+                }
+            },
+            "name": "lra_r_min"
+        }
+    ],
+    "restrict-initial": {
+        "exp": true
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "inverter"
+            },
+            {
+                "automaton": "client0"
+            },
+            {
+                "automaton": "client1"
+            },
+            {
+                "automaton": "client2"
+            },
+            {
+                "automaton": "client3"
+            },
+            {
+                "automaton": "mutex0"
+            },
+            {
+                "automaton": "mutex1"
+            },
+            {
+                "automaton": "mutex2"
+            },
+            {
+                "automaton": "mutex3"
+            },
+            {
+                "automaton": "celem0"
+            },
+            {
+                "automaton": "celem1"
+            },
+            {
+                "automaton": "celem2"
+            },
+            {
+                "automaton": "celem3"
+            }
+        ],
+        "syncs": [
+            {
+                "result": "c0",
+                "synchronise": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    "c0",
+                    null,
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "c1",
+                "synchronise": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    "c1",
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "c2",
+                "synchronise": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    "c2",
+                    null
+                ]
+            },
+            {
+                "result": "c3",
+                "synchronise": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    "c3"
+                ]
+            },
+            {
+                "result": "inv",
+                "synchronise": [
+                    "inv",
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "m0",
+                "synchronise": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    "m0",
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "m1",
+                "synchronise": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    "m1",
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "m2",
+                "synchronise": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    "m2",
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "m3",
+                "synchronise": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    "m3",
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "u0",
+                "synchronise": [
+                    null,
+                    "u0",
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "u1",
+                "synchronise": [
+                    null,
+                    null,
+                    "u1",
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "u2",
+                "synchronise": [
+                    null,
+                    null,
+                    null,
+                    "u2",
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "u3",
+                "synchronise": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    "u3",
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            }
+        ]
+    },
+    "type": "mdp",
+    "variables": [
+        {
+            "initial-value": false,
+            "name": "label_r0",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "label_r1",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "label_r2",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "label_r3",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "label_a0",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "label_a1",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "label_a2",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "label_a3",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "g0",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "g1",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "g2",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "g3",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "r",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": true,
+            "name": "t0",
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "r0",
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "r1",
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "r2",
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "r3",
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "l0",
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "t1",
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "l1",
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "t2",
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "l2",
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "t3",
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "l3",
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "t4",
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "a0",
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "a1",
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "a2",
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "a3",
+            "type": "bool"
+        }
+    ]
+}

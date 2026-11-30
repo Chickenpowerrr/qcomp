@@ -38,10 +38,12 @@
 	},
 	"groups": [
 		"challenge:reward-bounded",
-		"collection:qcomp-2019",
-		"collection:qcomp-2020",
 		"domain:planning",
-		"language:prism"
+		"language:prism",
+		"suite:mo-smc-2026",
+		"suite:practitioners-set-2024",
+		"suite:qcomp-2019",
+		"suite:qcomp-2020"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -121,10 +123,29 @@
 			"files": [
 				"resource-gathering.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 24064
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 24064,
+					"transitions": 83456,
+					"choices": 77312,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 3,
+					"sccs": 256,
+					"max-scc-size": 94,
+					"mecs": 256,
+					"max-mec-size": 94,
+					"states-in-mecs": 24064,
+					"bfs-depth": 194
 				}
 			],
 			"reference-results": [
@@ -200,10 +221,29 @@
 			"files": [
 				"resource-gathering.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 90334
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 90334,
+					"transitions": 313286,
+					"choices": 290222,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 3,
+					"sccs": 961,
+					"max-scc-size": 94,
+					"mecs": 961,
+					"max-mec-size": 94,
+					"states-in-mecs": 90334,
+					"bfs-depth": 374
 				}
 			],
 			"reference-results": [
@@ -279,10 +319,29 @@
 			"files": [
 				"resource-gathering.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 958894
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 958894,
+					"transitions": 3325526,
+					"choices": 3080702,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 3,
+					"sccs": 10201,
+					"max-scc-size": 94,
+					"mecs": 10201,
+					"max-mec-size": 94,
+					"states-in-mecs": 958894,
+					"bfs-depth": 1214
 				}
 			],
 			"reference-results": [
@@ -358,10 +417,29 @@
 			"files": [
 				"resource-gathering.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 94
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 94,
+					"transitions": 326,
+					"choices": 302,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 3,
+					"sccs": 1,
+					"max-scc-size": 94,
+					"mecs": 1,
+					"max-mec-size": 94,
+					"states-in-mecs": 94,
+					"bfs-depth": 14
 				}
 			],
 			"reference-results": [
@@ -409,47 +487,57 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.1000000-0-0.2018-11-22.json",
 					"date": "2018-11-22"
+				},
+				{
+					"property": "expsteps",
+					"value": 0,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani resource-gathering.jani --janiproperty expsteps --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants B=1000000,GOLD_TO_COLLECT=0,GEM_TO_COLLECT=0"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (1 states, 1 choices), checked in 0.0 s; certified bounds 0, 0"
 				}
 			]
 		}
 	],
 	"runs": [
 		{
-			"file": "results/Storm.200-15-15.2018-11-22.json",
-			"instance": "resource-gathering.200-15-15"
-		},
-		{
-			"file": "results/Storm.400-30-30.2018-11-22.json",
-			"instance": "resource-gathering.400-30-30"
-		},
-		{
-			"file": "results/Storm.1300-100-100.2018-11-22.json",
-			"instance": "resource-gathering.1300-100-100"
-		},
-		{
 			"file": "results/Storm.1000000-0-0.2018-11-22.json",
-			"instance": "resource-gathering.1000000-0-0",
-			"reference": true
+			"instance": "resource-gathering.1000000-0-0"
 		},
 		{
 			"file": "results/Storm.exact.200-15-15.2018-11-22.json",
-			"instance": "resource-gathering.200-15-15",
-			"reference": true
+			"instance": "resource-gathering.200-15-15"
 		},
 		{
 			"file": "results/Storm.exact.400-30-30.2018-11-22.json",
-			"instance": "resource-gathering.400-30-30",
-			"reference": true
+			"instance": "resource-gathering.400-30-30"
 		},
 		{
 			"file": "results/Storm.exact.1300-100-100.2018-11-23.json",
-			"instance": "resource-gathering.1300-100-100",
-			"reference": true
+			"instance": "resource-gathering.1300-100-100"
 		},
 		{
 			"file": "results/Storm.exact.1000000-0-0.2018-11-22.json",
-			"instance": "resource-gathering.1000000-0-0",
-			"reference": true
+			"instance": "resource-gathering.1000000-0-0"
 		}
 	]
 }

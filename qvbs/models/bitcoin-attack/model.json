@@ -30,10 +30,11 @@
 	},
 	"groups": [
 		"challenge:long-time-bounds",
-		"collection:qcomp-2019",
-		"collection:qcomp-2020",
 		"domain:security",
-		"language:modest"
+		"language:modest",
+		"suite:qcomp-2019",
+		"suite:qcomp-2020",
+		"suite:sound-mo-pmc-2026"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -60,6 +61,21 @@
 			"name": "P_MWinMax",
 			"type": "prob-reach-time-bounded",
 			"description": "The maximum probability that the malicious pool wins within 2 days."
+		},
+		{
+			"name": "Multi",
+			"type": "multi-objective",
+			"description": "The tradeoff between `P_MWinMax´ and `T_MWinMin´.",
+			"objectives": [
+				{
+					"property": "P_MWinMax",
+					"direction": "max"
+				},
+				{
+					"property": "T_MWinMin",
+					"direction": "min"
+				}
+			]
 		}
 	],
 	"files": [
@@ -86,6 +102,22 @@
 				"url": "http://www.modestchecker.net/",
 				"command": "moconv.exe bitcoin-attack.modest -O bitcoin-attack.jani"
 			}
+		},
+		{
+			"file": "bitcoin-attack.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"T_MWinMin",
+				"P_MWinMax",
+				"Multi"
+			],
+			"derived-from": "bitcoin-attack.jani",
+			"note": "bitcoin-attack.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
 		}
 	],
 	"instances": [
@@ -96,12 +128,46 @@
 				"CD": 6
 			},
 			"files": [
-				"bitcoin-attack.jani"
+				"bitcoin-attack.jani",
+				"bitcoin-attack.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 252
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 252,
+					"transitions": 553,
+					"choices": 490,
+					"initial-states": 1,
+					"markovian-states": 189,
+					"max-branching": 2,
+					"max-choices": 3,
+					"nondeterministic-states": 182,
+					"min-nonzero-probability": 0.2,
+					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.0928193,
+					"max-branching-entropy": 0.721928,
+					"max-self-loop-probability": 0.2,
+					"rate-ratio": 5.0,
+					"sccs": 1,
+					"max-scc-size": 252,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
+					"mecs": 1,
+					"max-mec-size": 252,
+					"states-in-mecs": 252,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 252,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 42,
+					"mean-distance": 17.6111
 				}
 			],
 			"reference-results": [
@@ -147,13 +213,11 @@
 	"runs": [
 		{
 			"file": "results/mcsta.20-6.json",
-			"instance": "bitcoin-attack.20-6",
-			"reference": true
+			"instance": "bitcoin-attack.20-6"
 		},
 		{
 			"file": "results/Storm.exact.20-6.2018-10-03.json",
-			"instance": "bitcoin-attack.20-6",
-			"reference": true
+			"instance": "bitcoin-attack.20-6"
 		}
 	]
 }

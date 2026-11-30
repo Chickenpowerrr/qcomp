@@ -1,0 +1,581 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "sensor-network",
+	"name": "Wireless Sensor Network",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2025-11-13",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2025-11-13",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Anvesh Komuravelli"
+		},
+		{
+			"name": "Corina S. Păsăreanu"
+		},
+		{
+			"name": "Edmund M. Clarke"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"source": "https://github.com/tquatmann/qcomp23-multi/tree/main/models/sen",
+	"description": "This model was part of the multi-objective benchmarking suite for QComp 2023 [0]. We consider a client-server protocol with a probabilistic mutual exclusion failure for clients. See [1] for more details",
+	"references": [
+		"https://doi.org/10.1007/978-3-642-31424-7_25"
+	],
+	"notes": "QComp 2023 multi-objective benchmark",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:protocol",
+		"family:sensor-network",
+		"language:prism",
+		"suite:qcomp-2023-multi",
+		"suite:sound-mo-pmc-2026"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"description": "Number of sensors",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "pareto",
+			"description": "The tradeoff between maximising the time spent working and success, while minimising the failure.",
+			"type": "multi-objective",
+			"objectives": [
+				{
+					"description": "Smax objective",
+					"direction": "max"
+				},
+				{
+					"description": "Smax objective",
+					"direction": "max"
+				},
+				{
+					"description": "Smin objective",
+					"direction": "min"
+				}
+			]
+		}
+	],
+	"files": [
+		{
+			"file": "sensor-network.1.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"pareto"
+			],
+			"file-parameter-values": {
+				"N": 1
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"sensor-network.1.prism",
+					"sensor-network.1.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.11.1 (dev)",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism sensor-network.1.prism --prop sensor-network.1.props --tojani sensor-network.1.jani"
+			}
+		},
+		{
+			"file": "sensor-network.2.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"pareto"
+			],
+			"file-parameter-values": {
+				"N": 2
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"sensor-network.2.prism",
+					"sensor-network.2.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.11.1 (dev)",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism sensor-network.2.prism --prop sensor-network.2.props --tojani sensor-network.2.jani"
+			}
+		},
+		{
+			"file": "sensor-network.3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"pareto"
+			],
+			"file-parameter-values": {
+				"N": 3
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"sensor-network.3.prism",
+					"sensor-network.3.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.11.1 (dev)",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism sensor-network.3.prism --prop sensor-network.3.props --tojani sensor-network.3.jani"
+			}
+		},
+		{
+			"file": "sensor-network.4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"pareto"
+			],
+			"file-parameter-values": {
+				"N": 4
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"sensor-network.4.prism",
+					"sensor-network.4.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.11.1 (dev)",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism sensor-network.4.prism --prop sensor-network.4.props --tojani sensor-network.4.jani"
+			}
+		},
+		{
+			"file": "sensor-network.5.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"pareto"
+			],
+			"file-parameter-values": {
+				"N": 5
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"sensor-network.5.prism",
+					"sensor-network.5.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.11.1 (dev)",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism sensor-network.5.prism --prop sensor-network.5.props --tojani sensor-network.5.jani"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "sensor-network.1",
+			"parameters": {
+				"N": 1
+			},
+			"files": [
+				"sensor-network.1.jani"
+			],
+			"reference-results": [
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								0.0,
+								0.7999999759,
+								2.405626122e-08
+							],
+							[
+								0.6249999688,
+								0.0,
+								2.405626122e-08
+							],
+							[
+								0.6249999761,
+								0.0,
+								2.405626122e-08
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/sensor-network/sensor-network.1.jani --janiproperty pareto --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 462,
+					"transitions": 1186,
+					"choices": 1079,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.05,
+					"distinct-probabilities": 5,
+					"sccs": 322,
+					"max-scc-size": 110,
+					"mecs": 132,
+					"max-mec-size": 110,
+					"states-in-mecs": 266,
+					"bfs-depth": 24
+				}
+			]
+		},
+		{
+			"id": "sensor-network.2",
+			"parameters": {
+				"N": 2
+			},
+			"files": [
+				"sensor-network.2.jani"
+			],
+			"reference-results": [
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								0.0,
+								0.9599999759,
+								2.405626122e-08
+							],
+							[
+								0.1249999694,
+								0.7999999609,
+								2.405626122e-08
+							],
+							[
+								0.1249999713,
+								0.7999999559,
+								2.405626122e-08
+							],
+							[
+								0.6249999764,
+								0.0,
+								2.405626122e-08
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/sensor-network/sensor-network.2.jani --janiproperty pareto --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 7860,
+					"transitions": 26624,
+					"choices": 24584,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.05,
+					"distinct-probabilities": 5,
+					"sccs": 5403,
+					"max-scc-size": 220,
+					"mecs": 4001,
+					"max-mec-size": 220,
+					"states-in-mecs": 6110,
+					"bfs-depth": 33
+				}
+			]
+		},
+		{
+			"id": "sensor-network.3",
+			"parameters": {
+				"N": 3
+			},
+			"files": [
+				"sensor-network.3.jani"
+			],
+			"reference-results": [
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								0.02499997165,
+								0.9599999546,
+								2.405626122e-08
+							],
+							[
+								0.02499997157,
+								0.9599999549,
+								2.405626122e-08
+							],
+							[
+								0.02499996947,
+								0.9599999609,
+								2.405626122e-08
+							],
+							[
+								0.6249999763,
+								0.0,
+								2.405626122e-08
+							],
+							[
+								0.0,
+								0.9919999759,
+								2.405626122e-08
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/sensor-network/sensor-network.3.jani --janiproperty pareto --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 77766,
+					"transitions": 320847,
+					"choices": 299889,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.05,
+					"distinct-probabilities": 5,
+					"sccs": 51361,
+					"max-scc-size": 330,
+					"mecs": 46621,
+					"max-mec-size": 330,
+					"states-in-mecs": 68568,
+					"bfs-depth": 42
+				}
+			]
+		},
+		{
+			"id": "sensor-network.4",
+			"parameters": {
+				"N": 4
+			},
+			"files": [
+				"sensor-network.4.jani"
+			],
+			"reference-results": [
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								0.6249999763,
+								0.0,
+								2.405626122e-08
+							],
+							[
+								0.004999969491,
+								0.9919999609,
+								2.405626122e-08
+							],
+							[
+								0.0,
+								0.9983999759,
+								2.405626122e-08
+							],
+							[
+								0.004999971644,
+								0.9919999546,
+								2.405626122e-08
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/sensor-network/sensor-network.4.jani --janiproperty pareto --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 572452,
+					"transitions": 2767656,
+					"choices": 2611336,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.05,
+					"distinct-probabilities": 5,
+					"sccs": 365158,
+					"max-scc-size": 440,
+					"mecs": 361038,
+					"max-mec-size": 440,
+					"states-in-mecs": 532452,
+					"bfs-depth": 51
+				}
+			]
+		},
+		{
+			"id": "sensor-network.5",
+			"parameters": {
+				"N": 5
+			},
+			"files": [
+				"sensor-network.5.jani"
+			],
+			"reference-results": [
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								0.0009999716322,
+								0.9983999546,
+								2.405626122e-08
+							],
+							[
+								0.0009999694739,
+								0.9983999609,
+								2.405626122e-08
+							],
+							[
+								0.0009999716324,
+								0.9983999546,
+								2.405626122e-08
+							],
+							[
+								0.6249999763,
+								0.0,
+								2.405626122e-08
+							],
+							[
+								0.0,
+								0.9996799759,
+								2.405626122e-08
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/sensor-network/sensor-network.5.jani --janiproperty pareto --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 3565990,
+					"transitions": 19736435,
+					"choices": 18757530,
+					"initial-states": 1
+				}
+			]
+		}
+	]
+}

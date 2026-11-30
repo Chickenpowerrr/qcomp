@@ -1,0 +1,610 @@
+{
+    "actions": [
+        {
+            "name": "east"
+        },
+        {
+            "name": "empty"
+        },
+        {
+            "name": "enter"
+        },
+        {
+            "name": "north"
+        },
+        {
+            "name": "south"
+        },
+        {
+            "name": "west"
+        }
+    ],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "action": "enter",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "binLocX <- (N - 3)",
+                                    "ref": "binLocX",
+                                    "value": {
+                                        "left": "N",
+                                        "op": "-",
+                                        "right": 3
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / (1 + (4 * mode)))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "+",
+                                        "right": {
+                                            "left": 4,
+                                            "op": "*",
+                                            "right": "mode"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "binLocX <- N",
+                                    "ref": "binLocX",
+                                    "value": "N"
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (1 / (1 + (4 * mode))))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "/",
+                                        "right": {
+                                            "left": 1,
+                                            "op": "+",
+                                            "right": {
+                                                "left": 4,
+                                                "op": "*",
+                                                "right": "mode"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l",
+                    "transient-values": [
+                        {
+                            "comment": "done <- ((emptied & (x = 1)) & (y = 1))",
+                            "ref": "done",
+                            "value": {
+                                "left": {
+                                    "left": "emptied",
+                                    "op": "∧",
+                                    "right": {
+                                        "left": "x",
+                                        "op": "=",
+                                        "right": 1
+                                    }
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "y",
+                                    "op": "=",
+                                    "right": 1
+                                }
+                            }
+                        }
+                    ]
+                }
+            ],
+            "name": "initialize",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "east",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "y <- (max(1, (y - 1)))",
+                                    "ref": "y",
+                                    "value": {
+                                        "left": 1,
+                                        "op": "max",
+                                        "right": {
+                                            "left": "y",
+                                            "op": "-",
+                                            "right": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "time <- 1",
+                                    "ref": "time",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - slippiness)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "slippiness"
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x <- x",
+                                    "ref": "x",
+                                    "value": "x"
+                                },
+                                {
+                                    "comment": "time <- 1",
+                                    "ref": "time",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "slippiness",
+                                "exp": "slippiness"
+                            }
+                        }
+                    ],
+                    "location": "l"
+                },
+                {
+                    "action": "empty",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "emptied <- true",
+                                    "ref": "emptied",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "time <- 3",
+                                    "ref": "time",
+                                    "value": 3
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((x = binLocX) & (y = binLocY))",
+                        "exp": {
+                            "left": {
+                                "left": "x",
+                                "op": "=",
+                                "right": "binLocX"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "y",
+                                "op": "=",
+                                "right": "binLocY"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "enter",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "entered <- true",
+                                    "ref": "entered",
+                                    "value": true
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "!(entered)",
+                        "exp": {
+                            "exp": "entered",
+                            "op": "¬"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "north",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x <- (max(1, (x - 1)))",
+                                    "ref": "x",
+                                    "value": {
+                                        "left": 1,
+                                        "op": "max",
+                                        "right": {
+                                            "left": "x",
+                                            "op": "-",
+                                            "right": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "time <- 1",
+                                    "ref": "time",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - slippiness)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "slippiness"
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x <- x",
+                                    "ref": "x",
+                                    "value": "x"
+                                },
+                                {
+                                    "comment": "time <- 1",
+                                    "ref": "time",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "slippiness",
+                                "exp": "slippiness"
+                            }
+                        }
+                    ],
+                    "location": "l"
+                },
+                {
+                    "action": "south",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x <- (min(N, (x + 1)))",
+                                    "ref": "x",
+                                    "value": {
+                                        "left": "N",
+                                        "op": "min",
+                                        "right": {
+                                            "left": "x",
+                                            "op": "+",
+                                            "right": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "time <- 1",
+                                    "ref": "time",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - slippiness)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "slippiness"
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x <- x",
+                                    "ref": "x",
+                                    "value": "x"
+                                },
+                                {
+                                    "comment": "time <- 1",
+                                    "ref": "time",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "slippiness",
+                                "exp": "slippiness"
+                            }
+                        }
+                    ],
+                    "location": "l"
+                },
+                {
+                    "action": "west",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "y <- (min(N, (y + 1)))",
+                                    "ref": "y",
+                                    "value": {
+                                        "left": "N",
+                                        "op": "min",
+                                        "right": {
+                                            "left": "y",
+                                            "op": "+",
+                                            "right": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "time <- 1",
+                                    "ref": "time",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - slippiness)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "slippiness"
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x <- x",
+                                    "ref": "x",
+                                    "value": "x"
+                                },
+                                {
+                                    "comment": "time <- 1",
+                                    "ref": "time",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "slippiness",
+                                "exp": "slippiness"
+                            }
+                        }
+                    ],
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "room",
+            "variables": [
+                {
+                    "initial-value": false,
+                    "name": "entered",
+                    "type": "bool"
+                }
+            ]
+        }
+    ],
+    "constants": [
+        {
+            "name": "slippiness",
+            "type": "real"
+        },
+        {
+            "name": "mode",
+            "type": "real"
+        },
+        {
+            "name": "N",
+            "type": "int"
+        },
+        {
+            "name": "M",
+            "type": "int",
+            "value": "N"
+        }
+    ],
+    "features": [
+        "derived-operators"
+    ],
+    "jani-version": 1,
+    "name": "room",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "steps"
+                    ],
+                    "exp": "time",
+                    "op": "Emin",
+                    "reach": "done"
+                }
+            },
+            "name": "feasibility"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "steps"
+                    ],
+                    "exp": "time",
+                    "op": "Emin",
+                    "reach": "done"
+                }
+            },
+            "name": "verification"
+        }
+    ],
+    "restrict-initial": {
+        "exp": true
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "initialize"
+            },
+            {
+                "automaton": "room"
+            }
+        ],
+        "syncs": [
+            {
+                "result": "east",
+                "synchronise": [
+                    null,
+                    "east"
+                ]
+            },
+            {
+                "result": "empty",
+                "synchronise": [
+                    null,
+                    "empty"
+                ]
+            },
+            {
+                "result": "enter",
+                "synchronise": [
+                    "enter",
+                    "enter"
+                ]
+            },
+            {
+                "result": "north",
+                "synchronise": [
+                    null,
+                    "north"
+                ]
+            },
+            {
+                "result": "south",
+                "synchronise": [
+                    null,
+                    "south"
+                ]
+            },
+            {
+                "result": "west",
+                "synchronise": [
+                    null,
+                    "west"
+                ]
+            }
+        ]
+    },
+    "type": "mdp",
+    "variables": [
+        {
+            "initial-value": false,
+            "name": "done",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "time",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": "N",
+            "name": "binLocX",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 1,
+                "upper-bound": "N"
+            }
+        },
+        {
+            "initial-value": "N",
+            "name": "binLocY",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 1,
+                "upper-bound": "N"
+            }
+        },
+        {
+            "initial-value": 1,
+            "name": "x",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 1,
+                "upper-bound": "N"
+            }
+        },
+        {
+            "initial-value": 1,
+            "name": "y",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 1,
+                "upper-bound": "N"
+            }
+        },
+        {
+            "initial-value": false,
+            "name": "emptied",
+            "type": "bool"
+        }
+    ]
+}

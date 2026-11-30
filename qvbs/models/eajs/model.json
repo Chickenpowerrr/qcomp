@@ -3,13 +3,18 @@
 	"id": "eajs",
 	"name": "Energy-aware job scheduling",
 	"formalism": "mdp",
-	"version": 1,
-	"date": "2018-10-26",
+	"version": 2,
+	"date": "2026-11-30",
 	"version-history": [
 		{
 			"version": 1,
 			"date": "2018-10-26",
 			"notes": "Initial version."
+		},
+		{
+			"version": 2,
+			"date": "2026-11-30",
+			"notes": "Added the long-run average property lra_energyLocal_max of QComp 2023 to eajs.2.jani, with the instances eajs.2-500-5 and eajs.2-1000-5 (formerly the separate model eajs-lra; B only matters for the other properties)."
 		}
 	],
 	"authors": [
@@ -31,10 +36,13 @@
 		"language": "PRISM"
 	},
 	"groups": [
-		"collection:qcomp-2019",
-		"collection:qcomp-2020",
 		"domain:scheduling",
-		"language:prism"
+		"language:prism",
+		"suite:mo-smc-2026",
+		"suite:qcomp-2019",
+		"suite:qcomp-2020",
+		"suite:qcomp-2023-lra",
+		"suite:sound-mo-pmc-2026"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -67,6 +75,26 @@
 			"name": "ProbUtil",
 			"description": "The maximal probability that a utility value of at least `B´ is achieved until the battery becomes empty.",
 			"type": "prob-reach-reward-bounded"
+		},
+		{
+			"name": "Multi",
+			"type": "multi-objective",
+			"description": "The tradeoff between `ExpUtil´ and `ProbUtil´.",
+			"objectives": [
+				{
+					"property": "ExpUtil",
+					"direction": "max"
+				},
+				{
+					"property": "ProbUtil",
+					"direction": "max"
+				}
+			]
+		},
+		{
+			"name": "lra_energyLocal_max",
+			"type": "steady-state-reward",
+			"description": "Maximal long-run average of reward 'energyLocal'."
 		}
 	],
 	"files": [
@@ -80,7 +108,8 @@
 			],
 			"properties": [
 				"ExpUtil",
-				"ProbUtil"
+				"ProbUtil",
+				"lra_energyLocal_max"
 			],
 			"file-parameter-values": {
 				"N": 2
@@ -89,7 +118,8 @@
 				"language": "PRISM",
 				"files": [
 					"eajs.2.prism",
-					"eajs.props"
+					"eajs.props",
+					"eajs.2.lra.props"
 				]
 			},
 			"conversion": {
@@ -214,6 +244,101 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv --prism eajs.6.prism --tojani eajs.6.jani --prop eajs.props --globalvars"
 			}
+		},
+		{
+			"file": "eajs.2.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"ExpUtil",
+				"ProbUtil",
+				"Multi"
+			],
+			"file-parameter-values": {
+				"N": 2
+			},
+			"note": "The FM 2026 artifact's version of eajs.2.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from eajs.2.jani."
+		},
+		{
+			"file": "eajs.3.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"ExpUtil",
+				"ProbUtil",
+				"Multi"
+			],
+			"file-parameter-values": {
+				"N": 3
+			},
+			"note": "The FM 2026 artifact's version of eajs.3.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from eajs.3.jani."
+		},
+		{
+			"file": "eajs.4.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"ExpUtil",
+				"ProbUtil",
+				"Multi"
+			],
+			"file-parameter-values": {
+				"N": 4
+			},
+			"note": "The FM 2026 artifact's version of eajs.4.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from eajs.4.jani."
+		},
+		{
+			"file": "eajs.5.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"ExpUtil",
+				"ProbUtil",
+				"Multi"
+			],
+			"file-parameter-values": {
+				"N": 5
+			},
+			"note": "The FM 2026 artifact's version of eajs.5.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from eajs.5.jani."
+		},
+		{
+			"file": "eajs.6.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"ExpUtil",
+				"ProbUtil",
+				"Multi"
+			],
+			"file-parameter-values": {
+				"N": 6
+			},
+			"note": "The FM 2026 artifact's version of eajs.6.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from eajs.6.jani."
 		}
 	],
 	"instances": [
@@ -225,12 +350,64 @@
 				"B": 5
 			},
 			"files": [
-				"eajs.2.jani"
+				"eajs.2.jani",
+				"eajs.2.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 12828
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 12828,
+					"transitions": 21795,
+					"choices": 14649,
+					"initial-states": 1,
+					"reward-models": 2,
+					"reward-structures": [
+						{
+							"name": "energyLocal",
+							"max": 9.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 9.0
+						},
+						{
+							"name": "utilityLocal",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 9.0,
+					"reward-ratio": 9.0,
+					"max-branching": 4,
+					"max-choices": 4,
+					"nondeterministic-states": 1817,
+					"min-nonzero-probability": 0.111111111111,
+					"distinct-probabilities": 6,
+					"mean-branching-entropy": 0.433478,
+					"max-branching-entropy": 1.83659,
+					"max-self-loop-probability": 0.0,
+					"sccs": 12628,
+					"max-scc-size": 201,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
+					"mecs": 1,
+					"max-mec-size": 201,
+					"states-in-mecs": 201,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 201,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 43,
+					"mean-distance": 23.4867
 				}
 			],
 			"reference-results": [
@@ -273,6 +450,62 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.2-100-5.2018-10-28.json",
 					"date": "2018-10-28"
+				},
+				{
+					"property": "Multi",
+					"value": {
+						"points": [
+							[
+								4.028044417,
+								0.02804441702
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/eajs/eajs.2.jani --janiproperty Multi --constants energy_capacity=100,B=5 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "ExpUtil",
+					"value": {
+						"num": "26428",
+						"den": "6561",
+						"approx": 4.028044505410761
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani eajs.2.jani --janiproperty ExpUtil --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json --constants energy_capacity=100,B=5"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (12828 states, 14621 choices), checked in 0.4 s; certified bounds 26428/6561, 26428/6561"
 				}
 			]
 		},
@@ -284,12 +517,32 @@
 				"B": 7
 			},
 			"files": [
-				"eajs.3.jani"
+				"eajs.3.jani",
+				"eajs.3.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 143155
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 143155,
+					"transitions": 274496,
+					"choices": 169447,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.111111111111,
+					"distinct-probabilities": 6,
+					"sccs": 141929,
+					"max-scc-size": 1227,
+					"mecs": 1,
+					"max-mec-size": 1227,
+					"states-in-mecs": 1227,
+					"bfs-depth": 51
 				}
 			],
 			"reference-results": [
@@ -332,6 +585,31 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.3-150-7.2018-10-28.json",
 					"date": "2018-10-28"
+				},
+				{
+					"property": "Multi",
+					"value": {
+						"points": [
+							[
+								6.007519319,
+								0.007519319457
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/eajs/eajs.3.jani --janiproperty Multi --constants energy_capacity=150,B=7 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -343,12 +621,32 @@
 				"B": 9
 			},
 			"files": [
-				"eajs.4.jani"
+				"eajs.4.jani",
+				"eajs.4.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 872410
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 872410,
+					"transitions": 1806871,
+					"choices": 1113674,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.111111111111,
+					"distinct-probabilities": 6,
+					"sccs": 867473,
+					"max-scc-size": 4938,
+					"mecs": 1,
+					"max-mec-size": 4938,
+					"states-in-mecs": 4938,
+					"bfs-depth": 61
 				}
 			],
 			"reference-results": [
@@ -391,6 +689,139 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.4-200-9.2018-10-28.json",
 					"date": "2018-10-28"
+				},
+				{
+					"property": "Multi",
+					"value": {
+						"points": [
+							[
+								8.011414744,
+								0.01784730281
+							],
+							[
+								8.017233522,
+								0.01775997632
+							],
+							[
+								8.016755853,
+								0.01777860515
+							],
+							[
+								7.372655139,
+								0.01790983686
+							],
+							[
+								7.993061956,
+								0.01790965774
+							],
+							[
+								8.010441392,
+								0.01785423964
+							],
+							[
+								8.017176997,
+								0.01776266269
+							],
+							[
+								8.01517358,
+								0.01780854135
+							],
+							[
+								8.01573745,
+								0.01779968972
+							],
+							[
+								8.014042681,
+								0.0178226682
+							],
+							[
+								8.016671798,
+								0.01778107268
+							],
+							[
+								8.017531651,
+								0.01774136164
+							],
+							[
+								8.017603028,
+								0.01773556068
+							],
+							[
+								8.012202471,
+								0.01784103021
+							],
+							[
+								8.013286133,
+								0.01783089871
+							],
+							[
+								8.016311034,
+								0.017788636
+							],
+							[
+								8.017425608,
+								0.01774838023
+							],
+							[
+								8.009287001,
+								0.01786207232
+							],
+							[
+								8.007702012,
+								0.01787070526
+							],
+							[
+								7.996967152,
+								0.01790634435
+							],
+							[
+								7.999321885,
+								0.01790131879
+							],
+							[
+								8.001776505,
+								0.01789479498
+							],
+							[
+								8.017628067,
+								0.01773162591
+							],
+							[
+								8.006186025,
+								0.01787749941
+							],
+							[
+								8.017635509,
+								0.01772323607
+							],
+							[
+								8.012714742,
+								0.01783649639
+							],
+							[
+								7.994893867,
+								0.01790879836
+							],
+							[
+								8.017380075,
+								0.01775137581
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/eajs/eajs.4.jani --janiproperty Multi --constants energy_capacity=200,B=9 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -402,12 +833,23 @@
 				"B": 11
 			},
 			"files": [
-				"eajs.5.jani"
+				"eajs.5.jani",
+				"eajs.5.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 3049471
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 3049471,
+					"transitions": 6977654,
+					"choices": 4256193,
+					"initial-states": 1
 				}
 			],
 			"reference-results": [
@@ -450,6 +892,151 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.5-250-11.2018-10-28.json",
 					"date": "2018-10-28"
+				},
+				{
+					"property": "Multi",
+					"value": {
+						"points": [
+							[
+								10.0301066,
+								0.03379304974
+							],
+							[
+								10.02472262,
+								0.03384309076
+							],
+							[
+								10.00446076,
+								0.03389511216
+							],
+							[
+								10.01317266,
+								0.03388549882
+							],
+							[
+								10.03242027,
+								0.03373784716
+							],
+							[
+								10.02035834,
+								0.03386494262
+							],
+							[
+								10.03103289,
+								0.03377740038
+							],
+							[
+								10.03234213,
+								0.03374156104
+							],
+							[
+								10.0153446,
+								0.03388059514
+							],
+							[
+								10.03163235,
+								0.03376536018
+							],
+							[
+								10.01905532,
+								0.03386989547
+							],
+							[
+								10.03279335,
+								0.03371443463
+							],
+							[
+								10.03293035,
+								0.03369964084
+							],
+							[
+								10.03288212,
+								0.03370722076
+							],
+							[
+								10.02145372,
+								0.03386004429
+							],
+							[
+								10.03258686,
+								0.03372807098
+							],
+							[
+								10.03189045,
+								0.0337586604
+							],
+							[
+								10.00767793,
+								0.03389277011
+							],
+							[
+								10.02814215,
+								0.03381645226
+							],
+							[
+								10.02651225,
+								0.03383081464
+							],
+							[
+								10.00651135,
+								0.0338940378
+							],
+							[
+								9.371000994,
+								0.03389563093
+							],
+							[
+								10.01217909,
+								0.03388728986
+							],
+							[
+								10.02886683,
+								0.03380856537
+							],
+							[
+								10.0182512,
+								0.0338724864
+							],
+							[
+								10.03071441,
+								0.03378340283
+							],
+							[
+								10.02982672,
+								0.03379668262
+							],
+							[
+								10.0329406,
+								0.03368808717
+							],
+							[
+								10.02316928,
+								0.03385163531
+							],
+							[
+								10.03176064,
+								0.03376247096
+							],
+							[
+								10.02715327,
+								0.03382571081
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/eajs/eajs.5.jani --janiproperty Multi --constants energy_capacity=250,B=11 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -461,12 +1048,23 @@
 				"B": 13
 			},
 			"files": [
-				"eajs.6.jani"
+				"eajs.6.jani",
+				"eajs.6.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 7901694
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 7901694,
+					"transitions": 19722777,
+					"choices": 11897412,
+					"initial-states": 1
 				}
 			],
 			"reference-results": [
@@ -509,55 +1107,287 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.6-300-13.2018-10-28.json",
 					"date": "2018-10-28"
+				},
+				{
+					"property": "Multi",
+					"value": {
+						"points": [
+							[
+								12.04872503,
+								0.05321217225
+							],
+							[
+								12.03172389,
+								0.05330772845
+							],
+							[
+								12.05019843,
+								0.05317686013
+							],
+							[
+								12.05092843,
+								0.05313775087
+							],
+							[
+								12.04529207,
+								0.05325339607
+							],
+							[
+								12.04996003,
+								0.05318586822
+							],
+							[
+								12.04979547,
+								0.05319069905
+							],
+							[
+								12.05068241,
+								0.0531539923
+							],
+							[
+								12.03987117,
+								0.05328557192
+							],
+							[
+								12.02637832,
+								0.05331342754
+							],
+							[
+								12.04280687,
+								0.05327082704
+							],
+							[
+								12.05111073,
+								0.05310482051
+							],
+							[
+								12.04471887,
+								0.05325795976
+							],
+							[
+								12.04356957,
+								0.05326601096
+							],
+							[
+								12.0510271,
+								0.05312973161
+							],
+							[
+								12.02865613,
+								0.05331162761
+							],
+							[
+								12.02284615,
+								0.05331427599
+							],
+							[
+								12.0468554,
+								0.05323771816
+							],
+							[
+								12.03835985,
+								0.05329157781
+							],
+							[
+								12.05041631,
+								0.05316859431
+							],
+							[
+								12.04617128,
+								0.05324516565
+							],
+							[
+								12.03543007,
+								0.05330003314
+							],
+							[
+								12.03366742,
+								0.05330402057
+							],
+							[
+								12.05109861,
+								0.05311849508
+							],
+							[
+								12.04164255,
+								0.05327703564
+							],
+							[
+								12.05050715,
+								0.05316427726
+							],
+							[
+								12.04936754,
+								0.05319975238
+							],
+							[
+								10.32636795,
+								0.05331435459
+							],
+							[
+								12.04810966,
+								0.05322199738
+							],
+							[
+								12.04845822,
+								0.05321673471
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/eajs/eajs.6.jani --janiproperty Multi --constants energy_capacity=300,B=13 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			]
+		},
+		{
+			"id": "eajs.2-500-5",
+			"parameters": {
+				"N": 2,
+				"energy_capacity": 500,
+				"B": 5
+			},
+			"files": [
+				"eajs.2.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"note": "storm --exact (import_lra.py)",
+					"states": 93228
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 93228,
+					"transitions": 158195,
+					"choices": 106249,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.111111111111,
+					"distinct-probabilities": 6,
+					"sccs": 93028,
+					"max-scc-size": 201,
+					"mecs": 1,
+					"max-mec-size": 201,
+					"states-in-mecs": 201,
+					"bfs-depth": 138
+				}
+			],
+			"reference-results": [
+				{
+					"property": "lra_energyLocal_max",
+					"value": {
+						"num": "5517",
+						"den": "1517",
+						"approx": 3.6367831245880025
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani <file> --janiproperty lra_energyLocal_max --exact"
+					},
+					"date": "2026-11-10",
+					"note": "Computed by scripts/import_lra.py for the QComp 2023 LRA benchmark (https://doi.org/10.5281/zenodo.8219191)."
+				}
+			]
+		},
+		{
+			"id": "eajs.2-1000-5",
+			"parameters": {
+				"N": 2,
+				"energy_capacity": 1000,
+				"B": 5
+			},
+			"files": [
+				"eajs.2.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"note": "storm --exact (import_lra.py)",
+					"states": 193728
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 193728,
+					"transitions": 328695,
+					"choices": 220749,
+					"initial-states": 1,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.111111111111,
+					"distinct-probabilities": 6,
+					"sccs": 193528,
+					"max-scc-size": 201,
+					"mecs": 1,
+					"max-mec-size": 201,
+					"states-in-mecs": 201,
+					"bfs-depth": 267
+				}
+			],
+			"reference-results": [
+				{
+					"property": "lra_energyLocal_max",
+					"value": {
+						"num": "5517",
+						"den": "1517",
+						"approx": 3.6367831245880025
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani <file> --janiproperty lra_energyLocal_max --exact"
+					},
+					"date": "2026-11-10",
+					"note": "Computed by scripts/import_lra.py for the QComp 2023 LRA benchmark (https://doi.org/10.5281/zenodo.8219191)."
 				}
 			]
 		}
 	],
 	"runs": [
 		{
-			"file": "results/Storm.2-100-5.2018-10-28.json",
+			"file": "results/Storm.exact.2-100-5.2018-10-28.json",
 			"instance": "eajs.2-100-5"
 		},
 		{
-			"file": "results/Storm.exact.2-100-5.2018-10-28.json",
-			"instance": "eajs.2-100-5",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.3-150-7.2018-10-28.json",
+			"file": "results/Storm.exact.3-150-7.2018-10-28.json",
 			"instance": "eajs.3-150-7"
 		},
 		{
-			"file": "results/Storm.exact.3-150-7.2018-10-28.json",
-			"instance": "eajs.3-150-7",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.4-200-9.2018-10-28.json",
+			"file": "results/Storm.exact.4-200-9.2018-10-28.json",
 			"instance": "eajs.4-200-9"
 		},
 		{
-			"file": "results/Storm.exact.4-200-9.2018-10-28.json",
-			"instance": "eajs.4-200-9",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.5-250-11.2018-10-28.json",
+			"file": "results/Storm.exact.5-250-11.2018-10-28.json",
 			"instance": "eajs.5-250-11"
 		},
 		{
-			"file": "results/Storm.exact.5-250-11.2018-10-28.json",
-			"instance": "eajs.5-250-11",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.6-300-13.2018-10-28.json",
-			"instance": "eajs.6-300-13"
-		},
-		{
 			"file": "results/Storm.exact.6-300-13.2018-10-28.json",
-			"instance": "eajs.6-300-13",
-			"reference": true
+			"instance": "eajs.6-300-13"
 		}
 	]
 }

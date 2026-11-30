@@ -1,0 +1,787 @@
+{
+	"jani-version": 1,
+	"name": "model",
+	"type": "mdp",
+	"features": [
+		"derived-operators",
+		"arrays",
+		"multi-objective-properties"
+	],
+	"constants": [
+		{
+			"name": "Width",
+			"type": "int"
+		},
+		{
+			"name": "Step",
+			"type": "int"
+		}
+	],
+	"variables": [
+		{
+			"name": "treasure",
+			"type": "real",
+			"transient": true,
+			"initial-value": 0
+		},
+		{
+			"name": "time",
+			"type": "real",
+			"transient": true,
+			"initial-value": 0
+		},
+		{
+			"name": "x",
+			"type": {
+				"kind": "bounded",
+				"base": "int",
+				"lower-bound": 0,
+				"upper-bound": 100
+			},
+			"initial-value": 0
+		},
+		{
+			"name": "y",
+			"type": {
+				"kind": "bounded",
+				"base": "int",
+				"lower-bound": 0,
+				"upper-bound": 99
+			},
+			"initial-value": 0
+		},
+		{
+			"name": "s",
+			"type": {
+				"kind": "bounded",
+				"base": "int",
+				"lower-bound": 0,
+				"upper-bound": {
+					"op": "+",
+					"left": "Step",
+					"right": 1
+				}
+			},
+			"initial-value": 0
+		},
+		{
+			"name": "depth",
+			"type": {
+				"kind": "array",
+				"base": "int"
+			},
+			"initial-value": {
+				"op": "av",
+				"elements": [
+					1,
+					2,
+					4,
+					6,
+					7,
+					8,
+					10,
+					11,
+					11,
+					12,
+					12,
+					14,
+					15,
+					17,
+					18,
+					18,
+					19,
+					20,
+					21,
+					21,
+					22,
+					23,
+					25,
+					25,
+					26,
+					28,
+					29,
+					30,
+					31,
+					32,
+					33,
+					34,
+					36,
+					37,
+					38,
+					38,
+					40,
+					41,
+					43,
+					44,
+					44,
+					44,
+					46,
+					47,
+					49,
+					49,
+					49,
+					51,
+					53,
+					53,
+					54,
+					55,
+					56,
+					58,
+					59,
+					60,
+					60,
+					62,
+					63,
+					64,
+					64,
+					66,
+					66,
+					66,
+					67,
+					69,
+					69,
+					70,
+					71,
+					72,
+					73,
+					73,
+					73,
+					75,
+					76,
+					77,
+					77,
+					78,
+					79,
+					80,
+					81,
+					82,
+					83,
+					84,
+					85,
+					86,
+					86,
+					87,
+					89,
+					90,
+					90,
+					91,
+					92,
+					93,
+					94,
+					94,
+					96,
+					96,
+					98,
+					99
+				]
+			}
+		},
+		{
+			"name": "treasures",
+			"type": {
+				"kind": "array",
+				"base": "int"
+			},
+			"initial-value": {
+				"op": "av",
+				"elements": [
+					1000,
+					1732,
+					2449,
+					3000,
+					3316,
+					3605,
+					4000,
+					4242,
+					4358,
+					4582,
+					4690,
+					5000,
+					5196,
+					5477,
+					5656,
+					5744,
+					5916,
+					6082,
+					6244,
+					6324,
+					6480,
+					6633,
+					6855,
+					6928,
+					7071,
+					7280,
+					7416,
+					7549,
+					7681,
+					7810,
+					7937,
+					8062,
+					8246,
+					8366,
+					8485,
+					8544,
+					8717,
+					8831,
+					9000,
+					9110,
+					9165,
+					9219,
+					9380,
+					9486,
+					9643,
+					9695,
+					9746,
+					9899,
+					10049,
+					10099,
+					10198,
+					10295,
+					10392,
+					10535,
+					10630,
+					10723,
+					10770,
+					10908,
+					11000,
+					11090,
+					11135,
+					11269,
+					11313,
+					11357,
+					11445,
+					11575,
+					11618,
+					11704,
+					11789,
+					11874,
+					11958,
+					12000,
+					12041,
+					12165,
+					12247,
+					12328,
+					12369,
+					12449,
+					12529,
+					12609,
+					12688,
+					12767,
+					12845,
+					12922,
+					13000,
+					13076,
+					13114,
+					13190,
+					13304,
+					13379,
+					13416,
+					13490,
+					13564,
+					13638,
+					13711,
+					13747,
+					13856,
+					13892,
+					14000,
+					14071
+				]
+			}
+		}
+	],
+	"automata": [
+		{
+			"name": "Model",
+			"locations": [
+				{
+					"name": "loc_1"
+				}
+			],
+			"initial-locations": [
+				"loc_1"
+			],
+			"edges": [
+				{
+					"location": "loc_1",
+					"guard": {
+						"exp": {
+							"op": "∧",
+							"left": {
+								"op": "=",
+								"left": "y",
+								"right": {
+									"op": "aa",
+									"exp": "depth",
+									"index": "x"
+								}
+							},
+							"right": {
+								"op": "<",
+								"left": "s",
+								"right": "Step"
+							}
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_1",
+							"assignments": [
+								{
+									"ref": "s",
+									"value": "Step"
+								},
+								{
+									"ref": "treasure",
+									"value": {
+										"op": "aa",
+										"exp": "treasures",
+										"index": "x"
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_1",
+					"guard": {
+						"exp": {
+							"op": "∧",
+							"left": {
+								"op": "∧",
+								"left": {
+									"op": "∧",
+									"left": {
+										"op": ">",
+										"left": "x",
+										"right": 0
+									},
+									"right": {
+										"op": "<",
+										"left": "y",
+										"right": {
+											"op": "aa",
+											"exp": "depth",
+											"index": "x"
+										}
+									}
+								},
+								"right": {
+									"op": "<",
+									"left": "y",
+									"right": {
+										"op": "aa",
+										"exp": "depth",
+										"index": {
+											"op": "-",
+											"left": "x",
+											"right": 1
+										}
+									}
+								}
+							},
+							"right": {
+								"op": "<",
+								"left": "s",
+								"right": "Step"
+							}
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_1",
+							"assignments": [
+								{
+									"ref": "x",
+									"value": {
+										"op": "-",
+										"left": "x",
+										"right": 1
+									}
+								},
+								{
+									"ref": "s",
+									"value": {
+										"op": "+",
+										"left": "s",
+										"right": 1
+									}
+								},
+								{
+									"ref": "time",
+									"value": {
+										"op": "+",
+										"left": "time",
+										"right": 1
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_1",
+					"guard": {
+						"exp": {
+							"op": "∨",
+							"left": {
+								"op": "∨",
+								"left": {
+									"op": "∧",
+									"left": {
+										"op": "∧",
+										"left": {
+											"op": "=",
+											"left": "x",
+											"right": 0
+										},
+										"right": {
+											"op": "<",
+											"left": "y",
+											"right": {
+												"op": "aa",
+												"exp": "depth",
+												"index": "x"
+											}
+										}
+									},
+									"right": {
+										"op": "<",
+										"left": "s",
+										"right": "Step"
+									}
+								},
+								"right": {
+									"op": "∧",
+									"left": {
+										"op": "∧",
+										"left": {
+											"op": "=",
+											"left": {
+												"op": "+",
+												"left": "x",
+												"right": 1
+											},
+											"right": "Width"
+										},
+										"right": {
+											"op": "<",
+											"left": "y",
+											"right": {
+												"op": "aa",
+												"exp": "depth",
+												"index": "x"
+											}
+										}
+									},
+									"right": {
+										"op": "<",
+										"left": "s",
+										"right": "Step"
+									}
+								}
+							},
+							"right": {
+								"op": "∧",
+								"left": {
+									"op": "∧",
+									"left": {
+										"op": "=",
+										"left": "y",
+										"right": 0
+									},
+									"right": {
+										"op": "<",
+										"left": "y",
+										"right": {
+											"op": "aa",
+											"exp": "depth",
+											"index": "x"
+										}
+									}
+								},
+								"right": {
+									"op": "<",
+									"left": "s",
+									"right": "Step"
+								}
+							}
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_1",
+							"assignments": [
+								{
+									"ref": "s",
+									"value": {
+										"op": "+",
+										"left": "s",
+										"right": 1
+									}
+								},
+								{
+									"ref": "time",
+									"value": {
+										"op": "+",
+										"left": "time",
+										"right": 1
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_1",
+					"guard": {
+						"exp": {
+							"op": "∧",
+							"left": {
+								"op": "∧",
+								"left": {
+									"op": "<",
+									"left": {
+										"op": "+",
+										"left": "x",
+										"right": 1
+									},
+									"right": "Width"
+								},
+								"right": {
+									"op": "<",
+									"left": "y",
+									"right": {
+										"op": "aa",
+										"exp": "depth",
+										"index": "x"
+									}
+								}
+							},
+							"right": {
+								"op": "<",
+								"left": "s",
+								"right": "Step"
+							}
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_1",
+							"assignments": [
+								{
+									"ref": "x",
+									"value": {
+										"op": "+",
+										"left": "x",
+										"right": 1
+									}
+								},
+								{
+									"ref": "s",
+									"value": {
+										"op": "+",
+										"left": "s",
+										"right": 1
+									}
+								},
+								{
+									"ref": "time",
+									"value": {
+										"op": "+",
+										"left": "time",
+										"right": 1
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_1",
+					"guard": {
+						"exp": {
+							"op": "∧",
+							"left": {
+								"op": "∧",
+								"left": {
+									"op": ">",
+									"left": "y",
+									"right": 0
+								},
+								"right": {
+									"op": "<",
+									"left": "y",
+									"right": {
+										"op": "aa",
+										"exp": "depth",
+										"index": "x"
+									}
+								}
+							},
+							"right": {
+								"op": "<",
+								"left": "s",
+								"right": "Step"
+							}
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_1",
+							"assignments": [
+								{
+									"ref": "y",
+									"value": {
+										"op": "-",
+										"left": "y",
+										"right": 1
+									}
+								},
+								{
+									"ref": "s",
+									"value": {
+										"op": "+",
+										"left": "s",
+										"right": 1
+									}
+								},
+								{
+									"ref": "time",
+									"value": {
+										"op": "+",
+										"left": "time",
+										"right": 1
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_1",
+					"guard": {
+						"exp": {
+							"op": "∧",
+							"left": {
+								"op": "<",
+								"left": "y",
+								"right": {
+									"op": "aa",
+									"exp": "depth",
+									"index": "x"
+								}
+							},
+							"right": {
+								"op": "<",
+								"left": "s",
+								"right": "Step"
+							}
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_1",
+							"assignments": [
+								{
+									"ref": "y",
+									"value": {
+										"op": "+",
+										"left": "y",
+										"right": 1
+									}
+								},
+								{
+									"ref": "s",
+									"value": {
+										"op": "+",
+										"left": "s",
+										"right": 1
+									}
+								},
+								{
+									"ref": "time",
+									"value": {
+										"op": "+",
+										"left": "time",
+										"right": 1
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_1",
+					"guard": {
+						"exp": {
+							"op": "=",
+							"left": "s",
+							"right": "Step"
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_1"
+						}
+					]
+				}
+			]
+		}
+	],
+	"system": {
+		"elements": [
+			{
+				"automaton": "Model"
+			}
+		]
+	},
+	"properties": [
+		{
+			"name": "pareto",
+			"expression": {
+				"op": "filter",
+				"fun": "values",
+				"states": {
+					"op": "initial"
+				},
+				"values": {
+					"op": "Multi",
+					"type": "tradeoff",
+					"properties": [
+						{
+							"exp": {
+								"op": "Emin",
+								"exp": "time",
+								"accumulate": [
+									"steps"
+								],
+								"reach": {
+									"op": "=",
+									"left": "s",
+									"right": "Step"
+								}
+							},
+							"opt": "min"
+						},
+						{
+							"exp": {
+								"op": "Emax",
+								"exp": "treasure",
+								"accumulate": [
+									"steps"
+								],
+								"reach": {
+									"op": "=",
+									"left": "s",
+									"right": "Step"
+								}
+							},
+							"opt": "max"
+						}
+					]
+				}
+			}
+		}
+	]
+}

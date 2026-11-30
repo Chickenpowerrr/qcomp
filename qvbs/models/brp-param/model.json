@@ -1,0 +1,232 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "brp-param",
+	"name": "Bounded Retransmission Protocol (Parametric)",
+	"formalism": "pmc",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the parametric Markov model collection."
+		}
+	],
+	"authors": [
+		{
+			"name": "Pedro R. D’Argenio",
+			"email": "dargenio@cs.utwente.nl"
+		},
+		{
+			"name": "Bertrand Jeannet",
+			"email": "bjeannet@cs.auc.dk"
+		},
+		{
+			"name": "Henrik E. Jensen",
+			"email": "ejersbo@cs.auc.dk"
+		},
+		{
+			"name": "Kim G. Larsen",
+			"email": "kgl@cs.auc.dk"
+		}
+	],
+	"submitter": {
+		"name": "Sebastian Junges"
+	},
+	"source": "https://github.com/sjunges/parametric-Markov-models",
+	"description": "This model is based on the BRP model from the prism benchmark suite [1] and adapted as a pMC [2]. From the parametric Markov model collection [0] of the QComp 2023 parametric category.",
+	"references": [
+		"Marta Kwiatkowska, Gethin Norman and David Parker. The PRISM Benchmark Suite. QEST 2012.",
+		"Ernst Moritz Hahn, Holger Hermanns, Björn Wachter & Lijun Zhang, PARAM: A Model Checker for Parametric Markov Models, CAV 2010"
+	],
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:protocol",
+		"family:brp",
+		"language:prism",
+		"suite:parametric-markov-models"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "open",
+			"type": "integer",
+			"description": "Model constant N"
+		},
+		{
+			"name": "MAX",
+			"kind": "open",
+			"type": "integer",
+			"description": "Model constant MAX"
+		},
+		{
+			"name": "pL",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Symbolic parameter"
+		},
+		{
+			"name": "pK",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Symbolic parameter"
+		}
+	],
+	"properties": [
+		{
+			"name": "solution",
+			"type": "prob-reach",
+			"description": "Solution function query for P=? [F \"target\"]",
+			"query": {
+				"kind": "solution-function",
+				"graph-preserving": true
+			}
+		},
+		{
+			"name": "feasibility",
+			"type": "prob-reach",
+			"description": "Feasibility query for P<=0.01 [F \"target\"]",
+			"query": {
+				"kind": "feasibility",
+				"graph-preserving": true,
+				"threshold": "<= 0.01"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "brp.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"solution",
+				"feasibility"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"brp.pm",
+					"brp-param.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism brp.pm --prop brp-param.props --tojani brp.jani",
+				"note": "Symbolic parameters are undefined JANI constants. Checked with storm-pars on every instance: same model and the same solution functions.",
+				"inputs": [
+					"brp.pm",
+					"brp-param.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "brp-param.16-2",
+			"parameters": {
+				"N": 16,
+				"MAX": 2
+			},
+			"files": [
+				"brp.jani"
+			],
+			"reference-results": [
+				{
+					"property": "solution",
+					"value": {
+						"function": "(-1 * (pK^48*pL^48+(-48)*pK^47*pL^47+1128*pK^46*pL^46+(-1696464)*pK^43*pL^43+12044592*pK^42*pL^42+(-1548162720)*pK^39*pL^39+5828051736*pK^38*pL^38+(-145076657040)*pK^35*pL^35+333753433560*pK^34*pL^34+(-2054378010528)*pK^31*pL^31+3003780902040*pK^30*pL^30+(-4677267510864)*pK^27*pL^27+4248649715544*pK^26*pL^26+(-1402417529136)*pK^23*pL^23+711221113008*pK^22*pL^22+(-27549901440)*pK^19*pL^19+5395189032*pK^18*pL^18+(-688747536)*pK^17*pL^17+43046721*pK^16*pL^16+103025152260*pK^20*pL^20+(-300523508208)*pK^21*pL^21+2348209259370*pK^24*pL^24+(-3385831868640)*pK^25*pL^25+4545258511248*pK^28*pL^28+(-3917069740080)*pK^29*pL^29+1254816463923*pK^32*pL^32+(-684792670176)*pK^33*pL^33+56114302608*pK^36*pL^36+(-19248014448)*pK^37*pL^37+357904170*pK^40*pL^40+(-71250192)*pK^41*pL^41+193860*pK^44*pL^44+(-17280)*pK^45*pL^45+(-1)))/(1). Exact solution."
+					},
+					"method": "exact",
+					"tool": {
+						"name": "storm-pars",
+						"version": "2.0.0",
+						"command": "storm-pars --mode solutionfunction --prism brp.pm --prop brp-param.props solution --constants N=16,MAX=2"
+					},
+					"date": "2026-11-10",
+					"note": "Solution function computed by storm-pars."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 677,
+					"transitions": 867,
+					"initial-states": 1,
+					"parameters": 2,
+					"max-branching": 2,
+					"parametric-transitions": 380,
+					"sccs": 677,
+					"max-scc-size": 1,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
+					"bsccs": 35,
+					"nontrivial-bsccs": 0,
+					"bfs-depth": 104,
+					"mean-distance": 52.8035
+				}
+			]
+		},
+		{
+			"id": "brp-param.32-5",
+			"parameters": {
+				"N": 32,
+				"MAX": 5
+			},
+			"files": [
+				"brp.jani"
+			],
+			"reference-results": [
+				{
+					"property": "feasibility",
+					"value": true,
+					"method": "iterative-unsound",
+					"tool": {
+						"name": "storm-pars",
+						"version": "2.0.0",
+						"command": "storm-pars --mode feasibility --feasibility:method gd --prism brp.pm --prop brp-param.props feasibility --constants N=32,MAX=5"
+					},
+					"date": "2026-11-10",
+					"note": "storm-pars feasibility: value 0.000252929303 at the witness.",
+					"witness": {
+						"pK": 0.9267469491659104,
+						"pL": 0.9267469491659103
+					}
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-30",
+					"note": "compute_characteristics.py",
+					"states": 2600,
+					"transitions": 3459,
+					"initial-states": 1,
+					"parameters": 2,
+					"max-branching": 2,
+					"parametric-transitions": 1718,
+					"sccs": 2600,
+					"max-scc-size": 1,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
+					"bsccs": 70,
+					"nontrivial-bsccs": 0,
+					"bfs-depth": 206,
+					"mean-distance": 103.9
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,141 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "sensors",
+	"name": "Sensor Network with Acknowledgements",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the QComp 2023 LRA category."
+		}
+	],
+	"authors": [
+		{
+			"name": "Kush Grover"
+		},
+		{
+			"name": "Maximilian Weininger"
+		},
+		{
+			"name": "Jan Křetínský"
+		}
+	],
+	"submitter": {
+		"name": "Kush Grover"
+	},
+	"source": "https://doi.org/10.5281/zenodo.8219191",
+	"description": "Benchmark of the long-run average rewards category of QComp 2023 [0]. The PRISM file starts with: probability of successful send (from channel to processor)",
+	"references": [],
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:protocol",
+		"family:sensor-network",
+		"language:prism",
+		"suite:qcomp-2023-lra"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "K",
+			"kind": "open",
+			"type": "integer",
+			"description": "K (as in the QComp 2023 LRA benchmark)"
+		}
+	],
+	"properties": [
+		{
+			"name": "lra_default_max",
+			"type": "steady-state-reward",
+			"description": "Maximal long-run average of reward 'default'."
+		}
+	],
+	"files": [
+		{
+			"file": "sensors.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"lra_default_max"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"sensors.prism",
+					"sensors.props"
+				]
+			},
+			"conversion": {
+				"tool": "stormpy",
+				"version": "2.0.0",
+				"url": "https://github.com/moves-rwth/stormpy",
+				"command": "stormpy PrismProgram.to_jani (scripts/prop_worker.py convert)"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "sensors.5",
+			"parameters": {
+				"K": 5
+			},
+			"files": [
+				"sensors.jani"
+			],
+			"reference-results": [
+				{
+					"property": "lra_default_max",
+					"value": {
+						"num": "5",
+						"den": "11",
+						"approx": 0.45454545454545453
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani <file> --janiproperty lra_default_max --constants K=5 --exact"
+					},
+					"date": "2026-11-10",
+					"note": "Computed by scripts/import_lra.py for the QComp 2023 LRA benchmark (https://doi.org/10.5281/zenodo.8219191)."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"note": "storm --exact (import_lra.py)",
+					"states": 267
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 267,
+					"transitions": 656,
+					"choices": 594,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.05,
+					"distinct-probabilities": 5,
+					"sccs": 187,
+					"max-scc-size": 60,
+					"mecs": 77,
+					"max-mec-size": 60,
+					"states-in-mecs": 151,
+					"bfs-depth": 19
+				}
+			]
+		}
+	]
+}

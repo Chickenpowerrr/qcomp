@@ -1,0 +1,367 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "puddle-world-ring",
+	"name": "Puddle World (Ring Track)",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the multi-objective SMC artifact."
+		}
+	],
+	"authors": [
+		{
+			"name": "Pedro R. D'Argenio"
+		},
+		{
+			"name": "Arnd Hartmanns"
+		},
+		{
+			"name": "Patrick Wienhöft"
+		},
+		{
+			"name": "Mark van Wijk"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"source": "https://doi.org/10.48550/arXiv.2511.13460",
+	"description": "A racetrack [1] in which the car has to reach the goal with limited `Fuel´, made multi-objective with the puddle-world reward scheme [2]: minimise the (normalised) number of steps and the (normalised) time spent in puddles. Modelled in Modest for multi-objective statistical model checking [0].",
+	"references": [
+		"https://doi.org/10.1038/scientificamerican0173-108",
+		"https://proceedings.neurips.cc/paper_files/paper/1994/hash/ef50c335cca9f340bde656363ebd02fd-Abstract.html"
+	],
+	"notes": "multi-objective RL environment",
+	"original": {
+		"language": "Modest"
+	},
+	"groups": [
+		"domain:planning",
+		"family:puddle-world",
+		"language:modest",
+		"suite:mo-rl-environments",
+		"suite:mo-smc-2026"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "Fuel",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Model parameter Fuel"
+		}
+	],
+	"properties": [
+		{
+			"name": "pareto",
+			"type": "multi-objective",
+			"description": "Pareto front of expected accumulated s / Fuel (minimise), expected accumulated puddleScore / Fuel (minimise).",
+			"objectives": [
+				{
+					"description": "expected accumulated s / Fuel",
+					"direction": "min"
+				},
+				{
+					"description": "expected accumulated puddleScore / Fuel",
+					"direction": "min"
+				}
+			]
+		}
+	],
+	"files": [
+		{
+			"file": "puddle-world-ring.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:arrays",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"pareto"
+			],
+			"original": {
+				"language": "Modest",
+				"files": [
+					"puddle-world-ring.modest"
+				]
+			},
+			"note": "JANI file from the artifact (converted from the Modest model by the authors); the Pareto property was added from the Modest model's property 'Pareto0'."
+		}
+	],
+	"instances": [
+		{
+			"id": "puddle-world-ring.60",
+			"parameters": {
+				"Fuel": 60
+			},
+			"files": [
+				"puddle-world-ring.jani"
+			],
+			"reference-results": [
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								0.14303799290000008,
+								0.05075004269480132
+							],
+							[
+								0.14305389670085722,
+								0.04942875531066804
+							],
+							[
+								0.1431001227343771,
+								0.04920832665121999
+							],
+							[
+								0.14310326792146788,
+								0.04919520287362822
+							],
+							[
+								0.14331022055571196,
+								0.04894012109063439
+							],
+							[
+								0.14334842871874953,
+								0.0488966120015597
+							],
+							[
+								0.14350635870926876,
+								0.04873637482772608
+							],
+							[
+								0.15553955033109934,
+								0.038785091922273196
+							],
+							[
+								0.19275698552685838,
+								0.008695484847851986
+							],
+							[
+								0.1978137413296387,
+								0.005002246243043018
+							],
+							[
+								0.19784271251441188,
+								0.00498215755361997
+							],
+							[
+								0.19786414755343118,
+								0.004969772108880832
+							],
+							[
+								0.1984171855954977,
+								0.004682906521120245
+							],
+							[
+								0.1985725641533076,
+								0.004609184977447001
+							],
+							[
+								0.19858223953123477,
+								0.004604801250678747
+							],
+							[
+								0.2095997689000021,
+								0.0
+							]
+						]
+					},
+					"method": "claimed",
+					"date": "2026-06-22",
+					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+				}
+			]
+		},
+		{
+			"id": "puddle-world-ring.150",
+			"parameters": {
+				"Fuel": 150
+			},
+			"files": [
+				"puddle-world-ring.jani"
+			],
+			"reference-results": [
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								0.05721519279999998,
+								0.020299365689174564
+							],
+							[
+								0.05722155366420345,
+								0.019771379481742457
+							],
+							[
+								0.057241307224154325,
+								0.019678082633062033
+							],
+							[
+								0.05732419252602483,
+								0.019576097027856676
+							],
+							[
+								0.0573396459709411,
+								0.019558865305024042
+							],
+							[
+								0.057403258398497914,
+								0.019494331915495877
+							],
+							[
+								0.06221658993772672,
+								0.015513883021814223
+							],
+							[
+								0.062280705481178256,
+								0.015470271322051588
+							],
+							[
+								0.08059758296123831,
+								0.0033978360553312825
+							],
+							[
+								0.08293782322479237,
+								0.0019695679950704204
+							],
+							[
+								0.08387576667785379,
+								0.001413696531955111
+							],
+							[
+								0.08409811524080768,
+								0.0013018989182729257
+							],
+							[
+								0.08415894880344965,
+								0.001273084962674531
+							],
+							[
+								0.08418283639035973,
+								0.0012637108452562273
+							],
+							[
+								0.08419589177966813,
+								0.0012597390780975104
+							],
+							[
+								0.08452215438778099,
+								0.0011695075106228359
+							],
+							[
+								0.08457523883421947,
+								0.0011566094925221648
+							],
+							[
+								0.08481162858510971,
+								0.0011086458479532268
+							],
+							[
+								0.08486423309095648,
+								0.0011008954290652184
+							],
+							[
+								0.08491965592219841,
+								0.0010940962719150349
+							],
+							[
+								0.08498416960401078,
+								0.0010875342778025043
+							],
+							[
+								0.08604130561896584,
+								0.0009864402233183966
+							],
+							[
+								0.08639840308634905,
+								0.0009578350618468789
+							],
+							[
+								0.08642693233702292,
+								0.0009555549622639603
+							],
+							[
+								0.08660427385229297,
+								0.000944383699392759
+							],
+							[
+								0.09792118389686744,
+								0.0002791624656648395
+							],
+							[
+								0.09797223799779309,
+								0.0002762305068593207
+							],
+							[
+								0.09822484889253835,
+								0.000263682419355149
+							],
+							[
+								0.09837992273269669,
+								0.0002572180011863878
+							],
+							[
+								0.09996354077765945,
+								0.00019599769652067778
+							],
+							[
+								0.10014721626198086,
+								0.00018990247126815518
+							],
+							[
+								0.10019246913750868,
+								0.00018881883222654494
+							],
+							[
+								0.10069024735872623,
+								0.00018006334463471774
+							],
+							[
+								0.1031870622258596,
+								0.0001428044569173892
+							],
+							[
+								0.10370592188879846,
+								0.00013651044460694095
+							],
+							[
+								0.10467032492526018,
+								0.00012808062701807899
+							],
+							[
+								0.10471946494344542,
+								0.00012780285243607636
+							],
+							[
+								0.1281337655002397,
+								0.0
+							]
+						]
+					},
+					"method": "claimed",
+					"date": "2026-06-22",
+					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+				}
+			]
+		},
+		{
+			"id": "puddle-world-ring.500",
+			"parameters": {
+				"Fuel": 500
+			},
+			"files": [
+				"puddle-world-ring.jani"
+			]
+		}
+	]
+}

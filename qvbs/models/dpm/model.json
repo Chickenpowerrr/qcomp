@@ -34,10 +34,12 @@
 		"language": "Modest"
 	},
 	"groups": [
-		"collection:qcomp-2019",
-		"collection:qcomp-2020",
 		"domain:scheduling",
-		"language:modest"
+		"language:modest",
+		"suite:practitioners-set-2024",
+		"suite:qcomp-2019",
+		"suite:qcomp-2020",
+		"suite:sound-mo-pmc-2026"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -95,6 +97,29 @@
 			"name": "SmaxQueuesFull",
 			"description": "Long-run probability that all queues are full.",
 			"type": "steady-state-prob"
+		},
+		{
+			"name": "Multi",
+			"type": "multi-objective",
+			"description": "The tradeoff between `PmaxQueuesFull´, `TminQueuesFull´, `PmaxQueuesFullBound´, and `SmaxQueuesFull´.",
+			"objectives": [
+				{
+					"property": "PmaxQueuesFull",
+					"direction": "max"
+				},
+				{
+					"property": "TminQueuesFull",
+					"direction": "min"
+				},
+				{
+					"property": "PmaxQueuesFullBound",
+					"direction": "max"
+				},
+				{
+					"description": "Smax objective",
+					"direction": "max"
+				}
+			]
 		}
 	],
 	"files": [
@@ -126,6 +151,27 @@
 				"url": "http://www.modestchecker.net/",
 				"command": "moconv.exe dpm-3-3.modest -O dpm-3-3.jani"
 			}
+		},
+		{
+			"file": "dpm.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"PminQueuesFull",
+				"PmaxQueuesFull",
+				"PminQueue1Full",
+				"PmaxQueue1Full",
+				"TminQueuesFull",
+				"PmaxQueuesFullBound",
+				"SmaxQueuesFull",
+				"Multi"
+			],
+			"derived-from": "dpm.jani",
+			"note": "dpm.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
 		}
 	],
 	"instances": [
@@ -137,9 +183,10 @@
 				"TIME_BOUND": 5
 			},
 			"files": [
-				"dpm.jani"
+				"dpm.jani",
+				"dpm.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 34570
@@ -147,6 +194,29 @@
 				{
 					"tool": "Storm",
 					"states": 40625
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-11",
+					"note": "compute_characteristics.py",
+					"states": 40625,
+					"transitions": 118500,
+					"choices": 87875,
+					"initial-states": 1,
+					"markovian-states": 33125,
+					"max-branching": 5,
+					"max-choices": 7,
+					"nondeterministic-states": 29375,
+					"min-nonzero-probability": 0.060014461316,
+					"distinct-probabilities": 45,
+					"rate-ratio": 24.69879518072289,
+					"sccs": 1,
+					"max-scc-size": 40625,
+					"mecs": 1,
+					"max-mec-size": 40625,
+					"states-in-mecs": 40625,
+					"bfs-depth": 38
 				}
 			],
 			"reference-results": [
@@ -162,9 +232,13 @@
 						"name": "Storm",
 						"variant": [
 							"exact"
-						]
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani dpm.jani --janiproperty --constants N=4,C=4 --exact --timemem"
 					},
-					"note": "Storm/exact"
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-4.2018-10-03.json",
+					"date": "2018-10-03"
 				},
 				{
 					"property": "PmaxQueuesFull",
@@ -174,9 +248,13 @@
 						"name": "Storm",
 						"variant": [
 							"exact"
-						]
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani dpm.jani --janiproperty --constants N=4,C=4 --exact --timemem"
 					},
-					"note": "Storm/exact"
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-4.2018-10-03.json",
+					"date": "2018-10-03"
 				},
 				{
 					"property": "PminQueue1Full",
@@ -190,9 +268,13 @@
 						"name": "Storm",
 						"variant": [
 							"exact"
-						]
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani dpm.jani --janiproperty --constants N=4,C=4 --exact --timemem"
 					},
-					"note": "Storm/exact"
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-4.2018-10-03.json",
+					"date": "2018-10-03"
 				},
 				{
 					"property": "PmaxQueue1Full",
@@ -202,9 +284,13 @@
 						"name": "Storm",
 						"variant": [
 							"exact"
-						]
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani dpm.jani --janiproperty --constants N=4,C=4 --exact --timemem"
 					},
-					"note": "Storm/exact"
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-4.2018-10-03.json",
+					"date": "2018-10-03"
 				}
 			]
 		},
@@ -216,12 +302,36 @@
 				"TIME_BOUND": 25
 			},
 			"files": [
-				"dpm.jani"
+				"dpm.jani",
+				"dpm.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 34570
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-11",
+					"note": "compute_characteristics.py",
+					"states": 40625,
+					"transitions": 118500,
+					"choices": 87875,
+					"initial-states": 1,
+					"markovian-states": 33125,
+					"max-branching": 5,
+					"max-choices": 7,
+					"nondeterministic-states": 29375,
+					"min-nonzero-probability": 0.060014461316,
+					"distinct-probabilities": 45,
+					"rate-ratio": 24.69879518072289,
+					"sccs": 1,
+					"max-scc-size": 40625,
+					"mecs": 1,
+					"max-mec-size": 40625,
+					"states-in-mecs": 40625,
+					"bfs-depth": 38
 				}
 			]
 		},
@@ -233,12 +343,34 @@
 				"TIME_BOUND": 25
 			},
 			"files": [
-				"dpm.jani"
+				"dpm.jani",
+				"dpm.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 131314
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 156065,
+					"transitions": 465108,
+					"choices": 347459,
+					"initial-states": 1,
+					"markovian-states": 127253,
+					"max-branching": 5,
+					"min-nonzero-probability": 0.060014461316,
+					"distinct-probabilities": 45,
+					"rate-ratio": 24.69879518072289,
+					"sccs": 1,
+					"max-scc-size": 156065,
+					"mecs": 1,
+					"max-mec-size": 156065,
+					"states-in-mecs": 156065,
+					"bfs-depth": 54
 				}
 			]
 		},
@@ -250,12 +382,34 @@
 				"TIME_BOUND": 50
 			},
 			"files": [
-				"dpm.jani"
+				"dpm.jani",
+				"dpm.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 131314
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 156065,
+					"transitions": 465108,
+					"choices": 347459,
+					"initial-states": 1,
+					"markovian-states": 127253,
+					"max-branching": 5,
+					"min-nonzero-probability": 0.060014461316,
+					"distinct-probabilities": 45,
+					"rate-ratio": 24.69879518072289,
+					"sccs": 1,
+					"max-scc-size": 156065,
+					"mecs": 1,
+					"max-mec-size": 156065,
+					"states-in-mecs": 156065,
+					"bfs-depth": 54
 				}
 			]
 		},
@@ -267,9 +421,10 @@
 				"TIME_BOUND": 100
 			},
 			"files": [
-				"dpm.jani"
+				"dpm.jani",
+				"dpm.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 131314
@@ -277,6 +432,27 @@
 				{
 					"tool": "Storm",
 					"states": 156065
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 156065,
+					"transitions": 465108,
+					"choices": 347459,
+					"initial-states": 1,
+					"markovian-states": 127253,
+					"max-branching": 5,
+					"min-nonzero-probability": 0.060014461316,
+					"distinct-probabilities": 45,
+					"rate-ratio": 24.69879518072289,
+					"sccs": 1,
+					"max-scc-size": 156065,
+					"mecs": 1,
+					"max-mec-size": 156065,
+					"states-in-mecs": 156065,
+					"bfs-depth": 54
 				}
 			],
 			"reference-results": [
@@ -292,9 +468,13 @@
 						"name": "Storm",
 						"variant": [
 							"exact"
-						]
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani dpm.jani --janiproperty --constants N=4,C=6 --exact --timemem"
 					},
-					"note": "Storm/exact"
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-6.2018-10-03.json",
+					"date": "2018-10-03"
 				},
 				{
 					"property": "PmaxQueuesFull",
@@ -304,9 +484,13 @@
 						"name": "Storm",
 						"variant": [
 							"exact"
-						]
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani dpm.jani --janiproperty --constants N=4,C=6 --exact --timemem"
 					},
-					"note": "Storm/exact"
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-6.2018-10-03.json",
+					"date": "2018-10-03"
 				},
 				{
 					"property": "PminQueue1Full",
@@ -320,9 +504,13 @@
 						"name": "Storm",
 						"variant": [
 							"exact"
-						]
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani dpm.jani --janiproperty --constants N=4,C=6 --exact --timemem"
 					},
-					"note": "Storm/exact"
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-6.2018-10-03.json",
+					"date": "2018-10-03"
 				},
 				{
 					"property": "PmaxQueue1Full",
@@ -332,9 +520,13 @@
 						"name": "Storm",
 						"variant": [
 							"exact"
-						]
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani dpm.jani --janiproperty --constants N=4,C=6 --exact --timemem"
 					},
-					"note": "Storm/exact"
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-6.2018-10-03.json",
+					"date": "2018-10-03"
 				}
 			]
 		},
@@ -346,12 +538,34 @@
 				"TIME_BOUND": 5
 			},
 			"files": [
-				"dpm.jani"
+				"dpm.jani",
+				"dpm.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 356481
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 426465,
+					"transitions": 1285956,
+					"choices": 964467,
+					"initial-states": 1,
+					"markovian-states": 347733,
+					"max-branching": 5,
+					"min-nonzero-probability": 0.060014461316,
+					"distinct-probabilities": 45,
+					"rate-ratio": 24.69879518072289,
+					"sccs": 1,
+					"max-scc-size": 426465,
+					"mecs": 1,
+					"max-mec-size": 426465,
+					"states-in-mecs": 426465,
+					"bfs-depth": 70
 				}
 			],
 			"reference-results": [
@@ -381,12 +595,34 @@
 				"TIME_BOUND": 25
 			},
 			"files": [
-				"dpm.jani"
+				"dpm.jani",
+				"dpm.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 356426
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 426465,
+					"transitions": 1285956,
+					"choices": 964467,
+					"initial-states": 1,
+					"markovian-states": 347733,
+					"max-branching": 5,
+					"min-nonzero-probability": 0.060014461316,
+					"distinct-probabilities": 45,
+					"rate-ratio": 24.69879518072289,
+					"sccs": 1,
+					"max-scc-size": 426465,
+					"mecs": 1,
+					"max-mec-size": 426465,
+					"states-in-mecs": 426465,
+					"bfs-depth": 70
 				}
 			]
 		},
@@ -398,9 +634,10 @@
 				"TIME_BOUND": 100
 			},
 			"files": [
-				"dpm.jani"
+				"dpm.jani",
+				"dpm.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 356426
@@ -408,6 +645,27 @@
 				{
 					"tool": "Storm",
 					"states": 426465
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 426465,
+					"transitions": 1285956,
+					"choices": 964467,
+					"initial-states": 1,
+					"markovian-states": 347733,
+					"max-branching": 5,
+					"min-nonzero-probability": 0.060014461316,
+					"distinct-probabilities": 45,
+					"rate-ratio": 24.69879518072289,
+					"sccs": 1,
+					"max-scc-size": 426465,
+					"mecs": 1,
+					"max-mec-size": 426465,
+					"states-in-mecs": 426465,
+					"bfs-depth": 70
 				}
 			],
 			"reference-results": [
@@ -423,9 +681,13 @@
 						"name": "Storm",
 						"variant": [
 							"exact"
-						]
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani dpm.jani --janiproperty --constants N=4,C=8 --exact --timemem"
 					},
-					"note": "Storm/exact"
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-8.2018-10-03.json",
+					"date": "2018-10-03"
 				},
 				{
 					"property": "PmaxQueuesFull",
@@ -435,9 +697,13 @@
 						"name": "Storm",
 						"variant": [
 							"exact"
-						]
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani dpm.jani --janiproperty --constants N=4,C=8 --exact --timemem"
 					},
-					"note": "Storm/exact"
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-8.2018-10-03.json",
+					"date": "2018-10-03"
 				},
 				{
 					"property": "PminQueue1Full",
@@ -451,9 +717,13 @@
 						"name": "Storm",
 						"variant": [
 							"exact"
-						]
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani dpm.jani --janiproperty --constants N=4,C=8 --exact --timemem"
 					},
-					"note": "Storm/exact"
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-8.2018-10-03.json",
+					"date": "2018-10-03"
 				},
 				{
 					"property": "PmaxQueue1Full",
@@ -463,9 +733,13 @@
 						"name": "Storm",
 						"variant": [
 							"exact"
-						]
+						],
+						"version": "1.2.4 (dev)",
+						"command": "storm --jani dpm.jani --janiproperty --constants N=4,C=8 --exact --timemem"
 					},
-					"note": "Storm/exact"
+					"note": "Storm/exact",
+					"run": "results/Storm.exact.4-8.2018-10-03.json",
+					"date": "2018-10-03"
 				}
 			]
 		},
@@ -477,12 +751,34 @@
 				"TIME_BOUND": 5
 			},
 			"files": [
-				"dpm.jani"
+				"dpm.jani",
+				"dpm.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 1415532
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 1640625,
+					"transitions": 5025000,
+					"choices": 3665625,
+					"initial-states": 1,
+					"markovian-states": 1359375,
+					"max-branching": 7,
+					"min-nonzero-probability": 0.0355765109301,
+					"distinct-probabilities": 70,
+					"rate-ratio": 36.14457831325301,
+					"sccs": 1,
+					"max-scc-size": 1640625,
+					"mecs": 1,
+					"max-mec-size": 1640625,
+					"states-in-mecs": 1640625,
+					"bfs-depth": 54
 				}
 			]
 		},
@@ -494,12 +790,24 @@
 				"TIME_BOUND": 5
 			},
 			"files": [
-				"dpm.jani"
+				"dpm.jani",
+				"dpm.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 10537989
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 12353145,
+					"transitions": 38723328,
+					"choices": 28487865,
+					"initial-states": 1,
+					"markovian-states": 10235463
 				}
 			],
 			"reference-results": [
@@ -532,9 +840,10 @@
 				"TIME_BOUND": 5
 			},
 			"files": [
-				"dpm.jani"
+				"dpm.jani",
+				"dpm.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 47298156
@@ -549,9 +858,10 @@
 				"TIME_BOUND": 5
 			},
 			"files": [
-				"dpm.jani"
+				"dpm.jani",
+				"dpm.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 52265486
@@ -566,9 +876,10 @@
 				"TIME_BOUND": 5
 			},
 			"files": [
-				"dpm.jani"
+				"dpm.jani",
+				"dpm.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"note": "mcsta (disk-based)",
@@ -584,9 +895,10 @@
 				"TIME_BOUND": 5
 			},
 			"files": [
-				"dpm.jani"
+				"dpm.jani",
+				"dpm.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"note": "mcsta (disk-based)",
@@ -597,41 +909,24 @@
 	],
 	"runs": [
 		{
-			"file": "results/mcsta.4-4-5.2018-10-24.json",
-			"instance": "dpm.4-4-5"
-		},
-		{
-			"file": "results/mcsta.4-6-5.2018-10-24.json",
-			"instance": null
-		},
-		{
 			"file": "results/mcsta.4-8-5.2018-10-24.json",
-			"instance": "dpm.4-8-5",
-			"reference": true
-		},
-		{
-			"file": "results/mcsta.6-6-5.2018-10-24.json",
-			"instance": "dpm.6-6-5"
+			"instance": "dpm.4-8-5"
 		},
 		{
 			"file": "results/Storm.exact.4-4.2018-10-03.json",
-			"instance": null,
-			"reference": true
+			"instance": "dpm.4-4-5"
 		},
 		{
 			"file": "results/Storm.exact.4-6.2018-10-03.json",
-			"instance": null,
-			"reference": true
+			"instance": "dpm.4-6-100"
 		},
 		{
 			"file": "results/Storm.exact.4-8.2018-10-03.json",
-			"instance": null,
-			"reference": true
+			"instance": "dpm.4-8-100"
 		},
 		{
 			"file": "results/Storm.sound.6-6-5.2018-12-03.json",
-			"instance": "dpm.6-6-5",
-			"reference": true
+			"instance": "dpm.6-6-5"
 		}
 	]
 }

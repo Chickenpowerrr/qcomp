@@ -1,0 +1,57 @@
+action a, b;
+
+// must be at least 7
+const int D;
+const int SPLITS = floor(pow(2, floor(D / 6)));
+
+bool finished = false;
+
+transient real r1, r2, r3, r4, r5, r6;
+int total = 0;
+
+property "Pareto0" = multi(Xmax(S(r1), finished), Xmax(S(r2), finished), Xmax(S(r3), finished), Xmax(S(r4), finished), Xmax(S(r5), finished), Xmax(S(r6), finished));
+
+process State(int state, int depth) {
+    alt {
+        :: when(depth < D) alt {
+            :: a; palt {
+                :1: State(2 * state, depth + 1)
+                :0: State(2 * state + 1, depth + 1)
+            }
+            :: b; palt {
+                :0: State(2 * state, depth + 1)
+                :1: State(2 * state + 1, depth + 1)
+            }
+        }
+        :: when(depth >= D) {= finished = true, 1: total = (floor((state - pow(2, D-1)) / pow(SPLITS, 0)) % SPLITS)
+                                                          + (floor((state - pow(2, D-1)) / pow(SPLITS, 1)) % SPLITS)
+                                                          + (floor((state - pow(2, D-1)) / pow(SPLITS, 2)) % SPLITS)
+                                                          + (floor((state - pow(2, D-1)) / pow(SPLITS, 3)) % SPLITS)
+                                                          + (floor((state - pow(2, D-1)) / pow(SPLITS, 4)) % SPLITS)
+                                                          + (floor((state - pow(2, D-1)) / pow(SPLITS, 5)) % SPLITS),
+                                                2: r1 = total > 0 ? sqrt((floor((state - pow(2, D-1)) / pow(SPLITS, 0)) % SPLITS) / total) : 0,
+                                                2: r2 = total > 0 ? sqrt((floor((state - pow(2, D-1)) / pow(SPLITS, 1)) % SPLITS) / total) : 0,
+                                                2: r3 = total > 0 ? sqrt((floor((state - pow(2, D-1)) / pow(SPLITS, 2)) % SPLITS) / total) : 0,
+                                                2: r4 = total > 0 ? sqrt((floor((state - pow(2, D-1)) / pow(SPLITS, 3)) % SPLITS) / total) : 0,
+                                                2: r5 = total > 0 ? sqrt((floor((state - pow(2, D-1)) / pow(SPLITS, 4)) % SPLITS) / total) : 0,
+                                                2: r6 = total > 0 ? sqrt((floor((state - pow(2, D-1)) / pow(SPLITS, 5)) % SPLITS) / total) : 0 =}; Finished()
+    }
+
+//        :: when(depth >= D) {= finished = true, r1 = (floor(state - pow(2, D-1)) % SPLITS) / SPLITS,
+//                                                r2 = (floor((state - pow(2, D-1)) / SPLITS) % SPLITS) / SPLITS,
+//                                                r3 = (floor((state - pow(2, D-1)) / pow(SPLITS, 2)) % SPLITS) / SPLITS,
+//                                                r4 = (floor((state - pow(2, D-1)) / pow(SPLITS, 3)) % SPLITS) / SPLITS,
+//                                                r5 = (floor((state - pow(2, D-1)) / pow(SPLITS, 4)) % SPLITS) / SPLITS,
+//                                                r6 = 1 - (floor(state - pow(2, D-1)) % SPLITS) / SPLITS
+//                                                       - (floor((state - pow(2, D-1)) / SPLITS) % SPLITS) / SPLITS
+//                                                       - (floor((state - pow(2, D-1)) / pow(SPLITS, 2)) % SPLITS) / SPLITS
+//                                                       - (floor((state - pow(2, D-1)) / pow(SPLITS, 3)) % SPLITS) / SPLITS
+//                                                       - (floor((state - pow(2, D-1)) / pow(SPLITS, 4)) % SPLITS) / SPLITS =}; Finished()
+//    }
+}
+
+process Finished() {
+   tau; Finished()
+}
+
+State(1, 1)

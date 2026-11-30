@@ -1,0 +1,586 @@
+{
+	"jani-version": 1,
+	"name": "model",
+	"type": "mdp",
+	"features": [
+		"derived-operators",
+		"multi-objective-properties"
+	],
+	"actions": [
+		{
+			"name": "a"
+		},
+		{
+			"name": "b"
+		}
+	],
+	"constants": [
+		{
+			"name": "D",
+			"type": "int"
+		}
+	],
+	"variables": [
+		{
+			"name": "finished",
+			"type": "bool",
+			"initial-value": false
+		},
+		{
+			"name": "a",
+			"type": "real",
+			"transient": true,
+			"initial-value": 0
+		},
+		{
+			"name": "b",
+			"type": "real",
+			"transient": true,
+			"initial-value": 0
+		}
+	],
+	"automata": [
+		{
+			"name": "State",
+			"locations": [
+				{
+					"name": "loc_1"
+				},
+				{
+					"name": "loc_15"
+				},
+				{
+					"name": "loc_10"
+				},
+				{
+					"name": "loc_17"
+				},
+				{
+					"name": "loc_7"
+				},
+				{
+					"name": "loc_16"
+				}
+			],
+			"initial-locations": [
+				"loc_1"
+			],
+			"variables": [
+				{
+					"name": "state",
+					"type": "int",
+					"initial-value": 1
+				},
+				{
+					"name": "depth",
+					"type": "int",
+					"initial-value": 1
+				}
+			],
+			"edges": [
+				{
+					"location": "loc_1",
+					"action": "a",
+					"guard": {
+						"exp": {
+							"op": "<",
+							"left": "depth",
+							"right": "D"
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_7"
+						}
+					]
+				},
+				{
+					"location": "loc_1",
+					"action": "b",
+					"guard": {
+						"exp": {
+							"op": "<",
+							"left": "depth",
+							"right": "D"
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_10"
+						}
+					]
+				},
+				{
+					"location": "loc_1",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "depth",
+							"right": "D"
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_15",
+							"assignments": [
+								{
+									"ref": "finished",
+									"value": true
+								},
+								{
+									"ref": "a",
+									"value": {
+										"op": "-",
+										"left": {
+											"op": "/",
+											"left": "state",
+											"right": {
+												"op": "pow",
+												"left": 2,
+												"right": {
+													"op": "-",
+													"left": "D",
+													"right": 1
+												}
+											}
+										},
+										"right": 1
+									}
+								},
+								{
+									"ref": "b",
+									"value": {
+										"op": "-",
+										"left": 1,
+										"right": {
+											"op": "pow",
+											"left": {
+												"op": "-",
+												"left": {
+													"op": "/",
+													"left": "state",
+													"right": {
+														"op": "pow",
+														"left": 2,
+														"right": {
+															"op": "-",
+															"left": "D",
+															"right": 1
+														}
+													}
+												},
+												"right": 1
+											},
+											"right": 2
+										}
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_15",
+					"destinations": [
+						{
+							"location": "loc_15"
+						}
+					]
+				},
+				{
+					"location": "loc_10",
+					"destinations": [
+						{
+							"location": "loc_16",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "state",
+									"value": {
+										"op": "*",
+										"left": 2,
+										"right": "state"
+									}
+								},
+								{
+									"ref": "depth",
+									"value": {
+										"op": "+",
+										"left": "depth",
+										"right": 1
+									}
+								}
+							]
+						},
+						{
+							"location": "loc_17",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 9,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "state",
+									"value": {
+										"op": "+",
+										"left": {
+											"op": "*",
+											"left": 2,
+											"right": "state"
+										},
+										"right": 1
+									}
+								},
+								{
+									"ref": "depth",
+									"value": {
+										"op": "+",
+										"left": "depth",
+										"right": 1
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_17",
+					"action": "a",
+					"guard": {
+						"exp": {
+							"op": "<",
+							"left": "depth",
+							"right": "D"
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_7"
+						}
+					]
+				},
+				{
+					"location": "loc_17",
+					"action": "b",
+					"guard": {
+						"exp": {
+							"op": "<",
+							"left": "depth",
+							"right": "D"
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_10"
+						}
+					]
+				},
+				{
+					"location": "loc_17",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "depth",
+							"right": "D"
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_15",
+							"assignments": [
+								{
+									"ref": "finished",
+									"value": true
+								},
+								{
+									"ref": "a",
+									"value": {
+										"op": "-",
+										"left": {
+											"op": "/",
+											"left": "state",
+											"right": {
+												"op": "pow",
+												"left": 2,
+												"right": {
+													"op": "-",
+													"left": "D",
+													"right": 1
+												}
+											}
+										},
+										"right": 1
+									}
+								},
+								{
+									"ref": "b",
+									"value": {
+										"op": "-",
+										"left": 1,
+										"right": {
+											"op": "pow",
+											"left": {
+												"op": "-",
+												"left": {
+													"op": "/",
+													"left": "state",
+													"right": {
+														"op": "pow",
+														"left": 2,
+														"right": {
+															"op": "-",
+															"left": "D",
+															"right": 1
+														}
+													}
+												},
+												"right": 1
+											},
+											"right": 2
+										}
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_7",
+					"destinations": [
+						{
+							"location": "loc_16",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 4,
+									"right": 5
+								}
+							},
+							"assignments": [
+								{
+									"ref": "state",
+									"value": {
+										"op": "*",
+										"left": 2,
+										"right": "state"
+									}
+								},
+								{
+									"ref": "depth",
+									"value": {
+										"op": "+",
+										"left": "depth",
+										"right": 1
+									}
+								}
+							]
+						},
+						{
+							"location": "loc_17",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 5
+								}
+							},
+							"assignments": [
+								{
+									"ref": "state",
+									"value": {
+										"op": "+",
+										"left": {
+											"op": "*",
+											"left": 2,
+											"right": "state"
+										},
+										"right": 1
+									}
+								},
+								{
+									"ref": "depth",
+									"value": {
+										"op": "+",
+										"left": "depth",
+										"right": 1
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"location": "loc_16",
+					"action": "a",
+					"guard": {
+						"exp": {
+							"op": "<",
+							"left": "depth",
+							"right": "D"
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_7"
+						}
+					]
+				},
+				{
+					"location": "loc_16",
+					"action": "b",
+					"guard": {
+						"exp": {
+							"op": "<",
+							"left": "depth",
+							"right": "D"
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_10"
+						}
+					]
+				},
+				{
+					"location": "loc_16",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "depth",
+							"right": "D"
+						}
+					},
+					"destinations": [
+						{
+							"location": "loc_15",
+							"assignments": [
+								{
+									"ref": "finished",
+									"value": true
+								},
+								{
+									"ref": "a",
+									"value": {
+										"op": "-",
+										"left": {
+											"op": "/",
+											"left": "state",
+											"right": {
+												"op": "pow",
+												"left": 2,
+												"right": {
+													"op": "-",
+													"left": "D",
+													"right": 1
+												}
+											}
+										},
+										"right": 1
+									}
+								},
+								{
+									"ref": "b",
+									"value": {
+										"op": "-",
+										"left": 1,
+										"right": {
+											"op": "pow",
+											"left": {
+												"op": "-",
+												"left": {
+													"op": "/",
+													"left": "state",
+													"right": {
+														"op": "pow",
+														"left": 2,
+														"right": {
+															"op": "-",
+															"left": "D",
+															"right": 1
+														}
+													}
+												},
+												"right": 1
+											},
+											"right": 2
+										}
+									}
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	],
+	"system": {
+		"elements": [
+			{
+				"automaton": "State"
+			}
+		],
+		"syncs": [
+			{
+				"synchronise": [
+					"a"
+				],
+				"result": "a"
+			},
+			{
+				"synchronise": [
+					"b"
+				],
+				"result": "b"
+			}
+		]
+	},
+	"properties": [
+		{
+			"name": "pareto",
+			"expression": {
+				"op": "filter",
+				"fun": "values",
+				"states": {
+					"op": "initial"
+				},
+				"values": {
+					"op": "Multi",
+					"type": "tradeoff",
+					"properties": [
+						{
+							"exp": {
+								"op": "Emax",
+								"exp": "a",
+								"accumulate": [
+									"steps"
+								],
+								"reach": "finished"
+							},
+							"opt": "max"
+						},
+						{
+							"exp": {
+								"op": "Emax",
+								"exp": "b",
+								"accumulate": [
+									"steps"
+								],
+								"reach": "finished"
+							},
+							"opt": "max"
+						}
+					]
+				}
+			}
+		}
+	]
+}

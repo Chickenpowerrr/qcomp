@@ -1,0 +1,147 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "puddle-world-hansen",
+	"name": "Puddle World (Hansen Track)",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-11-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-11-10",
+			"notes": "Imported from the multi-objective SMC artifact."
+		}
+	],
+	"authors": [
+		{
+			"name": "Pedro R. D'Argenio"
+		},
+		{
+			"name": "Arnd Hartmanns"
+		},
+		{
+			"name": "Patrick Wienhöft"
+		},
+		{
+			"name": "Mark van Wijk"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"source": "https://doi.org/10.48550/arXiv.2511.13460",
+	"description": "A racetrack [1] in which the car has to reach the goal with limited `Fuel´, made multi-objective with the puddle-world reward scheme [2]: minimise the (normalised) number of steps and the (normalised) time spent in puddles. Modelled in Modest for multi-objective statistical model checking [0].",
+	"references": [
+		"https://doi.org/10.1038/scientificamerican0173-108",
+		"https://proceedings.neurips.cc/paper_files/paper/1994/hash/ef50c335cca9f340bde656363ebd02fd-Abstract.html"
+	],
+	"notes": "multi-objective RL environment",
+	"original": {
+		"language": "Modest"
+	},
+	"groups": [
+		"domain:planning",
+		"family:puddle-world",
+		"language:modest",
+		"suite:mo-rl-environments",
+		"suite:mo-smc-2026"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "Fuel",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Model parameter Fuel"
+		}
+	],
+	"properties": [
+		{
+			"name": "pareto",
+			"type": "multi-objective",
+			"description": "Pareto front of expected accumulated s / Fuel (minimise), expected accumulated puddleScore / Fuel (minimise).",
+			"objectives": [
+				{
+					"description": "expected accumulated s / Fuel",
+					"direction": "min"
+				},
+				{
+					"description": "expected accumulated puddleScore / Fuel",
+					"direction": "min"
+				}
+			]
+		}
+	],
+	"files": [
+		{
+			"file": "puddle-world-hansen.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:arrays",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"pareto"
+			],
+			"original": {
+				"language": "Modest",
+				"files": [
+					"puddle-world-hansen.modest"
+				]
+			},
+			"note": "JANI file from the artifact (converted from the Modest model by the authors); the Pareto property was added from the Modest model's property 'Pareto0'."
+		}
+	],
+	"instances": [
+		{
+			"id": "puddle-world-hansen.80",
+			"parameters": {
+				"Fuel": 80
+			},
+			"files": [
+				"puddle-world-hansen.jani"
+			],
+			"reference-results": [
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								0.1478358770999999,
+								0.4692679856995099
+							],
+							[
+								0.18055345580000015,
+								0.0
+							]
+						]
+					},
+					"method": "claimed",
+					"date": "2026-06-22",
+					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+				}
+			]
+		},
+		{
+			"id": "puddle-world-hansen.500",
+			"parameters": {
+				"Fuel": 500
+			},
+			"files": [
+				"puddle-world-hansen.jani"
+			]
+		},
+		{
+			"id": "puddle-world-hansen.1000",
+			"parameters": {
+				"Fuel": 1000
+			},
+			"files": [
+				"puddle-world-hansen.jani"
+			]
+		}
+	]
+}

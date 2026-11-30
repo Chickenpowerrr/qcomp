@@ -16,10 +16,27 @@ from qvbs_common import (QVBS_ROOT, load_json, dump_json, read_version, model_id
 MODEL_SUMMARY_KEYS = ["id", "name", "formalism", "version", "date"]
 
 
-def file_entry(model_path, f):
+def published_size(path):
+	"""Size of a file as stored in the repository. Git keeps text files with LF line endings but may check them out with
+	CRLF (core.autocrlf, .gitattributes 'text=auto'), so CRLF is counted as LF in text files. Like Git, a file with a
+	zero byte in its first 8000 bytes counts as binary and keeps its size."""
+	with open(path, "rb") as f:
+		data = f.read()
+	return len(data) if b"\0" in data[:8000] else len(data) - data.count(b"\r\n")
+
+
+def file_sizes(model_dir):
+	"""Published sizes of the files directly in a model folder (model files, originals, property files)."""
+	return {name: published_size(os.path.join(model_dir, name)) for name in sorted(os.listdir(model_dir))
+		if os.path.isfile(os.path.join(model_dir, name))}
+
+
+def file_entry(model_path, f, sizes):
 	e = {}
 	if "file" in f:
 		e["path"] = model_path + "/" + f["file"]
+		if f["file"] in sizes:
+			e["size"] = sizes[f["file"]]
 	else:
 		e["url"] = f["link"]["url"]
 		for k in ("sha256", "size"):
@@ -50,6 +67,7 @@ def build(root):
 		open_params = [p["name"] for p in m["parameters"] if p["kind"] == "open"]
 		prop_types = {p["name"]: p["type"] for p in m["properties"]}
 		files_by_key = {file_key(f): f for f in m["files"]}
+		sizes = file_sizes(os.path.join(root, "models", mid))
 
 		summary = {k: m[k] for k in MODEL_SUMMARY_KEYS if k in m}
 		summary["path"] = path
@@ -62,6 +80,7 @@ def build(root):
 		summary["parameters"] = m["parameters"]
 		summary["properties"] = m["properties"]
 		summary["instances"] = [i["id"] for i in m["instances"]]
+		summary["file-sizes"] = sizes
 		models.append(summary)
 
 		for inst in m["instances"]:
@@ -86,9 +105,9 @@ def build(root):
 			opv = {k: v for k, v in inst["parameters"].items() if k in open_params}
 			if opv:
 				e["open-parameters"] = opv
-			e["files"] = [file_entry(path, f) for f in ifiles]
-			if inst.get("statistics"):
-				e["statistics"] = inst["statistics"]
+			e["files"] = [file_entry(path, f, sizes) for f in ifiles]
+			if inst.get("characteristics"):
+				e["characteristics"] = inst["characteristics"]
 			e["properties"] = props
 			instances.append(e)
 

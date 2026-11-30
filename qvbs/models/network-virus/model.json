@@ -1,0 +1,467 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "network-virus",
+	"name": "Network Virus Infection",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2025-11-13",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2025-11-13",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Marta Kwiatkowska"
+		},
+		{
+			"name": "Gethin Norman"
+		},
+		{
+			"name": "David Parker"
+		},
+		{
+			"name": "Maria Grazia Vigliotti"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"source": "https://github.com/tquatmann/qcomp23-multi/tree/main/models/sen",
+	"description": "This model was part of the multi-objective benchmarking suite for QComp 2023 [0]. We consider a network and model how a virus can spread through it. See [1] for more details",
+	"references": [
+		"http://prismmodelchecker.org/casestudies/virus.php"
+	],
+	"notes": "QComp 2023 multi-objective benchmark",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:security",
+		"family:virus",
+		"language:prism",
+		"suite:qcomp-2023-multi",
+		"suite:sound-mo-pmc-2026"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"description": "The width and height of the network",
+			"type": "positive integer"
+		}
+	],
+	"properties": [
+		{
+			"name": "qual1",
+			"description": "Whether it is possible to obtain a given presence of the virus given th minimum frequency of virus cleans.",
+			"type": "multi-objective",
+			"objectives": [
+				{
+					"description": "≥ objective",
+					"direction": "max"
+				},
+				{
+					"description": "≥ objective",
+					"direction": "max"
+				}
+			]
+		},
+		{
+			"name": "qual2",
+			"description": "Whether it is possible to obtain a given presence of the virus given th minimum frequency of virus cleans.",
+			"type": "multi-objective",
+			"objectives": [
+				{
+					"description": "≥ objective",
+					"direction": "max"
+				},
+				{
+					"description": "≥ objective",
+					"direction": "max"
+				}
+			]
+		},
+		{
+			"name": "quant",
+			"description": "The maximum presence of the virus given that the minimum frequency of virus cleans.",
+			"type": "multi-objective",
+			"objectives": [
+				{
+					"description": "Smax objective",
+					"direction": "max"
+				},
+				{
+					"description": "≥ objective",
+					"direction": "max"
+				}
+			]
+		},
+		{
+			"name": "pareto",
+			"description": "The tradeoff between maximising the spread of the virus through the network and maximising the cleaning of the virus.",
+			"type": "multi-objective",
+			"objectives": [
+				{
+					"description": "Smax objective",
+					"direction": "max"
+				},
+				{
+					"description": "Smax objective",
+					"direction": "max"
+				}
+			]
+		}
+	],
+	"files": [
+		{
+			"file": "network-virus.2.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:state-exit-rewards",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"qual1",
+				"qual2",
+				"quant",
+				"pareto"
+			],
+			"file-parameter-values": {
+				"N": 2
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"network-virus.2.prism",
+					"network-virus.2.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.11.1 (dev)",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism network-virus.2.prism --prop network-virus.2.props --tojani network-virus.2.jani"
+			}
+		},
+		{
+			"file": "network-virus.3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:state-exit-rewards",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"qual1",
+				"qual2",
+				"quant",
+				"pareto"
+			],
+			"file-parameter-values": {
+				"N": 3
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"network-virus.3.prism",
+					"network-virus.3.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.11.1 (dev)",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism network-virus.3.prism --prop network-virus.3.props --tojani network-virus.3.jani"
+			}
+		},
+		{
+			"file": "network-virus.4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:state-exit-rewards",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"qual1",
+				"qual2",
+				"quant",
+				"pareto"
+			],
+			"file-parameter-values": {
+				"N": 4
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"network-virus.4.prism",
+					"network-virus.4.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "1.11.1 (dev)",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism network-virus.4.prism --prop network-virus.4.props --tojani network-virus.4.jani"
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "network-virus.2",
+			"parameters": {
+				"N": 2
+			},
+			"files": [
+				"network-virus.2.jani"
+			],
+			"reference-results": [
+				{
+					"property": "qual1",
+					"value": true,
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/network-virus/network-virus.2.jani --janiproperty qual1 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Storm's result, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "qual2",
+					"value": false,
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/network-virus/network-virus.2.jani --janiproperty qual2 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Storm's result, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "quant",
+					"value": 3.271428025,
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/network-virus/network-virus.2.jani --janiproperty quant --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Storm's result, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								3.999999956,
+								0.0
+							],
+							[
+								3.170731505,
+								0.1707316619
+							],
+							[
+								3.170730964,
+								0.1707316627
+							],
+							[
+								1.170731663,
+								0.1707316628
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/network-virus/network-virus.2.jani --janiproperty pareto --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 80,
+					"transitions": 569,
+					"choices": 393,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.3,
+					"distinct-probabilities": 4,
+					"sccs": 2,
+					"max-scc-size": 79,
+					"mecs": 2,
+					"max-mec-size": 65,
+					"states-in-mecs": 66,
+					"bfs-depth": 7
+				}
+			]
+		},
+		{
+			"id": "network-virus.3",
+			"parameters": {
+				"N": 3
+			},
+			"files": [
+				"network-virus.3.jani"
+			],
+			"reference-results": [
+				{
+					"property": "qual1",
+					"value": true,
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/network-virus/network-virus.3.jani --janiproperty qual1 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Storm's result, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "qual2",
+					"value": false,
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/network-virus/network-virus.3.jani --janiproperty qual2 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Storm's result, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "quant",
+					"value": 8.170730774,
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/network-virus/network-virus.3.jani --janiproperty quant --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Storm's result, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "pareto",
+					"value": {
+						"points": [
+							[
+								3.170731663,
+								0.1707316604
+							],
+							[
+								8.170731653,
+								0.1707316535
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e6-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/network-virus/network-virus.3.jani --janiproperty pareto --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-10",
+					"note": "compute_characteristics.py",
+					"states": 19682,
+					"transitions": 282106,
+					"choices": 170578,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.3,
+					"distinct-probabilities": 4,
+					"sccs": 2,
+					"max-scc-size": 19681,
+					"mecs": 2,
+					"max-mec-size": 19171,
+					"states-in-mecs": 19172,
+					"bfs-depth": 22
+				}
+			]
+		},
+		{
+			"id": "network-virus.4",
+			"parameters": {
+				"N": 4
+			},
+			"files": [
+				"network-virus.4.jani"
+			]
+		}
+	]
+}

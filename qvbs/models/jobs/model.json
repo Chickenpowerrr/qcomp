@@ -33,7 +33,8 @@
 	},
 	"groups": [
 		"domain:scheduling",
-		"language:prism-ma"
+		"language:prism-ma",
+		"suite:sound-mo-pmc-2026"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -65,6 +66,25 @@
 			"name": "prhalfdone",
 			"description": "The maximal probability that half of the jobs are finished within `N´/(4`K´) time units.",
 			"type": "prob-reach-time-bounded"
+		},
+		{
+			"name": "multi",
+			"type": "multi-objective",
+			"description": "The tradeoff between `completiontime´, `avgtime´, and `prhalfdone´.",
+			"objectives": [
+				{
+					"property": "completiontime",
+					"direction": "min"
+				},
+				{
+					"property": "avgtime",
+					"direction": "max"
+				},
+				{
+					"property": "prhalfdone",
+					"direction": "max"
+				}
+			]
 		}
 	],
 	"files": [
@@ -157,6 +177,69 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv --prism jobs.15-3.ma --tojani jobs.15-3.jani --prop jobs.csl --globalvars --standard-compliant"
 			}
+		},
+		{
+			"file": "jobs.5-2.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"completiontime",
+				"avgtime",
+				"prhalfdone",
+				"multi"
+			],
+			"file-parameter-values": {
+				"N": 5,
+				"K": 2
+			},
+			"note": "The FM 2026 artifact's version of jobs.5-2.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from jobs.5-2.jani."
+		},
+		{
+			"file": "jobs.10-3.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"completiontime",
+				"avgtime",
+				"prhalfdone",
+				"multi"
+			],
+			"file-parameter-values": {
+				"N": 10,
+				"K": 3
+			},
+			"note": "The FM 2026 artifact's version of jobs.10-3.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from jobs.10-3.jani."
+		},
+		{
+			"file": "jobs.15-3.multi.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"completiontime",
+				"avgtime",
+				"prhalfdone",
+				"multi"
+			],
+			"file-parameter-values": {
+				"N": 15,
+				"K": 3
+			},
+			"note": "The FM 2026 artifact's version of jobs.15-3.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from jobs.15-3.jani."
 		}
 	],
 	"instances": [
@@ -167,12 +250,34 @@
 				"K": 2
 			},
 			"files": [
-				"jobs.5-2.jani"
+				"jobs.5-2.jani",
+				"jobs.5-2.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 117
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 117,
+					"transitions": 251,
+					"choices": 171,
+					"initial-states": 1,
+					"markovian-states": 86,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.25,
+					"distinct-probabilities": 8,
+					"rate-ratio": 6.0,
+					"sccs": 117,
+					"max-scc-size": 1,
+					"mecs": 1,
+					"max-mec-size": 1,
+					"states-in-mecs": 1,
+					"bfs-depth": 10
 				}
 			],
 			"reference-results": [
@@ -215,6 +320,307 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.5-2.2018-10-03.json",
 					"date": "2018-10-03"
+				},
+				{
+					"property": "multi",
+					"value": {
+						"points": [
+							[
+								1.732856141,
+								0.7678775839,
+								0.6053997694
+							],
+							[
+								1.616529513,
+								0.8814876113,
+								0.4319058845
+							],
+							[
+								1.6,
+								0.9,
+								0.3778868793
+							],
+							[
+								1.658714489,
+								0.8609008115,
+								0.500384424
+							],
+							[
+								1.606870037,
+								0.8897282716,
+								0.4034688665
+							],
+							[
+								1.609869772,
+								0.8876374505,
+								0.4134428071
+							],
+							[
+								1.730246662,
+								0.801187867,
+								0.5874503635
+							],
+							[
+								1.739344558,
+								0.7640788402,
+								0.609828941
+							],
+							[
+								1.63804098,
+								0.8637201815,
+								0.4734265769
+							],
+							[
+								1.73804942,
+								0.7647267404,
+								0.6094913742
+							],
+							[
+								1.617803056,
+								0.8948765113,
+								0.4177205729
+							],
+							[
+								1.640349694,
+								0.8723287924,
+								0.4710723203
+							],
+							[
+								1.635861079,
+								0.8811330809,
+								0.4537174302
+							],
+							[
+								1.615659931,
+								0.8955064657,
+								0.4141570561
+							],
+							[
+								1.654619094,
+								0.8668397915,
+								0.4878299704
+							],
+							[
+								1.623627554,
+								0.8750869696,
+								0.4471822262
+							],
+							[
+								1.726986705,
+								0.8037219517,
+								0.5848694515
+							],
+							[
+								1.613587058,
+								0.8960512817,
+								0.4107101305
+							],
+							[
+								1.613255724,
+								0.8839065849,
+								0.4234243299
+							],
+							[
+								1.663145647,
+								0.857097746,
+								0.507203232
+							],
+							[
+								1.648393497,
+								0.8620857514,
+								0.4894114748
+							],
+							[
+								1.637036521,
+								0.8680304092,
+								0.4708806868
+							],
+							[
+								1.661376942,
+								0.8588237972,
+								0.5044457383
+							],
+							[
+								1.729721612,
+								0.7691563624,
+								0.6021874899
+							],
+							[
+								1.623811458,
+								0.8796891739,
+								0.4447377901
+							],
+							[
+								1.727611165,
+								0.8028895723,
+								0.5857891367
+							],
+							[
+								1.638219693,
+								0.8707249207,
+								0.4707051809
+							],
+							[
+								1.658796999,
+								0.858280023,
+								0.5030002709
+							],
+							[
+								1.740603392,
+								0.7629465269,
+								0.6098835296
+							],
+							[
+								1.726789105,
+								0.7701596832,
+								0.59891304
+							],
+							[
+								1.619583721,
+								0.8857233052,
+								0.432564102
+							],
+							[
+								1.649153879,
+								0.8604149915,
+								0.4908222568
+							],
+							[
+								1.631228734,
+								0.8689398784,
+								0.461484951
+							],
+							[
+								1.719286499,
+								0.772502997,
+								0.5892920208
+							],
+							[
+								1.645935353,
+								0.8745934718,
+								0.4697666675
+							],
+							[
+								1.613871108,
+								0.8874964363,
+								0.4221020087
+							],
+							[
+								1.608849067,
+								0.8962157868,
+								0.4024318999
+							],
+							[
+								1.663489768,
+								0.8570663561,
+								0.5073229217
+							],
+							[
+								1.653584083,
+								0.8592606023,
+								0.4968962735
+							],
+							[
+								1.650977456,
+								0.863988327,
+								0.4908571458
+							],
+							[
+								1.627621137,
+								0.886747904,
+								0.4389715965
+							],
+							[
+								1.603073028,
+								0.8989756573,
+								0.3874888939
+							],
+							[
+								1.621433732,
+								0.8938501479,
+								0.4221826206
+							],
+							[
+								1.721542473,
+								0.771516041,
+								0.5923492095
+							],
+							[
+								1.608967679,
+								0.8973979747,
+								0.4008593038
+							],
+							[
+								1.647231203,
+								0.871101035,
+								0.4776112049
+							],
+							[
+								1.619927337,
+								0.8776409161,
+								0.439974403
+							],
+							[
+								1.725920025,
+								0.8038420717,
+								0.5842670782
+							],
+							[
+								1.717305159,
+								0.7731918492,
+								0.5865391712
+							],
+							[
+								1.722597579,
+								0.8049515589,
+								0.5811479665
+							],
+							[
+								1.731206137,
+								0.7678373114,
+								0.6038959571
+							],
+							[
+								1.662295667,
+								0.8572424387,
+								0.5065437951
+							],
+							[
+								1.735414156,
+								0.7665202315,
+								0.6077616379
+							],
+							[
+								1.723675457,
+								0.7706760634,
+								0.5951421739
+							],
+							[
+								1.625777064,
+								0.8827440743,
+								0.4434961361
+							],
+							[
+								1.618959637,
+								0.893542573,
+								0.4210308212
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 0.001
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e3-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --prism $MDPMC_DIR/qcomp/benchmarks/ma/jobs/jobs.5-2.ma --prop $MDPMC_DIR/qcomp/benchmarks/ma/jobs/jobs.csl multi --multiobjective:precision 1e-3 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-3, absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -225,12 +631,34 @@
 				"K": 3
 			},
 			"files": [
-				"jobs.10-3.jani"
+				"jobs.10-3.jani",
+				"jobs.10-3.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 16439
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 16439,
+					"transitions": 61596,
+					"choices": 30831,
+					"initial-states": 1,
+					"markovian-states": 15416,
+					"max-branching": 3,
+					"min-nonzero-probability": 0.142857142857,
+					"distinct-probabilities": 14,
+					"rate-ratio": 9.0,
+					"sccs": 16439,
+					"max-scc-size": 1,
+					"mecs": 1,
+					"max-mec-size": 1,
+					"states-in-mecs": 1,
+					"bfs-depth": 20
 				}
 			],
 			"reference-results": [
@@ -273,6 +701,447 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.10-3.2018-10-03.json",
 					"date": "2018-10-03"
+				},
+				{
+					"property": "multi",
+					"value": {
+						"points": [
+							[
+								2.495202509,
+								1.262165185,
+								0.3895631237
+							],
+							[
+								2.511619938,
+								1.251444136,
+								0.4175885043
+							],
+							[
+								2.660691005,
+								1.066086776,
+								0.7060813775
+							],
+							[
+								2.45620076,
+								1.285765668,
+								0.0
+							],
+							[
+								2.667606742,
+								1.032280333,
+								0.7269476937
+							],
+							[
+								2.662486946,
+								1.055400152,
+								0.7150681531
+							],
+							[
+								2.564186085,
+								1.199528012,
+								0.5176164384
+							],
+							[
+								2.654100108,
+								1.082244815,
+								0.6892779116
+							],
+							[
+								2.733360903,
+								1.00566222,
+								0.7309928863
+							],
+							[
+								2.464571643,
+								1.281457589,
+								0.3138638191
+							],
+							[
+								2.457966677,
+								1.284246456,
+								0.2852946511
+							],
+							[
+								2.565305933,
+								1.201711957,
+								0.5146738317
+							],
+							[
+								2.66270823,
+								1.060115113,
+								0.7115109715
+							],
+							[
+								2.460554005,
+								1.283484622,
+								0.2953232936
+							],
+							[
+								2.568781266,
+								1.197670972,
+								0.5209340317
+							],
+							[
+								2.551259715,
+								1.215386982,
+								0.4901714381
+							],
+							[
+								2.537797561,
+								1.224073006,
+								0.4731190635
+							],
+							[
+								2.45620076,
+								1.285765668,
+								0.2683281688
+							],
+							[
+								2.504151922,
+								1.256292201,
+								0.4055834304
+							],
+							[
+								2.661747242,
+								1.057141752,
+								0.7137353292
+							],
+							[
+								2.657457543,
+								1.06874607,
+								0.7029101881
+							],
+							[
+								2.656187224,
+								1.077629783,
+								0.6946003347
+							],
+							[
+								2.65892978,
+								1.07248185,
+								0.6998890435
+							],
+							[
+								2.670165753,
+								1.030055793,
+								0.7295221585
+							],
+							[
+								2.463636104,
+								1.278676646,
+								0.3172727934
+							],
+							[
+								2.460658621,
+								1.281805537,
+								0.3025405483
+							],
+							[
+								2.493018596,
+								1.259540768,
+								0.3940893472
+							],
+							[
+								2.652887603,
+								1.081159235,
+								0.6902130509
+							],
+							[
+								2.661019724,
+								1.037744691,
+								0.7173468069
+							],
+							[
+								2.517847634,
+								1.232691717,
+								0.4465752419
+							],
+							[
+								2.506867452,
+								1.251245379,
+								0.4169943397
+							],
+							[
+								2.510058884,
+								1.242864768,
+								0.431239804
+							],
+							[
+								2.490365203,
+								1.254687711,
+								0.393254764
+							],
+							[
+								2.49742323,
+								1.259210269,
+								0.3974126588
+							],
+							[
+								2.467261325,
+								1.27926305,
+								0.3251720334
+							],
+							[
+								2.466961793,
+								1.280302111,
+								0.3211972558
+							],
+							[
+								2.530260544,
+								1.221414044,
+								0.4687514545
+							],
+							[
+								2.672384373,
+								1.027721873,
+								0.7308486842
+							],
+							[
+								2.648508511,
+								1.074647084,
+								0.6914303238
+							],
+							[
+								2.504455854,
+								1.249789851,
+								0.4181263688
+							],
+							[
+								2.480224947,
+								1.271025288,
+								0.3615453576
+							],
+							[
+								2.479731053,
+								1.26939665,
+								0.3652550181
+							],
+							[
+								2.65408334,
+								1.07059834,
+								0.6994118072
+							],
+							[
+								2.470242003,
+								1.271525256,
+								0.3424237258
+							],
+							[
+								2.4982467,
+								1.248749314,
+								0.4099328882
+							],
+							[
+								2.464890347,
+								1.279600787,
+								0.3201611445
+							],
+							[
+								2.644808739,
+								1.071096488,
+								0.6878929481
+							],
+							[
+								2.486310294,
+								1.257671922,
+								0.3841138831
+							],
+							[
+								2.652277877,
+								1.064469921,
+								0.7009754459
+							],
+							[
+								2.501748106,
+								1.249331822,
+								0.415584198
+							],
+							[
+								2.47648405,
+								1.268610554,
+								0.3595252222
+							],
+							[
+								2.472997294,
+								1.269339355,
+								0.3507650693
+							],
+							[
+								2.486232369,
+								1.26662448,
+								0.3764787229
+							],
+							[
+								2.666243066,
+								1.051679079,
+								0.7181519049
+							],
+							[
+								2.532718742,
+								1.225203494,
+								0.4690567765
+							],
+							[
+								2.484681877,
+								1.268672484,
+								0.3701548331
+							],
+							[
+								2.66905585,
+								1.030638846,
+								0.7285917667
+							],
+							[
+								2.480038746,
+								1.262469616,
+								0.3694092445
+							],
+							[
+								2.648159192,
+								1.069973466,
+								0.6934651499
+							],
+							[
+								2.492143226,
+								1.254243266,
+								0.39705412
+							],
+							[
+								2.493724941,
+								1.252152379,
+								0.4005786514
+							],
+							[
+								2.483134047,
+								1.263403442,
+								0.3758454446
+							],
+							[
+								2.474620361,
+								1.273530541,
+								0.3499692324
+							],
+							[
+								2.472096435,
+								1.272816519,
+								0.3472538745
+							],
+							[
+								2.492139689,
+								1.257270341,
+								0.3953525587
+							],
+							[
+								2.65735846,
+								1.060034718,
+								0.7087344241
+							],
+							[
+								2.503787287,
+								1.245218245,
+								0.4206320019
+							],
+							[
+								2.467667122,
+								1.27520042,
+								0.3338190221
+							],
+							[
+								2.460143759,
+								1.282835893,
+								0.2994192174
+							],
+							[
+								2.513781883,
+								1.244071806,
+								0.4326067079
+							],
+							[
+								2.648374006,
+								1.086130587,
+								0.6830377406
+							],
+							[
+								2.469474081,
+								1.275956689,
+								0.3370313007
+							],
+							[
+								2.66412993,
+								1.054461691,
+								0.7162570259
+							],
+							[
+								2.643175939,
+								1.07267739,
+								0.6848289149
+							],
+							[
+								2.557633656,
+								1.202942141,
+								0.5103577327
+							],
+							[
+								2.544161375,
+								1.21254706,
+								0.4903783022
+							],
+							[
+								2.553610624,
+								1.209772354,
+								0.5000435183
+							],
+							[
+								2.664663278,
+								1.034495938,
+								0.7230548294
+							],
+							[
+								2.48388318,
+								1.266995809,
+								0.3740979891
+							],
+							[
+								2.473560483,
+								1.276007626,
+								0.3409278266
+							],
+							[
+								2.655933557,
+								1.079473508,
+								0.6926830999
+							],
+							[
+								2.532052812,
+								1.232601133,
+								0.456722753
+							],
+							[
+								2.517519315,
+								1.245837922,
+								0.4298825281
+							],
+							[
+								2.671188477,
+								1.028725934,
+								0.7303432974
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 0.001
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e3-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --prism $MDPMC_DIR/qcomp/benchmarks/ma/jobs/jobs.10-3.ma --prop $MDPMC_DIR/qcomp/benchmarks/ma/jobs/jobs.csl multi --multiobjective:precision 1e-3 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-3, absolute precision, and gamma=0.5."
 				}
 			]
 		},
@@ -283,12 +1152,34 @@
 				"K": 3
 			},
 			"files": [
-				"jobs.15-3.jani"
+				"jobs.15-3.jani",
+				"jobs.15-3.multi.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"states": 1896568
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 1896568,
+					"transitions": 7455066,
+					"choices": 3727601,
+					"initial-states": 1,
+					"markovian-states": 1863801,
+					"max-branching": 3,
+					"min-nonzero-probability": 0.142857142857,
+					"distinct-probabilities": 14,
+					"rate-ratio": 9.0,
+					"sccs": 1896568,
+					"max-scc-size": 1,
+					"mecs": 1,
+					"max-mec-size": 1,
+					"states-in-mecs": 1,
+					"bfs-depth": 30
 				}
 			],
 			"reference-results": [
@@ -331,49 +1222,73 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.15-3.2018-10-03.json",
 					"date": "2018-10-03"
+				},
+				{
+					"property": "multi",
+					"value": {
+						"points": [
+							[
+								3.589160265,
+								1.710553405,
+								0.5074250056
+							],
+							[
+								3.697695708,
+								1.519279508,
+								0.6827843445
+							],
+							[
+								3.839669695,
+								1.372510631,
+								0.7189697849
+							],
+							[
+								3.440139111,
+								1.952302669,
+								0.0
+							],
+							[
+								3.529439566,
+								1.839886232,
+								0.3734232102
+							],
+							[
+								3.470955031,
+								1.922703572,
+								0.2360686017
+							]
+						]
+					},
+					"method": "interval-float",
+					"precision": {
+						"absolute": 0.1
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "1.11.1 (dev)",
+						"variant": [
+							"topoii-abs-e1-g5"
+						],
+						"command": "$MDPMC_DIR/bin/storm --prism $MDPMC_DIR/qcomp/benchmarks/ma/jobs/jobs.15-3.ma --prop $MDPMC_DIR/qcomp/benchmarks/ma/jobs/jobs.csl multi --multiobjective:precision 1e-1 abs --sound --timemem --statistics"
+					},
+					"date": "2026-02-11",
+					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-1  absolute precision, and gamma=0.5."
 				}
 			]
 		}
 	],
 	"runs": [
 		{
-			"file": "results/mcsta.5-2.json",
-			"instance": "jobs.5-2"
-		},
-		{
-			"file": "results/Storm.5-2.json",
-			"instance": "jobs.5-2"
-		},
-		{
-			"file": "results/mcsta.10-3.json",
-			"instance": "jobs.10-3"
-		},
-		{
-			"file": "results/Storm.10-3.json",
-			"instance": "jobs.10-3"
-		},
-		{
-			"file": "results/mcsta.15-3.json",
-			"instance": "jobs.15-3"
-		},
-		{
-			"file": "results/Storm.15-3.json",
-			"instance": "jobs.15-3"
-		},
-		{
 			"file": "results/Storm.exact.5-2.2018-10-03.json",
-			"instance": "jobs.5-2",
-			"reference": true
+			"instance": "jobs.5-2"
 		},
 		{
 			"file": "results/Storm.exact.10-3.2018-10-03.json",
-			"instance": "jobs.10-3",
-			"reference": true
+			"instance": "jobs.10-3"
 		},
 		{
 			"file": "results/Storm.exact.15-3.2018-10-03.json",
-			"instance": "jobs.15-3",
-			"reference": true
+			"instance": "jobs.15-3"
 		}
 	]
 }

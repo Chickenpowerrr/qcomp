@@ -33,12 +33,13 @@
 		"language": "PPDDL"
 	},
 	"groups": [
-		"collection:qcomp-2019",
-		"collection:qcomp-2020",
 		"domain:planning",
 		"family:tireworld",
 		"language:ppddl",
-		"suite:ippc-2006"
+		"suite:ippc-2006",
+		"suite:practitioners-set-2024",
+		"suite:qcomp-2019",
+		"suite:qcomp-2020"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -175,7 +176,7 @@
 			"files": [
 				"tireworld.17.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 8670
@@ -183,6 +184,25 @@
 				{
 					"tool": "Storm",
 					"states": 8670
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 8670,
+					"transitions": 34582,
+					"choices": 19044,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.4,
+					"distinct-probabilities": 4,
+					"sccs": 4590,
+					"max-scc-size": 17,
+					"mecs": 1728,
+					"max-mec-size": 1,
+					"states-in-mecs": 1728,
+					"bfs-depth": 24
 				}
 			],
 			"reference-results": [
@@ -205,6 +225,37 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.17.2018-10-03.json",
 					"date": "2018-10-03"
+				},
+				{
+					"property": "goal",
+					"value": {
+						"num": "729",
+						"den": "3125",
+						"approx": 0.23328
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --jani tireworld.17.jani --janiproperty goal --exact --certificate --cert:method ex-pi --cert:topological --exportbuild model.drn --exportresult certificate.json"
+					},
+					"date": "2026-11-11",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						}
+					},
+					"note": "certify.py: certificate for the model Storm built (8670 states, 18662 choices), checked in 0.4 s; certified bounds 729/3125, 729/3125"
 				}
 			]
 		},
@@ -216,7 +267,7 @@
 			"files": [
 				"tireworld.25.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 196560
@@ -224,6 +275,25 @@
 				{
 					"tool": "Storm",
 					"states": 196560
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 819150,
+					"transitions": 3804898,
+					"choices": 2084708,
+					"initial-states": 1,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.4,
+					"distinct-probabilities": 4,
+					"sccs": 425958,
+					"max-scc-size": 25,
+					"mecs": 151552,
+					"max-mec-size": 1,
+					"states-in-mecs": 151552,
+					"bfs-depth": 33
 				}
 			],
 			"reference-results": [
@@ -253,7 +323,7 @@
 			"files": [
 				"tireworld.35.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 9174970
@@ -261,6 +331,16 @@
 				{
 					"tool": "Storm",
 					"states": 9174970
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-11-09",
+					"note": "compute_characteristics.py",
+					"states": 18350010,
+					"transitions": 118554098,
+					"choices": 63241960,
+					"initial-states": 1
 				}
 			],
 			"reference-results": [
@@ -290,7 +370,7 @@
 			"files": [
 				"tireworld.45.jani"
 			],
-			"statistics": [
+			"characteristics": [
 				{
 					"tool": "Storm",
 					"note": "Storm/dd",
@@ -307,52 +387,32 @@
 					"method": "interval-float",
 					"tool": {
 						"name": "mcsta",
-						"version": "3.0.86",
-						"command": "mcsta.exe tireworld.45.jani --unsafe -O mcsta.45.json Json"
+						"version": "3.1.36",
+						"command": "modest mcsta tireworld.45.jani -E \"n = 45\" -S Hybrid --unsafe --p1 --alg OptimisticValueIteration --width 1e-12 --relative-width --epsilon 1e-12 -O mcsta.45.2020-03-11.json Json"
 					},
 					"note": "mcsta",
-					"run": "results/mcsta.45.json",
-					"date": "2018-08-30"
+					"run": "results/mcsta.45.2020-03-11.json",
+					"date": "2020-03-10"
 				}
 			]
 		}
 	],
 	"runs": [
 		{
-			"file": "results/mcsta.17.json",
+			"file": "results/Storm.exact.17.2018-10-03.json",
 			"instance": "tireworld.17"
 		},
 		{
-			"file": "results/mcsta.25.json",
+			"file": "results/Storm.exact.25.2018-10-03.json",
 			"instance": "tireworld.25"
 		},
 		{
-			"file": "results/mcsta.35.json",
+			"file": "results/Storm.exact.35.2018-10-03.json",
 			"instance": "tireworld.35"
 		},
 		{
-			"file": "results/mcsta.45.json",
-			"instance": "tireworld.45"
-		},
-		{
-			"file": "results/Storm.exact.17.2018-10-03.json",
-			"instance": "tireworld.17",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.25.2018-10-03.json",
-			"instance": "tireworld.25",
-			"reference": true
-		},
-		{
-			"file": "results/Storm.exact.35.2018-10-03.json",
-			"instance": "tireworld.35",
-			"reference": true
-		},
-		{
 			"file": "results/mcsta.45.2020-03-11.json",
-			"instance": "tireworld.45",
-			"reference": true
+			"instance": "tireworld.45"
 		}
 	]
 }
