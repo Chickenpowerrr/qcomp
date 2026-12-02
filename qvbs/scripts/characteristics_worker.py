@@ -10,6 +10,8 @@ Prints one JSON object on stdout. The characteristics are computed in groups, on
 - convergence_characteristics: relaxation and mixing time of DTMCs and CTMCs (see spectral() and mixing()), up to
   --spectral-limit states, the mixing time up to --mixing-limit states and within --mixing-budget seconds;
 - mec_characteristics: maximal end components of nondeterministic models.
+--only rewards,transitions,components,convergence,mecs,distances computes only some of the groups (CHARACTERISTIC_GROUPS
+in qvbs_common.py lists their fields; bfs_distances gives "distances").
 """
 
 import argparse
@@ -31,6 +33,9 @@ import scipy.sparse.linalg as sla
 from scipy.sparse.csgraph import connected_components
 import stormpy
 
+from qvbs_common import CHARACTERISTIC_GROUPS  # beside this file (standard library only)
+
+GROUPS = tuple(g for g in CHARACTERISTIC_GROUPS if g != "size")  # what --only can select
 RESOLUTION = 1e-12  # closer to 1 than this cannot be told apart from 1 in floating point
 MIXING_EPSILON = 1e-6
 
@@ -457,7 +462,9 @@ def mec_characteristics(model):
 	}
 
 
-def analyse(model, graph_limit, spectral_limit=500000, mixing_limit=200000, mixing_budget=120.0):
+def analyse(model, graph_limit, spectral_limit=500000, mixing_limit=200000, mixing_budget=120.0, groups=GROUPS):
+	"""The characteristics of the given groups (see CHARACTERISTIC_GROUPS); "size" is always included. Groups that
+	another one needs are computed too, but only the requested ones are returned."""
 	mtype = str(model.model_type).split(".")[-1].lower()
 	nondet = model.is_nondeterministic_model or model.nr_choices != model.nr_states  # stormpy says False for SMGs
 	parametric = "RationalFunction" in type(model).__name__
@@ -466,22 +473,29 @@ def analyse(model, graph_limit, spectral_limit=500000, mixing_limit=200000, mixi
 	if n > graph_limit:
 		s["graph-analysis"] = "skipped: more than %d states" % graph_limit
 		return s
-	s.update(reward_characteristics(model))
-	exit_rates = list(model.exit_rates) if mtype in ("ctmc", "ma") else None
-	markovian = model.markovian_states if mtype == "ma" else None
+	if "rewards" in groups:
+		s.update(reward_characteristics(model))
 	chain = not nondet and not parametric and mtype in ("dtmc", "ctmc") and n <= spectral_limit
-	trans, succ, entries = transition_characteristics(model, nondet, parametric, exit_rates, markovian, chain)
-	s.update(trans)
-	comps, comp, leaves = component_characteristics(succ, nondet)
-	s.update(comps)
-	initial = list(model.initial_states)
-	if chain:
-		s.update(convergence_characteristics(n, entries, exit_rates if mtype == "ctmc" else None, comp, leaves, initial,
-			mixing_limit, mixing_budget))
-	elif nondet and not parametric:  # stormpy has no end-component analysis for parametric models
+	convergence = chain and "convergence" in groups
+	if convergence or {"transitions", "components", "distances"} & set(groups):
+		exit_rates = list(model.exit_rates) if mtype in ("ctmc", "ma") else None
+		markovian = model.markovian_states if mtype == "ma" else None
+		trans, succ, entries = transition_characteristics(model, nondet, parametric, exit_rates, markovian, convergence)
+		if "transitions" in groups:
+			s.update(trans)
+		initial = list(model.initial_states)
+		if convergence or "components" in groups:
+			comps, comp, leaves = component_characteristics(succ, nondet)
+			if "components" in groups:
+				s.update(comps)
+		if convergence:
+			s.update(convergence_characteristics(n, entries, exit_rates if mtype == "ctmc" else None, comp, leaves,
+				initial, mixing_limit, mixing_budget))
+	if nondet and not parametric and "mecs" in groups:  # stormpy has no end-component analysis for parametric models
 		s.update(mec_characteristics(model))
-	s["bfs-depth"], mean_distance = bfs_distances(succ, initial)
-	s["mean-distance"] = float("%.6g" % mean_distance)
+	if "distances" in groups:
+		s["bfs-depth"], mean_distance = bfs_distances(succ, initial)
+		s["mean-distance"] = float("%.6g" % mean_distance)
 	return s
 
 
@@ -494,7 +508,12 @@ def main():
 	ap.add_argument("--mixing-limit", type=int, default=200000, help="largest chain (states) for the mixing time")
 	ap.add_argument("--mixing-budget", type=float, default=120.0, help="seconds of iteration for the mixing time")
 	ap.add_argument("--parametric", action="store_true", help="build a parametric model: undefined constants stay symbols")
+	ap.add_argument("--only", default=",".join(GROUPS), help="comma-separated groups to compute (size is always included)")
 	args = ap.parse_args()
+	groups = [g for g in args.only.split(",") if g]
+	unknown = [g for g in groups if g not in GROUPS]
+	if unknown:
+		ap.error("unknown groups %s (known: %s)" % (", ".join(unknown), ", ".join(GROUPS)))
 	t0 = time.time()
 	path = args.file
 	tmpdir = None
@@ -516,7 +535,7 @@ def main():
 			# Parametric models keep undefined (symbolic) constants.
 			model = stormpy.build_model[stormpy.RationalFunction](prog) if args.parametric else stormpy.build_model(prog)
 		build_time = time.time() - t0
-		stats = analyse(model, args.graph_limit, args.spectral_limit, args.mixing_limit, args.mixing_budget)
+		stats = analyse(model, args.graph_limit, args.spectral_limit, args.mixing_limit, args.mixing_budget, groups)
 		out = {"ok": True, "model-type": str(model.model_type).split(".")[-1].lower(), "characteristics": stats,
 			"build-time": round(build_time, 3), "total-time": round(time.time() - t0, 3), "stormpy": stormpy.__version__}
 	except Exception as e:  # report instead of crashing, so the driver can record why

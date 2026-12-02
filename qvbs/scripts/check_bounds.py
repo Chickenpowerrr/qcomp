@@ -1,11 +1,13 @@
 """Check that no update of a JANI model leaves the declared range of a bounded variable.
 
 Usage: python qvbs/scripts/check_bounds.py [--models a,b] [--jobs 4] [--timeout 300] [--memory 4g] [--max-states 2e6]
+                                          [--benchexec [--cores 1]]
 
 Storm does not check variable bounds by default: an out-of-range value silently wraps around in its bit-packed state
 and can corrupt neighbouring variables, so results on such a model are unreliable (see drone-weather in
 known-issues.md). This script builds instances with Storm's exploration checks (--explchecks), which stop
-at the first out-of-bounds update, in the Docker image movesrwth/stormpy:2.0.0.
+at the first out-of-bounds update, in the Docker image qvbs-characteristics:2 (movesrwth/stormpy:2.0.0 plus BenchExec,
+see Dockerfile.characteristics; --benchexec as in compute_characteristics.py).
 
 All instances with a JANI file and at most --max-states known states are built (unknown sizes are tried too).
 Storm cannot build PTAs, STAs or hybrid models, so those are skipped. Writes qvbs/reports/bounds-check-report.md.
@@ -18,9 +20,10 @@ import datetime
 import os
 import re
 
-from qvbs_common import QVBS_ROOT, load_json, write_report, model_ids, constant_string, known_states, local_files, run_in_docker
+from qvbs_common import (QVBS_ROOT, load_json, write_report, model_ids, constant_string, known_states, local_files,
+	run_in_docker, add_resource_options, setup_resources)
 
-IMAGE = "movesrwth/stormpy:2.0.0"
+IMAGE = "qvbs-characteristics:2"
 SUPPORTED = {"dtmc", "ctmc", "mdp", "ma", "pmc", "pmdp"}
 OUT_OF_BOUNDS = re.compile(r"The update (.*) leads to an out-of-bounds value \((-?\d+)\) for the variable '([^']+)'")
 
@@ -30,7 +33,7 @@ def check(args, mid, jani, consts, parametric):
 	cmd = tool + ["--jani", "/qvbs/models/%s/%s" % (mid, jani), "--explchecks", "--buildfull"]
 	if consts:
 		cmd += ["--constants", consts]
-	p, failure = run_in_docker(IMAGE, cmd, {QVBS_ROOT: "/qvbs:ro"}, args.memory, args.timeout)
+	p, failure = run_in_docker(IMAGE, cmd, {QVBS_ROOT: "/qvbs:ro"}, args.memory, args.timeout, args.pool)
 	out = p.stdout + p.stderr if p else ""
 	oob = OUT_OF_BOUNDS.search(out)
 	if oob:
@@ -47,9 +50,7 @@ def check(args, mid, jani, consts, parametric):
 def main(argv=None):
 	ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 	ap.add_argument("--models", default="")
-	ap.add_argument("--jobs", type=int, default=4)
-	ap.add_argument("--timeout", type=int, default=300)
-	ap.add_argument("--memory", default="4g")
+	add_resource_options(ap, jobs=4, timeout=300, memory="4g", image=IMAGE)
 	ap.add_argument("--max-states", type=float, default=2e6)
 	args = ap.parse_args(argv)
 	mids = [m for m in args.models.split(",") if m] or model_ids(QVBS_ROOT)
@@ -68,6 +69,7 @@ def main(argv=None):
 				skipped["larger than %g states" % args.max_states] += 1
 				continue
 			jobs.append((mid, inst["id"], jani[0]["file"], constant_string(m, inst), m["formalism"] in ("pmc", "pmdp")))
+	setup_resources(args, IMAGE)
 	print("%d instances to check; skipped: %s" % (len(jobs), dict(skipped)), flush=True)
 	results = {}
 	with concurrent.futures.ThreadPoolExecutor(args.jobs) as ex:

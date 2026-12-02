@@ -82,7 +82,7 @@ class FixtureTest(unittest.TestCase):
 		goal25 = {p["name"]: p for p in inst["toy.0.25"]["properties"]}["goal"]
 		self.assertEqual(goal25["reference"]["medal"], "silver")
 		self.assertFalse(goal25["cross-validated"])
-		self.assertEqual(inst["explicit-toy"]["properties"][0]["reference"]["medal"], "platinum")
+		self.assertEqual(inst["explicit-toy"]["properties"][0]["reference"]["medal"], "gold")
 
 	def test_values_agree(self):
 		self.assertTrue(values_agree({"num": "1", "den": "2", "approx": 0.5}, {"num": "2", "den": "4", "approx": 0.5}))
@@ -314,119 +314,64 @@ class InstanceHelperTest(unittest.TestCase):
 		self.assertEqual([f["file"] for f in local_files(self.model, inst)], ["toy.jani", "toy.multi.jani", "toy.0.5.umb"])
 		self.assertEqual([f["file"] for f in local_files(self.model, inst, ("umb", "jani"), "goal_vs_steps")], ["toy.multi.jani"])
 
+	def test_resource_helpers(self):
+		from qvbs_common import core_sets, parse_cpu_list, memory_bytes
+		self.assertEqual(parse_cpu_list("0-3,8,10-11"), [0, 1, 2, 3, 8, 10, 11])
+		# 3 physical cores with 2 hardware threads each (Linux numbers siblings far apart): whole cores, never shared
+		siblings = ["0,3", "1,4", "2,5", "0,3", "1,4", "2,5"]
+		self.assertEqual(core_sets(siblings, 1), [[0, 3], [1, 4], [2, 5]])
+		self.assertEqual(core_sets(siblings, 2), [[0, 1, 3, 4]])
+		self.assertEqual(core_sets(siblings, 4), [])
+		self.assertEqual((memory_bytes("12g"), memory_bytes("3500m"), memory_bytes(1024)), (12 * 2 ** 30, 3500 * 2 ** 20, 1024))
+
 	def test_known_states(self):
 		from qvbs_common import known_states
 		self.assertEqual(known_states({"characteristics": [{"states": 10}, {"states": 12}]}), 12)
 		self.assertEqual(known_states({"characteristics": [{"states": "∞"}]}), float("inf"))
 		self.assertIsNone(known_states({}))
 
+	def test_characteristic_groups_cover_the_schema(self):
+		from qvbs_common import CHARACTERISTIC_GROUPS, load_schema
+		fields = [f for fs in CHARACTERISTIC_GROUPS.values() for f in fs]
+		self.assertEqual(len(fields), len(set(fields)), "a field in two groups")
+		schema = set(load_schema("model")["$defs"]["characteristics"]["properties"])
+		# provenance, and 'branches' that only QVBS 1 entries have
+		self.assertEqual(schema - set(fields), {"tool", "version", "date", "note", "branches"})
+		self.assertEqual(set(fields) - schema, set())
 
-class CertificationTest(unittest.TestCase):
-	DRN = """// Exported by storm
-@type: MDP
-@value_type: rational
-@parameters
+	def test_groups_to_compute(self):
+		import argparse
+		from compute_characteristics import groups_to_compute
+		mdp, dtmc = {"formalism": "mdp"}, {"formalism": "dtmc"}
+		entry = {"note": "compute_characteristics.py", "states": 100, "sccs": 3, "bfs-depth": 4, "mecs": 1}
 
-@reward_models
-cost
-@nr_states
-3
-@nr_choices
-4
-@model
-state 0 [1] init
-	action 0 [0]
-		1 : 1/2
-		2 : 1/2
-	action 1 [2]
-		2 : 1
-state 1 [0] goal
-	action 0 [0]
-		1 : 1
-state 2 [0] goal
-	action 0 [0]
-		2 : 1
-"""
+		def run(model, entry, only="", missing="", recompute=False, graph_limit=1000):
+			args = argparse.Namespace(only=[g for g in only.split(",") if g], missing=[f for f in missing.split(",") if f],
+				recompute=recompute, graph_limit=graph_limit)
+			return groups_to_compute(model, entry, args)
 
-	def setUp(self):
-		self.tmp = tempfile.mkdtemp()
-		self.drn = os.path.join(self.tmp, "m.drn")
-		with open(self.drn, "w") as f:
-			f.write(self.DRN)
+		self.assertEqual(run(mdp, None), (True, None))  # new instances: in full, by a plain run
+		self.assertEqual(run(mdp, None, only="distances"), (False, None))
+		self.assertEqual(run(mdp, None, missing="sccs"), (False, None))
+		self.assertEqual(run(mdp, entry), (False, None))
+		self.assertEqual(run(mdp, entry, recompute=True), (True, None))
+		self.assertEqual(run(mdp, entry, only="distances,components"), (True, ["distances", "components"]))
+		self.assertEqual(run(mdp, entry, only="convergence"), (False, []))  # MDPs have no convergence group
+		self.assertEqual(run(mdp, entry, only="distances", graph_limit=50), (False, []))
+		self.assertEqual(run(dtmc, entry, missing="mixing-time,mean-distance,sccs"), (True, ["convergence", "distances"]))
+		self.assertEqual(run(mdp, entry, missing="mixing-time,sccs"), (False, None))
+		self.assertEqual(run(mdp, entry, missing="mean-distance", only="components,distances"), (True, ["components", "distances"]))
 
-	def tearDown(self):
-		shutil.rmtree(self.tmp)
-
-	def cert(self, **changes):
-		c = {"kind": "reachability-reward", "direction": "min", "reward-model": "cost",
-			"target": {"label": '"goal"', "states": [1, 2]}, "choice-rewards": ["1", "3", "0", "0"],
-			"lower": {"values": ["1", "0", "0"], "ranks": ["inf", "inf", "inf"]},
-			"upper": {"values": ["1", "0", "0"], "ranks": [1, 0, 0]}}
-		c.update(changes)
-		return c
-
-	def convert(self, cert):
-		import cert_worker
-		cem, txt = os.path.join(self.tmp, "m.cem"), os.path.join(self.tmp, "c.txt")
-		init, choices = cert_worker.convert(cert_worker.parse_drn(self.drn), cert, cem, txt)
-		with open(cem) as f1, open(txt) as f2:
-			return init, choices, f1.read().splitlines(), f2.read().splitlines()
-
-	def test_conversion_to_checker_formats(self):
-		init, choices, cem, txt = self.convert(self.cert())
-		self.assertEqual((init, choices), (0, 4))
-		# state reward + action reward per choice, successors with exact probabilities
-		self.assertEqual(cem, ["3 4", "0 0 (1 1/2) (2 1/2) 1", "0 1 (2 1) 3", "1 0 (1 1) 0", "2 0 (2 1) 0"])
-		self.assertEqual(txt, ["reachrew min 2 1 2 vectors", "0 1 inf 1 1", "1 0 inf 0 0", "2 0 inf 0 0"])
-
-	def test_rewards_and_targets_come_from_the_model(self):
-		with self.assertRaises(ValueError):
-			self.convert(self.cert(**{"choice-rewards": ["0", "0", "0", "0"]}))
-		with self.assertRaises(ValueError):
-			self.convert(self.cert(target={"label": '"goal"', "states": [1]}))
-		# targets given by a variable expression cannot be recomputed from labels: Storm's states are used
-		self.assertEqual(self.convert(self.cert(target={"label": "(x = 1)", "states": [1, 2]}))[3][0], "reachrew min 2 1 2 vectors")
-
-	def test_until_and_steps(self):
-		# P(a U goal) with a only in state 0: nothing to make absorbing here, but with a = {} state 0 is absorbing
-		reach = {"kind": "reachability-probability", "direction": "max", "target": {"label": '"goal"', "states": [1, 2]},
-			"lower": {"values": ["1", "1", "1"], "ranks": [1, 0, 0]}, "upper": {"values": ["1", "1", "1"]}}
-		cem = self.convert(dict(reach, constraint={"label": "(x = 1)", "states": [0]}))[2]
-		self.assertEqual(cem[1:3], ["0 0 (1 1/2) (2 1/2) 0", "0 1 (2 1) 0"])
-		cem = self.convert(dict(reach, constraint={"label": "(x = 2)", "states": []}))[2]
-		self.assertEqual(cem[0:2], ["3 3", "0 0 (0 1) 0"])
-		# a label that occurs in no state cannot be evaluated: Storm's states are used
-		self.convert(dict(reach, constraint={"label": '!"unknown"', "states": [0]}))
-		# expected steps: Storm's implicit reward model "time" with reward 1 per choice
-		cem = self.convert(self.cert(**{"reward-model": "time", "choice-rewards": ["1", "1", "1", "1"]}))[2]
-		self.assertEqual([l.split()[-1] for l in cem[1:]], ["1", "1", "1", "1"])
-		with self.assertRaises(ValueError):
-			self.convert(self.cert(**{"reward-model": "time", "choice-rewards": ["2", "1", "1", "1"]}))
-
-	def test_label_expressions(self):
-		from cert_worker import eval_label_expression as ev
-		self.assertTrue(ev('"a" & !"b"', {"a"}))
-		self.assertTrue(ev('("a" | "b") & true', {"b"}))
-		self.assertFalse(ev('!("a")', {"a"}))
-		with self.assertRaises(ValueError):
-			ev("(s = 5)", set())
-
-	def test_certified_values(self):
-		from certify import certified_value, contradicts
-		self.assertEqual(certified_value("75", "75"), 75)
-		self.assertEqual(certified_value("49/128", "49/128"), {"num": "49", "den": "128", "approx": 0.3828125})
-		self.assertEqual(certified_value("inf", "inf"), "∞")
-		self.assertIsNone(certified_value("1", "inf"))
-		v = certified_value("1/3", "2/3")
-		from fractions import Fraction
-		self.assertLessEqual(Fraction(v["lower"]), Fraction(1, 3))  # rounded outward
-		self.assertGreaterEqual(Fraction(v["upper"]), Fraction(2, 3))
-		self.assertFalse(contradicts("49/128", "49/128", {"num": "49", "den": "128", "approx": 0.3828125}))
-		self.assertTrue(contradicts("49/128", "49/128", {"num": "50", "den": "128", "approx": 0.39}))
-		self.assertFalse(contradicts("1/3", "1/3", 0.3333333333))
-		self.assertTrue(contradicts("1/3", "1/3", 0.34))
-		self.assertFalse(contradicts("1/3", "1/2", {"lower": 0.4, "upper": 0.6}))
-		self.assertTrue(contradicts("inf", "inf", 5))
+	def test_merge_characteristics(self):
+		from compute_characteristics import merge_characteristics
+		old = {"tool": "Storm", "version": "old", "date": "2026-01-01", "note": "x", "states": 10, "sccs": 3,
+			"bfs-depth": 2, "mean-distance": 1.5, "unknown": 1}
+		prov = {"tool": "Storm", "version": "new", "date": "2026-12-02", "note": "x"}
+		new = merge_characteristics(old, {"states": 10, "bfs-depth": 5, "spectral-analysis": "note"}, ["distances"], prov)
+		# the mean distance of the old run is dropped, sccs kept, fields in the order of CHARACTERISTIC_GROUPS
+		self.assertEqual(list(new.items()), list(prov.items()) + [("states", 10), ("sccs", 3), ("bfs-depth", 5)])
+		self.assertEqual(merge_characteristics(old, {"states": 11, "bfs-depth": 5}, None, prov),
+			dict(prov, states=11, **{"bfs-depth": 5}))
 
 
 @unittest.skipUnless(os.path.isdir(os.path.join(QVBS_ROOT, "models")), "no migrated data")

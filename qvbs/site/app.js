@@ -7,9 +7,8 @@
 // ------------------------------------------------------------ constants
 
 // "none" is shown as the red Missing badge: no reference result, or only one from an unsound method.
-const MEDALS = ["platinum", "gold", "silver", "bronze", "none"];
+const MEDALS = ["gold", "silver", "bronze", "none"];
 const MEDAL_INFO = {
-	platinum: ["Platinum", "Formally guaranteed: a certificate checked by a verified checker, or a verified pipeline"],
 	gold: ["Gold", "No numerical error: exact arithmetic, or a sound method with safe rounding"],
 	silver: ["Silver", "Sound method (e.g. interval iteration) in floating point, without safe rounding"],
 	bronze: ["Bronze", "Claimed by the modeller based on how the model was constructed (analytical)"],
@@ -17,7 +16,7 @@ const MEDAL_INFO = {
 };
 const isReference = p => p.reference && p.reference.medal !== "none";
 const METHOD_NAMES = {
-	"verified-pipeline": "verified pipeline", "exact": "exact arithmetic", "interval-safe-rounding": "sound, safe rounding",
+	"exact": "exact arithmetic", "interval-safe-rounding": "sound, safe rounding",
 	"interval-float": "sound, floating point", "iterative-unsound": "unsound iteration", "simulation": "simulation",
 	"analytical": "analytical", "claimed": "claimed", "unknown": "unknown",
 };
@@ -1305,9 +1304,7 @@ function instancesTable(m, full) {
 			if (!p.reference) return `<td>${medalBadge("none", "—")}</td>`;
 			const r = p.reference;
 			const how = `${METHOD_NAMES[r.method] || r.method}${r.tool ? ", " + r.tool : ""}`;
-			const title = (r.medal === "platinum" && r.method !== "verified-pipeline"
-				? `Platinum: certificate checked by a formally verified checker (value computed with ${how})`
-				: `${MEDAL_INFO[r.medal][0]}: ${how}`) + (p["cross-validated"] ? "; cross-validated" : "");
+			const title = `${MEDAL_INFO[r.medal][0]}: ${how}` + (p["cross-validated"] ? "; cross-validated" : "");
 			return `<td class="cell-value" title="${esc(title)}">${medalBadge(r.medal, fmtValue(r.value))}${p["cross-validated"] ? `<span class="xval" title="Cross-validated by at least two tools">✓</span>` : ""}</td>`;
 		}).join("");
 		// One state count per tool; a computed entry replaces an older one from the same tool with the same count.
@@ -1386,13 +1383,12 @@ function instanceDetailHtml(m, inst, cinst, full) {
 		return `<li>${label} <span class="sub">${esc(f.format)} · requires ${f.requires.map(esc).join(", ")}</span>${open}</li>`;
 	}).join("");
 	const results = (inst["reference-results"] || []).map(r => {
-		const medal = r.certificate && r.certificate.checker && r.certificate.checker.verified ? "platinum" : medalOfMethod(r.method);
+		const medal = medalOfMethod(r.method);
 		const parts = [`<code>${esc(r.property)}</code> = <strong>${fmtValue(r.value)}</strong>`, medalBadge(medal), esc(METHOD_NAMES[r.method] || r.method)];
 		if (r.tool) parts.push(`${esc(r.tool.name)}${r.tool.version ? " " + esc(r.tool.version) : ""}${r.tool.variant ? ` <span class="sub">(${r.tool.variant.map(esc).join(", ")})</span>` : ""}`);
 		if (r.date) parts.push(`<span class="sub">${esc(r.date)}</span>`);
 		if (r.precision) parts.push(`<span class="sub">precision ${esc(Object.entries(r.precision).map(([k, v]) => `${k} ${v}`).join(", "))}</span>`);
 		if (r.run) parts.push(`<a href="${m.path}/${esc(r.run)}">run</a>`);
-		if (r.certificate) parts.push(`<span class="sub">certificate checked by ${esc(r.certificate.checker.name)}${r.certificate.checker.verified ? " (verified)" : ""}</span>`);
 		if (r["needs-review"]) parts.push(`<span class="sub">needs review: ${esc(r["needs-review"])}</span>`);
 		if (r.witness) parts.push(`<span class="sub">witness ${fmtParams(r.witness)}</span>`);
 		let extra = "";
@@ -1448,7 +1444,7 @@ function statsGridHtml(inst) {
 }
 
 function medalOfMethod(method) {
-	return ({ "verified-pipeline": "platinum", exact: "gold", "interval-safe-rounding": "gold", "interval-float": "silver",
+	return ({ exact: "gold", "interval-safe-rounding": "gold", "interval-float": "silver",
 		analytical: "bronze", claimed: "bronze" })[method] || "none";
 }
 

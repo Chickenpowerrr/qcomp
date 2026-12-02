@@ -22,7 +22,7 @@ qvbs/
   catalogue.json          GENERATED: everything tools and the website need
   cpu-data.json           Passmark ratings of the CPUs named in reference runs (from QVBS 1)
   groups.json             all groups (families, suites, ...)
-  reports/                GENERATED reports of the scripts (characteristics, certificates, checks, imports)
+  reports/                GENERATED reports of the scripts (characteristics, checks, imports)
   known-issues.md         problems found in models that are not fixed yet (maintained by hand)
   schema/                 JSON Schemas (2020-12) for all files
   models/<id>/
@@ -119,8 +119,7 @@ Each reference result records facts:
 	"precision": {"absolute": 1e-6},
 	"tool": {"name": "Storm", "version": "1.2.4", "variant": ["exact"], "command": "…"},
 	"date": "2018-10-03",
-	"run": "results/Storm.exact.16-2.2018-10-03.json",
-	"certificate": {"file": "…", "format": "…", "checker": {"name": "…", "verified": true}}
+	"run": "results/Storm.exact.16-2.2018-10-03.json"
 }
 ```
 
@@ -131,13 +130,12 @@ Each reference result records facts:
 - an interval `{lower, upper}`;
 - a Pareto curve `{points: [[…], …]}`.
 
-`method` is one of `verified-pipeline`, `exact`, `interval-safe-rounding`, `interval-float`, `iterative-unsound`, `simulation`, `analytical`, `claimed`, `unknown`.
+`method` is one of `exact`, `interval-safe-rounding`, `interval-float`, `iterative-unsound`, `simulation`, `analytical`, `claimed`, `unknown`.
 
 The **medal** is derived (`qvbs_common.medal_of`):
 
 | medal | when |
 |---|---|
-| **Platinum** | certificate checked by a formally verified checker (e.g. in Isabelle/HOL), or method `verified-pipeline` |
 | **Gold** | `exact` arithmetic, or `interval-safe-rounding` (sound with outward rounding). Both share Gold; the method is shown next to the medal. |
 | **Silver** | `interval-float`: sound algorithm (interval iteration, sound VI, …) in floating point without safe rounding |
 | **Bronze** | `analytical` or `claimed`: the modeller's claim based on how the model was built |
@@ -151,19 +149,11 @@ Each property of an instance can have several reference results. The catalogue s
 
 A result with `needs-review` was classified automatically and should be checked by a maintainer.
 
-### Certificates (Platinum)
+### Platinum (planned)
 
-`scripts/certify.py` adds Platinum results with certificates. It covers unbounded reachability probabilities (also constrained, `P[a U b]`) and expected rewards until reaching a target (minimal or maximal) on DTMCs and MDPs, for models with a single initial state. Qualitative properties (`P>=1 [...]`) are not supported by Storm's certificates. It runs in the Docker image `qvbs-cert:1` (`scripts/Dockerfile.cert`: `movesrwth/stormpy:2.0.0` plus the checker; build it once with `docker build -t qvbs-cert:1 -f qvbs/scripts/Dockerfile.cert qvbs/scripts`). For each instance and property, `scripts/cert_worker.py`:
-1. runs Storm 2.0.0 on the instance's JANI file (or, for UMB-only models, its UMB file with the PRISM property file) with `--exact --certificate --cert:topological`, which computes the value and a certificate: lower and upper bounds for every state with ranking functions (Chatterjee, Quatmann, Schäffeler, Weininger, Winkler, Zilken: *Fixed Point Certificates for Reachability and Expected Rewards in MDPs*, TACAS 2025). The same run exports the built model (DRN, exact values) and the certificate (JSON), so both use the same state numbering;
-2. converts both to the input formats of the formally verified checker `Cert` from the paper's artifact (CC-BY 4.0; `scripts/Dockerfile.cert` downloads it and checks its checksum). The rewards are taken from the exported model and compared with the copy in the certificate. Storm states the target as an expression: if it only uses labels, the target states are recomputed from the exported model's labels and compared; if it compares variables (e.g. `s = 5`), Storm's target states are used, like the model itself;
-For `P[a U b]`, the states outside `a` and `b` are made absorbing first, which turns it into reachability of `b` (Storm's certificate lists the states of `a`). For expected steps, Storm's implicit reward of 1 per choice (`time`) is used.
-3. runs `Cert`. Its soundness is proved in Isabelle/HOL and its code is generated from the proof. If it accepts the certificate, the bounds of the initial state become a reference result.
+Gold is the highest medal for now. A Platinum medal for formally guaranteed values is planned, once there is a simple way to obtain them: for example a certificate checked by a formally verified checker, or a verified pipeline.
 
-Exact policy iteration (`--cert:method ex-pi`) is tried first and gives an exact value; if it fails, rounded interval iteration (`fp-roundii 0`) gives an interval of relative width 10⁻⁶, stored with its bounds rounded outward. The result has `"certificate": {"format": "reachcert", "checker": {"name": "Cert (reachcert)", …, "verified": true}}` and a `note` starting with `certify.py`.
-
-What Platinum means here: the value is proved correct for the explicit model that Storm built. Not verified are Storm's translation of the JANI or UMB file into that model and its target and constraint states, the conversion of DRN and JSON into the checker's formats (including the reduction of `U` to reachability), and reading the initial state's bounds from the certificate. A mistake in the model building would affect the other medals in the same way.
-
-The checker rejects wrong certificates: changing a bound of the initial state, or a transition of the model so that the value changes, makes it report the certificate as invalid. Certified values that contradict an existing reference result are listed in `reports/certify-report.md`, failures in `reports/certify-failures.json`. Certificates have one value and rank per state, so they are deleted after checking unless `--keep-certificates DIR` is given; large ones belong in an external archive (`link`), like large UMB files.
+Until 2026-12-02, `scripts/certify.py` gave 61 reference results Platinum. It ran Storm 2.0.0 with `--exact --certificate` and the checker `Cert`, whose soundness is proved in Isabelle/HOL (Chatterjee, Quatmann, Schäffeler, Weininger, Winkler, Zilken: *Fixed Point Certificates for Reachability and Expected Rewards in MDPs*, TACAS 2025). It needed a separate Docker image and a lot of code to convert models and certificates into the checker's formats, so it was removed. Every certified value also had an exact Storm result, which still gives Gold. The script, its worker and `Dockerfile.cert` are in commit `8517b18`.
 
 ## Groups
 
@@ -187,7 +177,7 @@ Until 2026-11-30 there was a separate kind `collection` for competition and pape
 
 Fields: `states`, `transitions`, `choices`, `branches`, `initial-states`, `markovian-states`, `sccs`, `max-scc-size`, `bsccs`, `nontrivial-bsccs`, `cyclic-sccs`, `states-in-cyclic-sccs`, `mecs`, `max-mec-size`, `states-in-mecs`, `nontrivial-mecs`, `states-in-nontrivial-mecs`, `exitable-mecs`, `states-in-exitable-mecs`, `min-nonzero-probability`, `max-branching`, `distinct-probabilities`, `mean-branching-entropy`, `max-branching-entropy`, `max-self-loop-probability`, `reward-models`, `min-nonzero-reward`, `max-reward`, `reward-ratio`, `reward-structures`, `rate-ratio`, `bfs-depth`, `mean-distance`, `max-choices`, `nondeterministic-states`, `second-eigenvalue`, `transient-spectral-radius`, `relaxation-time`, `mixing-time`, `observations`, `max-observation-size`, `players`, `parameters`, `parametric-transitions`, plus `tool`, `version`, `date`, `note`.
 
-**Computed characteristics.** `scripts/compute_characteristics.py` computes all fields with one pinned Storm version: the Docker image `qvbs-characteristics:1`, which is `movesrwth/stormpy:2.0.0` plus numpy 2.3.4 and scipy 1.16.3 (`scripts/Dockerfile.characteristics`; build it once with `docker build -t qvbs-characteristics:1 -f qvbs/scripts/Dockerfile.characteristics qvbs/scripts`). It runs `scripts/characteristics_worker.py` in the container once per instance, several at a time, with a time and memory limit. It covers DTMCs, CTMCs, MDPs, MAs, parametric models (built with symbolic parameters), POMDPs and games.
+**Computed characteristics.** `scripts/compute_characteristics.py` computes all fields with one pinned Storm version: the Docker image `qvbs-characteristics:2`, which is `movesrwth/stormpy:2.0.0` plus numpy 2.3.4, scipy 1.16.3 and BenchExec 3.37 (`scripts/Dockerfile.characteristics`; build it once with `docker build -t qvbs-characteristics:2 -f qvbs/scripts/Dockerfile.characteristics qvbs/scripts`). `check_bounds.py` uses the same image. It runs `scripts/characteristics_worker.py` in the container once per instance, several at a time, with a time and memory limit. It covers DTMCs, CTMCs, MDPs, MAs, parametric models (built with symbolic parameters), POMDPs and games.
 - Results are added as one entry per instance with `"note": "compute_characteristics.py"`, next to the QVBS 1 state counts, which are kept for comparison.
 - Meaning of the fields:
   - `transitions`: non-zero matrix entries.
@@ -214,15 +204,29 @@ Fields: `states`, `transitions`, `choices`, `branches`, `initial-states`, `marko
 - Graph analyses are skipped above 2 million states; the basic counts are always given.
 - PTAs and other formalisms the Storm builder does not support are skipped.
 - `reports/characteristics-report.md` lists skipped, failed and timed-out instances, and state counts that differ from earlier Storm counts.
+- The fields are computed in groups, listed with their fields in `CHARACTERISTIC_GROUPS` (`scripts/qvbs_common.py`): `size` (always), `rewards`, `transitions`, `components`, `convergence` (DTMC, CTMC), `mecs` (nondeterministic models) and `distances`. A run normally skips instances that already have an entry, so new models and instances are picked up without recomputing the rest. To redo part of the work:
+  - `--only convergence` recomputes only that group on instances that already have an entry, and keeps their other fields. Use it after fixing or extending a group; add `--models`/`--instances` to limit it further.
+  - `--missing mixing-time` selects only the instances whose entry lacks the field where its group applies (by formalism and the graph limit), and recomputes that group. Use it after adding a characteristic. It also selects instances where the field is left out on purpose (e.g. a periodic chain has no mixing time), so it is not meant for every run.
+  - `--only` and `--missing` leave instances without an entry alone; a plain run computes those in full, and `--recompute` recomputes everything. The `size` group is part of every run; if the state count changed (a changed model), the script warns, and the instance should be recomputed in full.
 
 Typical use:
 
 ```
-python qvbs/scripts/compute_characteristics.py --models brp            # new or changed model
+python qvbs/scripts/compute_characteristics.py --models brp            # new model
+python qvbs/scripts/compute_characteristics.py --models brp --recompute  # changed model
+python qvbs/scripts/compute_characteristics.py --only convergence      # after a fix in the convergence group
+python qvbs/scripts/compute_characteristics.py --missing max-branching-entropy   # after adding a characteristic
 python qvbs/scripts/compute_characteristics.py --jobs 4 --memory 3500m  # everything not yet computed
 python qvbs/scripts/compute_characteristics.py --instances x --jobs 1 --memory 12g --timeout 3600 --recompute
-python qvbs/scripts/certify.py --models brp                       # Platinum results with verified certificates
+python qvbs/scripts/compute_characteristics.py --benchexec --cores 2 --timeout 3600 --memory 32g   # on the server, measured
 ```
+
+**Resources and BenchExec.** `compute_characteristics.py` and `check_bounds.py` share the options `--jobs`, `--timeout` and `--memory`. By default each run is a Docker container with a memory limit and a wall-time limit (`timeout`), and parallel runs share all cores. With `--benchexec`, each run is limited and measured by [BenchExec](https://github.com/sosy-lab/benchexec) inside its container (`scripts/measure.py`, BenchExec's `RunExecutor`):
+- each run gets `--cores` physical cores of its own (default 1), with all their hardware threads, so parallel runs never share a physical core; `--jobs` is lowered to the number of such core sets;
+- `--timeout` is a limit on CPU time (wall time: 30 s more), `--memory` a limit without swap; BenchExec stops the run and all its child processes at the first limit and says which one it was;
+- the CPU time, wall time and peak memory are measured (printed for each instance). As BenchExec documents, peak memory includes the page cache the run fills, so the first run in a fresh Docker setup can show more.
+
+BenchExec needs Linux cgroups v2 and a privileged container (`docker run --privileged --cap-drop=all`), which `qvbs_common.run_in_docker()` adds; only use it with the QVBS images. It works in Docker Desktop for testing, but measurements are meant for the server. The core sets follow the CPU topology that Docker sees (`thread_siblings_list`).
 
 The website shows the computed characteristics in three places:
 - **Instances view** (`qvbs/?view=instances`): one row per instance with selectable statistic columns (default: states, transitions, choices and largest SCC; the Columns menu adds the others), sortable, with min/max filters for every statistic. Values like `1e4`, `10^6` and `50k` are accepted; filters and columns are kept in the URL, e.g. `?view=instances&min.max-mec-size=2&max.states=1e6`.

@@ -364,8 +364,8 @@
 				"property": { "type": "string" },
 				"value": { "$ref": "#/$defs/value" },
 				"method": {
-					"enum": ["verified-pipeline", "exact", "interval-safe-rounding", "interval-float", "iterative-unsound", "simulation", "analytical", "claimed", "unknown"],
-					"description": "How the value was obtained. The medal (platinum/gold/silver/bronze) is derived from this and 'certificate'; unsound methods get none."
+					"enum": ["exact", "interval-safe-rounding", "interval-float", "iterative-unsound", "simulation", "analytical", "claimed", "unknown"],
+					"description": "How the value was obtained. The medal (gold/silver/bronze) is derived from this; unsound methods get none."
 				},
 				"precision": {
 					"type": "object",
@@ -390,27 +390,6 @@
 				"date": { "$ref": "#/$defs/date" },
 				"run": { "type": "string", "pattern": "^results/", "description": "The reference run (in results/, listed in 'runs') that computed this value, if it is stored." },
 				"witness": { "$ref": "#/$defs/parameter-valuation", "description": "For feasibility queries: parameter values that satisfy the threshold." },
-				"certificate": {
-					"type": "object",
-					"required": ["checker"],
-					"additionalProperties": false,
-					"properties": {
-						"file": { "type": "string" },
-						"link": { "$ref": "#/$defs/link" },
-						"format": { "type": "string" },
-						"checker": {
-							"type": "object",
-							"required": ["name", "verified"],
-							"additionalProperties": false,
-							"properties": {
-								"name": { "type": "string" },
-								"version": { "type": "string" },
-								"url": { "type": "string" },
-								"verified": { "type": "boolean", "description": "True if the checker itself is formally verified (e.g. in Isabelle/HOL)." }
-							}
-						}
-					}
-				},
 				"note": { "type": "string", "description": "Free text; for migrated results the QVBS 1 note (e.g. 'Storm/exact')." },
 				"needs-review": { "type": "string", "description": "Why the method classification is uncertain. Remove once a maintainer has checked it." }
 			}

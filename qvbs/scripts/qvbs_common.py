@@ -1,10 +1,12 @@
 """Shared helpers for the QVBS 2 scripts: JSON files, instances and their files, reference values and medals, groups,
 and running Storm in Docker."""
 
+import contextlib
 import gzip
 import json
 import math
 import os
+import queue
 import subprocess
 import sys
 from fractions import Fraction
@@ -16,12 +18,11 @@ QVBS_ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file
 SCHEMA_DIR = os.path.join(QVBS_ROOT, "schema")
 REPORTS_DIR = os.path.join(QVBS_ROOT, "reports")  # generated reports and failure lists of the scripts
 
-MEDALS = ["platinum", "gold", "silver", "bronze", "none"]  # best first
+MEDALS = ["gold", "silver", "bronze", "none"]  # best first; Platinum (formally verified) is planned, see DESIGN.md
 
 # Bronze is a modeller's claim (since 2026-12-01; it was a separate "claimed" badge before). Unsound methods get no
 # medal: such values are kept and shown, but the property counts as having no reference result.
 METHOD_MEDAL = {
-	"verified-pipeline": "platinum",
 	"exact": "gold",
 	"interval-safe-rounding": "gold",
 	"interval-float": "silver",
@@ -122,12 +123,34 @@ def local_files(model, inst, formats=("jani", "umb"), prop=None):
 	return sorted(found, key=lambda f: (formats.index(f["format"]), "derived-from" in f, len(f["requires"])))
 
 
+# The characteristics that characteristics_worker.py computes, by group, in the order they are stored. "size" needs only
+# the built model and is always computed; the others are only computed up to the graph limit, "convergence" only for
+# DTMCs and CTMCs and "mecs" only for nondeterministic models (CHARACTERISTIC_FORMALISMS). A field may also be left out
+# within its group, e.g. reward fields for a model without rewards or the mixing time of a periodic chain.
+CHARACTERISTIC_GROUPS = {
+	"size": ("states", "transitions", "choices", "initial-states", "markovian-states", "observations",
+		"max-observation-size", "players", "parameters"),
+	"rewards": ("reward-models", "reward-structures", "min-nonzero-reward", "max-reward", "reward-ratio"),
+	"transitions": ("max-branching", "max-choices", "nondeterministic-states", "parametric-transitions",
+		"min-nonzero-probability", "distinct-probabilities", "mean-branching-entropy", "max-branching-entropy",
+		"max-self-loop-probability", "rate-ratio"),
+	"components": ("sccs", "max-scc-size", "cyclic-sccs", "states-in-cyclic-sccs", "bsccs", "nontrivial-bsccs"),
+	"convergence": ("transient-spectral-radius", "relaxation-time", "mixing-time"),
+	"mecs": ("mecs", "max-mec-size", "states-in-mecs", "nontrivial-mecs", "states-in-nontrivial-mecs", "exitable-mecs",
+		"states-in-exitable-mecs"),
+	"distances": ("bfs-depth", "mean-distance"),
+}
+CHARACTERISTIC_FORMALISMS = {"convergence": {"dtmc", "ctmc"}, "mecs": {"mdp", "ma", "pomdp", "smg"}}
+
+
+def characteristic_group(field):
+	"""The group that computes a characteristic, or None for provenance fields and fields of other tools."""
+	return next((g for g, fields in CHARACTERISTIC_GROUPS.items() if field in fields), None)
+
+
 # ---------------------------------------------------------------- reference values and medals
 
 def medal_of(result):
-	cert = result.get("certificate")
-	if cert and cert.get("checker", {}).get("verified"):
-		return "platinum"
 	return METHOD_MEDAL.get(result["method"], "none")
 
 
@@ -214,27 +237,141 @@ def expand_groups(group_ids, groups_by_id):
 
 # ---------------------------------------------------------------- Storm in Docker
 
-def run_in_docker(image, command, mounts, memory, timeout=None):
+def run_in_docker(image, command, mounts, memory, timeout=None, pool=None):
 	"""Run 'command' in a new container of 'image' with a memory limit; 'mounts' maps host folders to container paths
-	(add ":ro" for read-only). With a timeout (seconds), the command runs under 'timeout' inside the container.
+	(add ":ro" for read-only).
+	- Without a pool: the timeout (seconds) is a wall-time limit, enforced with 'timeout' inside the container.
+	- With a CorePool 'pool' (--benchexec): the command runs under BenchExec (measure.py) on CPU cores of its own,
+	  the timeout is a CPU-time limit, and process.measured holds the CPU time, wall time and peak memory.
 	Returns (process, failure): failure is None, ("timeout", "timeout after N s") or ("memory", "out of memory (limit M)");
 	process is None if the container did not end in time."""
-	cmd = ["docker", "run", "--rm", "--memory", memory]
-	for host, inside in mounts.items():
-		cmd += ["-v", "%s:%s" % (host.replace("\\", "/"), inside)]
-	cmd.append(image)
+	if pool is not None:
+		with pool.take() as cpus:
+			return run_measured(image, command, mounts, memory, timeout, cpus)
+	cmd = ["docker", "run", "--rm", "--memory", memory] + volume_args(mounts) + [image]
 	if timeout:
 		cmd += ["timeout", str(timeout)]
-	cmd += command
-	timed_out = ("timeout", "timeout after %s s" % timeout)
-	try:
-		# MSYS_NO_PATHCONV stops Git Bash on Windows from rewriting the container paths.
-		p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout + 120 if timeout else None,
-			env=dict(os.environ, MSYS_NO_PATHCONV="1"))
-	except subprocess.TimeoutExpired:
-		return None, timed_out
-	if timeout and p.returncode == 124:
-		return p, timed_out
+	p = docker(cmd + command, timeout + 120 if timeout else None)
+	if p is None or (timeout and p.returncode == 124):
+		return p, ("timeout", "timeout after %s s" % timeout)
 	if p.returncode in (137, 9, -9):  # killed; 'timeout' passes on 9 when the out-of-memory killer stops the command
 		return p, ("memory", "out of memory (limit %s)" % memory)
 	return p, None
+
+
+def run_measured(image, command, mounts, memory, timeout, cpus):
+	"""run_in_docker() with BenchExec: limits enforced and resources measured by BenchExec inside the container. BenchExec
+	needs a privileged container; Docker's own limits (cores, memory with some room for BenchExec) are a second line."""
+	limit = memory_bytes(memory)
+	mounts = dict(mounts, **{os.path.join(QVBS_ROOT, "scripts"): "/opt/qvbs-scripts:ro"})
+	cmd = ["docker", "run", "--rm", "--privileged", "--cap-drop=all", "--cpuset-cpus", ",".join(map(str, cpus)),
+		"--memory", str(limit + 2 ** 30), "--memory-swap", str(limit + 2 ** 30)] + volume_args(mounts) + [image,
+		"python3", "/opt/qvbs-scripts/measure.py", "--cores", ",".join(map(str, cpus)), "--memlimit", str(limit),
+		"--timelimit", str(timeout), "--"] + command
+	p = docker(cmd, timeout + 30 + 120)
+	if p is None:
+		return None, ("timeout", "timeout after %s s" % timeout)
+	lines = p.stdout.rstrip("\n").split("\n")
+	if not lines[-1].startswith("MEASURED "):
+		return p, ("error", "BenchExec did not run: %s" % (p.stderr or p.stdout).strip()[-300:])
+	p.measured = json.loads(lines[-1][9:])
+	p.stdout = "\n".join(lines[:-1]).rstrip("\n") + "\n"
+	reason = p.measured.get("terminationreason")
+	if reason in ("cputime", "cputime-soft", "walltime"):
+		return p, ("timeout", "timeout after %s s %s time" % (timeout, "wall" if reason == "walltime" else "CPU"))
+	if reason == "memory":
+		return p, ("memory", "out of memory (limit %s)" % memory)
+	if reason:
+		return p, ("error", "BenchExec stopped the run: %s" % reason)
+	return p, None
+
+
+def docker(cmd, timeout):
+	"""Run a docker command line; None if it did not end within the timeout."""
+	try:
+		# MSYS_NO_PATHCONV stops Git Bash on Windows from rewriting the container paths.
+		return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=dict(os.environ, MSYS_NO_PATHCONV="1"))
+	except subprocess.TimeoutExpired:
+		return None
+
+
+def volume_args(mounts):
+	return [a for host, inside in mounts.items() for a in ("-v", "%s:%s" % (host.replace("\\", "/"), inside))]
+
+
+def memory_bytes(text):
+	"""'12g', '3500m' or a number of bytes, as bytes (Docker's units: powers of 1024)."""
+	units = {"k": 2 ** 10, "m": 2 ** 20, "g": 2 ** 30}
+	text = str(text).strip().lower().rstrip("b")
+	return int(float(text[:-1]) * units[text[-1]]) if text[-1] in units else int(text)
+
+
+class CorePool:
+	"""Disjoint sets of CPU cores for runs in parallel. Each set has 'per_run' physical cores with all their hardware
+	threads (hyperthreads), so that parallel runs never share a physical core. The topology is read in a container of
+	'image', i.e. as Docker sees the machine."""
+
+	def __init__(self, image, per_run):
+		p = docker(["docker", "run", "--rm", image, "sh", "-c",
+			"for c in /sys/devices/system/cpu/cpu[0-9]*; do cat $c/topology/thread_siblings_list; done"], 120)
+		if p is None or p.returncode != 0:
+			raise RuntimeError("cannot read the CPU topology in %s: %s" % (image, p and p.stderr.strip()))
+		self.sets = core_sets(p.stdout.split(), per_run)
+		if not self.sets:
+			raise RuntimeError("the machine has fewer than %d physical cores" % per_run)
+		self.free = queue.Queue()
+		for s in self.sets:
+			self.free.put(s)
+
+	@contextlib.contextmanager
+	def take(self):
+		"""A free set of cores for the duration of one run (waits until one is free)."""
+		cpus = self.free.get()
+		try:
+			yield cpus
+		finally:
+			self.free.put(cpus)
+
+
+def core_sets(sibling_lists, per_run):
+	"""Group CPUs into disjoint sets of 'per_run' physical cores. sibling_lists: per CPU, the CPU list of its physical
+	core (thread_siblings_list), e.g. ["0,10", "1,11", ..., "0,10", ...]."""
+	physical = sorted({tuple(parse_cpu_list(s)) for s in sibling_lists})
+	return [sorted(c for core in physical[i:i + per_run] for c in core) for i in range(0, len(physical) - per_run + 1, per_run)]
+
+
+def parse_cpu_list(text):
+	"""Linux CPU list syntax: '0-3,8,10-11' -> [0, 1, 2, 3, 8, 10, 11]."""
+	out = []
+	for part in text.strip().split(","):
+		a, _, b = part.partition("-")
+		out += range(int(a), int(b or a) + 1)
+	return out
+
+
+def add_resource_options(ap, jobs, timeout, memory, image):
+	"""The resource options of the scripts that run Storm in Docker. After parsing, call setup_resources(args)."""
+	ap.add_argument("--jobs", type=int, default=jobs, help="runs at the same time")
+	ap.add_argument("--timeout", type=int, default=timeout, help="seconds per run (CPU time with --benchexec, else wall time)")
+	ap.add_argument("--memory", default=memory, help="memory limit per run, e.g. 12g")
+	ap.add_argument("--benchexec", action="store_true", help="limit and measure each run with BenchExec on CPU cores of its "
+		"own (needs a privileged container and the image %s)" % image)
+	ap.add_argument("--cores", type=int, default=1, help="with --benchexec: physical cores per run (default 1)")
+
+
+def setup_resources(args, image):
+	"""Set args.pool (a CorePool with --benchexec, else None) and lower args.jobs to the number of core sets."""
+	args.pool = CorePool(image, args.cores) if args.benchexec else None
+	if args.pool:
+		if args.jobs > len(args.pool.sets):
+			print("--jobs %d lowered to %d: there are %d sets of %d physical core(s)" % (args.jobs, len(args.pool.sets),
+				len(args.pool.sets), args.cores))
+		args.jobs = min(args.jobs, len(args.pool.sets))
+
+
+def measured_text(p):
+	"""'CPU 12.3 s, wall 12.5 s, 512 MB' for a run under BenchExec, else ''."""
+	m = getattr(p, "measured", None)
+	if not m:
+		return ""
+	return "CPU %.1f s, wall %.1f s, %d MB" % (m["cputime"], m["walltime"], (m["memory"] or 0) // 2 ** 20)
