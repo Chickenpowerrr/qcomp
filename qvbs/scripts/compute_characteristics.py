@@ -2,8 +2,8 @@
 
 Usage: python qvbs/scripts/compute_characteristics.py [--models a,b] [--instances x,y] [--jobs 4]
                                                  [--timeout 600] [--memory 12g] [--benchexec [--cores 1]]
-                                                 [--max-states 50000000] [--recompute] [--only groups]
-                                                 [--missing fields] [--dry-run]
+                                                 [--max-states 50000000] [--recompute | --older-than YYYY-MM-DD]
+                                                 [--only groups] [--missing fields] [--umb] [--dry-run]
 
 For each selected instance with a local JANI or UMB file and a formalism Storm can build (dtmc, ctmc, mdp, ma,
 pmc, pmdp, pomdp, smg), runs scripts/characteristics_worker.py inside the Docker image and adds one entry to the instance's
@@ -11,16 +11,23 @@ pmc, pmdp, pomdp, smg), runs scripts/characteristics_worker.py inside the Docker
 sources (e.g. the QVBS 1 state counts) are kept. Each result is saved as soon as it is computed, so
 the script can be interrupted and simply run again: instances that already have statistics are
 skipped (unless --recompute), and so are earlier failures recorded in reports/characteristics-failures.json
-(unless --retry-failed). At the end catalogue.json is rebuilt, and reports/characteristics-report.md summarises
+(unless --retry-failed). To redo everything in a way that can be resumed, use --older-than with the day the run
+starts instead of --recompute --retry-failed: it redoes the instances whose statistics or failure are older, and the
+same command, run again after an interruption, skips what is already done. At the end catalogue.json is rebuilt, and reports/characteristics-report.md summarises
 failures, skipped instances and state counts that differ from earlier entries.
 The characteristics come in groups (CHARACTERISTIC_GROUPS in qvbs_common.py: size, rewards, transitions, components,
 convergence, mecs, distances). On instances that already have computed statistics,
   --only convergence,distances      recomputes only these groups (where they apply) and keeps the other fields;
   --missing mixing-time,mean-distance  selects only the instances that lack one of these fields where its group
                                     applies, and recomputes those groups (or the --only groups).
-Instances without computed statistics are left to a plain run, which computes them in full. --missing also selects instances where the field is
-left out on purpose (e.g. reward fields of a model without rewards), so it is meant for a new characteristic, not
+Instances without computed statistics are left to a plain run, which computes them in full. --missing also selects
+instances where the field is left out on purpose (e.g. reward fields of a model without rewards), so it is meant for a new characteristic, not
 for every run. The size group is always recomputed; if the state count changed, rerun the instance with --recompute.
+With --umb, each analysed instance built from a plain JANI file (not parametric, not a Markov automaton) that has no
+UMB file yet is also
+exported with exact values as an xz-compressed UMB file, <instance id>.umb in the model folder: only the model, since
+Storm cannot check JANI properties on it. It is read back, and kept and added to model.json (derived from the JANI
+file) only if it has the same numbers of states and transitions and is smaller than --umb-max-size (default 100m).
 With --benchexec, BenchExec runs each instance on physical cores of its own (--cores per run), with --timeout as a
 CPU-time limit and --memory as a limit without swap, and measures the CPU time, wall time and peak memory.
 Requires Docker and the image qvbs-characteristics:2: the pinned stormpy image plus numpy, scipy and BenchExec. Build it
@@ -34,11 +41,15 @@ import concurrent.futures
 import datetime
 import json
 import os
+import re
+import shlex
+import shutil
 import sys
+import tempfile
 import threading
 
 from qvbs_common import (QVBS_ROOT, REPORTS_DIR, load_json, write_json, write_report, model_ids, constant_string, known_states,
-	local_files, run_in_docker, add_resource_options, setup_resources, measured_text, CHARACTERISTIC_GROUPS,
+	local_files, run_in_docker, add_resource_options, setup_resources, measured_text, memory_bytes, CHARACTERISTIC_GROUPS,
 	CHARACTERISTIC_FORMALISMS, characteristic_group)
 import build_catalogue
 
@@ -47,11 +58,75 @@ MARKER = "compute_characteristics.py"
 SUPPORTED = {"dtmc", "ctmc", "mdp", "ma", "pmc", "pmdp", "pomdp", "smg"}
 
 
+def wants_umb(model, inst, jani):
+	"""Whether --umb exports this instance: built from a plain JANI file, without a UMB file yet, and not parametric or
+	a Markov automaton (the Storm command line exports Markov automata only after reducing them, e.g. cabinets.2-2-false
+	has 198660 states but its UMB file 35723)."""
+	has_umb = any(f.get("file") in inst["files"] and f["format"] == "umb" for f in model["files"])
+	return jani.endswith(".jani") and model["formalism"] not in ("pmc", "pmdp", "ma") and not has_umb
+
+
+def export_umb(args, mid, jani, consts, iid, stats):
+	"""Export the instance with exact values as an xz-compressed UMB file and read it back. Keeps it in the model folder
+	if it has the same numbers of states and transitions as 'stats' and is smaller than --umb-max-size.
+	Returns (conversion record or None, message)."""
+	name = iid + ".umb"
+
+	def commands(out):  # export and read back, run in the model's folder, writing to folder 'out'
+		export = ["storm", "--jani", jani] + (["--constants", consts] if consts else []) + [
+			"--exact", "--buildfull", "--exportbuild", out + name, "--compression", "xz"]
+		return " ".join(map(shlex.quote, export)), " ".join(map(shlex.quote, ["storm", "--explicit-umb", out + name, "--exact"]))
+
+	mdir = os.path.join(QVBS_ROOT, "models", mid)
+	with tempfile.TemporaryDirectory(prefix=".umb-", dir=mdir) as out:
+		script = "cd /model && %s && %s" % commands("/out/")
+		p, failure = run_in_docker(IMAGE, ["sh", "-c", script], {mdir: "/model:ro", out: "/out"}, args.memory, args.timeout, args.pool)
+		if failure or p is None:
+			return None, "UMB not exported: %s" % (failure[1] if failure else "no result")
+		if p.returncode != 0:
+			return None, "UMB not exported: %s" % (p.stderr or p.stdout).strip()[-200:]
+		read = tuple(int(x) for x in re.findall(r"^(?:States|Transitions):\s*(\d+)", p.stdout, re.M)[-2:])
+		if read != (stats["states"], stats["transitions"]):
+			return None, "UMB not kept: read back with %s states and transitions instead of %s" % (
+				read, (stats["states"], stats["transitions"]))
+		size = os.path.getsize(os.path.join(out, name))
+		if size >= memory_bytes(args.umb_max_size):
+			return None, "UMB not kept: %s (limit %s)" % (size_text(size), args.umb_max_size)
+		shutil.copyfile(os.path.join(out, name), os.path.join(mdir, name))  # a copy belongs to the user, not to Docker
+	export, check = commands("")
+	conversion = {"tool": "Storm", "version": "2.0.0", "url": "https://www.stormchecker.org", "command": export,
+		"environment": "Docker image %s" % IMAGE, "check": check,
+		"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as "
+			"they refer to model variables. Checked by reading it back: same numbers of states and transitions as the "
+			"characteristics."}
+	return conversion, "UMB " + size_text(size)
+
+
+def size_text(size):
+	return "%.1f MB" % (size / 2 ** 20) if size >= 2 ** 20 else "%d kB" % max(1, round(size / 2 ** 10))
+
+
+def add_umb_file(model, inst, jani, conversion):
+	"""List the exported UMB file in model.json: derived from the JANI file, for this one instance."""
+	name = inst["id"] + ".umb"
+	entry = {"file": name, "format": "umb", "requires": ["umb"], "properties": [],
+		"file-parameter-values": dict(inst["parameters"]), "derived-from": jani, "conversion": conversion}
+	model["files"] = [f for f in model["files"] if f.get("file") != name] + [entry]
+	if name not in inst["files"]:
+		inst["files"].append(name)
+
+
 def pick_file(model, inst):
 	"""The local file to build the instance from: a plain JANI file (not an extension sibling) if there is one,
 	otherwise an explicit-state UMB file."""
 	best = local_files(model, inst)
 	return best[0]["file"] if best else None
+
+
+def date_arg(text):
+	"""argparse type for YYYY-MM-DD; dates in model.json compare correctly as strings."""
+	datetime.date.fromisoformat(text)
+	return text
 
 
 def computed_entry(inst):
@@ -69,9 +144,12 @@ def group_applies(group, model, entry, graph_limit):
 
 def groups_to_compute(model, entry, args):
 	"""(selected, groups) for one instance: whether to run it, and the groups to compute (None: all of them).
-	--only and --missing only select instances that already have computed statistics; a plain run does the others."""
+	--only and --missing only select instances that already have computed statistics; a plain run does the others.
+	--older-than D only selects instances whose statistics are dated before D (and recomputes them)."""
 	if entry is None:
 		return not (args.only or args.missing), None
+	if args.older_than and entry.get("date", "") >= args.older_than:
+		return False, None
 	if args.missing:
 		lacking = sorted({characteristic_group(f) for f in args.missing if f not in entry
 			and group_applies(characteristic_group(f), model, entry, args.graph_limit)}, key=list(CHARACTERISTIC_GROUPS).index)
@@ -81,7 +159,7 @@ def groups_to_compute(model, entry, args):
 	elif args.only:
 		groups = args.only
 	else:
-		return args.recompute, None
+		return args.recompute or bool(args.older_than), None
 	groups = [g for g in groups if group_applies(g, model, entry, args.graph_limit)]
 	return bool(groups), groups
 
@@ -133,6 +211,11 @@ def main(argv=None):
 	ap.add_argument("--missing", default="", help="comma-separated fields: only instances whose computed statistics lack "
 		"one of them (where its group applies); recomputes those groups unless --only is given")
 	ap.add_argument("--retry-failed", action="store_true", help="also retry instances listed in characteristics-failures.json")
+	ap.add_argument("--older-than", metavar="YYYY-MM-DD", type=date_arg, help="redo instances whose "
+		"statistics or failure are dated before this day; rerun the same command to resume an interrupted run")
+	ap.add_argument("--umb", action="store_true", help="also export each analysed JANI instance that has no UMB file yet "
+		"as an exact, xz-compressed UMB file (the model only, without properties) and add it to model.json")
+	ap.add_argument("--umb-max-size", default="100m", help="keep only UMB files smaller than this (default 100m)")
 	ap.add_argument("--dry-run", action="store_true")
 	args = ap.parse_args(argv)
 	args.only = [g for g in args.only.split(",") if g]
@@ -161,7 +244,9 @@ def main(argv=None):
 			selected, groups = groups_to_compute(m, computed_entry(inst), args)
 			if not selected:
 				continue
-			if inst["id"] in failures and not (args.retry_failed or inst["id"] in want_insts):
+			failed = failures.get(inst["id"])
+			if failed and not (args.retry_failed or inst["id"] in want_insts
+					or (args.older_than and failed.get("date", "") < args.older_than)):
 				skipped_failed += 1
 				continue
 			jobs.append((mid, inst, pick_file(m, inst), constant_string(m, inst), m["formalism"] in ("pmc", "pmdp"), groups))
@@ -176,11 +261,15 @@ def main(argv=None):
 	setup_resources(args, IMAGE)
 	lock = threading.Lock()
 	done = [0]
+	umb_notes = []
 
 	def work(job):
 		"""Run one instance and save its result immediately, so an interrupted run loses at most the running instances."""
 		mid, inst, jani, consts, parametric, groups = job
 		res = run_worker(args, mid, jani, consts, parametric, groups)
+		umb = None
+		if args.umb and res.get("ok") and wants_umb(models[mid], inst, jani):
+			umb = export_umb(args, mid, jani, consts, inst["id"], res["characteristics"])
 		with lock:
 			done[0] += 1
 			if res.get("ok"):
@@ -195,10 +284,14 @@ def main(argv=None):
 					if key in stats:
 						print("  %s: %s %s" % (inst["id"], key.replace("-", " "), stats[key]), flush=True)
 				inst["characteristics"] = [s for s in inst.get("characteristics", []) if s.get("note") != MARKER] + [entry]
+				if umb and umb[0]:
+					add_umb_file(models[mid], inst, jani, umb[0])
+				elif umb:
+					umb_notes.append("`%s`: %s" % (inst["id"], umb[1]))
 				write_json(os.path.join(QVBS_ROOT, "models", mid, "model.json"), models[mid])
 				failures.pop(inst["id"], None)
-				print("[%d/%d] %s: %s states, %s" % (done[0], len(jobs), inst["id"], stats["states"],
-					res["measured"] or "%.1f s" % res["total-time"]), flush=True)
+				print("[%d/%d] %s: %s states, %s%s" % (done[0], len(jobs), inst["id"], stats["states"],
+					res["measured"] or "%.1f s" % res["total-time"], "; " + umb[1] if umb else ""), flush=True)
 			else:
 				failures[inst["id"]] = {"error": res.get("error", "failed"), "timeout": args.timeout, "memory": args.memory, "date": today}
 				print("[%d/%d] %s: %s" % (done[0], len(jobs), inst["id"], res.get("error", "failed")), flush=True)
@@ -208,7 +301,7 @@ def main(argv=None):
 	with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as ex:
 		list(ex.map(work, jobs))
 
-	summarise(args, failures)
+	summarise(args, failures, umb_notes)
 	build_catalogue.main([])
 	print("done; see reports/characteristics-report.md")
 	return 0
@@ -236,14 +329,17 @@ def skip_reason(m, inst, args):
 	return None
 
 
-def summarise(args, failures):
-	"""Summarise the current state of all models (not just this run)."""
+def summarise(args, failures, umb_notes=()):
+	"""Summarise the current state of all models (not just this run), and the UMB exports of this run that failed or
+	were not kept."""
 	sections = collections.OrderedDict((k, []) for k in [
 		"Failed (retry with more memory or time, e.g. --jobs 1 --memory 12g --timeout 3600 --retry-failed)",
 		"Not analysed",
 		"State counts that differ from earlier Storm entries",
 		"Graph analyses skipped (too large)",
+		"UMB files of this run not exported or not kept",
 	])
+	sections["UMB files of this run not exported or not kept"] = sorted(umb_notes)
 	done = total = 0
 	for mid in model_ids(QVBS_ROOT):
 		m = load_json(os.path.join(QVBS_ROOT, "models", mid, "model.json"))

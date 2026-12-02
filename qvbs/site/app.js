@@ -1129,7 +1129,7 @@ function umbLinks(cinst) {
 	return cinst.files.filter(f => f.format === "umb").map(f => {
 		const href = f.path || f.url;
 		const props = (f["property-files"] || []).map(pf => pf.path.split("/").pop()).join(", ");
-		const title = `Explicit-state UMB file of this instance${typeof f.size === "number" ? ", " + fmtBytes(f.size) : ""}${props ? `; the properties are in ${props}` : ""}`;
+		const title = `Explicit-state UMB file of this instance${typeof f.size === "number" ? ", " + fmtBytes(f.size) : ""}${props ? `; the properties are in ${props}` : f.properties.length ? "" : "; the model only, without properties"}`;
 		return ` <a class="jb-open" href="${esc(href)}"${f.path ? " download" : ""} title="${esc(title)}">UMB ⤓${f.url ? " ↗" : ""}</a>`;
 	}).join("");
 }

@@ -75,6 +75,9 @@ A **reference run** (`results/*.json`) records the tool execution that computed 
 
 **UMB / explicit-state models.** These are added only where useful, not for every model.
 - *Alongside JANI*: a UMB export of selected instances. It is a file entry with `format: "umb"`, `derived-from` the JANI file, a `conversion` record and `file-parameter-values` fixing all parameters, listed in the `files` of its one instance.
+  - `compute_characteristics.py --umb` exports them for every analysed instance that is built from a plain JANI file and has no UMB file yet: `storm --jani … --exact --buildfull --exportbuild <instance id>.umb --compression xz`. They have exact values and are compressed with xz, which the UMB specification allows next to gzip and makes the files about 2.5 times smaller than gzip. Each file is read back and kept only if Storm reads the same numbers of states and transitions as the characteristics, and if it is smaller than 100 MB (`--umb-max-size`), GitHub's limit per file. Files that are not kept are listed in `reports/characteristics-report.md`.
+  - They contain only the model (with its reward structures and labels), not the properties: the JANI properties refer to model variables, and Storm can only check properties over labels on a UMB file. Their `properties` list is empty, so tools see that the reference results cannot be checked on them.
+  - Parametric models and Markov automata are not exported. The Storm command line reduces a Markov automaton before exporting it (e.g. `cabinets.2-2-false`: 198,660 states built, 35,723 in the UMB file), so the file would not be the model the characteristics describe.
 - *UMB only*: a model with no JANI file at all (e.g. extracted from an industrial tool or learned from data). Parameters are usually empty, with one instance per file.
   - Properties are defined in `property-files` over the labels and rewards stored in the UMB file.
   - Provide them in as many languages as practical, at least PRISM and Modest property syntax where possible, each defining the same property names. Tools pick a language they support.
@@ -208,6 +211,7 @@ Fields: `states`, `transitions`, `choices`, `branches`, `initial-states`, `marko
   - `--only convergence` recomputes only that group on instances that already have an entry, and keeps their other fields. Use it after fixing or extending a group; add `--models`/`--instances` to limit it further.
   - `--missing mixing-time` selects only the instances whose entry lacks the field where its group applies (by formalism and the graph limit), and recomputes that group. Use it after adding a characteristic. It also selects instances where the field is left out on purpose (e.g. a periodic chain has no mixing time), so it is not meant for every run.
   - `--only` and `--missing` leave instances without an entry alone; a plain run computes those in full, and `--recompute` recomputes everything. The `size` group is part of every run; if the state count changed (a changed model), the script warns, and the instance should be recomputed in full.
+  - `--older-than 2026-12-02` recomputes every instance whose entry, or recorded failure, is dated before that day. Given the day a run starts, it does the same as `--recompute --retry-failed`, but the same command, run again after an interruption, continues where the run stopped: what is already done has that day's date.
 
 Typical use:
 
@@ -219,6 +223,7 @@ python qvbs/scripts/compute_characteristics.py --missing max-branching-entropy  
 python qvbs/scripts/compute_characteristics.py --jobs 4 --memory 3500m  # everything not yet computed
 python qvbs/scripts/compute_characteristics.py --instances x --jobs 1 --memory 12g --timeout 3600 --recompute
 python qvbs/scripts/compute_characteristics.py --benchexec --cores 2 --timeout 3600 --memory 32g   # on the server, measured
+python qvbs/scripts/compute_characteristics.py --older-than 2026-12-02 --umb --benchexec   # everything again, resumable, with UMB files
 ```
 
 **Resources and BenchExec.** `compute_characteristics.py` and `check_bounds.py` share the options `--jobs`, `--timeout` and `--memory`. By default each run is a Docker container with a memory limit and a wall-time limit (`timeout`), and parallel runs share all cores. With `--benchexec`, each run is limited and measured by [BenchExec](https://github.com/sosy-lab/benchexec) inside its container (`scripts/measure.py`, BenchExec's `RunExecutor`):

@@ -345,10 +345,17 @@ class InstanceHelperTest(unittest.TestCase):
 		mdp, dtmc = {"formalism": "mdp"}, {"formalism": "dtmc"}
 		entry = {"note": "compute_characteristics.py", "states": 100, "sccs": 3, "bfs-depth": 4, "mecs": 1}
 
-		def run(model, entry, only="", missing="", recompute=False, graph_limit=1000):
+		def run(model, entry, only="", missing="", recompute=False, graph_limit=1000, older_than=""):
 			args = argparse.Namespace(only=[g for g in only.split(",") if g], missing=[f for f in missing.split(",") if f],
-				recompute=recompute, graph_limit=graph_limit)
+				recompute=recompute, graph_limit=graph_limit, older_than=older_than)
 			return groups_to_compute(model, entry, args)
+
+		# --older-than: recompute what is older than the day, so rerunning the same command resumes
+		dated = dict(entry, date="2026-12-01")
+		self.assertEqual(run(mdp, dated, older_than="2026-12-02"), (True, None))
+		self.assertEqual(run(mdp, dated, older_than="2026-12-01"), (False, None))
+		self.assertEqual(run(mdp, dated, older_than="2026-12-02", only="distances"), (True, ["distances"]))
+		self.assertEqual(run(mdp, None, older_than="2026-12-02"), (True, None))
 
 		self.assertEqual(run(mdp, None), (True, None))  # new instances: in full, by a plain run
 		self.assertEqual(run(mdp, None, only="distances"), (False, None))
@@ -361,6 +368,20 @@ class InstanceHelperTest(unittest.TestCase):
 		self.assertEqual(run(dtmc, entry, missing="mixing-time,mean-distance,sccs"), (True, ["convergence", "distances"]))
 		self.assertEqual(run(mdp, entry, missing="mixing-time,sccs"), (False, None))
 		self.assertEqual(run(mdp, entry, missing="mean-distance", only="components,distances"), (True, ["components", "distances"]))
+
+	def test_umb_export_entry(self):
+		from compute_characteristics import wants_umb, add_umb_file
+		model = {"formalism": "dtmc", "files": [{"file": "m.jani", "format": "jani"}],
+			"instances": [{"id": "m.2-3", "parameters": {"N": 2, "K": 3}, "files": ["m.jani"]}]}
+		inst = model["instances"][0]
+		self.assertTrue(wants_umb(model, inst, "m.jani"))
+		self.assertFalse(wants_umb(model, inst, "m.jani.gz"))
+		self.assertFalse(wants_umb(dict(model, formalism="ma"), inst, "m.jani"))  # Storm exports a reduced MA
+		add_umb_file(model, inst, "m.jani", {"tool": "Storm"})
+		self.assertEqual(inst["files"], ["m.jani", "m.2-3.umb"])
+		self.assertEqual(model["files"][1], {"file": "m.2-3.umb", "format": "umb", "requires": ["umb"], "properties": [],
+			"file-parameter-values": {"N": 2, "K": 3}, "derived-from": "m.jani", "conversion": {"tool": "Storm"}})
+		self.assertFalse(wants_umb(model, inst, "m.jani"))  # already has one
 
 	def test_merge_characteristics(self):
 		from compute_characteristics import merge_characteristics
