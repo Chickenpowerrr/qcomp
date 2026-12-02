@@ -6,7 +6,7 @@ Usage: python3 cert_worker.py (--jani FILE | --umb FILE --prop-file PRISM_PROPS)
 1. Storm 2.0.0 checks the property with --exact --certificate and exports, in the same run, the built model (DRN,
    exact values) and the certificate (JSON). Exporting both from one run keeps their state numbering identical.
 2. The model and the certificate are converted to the input formats of the formally verified checker Cert
-   (cert-checker/README.md). Rewards and target states are taken from the exported model, not from the certificate,
+   (see Dockerfile.cert). Rewards and target states are taken from the exported model, not from the certificate,
    and compared with the certificate's own copies.
 3. Cert checks the certificate. If it is valid, the bounds of the initial state are read from the certificate.
 

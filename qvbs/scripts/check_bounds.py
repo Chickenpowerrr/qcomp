@@ -4,11 +4,11 @@ Usage: python qvbs/scripts/check_bounds.py [--models a,b] [--jobs 4] [--timeout 
 
 Storm does not check variable bounds by default: an out-of-range value silently wraps around in its bit-packed state
 and can corrupt neighbouring variables, so results on such a model are unreliable (see drone-weather in
-import-param-report.md). This script builds instances with Storm's exploration checks (--explchecks), which stop
+known-issues.md). This script builds instances with Storm's exploration checks (--explchecks), which stop
 at the first out-of-bounds update, in the Docker image movesrwth/stormpy:2.0.0.
 
 All instances with a JANI file and at most --max-states known states are built (unknown sizes are tried too).
-Storm cannot build PTAs, STAs or hybrid models, so those are skipped. Writes qvbs/bounds-check-report.md.
+Storm cannot build PTAs, STAs or hybrid models, so those are skipped. Writes qvbs/reports/bounds-check-report.md.
 """
 
 import argparse
@@ -17,37 +17,26 @@ import concurrent.futures
 import datetime
 import os
 import re
-import subprocess
 
-from qvbs_common import QVBS_ROOT, load_json, model_ids
-from compute_characteristics import constant_string, known_states
+from qvbs_common import QVBS_ROOT, load_json, write_report, model_ids, constant_string, known_states, local_files, run_in_docker
 
 IMAGE = "movesrwth/stormpy:2.0.0"
 SUPPORTED = {"dtmc", "ctmc", "mdp", "ma", "pmc", "pmdp"}
-
-
-def jani_file(model, inst):
-	files = {f.get("file"): f for f in model["files"] if "file" in f}
-	cands = [files[k] for k in inst["files"] if k in files and files[k]["format"] == "jani"]
-	cands.sort(key=lambda f: ("derived-from" in f, len(f["requires"])))
-	return cands[0]["file"] if cands else None
+OUT_OF_BOUNDS = re.compile(r"The update (.*) leads to an out-of-bounds value \((-?\d+)\) for the variable '([^']+)'")
 
 
 def check(args, mid, jani, consts, parametric):
 	tool = ["storm-pars", "--mode", "solutionfunction"] if parametric else ["storm"]
-	cmd = ["docker", "run", "--rm", "--memory", args.memory, "-v", "%s:/qvbs:ro" % QVBS_ROOT.replace("\\", "/"), IMAGE,
-		"timeout", str(args.timeout)] + tool + ["--jani", "/qvbs/models/%s/%s" % (mid, jani), "--explchecks", "--buildfull"]
+	cmd = tool + ["--jani", "/qvbs/models/%s/%s" % (mid, jani), "--explchecks", "--buildfull"]
 	if consts:
 		cmd += ["--constants", consts]
-	p = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, MSYS_NO_PATHCONV="1"))
-	out = p.stdout + p.stderr
-	oob = re.search(r"The update (.*) leads to an out-of-bounds value \((-?\d+)\) for the variable '([^']+)'", out)
+	p, failure = run_in_docker(IMAGE, cmd, {QVBS_ROOT: "/qvbs:ro"}, args.memory, args.timeout)
+	out = p.stdout + p.stderr if p else ""
+	oob = OUT_OF_BOUNDS.search(out)
 	if oob:
 		return "out-of-bounds", "variable `%s` gets %s in update `%s`" % (oob.group(3), oob.group(2), oob.group(1).strip()[:160])
-	if p.returncode == 124:
-		return "timeout", "after %d s" % args.timeout
-	if p.returncode in (9, 137, -9):  # `timeout` passes on 9 when the out-of-memory killer stops Storm
-		return "memory", "out of memory (%s)" % args.memory
+	if failure:
+		return failure
 	states = re.search(r"^States:\s*(\d+)", out, re.M)
 	if states:
 		return "ok", states.group(1)
@@ -68,7 +57,7 @@ def main(argv=None):
 	for mid in mids:
 		m = load_json(os.path.join(QVBS_ROOT, "models", mid, "model.json"))
 		for inst in m["instances"]:
-			jani = jani_file(m, inst)
+			jani = local_files(m, inst, ("jani",))
 			if not jani:
 				continue
 			if m["formalism"] not in SUPPORTED:
@@ -78,7 +67,7 @@ def main(argv=None):
 			if size is not None and size > args.max_states:
 				skipped["larger than %g states" % args.max_states] += 1
 				continue
-			jobs.append((mid, inst["id"], jani, constant_string(m, inst), m["formalism"] in ("pmc", "pmdp")))
+			jobs.append((mid, inst["id"], jani[0]["file"], constant_string(m, inst), m["formalism"] in ("pmc", "pmdp")))
 	print("%d instances to check; skipped: %s" % (len(jobs), dict(skipped)), flush=True)
 	results = {}
 	with concurrent.futures.ThreadPoolExecutor(args.jobs) as ex:
@@ -103,9 +92,8 @@ def main(argv=None):
 			lines.append(", ".join("`%s`" % iid for _, iid, _ in items))
 		else:
 			lines += ["- `%s`: %s" % (iid, detail) for _, iid, detail in items]
-	with open(os.path.join(QVBS_ROOT, "bounds-check-report.md"), "w", encoding="utf-8", newline="\n") as f:
-		f.write("\n".join(lines) + "\n")
-	print("done; see bounds-check-report.md: " + ", ".join("%s %d" % (s, len(v)) for s, v in by.items()))
+	write_report("bounds-check-report.md", lines)
+	print("done; see reports/bounds-check-report.md: " + ", ".join("%s %d" % (s, len(v)) for s, v in by.items()))
 
 
 if __name__ == "__main__":

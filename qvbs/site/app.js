@@ -6,15 +6,16 @@
 
 // ------------------------------------------------------------ constants
 
-const MEDALS = ["platinum", "gold", "silver", "bronze", "claimed"];
+// "none" is shown as the red Missing badge: no reference result, or only one from an unsound method.
+const MEDALS = ["platinum", "gold", "silver", "bronze", "none"];
 const MEDAL_INFO = {
 	platinum: ["Platinum", "Formally guaranteed: a certificate checked by a verified checker, or a verified pipeline"],
 	gold: ["Gold", "No numerical error: exact arithmetic, or a sound method with safe rounding"],
 	silver: ["Silver", "Sound method (e.g. interval iteration) in floating point, without safe rounding"],
-	bronze: ["Bronze", "Unsound method (e.g. value iteration with a convergence criterion) or simulation"],
-	claimed: ["Claimed", "Claimed by the modeller based on how the model was constructed"],
-	none: ["None", "Method unknown"],
+	bronze: ["Bronze", "Claimed by the modeller based on how the model was constructed (analytical)"],
+	none: ["Missing", "No reference result yet, or only a value from an unsound method (e.g. value iteration with a convergence criterion) or simulation"],
 };
+const isReference = p => p.reference && p.reference.medal !== "none";
 const METHOD_NAMES = {
 	"verified-pipeline": "verified pipeline", "exact": "exact arithmetic", "interval-safe-rounding": "sound, safe rounding",
 	"interval-float": "sound, floating point", "iterative-unsound": "unsound iteration", "simulation": "simulation",
@@ -255,7 +256,7 @@ function fmtValue(v) {
 	if (typeof v === "string") return esc(v);
 	if ("num" in v) return `${fmtNumber(v.approx)}`;
 	if ("lower" in v) return fmtInterval(v.lower, v.upper);
-	if ("points" in v) return `Pareto curve (${v.points.length} points)`;
+	if ("points" in v) return `Pareto curve (${v.points.length} ${v.points.length === 1 ? "point" : "points"})`;
 	if ("function" in v) return v.function.length <= 40 ? `<span class="mono">${esc(v.function)}</span>` : `rational function (${v.function.length} chars)`;
 	return esc(JSON.stringify(v));
 }
@@ -441,7 +442,9 @@ function prepare(cat) {
 			}
 			for (const p of i.properties) {
 				props++;
-				if (p.reference) { refs++; medals[p.reference.medal] = (medals[p.reference.medal] || 0) + 1; }
+				const medal = isReference(p) ? p.reference.medal : "none";
+				if (medal !== "none") refs++;
+				medals[medal] = (medals[medal] || 0) + 1;
 			}
 		}
 		for (const p of m.properties) { const a = ptypeAbbrev(p.type); ptypes[a] = (ptypes[a] || 0) + 1; }
@@ -478,7 +481,7 @@ function prepare(cat) {
 		i._computed = !!computedStats(i);
 		i._reqSets = i.files.map(f => f.requires);
 		i._medals = {};
-		for (const p of i.properties) if (p.reference) i._medals[p.reference.medal] = (i._medals[p.reference.medal] || 0) + 1;
+		for (const p of i.properties) { const medal = isReference(p) ? p.reference.medal : "none"; i._medals[medal] = (i._medals[medal] || 0) + 1; }
 	}
 }
 
@@ -651,20 +654,18 @@ function renderOverview() {
 	const cat = S.cat;
 	const medalTotals = {};
 	let refTotal = 0;
-	for (const m of S.models) for (const [k, n] of Object.entries(m._medals)) { medalTotals[k] = (medalTotals[k] || 0) + n; refTotal += n; }
-	const formalisms = new Set(S.models.map(m => m.formalism));
+	for (const m of S.models) for (const [k, n] of Object.entries(m._medals)) { medalTotals[k] = (medalTotals[k] || 0) + n; if (k !== "none") refTotal += n; }
 
 	app().innerHTML = `
 		<section class="intro">
 			<h1>Quantitative Verification Benchmark Set</h1>
 			<p>Probabilistic models and properties with reference results, for benchmarking and testing quantitative verification tools.
-			Tools can read everything from one file; see <a href="contributing.html#tools">for tool authors</a>.
+			Tools can read everything from one file: see <a href="tools.html">For tool authors</a>.
 			<span class="muted">Version ${esc(cat["qvbs-version"])}.</span></p>
 			<div class="stats">
 				<div class="stat"><div class="stat-value">${S.models.length}</div><div class="stat-label">models</div></div>
 				<div class="stat"><div class="stat-value">${cat.instances.length}</div><div class="stat-label">instances</div></div>
-				<div class="stat"><div class="stat-value">${formalisms.size}</div><div class="stat-label">model types</div></div>
-				<div class="stat"><div class="stat-value">${refTotal}</div><div class="stat-label">reference results</div>
+				<div class="stat"><div class="stat-value">${refTotal}</div><div class="stat-label">reference results <span class="sub">for ${refTotal + (medalTotals.none || 0)} properties of instances</span></div>
 					<div class="stat-medals">${MEDALS.filter(k => medalTotals[k]).map(k => medalBadge(k, `${MEDAL_INFO[k][0]} ${medalTotals[k]}`)).join("")}</div></div>
 			</div>
 		</section>
@@ -799,6 +800,13 @@ function renderRanges() {
 }
 
 function onOverviewClick(e) {
+	if (e.target.closest("[data-tool-settings]")) return openToolSettings();
+	const build = e.target.closest("button.jb-open[data-build]");
+	if (build) {
+		const { id } = parseHash();
+		if (S.modelById[id] && S.modelCache[id]) openJaniDialog(S.modelById[id], S.modelCache[id], build.dataset.build);
+		return;
+	}
 	const tab = e.target.closest("[data-view]");
 	if (tab && document.getElementById("models")) {
 		if (S.view !== tab.dataset.view) {
@@ -905,7 +913,7 @@ function renderFacets() {
 		modeHtml("prop", "Has any", `${ofModels} with a property of any selected type`, `${ofModels} whose properties all have a selected type`)));
 	if (S.requirements.length > 1) {
 		// Counts show the result if that chip were added to the selection.
-		const mode = modeHtml("req", "Uses any", `${unit} with a file that needs any of the selected formats or JANI extensions`,
+		const mode = `<p class="tool-filter sub">${toolLineHtml()} · <a href="${esc(toolFilterHref())}">show only what it can read</a></p>` + modeHtml("req", "Uses any", `${unit} with a file that needs any of the selected formats or JANI extensions`,
 			`${unit} with a file that needs nothing beyond the selection: what a tool supporting exactly these can read (select JANI or UMB, plus the JANI extensions the tool supports)`);
 		html.push(facetHtml("Formats & extensions", "req", S.requirements.map(r => ({
 			value: r, label: reqLabel(r), title: reqTitle(r), section: r.startsWith("jani:") ? "JANI extensions" : "File formats",
@@ -918,7 +926,7 @@ function renderFacets() {
 	html.push(facetHtml("Reference results", "medal", medals.map(k => ({ value: k, label: MEDAL_INFO[k][0], title: MEDAL_INFO[k][1],
 		test: m => only ? setMatch(Object.keys(m._medals), withOpt("medal", k), "only") : !!m._medals[k],
 		testInst: i => only ? setMatch(Object.keys(i._medals), withOpt("medal", k), "only") : !!i._medals[k] })), true,
-		modeHtml("medal", "Has any", `${unit} with a best reference result of any selected kind`,
+		`<p class="sub facet-help">Counted per property of each instance, by its best result.</p>` + modeHtml("medal", "Has any", `${unit} with a best reference result of any selected kind`,
 			`${unit} whose best reference results are all of the selected kinds, e.g. Bronze and Claimed to find where better results are needed`)));
 	const selectedTypes = statTypes();
 	const structs = Object.keys(STRUCTURE).filter(k => used(m => m._structure[k]) && (!STRUCTURE[k][2] || selectedTypes.some(t => STRUCTURE[k][2].includes(t))));
@@ -985,7 +993,7 @@ function renderInstanceTable() {
 		const medals = MEDALS.filter(k => i._medals[k]).map(k => medalBadge(k, String(i._medals[k]))).join(" ");
 		const params = Object.entries(i.parameters).map(([k, v]) => `${k}=${v}`).join(", ");
 		return `<tr>
-			<td class="nowrap"><a class="mono" href="#${esc(m.id)}" title="${esc(m.name + (params ? " · " + params : ""))}">${esc(i.id)}</a></td>
+			<td class="nowrap"><a class="mono" href="#${esc(m.id)}" title="${esc(m.name + (params ? " · " + params : ""))}">${esc(i.id)}</a>${i.files.some(f => f.format === "jani" && f.path) ? ` <a class="jb-open" href="#${esc(m.id)}?build=${encodeURIComponent(i.id)}" title="Build one ready-to-run JANI file for this instance">Build JANI</a>` : ""}${umbLinks(i)}</td>
 			<td>${esc(i.formalism.toUpperCase())}</td>
 			${cols.map(f => `<td class="num nowrap">${cell(f, i)}</td>`).join("")}
 			<td>${medals || `<span class="muted">—</span>`}</td>
@@ -1062,7 +1070,7 @@ function renderTable() {
 
 // ------------------------------------------------------------ model page
 
-async function renderModel(id) {
+async function renderModel(id, params = new URLSearchParams()) {
 	const m = S.modelById[id];
 	if (!m) {
 		app().innerHTML = `<a class="back" href="#">← All models</a><p class="status">There is no model called <code>${esc(id)}</code>.</p>`;
@@ -1078,16 +1086,18 @@ async function renderModel(id) {
 		app().innerHTML = `<a class="back" href="#">← All models</a><p class="status">Could not load ${esc(m.path)}/model.json: ${esc(err.message)}</p>`;
 		return;
 	}
-	if (location.hash.slice(1) !== id) return; // navigated away meanwhile
+	if (parseHash().id !== id) return; // navigated away meanwhile
 	app().innerHTML = modelHtml(m, full);
 	app().querySelector("#instances").addEventListener("click", e => {
+		if (e.target.closest(".jb-open")) return; // opens the Build JANI dialog (onOverviewClick)
 		const row = e.target.closest(".instance-row");
 		if (!row || e.target.closest("a")) return;
 		toggleInstance(row, m, full);
+		setInstanceHash(m, row.getAttribute("aria-expanded") === "true" ? row.dataset.id : null);
 	});
 	app().querySelector("#instances").addEventListener("keydown", e => {
 		const row = e.target.closest(".instance-row");
-		if (row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggleInstance(row, m, full); }
+		if (row && !e.target.closest("button") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggleInstance(row, m, full); }
 	});
 	const filesTable = app().querySelector("#files");
 	if (filesTable) filesTable.addEventListener("click", e => {
@@ -1107,6 +1117,49 @@ async function renderModel(id) {
 	});
 	const runs = app().querySelector("details.runs");
 	if (runs) runs.addEventListener("toggle", () => { if (runs.open) loadRuns(runs, m, full); }, { once: false });
+	if (params.get("inst")) {
+		const row = app().querySelector(`.instance-row[data-id="${CSS.escape(params.get("inst"))}"]`);
+		if (row) { toggleInstance(row, m, full); row.scrollIntoView({ block: "start" }); }
+	}
+	if (params.get("build")) openJaniDialog(m, full, params.get("build"), { props: params.get("props"), fill: params.get("fill"), ext: params.get("ext") });
+	wireInstanceSort(m, full);
+}
+
+/* Download links for an instance's UMB files (explicit-state models: one file per instance). */
+function umbLinks(cinst) {
+	return cinst.files.filter(f => f.format === "umb").map(f => {
+		const href = f.path || f.url;
+		const props = (f["property-files"] || []).map(pf => pf.path.split("/").pop()).join(", ");
+		const title = `Explicit-state UMB file of this instance${typeof f.size === "number" ? ", " + fmtBytes(f.size) : ""}${props ? `; the properties are in ${props}` : ""}`;
+		return ` <a class="jb-open" href="${esc(href)}"${f.path ? " download" : ""} title="${esc(title)}">UMB ⤓${f.url ? " ↗" : ""}</a>`;
+	}).join("");
+}
+
+/* Files that serve every instance of the model, shown at the top of the model page: a JANI file with the instances'
+ * parameters open (several if extension files exist), and the property files that UMB files need. */
+function sharedFilesHtml(m, full) {
+	const n = full.instances.length;
+	const jani = full.files.filter(f => f.file && f.format === "jani" && full.instances.every(i => i.files.includes(f.file)))
+		.sort((a, b) => a.requires.length - b.requires.length || a.file.localeCompare(b.file));
+	const umb = full.files.filter(f => f.format === "umb");
+	const propFiles = [...new Map(umb.flatMap(f => f["property-files"] || []).map(pf => [pf.file, pf])).values()];
+	if (!jani.length && !umb.length) return "";
+	const open = full.parameters.filter(p => p.kind === "open").map(p => `<code>${esc(p.name)}</code>`);
+	const rows = [];
+	if (jani.length) {
+		const main = jani[0];
+		const extra = r => r.requires.filter(x => !main.requires.includes(x));
+		rows.push(`<div class="mf-row"><a class="mf-main" href="${fileHref(m, main.file)}" download>⤓ ${esc(main.file)}</a>${sizeTag((m["file-sizes"] || {})[main.file])}
+			<span class="sub">JANI · ${n === 1 ? "the instance" : `all ${n} instances`}${open.length ? `, with the parameters ${open.join(", ")} set by your tool` : ""} · requires ${main.requires.map(r => esc(reqLabel(r))).join(", ")}</span></div>`);
+		for (const f of jani.slice(1)) rows.push(`<div class="mf-row sub">also ${dlLink(m, f.file)}, which adds properties${extra(f).length ? " that need " + extra(f).map(r => esc(reqLabel(r))).join(", ") : ""}</div>`);
+	}
+	if (umb.length) rows.push(`<div class="mf-row sub">UMB: one explicit-state file per instance (<span class="jb-open-sample">UMB ⤓</span> under Instances)${propFiles.length ? `; properties in ${propFiles.map(pf => `${dlLink(m, pf.file)} <span class="sub">(${esc(pf.language === "prism" ? "PRISM" : pf.language === "modest" ? "Modest" : pf.language)})</span>`).join(", ")}` : ""}</div>`);
+	return `<div class="model-files">${rows.join("")}</div>`;
+}
+
+/* The instances of a model that have a local JANI file (the ones Build JANI works for). */
+function janiInstances(full) {
+	return full.instances.filter(i => janiFilesOf(i, full).length);
 }
 
 function person(p) {
@@ -1156,8 +1209,10 @@ function modelHtml(m, full) {
 				${full.original ? `<span>Originally in ${esc(full.original.language)}</span>` : ""}
 				<span>Version ${full.version} (${esc(full.date)})</span>
 				<span><a href="${esc(m.path)}/model.json">model.json</a></span>
+				${janiInstances(full).length ? toolLineHtml() : ""}
 			</div>
 			<div class="tags">${tags}</div>
+			${sharedFilesHtml(m, full)}
 		</div>
 		<div class="panel">
 			<div class="description"><p>${formatText(full.description, full)}</p></div>
@@ -1167,13 +1222,16 @@ function modelHtml(m, full) {
 			<section class="panel"><h2>Parameters</h2>${params}</section>
 			<section class="panel"><h2>Properties</h2>${props}</section>
 		</div>
-		<section class="panel"><h2>Files</h2>${files}</section>
 		<section class="panel"><h2>Instances (${m._insts.length})</h2>
+			${janiInstances(full).length ? `<p class="jb-callout">Need one ready-to-run JANI file for one instance? Use <span class="jb-open-sample">Build JANI</span> next to it: choose the properties, fill in the parameter values, and download.</p>` : ""}
 			<p class="sub">Click an instance for all reference results, files and how the values were obtained.</p>
 			<div class="table-scroll">${instancesTable(m, full)}</div>
 		</section>
 		${structureHtml(m)}
-		${runCount ? `<section class="panel"><details class="runs"><summary>Reference runs (${runCount})</summary><div class="runs-body"><p class="status">Loading reference runs…</p></div></details></section>` : ""}
+		<section class="panel"><details class="fold stored-files"><summary>Stored files (${full.files.length})</summary>
+			<p class="sub">The files as kept in the benchmark set. A JANI file can serve several instances: your tool sets their open parameters.${janiInstances(full).length ? ` For one ready-to-run file for one instance, use <span class="jb-open-sample">Build JANI</span> next to it under Instances.` : ""}</p>
+			${files}</details></section>
+		${runCount ? `<section class="panel"><details class="fold runs"><summary>Reference runs (${runCount})</summary><div class="runs-body"><p class="status">Loading reference runs…</p></div></details></section>` : ""}
 		${history ? `<section class="panel"><h2>Version history</h2><ul>${history}</ul></section>` : ""}`;
 }
 
@@ -1239,22 +1297,26 @@ function generationHtml(m, f) {
 
 function instancesTable(m, full) {
 	const props = full.properties.map(p => p.name);
-	const head = `<tr><th>Instance</th><th>Parameters</th><th class="num">States</th>${props.map(p => `<th>${esc(p)}</th>`).join("")}</tr>`;
+	const head = `<tr><th class="sortable" data-isort-model="id" scope="col">Instance</th><th>Parameters</th><th class="sortable num" data-isort-model="states" scope="col" title="Sort by the number of states">States</th>${props.map(p => `<th>${esc(p)}</th>`).join("")}</tr>`;
 	const body = m._insts.map(inst => {
 		const cells = props.map(name => {
 			const p = inst.properties.find(x => x.name === name);
 			if (!p) return `<td class="na" title="Not contained in this instance's files">n/a</td>`;
-			if (!p.reference) return `<td class="na">—</td>`;
+			if (!p.reference) return `<td>${medalBadge("none", "—")}</td>`;
 			const r = p.reference;
-			const title = `${MEDAL_INFO[r.medal][0]}: ${METHOD_NAMES[r.method] || r.method}${r.tool ? ", " + r.tool : ""}${p["cross-validated"] ? "; cross-validated" : ""}`;
+			const how = `${METHOD_NAMES[r.method] || r.method}${r.tool ? ", " + r.tool : ""}`;
+			const title = (r.medal === "platinum" && r.method !== "verified-pipeline"
+				? `Platinum: certificate checked by a formally verified checker (value computed with ${how})`
+				: `${MEDAL_INFO[r.medal][0]}: ${how}`) + (p["cross-validated"] ? "; cross-validated" : "");
 			return `<td class="cell-value" title="${esc(title)}">${medalBadge(r.medal, fmtValue(r.value))}${p["cross-validated"] ? `<span class="xval" title="Cross-validated by at least two tools">✓</span>` : ""}</td>`;
 		}).join("");
 		// One state count per tool; a computed entry replaces an older one from the same tool with the same count.
 		const comp = computedStats(inst);
 		const shown = (inst.characteristics || []).filter(s => s.states !== undefined && (s === comp || !comp || s.tool !== comp.tool || s.states !== comp.states));
 		const states = shown.map(s => `<div class="nowrap" title="${esc(s.note || s.tool)}">${fmtCount(s.states)}${shown.length > 1 ? ` <span class="sub">${esc(s.tool)}</span>` : ""}</div>`).join("") || `<span class="muted">—</span>`;
-		return `<tr class="instance-row" data-id="${esc(inst.id)}" tabindex="0" aria-expanded="false">
-			<td class="mono nowrap">${esc(inst.id)}</td><td>${fmtParams(inst.parameters)}</td><td class="num">${states}</td>${cells}</tr>`;
+		const st = inst._stats && inst._stats.states;
+		return `<tr class="instance-row" data-id="${esc(inst.id)}" data-states="${st === "∞" ? "Infinity" : st === undefined ? "" : esc(String(st))}" tabindex="0" aria-expanded="false">
+			<td class="mono nowrap">${esc(inst.id)}${janiFilesOf(full.instances.find(i => i.id === inst.id) || { files: [] }, full).length ? ` <button type="button" class="jb-open" data-build="${esc(inst.id)}" title="Build one ready-to-run JANI file for this instance">Build JANI</button>` : ""}${umbLinks(inst)}</td><td>${fmtParams(inst.parameters)}</td><td class="num">${states}</td>${cells}</tr>`;
 	}).join("");
 	return `<table id="instances"><thead>${head}</thead><tbody>${body}</tbody></table>`;
 }
@@ -1272,10 +1334,49 @@ function toggleInstance(row, m, full) {
 	const cinst = S.instById[row.dataset.id];
 	const detail = document.createElement("tr");
 	detail.className = "instance-detail";
-	detail.innerHTML = `<td colspan="${row.children.length}">${instanceDetailHtml(m, inst, cinst, full)}</td>`;
+	detail.innerHTML = `<td colspan="${row.children.length}"><div class="detail-inner">${instanceDetailHtml(m, inst, cinst, full)}</div></td>`;
 	row.after(detail);
+	// Keep the details as wide as the visible part of the (possibly wide, scrolling) table.
+	const scroller = row.closest(".table-scroll");
+	if (scroller) detail.querySelector(".detail-inner").style.maxWidth = Math.max(280, scroller.clientWidth - 28) + "px";
 	wirePareto(detail);
-	wireJaniBuilder(detail, m, inst, cinst, full);
+}
+
+/* Sorting the instance table of a model page by instance id or number of states; open details move with their row. */
+function wireInstanceSort(m, full) {
+	const table = app().querySelector("#instances");
+	if (!table) return;
+	let state = { key: null, dir: 1 };
+	table.querySelector("thead").addEventListener("click", e => {
+		const th = e.target.closest("[data-isort-model]");
+		if (!th) return;
+		const key = th.dataset.isortModel;
+		state = { key, dir: state.key === key ? -state.dir : 1 };
+		const tbody = table.querySelector("tbody");
+		const rows = [...tbody.querySelectorAll(".instance-row")];
+		const value = r => key === "id" ? r.dataset.id : r.dataset.states === "" ? null : Number(r.dataset.states);
+		rows.sort((a, b) => {
+			const x = value(a), y = value(b);
+			if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1;
+			return (typeof x === "string" ? x.localeCompare(y, undefined, { numeric: true }) : x - y) * state.dir;
+		});
+		for (const r of rows) {
+			const detail = r.nextElementSibling && r.nextElementSibling.classList.contains("instance-detail") ? r.nextElementSibling : null;
+			tbody.appendChild(r);
+			if (detail) tbody.appendChild(detail);
+		}
+		for (const h of table.querySelectorAll("[data-isort-model]")) h.removeAttribute("aria-sort");
+		th.setAttribute("aria-sort", state.dir > 0 ? "ascending" : "descending");
+	});
+}
+
+/* Open instance details are part of the URL: #csma?inst=csma.3-4. */
+function setInstanceHash(m, id) {
+	const { params } = parseHash();
+	if (id) params.set("inst", id); else params.delete("inst");
+	params.delete("build"); params.delete("props"); params.delete("ext"); params.delete("fill");
+	const q = params.toString();
+	history.replaceState(null, "", location.pathname + location.search + "#" + encodeURIComponent(m.id) + (q ? "?" + q : ""));
 }
 
 function instanceDetailHtml(m, inst, cinst, full) {
@@ -1305,8 +1406,10 @@ function instanceDetailHtml(m, inst, cinst, full) {
 		}
 		return `<div class="result-line">${parts.join(" · ")}${extra}${r.note ? ` <span class="sub">(${esc(r.note)})</span>` : ""}</div>`;
 	}).join("");
-	return `<h3>Files</h3><ul>${files}</ul>
-		${janiBuilderHtml(m, inst, cinst, full)}
+	const hasJani = janiFilesOf(inst, full).length > 0;
+	return `<h3>Stored files</h3>
+		<p class="sub">As kept in the benchmark set.${hasJani ? ` <button type="button" class="jb-open" data-build="${esc(inst.id)}">Build JANI</button> makes one ready-to-run file for this instance instead.` : ""}</p>
+		<ul>${files}</ul>
 		${statsGridHtml(inst)}
 		<h3>Reference results</h3>${results || `<p class="muted">No reference results yet.</p>`}`;
 }
@@ -1346,7 +1449,7 @@ function statsGridHtml(inst) {
 
 function medalOfMethod(method) {
 	return ({ "verified-pipeline": "platinum", exact: "gold", "interval-safe-rounding": "gold", "interval-float": "silver",
-		"iterative-unsound": "bronze", simulation: "bronze", analytical: "claimed", claimed: "claimed" })[method] || "none";
+		analytical: "bronze", claimed: "bronze" })[method] || "none";
 }
 
 async function loadRuns(details, m, full) {
@@ -1373,11 +1476,19 @@ async function loadRuns(details, m, full) {
 
 // ------------------------------------------------------------ routing
 
+/* The location hash: a model id, optionally with settings of the Build JANI dialog (#brp?build=brp.16-2&props=p1). */
+function parseHash() {
+	const h = location.hash.slice(1), q = h.indexOf("?");
+	return { id: decodeURIComponent(q < 0 ? h : h.slice(0, q)), params: new URLSearchParams(q < 0 ? "" : h.slice(q + 1)) };
+}
+
 function route() {
-	const id = decodeURIComponent(location.hash.slice(1));
+	const { id, params } = parseHash();
+	const dialog = document.getElementById("jb-dialog");
+	if (dialog && dialog.open) dialog.close();
 	if (id) {
 		if (document.getElementById("models")) S.overviewScroll = window.scrollY;
-		renderModel(id);
+		renderModel(id, params);
 	} else {
 		readFilters();
 		renderOverview();

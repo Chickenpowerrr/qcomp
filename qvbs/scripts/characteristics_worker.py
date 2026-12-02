@@ -1,18 +1,22 @@
 """Compute structural statistics of one model instance with stormpy.
 
-Runs INSIDE the stormpy Docker image (see compute_characteristics.py, which calls it):
+Runs INSIDE the Docker image qvbs-characteristics (stormpy plus numpy and scipy, see Dockerfile.characteristics);
+compute_characteristics.py calls it:
   python3 characteristics_worker.py --file /qvbs/models/brp/brp.jani --constants N=16,MAX=2 [--graph-limit 2000000]
-Prints one JSON object on stdout. Graph analyses (SCCs, end components, BFS depth, probabilities)
-are skipped for instances with more than --graph-limit states; the basic counts are always given.
-Spectral statistics of DTMCs and CTMCs (see spectral()) need numpy and scipy (image qvbs-characteristics, Dockerfile.characteristics)
-and are computed up to --spectral-limit states; the mixing time (see mixing()) up to --mixing-limit states and within
---mixing-budget seconds of iteration.
+Prints one JSON object on stdout. The characteristics are computed in groups, one function each:
+- size_characteristics: counts that need no graph analysis (always given);
+- reward_characteristics, transition_characteristics, component_characteristics: one pass over the rewards and the
+  transitions, then strongly connected components and distances (skipped above --graph-limit states);
+- convergence_characteristics: relaxation and mixing time of DTMCs and CTMCs (see spectral() and mixing()), up to
+  --spectral-limit states, the mixing time up to --mixing-limit states and within --mixing-budget seconds;
+- mec_characteristics: maximal end components of nondeterministic models.
 """
 
 import argparse
 import decimal
 import fractions
 import gzip
+import itertools
 import json
 import math
 import os
@@ -21,53 +25,27 @@ import sys
 import tempfile
 import time
 
+import numpy as np
+import scipy.sparse as sp
+import scipy.sparse.linalg as sla
+from scipy.sparse.csgraph import connected_components
 import stormpy
 
+RESOLUTION = 1e-12  # closer to 1 than this cannot be told apart from 1 in floating point
+MIXING_EPSILON = 1e-6
+
+
+# ---------------------------------------------------------------- graph helpers
 
 def strongly_connected_components(succ):
-	"""Iterative Tarjan. Returns (number of SCCs, size of the largest, list of component ids per state)."""
+	"""Returns (number of SCCs, size of the largest, list of component ids per state)."""
 	n = len(succ)
-	index = [-1] * n
-	low = [0] * n
-	on_stack = [False] * n
-	comp = [-1] * n
-	stack, counter, ncomp, largest = [], 0, 0, 0
-	for root in range(n):
-		if index[root] != -1:
-			continue
-		work = [(root, 0)]
-		while work:
-			v, i = work[-1]
-			if i == 0:
-				index[v] = low[v] = counter
-				counter += 1
-				stack.append(v)
-				on_stack[v] = True
-			succs = succ[v]
-			if i < len(succs):
-				work[-1] = (v, i + 1)
-				w = succs[i]
-				if index[w] == -1:
-					work.append((w, 0))
-				elif on_stack[w]:
-					low[v] = min(low[v], index[w])
-				continue
-			work.pop()
-			if work:
-				u = work[-1][0]
-				low[u] = min(low[u], low[v])
-			if low[v] == index[v]:
-				size = 0
-				while True:
-					w = stack.pop()
-					on_stack[w] = False
-					comp[w] = ncomp
-					size += 1
-					if w == v:
-						break
-				largest = max(largest, size)
-				ncomp += 1
-	return ncomp, largest, comp
+	lengths = np.fromiter(map(len, succ), dtype=np.int64, count=n)
+	indptr = np.concatenate(([0], np.cumsum(lengths)))
+	indices = np.fromiter(itertools.chain.from_iterable(succ), dtype=np.int64, count=int(indptr[-1]))
+	graph = sp.csr_matrix((np.ones(len(indices), dtype=np.int8), indices, indptr), shape=(n, n))
+	ncomp, comp = connected_components(graph, directed=True, connection="strong")
+	return int(ncomp), int(np.bincount(comp).max()) if n else 0, comp.tolist()
 
 
 def bfs_distances(succ, initial):
@@ -103,26 +81,17 @@ def component_shapes(succ, comp, ncomp):
 	return size, bottom, cyclic
 
 
-def branching_entropy(probs):
-	"""Shannon entropy in bits of one successor distribution."""
-	return -sum(p * math.log2(p) for p in probs if p > 0)
-
-
-def top_moduli(M, k):
-	"""The k largest eigenvalue moduli of a sparse square matrix, in decreasing order."""
-	import numpy as np
-	import scipy.sparse.linalg as sla
-	n = M.shape[0]
-	if n <= 1500 or k >= n - 1:
-		vals = np.linalg.eigvals(M.toarray())
-	else:
-		vals = sla.eigs(M, k=k, which="LM", tol=1e-12, maxiter=20 * n, return_eigenvectors=False)
-	return sorted((abs(complex(v)) for v in vals), reverse=True)[:k]
+def bottom_blocks(comp, leaves):
+	"""The states of each bottom SCC."""
+	blocks = {}
+	for v, c in enumerate(comp):
+		if leaves[c]:
+			blocks.setdefault(c, []).append(v)
+	return list(blocks.values())
 
 
 def bscc_period(states, succ):
 	"""Period of an irreducible block: gcd of level(u) + 1 - level(v) over its edges, levels from a BFS."""
-	from math import gcd
 	inside = set(states)
 	level = {states[0]: 0}
 	queue = [states[0]]
@@ -135,11 +104,25 @@ def bscc_period(states, succ):
 	for u in states:
 		for v in succ[u]:
 			if v in inside:
-				d = gcd(d, abs(level[u] + 1 - level[v]))
+				d = math.gcd(d, abs(level[u] + 1 - level[v]))
 	return d or 1
 
 
-RESOLUTION = 1e-12  # closer to 1 than this cannot be told apart from 1 in floating point
+# ---------------------------------------------------------------- numbers
+
+def branching_entropy(probs):
+	"""Shannon entropy in bits of one successor distribution."""
+	return -sum(p * math.log2(p) for p in probs if p > 0)
+
+
+def decimal_text(v):
+	"""A probability below the double range as a decimal string with 6 significant digits, e.g. "6.75018e-326"."""
+	q = fractions.Fraction(str(v))
+	with decimal.localcontext() as ctx:
+		ctx.prec = 6
+		d = decimal.Decimal(q.numerator) / decimal.Decimal(q.denominator)
+		mant, exp = format(d, ".5e").split("e")
+	return "%se%d" % (mant.rstrip("0").rstrip("."), int(exp))
 
 
 def reward_summary(values):
@@ -151,6 +134,40 @@ def reward_summary(values):
 		out["min"] = float("%.12g" % min(nonzero))
 		out["ratio"] = float("%.6g" % (max(nonzero) / min(nonzero)))
 	return out
+
+
+def top_moduli(M, k):
+	"""The k largest eigenvalue moduli of a sparse square matrix, in decreasing order."""
+	n = M.shape[0]
+	if n <= 1500 or k >= n - 1:
+		vals = np.linalg.eigvals(M.toarray())
+	else:
+		vals = sla.eigs(M, k=k, which="LM", tol=1e-12, maxiter=20 * n, return_eigenvectors=False)
+	return sorted((abs(complex(v)) for v in vals), reverse=True)[:k]
+
+
+# ---------------------------------------------------------------- characteristics, one group per function
+
+def size_characteristics(model, mtype, nondet, parametric):
+	"""Counts that need no graph analysis."""
+	n = model.nr_states
+	s = {"states": n, "transitions": model.nr_transitions}
+	if nondet:
+		s["choices"] = model.nr_choices
+	s["initial-states"] = len(model.initial_states)
+	if mtype == "ma":
+		s["markovian-states"] = sum(1 for i in range(n) if model.markovian_states.get(i))
+	if mtype == "pomdp":
+		s["observations"] = model.nr_observations
+		sizes = {}
+		for o in model.observations:
+			sizes[o] = sizes.get(o, 0) + 1
+		s["max-observation-size"] = max(sizes.values()) if sizes else 0
+	if mtype == "smg":
+		s["players"] = len(set(model.get_state_player_indications()))
+	if parametric:
+		s["parameters"] = len(model.collect_all_parameters())
+	return s
 
 
 def reward_characteristics(model):
@@ -194,10 +211,87 @@ def reward_characteristics(model):
 	return out
 
 
+def transition_characteristics(model, nondet, parametric, exit_rates, markovian, keep_entries):
+	"""One pass over the transition matrix: branching, probabilities and their entropy, rates. Returns
+	(characteristics, successor list per state, the matrix entries (rows, cols, values) if keep_entries, else None).
+	CTMC rows hold rates; they are turned into probabilities. Parametric models only get graph statistics."""
+	m = model.transition_matrix
+	n = model.nr_states
+	succ = [None] * n
+	entries_out = ([], [], []) if keep_entries else None
+	probs = set()
+	min_prob, max_branching, tiny = 1.0, 0, None
+	entropy_sum, entropy_max, entropy_rows, max_self_loop = 0.0, 0.0, 0, 0.0
+	max_choices, nondet_states, param_trans = 0, 0, 0
+	for state in range(n):
+		targets = set()
+		start, end = m.get_row_group_start(state), m.get_row_group_end(state)
+		max_choices = max(max_choices, end - start)
+		nondet_states += end - start > 1
+		for row in range(start, end):
+			raw = [(e.column, e.value) for e in m.get_row(row) if parametric or e.value != 0]
+			max_branching = max(max_branching, len(raw))
+			targets.update(c for c, _ in raw)
+			if parametric:
+				param_trans += sum(1 for _, v in raw if not v.is_constant())
+				continue
+			entries = [(c, float(v)) for c, v in raw]  # exact UMB files give rationals
+			if keep_entries:
+				for c, v in entries:
+					entries_out[0].append(state)
+					entries_out[1].append(c)
+					entries_out[2].append(v)
+			for (_, v), (_, f) in zip(raw, entries):
+				if f == 0 and (tiny is None or v < tiny):
+					tiny = v  # below the double range
+			total = sum(v for _, v in entries)
+			scale = total if total > 0 and abs(total - 1.0) > 1e-9 else 1.0  # rows that sum to 1 are probabilities
+			row_probs = [v / scale for _, v in entries]
+			for (col, _), p in zip(entries, row_probs):
+				min_prob = min(min_prob, p)
+				probs.add(float("%.12g" % p))
+				if col == state and p < 1 - 1e-12:
+					max_self_loop = max(max_self_loop, p)
+			h = branching_entropy(row_probs)
+			entropy_sum += h
+			entropy_rows += 1
+			entropy_max = max(entropy_max, h)
+		succ[state] = list(targets)
+	s = {"max-branching": max_branching}
+	if nondet:
+		s["max-choices"] = max_choices
+		s["nondeterministic-states"] = nondet_states
+	if parametric:
+		s["parametric-transitions"] = param_trans
+	if probs:
+		s["min-nonzero-probability"] = decimal_text(tiny) if tiny is not None else float("%.12g" % min_prob)
+		s["distinct-probabilities"] = len(probs)
+		s["mean-branching-entropy"] = float("%.6g" % (entropy_sum / entropy_rows)) if entropy_rows else 0.0
+		s["max-branching-entropy"] = float("%.6g" % entropy_max)
+		s["max-self-loop-probability"] = float("%.12g" % max_self_loop)
+	if exit_rates is not None:
+		rates = [r for i, r in enumerate(exit_rates) if r > 0 and (markovian is None or markovian.get(i))]
+		if rates:
+			s["rate-ratio"] = max(rates) / min(rates)
+	return s, succ, entries_out
+
+
+def component_characteristics(succ, nondet):
+	"""Strongly connected components. Cycles outside bottom SCCs are what slow down value iteration.
+	Returns (characteristics, component id per state, whether each component is bottom)."""
+	ncomp, largest, comp = strongly_connected_components(succ)
+	sizes, leaves, cyclic = component_shapes(succ, comp, ncomp)
+	transient_cycles = [c for c in range(ncomp) if cyclic[c] and not leaves[c]]
+	s = {"sccs": ncomp, "max-scc-size": largest, "cyclic-sccs": len(transient_cycles),
+		"states-in-cyclic-sccs": sum(sizes[c] for c in transient_cycles)}
+	if not nondet:
+		s["bsccs"] = sum(leaves)
+		s["nontrivial-bsccs"] = sum(1 for c in range(ncomp) if leaves[c] and sizes[c] > 1)
+	return s, comp, leaves
+
+
 def chain_matrix(n, rows, cols, vals, rates):
 	"""Sparse transition matrix of a DTMC, or the uniformised DTMC of a CTMC (P = I + Q/q, q the largest exit rate)."""
-	import numpy as np
-	import scipy.sparse as sp
 	P = sp.csr_matrix((np.asarray(vals, dtype=float), (np.asarray(rows), np.asarray(cols))), shape=(n, n))
 	if rates:
 		q = max(rates)
@@ -213,7 +307,62 @@ def matrix_successors(P):
 	return [P.indices[P.indptr[v]:P.indptr[v + 1]].tolist() for v in range(P.shape[0])]
 
 
-MIXING_EPSILON = 1e-6
+def spectral(P, comp, leaves, succ):
+	"""Spectral statistics of a DTMC, or of the uniformised DTMC of a CTMC (P = I + Q/q, q the largest exit rate).
+
+	The spectrum of P is the union of the spectra of its diagonal blocks: one per bottom SCC, plus the transient
+	states. A bottom SCC with period d has exactly d eigenvalues of modulus 1 (the d-th roots of unity, eigenvalue 1
+	among them); all eigenvalues of the transient block have modulus below 1. So:
+	- relaxation-time: 1 / (1 - λ2), where λ2 is the largest eigenvalue modulus below 1, i.e. after removing all copies
+	  of eigenvalue 1 (and the other roots of unity of periodic bottom SCCs): the maximum of the transient spectral
+	  radius and, for every bottom SCC, its (d+1)-th largest eigenvalue modulus. It is the time scale (in steps) on
+	  which the transient distribution converges; 1 if there is no eigenvalue below 1 other than 0 (e.g. only
+	  absorbing states). λ2 itself is not stored: the relaxation time holds the same information.
+	- transient-spectral-radius: the spectral radius of the transient block. It governs value iteration for
+	  reachability: the error shrinks by about this factor per iteration. It is 0 when the transient states are acyclic.
+	Values within RESOLUTION of 1 are left out: floating point cannot tell them apart from 1."""
+	n = P.shape[0]
+	out, notes = {}, []
+	below_one = []  # per block: the largest eigenvalue modulus below 1
+
+	transient = [v for v in range(n) if not leaves[comp[v]]]
+	if transient:
+		comp_size = {}
+		for v in transient:
+			comp_size[comp[v]] = comp_size.get(comp[v], 0) + 1
+		cyclic = any(c > 1 for c in comp_size.values()) or any(v in succ[v] for v in transient)
+		if not cyclic:
+			rho = 0.0
+		else:
+			idx = np.asarray(transient)
+			rho = top_moduli(P[idx][:, idx], 3)[0]
+		if rho > 1 - RESOLUTION:
+			notes.append("transient spectral radius within %g of 1" % RESOLUTION)
+		else:
+			out["transient-spectral-radius"] = float("%.10g" % rho)
+		below_one.append(rho)
+
+	for states in bottom_blocks(comp, leaves):
+		if len(states) == 1:
+			continue  # an absorbing state: only eigenvalue 1
+		d = bscc_period(states, succ)
+		if d >= len(states):
+			continue  # a pure cycle: only roots of unity
+		if len(states) > 1500 and d + 1 > 20:
+			notes.append("bottom SCC with %d states and period %d skipped" % (len(states), d))
+			continue
+		idx = np.asarray(states)
+		moduli = top_moduli(P[idx][:, idx], d + 1)
+		below_one.append(moduli[d] if len(moduli) > d else 0.0)
+
+	second = max(below_one, default=0.0)
+	if second > 1 - RESOLUTION:
+		notes.append("second eigenvalue within %g of 1" % RESOLUTION)
+	elif not any("skipped" in x for x in notes):
+		out["relaxation-time"] = float("%.6g" % (1.0 / (1.0 - second)))
+	if notes:
+		out["spectral-analysis"] = "; ".join(notes)
+	return out
 
 
 def mixing(P, comp, leaves, succ, initial, limit, budget):
@@ -222,9 +371,6 @@ def mixing(P, comp, leaves, succ, initial, limit, budget):
 	The limit is computed exactly per bottom SCC: the probability of reaching it (a linear system over the transient
 	states) times its stationary distribution. A periodic bottom SCC that is reached has no limit. Returns
 	(fields, note)."""
-	import numpy as np
-	import scipy.sparse as sp
-	import scipy.sparse.linalg as sla
 	n = P.shape[0]
 	x0 = np.zeros(n)
 	x0[initial] = 1.0 / len(initial)
@@ -237,12 +383,8 @@ def mixing(P, comp, leaves, succ, initial, limit, budget):
 		visits = sla.spsolve(A, x0[transient])
 		mass += P[transient].T @ visits
 		mass[transient] = 0.0
-	blocks = {}
-	for v in range(n):
-		if leaves[comp[v]]:
-			blocks.setdefault(comp[v], []).append(v)
 	limit_dist = np.zeros(n)
-	for states in blocks.values():
+	for states in bottom_blocks(comp, leaves):
 		reach = float(mass[states].sum())
 		if reach <= 0:
 			continue
@@ -270,217 +412,75 @@ def mixing(P, comp, leaves, succ, initial, limit, budget):
 	return {"mixing-time": t}, None
 
 
-def spectral(P, comp, leaves, succ):
-	"""Spectral statistics of a DTMC, or of the uniformised DTMC of a CTMC (P = I + Q/q, q the largest exit rate).
+def convergence_characteristics(n, entries, rates, comp, leaves, initial, mixing_limit, mixing_budget):
+	"""Relaxation time and transient spectral radius (spectral()) and mixing time (mixing()) of a DTMC or CTMC.
+	A failure (e.g. no ARPACK convergence) leaves the values out and says why."""
+	P = None
+	try:
+		P = chain_matrix(n, *entries, rates)
+		succ = matrix_successors(P)
+		s = spectral(P, comp, leaves, succ)
+	except Exception as e:
+		s = {"spectral-analysis": "failed: %s" % str(e)[:200]}
+	if P is not None and n <= mixing_limit:
+		try:
+			fields, note = mixing(P, comp, leaves, succ, initial, mixing_limit, mixing_budget)
+			s.update(fields)
+			if note:
+				s["mixing-analysis"] = note
+		except Exception as e:
+			s["mixing-analysis"] = "failed: %s" % str(e)[:200]
+	return s
 
-	The spectrum of P is the union of the spectra of its diagonal blocks: one per bottom SCC, plus the transient
-	states. A bottom SCC with period d has exactly d eigenvalues of modulus 1 (the d-th roots of unity, eigenvalue 1
-	among them); all eigenvalues of the transient block have modulus below 1. So:
-	- relaxation-time: 1 / (1 - λ2), where λ2 is the largest eigenvalue modulus below 1, i.e. after removing all copies
-	  of eigenvalue 1 (and the other roots of unity of periodic bottom SCCs): the maximum of the transient spectral
-	  radius and, for every bottom SCC, its (d+1)-th largest eigenvalue modulus. It is the time scale (in steps) on
-	  which the transient distribution converges; 1 if there is no eigenvalue below 1 other than 0 (e.g. only
-	  absorbing states). λ2 itself is not stored: the relaxation time holds the same information.
-	- transient-spectral-radius: the spectral radius of the transient block. It governs value iteration for
-	  reachability: the error shrinks by about this factor per iteration. It is 0 when the transient states are acyclic.
-	Values within RESOLUTION of 1 are left out: floating point cannot tell them apart from 1."""
-	import numpy as np
-	n = P.shape[0]
-	out, notes = {}, []
-	blocks = {}
-	for v in range(n):
-		if leaves[comp[v]]:
-			blocks.setdefault(comp[v], []).append(v)
-	below_one = []  # per block: the largest eigenvalue modulus below 1
 
-	transient = [v for v in range(n) if not leaves[comp[v]]]
-	if transient:
-		comp_size = {}
-		for v in transient:
-			comp_size[comp[v]] = comp_size.get(comp[v], 0) + 1
-		cyclic = any(c > 1 for c in comp_size.values()) or any(v in succ[v] for v in transient)
-		if not cyclic:
-			rho = 0.0
-		else:
-			idx = np.asarray(transient)
-			rho = top_moduli(P[idx][:, idx], 3)[0]
-		if rho > 1 - RESOLUTION:
-			notes.append("transient spectral radius within %g of 1" % RESOLUTION)
-		else:
-			out["transient-spectral-radius"] = float("%.10g" % rho)
-		below_one.append(rho)
-
-	for states in blocks.values():
-		if len(states) == 1:
-			continue  # an absorbing state: only eigenvalue 1
-		d = bscc_period(states, succ)
-		if d >= len(states):
-			continue  # a pure cycle: only roots of unity
-		if len(states) > 1500 and d + 1 > 20:
-			notes.append("bottom SCC with %d states and period %d skipped" % (len(states), d))
-			continue
-		idx = np.asarray(states)
-		moduli = top_moduli(P[idx][:, idx], d + 1)
-		below_one.append(moduli[d] if len(moduli) > d else 0.0)
-
-	second = max(below_one, default=0.0)
-	if second > 1 - RESOLUTION:
-		notes.append("second eigenvalue within %g of 1" % RESOLUTION)
-	elif not any("skipped" in x for x in notes):
-		out["relaxation-time"] = float("%.6g" % (1.0 / (1.0 - second)))
-	if notes:
-		out["spectral-analysis"] = "; ".join(notes)
-	return out
+def mec_characteristics(model):
+	"""Maximal end components. A MEC can be left if one of its states has a choice outside the MEC (all choices that
+	stay inside belong to it)."""
+	m = model.transition_matrix
+	mec_sizes, exitable = [], []
+	for mec in stormpy.analysis.get_maximal_end_components(model):
+		states, leaves_mec = 0, False
+		for state, choices in mec:
+			states += 1
+			if len(list(choices)) < m.get_row_group_end(state) - m.get_row_group_start(state):
+				leaves_mec = True
+		mec_sizes.append(states)
+		exitable.append(leaves_mec)
+	return {
+		"mecs": len(mec_sizes),
+		"max-mec-size": max(mec_sizes) if mec_sizes else 0,
+		"states-in-mecs": sum(mec_sizes),
+		"nontrivial-mecs": sum(1 for k in mec_sizes if k > 1),
+		"states-in-nontrivial-mecs": sum(k for k in mec_sizes if k > 1),
+		"exitable-mecs": sum(exitable),
+		"states-in-exitable-mecs": sum(k for k, e in zip(mec_sizes, exitable) if e),
+	}
 
 
 def analyse(model, graph_limit, spectral_limit=500000, mixing_limit=200000, mixing_budget=120.0):
-	s = {}
-	n = model.nr_states
-	nondet = model.is_nondeterministic_model or model.nr_choices != model.nr_states  # stormpy says False for SMGs
 	mtype = str(model.model_type).split(".")[-1].lower()
+	nondet = model.is_nondeterministic_model or model.nr_choices != model.nr_states  # stormpy says False for SMGs
 	parametric = "RationalFunction" in type(model).__name__
-	s["states"] = n
-	s["transitions"] = model.nr_transitions
-	if nondet:
-		s["choices"] = model.nr_choices
-	initial = list(model.initial_states)
-	s["initial-states"] = len(initial)
-	markovian = None
-	if mtype == "ma":
-		markovian = model.markovian_states
-		s["markovian-states"] = sum(1 for i in range(n) if markovian.get(i))
-	if mtype == "pomdp":
-		s["observations"] = model.nr_observations
-		sizes = {}
-		for o in model.observations:
-			sizes[o] = sizes.get(o, 0) + 1
-		s["max-observation-size"] = max(sizes.values()) if sizes else 0
-	if mtype == "smg":
-		s["players"] = len(set(model.get_state_player_indications()))
-	if parametric:
-		s["parameters"] = len(model.collect_all_parameters())
+	n = model.nr_states
+	s = size_characteristics(model, mtype, nondet, parametric)
 	if n > graph_limit:
 		s["graph-analysis"] = "skipped: more than %d states" % graph_limit
 		return s
 	s.update(reward_characteristics(model))
-
-	m = model.transition_matrix
 	exit_rates = list(model.exit_rates) if mtype in ("ctmc", "ma") else None
-	succ = [None] * n
-	probs = set()
-	min_prob, max_branching, tiny = 1.0, 0, None
-	entropy_sum, entropy_max, entropy_rows, max_self_loop = 0.0, 0.0, 0, 0.0
-	max_choices, nondet_states, param_trans = 0, 0, 0
+	markovian = model.markovian_states if mtype == "ma" else None
 	chain = not nondet and not parametric and mtype in ("dtmc", "ctmc") and n <= spectral_limit
-	rows, cols, vals = [], [], []
-	for state in range(n):
-		targets = set()
-		start, end = m.get_row_group_start(state), m.get_row_group_end(state)
-		max_choices = max(max_choices, end - start)
-		nondet_states += end - start > 1
-		for row in range(start, end):
-			raw = [(e.column, e.value) for e in m.get_row(row) if parametric or e.value != 0]
-			if parametric:  # values are rational functions: graph statistics only
-				max_branching = max(max_branching, len(raw))
-				targets.update(c for c, _ in raw)
-				param_trans += sum(1 for _, v in raw if not v.is_constant())
-				continue
-			entries = [(c, float(v)) for c, v in raw]  # exact UMB files give rationals
-			if chain:
-				for c, v in entries:
-					rows.append(state); cols.append(c); vals.append(v)
-			for (_, v), (_, f) in zip(raw, entries):
-				if f == 0 and (tiny is None or v < tiny):
-					tiny = v  # below the double range
-			max_branching = max(max_branching, len(entries))
-			total = sum(v for _, v in entries)
-			# CTMC rows hold rates; turn them into probabilities. Rows that sum to 1 already are probabilities.
-			scale = total if total > 0 and abs(total - 1.0) > 1e-9 else 1.0
-			row_probs = []
-			for col, v in entries:
-				targets.add(col)
-				p = v / scale
-				row_probs.append(p)
-				min_prob = min(min_prob, p)
-				probs.add(float("%.12g" % p))
-				if col == state and p < 1 - 1e-12:
-					max_self_loop = max(max_self_loop, p)
-			h = branching_entropy(row_probs)
-			entropy_sum += h
-			entropy_rows += 1
-			entropy_max = max(entropy_max, h)
-		succ[state] = list(targets)
-	s["max-branching"] = max_branching
-	if nondet:
-		s["max-choices"] = max_choices
-		s["nondeterministic-states"] = nondet_states
-	if parametric:
-		s["parametric-transitions"] = param_trans
-	if probs:
-		s["min-nonzero-probability"] = float("%.12g" % min_prob)
-		if tiny is not None:
-			# Store as a decimal string with 6 significant digits, e.g. "6.75018e-326".
-			q = fractions.Fraction(str(tiny))
-			with decimal.localcontext() as ctx:
-				ctx.prec = 6
-				d = decimal.Decimal(q.numerator) / decimal.Decimal(q.denominator)
-				mant, exp = format(d, ".5e").split("e")
-				s["min-nonzero-probability"] = "%se%d" % (mant.rstrip("0").rstrip("."), int(exp))
-		s["distinct-probabilities"] = len(probs)
-		s["mean-branching-entropy"] = float("%.6g" % (entropy_sum / entropy_rows)) if entropy_rows else 0.0
-		s["max-branching-entropy"] = float("%.6g" % entropy_max)
-		s["max-self-loop-probability"] = float("%.12g" % max_self_loop)
-	if exit_rates is not None:
-		rates = [r for i, r in enumerate(exit_rates) if r > 0 and (markovian is None or markovian.get(i))]
-		if rates:
-			s["rate-ratio"] = max(rates) / min(rates)
-
-	ncomp, largest, comp = strongly_connected_components(succ)
-	s["sccs"] = ncomp
-	s["max-scc-size"] = largest
-	sizes, leaves, cyclic = component_shapes(succ, comp, ncomp)
-	# Cycles outside bottom SCCs are what slow down value iteration.
-	transient_cycles = [c for c in range(ncomp) if cyclic[c] and not leaves[c]]
-	s["cyclic-sccs"] = len(transient_cycles)
-	s["states-in-cyclic-sccs"] = sum(sizes[c] for c in transient_cycles)
-	depth, mean_distance = bfs_distances(succ, initial)
-	if not nondet:
-		s["bsccs"] = sum(leaves)
-		s["nontrivial-bsccs"] = sum(1 for c in range(ncomp) if leaves[c] and sizes[c] > 1)
-		if chain:
-			P = None
-			try:
-				P = chain_matrix(n, rows, cols, vals, list(exit_rates) if mtype == "ctmc" else None)
-				s.update(spectral(P, comp, leaves, matrix_successors(P)))
-			except Exception as e:  # e.g. no ARPACK convergence: leave the spectral statistics out
-				s["spectral-analysis"] = "failed: %s" % str(e)[:200]
-			if P is not None and n <= mixing_limit:
-				try:
-					fields, note = mixing(P, comp, leaves, matrix_successors(P), initial, mixing_limit, mixing_budget)
-					s.update(fields)
-					if note:
-						s["mixing-analysis"] = note
-				except Exception as e:
-					s["mixing-analysis"] = "failed: %s" % str(e)[:200]
-	elif not parametric:  # stormpy has no end-component analysis for parametric models
-		# A MEC can be left if one of its states has a choice outside the MEC (all choices that stay inside belong to it).
-		mec_sizes, exitable = [], []
-		for mec in stormpy.analysis.get_maximal_end_components(model):
-			states, leaves_mec = 0, False
-			for state, choices in mec:
-				states += 1
-				if len(list(choices)) < m.get_row_group_end(state) - m.get_row_group_start(state):
-					leaves_mec = True
-			mec_sizes.append(states)
-			exitable.append(leaves_mec)
-		s["mecs"] = len(mec_sizes)
-		s["max-mec-size"] = max(mec_sizes) if mec_sizes else 0
-		s["states-in-mecs"] = sum(mec_sizes)
-		s["nontrivial-mecs"] = sum(1 for k in mec_sizes if k > 1)
-		s["states-in-nontrivial-mecs"] = sum(k for k in mec_sizes if k > 1)
-		s["exitable-mecs"] = sum(exitable)
-		s["states-in-exitable-mecs"] = sum(k for k, e in zip(mec_sizes, exitable) if e)
-	s["bfs-depth"] = depth
+	trans, succ, entries = transition_characteristics(model, nondet, parametric, exit_rates, markovian, chain)
+	s.update(trans)
+	comps, comp, leaves = component_characteristics(succ, nondet)
+	s.update(comps)
+	initial = list(model.initial_states)
+	if chain:
+		s.update(convergence_characteristics(n, entries, exit_rates if mtype == "ctmc" else None, comp, leaves, initial,
+			mixing_limit, mixing_budget))
+	elif nondet and not parametric:  # stormpy has no end-component analysis for parametric models
+		s.update(mec_characteristics(model))
+	s["bfs-depth"], mean_distance = bfs_distances(succ, initial)
 	s["mean-distance"] = float("%.6g" % mean_distance)
 	return s
 

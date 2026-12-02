@@ -8,14 +8,14 @@ Usage: python qvbs/scripts/certify.py [--models a,b] [--instances x,y] [--proper
 For every selected instance and property in scope (unbounded reachability probabilities, also P[a U b], and expected
 rewards until reaching a target, on DTMCs and MDPs with a local JANI file, or a UMB file and a PRISM property file), runs scripts/cert_worker.py in the Docker image qvbs-cert:1:
 Storm 2.0.0 computes the value with --exact --certificate, and the formally verified checker Cert (TACAS 2025,
-see cert-checker/README.md) checks the certificate against the model Storm built. The methods are tried in order
+see Dockerfile.cert) checks the certificate against the model Storm built. The methods are tried in order
 until one gives a valid certificate: exact policy iteration (exact value) first, then rounded interval iteration
 (an interval of relative width 1e-6).
 
 A valid certificate adds a reference result with a 'certificate' whose checker is verified, which gives Platinum.
-Each result is saved as soon as it is computed; certified properties and earlier failures (certify-failures.json)
+Each result is saved as soon as it is computed; certified properties and earlier failures (reports/certify-failures.json)
 are skipped on the next run, so the script can be interrupted and run again. Certified values that contradict
-an existing reference result are listed in certify-report.md. At the end catalogue.json is rebuilt.
+an existing reference result are listed in reports/certify-report.md. At the end catalogue.json is rebuilt.
 
 The certificates are deleted after checking unless --keep-certificates is given; they can be large (one value
 and rank per state). Build the image once with
@@ -31,13 +31,12 @@ import json
 import math
 import os
 import shutil
-import subprocess
 import tempfile
 import threading
 from fractions import Fraction
 
-from qvbs_common import QVBS_ROOT, load_json, write_json, model_ids, value_as_fraction, value_as_float
-from compute_characteristics import constant_string, known_states
+from qvbs_common import (QVBS_ROOT, REPORTS_DIR, load_json, write_json, write_report, model_ids, value_as_fraction,
+	value_as_float, constant_string, known_states, local_files, run_in_docker)
 import build_catalogue
 
 IMAGE = "qvbs-cert:1"  # movesrwth/stormpy:2.0.0 + the verified checker, see Dockerfile.cert
@@ -45,21 +44,17 @@ MARKER = "certify.py"
 FORMALISMS = {"dtmc", "mdp"}
 PROPERTY_TYPES = {"prob-reach", "exp-reward", "exp-steps", "exp-time"}
 CHECKER = {"name": "Cert (reachcert)", "version": "TACAS 2025 artifact", "url": "https://doi.org/10.5281/zenodo.14626585", "verified": True}
-FAILURES = os.path.join(QVBS_ROOT, "certify-failures.json")
-REPORT = os.path.join(QVBS_ROOT, "certify-report.md")
+FAILURES = os.path.join(REPORTS_DIR, "certify-failures.json")
 
 
 def model_args(model, inst, prop):
 	"""Worker arguments for a local file of the instance that contains the property: a plain JANI file if possible,
 	otherwise a UMB file with a PRISM property file. None if there is no such file."""
-	files = {f.get("file"): f for f in model["files"] if "file" in f}
-	cands = [files[k] for k in inst["files"] if k in files and prop in files[k]["properties"]]
-	jani = sorted((f for f in cands if f["format"] == "jani"), key=lambda f: ("derived-from" in f, len(f["requires"])))
-	if jani:
-		return ["--jani", jani[0]["file"]]
-	for f in cands:
+	for f in local_files(model, inst, ("jani", "umb"), prop):
+		if f["format"] == "jani":
+			return ["--jani", f["file"]]
 		props = [p["file"] for p in f.get("property-files", []) if p["language"] == "prism"]
-		if f["format"] == "umb" and props:
+		if props:
 			return ["--umb", f["file"], "--prop-file", props[0]]
 	return None
 
@@ -70,26 +65,18 @@ def run_job(args, mid, margs, prop, consts, workdir):
 	for method in args.methods:
 		out = os.path.join(workdir, method.split()[0])
 		os.makedirs(out, exist_ok=True)
-		cmd = ["docker", "run", "--rm", "--memory", args.memory,
-			"-v", "%s:/qvbs:ro" % QVBS_ROOT.replace("\\", "/"), "-v", "%s:/out" % out.replace("\\", "/"), IMAGE,
-			"timeout", str(args.timeout), "python3", "/qvbs/scripts/cert_worker.py",
-			"--property", prop, "--method", method, "--out", "/out"]
+		cmd = ["python3", "/qvbs/scripts/cert_worker.py", "--property", prop, "--method", method, "--out", "/out"]
 		cmd += [a if a.startswith("--") else "/qvbs/models/%s/%s" % (mid, a) for a in margs]
 		if consts:
 			cmd += ["--constants", consts]
-		try:
-			p = subprocess.run(cmd, capture_output=True, text=True, timeout=args.timeout + 120, env=dict(os.environ, MSYS_NO_PATHCONV="1"))
-			lines = [l for l in p.stdout.splitlines() if l.startswith("RESULT ")]
-			if lines:
-				res = json.loads(lines[-1][7:])
-			elif p.returncode == 124:
-				res = {"status": "timeout", "detail": "after %d s" % args.timeout}
-			elif p.returncode in (137, 9, -9):
-				res = {"status": "memory", "detail": "killed, probably out of memory (limit %s)" % args.memory}
-			else:
-				res = {"status": "error", "detail": "exit code %d: %s" % (p.returncode, (p.stderr or p.stdout).strip()[-300:])}
-		except subprocess.TimeoutExpired:
-			res = {"status": "timeout", "detail": "after %d s" % args.timeout}
+		p, failure = run_in_docker(IMAGE, cmd, {QVBS_ROOT: "/qvbs:ro", out: "/out"}, args.memory, args.timeout)
+		lines = [l for l in p.stdout.splitlines() if l.startswith("RESULT ")] if p else []
+		if lines:
+			res = json.loads(lines[-1][7:])
+		elif failure:
+			res = {"status": failure[0], "detail": failure[1]}
+		else:
+			res = {"status": "error", "detail": "exit code %d: %s" % (p.returncode, (p.stderr or p.stdout).strip()[-300:])}
 		res["method"], res["dir"] = method, out
 		attempts.append(res)
 		if res["status"] in ("valid", "unsupported"):
@@ -251,13 +238,13 @@ def main(argv=None):
 		list(ex.map(work, jobs))
 	if not args.workdir:
 		shutil.rmtree(workroot, ignore_errors=True)
-	write_report(failures)
+	summarise(failures)
 	build_catalogue.main([])
-	print("done; see certify-report.md")
+	print("done; see reports/certify-report.md")
 	return 0
 
 
-def write_report(failures):
+def summarise(failures):
 	"""Summarise the current state of all models (not just this run)."""
 	certified, by_method = [], collections.Counter()
 	in_scope = 0
@@ -279,7 +266,7 @@ def write_report(failures):
 		if v["status"] != "contradiction":
 			failed[v["status"]].append((k, v))
 	lines = ["# Certification report", "",
-		"Generated by `scripts/certify.py`. Certificates from Storm 2.0.0 (`--exact --certificate`), checked by the formally verified checker of Chatterjee et al. (TACAS 2025), see `scripts/cert-checker/README.md`.", "",
+		"Generated by `scripts/certify.py`. Certificates from Storm 2.0.0 (`--exact --certificate`), checked by the formally verified checker of Chatterjee et al. (TACAS 2025), see `scripts/Dockerfile.cert`.", "",
 		"%d of %d instance properties in scope are certified (Platinum): %s." % (len(certified), in_scope,
 			", ".join("%d with %s" % (n, m) for m, n in sorted(by_method.items())) or "none"),
 		"In scope: unbounded reachability probabilities (also `P[a U b]`) and expected rewards until reaching a target, on DTMCs and MDPs given as JANI, or as UMB with a PRISM property file."]
@@ -294,8 +281,7 @@ def write_report(failures):
 			lines += ["- `%s`: %s" % (k, v["detail"]) for k, v in items]
 	lines += ["", "## Certified (%d)" % len(certified), ""]
 	lines += ["- `%s` %s: %s (%s)" % (iid, r["property"], json.dumps(r["value"])[:80], r["tool"]["variant"][2]) for iid, r in sorted(certified, key=lambda x: (x[0], x[1]["property"]))]
-	with open(REPORT, "w", encoding="utf-8", newline="\n") as f:
-		f.write("\n".join(lines) + "\n")
+	write_report("certify-report.md", lines)
 
 
 if __name__ == "__main__":

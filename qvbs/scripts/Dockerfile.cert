@@ -1,8 +1,25 @@
-# Storm 2.0.0 plus the formally verified certificate checker "Cert" (see cert-checker/README.md).
-# Build from qvbs/scripts:  docker build -f Dockerfile.cert -t qvbs-cert:1 .
+# Storm 2.0.0 plus the formally verified certificate checker "Cert" of
+#   Krishnendu Chatterjee, Tim Quatmann, Maximilian Schäffeler, Maximilian Weininger, Tobias Winkler, Daniel Zilken:
+#   Fixed Point Certificates for Reachability and Expected Rewards in MDPs. TACAS 2025.
+# The checker decides whether a certificate (bounds on the reachability probabilities or expected rewards of every state,
+# with ranking functions) is valid for an explicit MDP. Its soundness is proved in Isabelle/HOL, and
+# MDP_Certificate_Checker.ML is the code Isabelle generated from the proof; the other files are its input parsers and
+# main program. scripts/certify.py uses it to give reference results the Platinum medal (see DESIGN.md).
+#
+# The sources come unchanged from the paper's artifact (https://doi.org/10.5281/zenodo.14626585, file reachcert.zip,
+# 429 MB, CC-BY 4.0), checked against its SHA-256 checksum, and are built with MLton as the artifact's
+# install_linux_x86.sh does. The download is only needed once, when the image is built.
+#
+# Build once:  docker build -t qvbs-cert:1 -f qvbs/scripts/Dockerfile.cert qvbs/scripts
 FROM movesrwth/stormpy:2.0.0
 RUN apt-get update && apt-get install -y --no-install-recommends mlton && rm -rf /var/lib/apt/lists/*
-COPY cert-checker /opt/cert-checker
-RUN cd /opt/cert-checker \
+ARG REACHCERT_URL=https://zenodo.org/records/14626586/files/reachcert.zip
+ARG REACHCERT_SHA256=4d62eb545f46c623622e3c8d642e1dc97f1050e4c65dfc8de0096d7072195791
+RUN cd /opt \
+	&& curl -fsSL -o reachcert.zip "$REACHCERT_URL" \
+	&& echo "$REACHCERT_SHA256  reachcert.zip" | sha256sum -c - \
+	&& python3 -c "import zipfile; z = zipfile.ZipFile('reachcert.zip'); z.extractall(members=[n for n in z.namelist() if n.startswith(('reachcert/src/certificate_checker_antlr/', 'reachcert/src/isabelle/export/'))])" \
+	&& rm reachcert.zip reachcert/src/certificate_checker_antlr/Cert \
+	&& cd reachcert/src/certificate_checker_antlr \
 	&& mlton -cc-opt -O3 -default-ann 'nonexhaustiveMatch ignore' -default-ann 'nonexhaustiveBind ignore' -codegen native Cert.mlb \
-	&& ln -s /opt/cert-checker/Cert /usr/local/bin/Cert
+	&& ln -s /opt/reachcert/src/certificate_checker_antlr/Cert /usr/local/bin/Cert

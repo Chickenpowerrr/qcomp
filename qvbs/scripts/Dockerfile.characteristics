@@ -1,4 +1,5 @@
-# Image for compute_statistics.py: the pinned stormpy image plus numpy and scipy (for the spectral statistics).
-# Build: docker build -t qvbs-stats:1 -f qvbs/scripts/Dockerfile.stats qvbs/scripts
+# Image for compute_characteristics.py (worker: characteristics_worker.py): the pinned stormpy image plus numpy and scipy
+# (strongly connected components, relaxation and mixing time).
+# Build once:  docker build -t qvbs-characteristics:1 -f qvbs/scripts/Dockerfile.characteristics qvbs/scripts
 FROM movesrwth/stormpy:2.0.0
 RUN python3 -m pip install --no-cache-dir numpy==2.3.4 scipy==1.16.3

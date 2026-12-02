@@ -6,7 +6,7 @@ Each entry says where the problem comes from:
 - **QVBS 1**: the problem was already in the benchmark set before the QVBS 2 rework (`benchmarks/`), and was carried over unchanged.
 - **Import**: the problem is in a source that was imported during the rework.
 
-The generated reports have the raw output of the checks: `migration-report.md`, `characteristics-report.md`, `bounds-check-report.md`, `convert-prism-report.md` and the `import-*-report.md` files.
+The generated reports have the raw output of the checks: `reports/migration-report.md`, `reports/characteristics-report.md`, `reports/bounds-check-report.md`, `reports/convert-prism-report.md` and the `reports/import-*-report.md` files.
 
 ## Model errors
 
@@ -62,7 +62,7 @@ For 29 instances, the state count recorded in QVBS 1 (tool "Storm") differs from
 | `dpm.6-6-5` | 12,353,145 | 10,537,989 |
 | `crowds.6-15` | 2,464,168 | 2,341,309 |
 
-The others are in `blocksworld`, `cdrive`, `crowds`, `dpm`, `elevators`, `exploding-blocksworld` and `ftwc`; the full list is in `characteristics-report.md` ("State counts that differ from earlier Storm entries").
+The others are in `blocksworld`, `cdrive`, `crowds`, `dpm`, `elevators`, `exploding-blocksworld` and `ftwc`; the full list is in `reports/characteristics-report.md` ("State counts that differ from earlier Storm entries").
 
 - The cause has not been investigated. Possible causes: QVBS 1 counted states of a model built for a specific property (Storm then cuts the state space), built from the original PRISM file instead of the JANI file, or used an older Storm with different semantics. An instance with a 100× difference (`hecs.false-1-1`) may also have wrong parameter values in QVBS 1.
 - Both counts are kept as separate `characteristics` entries of the instance: the QVBS 1 entry (tool "Storm", no version) and the computed entry (stormpy 2.0.0).
@@ -90,12 +90,16 @@ These are not errors in the models, but the instances could not be converted on 
 ## Checks that could not cover everything
 
 `scripts/check_bounds.py` (2026-11-11, limits 300 s and 4 GB per instance) built 594 JANI instances of at most 2 million states with `storm --explchecks`. 389 passed; no instance has an out-of-bounds update. Only `boxworld` and `zenotravel.10-5-3` failed because of a model error (above). Not covered:
-- 103 timeouts and 93 out-of-memory kills (reported as "exit code 9" in `bounds-check-report.md`), and the 130 instances known to have more than 2 million states. To repeat on the server.
+- 103 timeouts and 93 out-of-memory kills (reported as "exit code 9" in `reports/bounds-check-report.md`), and the 130 instances known to have more than 2 million states. To repeat on the server.
 - `polling-system` and `reentrant-queues`: Storm does not support their `nondet-selection` feature.
 - `rectangle-tireworld.30`: its JANI file is gzip-compressed, which Storm cannot read directly.
 - PTAs (37 instances): Storm cannot build them.
 
 ## Resolved
+
+### `sms`: Boolean parameter written as "1false"/"1true" (QVBS 1, fixed 2026-12-01)
+
+For the instances with A = 10, 11 and 12, QVBS 1 gave the Boolean parameter R as the strings "1false" and "1true" (the JANI files and their names were right). R is now false/true, and the instance ids changed from `sms.10-1false` to `sms.10-false` and so on (model version 2).
 
 ### `repudiation_malicious`: wrong reference value for `eventually` (QVBS 1, fixed 2026-11-30)
 

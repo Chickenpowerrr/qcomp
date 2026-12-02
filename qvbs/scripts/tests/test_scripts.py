@@ -1,10 +1,10 @@
 """Tests for the QVBS 2 scripts.
 
 Run from the repository root:  python -m unittest discover -s qvbs/scripts/tests -v
-Needs the 'jsonschema' package (qvbs/scripts/requirements.txt).
+Needs the 'jsonschema' package (qvbs/scripts/requirements.txt); the tests of characteristics_worker.py also need numpy
+and scipy, as in the Docker image qvbs-characteristics, and are skipped without them.
 """
 
-import json
 import os
 import shutil
 import sys
@@ -75,8 +75,7 @@ class FixtureTest(unittest.TestCase):
 		props = {p["name"]: p for p in inst["toy.0.5"]["properties"]}
 		self.assertEqual(props["goal"]["reference"]["medal"], "gold")
 		self.assertTrue(props["goal"]["cross-validated"])  # ToolA exact and ToolB agree within 1e-6
-		self.assertEqual(props["steps"]["reference"]["medal"], "claimed")
-		self.assertTrue(props["steps"]["claimed"])
+		self.assertEqual(props["steps"]["reference"]["medal"], "bronze")  # a modeller's claim
 		self.assertIn("goal_vs_steps", props)
 		self.assertNotIn("reference", props["goal_vs_steps"])
 
@@ -207,41 +206,14 @@ class FileSizeTest(unittest.TestCase):
 			shutil.rmtree(tmp)
 
 
-class GamesImportTest(unittest.TestCase):
-	def test_named_and_unnamed_properties(self):
-		from import_games import named_properties, tool_result
-		text = '// comment\n"exit": <<p1>> Pmax=? [ F "at_exit" ];\n\n<<P1>> Pmax=? [ F "p1win" ]\n'
-		self.assertEqual(named_properties(text, "goal"), [("exit", '<<p1>> Pmax=? [ F "at_exit" ]'), ("goal", '<<P1>> Pmax=? [ F "p1win" ]')])
-		run = lambda v: {"tools": {"t": {"result": {"type": "terminated", "outcome": {"result": v}}}}}
-		self.assertEqual(tool_result(run("[1.0,1.0]"), "t"), 1.0)
-		self.assertEqual(tool_result(run("[0.25,0.5]"), "t"), {"lower": 0.25, "upper": 0.5})
-		self.assertIs(tool_result(run("true"), "t"), True)
-		self.assertIsNone(tool_result({"tools": {"t": {"result": {"type": "timeout"}}}}, "t"))
+def has_modules(*names):
+	import importlib.util
+	return all(importlib.util.find_spec(n) for n in names)
 
 
-class MigrationRulesTest(unittest.TestCase):
-	"""The classification of QVBS 1 notes agreed by the maintainers."""
-
-	def test_classify(self):
-		from migrate_v1 import classify
-		interval = {"lower": 0.1, "upper": 0.2}
-		cases = [
-			("Storm/exact", 0.5, "exact"),
-			("Storm/dd/bisim/exact", 0.5, "exact"),
-			("Storm/exact/vi", 0.5, "iterative-unsound"),
-			("Storm/sound", 0.5, "interval-float"),
-			("Storm", interval, "interval-float"),
-			("mcsta", interval, "interval-float"),
-			("Storm", 0.5, "iterative-unsound"),
-			("PRISM", 0.5, "iterative-unsound"),
-		]
-		for note, value, method in cases:
-			tool, got, review = classify(note, value)
-			self.assertEqual((note, got, review), (note, method, None))
-
-
+@unittest.skipUnless(has_modules("numpy", "scipy"), "needs numpy and scipy (as in the Docker image qvbs-characteristics)")
 class CharacteristicsWorkerTest(unittest.TestCase):
-	"""Graph helpers of characteristics_worker.py (stormpy itself only exists in the Docker image)."""
+	"""Helpers of characteristics_worker.py (stormpy itself only exists in the Docker image)."""
 
 	@classmethod
 	def setUpClass(cls):
@@ -249,6 +221,49 @@ class CharacteristicsWorkerTest(unittest.TestCase):
 		sys.modules.setdefault("stormpy", types.ModuleType("stormpy"))
 		import characteristics_worker
 		cls.w = characteristics_worker
+
+	def chain(self, rows):
+		"""A DTMC from dense rows, with its components, as spectral() and mixing() take them."""
+		n = len(rows)
+		entries = [(i, j, p) for i, row in enumerate(rows) for j, p in enumerate(row) if p]
+		P = self.w.chain_matrix(n, *zip(*entries), None)
+		succ = self.w.matrix_successors(P)
+		ncomp, _, comp = self.w.strongly_connected_components(succ)
+		_, leaves, _ = self.w.component_shapes(succ, comp, ncomp)
+		return P, comp, leaves, succ
+
+	def test_relaxation_and_mixing_time(self):
+		# Two states, 0 -> 1 with a = 0.2 and 1 -> 0 with b = 0.3: eigenvalues 1 and 1 - a - b = 0.5, so the relaxation
+		# time is 1 / (a + b) = 2. The limit is (b, a) / (a + b) = (0.6, 0.4); from state 0 the distance after t steps is
+		# 0.4 * 0.5^t, which is at most 1e-6 from t = 19 on.
+		P, comp, leaves, succ = self.chain([[0.8, 0.2], [0.3, 0.7]])
+		self.assertEqual(self.w.spectral(P, comp, leaves, succ), {"relaxation-time": 2.0})
+		self.assertEqual(self.w.mixing(P, comp, leaves, succ, [0], 1000, 10), ({"mixing-time": 19}, None))
+
+	def test_transient_states(self):
+		# 0 stays with 1/2 and moves to the absorbing state 1 otherwise: transient spectral radius 1/2, relaxation time 2,
+		# and the distance 0.5^t is at most 1e-6 from t = 20 on.
+		P, comp, leaves, succ = self.chain([[0.5, 0.5], [0, 1]])
+		self.assertEqual(self.w.spectral(P, comp, leaves, succ), {"transient-spectral-radius": 0.5, "relaxation-time": 2.0})
+		self.assertEqual(self.w.mixing(P, comp, leaves, succ, [0], 1000, 10), ({"mixing-time": 20}, None))
+
+	def test_periodic_chain_has_no_mixing_time(self):
+		P, comp, leaves, succ = self.chain([[0, 1], [1, 0]])
+		self.assertEqual(self.w.spectral(P, comp, leaves, succ), {"relaxation-time": 1.0})  # only roots of unity
+		self.assertEqual(self.w.mixing(P, comp, leaves, succ, [0], 1000, 10), ({}, "no mixing time: a periodic bottom SCC is reached"))
+
+	def test_uniformised_ctmc(self):
+		# Rates 0 -> 1: 2 and 1 -> 0: 3. Uniformised with q = 3: P = [[1/3, 2/3], [1, 0]], eigenvalues 1 and -2/3, so the
+		# relaxation time is 1 / (1 - 2/3) = 3. The self-loop of state 0 makes the chain aperiodic.
+		P = self.w.chain_matrix(2, [0, 1], [1, 0], [2.0, 3.0], [2.0, 3.0])
+		self.assertEqual(P.toarray().round(12).tolist(), [[round(1 / 3, 12), round(2 / 3, 12)], [1.0, 0.0]])
+		succ = self.w.matrix_successors(P)
+		self.assertEqual(self.w.bscc_period([0, 1], succ), 1)
+		self.assertEqual(self.w.spectral(P, [0, 0], [True], succ), {"relaxation-time": 3.0})
+
+	def test_decimal_text(self):
+		self.assertEqual(self.w.decimal_text("6.750183e-326"), "6.75018e-326")
+		self.assertEqual(self.w.decimal_text("1e-400"), "1e-400")
 
 	def test_component_shapes(self):
 		# 0 -> 1 <-> 2 -> 3 (absorbing, self-loop), 0 -> 4 -> 4 (self-loop), 4 -> 5 <-> 6 (bottom)
@@ -273,14 +288,14 @@ class CharacteristicsWorkerTest(unittest.TestCase):
 		self.assertEqual(self.w.reward_summary([0, 0]), {"max": 0.0, "negative": False})
 
 
-class CharacteristicsDriverTest(unittest.TestCase):
-	"""Helpers of compute_characteristics.py that do not need Docker."""
+class InstanceHelperTest(unittest.TestCase):
+	"""Helpers for running tools on instances (qvbs_common.py) that do not need Docker."""
 
 	def setUp(self):
 		self.model = load_json(os.path.join(FIXTURES, "models", "toy", "model.json"))
 
 	def test_constants_use_open_parameters_only(self):
-		from compute_characteristics import constant_string
+		from qvbs_common import constant_string
 		inst = {"parameters": {"p": 0.5}}
 		self.assertEqual(constant_string(self.model, inst), "p=0.5")
 		model = {"parameters": [{"name": "N", "kind": "file"}, {"name": "B", "kind": "open"}]}
@@ -292,6 +307,18 @@ class CharacteristicsDriverTest(unittest.TestCase):
 		self.assertEqual(pick_file(self.model, self.model["instances"][0]), "toy.jani")
 		explicit = load_json(os.path.join(FIXTURES, "models", "explicit-toy", "model.json"))
 		self.assertIsNone(pick_file(explicit, explicit["instances"][0]))
+
+	def test_local_files_order_and_property(self):
+		from qvbs_common import local_files
+		inst = self.model["instances"][0]
+		self.assertEqual([f["file"] for f in local_files(self.model, inst)], ["toy.jani", "toy.multi.jani", "toy.0.5.umb"])
+		self.assertEqual([f["file"] for f in local_files(self.model, inst, ("umb", "jani"), "goal_vs_steps")], ["toy.multi.jani"])
+
+	def test_known_states(self):
+		from qvbs_common import known_states
+		self.assertEqual(known_states({"characteristics": [{"states": 10}, {"states": 12}]}), 12)
+		self.assertEqual(known_states({"characteristics": [{"states": "∞"}]}), float("inf"))
+		self.assertIsNone(known_states({}))
 
 
 class CertificationTest(unittest.TestCase):

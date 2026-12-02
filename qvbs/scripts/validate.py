@@ -140,7 +140,13 @@ class Checker:
 					self.error(where, "property %s: objective %s is not a property of this model" % (p["name"], o["property"]))
 			if p["type"] in ("multi-objective", "pareto") and "objectives" not in p:
 				self.warn(where, "property %s is %s but lists no objectives" % (p["name"], p["type"]))
+		files = self.check_files(where, mdir, m, params, props)
+		ids = self.check_instances(where, mdir, m, files, params, props)
+		self.check_runs(where, mdir, m, ids)
 
+	def check_files(self, where, mdir, m, params, props):
+		"""The files of a model: they exist, list known properties and parameters, and require their format.
+		Returns the files by key (file name or link URL)."""
 		files = {}
 		for f in m["files"]:
 			key = f.get("file") or f["link"]["url"]
@@ -178,11 +184,18 @@ class Checker:
 			elif f["format"] == "jani" and files[src]["format"] == "jani" and "file" in f and "file" in files[src]:
 				self.check_same_jani_model(where, mdir, src, f["file"])
 		if self.deep:
+			symbolic = [p["name"] for p in m["parameters"] if p["kind"] == "symbolic"]
 			for f in m["files"]:
 				if f["format"] == "jani" and "file" in f:
-					self.current_symbolic = [p["name"] for p in m["parameters"] if p["kind"] == "symbolic"]
-					self.check_jani(where, mdir, f, m["formalism"])
+					self.check_jani(where, mdir, f, m["formalism"], symbolic)
+		return files
 
+	def check_instances(self, where, mdir, m, files, params, props):
+		"""Instance ids, parameter values (known, set, of the declared type, consistent with the files) and reference
+		results. Returns the instance ids."""
+		mid = m["id"]
+		symbolic = {p["name"] for p in m["parameters"] if p.get("kind") == "symbolic"}
+		ptypes = {p["name"]: p.get("type", "").lower() for p in m["parameters"]}
 		used_files = set()
 		ids = set()
 		for inst in m["instances"]:
@@ -195,10 +208,16 @@ class Checker:
 			for k in inst["parameters"]:
 				if k not in params:
 					self.error(iw, "unknown parameter %s" % k)
-			symbolic = {p["name"] for p in m["parameters"] if p.get("kind") == "symbolic"}
 			unset = [p for p in params if p not in inst["parameters"] and p not in symbolic]
 			if unset:
 				self.warn(iw, "parameters not set: %s" % ", ".join(unset))
+			# Values must fit the declared type (QVBS 1 once had "1false" for a Boolean).
+			for k, v in inst["parameters"].items():
+				t = ptypes.get(k, "")
+				if t == "boolean" and not isinstance(v, bool):
+					self.error(iw, "parameter %s is Boolean but has the value %r" % (k, v))
+				elif ("integer" in t or "real" in t or t == "probability") and (isinstance(v, bool) or not isinstance(v, (int, float))):
+					self.error(iw, "parameter %s is a %s but has the value %r" % (k, t, v))
 			available = set()
 			for key in inst["files"]:
 				used_files.add(key)
@@ -221,7 +240,11 @@ class Checker:
 		for key in files:
 			if key not in used_files:
 				self.warn(where, "file %s is not used by any instance" % key)
+		return ids
 
+	def check_runs(self, where, mdir, m, ids):
+		"""Reference runs: listed, existing, schema-valid, and each one computed a reference result."""
+		mid = m["id"]
 		used_runs = {r["run"] for i in m["instances"] for r in i.get("reference-results", []) if "run" in r}
 		listed_runs = {run["file"] for run in m.get("runs", [])}
 		for missing in sorted(used_runs - listed_runs):
@@ -247,7 +270,7 @@ class Checker:
 			diff = sorted(k for k in set(a) | set(b) if k not in JANI_MODEL_PART_IGNORED and a.get(k) != b.get(k))
 			self.error(where, "%s is derived from %s but its model part differs (in: %s)" % (derived, src, ", ".join(diff)))
 
-	def check_jani(self, where, mdir, f, formalism):
+	def check_jani(self, where, mdir, f, formalism, symbolic):
 		jani = load_json(os.path.join(mdir, f["file"]))
 		names = {p["name"] for p in jani.get("properties", [])}
 		for p in f["properties"]:
@@ -256,7 +279,7 @@ class Checker:
 		jtype = jani.get("type")
 		if formalism in JANI_TYPE_OF:
 			undefined = {c["name"] for c in jani.get("constants", []) if "value" not in c}
-			for p in self.current_symbolic:
+			for p in symbolic:
 				if p not in undefined:
 					self.error(where, "%s: symbolic parameter %s is not an undefined constant" % (f["file"], p))
 			formalism = JANI_TYPE_OF[formalism]

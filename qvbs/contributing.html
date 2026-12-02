@@ -17,6 +17,7 @@
 			</a>
 			<nav class="site-nav" aria-label="Site">
 				<a href="./">Models</a>
+				<a href="tools.html">For tool authors</a>
 				<a href="contributing.html" aria-current="page">Contributing</a>
 				<a href="../benchmarks/index.html">QVBS 1 archive</a>
 			</nav>
@@ -141,8 +142,8 @@
 				<tr><td><span class="medal medal-platinum">Platinum</span></td><td><code>verified-pipeline</code>, or any method plus a <code>certificate</code> whose checker is formally verified (<code>"verified": true</code>). The maintainers add such results for reachability probabilities and expected rewards of DTMCs and MDPs with <code>scripts/certify.py</code>.</td></tr>
 				<tr><td><span class="medal medal-gold">Gold</span></td><td><code>exact</code> (exact arithmetic) or <code>interval-safe-rounding</code> (sound, with outward rounding)</td></tr>
 				<tr><td><span class="medal medal-silver">Silver</span></td><td><code>interval-float</code>: a sound algorithm (interval iteration, sound value iteration, …) in floating point</td></tr>
-				<tr><td><span class="medal medal-bronze">Bronze</span></td><td><code>iterative-unsound</code> (e.g. value iteration with a convergence threshold) or <code>simulation</code></td></tr>
-				<tr><td><span class="medal medal-claimed">Claimed</span></td><td><code>analytical</code> or <code>claimed</code>: you know the value from how the model was built</td></tr>
+				<tr><td><span class="medal medal-bronze">Bronze</span></td><td><code>analytical</code> or <code>claimed</code>: you know the value from how the model was built</td></tr>
+				<tr><td><span class="medal medal-none">Missing</span></td><td><code>iterative-unsound</code> (e.g. value iteration with a convergence threshold) or <code>simulation</code>: the value is kept and shown, but it does not count as a reference result. Properties without any result are shown as Missing too.</td></tr>
 			</tbody>
 		</table></div>
 		<ul>
@@ -171,30 +172,13 @@ python -m http.server 8731                  <span class="c"># then open http://l
 		<p>On the website, check that your model's page shows everything correctly and that all links work.</p>
 
 		<h2 id="tools">For tool authors</h2>
-		<p>Everything a tool needs to run the benchmarks is in one file, <a href="catalogue.json" download><code>catalogue.json</code></a> (about 3 MB). It lists every instance with its model, formalism and groups, the files that realise it (a local <code>path</code>, or a <code>url</code> for large external files, with their <code>size</code> in bytes), the capabilities a tool needs to read each file (<code>requires</code>, e.g. <code>jani</code>, <code>jani:derived-operators</code> or <code>umb</code>), the parameter values, the key <code>characteristics</code> (states, transitions, …), and for each property the best reference result with its medal. Paths are relative to the <code>qvbs/</code> folder. The file is regenerated whenever a model changes, and its structure is described by <code>schema/catalogue.schema.json</code>.</p>
-		<p>A tool can pick the instances it supports by their <code>requires</code> lists:</p>
-<pre><code>import json
-cat = json.load(open("qvbs/catalogue.json", encoding="utf-8"))
-for inst in cat["instances"]:
-	for f in inst["files"]:
-		if set(f["requires"]) &lt;= {"jani", "jani:derived-operators"}:   <span class="c"># what my tool supports</span>
-			for p in inst["properties"]:
-				ref = p.get("reference")   <span class="c"># may be absent</span>
-				<span class="c"># run on f["path"] with inst.get("open-parameters", {}) and compare with ref["value"]</span>
-			break</code></pre>
-		<p>To get one file for one instance, open the instance on its model page and use <em>Download a tailored JANI file</em>: choose the properties and the JANI extensions your tool supports, and the parameter values can be filled in. The file is built in your browser from the stored JANI files; values are copied exactly.</p>
+		<p>How to run your tool on the set (the catalogue, file formats and requirements, reference values and medals, ready-to-run files and stable ids) is on its own page: <a href="tools.html">For tool authors</a>.</p>
 		<p>The <a href="DESIGN.md">design notes</a> explain the data model, the medals and the scripts in detail. Problems found in models that are not fixed yet, such as probabilities that do not sum to one, are listed in <a href="known-issues.md">known issues</a>.</p>
 	</main>
 
 	<footer class="site-footer">
 		<div class="wrap">
 			<p>All models and results are provided under the <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY 4.0</a> license.</p>
-			<p class="footer-links">
-				<a href="contributing.html#tools">For tool authors</a>
-				<a href="catalogue.json" download>Catalogue (JSON, 3 MB)</a>
-				<a href="DESIGN.md">Design notes (Markdown)</a>
-				<a href="known-issues.md">Known issues (Markdown)</a>
-			</p>
 		</div>
 	</footer>
 </body>

@@ -9,8 +9,8 @@ pmc, pmdp, pomdp, smg), runs scripts/characteristics_worker.py inside the Docker
 'characteristics' in model.json, marked with note "compute_characteristics.py". Existing entries from other
 sources (e.g. the QVBS 1 state counts) are kept. Each result is saved as soon as it is computed, so
 the script can be interrupted and simply run again: instances that already have statistics are
-skipped (unless --recompute), and so are earlier failures recorded in characteristics-failures.json
-(unless --retry-failed). At the end catalogue.json is rebuilt, and characteristics-report.md summarises
+skipped (unless --recompute), and so are earlier failures recorded in reports/characteristics-failures.json
+(unless --retry-failed). At the end catalogue.json is rebuilt, and reports/characteristics-report.md summarises
 failures, skipped instances and state counts that differ from earlier entries.
 Requires Docker and the image qvbs-characteristics:1: the pinned stormpy image plus numpy and scipy. Build it once with
   docker build -t qvbs-characteristics:1 -f qvbs/scripts/Dockerfile.characteristics qvbs/scripts
@@ -22,11 +22,11 @@ import concurrent.futures
 import datetime
 import json
 import os
-import subprocess
 import sys
 import threading
 
-from qvbs_common import QVBS_ROOT, load_json, write_json, model_ids
+from qvbs_common import (QVBS_ROOT, REPORTS_DIR, load_json, write_json, write_report, model_ids, constant_string, known_states,
+	local_files, run_in_docker)
 import build_catalogue
 
 IMAGE = "qvbs-characteristics:1"  # movesrwth/stormpy:2.0.0 + numpy/scipy, see Dockerfile.characteristics
@@ -34,53 +34,23 @@ MARKER = "compute_characteristics.py"
 SUPPORTED = {"dtmc", "ctmc", "mdp", "ma", "pmc", "pmdp", "pomdp", "smg"}
 
 
-def constant_string(model, inst):
-	open_params = [p["name"] for p in model["parameters"] if p["kind"] == "open"]
-	parts = []
-	for name in open_params:
-		if name in inst["parameters"]:
-			v = inst["parameters"][name]
-			parts.append("%s=%s" % (name, ("true" if v else "false") if isinstance(v, bool) else v))
-	return ",".join(parts)
-
-
 def pick_file(model, inst):
 	"""The local file to build the instance from: a plain JANI file (not an extension sibling) if there is one,
 	otherwise an explicit-state UMB file."""
-	files = {f.get("file"): f for f in model["files"] if "file" in f}
-	local = [files[k] for k in inst["files"] if k in files]
-	rank = {"jani": 0, "umb": 1}
-	cands = [f for f in local if f["format"] in rank]
-	cands.sort(key=lambda f: (rank[f["format"]], "derived-from" in f, len(f["requires"])))
-	return cands[0]["file"] if cands else None
-
-
-def known_states(inst):
-	vals = [s.get("states") for s in inst.get("characteristics", [])]
-	if "∞" in vals:
-		return float("inf")
-	nums = [v for v in vals if isinstance(v, int)]
-	return max(nums) if nums else None
+	best = local_files(model, inst)
+	return best[0]["file"] if best else None
 
 
 def run_worker(args, mid, jani, consts, parametric=False):
-	cmd = ["docker", "run", "--rm", "--memory", args.memory,
-		"-v", "%s:/qvbs:ro" % QVBS_ROOT.replace("\\", "/"), IMAGE,
-		"timeout", str(args.timeout), "python3", "/qvbs/scripts/characteristics_worker.py",
-		"--file", "/qvbs/models/%s/%s" % (mid, jani), "--graph-limit", str(args.graph_limit)]
+	cmd = ["python3", "/qvbs/scripts/characteristics_worker.py", "--file", "/qvbs/models/%s/%s" % (mid, jani),
+		"--graph-limit", str(args.graph_limit)]
 	if consts:
 		cmd += ["--constants", consts]
 	if parametric:
 		cmd += ["--parametric"]
-	env = dict(os.environ, MSYS_NO_PATHCONV="1")
-	try:
-		p = subprocess.run(cmd, capture_output=True, text=True, timeout=args.timeout + 120, env=env)
-	except subprocess.TimeoutExpired:
-		return {"ok": False, "error": "timeout"}
-	if p.returncode == 124:
-		return {"ok": False, "error": "timeout after %d s" % args.timeout}
-	if p.returncode in (137, 9, -9):
-		return {"ok": False, "error": "killed, probably out of memory (limit %s)" % args.memory}
+	p, failure = run_in_docker(IMAGE, cmd, {QVBS_ROOT: "/qvbs:ro"}, args.memory, args.timeout)
+	if failure:
+		return {"ok": False, "error": failure[1]}
 	line = p.stdout.strip().splitlines()[-1] if p.stdout.strip() else ""
 	try:
 		return json.loads(line)
@@ -161,13 +131,13 @@ def main(argv=None):
 	with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as ex:
 		list(ex.map(work, jobs))
 
-	write_report(args, failures)
+	summarise(args, failures)
 	build_catalogue.main([])
-	print("done; see characteristics-report.md")
+	print("done; see reports/characteristics-report.md")
 	return 0
 
 
-FAILURES = os.path.join(QVBS_ROOT, "characteristics-failures.json")
+FAILURES = os.path.join(REPORTS_DIR, "characteristics-failures.json")
 
 
 def load_failures():
@@ -189,7 +159,7 @@ def skip_reason(m, inst, args):
 	return None
 
 
-def write_report(args, failures):
+def summarise(args, failures):
 	"""Summarise the current state of all models (not just this run)."""
 	sections = collections.OrderedDict((k, []) for k in [
 		"Failed (retry with more memory or time, e.g. --jobs 1 --memory 12g --timeout 3600 --retry-failed)",
@@ -223,8 +193,7 @@ def write_report(args, failures):
 	for section, items in sections.items():
 		if items:
 			lines += ["", "## %s (%d)" % (section, len(items)), ""] + ["- " + i for i in items]
-	with open(os.path.join(QVBS_ROOT, "characteristics-report.md"), "w", encoding="utf-8", newline="\n") as f:
-		f.write("\n".join(lines) + "\n")
+	write_report("characteristics-report.md", lines)
 
 
 if __name__ == "__main__":

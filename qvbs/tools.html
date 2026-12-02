@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>For tool authors – QVBS</title>
+	<meta name="description" content="How to run a model checker on the Quantitative Verification Benchmark Set: catalogue.json, file formats and requirements, reference values and medals, ready-to-run files and stable ids.">
+	<link rel="stylesheet" href="site/style.css">
+	<script src="site/theme.js"></script>
+</head>
+<body>
+	<header class="site-header">
+		<div class="wrap header-inner">
+			<a class="brand" href="./">
+				<span class="brand-mark">QVBS</span>
+				<span class="brand-name">Quantitative Verification Benchmark Set</span>
+			</a>
+			<nav class="site-nav" aria-label="Site">
+				<a href="./">Models</a>
+				<a href="tools.html" aria-current="page">For tool authors</a>
+				<a href="contributing.html">Contributing</a>
+				<a href="../benchmarks/index.html">QVBS 1 archive</a>
+			</nav>
+		</div>
+	</header>
+
+	<main class="wrap prose">
+		<h1>For tool authors</h1>
+		<p>
+			Everything a tool needs to run the benchmark set is in one JSON file, <a href="catalogue.json" download><code>catalogue.json</code></a> (about 3 MB):
+			every instance, the files that realise it and what a tool must support to read them, the parameter values, structural characteristics,
+			and the best reference result of every property with how much it can be trusted. This page explains how to use it.
+		</p>
+		<div class="api-cards">
+			<a class="api-card" href="catalogue.json" download><strong>⤓ catalogue.json</strong><span>All instances, files and reference results</span></a>
+			<a class="api-card" href="schema/catalogue.schema.json"><strong>JSON Schemas</strong><span>catalogue, model, groups and run files</span></a>
+			<a class="api-card" href="#ready"><strong>Build JANI</strong><span>One ready-to-run file per instance</span></a>
+		</div>
+		<nav class="toc" aria-label="On this page">
+			<a href="#quick">Quick start</a>
+			<a href="#catalogue">What is in the catalogue</a>
+			<a href="#files">Files and requirements</a>
+			<a href="#values">Reference values and medals</a>
+			<a href="#ready">Ready-to-run files</a>
+			<a href="#ids">Stable ids, versions and links</a>
+			<a href="#more">More</a>
+		</nav>
+
+		<h2 id="quick">Quick start</h2>
+		<p>For each property of each instance, pick a file your tool can read that contains the property, run your tool on it, and compare with the reference value:</p>
+<pre><code>import json
+from fractions import Fraction
+cat = json.load(open("qvbs/catalogue.json", encoding="utf-8"))
+mine = {"jani", "jani:derived-operators", "umb"}            <span class="c"># what my tool reads</span>
+for inst in cat["instances"]:
+	for p in inst["properties"]:
+		f = next((f for f in inst["files"] if set(f["requires"]) &lt;= mine and p["name"] in f["properties"]), None)
+		ref = p.get("reference")
+		if f is None or ref is None or ref["medal"] == "none":
+			continue                                        <span class="c"># no readable file, or no reference result</span>
+		<span class="c"># run on f["path"] (relative to qvbs/; or f["url"]) for property p["name"],</span>
+		<span class="c"># setting the constants inst.get("open-parameters", {}); UMB files take their</span>
+		<span class="c"># properties from f["property-files"]</span>
+		expected = ref["value"]                             <span class="c"># see "Reference values" below</span></code></pre>
+		<p>Paths are relative to the <code>qvbs/</code> folder of the repository (or of the website). With the tool support above, this finds 673 property–instance pairs with a reference result.</p>
+
+		<h2 id="catalogue">What is in the catalogue</h2>
+		<p>The top level has <code>qvbs-schema</code> (the format version, currently <code>catalogue/2</code>), <code>qvbs-version</code>, the group <code>kinds</code> and <code>groups</code>, the <code>models</code> and the <code>instances</code>. An instance looks like this (shortened):</p>
+<pre><code>{
+	"id": "brp.16-2",
+	"model": "brp",
+	"formalism": "dtmc",
+	"groups": ["domain:protocol", "family:brp", "suite:prism-benchmark-suite", …],
+	"parameters": { "N": 16, "MAX": 2 },
+	"open-parameters": { "N": 16, "MAX": 2 },           <span class="c"># constants the tool must set</span>
+	"files": [{
+		"path": "models/brp/brp.jani", "size": 53156, "format": "jani",
+		"requires": ["jani", "jani:derived-operators"],
+		"properties": ["p1", "p2", "p4"]
+	}],
+	"characteristics": [{ "tool": "Storm", "states": 677, "transitions": 867, … }],
+	"properties": [{
+		"name": "p1", "type": "prob-reach",
+		"reference": { "value": { "num": "…", "den": "…", "approx": 0.000423 },
+		               "medal": "gold", "method": "exact", "tool": "Storm" },
+		"cross-validated": false
+	}, …]
+}</code></pre>
+		<ul>
+			<li><code>parameters</code> are all parameter values of the instance; <code>open-parameters</code> are those the file leaves open (JANI constants without a value), which the tool must set. Values fixed in the file are not repeated there.</li>
+			<li><code>formalism</code> is one of <code>dtmc</code>, <code>ctmc</code>, <code>mdp</code>, <code>ma</code>, <code>pta</code>, <code>pomdp</code>, <code>smg</code> (stochastic games), <code>pmc</code> and <code>pmdp</code> (parametric), and the other JANI model types.</li>
+			<li><code>type</code> of a property is e.g. <code>prob-reach</code>, <code>prob-reach-time-bounded</code>, <code>exp-reward</code>, <code>steady-state-prob</code> or <code>multi-objective</code>. The full description of each property, and of the model and its parameters, is in the model's <code>model.json</code> (path in <code>models[].path</code>).</li>
+			<li><code>characteristics</code> lists structural numbers per tool; the entry with <code>"note": "compute_characteristics.py"</code> comes from one pinned Storm version. The <a href="./?view=instances">Instances view</a> explains every field ("What do the characteristics mean?").</li>
+			<li><code>groups</code> include the families, suites, application domains and challenges of the model, with their parents (e.g. <code>suite:qcomp-2020</code>), so you can select e.g. all QComp 2020 benchmarks.</li>
+		</ul>
+
+		<h2 id="files">Files and requirements</h2>
+		<p>Tools read two formats: <strong>JANI</strong> for symbolic models and <strong>UMB</strong> for explicit-state models (one file per instance). Other languages (PRISM, Modest, …) are kept as the source of a file, not as something a tool must read. Each file says what a tool must support in <code>requires</code>:</p>
+		<div class="table-scroll"><table>
+			<thead><tr><th><code>requires</code></th><th>Meaning</th></tr></thead>
+			<tbody>
+				<tr><td><code>jani</code></td><td>JANI model file (<a href="https://jani-spec.org">jani-spec.org</a>)</td></tr>
+				<tr><td><code>jani:derived-operators</code></td><td>Derived operators such as implication, min, max, abs and floor</td></tr>
+				<tr><td><code>jani:functions</code></td><td>Function definitions in the model</td></tr>
+				<tr><td><code>jani:arrays</code></td><td>Array types, values and accesses</td></tr>
+				<tr><td><code>jani:nondet-selection</code></td><td>Expressions that select a value nondeterministically</td></tr>
+				<tr><td><code>jani:state-exit-rewards</code></td><td>Rewards collected when leaving a state</td></tr>
+				<tr><td><code>jani:multi-objective-properties</code></td><td>Multi-objective and Pareto queries</td></tr>
+				<tr><td><code>umb</code></td><td>UMB file: explicit-state model; its properties are in <code>property-files</code> (PRISM or Modest property syntax)</td></tr>
+			</tbody>
+		</table></div>
+		<ul>
+			<li>An instance can have several files, e.g. <code>csma.2-2.jani</code> and <code>csma.2-2.multi.jani</code>, which adds multi-objective properties. Choose by <code>requires</code> and by <code>properties</code>: each file lists the properties it contains.</li>
+			<li>A file with <code>"compression": "gzip"</code> must be unpacked first. Large files may be hosted elsewhere: they have a <code>url</code> (and possibly a <code>sha256</code>) instead of a <code>path</code>.</li>
+			<li>On the website, the overview's <em>Formats &amp; extensions</em> filter in <em>Only these</em> mode shows what a tool with given support can read, e.g. <a href="./?req=jani,jani:derived-operators&amp;reqmode=only"><code>?req=jani,jani:derived-operators&amp;reqmode=only</code></a>.</li>
+		</ul>
+
+		<h2 id="values">Reference values and medals</h2>
+		<p>Each property of an instance carries its best reference result in <code>reference</code> (absent if there is none; about half of all properties of instances have none yet). Values come in these shapes (<code>schema/model.schema.json</code>, <code>$defs/value</code>):</p>
+		<div class="table-scroll"><table>
+			<thead><tr><th>Shape</th><th>Example</th><th>How to compare</th></tr></thead>
+			<tbody>
+				<tr><td>exact rational</td><td><code>{"num": "7", "den": "10", "approx": 0.7}</code></td><td><code>Fraction(int(v["num"]), int(v["den"]))</code>; numerator and denominator are strings because they can have thousands of digits</td></tr>
+				<tr><td>number</td><td><code>0.105657</code></td><td>within your precision</td></tr>
+				<tr><td>interval</td><td><code>{"lower": 0.1056, "upper": 0.1057}</code></td><td>the true value lies inside; a sound result should overlap it</td></tr>
+				<tr><td>Boolean</td><td><code>true</code></td><td>equal</td></tr>
+				<tr><td>infinity</td><td><code>"∞"</code> or <code>"-∞"</code></td><td>equal</td></tr>
+				<tr><td>Pareto front</td><td><code>{"points": [[0.2, 3.1], …]}</code></td><td>multi-objective properties; the objectives are listed with the property in <code>model.json</code></td></tr>
+				<tr><td>solution function</td><td><code>{"function": "(p*q)/(1-p)"}</code></td><td>parametric models</td></tr>
+			</tbody>
+		</table></div>
+		<p>The <code>medal</code> says how much the value can be trusted:</p>
+		<div class="table-scroll"><table>
+			<thead><tr><th>Medal</th><th>Meaning</th></tr></thead>
+			<tbody>
+				<tr><td><span class="medal medal-platinum">Platinum</span></td><td>Formally guaranteed: a certificate checked by a verified checker, or a verified pipeline</td></tr>
+				<tr><td><span class="medal medal-gold">Gold</span></td><td>No numerical error: exact arithmetic, or a sound method with safe rounding</td></tr>
+				<tr><td><span class="medal medal-silver">Silver</span></td><td>Sound method (e.g. interval iteration) in floating point</td></tr>
+				<tr><td><span class="medal medal-bronze">Bronze</span></td><td>The modeller's claim, based on how the model was constructed</td></tr>
+				<tr><td><span class="medal medal-none">Missing</span> <code>none</code></td><td>Only a value from an unsound method (e.g. value iteration with a convergence criterion): treat it as a hint</td></tr>
+			</tbody>
+		</table></div>
+		<p><code>method</code> and <code>tool</code> say how the value was obtained, and <code>cross-validated</code> whether two different tools agree. All reference results of an instance, with tool versions, commands and certificates, are in the model's <code>model.json</code> (<code>instances[].reference-results</code>).</p>
+
+		<h2 id="ready">Ready-to-run files</h2>
+		<p>
+			A JANI file often serves several instances, with their parameters left open. For one ready-to-run file for one instance, use
+			<span class="jb-open-sample">Build JANI</span> next to the instance on its model page, or in the <a href="./?view=instances">Instances view</a>:
+			choose the properties, keep the parameter values filled in, and tick the JANI extensions your tool supports (remembered in your browser).
+			The file is made in your browser from the stored files; values are copied exactly.
+		</p>
+		<p>The dialog's settings are part of the link, so you can share or cite the exact file:</p>
+<pre><code>https://…/qvbs/#brp?build=brp.16-2&amp;props=p1,p2&amp;ext=derived-operators
+                 │     │               │             └ JANI extensions the tool supports
+                 │     │               └ the properties to keep (default: all)
+                 │     └ the instance                  &amp;fill=0 keeps the parameters open
+                 └ the model</code></pre>
+		<p>UMB files are already one file per instance: <span class="jb-open-sample">UMB ⤓</span> next to the instance downloads it.</p>
+
+		<h2 id="ids">Stable ids, versions and links</h2>
+		<ul>
+			<li>Instance ids such as <code>brp.16-2</code> are <code>&lt;model&gt;.&lt;parameter values&gt;</code> in the order the parameters are declared. They are stable and can be cited in papers.</li>
+			<li>Each model has a <code>version</code> and a version history in its <code>model.json</code>; the catalogue has a <code>qvbs-version</code>. Cite both if your results depend on them.</li>
+			<li>Links: <code>#&lt;model&gt;</code> opens a model page (the same anchors as QVBS 1), <code>#&lt;model&gt;?inst=&lt;instance&gt;</code> opens an instance with its reference results, and <code>?…</code> on the overview keeps filters, e.g. <a href="./?g=suite:qcomp-2020"><code>?g=suite:qcomp-2020</code></a>.</li>
+		</ul>
+
+		<h2 id="more">More</h2>
+		<ul>
+			<li><a href="schema/catalogue.schema.json">catalogue.schema.json</a>, <a href="schema/model.schema.json">model.schema.json</a>, <a href="schema/groups.schema.json">groups.schema.json</a>, <a href="schema/run.schema.json">run.schema.json</a>: the exact formats (JSON Schema 2020-12).</li>
+			<li>The <a href="DESIGN.md">design notes</a> explain the data model, the medals and how characteristics and certificates are computed.</li>
+			<li><a href="known-issues.md">Known issues</a> lists problems found in models that are not fixed yet.</li>
+			<li>Found a problem, or want to add results of your tool? See <a href="contributing.html">Contributing</a>.</li>
+		</ul>
+	</main>
+
+	<footer class="site-footer">
+		<div class="wrap">
+			<p>All models and results are provided under the <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY 4.0</a> license.</p>
+		</div>
+	</footer>
+</body>
+</html>

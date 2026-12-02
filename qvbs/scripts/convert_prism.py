@@ -8,32 +8,21 @@ Usage: python qvbs/scripts/convert_prism.py [--models a,b] [--jobs 3] [--memory 
 - POMDPs and stochastic games: each instance becomes an exact UMB file (storm --buildfull --exact --exportbuild),
   checked by reading it back. Instances that cannot be converted are left out and listed in the report.
 Needs Docker with movesrwth/stormpy:2.0.0. Models without PRISM files are skipped, so the script can be rerun.
-Writes qvbs/convert-prism-report.md.
+Writes qvbs/reports/convert-prism-report.md.
 """
 
 import argparse
 import concurrent.futures
 import json
 import os
-import subprocess
-import sys
 import tempfile
 
-from qvbs_common import QVBS_ROOT, load_json, write_json, model_ids
+from qvbs_common import QVBS_ROOT, load_json, write_json, model_ids, constant_string, run_in_docker
 import build_catalogue
 
 IMAGE = "movesrwth/stormpy:2.0.0"
 PRISM_FORMATS = {"prism": "PRISM", "prism-games": "PRISM-games"}
 PARAMETRIC = {"pmc", "pmdp"}
-
-
-def constants_of(model, inst, kinds):
-	kind = {p["name"]: p["kind"] for p in model["parameters"]}
-	parts = []
-	for k, v in inst["parameters"].items():
-		if kind.get(k) in kinds:
-			parts.append("%s=%s" % (k, ("true" if v else "false") if isinstance(v, bool) else v))
-	return ",".join(parts)
 
 
 def plan(model):
@@ -49,13 +38,13 @@ def plan(model):
 			unbounded = [p["name"] for p in model["properties"] if (p.get("query") or {}).get("kind") == "solution-function"]
 			jobs.append({"kind": "jani", "src": f["file"], "props": props, "dst": os.path.splitext(f["file"])[0] + ".jani",
 				# Solution functions are compared where the instance has one as a reference result (they can be expensive).
-				"check": [{"constants": constants_of(model, i, {"open"}), "properties": [r["property"] for r in i.get("reference-results", [])
+				"check": [{"constants": constant_string(model, i), "properties": [r["property"] for r in i.get("reference-results", [])
 					if r["property"] in unbounded and isinstance(r["value"], dict) and "function" in r["value"]]} for i in users]
 					or [{"constants": "", "properties": []}]})
 		else:
 			for i in users:
 				jobs.append({"kind": "umb", "src": f["file"], "props": props, "dst": i["id"] + ".umb", "instance": i["id"],
-					"constants": constants_of(model, i, {"open"}), "choice-labels": model["formalism"] == "pomdp"})
+					"constants": constant_string(model, i), "choice-labels": model["formalism"] == "pomdp"})
 	return jobs, files
 
 
@@ -63,15 +52,13 @@ def run_jobs(mdir, jobs, memory):
 	with tempfile.NamedTemporaryFile("w", suffix=".json", dir=mdir, delete=False) as tf:
 		json.dump([dict(j, src="/m/" + j["src"], props="/m/" + j["props"], dst="/m/" + j["dst"]) for j in jobs], tf)
 	try:
-		cmd = ["docker", "run", "--rm", "--memory", memory, "-v", "%s:/m" % mdir.replace("\\", "/"),
-			"-v", "%s:/scripts:ro" % os.path.join(QVBS_ROOT, "scripts").replace("\\", "/"), IMAGE,
-			"python3", "/scripts/prism_convert.py", "/m/" + os.path.basename(tf.name)]
-		p = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, MSYS_NO_PATHCONV="1"))
+		p, failure = run_in_docker(IMAGE, ["python3", "/scripts/prism_convert.py", "/m/" + os.path.basename(tf.name)],
+			{mdir: "/m", os.path.join(QVBS_ROOT, "scripts"): "/scripts:ro"}, memory)
 	finally:
 		os.remove(tf.name)
 	out = {os.path.basename(r["dst"]): r for r in (json.loads(l) for l in p.stdout.splitlines() if l.startswith("{"))}
 	for j in jobs:
-		out.setdefault(j["dst"], {"ok": False, "error": "no result (container: %s)" % p.stderr.strip()[-300:]})
+		out.setdefault(j["dst"], {"ok": False, "error": "no result (%s)" % (failure[1] if failure else "container: " + p.stderr.strip()[-300:])})
 	return out
 
 
@@ -154,7 +141,7 @@ def main(argv=None):
 			print("\n".join(notes), flush=True)
 			report += notes
 	if todo:
-		path = os.path.join(args.root, "convert-prism-report.md")
+		path = os.path.join(args.root, "reports", "convert-prism-report.md")
 		old = open(path, encoding="utf-8").read().split("\n## Conversions\n")[-1].strip().splitlines() if os.path.exists(path) else []
 		old = [x for x in old if not any(x.startswith("- `%s`" % m) for m in todo)]  # this run replaces the lines of its models
 		with open(path, "w", encoding="utf-8", newline="\n") as f:
