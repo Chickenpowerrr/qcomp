@@ -411,10 +411,11 @@ function fmtParams(params) {
 	return entries.map(([k, v]) => `<span class="nowrap"><code>${esc(k)}</code>=${esc(typeof v === "boolean" ? String(v) : v)}</span>`).join(", ");
 }
 
+/* The range of state counts, abbreviated, with the full numbers as tooltip. */
 function fmtStatesRange(m) {
-	if (m._inf) return m._min === null ? "∞" : `${fmtCount(m._min)} – ∞`;
-	if (m._min === null) return `<span class="muted">—</span>`;
-	return m._min === m._max ? fmtCount(m._min) : `${fmtCount(m._min)} – ${fmtCount(m._max)}`;
+	const range = (fmt, max) => m._min === null ? "∞" : m._inf ? `${fmt(m._min)} – ∞` : m._min === max ? fmt(m._min) : `${fmt(m._min)} – ${fmt(max)}`;
+	if (!m._inf && m._min === null) return `<span class="muted">—</span>`;
+	return `<span title="${range(n => n.toLocaleString("en-US"), m._max)}">${range(fmtCount, m._max)}</span>`;
 }
 
 async function fetchJson(path) {
@@ -689,11 +690,11 @@ function renderOverview() {
 				<div class="toolbar">
 					<span class="toolbar-links"><span class="count" id="result-count"></span></span>
 					<span class="toolbar-links">
-						${S.view === "instances" ? `<button type="button" class="linkbutton" id="chars-help-toggle" aria-expanded="${S.charsHelp}" aria-controls="chars-help">What do the characteristics mean?</button>
-						<details class="menu" id="columns-menu"><summary>Columns</summary><div class="menu-body">${columnsMenuHtml()}</div></details>` : ""}
-						<details class="legend"><summary>What do the medals mean?</summary>
+						${S.view === "instances" ? `<button type="button" class="help-link" id="chars-help-toggle" aria-expanded="${S.charsHelp}" aria-controls="chars-help">What do the characteristics mean?</button>` : ""}
+						<details class="legend"><summary class="help-link">What do the medals mean?</summary>
 							<dl>${MEDALS.map(k => `<dt>${medalBadge(k)}</dt><dd>${esc(MEDAL_INFO[k][1])}</dd>`).join("")}</dl>
 						</details>
+						${S.view === "instances" ? `<details class="menu" id="columns-menu"><summary>Columns</summary><div class="menu-body">${columnsMenuHtml()}</div></details>` : ""}
 					</span>
 				</div>
 				${S.view === "instances" ? charsHelpHtml() : ""}
@@ -765,8 +766,8 @@ function columnsMenuHtml() {
 	const visible = visibleStatFields();
 	return STAT_GROUPS.map(g => {
 		const fields = visible.filter(f => f.group === g);
-		return fields.length ? `<fieldset><legend>${g}</legend>${fields.map(f =>
-			`<label title="${esc(f.desc + appliesNote(f))}"><input type="checkbox" data-col="${f.key}"${S.cols.includes(f.key) ? " checked" : ""}> ${esc(f.label)}</label>`).join("")}</fieldset>` : "";
+		return fields.length ? `<fieldset><legend>${g}</legend><div class="menu-cols">${fields.map(f =>
+			`<label title="${esc(f.desc + appliesNote(f))}"><input type="checkbox" data-col="${f.key}"${S.cols.includes(f.key) ? " checked" : ""}> ${esc(f.label)}</label>`).join("")}</div></fieldset>` : "";
 	}).join("") + `<p class="sub">${S.filters.type.size ? "Only characteristics that apply to the selected model types are listed." : "Select model types to see only the characteristics that apply to them."}</p>`;
 }
 
@@ -799,6 +800,13 @@ function renderRanges() {
 		<p class="sub">${S.filters.type.size ? "Only characteristics that apply to the selected model types are listed. " : "Select model types to see only the characteristics that apply to them. "}Instances without the characteristic are hidden when its range is set. Characteristics are computed with Storm 2.0.0; instances that were not analysed only have a state count.</p>
 	</details>`;
 }
+
+/* The toolbar's popups (medal legend, Columns menu) close on a click elsewhere, on opening the other one, and on Escape. */
+function closeToolbarPopups(except) {
+	document.querySelectorAll(".toolbar details[open]").forEach(d => { if (d !== except) d.open = false; });
+}
+document.addEventListener("click", e => closeToolbarPopups(e.target.closest(".toolbar details")));
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeToolbarPopups(null); });
 
 function onOverviewClick(e) {
 	if (e.target.closest("[data-tool-settings]")) return openToolSettings();

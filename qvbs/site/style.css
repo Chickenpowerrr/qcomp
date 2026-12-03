@@ -169,17 +169,17 @@ code, .mono { font-family: var(--mono); font-size: .92em; }
 .facet summary:hover { color: var(--text); }
 
 /* Expandable sections: a small chevron inside the box (the browser's default marker sits outside it and gets cut off). */
-.facet > summary, .legend > summary, details.fold > summary, .instance-detail details > summary {
+.facet > summary, details.fold > summary, .instance-detail details > summary {
 	display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none;
 }
 .facet > summary::-webkit-details-marker, .legend > summary::-webkit-details-marker,
 details.fold > summary::-webkit-details-marker, .instance-detail details > summary::-webkit-details-marker { display: none; }
-.facet > summary::before, .legend > summary::before, details.fold > summary::before, .instance-detail details > summary::before {
+.facet > summary::before, details.fold > summary::before, .instance-detail details > summary::before {
 	content: ""; flex: none; width: 6px; height: 6px; margin: 0 2px 0 1px;
 	border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
 	transform: rotate(-45deg); transition: transform .15s ease;
 }
-.facet[open] > summary::before, .legend[open] > summary::before, details.fold[open] > summary::before,
+.facet[open] > summary::before, details.fold[open] > summary::before,
 .instance-detail details[open] > summary::before { transform: rotate(45deg); }
 @media (prefers-reduced-motion: reduce) { summary::before { transition: none !important; } }
 .facet .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0 4px; }
@@ -210,9 +210,20 @@ details.fold > summary::-webkit-details-marker, .instance-detail details > summa
 
 .toolbar { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
 .toolbar .count { color: var(--muted); }
-.legend { font-size: 13px; color: var(--muted); }
-.legend summary { cursor: pointer; }
-.legend dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 8px 0; align-items: center; }
+/* Toolbar: help texts are quiet; the Columns menu is the one real control, on the right. */
+.help-link {
+	font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; list-style: none;
+	text-decoration: underline dotted; text-underline-offset: 3px;
+}
+.help-link::-webkit-details-marker { display: none; }
+.help-link:hover, .help-link[aria-expanded="true"], .legend[open] > .help-link { color: var(--text); }
+.legend { position: relative; font-size: 13px; color: var(--muted); }
+.legend dl {
+	position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; width: 420px; max-width: calc(100vw - 32px); margin: 0;
+	display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center;
+	background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 6px 20px rgba(0, 0, 0, .15);
+	padding: 10px 12px; color: var(--text);
+}
 .legend dd { margin: 0; }
 
 /* ------------------------------------------------------------ tables */
@@ -428,21 +439,29 @@ details.fold[open] summary { margin-bottom: 10px; }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); font-weight: 600; }
 
 .menu { position: relative; font-size: 14px; }
-.menu summary { cursor: pointer; color: var(--accent); list-style: none; }
+.menu summary {
+	cursor: pointer; list-style: none; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 6px;
+	color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent);
+}
+.menu summary::-webkit-details-marker { display: none; }
 .menu summary::after { content: " ▾"; }
+.menu summary:hover, .menu[open] summary { background: var(--accent); color: var(--accent-text); }
 .menu-body {
-	position: absolute; right: 0; top: 1.8em; z-index: 5; width: 520px; max-width: calc(100vw - 32px);
+	position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; width: 600px; max-width: calc(100vw - 32px);
 	max-height: min(70vh, 640px); overflow-y: auto; overscroll-behavior: contain;
 	background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 6px 20px rgba(0, 0, 0, .15);
 	padding: 10px 12px;
 }
-.menu fieldset { border: 0; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 3px 12px; }
+.menu fieldset { border: 0; margin: 0 0 10px; padding: 0; min-width: 0; }
+/* The checkboxes run down in columns, so a label on two lines does not leave gaps next to its neighbours. */
+.menu-cols { columns: 3 170px; column-gap: 16px; }
+.menu-cols label { break-inside: avoid; margin-bottom: 4px; }
 .menu legend { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: 0; margin-bottom: 2px; }
-.menu label { font-size: 13.5px; cursor: pointer; display: flex; gap: 5px; align-items: baseline; line-height: 1.3; }
+.menu label { font-size: 13.5px; cursor: pointer; display: flex; gap: 6px; align-items: baseline; line-height: 1.3; }
 .menu label input { flex: none; }
 @media (max-width: 600px) {
 	/* On phones the menu opens as a panel across the screen instead of under its button. */
-	.menu-body { position: fixed; left: 16px; right: 16px; top: 72px; width: auto; max-width: none; max-height: calc(100vh - 104px); }
+	.menu-body, .legend dl { position: fixed; left: 16px; right: 16px; top: 72px; width: auto; max-width: none; max-height: calc(100vh - 104px); overflow-y: auto; }
 }
 
 .range-group { margin: 6px 0 8px; }

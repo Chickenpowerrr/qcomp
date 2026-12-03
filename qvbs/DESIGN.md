@@ -208,7 +208,7 @@ Before (until 2026-12-02), `scripts/certify.py` ran Storm 2.0.0 with `--exact --
 | `suite` | where a model comes from or what it is part of: benchmark suites, competitions, papers' benchmark sets | `suite:prism` ⊃ `suite:prism-benchmark-suite`, `suite:prism-case-studies`; `suite:ippc` ⊃ `suite:ippc-2006`, `suite:ippc-2008`; `suite:qcomp` ⊃ `suite:qcomp-2019`, `suite:qcomp-2020`, `suite:qcomp-2023` (⊃ its four categories); `suite:practitioners-set-2024`; `suite:qvbs-1`: the 78 models of QVBS 1 (since 2026-12-03; not for new models) |
 | `domain` | application area | `domain:protocol`, `domain:planning`, `domain:biology` |
 | `challenge` | what makes it hard | `challenge:rare-event`, `challenge:infinite-state` |
-| `language` | original modelling language | `language:prism` ⊃ `language:prism-ma`, `language:prism-inf`; `language:modest` |
+| `language` | original modelling language | `language:prism` ⊃ `language:prism-ma`, `language:prism-inf`, `language:prism-games`; `language:modest` |
 
 New kinds and groups can be added without changing any schema. The website shows each kind as a filter, except families, which group the rows of the model list instead. In a filter, the subgroups of a group (`parent`) are folded under it and shown with its +N button, or when one of them is selected.
 
