@@ -425,8 +425,8 @@ def main(argv=None):
 				bucket["%s:%s" % (inst["id"], q)] = {"error": error[:300], "file": jani, "timeout": args.timeout,
 					"memory": args.memory, "date": today}
 			write_json(FAILURES, {v: dict(sorted(b.items())) for v, b in sorted(failures.items())})
-			print("[%d/%d] %s (%s): %d of %d computed%s%s" % (done[0], len(jobs), inst["id"], jani, len(values), len(props),
-				"".join("; %s: %s" % (q, e[:80]) for q, e in errors.items()),
+			outcome = "; ".join(["computed %s" % short(values[q]) if q in values else errors[q][:80] for q in props])
+			print("[%d/%d] %s %s (%s): %s%s" % (done[0], len(jobs), inst["id"], ", ".join(props), jani, outcome,
 				"; " + measured_text(p) if p is not None and measured_text(p) else ""), flush=True)
 
 	with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as ex:
