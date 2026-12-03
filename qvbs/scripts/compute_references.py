@@ -11,12 +11,12 @@ good as the one this run gives:
 - with --sound, sound values in floating point, with 'storm --sound --precision 1e-6 --absolute' (method
   interval-float: Silver), e.g. for properties that Storm cannot check exactly, such as time bounds in CTMCs.
 Models Storm cannot check (PTAs, STAs, hybrid models, POMDPs, parametric models) and multi-objective and Pareto
-properties are skipped. One Storm run per instance and JANI file computes all its selected properties. With
---benchexec (the intended use, on the server) BenchExec runs it on CPU cores of its own, limits it (--timeout CPU
-seconds, --memory without swap) and measures time and memory.
+properties are skipped. Each property gets a Storm run of its own, so --timeout and --memory are limits per property
+(building the state space included). With --benchexec (the intended use, on the server) BenchExec runs it on CPU
+cores of its own, limits it (--timeout CPU seconds, --memory without swap) and measures time and memory.
 
 Each run that computed a value is stored as a reference run in the model's results/ folder, in the QVBS 1 format
-(schema/run.schema.json): <Tool>.<variant>.<parameter values>.<date>.json with Storm's log beside it (.txt), listed in
+(schema/run.schema.json): <Tool>.<variant>.<parameter values>.<property>.<date>.json with Storm's log beside it (.txt), listed in
 model.json 'runs'. Its values go into the instance's reference-results with note "compute_references.py". Each
 property of an instance keeps one reference result: a new value replaces the earlier one unless that one is better
 (qvbs_common.best_result: a higher medal, else a tighter value), and a run that no result names any more is removed.
@@ -142,7 +142,8 @@ def wanted(model, inst, prop, args, failures):
 
 
 def jobs_of(model, args, failures):
-	"""[(instance, JANI file, [properties])]: one Storm run each."""
+	"""[(instance, JANI file, [property])]: one Storm run each, so that the limits hold per property. The property is
+	checked from the first local JANI file that has it."""
 	if model["formalism"] not in SUPPORTED:
 		return []
 	types = {p["name"]: p["type"] for p in model["properties"]}
@@ -153,29 +154,27 @@ def jobs_of(model, args, failures):
 		states = known_states(inst)
 		if states is not None and states > args.max_states:
 			continue
-		by_file = {}
 		for prop in types:
 			if types[prop] in SKIPPED_TYPES or (args.property_set and prop not in args.property_set):
 				continue
 			files = local_files(model, inst, ("jani",), prop)
 			if files and wanted(model, inst, prop, args, failures):
-				by_file.setdefault(files[0]["file"], []).append(prop)
-		jobs += [(inst, f, props) for f, props in by_file.items()]
+				jobs.append((inst, files[0]["file"], [prop]))
 	return jobs
 
 
 # ---------------------------------------------------------------- reference runs
 
-def run_name(model, inst, jani, variant, date):
-	"""<Tool>.<variant>[.<sibling tag>].<parameter values>.<date> for a new run file (without .json), not yet taken in
-	results/. The tag names an extension sibling: 'multi' for brp.multi.jani derived from brp.jani."""
+def run_name(model, inst, jani, variant, props, date):
+	"""<Tool>.<variant>[.<sibling tag>].<parameter values>.<properties>.<date> for a new run file (without .json), not
+	yet taken in results/. The tag names an extension sibling: 'multi' for brp.multi.jani derived from brp.jani."""
 	values = inst["id"][len(model["id"]) + 1:] if inst["id"].startswith(model["id"] + ".") else inst["id"]
 	entry = next(f for f in model["files"] if f.get("file") == jani)
 	parts = ["Storm", variant]
 	if "derived-from" in entry:
 		stem, base = jani[:-len(".jani")], entry["derived-from"][:-len(".jani")]
 		parts.append(stem[len(base) + 1:] if stem.startswith(base + ".") else stem)
-	base = ".".join(parts + [values, date])
+	base = ".".join(parts + [values, "-".join(re.sub(r"[^A-Za-z0-9_-]", "_", p) for p in props), date])
 	results = os.path.join(QVBS_ROOT, "models", model["id"], "results")
 	name, i = base, 1
 	while os.path.exists(os.path.join(results, name + ".json")):
@@ -344,7 +343,7 @@ def main(argv=None):
 			done[0] += 1
 			model = models[mid]
 			if values:
-				name = run_name(model, inst, jani, args.variant, today)
+				name = run_name(model, inst, jani, args.variant, sorted(values), today)
 				os.makedirs(os.path.join(mdir, "results"), exist_ok=True)
 				with open(os.path.join(mdir, "results", name + ".txt"), "w", encoding="utf-8", newline="\n") as f:
 					f.write(log)

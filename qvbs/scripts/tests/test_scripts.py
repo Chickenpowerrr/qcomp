@@ -485,8 +485,19 @@ class ReferencesTest(unittest.TestCase):
 		import compute_references as cr
 		model = {"id": "no-such-model", "files": [{"file": "m.jani"}, {"file": "m.multi.jani", "derived-from": "m.jani"}]}
 		inst = {"id": "no-such-model.16-2"}
-		self.assertEqual(cr.run_name(model, inst, "m.jani", "exact", "2026-12-03"), "Storm.exact.16-2.2026-12-03")
-		self.assertEqual(cr.run_name(model, inst, "m.multi.jani", "sound", "2026-12-03"), "Storm.sound.multi.16-2.2026-12-03")
+		self.assertEqual(cr.run_name(model, inst, "m.jani", "exact", ["p1"], "2026-12-03"), "Storm.exact.16-2.p1.2026-12-03")
+		self.assertEqual(cr.run_name(model, inst, "m.multi.jani", "sound", ["num_v/2"], "2026-12-03"),
+			"Storm.sound.multi.16-2.num_v_2.2026-12-03")
+
+	def test_one_run_per_property(self):
+		import compute_references as cr
+		model = {"id": "m", "formalism": "dtmc", "parameters": [], "files": [{"file": "m.jani", "format": "jani", "requires": ["jani"],
+			"properties": ["p1", "p2", "mo"]}], "properties": [{"name": "p1", "type": "prob-reach"},
+			{"name": "p2", "type": "prob-reach"}, {"name": "mo", "type": "multi-objective"}],
+			"instances": [{"id": "m.1", "parameters": {}, "files": ["m.jani"], "reference-results": []}]}
+		args = cr.argparse.Namespace(instance_set=set(), property_set=set(), max_states=1e8, older_than=None,
+			retry_failed=False, variant="exact", timeout=60, memory="1g")
+		self.assertEqual([(j[1], j[2]) for j in cr.jobs_of(model, args, {})], [("m.jani", ["p1"]), ("m.jani", ["p2"])])
 
 	def test_add_results(self):
 		import compute_references as cr
