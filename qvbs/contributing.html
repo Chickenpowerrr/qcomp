@@ -152,6 +152,7 @@
 
 		<h2 id="runs">Adding reference runs</h2>
 		<p>A reference run is the tool run that computed one or more reference results. It documents how they were obtained, so that they can be reproduced. Only reference runs are stored: runs that only measure performance belong in tool papers or competitions such as QComp. Use publicly available tools so that runs can be replicated.</p>
+		<p>For values that Storm can compute, <code>python qvbs/scripts/compute_references.py --models &lt;id&gt; --benchexec</code> (needs Docker) does all of this: it runs Storm 2.0.0 with <code>--exact</code> (Gold) or, with <code>--sound</code>, with sound value iteration (Silver), stores the runs and adds the values (see the <a href="DESIGN.md">design notes</a>). For runs of other tools, or made by hand:</p>
 		<ol>
 			<li>Put the run's <code>.json</code> file and the tool's log into the model's <code>results/</code> folder, named <code>&lt;Tool&gt;.&lt;variant&gt;.&lt;parameter values separated by -&gt;.&lt;YYYY-MM-DD&gt;.json</code> (the variant part is optional), e.g. <code>Storm.exact.16-2.2018-10-03.json</code>.</li>
 			<li>Follow the format of existing runs (<a href="schema/run.schema.json">schema/run.schema.json</a>): state the model version used; give the exact CPU model without frequency or ™/® symbols; write the command as if run from the <code>results/</code> folder with the tool and model files there; give times in seconds with three decimals.</li>
@@ -165,6 +166,7 @@
 		<h2 id="check">Checking your contribution</h2>
 		<p>The scripts need Python 3 and the <code>jsonschema</code> package (<code>pip install -r qvbs/scripts/requirements.txt</code>). From the repository root:</p>
 <pre><code>python qvbs/scripts/compute_characteristics.py --models &lt;id&gt;   <span class="c"># optional, needs Docker: characteristics</span>
+python qvbs/scripts/compute_references.py --models &lt;id&gt;        <span class="c"># optional, needs Docker: reference results</span>
 python qvbs/scripts/build_catalogue.py      <span class="c"># regenerate catalogue.json (commit it too)</span>
 python qvbs/scripts/validate.py --deep      <span class="c"># must report 0 errors</span>
 python -m http.server 8731                  <span class="c"># then open http://localhost:8731/qvbs/#&lt;id&gt;</span></code></pre>

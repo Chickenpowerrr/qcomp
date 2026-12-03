@@ -1,0 +1,385 @@
+"""Compute reference results of QVBS instances by model checking with a pinned Storm version (in Docker).
+
+Usage: python qvbs/scripts/compute_references.py [--models a,b] [--instances x,y] [--properties p,q] [--sound]
+                                                [--jobs 4] [--timeout 3600] [--memory 16g] [--benchexec [--cores 1]]
+                                                [--max-states 1e8] [--older-than YYYY-MM-DD] [--retry-failed]
+                                                [--submitter "Name <email>"] [--dry-run]
+
+Selects, per instance, the properties of its local JANI files that have no reference result yet that is at least as
+good as the one this run gives:
+- by default exact values, with 'storm --exact' (method exact: Gold);
+- with --sound, sound values in floating point, with 'storm --sound --precision 1e-6 --absolute' (method
+  interval-float: Silver), e.g. for properties that Storm cannot check exactly, such as time bounds in CTMCs.
+Models Storm cannot check (PTAs, STAs, hybrid models, POMDPs, parametric models) and multi-objective and Pareto
+properties are skipped. One Storm run per instance and JANI file computes all its selected properties. With
+--benchexec (the intended use, on the server) BenchExec runs it on CPU cores of its own, limits it (--timeout CPU
+seconds, --memory without swap) and measures time and memory.
+
+Each run that computed a value is stored as a reference run in the model's results/ folder, in the QVBS 1 format
+(schema/run.schema.json): <Tool>.<variant>.<parameter values>.<date>.json with Storm's log beside it (.txt), listed in
+model.json 'runs'. Its values are added to the instance's reference-results with note "compute_references.py"; an
+earlier value of this script with the same method is replaced (and its run removed once no result names it). A
+value that disagrees with another reference result is kept, and listed in the report.
+
+Properties that failed (unsupported, error, timeout, out of memory) are recorded in reports/references-failures.json
+and skipped next time unless --retry-failed or named with --instances. Every result is saved when its run ends, so
+an interrupted run can simply be started again. --older-than D redoes the properties whose result of this script or
+failure is dated before D, also those with a reference result from elsewhere: started with the day a run begins, the
+same command resumes it. At the end catalogue.json is rebuilt and reports/references-report.md written.
+Requires Docker and the image qvbs-characteristics:2 (see compute_characteristics.py).
+"""
+
+import argparse
+import concurrent.futures
+import datetime
+import os
+import re
+import shlex
+import subprocess
+import sys
+import threading
+from fractions import Fraction
+
+from qvbs_common import (QVBS_ROOT, REPORTS_DIR, MEDALS, load_json, write_json, write_report, model_ids, constant_string,
+	known_states, local_files, medal_of, values_agree, run_in_docker, docker, add_resource_options, setup_resources,
+	measured_text)
+import build_catalogue
+
+IMAGE = "qvbs-characteristics:2"  # movesrwth/stormpy:2.0.0 (with the Storm command line) + BenchExec
+MARKER = "compute_references.py"
+SUPPORTED = {"dtmc", "ctmc", "mdp", "ma", "smg"}
+SKIPPED_TYPES = {"multi-objective", "pareto"}
+VARIANTS = {  # variant: (Storm options, method)
+	"exact": (["--exact"], "exact"),
+	"sound": (["--sound", "--precision", "1e-6", "--absolute"], "interval-float"),
+}
+SOUND_PRECISION = {"absolute": 1e-6}
+FAILURES = os.path.join(REPORTS_DIR, "references-failures.json")
+
+
+# ---------------------------------------------------------------- Storm's output
+
+def storm_value(text, exact):
+	"""The value in Storm's 'Result (for initial states): ...' line, in model.json form. Raises ValueError if there is
+	none (e.g. a range for several initial states) or, for an exact run, if it is not exact."""
+	token = text.strip().split(" (approx.")[0].split()[0].rstrip(".") if text.strip() else ""
+	if token in ("true", "false"):
+		return token == "true"
+	if token in ("inf", "-inf"):
+		return token.replace("inf", "∞")
+	if re.fullmatch(r"-?\d+(/\d+)?", token):
+		f = Fraction(token)
+		return f.numerator if f.denominator == 1 else {"num": str(f.numerator), "den": str(f.denominator), "approx": float(f)}
+	try:
+		value = float(token)
+	except ValueError:
+		raise ValueError("cannot read the result '%s'" % text.strip()[:100])
+	if exact:
+		raise ValueError("not an exact result: %s" % token)
+	return value
+
+
+def parse_storm(text, exact):
+	"""Storm's output (with --timemem) as a dict: version, states, transitions, choices, build-time, walltime, memory
+	(bytes) and results: {property: {"value": v, "time": s} or {"error": message}} for every property it started."""
+	def number(pattern, cast=float):
+		m = re.search(pattern, text, re.M)
+		return cast(m.group(1)) if m else None
+	out = {"version": number(r"^Storm (\S+)", str), "states": number(r"^States:\s*(\d+)", int),
+		"transitions": number(r"^Transitions:\s*(\d+)", int), "choices": number(r"^Choices:\s*(\d+)", int),
+		"build-time": number(r"^Time for model construction: ([\d.]+)s"),
+		"walltime": number(r"wallclock time: ([\d.]+)s"), "memory": number(r"peak memory usage: (\d+)MB", int), "results": {}}
+	if out["memory"] is not None:
+		out["memory"] *= 2 ** 20
+	parts = re.split(r'^Model checking property "([^"]+)": .*$', text, flags=re.M)
+	for name, body in zip(parts[1::2], parts[2::2]):
+		result = re.search(r"^Result \(for initial states\): (.*)$", body, re.M)
+		error = re.search(r"^ERROR \([^)]*\): (.*)$", body, re.M)
+		if result:
+			try:
+				out["results"][name] = {"value": storm_value(result.group(1), exact),
+					"time": float(re.search(r"^Time for model checking: ([\d.]+)s", body, re.M).group(1))}
+			except (ValueError, AttributeError) as e:
+				out["results"][name] = {"error": str(e)}
+		else:
+			out["results"][name] = {"error": error.group(1).strip() if error else "no result"}
+	return out
+
+
+# ---------------------------------------------------------------- selection
+
+def date_arg(text):
+	datetime.date.fromisoformat(text)
+	return text
+
+
+def wanted(model, inst, prop, args, failures):
+	"""Whether to compute the property of the instance in this run (see the module documentation)."""
+	results = [r for r in inst.get("reference-results", []) if r["property"] == prop]
+	failed = failures.get(args.variant, {}).get("%s:%s" % (inst["id"], prop))
+	if args.older_than:
+		if any(r.get("note") == MARKER and r.get("date", "") >= args.older_than for r in results):
+			return False
+		return not failed or failed["date"] < args.older_than or args.retry_failed or inst["id"] in args.instance_set
+	target = MEDALS.index(medal_of({"method": VARIANTS[args.variant][1]}))
+	if any(MEDALS.index(medal_of(r)) <= target for r in results):
+		return False
+	return not failed or args.retry_failed or inst["id"] in args.instance_set
+
+
+def jobs_of(model, args, failures):
+	"""[(instance, JANI file, [properties])]: one Storm run each."""
+	if model["formalism"] not in SUPPORTED:
+		return []
+	types = {p["name"]: p["type"] for p in model["properties"]}
+	jobs = []
+	for inst in model["instances"]:
+		if args.instance_set and inst["id"] not in args.instance_set:
+			continue
+		states = known_states(inst)
+		if states is not None and states > args.max_states:
+			continue
+		by_file = {}
+		for prop in types:
+			if types[prop] in SKIPPED_TYPES or (args.property_set and prop not in args.property_set):
+				continue
+			files = local_files(model, inst, ("jani",), prop)
+			if files and wanted(model, inst, prop, args, failures):
+				by_file.setdefault(files[0]["file"], []).append(prop)
+		jobs += [(inst, f, props) for f, props in by_file.items()]
+	return jobs
+
+
+# ---------------------------------------------------------------- reference runs
+
+def run_name(model, inst, jani, variant, date):
+	"""<Tool>.<variant>[.<sibling tag>].<parameter values>.<date> for a new run file (without .json), not yet taken in
+	results/. The tag names an extension sibling: 'multi' for brp.multi.jani derived from brp.jani."""
+	values = inst["id"][len(model["id"]) + 1:] if inst["id"].startswith(model["id"] + ".") else inst["id"]
+	entry = next(f for f in model["files"] if f.get("file") == jani)
+	parts = ["Storm", variant]
+	if "derived-from" in entry:
+		stem, base = jani[:-len(".jani")], entry["derived-from"][:-len(".jani")]
+		parts.append(stem[len(base) + 1:] if stem.startswith(base + ".") else stem)
+	base = ".".join(parts + [values, date])
+	results = os.path.join(QVBS_ROOT, "models", model["id"], "results")
+	name, i = base, 1
+	while os.path.exists(os.path.join(results, name + ".json")):
+		i += 1
+		name = "%s.%d" % (base, i)
+	return name
+
+
+def run_record(model, inst, jani, variant, date, command, parsed, measured, system, submitter, log):
+	"""The reference run in the QVBS 1 format (schema/run.schema.json)."""
+	time = measured["walltime"] if measured else parsed["walltime"]
+	memory = (measured or {}).get("memory") or parsed["memory"]
+	done = [(p, r) for p, r in parsed["results"].items() if "value" in r]
+	run = {"file": "../" + jani, "version": model["version"], "date": date, "submitter": submitter, "log": log,
+		"open-parameter-values": [{"name": p["name"], "value": inst["parameters"][p["name"]]} for p in model["parameters"]
+			if p["kind"] == "open" and p["name"] in inst["parameters"]],
+		"tool": {"name": "Storm", "version": parsed["version"] or "?", "url": "https://www.stormchecker.org", "variant": [variant]},
+		"system": system, "command": command, "time": round(time or 0.0, 3)}
+	if memory:
+		run["memory"] = memory
+	run["property-times"] = [{"name": p, "time": r["time"]} for p, r in done]
+	exploration = [{"name": "time", "value": parsed["build-time"], "unit": "s"}] if parsed["build-time"] is not None else []
+	exploration += [{"name": k, "value": parsed[k]} for k in ("states", "transitions", "choices") if parsed[k] is not None]
+	run["data"] = [{"group": "State space exploration", "values": exploration}] + [
+		{"property": p, "value": r["value"], "values": [{"name": "time", "value": r["time"], "unit": "s"}]} for p, r in done]
+	return run
+
+
+def add_results(model, inst, run_file, variant, date, command, version, values):
+	"""Add the computed values ({property: value}) to the instance, replacing earlier values of this script with the
+	same method. Returns (disagreements, run files no reference result names any more)."""
+	method = VARIANTS[variant][1]
+	results = inst.setdefault("reference-results", [])
+	replaced = {r.get("run") for r in results if r.get("note") == MARKER and r["method"] == method and r["property"] in values}
+	inst["reference-results"] = results = [r for r in results
+		if not (r.get("note") == MARKER and r["method"] == method and r["property"] in values)]
+	disagreements = []
+	for prop, value in values.items():
+		for r in results:
+			if r["property"] == prop and not agree(value, method, r):
+				disagreements.append("`%s` %s: %s gives %s, %s (%s, %s) gives %s" % (inst["id"], prop, variant, short(value),
+					r.get("tool", {}).get("name", "?"), r["method"], r.get("date", "?"), short(r["value"])))
+		entry = {"property": prop, "value": value, "method": method}
+		if variant == "sound":
+			entry["precision"] = dict(SOUND_PRECISION)
+		entry.update({"tool": {"name": "Storm", "version": version, "variant": [variant], "command": command},
+			"date": date, "run": "results/" + run_file, "note": MARKER})
+		results.append(entry)
+	model.setdefault("runs", []).append({"file": "results/" + run_file, "instance": inst["id"]})
+	named = {r.get("run") for i in model["instances"] for r in i.get("reference-results", [])}
+	unused = sorted(f for f in replaced if f and f not in named)
+	model["runs"] = [r for r in model["runs"] if r["file"] not in unused]
+	return disagreements, unused
+
+
+def agree(value, method, other):
+	"""Whether a new value agrees with another reference result, within the precision of either."""
+	slack = [SOUND_PRECISION] if method == "interval-float" else []
+	slack += [other["precision"]] if "precision" in other else []
+	return values_agree(value, other["value"], rel_tol=max([1e-6] + [p.get("relative", 0) for p in slack]),
+		abs_tol=max([1e-12] + [p.get("absolute", 0) for p in slack]))
+
+
+def short(value):
+	if isinstance(value, dict) and "approx" in value:
+		return "%.10g (exact)" % value["approx"]
+	return str(value)
+
+
+def system_info():
+	"""The machine as the reference runs record it, read in a container: CPU (as in cpu-data.json: 2x for two
+	sockets, without frequency and trademark signs), RAM in GB, and the OS."""
+	p = docker(["docker", "run", "--rm", IMAGE, "sh", "-c", "grep -m1 'model name' /proc/cpuinfo; "
+		"grep 'physical id' /proc/cpuinfo | sort -u | wc -l; grep MemTotal /proc/meminfo; . /etc/os-release; "
+		"echo \"$PRETTY_NAME\"; uname -r"], 120)
+	if p is None or p.returncode != 0:
+		raise RuntimeError("cannot read the system in %s: %s" % (IMAGE, p and p.stderr.strip()))
+	cpu, sockets, mem, os_name, kernel = p.stdout.strip().split("\n")[:5]
+	cpu = re.sub(r"\((R|TM)\)|\bCPU\b|@.*|\d+-Core Processor|\bProcessor\b", "", cpu.split(":", 1)[1])
+	cpu = " ".join(cpu.split())
+	if int(sockets or 0) > 1:
+		cpu = "%sx %s" % (sockets, cpu)
+	return {"cpu": cpu, "ram": round(int(mem.split()[1]) / 2 ** 20), "os": "%s (Docker image %s) on Linux %s" % (
+		os_name, IMAGE, kernel)}
+
+
+def default_submitter():
+	"""'Name <email>' from the Git configuration."""
+	def git(key):
+		p = subprocess.run(["git", "config", key], capture_output=True, text=True)
+		return p.stdout.strip()
+	name, email = git("user.name"), git("user.email")
+	return "%s <%s>" % (name, email) if email else name
+
+
+# ---------------------------------------------------------------- main
+
+def main(argv=None):
+	ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+	ap.add_argument("--models", default="", help="comma-separated model ids (default: all)")
+	ap.add_argument("--instances", default="", help="comma-separated instance ids")
+	ap.add_argument("--properties", default="", help="comma-separated property names")
+	ap.add_argument("--sound", action="store_true", help="sound floating-point values (Silver) instead of exact ones (Gold)")
+	add_resource_options(ap, jobs=4, timeout=3600, memory="16g", image=IMAGE)
+	ap.add_argument("--max-states", type=float, default=1e8, help="skip instances known to be larger")
+	ap.add_argument("--older-than", metavar="YYYY-MM-DD", type=date_arg, help="redo properties whose result of this "
+		"script or failure is dated before this day; rerun the same command to resume an interrupted run")
+	ap.add_argument("--retry-failed", action="store_true", help="also retry properties in references-failures.json")
+	ap.add_argument("--submitter", help="for the run files (default: user.name <user.email> from Git)")
+	ap.add_argument("--dry-run", action="store_true")
+	args = ap.parse_args(argv)
+	args.variant = "sound" if args.sound else "exact"
+	args.instance_set = set(filter(None, args.instances.split(",")))
+	args.property_set = set(filter(None, args.properties.split(",")))
+	want_models = set(filter(None, args.models.split(",")))
+	failures = load_json(FAILURES) if os.path.exists(FAILURES) else {}
+	today = datetime.date.today().isoformat()
+
+	models, jobs = {}, []
+	for mid in model_ids(QVBS_ROOT):
+		if not want_models or mid in want_models:
+			models[mid] = load_json(os.path.join(QVBS_ROOT, "models", mid, "model.json"))
+			jobs += [(mid,) + job for job in jobs_of(models[mid], args, failures)]
+	jobs.sort(key=lambda j: known_states(j[1]) or float("inf"))  # small instances first
+	print("%d Storm runs (%d properties, %s) with %s, %d at a time, %d s each" % (len(jobs), sum(len(j[3]) for j in jobs),
+		args.variant, IMAGE, args.jobs, args.timeout))
+	if args.dry_run:
+		for mid, inst, jani, props in jobs:
+			print("  %s: %s %s" % (inst["id"], jani, ",".join(props)))
+		return 0
+
+	setup_resources(args, IMAGE)
+	system = system_info()
+	submitter = args.submitter or default_submitter()
+	print("system: %s, %s GB, %s; submitter: %s" % (system["cpu"], system["ram"], system["os"], submitter))
+	lock = threading.Lock()
+	done, disagreements, computed = [0], [], [0]
+
+	def work(job):
+		mid, inst, jani, props = job
+		mdir = os.path.join(QVBS_ROOT, "models", mid)
+		consts = constant_string(models[mid], inst)
+		storm = ["storm", "--jani", jani, "--janiproperty", ",".join(props)] + (["--constants", consts] if consts else [])
+		storm += VARIANTS[args.variant][0] + ["--timemem"]
+		command = shlex.join(storm)
+		p, failure = run_in_docker(IMAGE, ["sh", "-c", "cd /model && " + command], {mdir: "/model:ro"}, args.memory,
+			args.timeout, args.pool)
+		log = (p.stdout + (p.stderr or "")) if p is not None else ""
+		parsed = parse_storm(log, args.variant == "exact")
+		values = {q: r["value"] for q, r in parsed["results"].items() if "value" in r and q in props}
+		errors = {q: parsed["results"].get(q, {}).get("error") for q in props if q not in values}
+		for q in errors:
+			if failure:
+				errors[q] = failure[1]
+			elif not errors[q]:
+				errors[q] = "no result (exit code %s): %s" % (p.returncode, log.strip()[-200:])
+		with lock:
+			done[0] += 1
+			model = models[mid]
+			if values:
+				name = run_name(model, inst, jani, args.variant, today)
+				os.makedirs(os.path.join(mdir, "results"), exist_ok=True)
+				with open(os.path.join(mdir, "results", name + ".txt"), "w", encoding="utf-8", newline="\n") as f:
+					f.write(log)
+				write_json(os.path.join(mdir, "results", name + ".json"), run_record(model, inst, jani, args.variant, today,
+					command, parsed, getattr(p, "measured", None), system, submitter, name + ".txt"))
+				found, unused = add_results(model, inst, name + ".json", args.variant, today, command,
+					parsed["version"] or "?", values)
+				disagreements.extend(found)
+				for run in unused:
+					remove_run(mdir, run)
+				write_json(os.path.join(mdir, "model.json"), model)
+				computed[0] += len(values)
+			bucket = failures.setdefault(args.variant, {})
+			for q in values:
+				bucket.pop("%s:%s" % (inst["id"], q), None)
+			for q, error in errors.items():
+				bucket["%s:%s" % (inst["id"], q)] = {"error": error[:300], "file": jani, "timeout": args.timeout,
+					"memory": args.memory, "date": today}
+			write_json(FAILURES, {v: dict(sorted(b.items())) for v, b in sorted(failures.items())})
+			print("[%d/%d] %s (%s): %d of %d computed%s%s" % (done[0], len(jobs), inst["id"], jani, len(values), len(props),
+				"".join("; %s: %s" % (q, e[:80]) for q, e in errors.items()),
+				"; " + measured_text(p) if p is not None and measured_text(p) else ""), flush=True)
+
+	with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as ex:
+		list(ex.map(work, jobs))
+
+	report(args, failures, disagreements, computed[0], len(jobs))
+	build_catalogue.main([])
+	print("done; see reports/references-report.md")
+	return 0
+
+
+def remove_run(mdir, run):
+	"""Delete a reference run (results/<name>.json) and its log."""
+	path = os.path.join(mdir, run)
+	if os.path.exists(path):
+		log = load_json(path).get("log")
+		os.remove(path)
+		if log and os.path.exists(os.path.join(os.path.dirname(path), log)):
+			os.remove(os.path.join(os.path.dirname(path), log))
+
+
+def report(args, failures, disagreements, computed, runs):
+	"""reports/references-report.md: this run's disagreements, and the recorded failures."""
+	lines = ["# Reference results report", "",
+		"Generated by `scripts/compute_references.py` (image `%s`). The last run (%s) computed %d values in %d Storm runs." % (
+			IMAGE, args.variant, computed, runs)]
+	if disagreements:
+		lines += ["", "## Disagreements with other reference results (%d)" % len(disagreements), ""]
+		lines += ["- " + d for d in disagreements]
+	for variant, bucket in sorted(failures.items()):
+		if bucket:
+			lines += ["", "## Failed %s (%d; retry with --retry-failed, more time or memory, or --sound)" % (variant, len(bucket)), ""]
+			lines += ["- `%s`: %s (timeout %s s, memory %s, %s)" % (k, f["error"], f["timeout"], f["memory"], f["date"])
+				for k, f in sorted(bucket.items())]
+	write_report("references-report.md", lines)
+
+
+if __name__ == "__main__":
+	sys.exit(main())

@@ -22,7 +22,7 @@ qvbs/
   catalogue.json          GENERATED: everything tools and the website need
   cpu-data.json           Passmark ratings of the CPUs named in reference runs (from QVBS 1)
   groups.json             all groups (families, suites, ...)
-  reports/                GENERATED reports of the scripts (characteristics, checks, imports)
+  reports/                GENERATED reports of the scripts (characteristics, reference results, checks, imports)
   known-issues.md         problems found in models that are not fixed yet (maintained by hand)
   schema/                 JSON Schemas (2020-12) for all files
   models/<id>/
@@ -152,6 +152,30 @@ Each property of an instance can have several reference results. The catalogue s
 
 A result with `needs-review` was classified automatically and should be checked by a maintainer.
 
+### Computing reference results
+
+`scripts/compute_references.py` computes reference results with the Storm command line of the pinned image `qvbs-characteristics:2` (Storm 2.0.0):
+- **What:** for each instance, the properties of its local JANI files that have no reference result yet that is at least as good as the one the run gives. By default these are exact values, `storm --exact`, method `exact`, Gold. With `--sound` they are sound floating-point values, `storm --sound --precision 1e-6 --absolute`, method `interval-float` with absolute precision 10⁻⁶, Silver. The sound run is meant for what Storm cannot check exactly, such as time bounds and steady-state properties of CTMCs. An absolute precision of 10⁻⁶ says little about very small values (rare events); there, exact values are needed.
+- **Skipped:** models that Storm cannot check from JANI (PTAs, STAs, hybrid models, POMDPs and parametric models), and multi-objective and Pareto properties.
+- **Runs:** one Storm run per instance and JANI file computes all its selected properties. With `--benchexec`, which is the intended use, BenchExec runs it on cores of its own, limits it and measures time and memory (see "Resources and BenchExec" below).
+- **Storage:**
+  - A run that computed a value is stored as a reference run in the model's `results/` folder: `Storm.<exact|sound>[.<sibling>].<parameter values>.<date>.json` in the QVBS 1 format, with Storm's log beside it.
+  - The run records the machine as seen in the container: CPU, RAM, and the OS of the image and the host kernel. The submitter comes from the Git configuration, or from `--submitter`.
+  - Its values go into the instance's `reference-results` with note `compute_references.py`, and the run goes into `runs`.
+  - A later value of the script replaces its earlier value with the same method. The earlier run is deleted once no result names it.
+- **Disagreements and failures:**
+  - A value that disagrees with another reference result (exact rationals must be equal; otherwise within either precision, at least 10⁻⁶ relative) is kept, and listed in `reports/references-report.md`.
+  - Properties that failed are listed in `reports/references-failures.json`, per variant: unsupported by the engine, errors, timeouts and out-of-memory kills. They are skipped next time unless `--retry-failed` is given, or the instance is named with `--instances`.
+- **Resuming:** each run is saved when it ends. `--older-than D` redoes all properties whose result of this script, or whose failure, is dated before D, including properties that have a reference result from elsewhere. Started with the day a run begins, the same command resumes it.
+- **CPU ratings:** a new CPU should be added to `cpu-data.json` with its Passmark ratings (`validate.py` warns until then).
+
+```
+python qvbs/scripts/compute_references.py --models brp --dry-run           # what would be computed
+python qvbs/scripts/compute_references.py --benchexec --timeout 3600 --memory 32g        # exact values (Gold)
+python qvbs/scripts/compute_references.py --sound --benchexec --timeout 3600 --memory 32g  # then sound ones (Silver)
+python qvbs/scripts/compute_references.py --older-than 2026-12-10 --benchexec  # everything again with this Storm, resumable
+```
+
 ### Platinum (planned)
 
 Gold is the highest medal for now. A Platinum medal for formally guaranteed values is planned, once there is a simple way to obtain them: for example a certificate checked by a formally verified checker, or a verified pipeline.
@@ -198,9 +222,9 @@ Fields: `states`, `transitions`, `choices`, `branches`, `initial-states`, `marko
   - `max-choices`, `nondeterministic-states`: the most choices of one state, and the number of states with more than one choice (nondeterministic models).
   - `relaxation-time` (DTMC, CTMC): 1 / (1 − λ₂), in steps, where λ₂ is the largest eigenvalue modulus below 1 of the transition matrix; for CTMCs of the uniformised chain `P = I + Q/q`, with `q` the largest exit rate. The eigenvalue 1 occurs once per bottom SCC, so all its copies are removed first, as are the other roots of unity of periodic bottom SCCs. Large means the transient distribution converges slowly, from any start. It is the standard estimate of the mixing time: t_mix(ε) lies between (t_rel − 1)·ln(1/2ε) and t_rel·ln(1/(ε·π_min)). Until 2026-11-30 λ₂ itself was stored as `second-eigenvalue`; the relaxation time holds the same information in steps and is easier to compare with `mixing-time`. λ₂ is computed per block of the matrix: the spectrum of `P` is the union of the spectra of the bottom SCCs and of the transient block; a bottom SCC with period `d` (found from its graph) has exactly `d` eigenvalues of modulus 1, and the transient block has none. So it is the maximum of the transient spectral radius and each bottom SCC's (`d`+1)-th largest eigenvalue modulus, and 0 (relaxation time 1) if there is no such eigenvalue (e.g. a chain whose bottom SCCs are absorbing states and whose transient states are acyclic).
   - `transient-spectral-radius` (DTMC, CTMC): the spectral radius of the same matrix restricted to the states outside bottom SCCs. Value iteration for reachability shrinks its error by roughly this factor per iteration, so about `ln ε / ln ρ` iterations are needed for precision ε. It is 0 when the transient states are acyclic (value iteration is then exact after `bfs-depth` steps).
-  - `mixing-time` (DTMC, CTMC): the number of steps (CTMC: of the uniformised chain) until the distribution from the initial states (uniform over them) is within total variation distance ε = 10⁻⁶ of its limit, measured as in Doychev 2023 but with a smaller ε. The limit is computed per bottom SCC: the probability of reaching it (a sparse linear system over the transient states) times its stationary distribution. It is left out above 200,000 states (`--mixing-limit`), when the iteration exceeds 10⁶ steps, 2·10⁹ matrix entries or 120 s (`--mixing-budget`), or when a periodic bottom SCC is reached (the distribution then oscillates).
+  - `mixing-time` (DTMC, CTMC): the number of steps (CTMC: of the uniformised chain) until the distribution from the initial states (uniform over them) is within total variation distance ε = 10⁻⁶ of its limit, measured as in Doychev 2023 but with a smaller ε. The limit is computed per bottom SCC: the probability of reaching it (a sparse linear system over the transient states) times its stationary distribution. It is left out above 200,000 states (`--mixing-limit`), when the iteration exceeds 10⁶ steps or 2·10⁹ matrix entries, when the whole computation (the linear systems included) takes more than 300 s (`--mixing-budget`), or when a periodic bottom SCC is reached (the distribution then oscillates).
   - Periods of bottom SCCs are determined on the uniformised chain, including the self-loops that uniformisation adds (until 2026-11-30 they were taken from the CTMC's rate graph, which could make an aperiodic uniformised block look periodic and remove too many eigenvalues; CTMC values were recomputed).
-  - The spectral fields are computed with scipy (dense eigenvalues for blocks up to 1,500 states, ARPACK above), up to 500,000 states (`--spectral-limit` of the worker). They are left out if ARPACK does not converge, or if λ₂ or the spectral radius is within 10⁻¹² of 1: floating point cannot tell it apart from 1. Example: for `haddad-monmege` the exact λ₂ is 1 − (2/3)·2⁻ᴺ, which is computed for N = 20 (relaxation time 1.57·10⁶) but left out for N = 100 and 300.
+  - The spectral fields are computed with scipy (dense eigenvalues for blocks up to 1,500 states, ARPACK above), up to 500,000 states (`--spectral-limit` of the worker). They are left out if ARPACK does not converge, if the computation takes more than 600 s (`--spectral-budget`), or if λ₂ or the spectral radius is within 10⁻¹² of 1: floating point cannot tell it apart from 1. Example: for `haddad-monmege` the exact λ₂ is 1 − (2/3)·2⁻ᴺ, which is computed for N = 20 (relaxation time 1.57·10⁶) but left out for N = 100 and 300. Both computations run in a child process that the worker stops when its budget runs out: a direct sparse solve or ARPACK cannot be interrupted otherwise, and before 2026-12-03 they made 9 instances (e.g. `philosophers.12-1`, with 39,201 transient states in one SCC) exceed the 3600 s limit of the whole run.
   - `observations`, `max-observation-size` (POMDP): the number of observations and the largest number of states sharing one.
   - `players` (games): the number of players.
   - `parameters`, `parametric-transitions` (parametric models): the parameters occurring in the built model, and the transitions whose probability depends on one. Probability characteristics and end components are not computed for parametric models.
@@ -226,7 +250,7 @@ python qvbs/scripts/compute_characteristics.py --benchexec --cores 2 --timeout 3
 python qvbs/scripts/compute_characteristics.py --older-than 2026-12-02 --umb --benchexec   # everything again, resumable, with UMB files
 ```
 
-**Resources and BenchExec.** `compute_characteristics.py` and `check_bounds.py` share the options `--jobs`, `--timeout` and `--memory`. By default each run is a Docker container with a memory limit and a wall-time limit (`timeout`), and parallel runs share all cores. With `--benchexec`, each run is limited and measured by [BenchExec](https://github.com/sosy-lab/benchexec) inside its container (`scripts/measure.py`, BenchExec's `RunExecutor`):
+**Resources and BenchExec.** `compute_characteristics.py`, `compute_references.py` and `check_bounds.py` share the options `--jobs`, `--timeout` and `--memory`. By default each run is a Docker container with a memory limit and a wall-time limit (`timeout`), and parallel runs share all cores. With `--benchexec`, each run is limited and measured by [BenchExec](https://github.com/sosy-lab/benchexec) inside its container (`scripts/measure.py`, BenchExec's `RunExecutor`):
 - each run gets `--cores` physical cores of its own (default 1), with all their hardware threads, so parallel runs never share a physical core; `--jobs` is lowered to the number of such core sets;
 - `--timeout` is a limit on CPU time (wall time: 30 s more), `--memory` a limit without swap; BenchExec stops the run and all its child processes at the first limit and says which one it was;
 - the CPU time, wall time and peak memory are measured (printed for each instance). As BenchExec documents, peak memory includes the page cache the run fills, so the first run in a fresh Docker setup can show more.
@@ -302,6 +326,7 @@ Install the dependency once: `pip install -r qvbs/scripts/requirements.txt`. The
 ```
 python qvbs/scripts/build_catalogue.py          # after every change to groups.json or a model.json
 python qvbs/scripts/validate.py                 # before committing; --deep also opens all JANI files (~1 min)
+python qvbs/scripts/compute_references.py --models <id> --benchexec   # reference results, needs Docker
 python -m unittest discover -s qvbs/scripts/tests
 ```
 

@@ -395,6 +395,92 @@ class InstanceHelperTest(unittest.TestCase):
 			dict(prov, states=11, **{"bfs-depth": 5}))
 
 
+STORM_OUTPUT = """Storm 2.0.0
+
+Time for model construction: 0.024s.
+
+Model type: 	DTMC (sparse)
+States: 	677
+Transitions: 	867
+
+Model checking property "p1": Pmin=? [F (s = 5)] ...
+Result (for initial states): 3/8 (approx. 0.375)
+Time for model checking: 0.010s.
+
+Model checking property "p2": Pmin=? [(!"down") U<=12 "fail"] ...
+ERROR (model-handling-main-cli.h:230): Property is unsupported by selected engine/settings.
+
+
+Model checking property "p4": Pmin=? [F (!((srep = 0)) & !(recv))] ...
+Result (for initial states): 1/125000 (approx. 8e-06). Exact solution.
+Time for model checking: 0.000s.
+
+Model checking property "p5": Pmin=? [F "x"] ...
+Result (for initial states): 1
+Time for model checking: 0.001s.
+
+Performance statistics:
+  * peak memory usage: 73MB
+  * CPU time: 0.031s
+  * wallclock time: 0.052s
+"""
+
+
+class ReferencesTest(unittest.TestCase):
+	"""compute_references.py: reading Storm's output, naming runs and adding results."""
+
+	def test_storm_value(self):
+		import compute_references as cr
+		self.assertEqual(cr.storm_value("3/8 (approx. 0.375)", True), {"num": "3", "den": "8", "approx": 0.375})
+		self.assertEqual(cr.storm_value("4/2", True), 2)
+		self.assertEqual(cr.storm_value("true", True), True)
+		self.assertEqual(cr.storm_value("inf", True), "∞")
+		self.assertEqual(cr.storm_value("0.0008058411396", False), 0.0008058411396)
+		with self.assertRaises(ValueError):
+			cr.storm_value("0.5", True)  # not exact
+		with self.assertRaises(ValueError):
+			cr.storm_value("[0.1, 0.2] (range)", False)  # several initial states
+
+	def test_parse_storm(self):
+		import compute_references as cr
+		out = cr.parse_storm(STORM_OUTPUT, True)
+		self.assertEqual((out["version"], out["states"], out["transitions"], out["choices"]), ("2.0.0", 677, 867, None))
+		self.assertEqual((out["build-time"], out["walltime"], out["memory"]), (0.024, 0.052, 73 * 2 ** 20))
+		self.assertEqual(out["results"]["p1"], {"value": {"num": "3", "den": "8", "approx": 0.375}, "time": 0.01})
+		self.assertEqual(out["results"]["p2"], {"error": "Property is unsupported by selected engine/settings."})
+		self.assertEqual(out["results"]["p4"]["value"]["den"], "125000")
+		self.assertEqual(out["results"]["p5"]["value"], 1)
+
+	def test_run_name(self):
+		import compute_references as cr
+		model = {"id": "no-such-model", "files": [{"file": "m.jani"}, {"file": "m.multi.jani", "derived-from": "m.jani"}]}
+		inst = {"id": "no-such-model.16-2"}
+		self.assertEqual(cr.run_name(model, inst, "m.jani", "exact", "2026-12-03"), "Storm.exact.16-2.2026-12-03")
+		self.assertEqual(cr.run_name(model, inst, "m.multi.jani", "sound", "2026-12-03"), "Storm.sound.multi.16-2.2026-12-03")
+
+	def test_add_results(self):
+		import compute_references as cr
+		old_run = "results/Storm.exact.1.2026-12-01.json"
+		inst = {"id": "m.1", "reference-results": [
+			{"property": "p1", "value": {"num": "1", "den": "3", "approx": 1 / 3}, "method": "exact", "run": "results/old.json"},
+			{"property": "p2", "value": 0.5, "method": "exact", "note": cr.MARKER, "run": old_run},
+			{"property": "p3", "value": 0.25, "method": "interval-float", "precision": {"absolute": 1e-6}}]}
+		model = {"instances": [inst], "runs": [{"file": old_run, "instance": "m.1"}, {"file": "results/old.json", "instance": "m.1"}]}
+		values = {"p1": {"num": "1", "den": "3", "approx": 1 / 3}, "p2": {"num": "1", "den": "2", "approx": 0.5},
+			"p3": {"num": "1", "den": "2", "approx": 0.5}}
+		found, unused = cr.add_results(model, inst, "new.json", "exact", "2026-12-03", "storm ...", "2.0.0", values)
+		self.assertEqual(len(found), 1)  # p3: 0.5 against 0.25; p1 agrees, p2 replaces this script's own value
+		self.assertIn("p3", found[0])
+		self.assertEqual(unused, [old_run])
+		self.assertEqual([r["file"] for r in model["runs"]], ["results/old.json", "results/new.json"])
+		mine = [r for r in inst["reference-results"] if r.get("note") == cr.MARKER]
+		self.assertEqual(sorted(r["property"] for r in mine), ["p1", "p2", "p3"])
+		self.assertTrue(all(r["run"] == "results/new.json" and r["method"] == "exact" for r in mine))
+		self.assertEqual(len(inst["reference-results"]), 5)  # the two earlier results of other sources stay
+		# a sound value agrees with an exact one within its precision
+		self.assertTrue(cr.agree(0.3333336, "interval-float", inst["reference-results"][0]))
+
+
 @unittest.skipUnless(os.path.isdir(os.path.join(QVBS_ROOT, "models")), "no migrated data")
 class RealDataTest(unittest.TestCase):
 	def test_benchmark_set_is_valid(self):

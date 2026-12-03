@@ -8,7 +8,8 @@ Prints one JSON object on stdout. The characteristics are computed in groups, on
 - reward_characteristics, transition_characteristics, component_characteristics: one pass over the rewards and the
   transitions, then strongly connected components and distances (skipped above --graph-limit states);
 - convergence_characteristics: relaxation and mixing time of DTMCs and CTMCs (see spectral() and mixing()), up to
-  --spectral-limit states, the mixing time up to --mixing-limit states and within --mixing-budget seconds;
+  --spectral-limit states and within --spectral-budget seconds, the mixing time up to --mixing-limit states and within
+  --mixing-budget seconds;
 - mec_characteristics: maximal end components of nondeterministic models.
 --only rewards,transitions,components,convergence,mecs,distances computes only some of the groups (CHARACTERISTIC_GROUPS
 in qvbs_common.py lists their fields; bfs_distances gives "distances").
@@ -21,6 +22,7 @@ import gzip
 import itertools
 import json
 import math
+import multiprocessing
 import os
 import shutil
 import sys
@@ -111,6 +113,32 @@ def bscc_period(states, succ):
 			if v in inside:
 				d = math.gcd(d, abs(level[u] + 1 - level[v]))
 	return d or 1
+
+
+def within(seconds, fn, *args):
+	"""fn(*args) in a forked child process, stopped after 'seconds' of wall time. Returns ("ok", result),
+	("error", message) or ("timeout", None). A direct sparse solve or ARPACK cannot be interrupted otherwise, and both
+	can take hours on some chains (e.g. the 39,201 transient states of philosophers.12-1)."""
+	ctx = multiprocessing.get_context("fork")
+	receive, send = ctx.Pipe(duplex=False)
+
+	def child():
+		try:
+			send.send(("ok", fn(*args)))
+		except Exception as e:
+			send.send(("error", "failed: %s" % str(e)[:200]))
+
+	p = ctx.Process(target=child)
+	p.start()
+	send.close()
+	try:
+		out = receive.recv() if receive.poll(seconds) else ("timeout", None)
+	except EOFError:  # the child died without an answer, e.g. killed for lack of memory
+		out = ("error", "failed: the analysis process ended with code %s" % p.exitcode)
+	if p.is_alive():
+		p.kill()
+	p.join()
+	return out
 
 
 # ---------------------------------------------------------------- numbers
@@ -374,8 +402,9 @@ def mixing(P, comp, leaves, succ, initial, limit, budget):
 	"""Mixing time from the initial distribution (uniform over the initial states): the number of steps t until the
 	total variation distance between the distribution after t steps and its limit is at most MIXING_EPSILON.
 	The limit is computed exactly per bottom SCC: the probability of reaching it (a linear system over the transient
-	states) times its stationary distribution. A periodic bottom SCC that is reached has no limit. Returns
-	(fields, note)."""
+	states) times its stationary distribution. A periodic bottom SCC that is reached has no limit. 'budget' (seconds)
+	bounds the iteration, counted from the start (the linear systems included). Returns (fields, note)."""
+	start = time.time()
 	n = P.shape[0]
 	x0 = np.zeros(n)
 	x0[initial] = 1.0 / len(initial)
@@ -408,7 +437,7 @@ def mixing(P, comp, leaves, succ, initial, limit, budget):
 		limit_dist[idx] += reach * sla.spsolve(A.tocsc(), b)
 	PT = P.T.tocsr()
 	max_steps = max(1, min(10 ** 6, int(2e9 / max(1, P.nnz))))
-	start, x, t = time.time(), x0, 0
+	x, t = x0, 0
 	while 0.5 * np.abs(x - limit_dist).sum() > MIXING_EPSILON:
 		if t >= max_steps or time.time() - start > budget:
 			return {}, "mixing time above %d steps (not computed further)" % t
@@ -417,24 +446,28 @@ def mixing(P, comp, leaves, succ, initial, limit, budget):
 	return {"mixing-time": t}, None
 
 
-def convergence_characteristics(n, entries, rates, comp, leaves, initial, mixing_limit, mixing_budget):
-	"""Relaxation time and transient spectral radius (spectral()) and mixing time (mixing()) of a DTMC or CTMC.
-	A failure (e.g. no ARPACK convergence) leaves the values out and says why."""
-	P = None
+def convergence_characteristics(n, entries, rates, comp, leaves, initial, mixing_limit, mixing_budget, spectral_budget):
+	"""Relaxation time and transient spectral radius (spectral()) and mixing time (mixing()) of a DTMC or CTMC, each
+	within its time budget (see within()). A failure (e.g. no ARPACK convergence) or a budget that runs out leaves the
+	values out and says why."""
 	try:
 		P = chain_matrix(n, *entries, rates)
 		succ = matrix_successors(P)
-		s = spectral(P, comp, leaves, succ)
 	except Exception as e:
-		s = {"spectral-analysis": "failed: %s" % str(e)[:200]}
-	if P is not None and n <= mixing_limit:
-		try:
-			fields, note = mixing(P, comp, leaves, succ, initial, mixing_limit, mixing_budget)
+		return {"spectral-analysis": "failed: %s" % str(e)[:200]}
+	status, s = within(spectral_budget, spectral, P, comp, leaves, succ)
+	if status != "ok":
+		s = {"spectral-analysis": s or "not finished within %g s" % spectral_budget}
+	if n <= mixing_limit:
+		# mixing() stops its iteration itself when the budget runs out; the margin is for that last step.
+		status, out = within(mixing_budget + 30, mixing, P, comp, leaves, succ, initial, mixing_limit, mixing_budget)
+		if status == "ok":
+			fields, note = out
 			s.update(fields)
 			if note:
 				s["mixing-analysis"] = note
-		except Exception as e:
-			s["mixing-analysis"] = "failed: %s" % str(e)[:200]
+		else:
+			s["mixing-analysis"] = out or "limit distribution not computed within %g s" % mixing_budget
 	return s
 
 
@@ -462,7 +495,8 @@ def mec_characteristics(model):
 	}
 
 
-def analyse(model, graph_limit, spectral_limit=500000, mixing_limit=200000, mixing_budget=120.0, groups=GROUPS):
+def analyse(model, graph_limit, spectral_limit=500000, mixing_limit=200000, mixing_budget=300.0, groups=GROUPS,
+		spectral_budget=600.0):
 	"""The characteristics of the given groups (see CHARACTERISTIC_GROUPS); "size" is always included. Groups that
 	another one needs are computed too, but only the requested ones are returned."""
 	mtype = str(model.model_type).split(".")[-1].lower()
@@ -490,7 +524,7 @@ def analyse(model, graph_limit, spectral_limit=500000, mixing_limit=200000, mixi
 				s.update(comps)
 		if convergence:
 			s.update(convergence_characteristics(n, entries, exit_rates if mtype == "ctmc" else None, comp, leaves,
-				initial, mixing_limit, mixing_budget))
+				initial, mixing_limit, mixing_budget, spectral_budget))
 	if nondet and not parametric and "mecs" in groups:  # stormpy has no end-component analysis for parametric models
 		s.update(mec_characteristics(model))
 	if "distances" in groups:
@@ -504,9 +538,10 @@ def main():
 	ap.add_argument("--file", required=True, help="JANI (.jani, .jani.gz, parametric too), UMB (.umb) or DRN (.drn, .drn.gz) file")
 	ap.add_argument("--constants", default="")
 	ap.add_argument("--graph-limit", type=int, default=2000000)
-	ap.add_argument("--spectral-limit", type=int, default=500000)
+	ap.add_argument("--spectral-limit", type=int, default=500000, help="largest chain (states) for the eigenvalues")
+	ap.add_argument("--spectral-budget", type=float, default=600.0, help="seconds for the eigenvalues")
 	ap.add_argument("--mixing-limit", type=int, default=200000, help="largest chain (states) for the mixing time")
-	ap.add_argument("--mixing-budget", type=float, default=120.0, help="seconds of iteration for the mixing time")
+	ap.add_argument("--mixing-budget", type=float, default=300.0, help="seconds for the mixing time")
 	ap.add_argument("--parametric", action="store_true", help="build a parametric model: undefined constants stay symbols")
 	ap.add_argument("--only", default=",".join(GROUPS), help="comma-separated groups to compute (size is always included)")
 	args = ap.parse_args()
@@ -535,7 +570,8 @@ def main():
 			# Parametric models keep undefined (symbolic) constants.
 			model = stormpy.build_model[stormpy.RationalFunction](prog) if args.parametric else stormpy.build_model(prog)
 		build_time = time.time() - t0
-		stats = analyse(model, args.graph_limit, args.spectral_limit, args.mixing_limit, args.mixing_budget, groups)
+		stats = analyse(model, args.graph_limit, args.spectral_limit, args.mixing_limit, args.mixing_budget, groups,
+			args.spectral_budget)
 		out = {"ok": True, "model-type": str(model.model_type).split(".")[-1].lower(), "characteristics": stats,
 			"build-time": round(build_time, 3), "total-time": round(time.time() - t0, 3), "stormpy": stormpy.__version__}
 	except Exception as e:  # report instead of crashing, so the driver can record why
