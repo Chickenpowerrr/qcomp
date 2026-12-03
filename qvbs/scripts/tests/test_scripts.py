@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 
 import build_catalogue  # noqa: E402
 import validate  # noqa: E402
-from qvbs_common import QVBS_ROOT, load_json, write_json, values_agree  # noqa: E402
+from qvbs_common import QVBS_ROOT, load_json, write_json, values_agree, best_result  # noqa: E402
 
 FIXTURES = os.path.join(HERE, "fixtures")
 
@@ -74,14 +74,12 @@ class FixtureTest(unittest.TestCase):
 
 		props = {p["name"]: p for p in inst["toy.0.5"]["properties"]}
 		self.assertEqual(props["goal"]["reference"]["medal"], "gold")
-		self.assertTrue(props["goal"]["cross-validated"])  # ToolA exact and ToolB agree within 1e-6
 		self.assertEqual(props["steps"]["reference"]["medal"], "bronze")  # a modeller's claim
 		self.assertIn("goal_vs_steps", props)
 		self.assertNotIn("reference", props["goal_vs_steps"])
 
 		goal25 = {p["name"]: p for p in inst["toy.0.25"]["properties"]}["goal"]
 		self.assertEqual(goal25["reference"]["medal"], "silver")
-		self.assertFalse(goal25["cross-validated"])
 		self.assertEqual(inst["explicit-toy"]["properties"][0]["reference"]["medal"], "gold")
 
 	def test_values_agree(self):
@@ -107,6 +105,22 @@ class FixtureTest(unittest.TestCase):
 		m["name"] = "Renamed"
 		write_json(path, m)
 		self.assertError(self.check(), "out of date")
+
+	def test_one_reference_result_per_property(self):
+		self.edit_model("toy", lambda m: m["instances"][0]["reference-results"].append(
+			{"property": "goal", "value": 0.5000001, "method": "iterative-unsound", "tool": {"name": "ToolB"}}))
+		self.assertError(self.check(), "several reference results for goal")
+
+	def test_best_result(self):
+		pet = {"value": 0.48, "method": "interval-float", "precision": {"absolute": 1e-6}, "date": "2023-04-15"}
+		prism_games = {"value": 0.48, "method": "interval-float", "date": "2023-04-15"}
+		self.assertIs(best_result([prism_games, pet]), pet)  # a precision beats none
+		wide = {"value": {"lower": 0.1, "upper": 0.9}, "method": "interval-float"}
+		narrow = {"value": {"lower": 0.4, "upper": 0.5}, "method": "interval-float"}
+		self.assertIs(best_result([wide, narrow]), narrow)
+		exact = {"value": {"num": "1", "den": "2", "approx": 0.5}, "method": "exact", "date": "2019-01-01"}
+		newer = dict(exact, date="2026-12-03")
+		self.assertIs(best_result([pet, exact, newer]), newer)  # the medal first, then the newest
 
 	def test_unknown_group(self):
 		self.edit_model("toy", lambda m: m["groups"].append("family:nonexistent"))
@@ -156,8 +170,8 @@ class FixtureTest(unittest.TestCase):
 			m["parameters"].append({"name": "q", "kind": "symbolic", "type": "real", "description": "Symbolic parameter"})
 			m["properties"][0]["query"] = {"kind": "feasibility", "threshold": ">= 0.4", "region": {"q": [0.1, 0.9]}, "graph-preserving": True}
 			m["properties"][1]["coalition"] = ["p1"]
-			m["instances"][0]["reference-results"].append({"property": "goal", "value": {"function": "q/(1+q)"}, "method": "exact",
-				"witness": {"q": 0.5}, "tool": {"name": "ToolA"}})
+			m["instances"][0]["reference-results"][0] = {"property": "goal", "value": {"function": "q/(1+q)"}, "method": "exact",
+				"witness": {"q": 0.5}, "tool": {"name": "ToolA"}}
 		self.edit_model("toy", edit)
 		c = self.check(deep=False)
 		self.assertEqual(c.errors, [])
@@ -477,24 +491,30 @@ class ReferencesTest(unittest.TestCase):
 	def test_add_results(self):
 		import compute_references as cr
 		old_run = "results/Storm.exact.1.2026-12-01.json"
-		inst = {"id": "m.1", "reference-results": [
-			{"property": "p1", "value": {"num": "1", "den": "3", "approx": 1 / 3}, "method": "exact", "run": "results/old.json"},
-			{"property": "p2", "value": 0.5, "method": "exact", "note": cr.MARKER, "run": old_run},
-			{"property": "p3", "value": 0.25, "method": "interval-float", "precision": {"absolute": 1e-6}}]}
+		third = {"property": "p1", "value": {"num": "1", "den": "3", "approx": 1 / 3}, "method": "exact",
+			"run": "results/old.json", "date": "2019-01-01"}
+		inst = {"id": "m.1", "reference-results": [third,
+			{"property": "p2", "value": 0.5, "method": "exact", "note": cr.MARKER, "run": old_run, "date": "2026-12-01"},
+			{"property": "p3", "value": 0.25, "method": "interval-float", "precision": {"absolute": 1e-6}},
+			{"property": "p4", "value": 0.75, "method": "exact", "run": "results/old.json"}]}
 		model = {"instances": [inst], "runs": [{"file": old_run, "instance": "m.1"}, {"file": "results/old.json", "instance": "m.1"}]}
 		values = {"p1": {"num": "1", "den": "3", "approx": 1 / 3}, "p2": {"num": "1", "den": "2", "approx": 0.5},
 			"p3": {"num": "1", "den": "2", "approx": 0.5}}
 		found, unused = cr.add_results(model, inst, "new.json", "exact", "2026-12-03", "storm ...", "2.0.0", values)
-		self.assertEqual(len(found), 1)  # p3: 0.5 against 0.25; p1 agrees, p2 replaces this script's own value
+		self.assertEqual(len(found), 1)  # p3: 0.5 against 0.25; p1 and p2 agree
 		self.assertIn("p3", found[0])
-		self.assertEqual(unused, [old_run])
+		self.assertEqual(unused, [old_run])  # old.json still holds p4
 		self.assertEqual([r["file"] for r in model["runs"]], ["results/old.json", "results/new.json"])
-		mine = [r for r in inst["reference-results"] if r.get("note") == cr.MARKER]
-		self.assertEqual(sorted(r["property"] for r in mine), ["p1", "p2", "p3"])
-		self.assertTrue(all(r["run"] == "results/new.json" and r["method"] == "exact" for r in mine))
-		self.assertEqual(len(inst["reference-results"]), 5)  # the two earlier results of other sources stay
+		# one result per property, in the earlier order; the new ones replace the older or worse ones
+		self.assertEqual([r["property"] for r in inst["reference-results"]], ["p1", "p2", "p3", "p4"])
+		self.assertTrue(all(r["run"] == "results/new.json" for r in inst["reference-results"][:3]))
 		# a sound value agrees with an exact one within its precision
-		self.assertTrue(cr.agree(0.3333336, "interval-float", inst["reference-results"][0]))
+		self.assertTrue(cr.agree(0.3333336, "interval-float", third))
+		# a worse value is not kept, and its run is not needed
+		found, unused = cr.add_results(model, inst, "sound.json", "sound", "2026-12-04", "storm ...", "2.0.0", {"p4": 0.7500001})
+		self.assertEqual((found, unused), ([], ["results/sound.json"]))
+		self.assertEqual(inst["reference-results"][3]["value"], 0.75)
+		self.assertEqual([r["file"] for r in model["runs"]], ["results/old.json", "results/new.json"])
 
 
 @unittest.skipUnless(os.path.isdir(os.path.join(QVBS_ROOT, "models")), "no migrated data")

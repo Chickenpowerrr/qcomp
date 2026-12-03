@@ -17,9 +17,10 @@ seconds, --memory without swap) and measures time and memory.
 
 Each run that computed a value is stored as a reference run in the model's results/ folder, in the QVBS 1 format
 (schema/run.schema.json): <Tool>.<variant>.<parameter values>.<date>.json with Storm's log beside it (.txt), listed in
-model.json 'runs'. Its values are added to the instance's reference-results with note "compute_references.py"; an
-earlier value of this script with the same method is replaced (and its run removed once no result names it). A
-value that disagrees with another reference result is kept, and listed in the report.
+model.json 'runs'. Its values go into the instance's reference-results with note "compute_references.py". Each
+property of an instance keeps one reference result: a new value replaces the earlier one unless that one is better
+(qvbs_common.best_result: a higher medal, else a tighter value), and a run that no result names any more is removed.
+A value that disagrees with the one it replaces is listed in the report.
 
 Properties that failed (unsupported, error, timeout, out of memory) are recorded in reports/references-failures.json
 and skipped next time unless --retry-failed or named with --instances; timeouts and out-of-memory failures are
@@ -42,7 +43,7 @@ import threading
 from fractions import Fraction
 
 from qvbs_common import (QVBS_ROOT, REPORTS_DIR, MEDALS, load_json, write_json, write_report, model_ids, constant_string,
-	known_states, local_files, medal_of, values_agree, run_in_docker, docker, add_resource_options, setup_resources,
+	known_states, local_files, medal_of, values_agree, best_result, run_in_docker, docker, add_resource_options, setup_resources,
 	measured_text, memory_bytes)
 import build_catalogue
 
@@ -127,12 +128,14 @@ def wanted(model, inst, prop, args, failures):
 	"""Whether to compute the property of the instance in this run (see the module documentation)."""
 	results = [r for r in inst.get("reference-results", []) if r["property"] == prop]
 	failed = failures.get(args.variant, {}).get("%s:%s" % (inst["id"], prop))
+	target = MEDALS.index(medal_of({"method": VARIANTS[args.variant][1]}))
 	if args.older_than:
 		if any(r.get("note") == MARKER and r.get("date", "") >= args.older_than for r in results):
 			return False
+		if any(MEDALS.index(medal_of(r)) < target for r in results):
+			return False  # a better result would be kept anyway
 		return (not failed or failed["date"] < args.older_than or args.retry_failed or inst["id"] in args.instance_set
 			or limits_raised(failed, args))
-	target = MEDALS.index(medal_of({"method": VARIANTS[args.variant][1]}))
 	if any(MEDALS.index(medal_of(r)) <= target for r in results):
 		return False
 	return not failed or args.retry_failed or inst["id"] in args.instance_set or limits_raised(failed, args)
@@ -202,29 +205,35 @@ def run_record(model, inst, jani, variant, date, command, parsed, measured, syst
 
 
 def add_results(model, inst, run_file, variant, date, command, version, values):
-	"""Add the computed values ({property: value}) to the instance, replacing earlier values of this script with the
-	same method. Returns (disagreements, run files no reference result names any more)."""
+	"""Add the computed values ({property: value}) to the instance. Each property keeps one reference result,
+	best_result() of the new and the earlier one: normally the new one, which wanted() only computes when nothing at
+	least as good exists. Returns (disagreements, run files no reference result names any more, possibly this run's)."""
 	method = VARIANTS[variant][1]
+	run = "results/" + run_file
 	results = inst.setdefault("reference-results", [])
-	replaced = {r.get("run") for r in results if r.get("note") == MARKER and r["method"] == method and r["property"] in values}
-	inst["reference-results"] = results = [r for r in results
-		if not (r.get("note") == MARKER and r["method"] == method and r["property"] in values)]
-	disagreements = []
+	disagreements, dropped = [], set()
 	for prop, value in values.items():
-		for r in results:
-			if r["property"] == prop and not agree(value, method, r):
+		earlier = [r for r in results if r["property"] == prop]
+		for r in earlier:
+			if not agree(value, method, r):
 				disagreements.append("`%s` %s: %s gives %s, %s (%s, %s) gives %s" % (inst["id"], prop, variant, short(value),
 					r.get("tool", {}).get("name", "?"), r["method"], r.get("date", "?"), short(r["value"])))
 		entry = {"property": prop, "value": value, "method": method}
 		if variant == "sound":
 			entry["precision"] = dict(SOUND_PRECISION)
 		entry.update({"tool": {"name": "Storm", "version": version, "variant": [variant], "command": command},
-			"date": date, "run": "results/" + run_file, "note": MARKER})
-		results.append(entry)
-	model.setdefault("runs", []).append({"file": "results/" + run_file, "instance": inst["id"]})
+			"date": date, "run": run, "note": MARKER})
+		keep = best_result([entry] + earlier)
+		dropped.update(r.get("run") for r in [entry] + earlier if r is not keep)
+		at = next((k for k, r in enumerate(results) if r["property"] == prop), len(results))
+		results[:] = [r for r in results if r["property"] != prop]
+		results.insert(at, keep)
 	named = {r.get("run") for i in model["instances"] for r in i.get("reference-results", [])}
-	unused = sorted(f for f in replaced if f and f not in named)
-	model["runs"] = [r for r in model["runs"] if r["file"] not in unused]
+	runs = model.setdefault("runs", [])
+	if run in named:
+		runs.append({"file": run, "instance": inst["id"]})
+	unused = sorted(f for f in dropped if f and f not in named)
+	model["runs"] = [r for r in runs if r["file"] not in unused]
 	return disagreements, unused
 
 

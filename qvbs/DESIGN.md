@@ -146,9 +146,7 @@ The **medal** is derived (`qvbs_common.medal_of`):
 
 Until 2026-12-01, unsound methods were Bronze and claims had a separate "Claimed" badge outside the medal scale. Claims became Bronze because the website should only vouch for values with some guarantee; the 9 unsound values of that time (storm-pars feasibility witnesses, `resource-gathering`, `sms`) now count as missing.
 
-Each property of an instance can have several reference results. The catalogue shows the best one and two extra flags:
-- **cross-validated**: at least two results from *different tools* agree. Exact rationals must be equal, intervals must overlap, and numbers must agree to a relative 1e-6. The flag sits next to the medal and does not upgrade it.
-- **claimed**: a modeller's claim (Bronze) exists.
+Each property of an instance has **at most one reference result** (`validate.py` checks this), with one run behind it. Of several candidates the best one is kept (`qvbs_common.best_result`): the higher medal, then the tighter value (exact; else the smaller interval or precision; a value without a precision counts as loose), then the newer one. Until 2026-12-03 a property could have several results, and the catalogue had a `cross-validated` flag for results of different tools that agreed; the 24 properties with two results (QComp 2023 games and POMDPs) kept the best one.
 
 A result with `needs-review` was classified automatically and should be checked by a maintainer.
 
@@ -162,11 +160,11 @@ A result with `needs-review` was classified automatically and should be checked 
   - A run that computed a value is stored as a reference run in the model's `results/` folder: `Storm.<exact|sound>[.<sibling>].<parameter values>.<date>.json` in the QVBS 1 format, with Storm's log beside it.
   - The run records the machine as seen in the container: CPU, RAM, and the OS of the image and the host kernel. The submitter comes from the Git configuration, or from `--submitter`.
   - Its values go into the instance's `reference-results` with note `compute_references.py`, and the run goes into `runs`.
-  - A later value of the script replaces its earlier value with the same method. The earlier run is deleted once no result names it.
+  - A new value replaces the property's earlier reference result, whatever its source, unless that one is better (see above). A run is deleted once no result names it.
 - **Disagreements and failures:**
-  - A value that disagrees with another reference result (exact rationals must be equal; otherwise within either precision, at least 10⁻⁶ relative) is kept, and listed in `reports/references-report.md`.
+  - A value that disagrees with the result it replaces (exact rationals must be equal; otherwise within either precision, at least 10⁻⁶ relative) is listed in `reports/references-report.md`.
   - Properties that failed are listed in `reports/references-failures.json`, per variant: unsupported by the engine, errors, timeouts and out-of-memory kills. They are skipped next time unless `--retry-failed` is given, or the instance is named with `--instances`. Timeouts and out-of-memory kills are retried by a run with a larger `--timeout` or `--memory` than they had, so a short test run does not block the real one.
-- **Resuming:** each run is saved when it ends. `--older-than D` redoes all properties whose result of this script, or whose failure, is dated before D, including properties that have a reference result from elsewhere. Started with the day a run begins, the same command resumes it.
+- **Resuming:** each run is saved when it ends. `--older-than D` redoes all properties whose result of this script, or whose failure, is dated before D, including properties that have an equally good reference result from elsewhere. Started with the day a run begins, the same command resumes it.
 - **CPU ratings:** a new CPU should be added to `cpu-data.json` with its Passmark ratings (`validate.py` warns until then).
 
 ```

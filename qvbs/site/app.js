@@ -689,8 +689,7 @@ function renderOverview() {
 						${S.view === "instances" ? `<button type="button" class="linkbutton" id="chars-help-toggle" aria-expanded="${S.charsHelp}" aria-controls="chars-help">What do the characteristics mean?</button>
 						<details class="menu" id="columns-menu"><summary>Columns</summary><div class="menu-body">${columnsMenuHtml()}</div></details>` : ""}
 						<details class="legend"><summary>What do the medals mean?</summary>
-							<dl>${MEDALS.map(k => `<dt>${medalBadge(k)}</dt><dd>${esc(MEDAL_INFO[k][1])}</dd>`).join("")}
-							<dt><span class="xval">✓</span></dt><dd>Cross-validated: at least two different tools agree</dd></dl>
+							<dl>${MEDALS.map(k => `<dt>${medalBadge(k)}</dt><dd>${esc(MEDAL_INFO[k][1])}</dd>`).join("")}</dl>
 						</details>
 					</span>
 				</div>
@@ -1223,7 +1222,7 @@ function modelHtml(m, full) {
 		</div>
 		<section class="panel"><h2>Instances (${m._insts.length})</h2>
 			${janiInstances(full).length ? `<p class="jb-callout">Need one ready-to-run JANI file for one instance? Use <span class="jb-open-sample">Build JANI</span> next to it: choose the properties, fill in the parameter values, and download.</p>` : ""}
-			<p class="sub">Click an instance for all reference results, files and how the values were obtained.</p>
+			<p class="sub">Click an instance for its files, characteristics and how the reference values were obtained.</p>
 			<div class="table-scroll">${instancesTable(m, full)}</div>
 		</section>
 		${structureHtml(m)}
@@ -1304,8 +1303,7 @@ function instancesTable(m, full) {
 			if (!p.reference) return `<td>${medalBadge("none", "—")}</td>`;
 			const r = p.reference;
 			const how = `${METHOD_NAMES[r.method] || r.method}${r.tool ? ", " + r.tool : ""}`;
-			const title = `${MEDAL_INFO[r.medal][0]}: ${how}` + (p["cross-validated"] ? "; cross-validated" : "");
-			return `<td class="cell-value" title="${esc(title)}">${medalBadge(r.medal, fmtValue(r.value))}${p["cross-validated"] ? `<span class="xval" title="Cross-validated by at least two tools">✓</span>` : ""}</td>`;
+			return `<td class="cell-value" title="${esc(`${MEDAL_INFO[r.medal][0]}: ${how}`)}">${medalBadge(r.medal, fmtValue(r.value))}</td>`;
 		}).join("");
 		// One state count per tool; a computed entry replaces an older one from the same tool with the same count.
 		const comp = computedStats(inst);

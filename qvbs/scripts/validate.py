@@ -227,7 +227,11 @@ class Checker:
 				available.update(files[key]["properties"])
 				if not valuation_extends(inst["parameters"], files[key].get("file-parameter-values", {})):
 					self.error(iw, "parameter values contradict the file-parameter-values of %s" % key)
+			seen = set()
 			for r in inst.get("reference-results", []):
+				if r["property"] in seen:
+					self.error(iw, "several reference results for %s; keep only the best one" % r["property"])
+				seen.add(r["property"])
 				if r["property"] not in props:
 					self.error(iw, "reference result for unknown property %s" % r["property"])
 				elif r["property"] not in available:

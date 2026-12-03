@@ -32,7 +32,6 @@ METHOD_MEDAL = {
 	"simulation": "none",
 	"unknown": "none",
 }
-CLAIM_METHODS = ("analytical", "claimed")
 
 
 def load_json(path):
@@ -178,7 +177,7 @@ def value_as_float(v):
 
 
 def values_agree(a, b, rel_tol=1e-6, abs_tol=1e-12):
-	"""Whether two reference values agree, for cross-validation."""
+	"""Whether two reference values agree, e.g. a new value and the one it replaces."""
 	if isinstance(a, bool) or isinstance(b, bool):
 		return a is b
 	fa, fb = value_as_fraction(a), value_as_fraction(b)
@@ -201,18 +200,31 @@ def values_agree(a, b, rel_tol=1e-6, abs_tol=1e-12):
 	return math.isclose(fa, fb, rel_tol=rel_tol, abs_tol=abs_tol)
 
 
+def looseness(result):
+	"""How far the value may be from the true one: 0 for exact values, the width of an interval, else the largest
+	precision given; infinite without a precision."""
+	v = result["value"]
+	if isinstance(v, dict) and "lower" in v:
+		return v["upper"] - v["lower"]
+	if result["method"] == "exact":
+		return 0
+	return max(result.get("precision", {}).values(), default=math.inf)
+
+
+def best_result(results):
+	"""The reference result to keep of several for one property (each property of an instance keeps one): the best
+	medal, then the tightest value (looseness()), then the newest; the first one on a full tie."""
+	def newest(r):
+		digits = r.get("date", "").replace("-", "")
+		return -int(digits) if digits.isdigit() else 0
+	return min(results, key=lambda r: (MEDALS.index(medal_of(r)), looseness(r), newest(r)))
+
+
 def summarize_reference_results(results):
-	"""Best result (by medal) and cross-validation flag for one property's reference results."""
+	"""The catalogue's summary of one property's reference result (validate.py allows only one)."""
 	if not results:
 		return None
-	ranked = sorted(results, key=lambda r: MEDALS.index(medal_of(r)))
-	best = ranked[0]
-	tool_results = [r for r in results if r["method"] not in CLAIM_METHODS and "tool" in r]
-	cross = False
-	for i, r in enumerate(tool_results):
-		for s in tool_results[i + 1:]:
-			if r["tool"]["name"] != s["tool"]["name"] and values_agree(r["value"], s["value"]):
-				cross = True
+	best = best_result(results)
 	summary = {
 		"value": best["value"],
 		"medal": medal_of(best),
@@ -220,7 +232,7 @@ def summarize_reference_results(results):
 	}
 	if "tool" in best:
 		summary["tool"] = best["tool"]["name"]
-	return {"reference": summary, "cross-validated": cross}
+	return {"reference": summary}
 
 
 # ---------------------------------------------------------------- groups
