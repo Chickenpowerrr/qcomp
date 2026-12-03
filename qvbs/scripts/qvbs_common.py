@@ -127,10 +127,10 @@ def local_files(model, inst, formats=("jani", "umb"), prop=None):
 # DTMCs and CTMCs and "mecs" only for nondeterministic models (CHARACTERISTIC_FORMALISMS). A field may also be left out
 # within its group, e.g. reward fields for a model without rewards or the mixing time of a periodic chain.
 CHARACTERISTIC_GROUPS = {
-	"size": ("states", "transitions", "choices", "initial-states", "markovian-states", "observations",
+	"size": ("states", "choices", "branches", "initial-states", "markovian-states", "observations",
 		"max-observation-size", "players", "parameters"),
-	"rewards": ("reward-models", "reward-structures", "min-nonzero-reward", "max-reward", "reward-ratio"),
-	"transitions": ("max-branching", "max-choices", "nondeterministic-states", "parametric-transitions",
+	"rewards": ("rewards", "reward-ranges", "min-nonzero-reward", "max-reward", "reward-ratio"),
+	"branches": ("max-branching", "max-choices", "nondeterministic-states", "parametric-branches",
 		"min-nonzero-probability", "distinct-probabilities", "mean-branching-entropy", "max-branching-entropy",
 		"max-self-loop-probability", "rate-ratio"),
 	"components": ("sccs", "max-scc-size", "cyclic-sccs", "states-in-cyclic-sccs", "bsccs", "nontrivial-bsccs"),
@@ -139,7 +139,7 @@ CHARACTERISTIC_GROUPS = {
 		"states-in-exitable-mecs"),
 	"distances": ("bfs-depth", "mean-distance"),
 }
-CHARACTERISTIC_FORMALISMS = {"convergence": {"dtmc", "ctmc"}, "mecs": {"mdp", "ma", "pomdp", "smg"}}
+CHARACTERISTIC_FORMALISMS = {"convergence": {"dtmc", "ctmc"}, "mecs": {"mdp", "ma", "pomdp", "tsg"}}
 
 
 def characteristic_group(field):

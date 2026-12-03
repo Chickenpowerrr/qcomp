@@ -349,8 +349,8 @@ class InstanceHelperTest(unittest.TestCase):
 		fields = [f for fs in CHARACTERISTIC_GROUPS.values() for f in fs]
 		self.assertEqual(len(fields), len(set(fields)), "a field in two groups")
 		schema = set(load_schema("model")["$defs"]["characteristics"]["properties"])
-		# provenance, and 'branches' that only QVBS 1 entries have
-		self.assertEqual(schema - set(fields), {"tool", "version", "date", "note", "branches"})
+		# provenance only
+		self.assertEqual(schema - set(fields), {"tool", "version", "date", "note"})
 		self.assertEqual(set(fields) - schema, set())
 
 	def test_groups_to_compute(self):

@@ -5,13 +5,13 @@ compute_characteristics.py calls it:
   python3 characteristics_worker.py --file /qvbs/models/brp/brp.jani --constants N=16,MAX=2 [--graph-limit 2000000]
 Prints one JSON object on stdout. The characteristics are computed in groups, one function each:
 - size_characteristics: counts that need no graph analysis (always given);
-- reward_characteristics, transition_characteristics, component_characteristics: one pass over the rewards and the
-  transitions, then strongly connected components and distances (skipped above --graph-limit states);
+- reward_characteristics, branch_characteristics, component_characteristics: one pass over the rewards and the
+  branches, then strongly connected components and distances (skipped above --graph-limit states);
 - convergence_characteristics: relaxation and mixing time of DTMCs and CTMCs (see spectral() and mixing()), up to
   --spectral-limit states and within --spectral-budget seconds, the mixing time up to --mixing-limit states and within
   --mixing-budget seconds;
 - mec_characteristics: maximal end components of nondeterministic models.
---only rewards,transitions,components,convergence,mecs,distances computes only some of the groups (CHARACTERISTIC_GROUPS
+--only rewards,branches,components,convergence,mecs,distances computes only some of the groups (CHARACTERISTIC_GROUPS
 in qvbs_common.py lists their fields; bfs_distances gives "distances").
 """
 
@@ -159,8 +159,8 @@ def decimal_text(v):
 
 
 def reward_summary(values):
-	"""Magnitudes of one reward structure's non-zero values: smallest, largest, their ratio, and whether any is negative.
-	values: the state, state-action and transition rewards as floats."""
+	"""Magnitudes of one reward's non-zero values: smallest, largest, their ratio, and whether any is negative.
+	values: the state, choice and branch rewards (Storm: state, state-action and transition rewards) as floats."""
 	nonzero = [abs(v) for v in values if v != 0]
 	out = {"max": float("%.12g" % max(nonzero, default=0.0)), "negative": any(v < 0 for v in values)}
 	if nonzero:
@@ -184,9 +184,10 @@ def top_moduli(M, k):
 def size_characteristics(model, mtype, nondet, parametric):
 	"""Counts that need no graph analysis."""
 	n = model.nr_states
-	s = {"states": n, "transitions": model.nr_transitions}
+	s = {"states": n}
 	if nondet:
 		s["choices"] = model.nr_choices
+	s["branches"] = model.nr_transitions  # UMB's branches: non-zero entries of the matrix, over all choices
 	s["initial-states"] = len(model.initial_states)
 	if mtype == "ma":
 		s["markovian-states"] = sum(1 for i in range(n) if model.markovian_states.get(i))
@@ -196,7 +197,7 @@ def size_characteristics(model, mtype, nondet, parametric):
 		for o in model.observations:
 			sizes[o] = sizes.get(o, 0) + 1
 		s["max-observation-size"] = max(sizes.values()) if sizes else 0
-	if mtype == "smg":
+	if mtype == "tsg":
 		s["players"] = len(set(model.get_state_player_indications()))
 	if parametric:
 		s["parameters"] = len(model.collect_all_parameters())
@@ -204,9 +205,9 @@ def size_characteristics(model, mtype, nondet, parametric):
 
 
 def reward_characteristics(model):
-	"""Reward structures of the built model: per structure the smallest and largest non-zero magnitude and their ratio,
-	plus a summary over all structures. Rewards that depend on a parameter are left out."""
-	structures = []
+	"""Rewards of the built model (Storm: reward models): per reward the smallest and largest non-zero magnitude and their
+	ratio, plus a summary over all rewards. Rewards that depend on a parameter are left out."""
+	ranges = []
 	for name, rm in sorted(model.reward_models.items()):
 		values, parametric = [], [False]
 
@@ -232,19 +233,19 @@ def reward_characteristics(model):
 		entry.update(reward_summary(values))
 		if parametric[0]:
 			entry["parametric"] = True
-		structures.append(entry)
-	out = {"reward-models": len(structures)}
-	if structures:
-		out["reward-structures"] = structures
-		mins = [r["min"] for r in structures if "min" in r]
+		ranges.append(entry)
+	out = {"rewards": len(ranges)}
+	if ranges:
+		out["reward-ranges"] = ranges
+		mins = [r["min"] for r in ranges if "min" in r]
 		if mins:
 			out["min-nonzero-reward"] = min(mins)
-			out["max-reward"] = max(r["max"] for r in structures)
-			out["reward-ratio"] = max(r["ratio"] for r in structures if "ratio" in r)
+			out["max-reward"] = max(r["max"] for r in ranges)
+			out["reward-ratio"] = max(r["ratio"] for r in ranges if "ratio" in r)
 	return out
 
 
-def transition_characteristics(model, nondet, parametric, exit_rates, markovian, keep_entries):
+def branch_characteristics(model, nondet, parametric, exit_rates, markovian, keep_entries):
 	"""One pass over the transition matrix: branching, probabilities and their entropy, rates. Returns
 	(characteristics, successor list per state, the matrix entries (rows, cols, values) if keep_entries, else None).
 	CTMC rows hold rates; they are turned into probabilities. Parametric models only get graph statistics."""
@@ -295,7 +296,7 @@ def transition_characteristics(model, nondet, parametric, exit_rates, markovian,
 		s["max-choices"] = max_choices
 		s["nondeterministic-states"] = nondet_states
 	if parametric:
-		s["parametric-transitions"] = param_trans
+		s["parametric-branches"] = param_trans
 	if probs:
 		s["min-nonzero-probability"] = decimal_text(tiny) if tiny is not None else float("%.12g" % min_prob)
 		s["distinct-probabilities"] = len(probs)
@@ -500,7 +501,7 @@ def analyse(model, graph_limit, spectral_limit=500000, mixing_limit=200000, mixi
 	"""The characteristics of the given groups (see CHARACTERISTIC_GROUPS); "size" is always included. Groups that
 	another one needs are computed too, but only the requested ones are returned."""
 	mtype = str(model.model_type).split(".")[-1].lower()
-	nondet = model.is_nondeterministic_model or model.nr_choices != model.nr_states  # stormpy says False for SMGs
+	nondet = model.is_nondeterministic_model or model.nr_choices != model.nr_states  # stormpy says False for games
 	parametric = "RationalFunction" in type(model).__name__
 	n = model.nr_states
 	s = size_characteristics(model, mtype, nondet, parametric)
@@ -511,11 +512,11 @@ def analyse(model, graph_limit, spectral_limit=500000, mixing_limit=200000, mixi
 		s.update(reward_characteristics(model))
 	chain = not nondet and not parametric and mtype in ("dtmc", "ctmc") and n <= spectral_limit
 	convergence = chain and "convergence" in groups
-	if convergence or {"transitions", "components", "distances"} & set(groups):
+	if convergence or {"branches", "components", "distances"} & set(groups):
 		exit_rates = list(model.exit_rates) if mtype in ("ctmc", "ma") else None
 		markovian = model.markovian_states if mtype == "ma" else None
-		trans, succ, entries = transition_characteristics(model, nondet, parametric, exit_rates, markovian, convergence)
-		if "transitions" in groups:
+		trans, succ, entries = branch_characteristics(model, nondet, parametric, exit_rates, markovian, convergence)
+		if "branches" in groups:
 			s.update(trans)
 		initial = list(model.initial_states)
 		if convergence or "components" in groups:

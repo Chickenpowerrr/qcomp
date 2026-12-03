@@ -5,11 +5,11 @@ Runs INSIDE the stormpy Docker image (called by convert_prism.py):
 JOBS.json is a list of jobs; all paths are inside the container:
   {"kind": "jani", "src": "m.pm", "props": "m.props", "dst": "m.jani", "check": [{"constants": "N=3", "properties": ["p1"]}, ...]}
       storm-conv to JANI. Checked with storm-pars for each entry of "check": the PRISM and the JANI file must give the
-      same model information (states, transitions, choices, rewards, labels) and the same solution functions for its
-      "properties" (unbounded =? properties of pMCs).
+      same model information (states, choices, branches, rewards, labels) and the same solution functions for its
+      "properties" (unbounded =? properties of pDTMCs).
   {"kind": "umb", "src": "m.prism", "props": "m.props", "dst": "m.umb", "constants": "N=3", "choice-labels": false}
       storm --buildfull --exact --exportbuild. Checked by reading the UMB file back: same model information.
-Prints one JSON line per job: {"dst", "ok", "states", "transitions", "choices", "storm", "error"?}.
+Prints one JSON line per job: {"dst", "ok", "states", "choices", "branches", "storm", "error"?}.
 """
 
 import json
@@ -67,7 +67,7 @@ def jani_job(job):
 		if not a[0]:
 			return {"ok": False, "error": "no model information for %s" % (consts or "the model")}
 		first = first or a[0]
-	return {"ok": True, "states": count(first, "States"), "transitions": count(first, "Transitions"), "choices": count(first, "Choices")}
+	return {"ok": True, "states": count(first, "States"), "choices": count(first, "Choices"), "branches": count(first, "Transitions")}
 
 
 def umb_job(job):
@@ -77,7 +77,7 @@ def umb_job(job):
 	b = info(run(["storm", "--explicit-umb", job["dst"], "--exact"] + extra))
 	if not a[0] or a[0] != b[0]:
 		return {"ok": False, "error": "UMB file read back with different model information", "prism": a[0], "umb": b[0]}
-	return {"ok": True, "states": count(a[0], "States"), "transitions": count(a[0], "Transitions"), "choices": count(a[0], "Choices")}
+	return {"ok": True, "states": count(a[0], "States"), "choices": count(a[0], "Choices"), "branches": count(a[0], "Transitions")}
 
 
 def main(path):

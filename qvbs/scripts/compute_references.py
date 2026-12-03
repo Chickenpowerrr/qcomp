@@ -49,7 +49,7 @@ import build_catalogue
 
 IMAGE = "qvbs-characteristics:2"  # movesrwth/stormpy:2.0.0 (with the Storm command line) + BenchExec
 MARKER = "compute_references.py"
-SUPPORTED = {"dtmc", "ctmc", "mdp", "ma", "smg"}
+SUPPORTED = {"dtmc", "ctmc", "mdp", "ma", "tsg"}
 SKIPPED_TYPES = {"multi-objective", "pareto"}
 VARIANTS = {  # variant: (Storm options, method)
 	"exact": (["--exact"], "exact"),

@@ -55,7 +55,7 @@ def drop_added_transients(base, derived):
 
 # (formalism, JANI type) pairs where the file uses a more general JANI type than the model needs.
 # JANI has no parametric model types: parametric models are JANI DTMCs/MDPs with undefined (symbolic) constants.
-JANI_TYPE_OF = {"pmc": "dtmc", "pmdp": "mdp"}
+JANI_TYPE_OF = {"pdtmc": "dtmc", "pmdp": "mdp"}
 JANI_MORE_GENERAL = {("pta", "sta"), ("dtmc", "mdp"), ("ctmc", "ma"), ("mdp", "ma"), ("ctmc", "ctmdp")}
 
 

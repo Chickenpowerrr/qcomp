@@ -24,13 +24,13 @@ const FORMALISMS = {
 	dtmc: "Discrete-time Markov chain", ctmc: "Continuous-time Markov chain", mdp: "Markov decision process",
 	ctmdp: "Continuous-time MDP", ma: "Markov automaton", pta: "Probabilistic timed automaton",
 	sta: "Stochastic timed automaton", ha: "Hybrid automaton", pha: "Probabilistic hybrid automaton",
-	sha: "Stochastic hybrid automaton", pomdp: "Partially observable MDP", smg: "Stochastic game",
-	imdp: "Interval MDP", pmc: "Parametric Markov chain", pmdp: "Parametric MDP",
+	sha: "Stochastic hybrid automaton", pomdp: "Partially observable MDP", tsg: "Turn-based stochastic game",
+	imdp: "Interval MDP", pdtmc: "Parametric DTMC", pmdp: "Parametric MDP",
 };
 /* Structural features derived from computed characteristics, used as an overview filter. */
 const STRUCTURE = {
-	"nontrivial-ecs": ["Exitable end components", "Some instance has a maximal end component that a choice can leave (for instances analysed before this field existed: one with more than one state)",["mdp", "ma", "ctmdp", "pta", "sta", "pomdp", "smg", "imdp", "pmdp"]],
-	"small-probs": ["Small probabilities", "Some instance has a transition probability below 10⁻⁴"],
+	"nontrivial-ecs": ["Exitable end components", "Some instance has a maximal end component that a choice can leave (for instances analysed before this field existed: one with more than one state)",["mdp", "ma", "ctmdp", "pta", "sta", "pomdp", "tsg", "imdp", "pmdp"]],
+	"small-probs": ["Small probabilities", "Some instance has a branch probability below 10⁻⁴"],
 	"stiff": ["Stiff", "Some instance has exit rates differing by a factor of more than 10⁴", ["ctmc", "ma", "ctmdp"]],
 	"large-scc": ["Large SCCs", "Some instance has a strongly connected component with more than 10⁴ states"],
 };
@@ -41,22 +41,22 @@ function computedStats(inst) {
 }
 
 /* Model types a statistic makes sense for (undefined: all types). */
-const NONDET_TYPES = ["mdp", "ma", "ctmdp", "pta", "sta", "pomdp", "smg", "imdp", "pmdp"];
-const CHAIN_TYPES = ["dtmc", "ctmc", "pmc"];
+const NONDET_TYPES = ["mdp", "ma", "ctmdp", "pta", "sta", "pomdp", "tsg", "imdp", "pmdp"];
+const CHAIN_TYPES = ["dtmc", "ctmc", "pdtmc"];
 const RATE_TYPES = ["ctmc", "ma", "ctmdp"];
 
 /* All characteristics fields, in display order, with the group they are shown under and the model types they apply to. */
 const STAT_GROUPS = ["Size", "Components", "Probabilities", "Rewards", "Convergence", "Distances", "Shape"];
 const STAT_FIELDS = [
 	{ key: "states", label: "States", group: "Size", desc: "Reachable states" },
-	{ key: "transitions", label: "Transitions", group: "Size", desc: "Non-zero entries of the transition matrix" },
 	{ key: "choices", label: "Choices", group: "Size", types: NONDET_TYPES, desc: "Nondeterministic choices" },
+	{ key: "branches", label: "Branches", group: "Size", desc: "Probabilistic branches of all choices together: the non-zero entries of the transition matrix" },
 	{ key: "markovian-states", label: "Markovian states", group: "Size", types: ["ma"], desc: "States with exponentially timed transitions" },
 	{ key: "observations", label: "Observations", group: "Size", types: ["pomdp"], desc: "Number of observations" },
 	{ key: "max-observation-size", label: "Largest observation", group: "Size", types: ["pomdp"], desc: "Largest number of states that share an observation" },
-	{ key: "players", label: "Players", group: "Size", types: ["smg"], desc: "Number of players" },
-	{ key: "parameters", label: "Parameters", group: "Size", types: ["pmc", "pmdp"], desc: "Parameters occurring in the built model" },
-	{ key: "parametric-transitions", label: "Parametric transitions", group: "Size", types: ["pmc", "pmdp"], desc: "Transitions whose probability depends on a parameter" },
+	{ key: "players", label: "Players", group: "Size", types: ["tsg"], desc: "Number of players" },
+	{ key: "parameters", label: "Parameters", group: "Size", types: ["pdtmc", "pmdp"], desc: "Parameters occurring in the built model" },
+	{ key: "parametric-branches", label: "Parametric branches", group: "Size", types: ["pdtmc", "pmdp"], desc: "Branches whose probability depends on a parameter" },
 	{ key: "sccs", label: "SCCs", group: "Components", desc: "Strongly connected components of the state graph" },
 	{ key: "max-scc-size", label: "Largest SCC", group: "Components", desc: "States in the largest strongly connected component" },
 	{ key: "bsccs", label: "BSCCs", group: "Components", types: CHAIN_TYPES, desc: "Bottom strongly connected components" },
@@ -70,17 +70,17 @@ const STAT_FIELDS = [
 	{ key: "states-in-exitable-mecs", label: "States in exitable MECs", group: "Components", types: NONDET_TYPES, desc: "States in maximal end components that some choice leaves" },
 	{ key: "cyclic-sccs", label: "Cyclic transient SCCs", group: "Components", desc: "Strongly connected components with a cycle (at least 2 states, or a self-loop) that the model can leave. Cycles outside bottom components are what slow down value iteration" },
 	{ key: "states-in-cyclic-sccs", label: "States in cyclic transient SCCs", group: "Components", desc: "States in strongly connected components with a cycle that the model can leave" },
-	{ key: "min-nonzero-probability", label: "Min. probability", group: "Probabilities", real: true, desc: "Smallest non-zero transition probability" },
-	{ key: "distinct-probabilities", label: "Distinct prob.", group: "Probabilities", desc: "Number of distinct transition probabilities" },
+	{ key: "min-nonzero-probability", label: "Min. probability", group: "Probabilities", real: true, desc: "Smallest non-zero branch probability" },
+	{ key: "distinct-probabilities", label: "Distinct prob.", group: "Probabilities", desc: "Number of distinct branch probabilities" },
 	{ key: "rate-ratio", label: "Rate ratio", group: "Probabilities", real: true, types: RATE_TYPES, desc: "Largest exit rate divided by the smallest: a stiffness indicator" },
 	{ key: "mean-branching-entropy", label: "Mean branching entropy", group: "Probabilities", real: true, desc: "Shannon entropy −Σ p·log₂ p in bits of a choice's successor distribution, averaged over all choices (CTMC: of the embedded DTMC). 0 when every step is deterministic, log₂ k for k equally likely successors: how random a step is" },
 	{ key: "max-branching-entropy", label: "Max. branching entropy", group: "Probabilities", real: true, desc: "Largest Shannon entropy in bits of a choice's successor distribution" },
 	{ key: "max-self-loop-probability", label: "Max. self-loop prob.", group: "Probabilities", real: true, nearOne: true, desc: "Largest self-loop probability below 1 (CTMC: of the embedded DTMC); 0 if there is none. Close to 1, value iteration makes little progress per step" },
 	{ key: "transient-spectral-radius", label: "Transient spectral radius", group: "Convergence", real: true, nearOne: true, types: ["dtmc", "ctmc"], desc: "Spectral radius of the transition matrix on the states outside bottom SCCs (CTMC: uniformised): the error of value iteration for reachability shrinks by about this factor per step; 0 if those states are acyclic" },
-	{ key: "reward-models", label: "Reward structures", group: "Rewards", desc: "Number of reward structures in the built model" },
-	{ key: "min-nonzero-reward", label: "Min. reward", group: "Rewards", real: true, desc: "Smallest non-zero reward magnitude over all reward structures (state, state-action and transition rewards)" },
-	{ key: "max-reward", label: "Max. reward", group: "Rewards", real: true, desc: "Largest reward magnitude over all reward structures" },
-	{ key: "reward-ratio", label: "Reward ratio", group: "Rewards", real: true, desc: "Largest ratio of the largest to the smallest non-zero reward within one reward structure. Large ratios make expected-reward computations numerically harder, like small probabilities do for reachability" },
+	{ key: "rewards", label: "Rewards", group: "Rewards", desc: "Number of rewards in the built model (UMB: reward annotations; PRISM: reward structures)" },
+	{ key: "min-nonzero-reward", label: "Min. reward", group: "Rewards", real: true, desc: "Smallest non-zero reward magnitude over all rewards (state, choice and branch rewards)" },
+	{ key: "max-reward", label: "Max. reward", group: "Rewards", real: true, desc: "Largest reward magnitude over all rewards" },
+	{ key: "reward-ratio", label: "Reward ratio", group: "Rewards", real: true, desc: "Largest ratio of the largest to the smallest non-zero reward within one reward. Large ratios make expected-reward computations numerically harder, like small probabilities do for reachability" },
 	{ key: "relaxation-time", label: "Relaxation time", group: "Convergence", real: true, types: ["dtmc", "ctmc"], desc: "1 / (1 − λ₂), in steps (CTMC: of the uniformised chain), where λ₂ is the largest eigenvalue modulus below 1 of the transition matrix after removing every eigenvalue 1 (and the roots of unity of periodic bottom SCCs). The time scale on which the distribution converges, from any start: large means slow. The mixing time lies between about (relaxation time − 1)·ln(1/2ε) and relaxation time·ln(1/(ε·π_min)). Computed up to 500,000 states" },
 	{ key: "mixing-time", label: "Mixing time", group: "Convergence", types: ["dtmc", "ctmc"], desc: "Steps (CTMC: of the uniformised chain) until the distribution from the initial states is within total variation distance 10⁻⁶ of its limit; computed up to 200,000 states, and not given when it exceeds the step limit or a reached bottom SCC is periodic" },
 	{ key: "initial-states", label: "Initial states", group: "Shape", desc: "Number of initial states" },
@@ -91,7 +91,8 @@ const STAT_FIELDS = [
 	{ key: "mean-distance", label: "Mean distance", group: "Distances", real: true, desc: "Mean shortest-path distance from the initial states over all states. Distances predicted convergence speed much better than the number of states in the studies cited below" },
 ];
 const STAT_BY_KEY = Object.fromEntries(STAT_FIELDS.map(f => [f.key, f]));
-const TYPE_NAMES = { pmdp: "pMDP", mdp: "MDP", ma: "MA", ctmdp: "CTMDP", pta: "PTA", sta: "STA", pomdp: "POMDP", smg: "SMG", imdp: "IMDP", dtmc: "DTMC", ctmc: "CTMC", pmc: "pMC" };
+const TYPE_NAMES = { pmdp: "pMDP", mdp: "MDP", ma: "MA", ctmdp: "CTMDP", pta: "PTA", sta: "STA", pomdp: "POMDP", tsg: "TSG", imdp: "IMDP", dtmc: "DTMC", ctmc: "CTMC", pdtmc: "pDTMC" };
+const typeName = t => TYPE_NAMES[t] || t.toUpperCase();
 
 function statApplies(field, formalism) {
 	return !field.types || field.types.includes(formalism);
@@ -109,10 +110,10 @@ function visibleStatFields() {
 }
 
 function appliesNote(field) {
-	return field.types ? ` (${[...new Set(field.types.filter(t => S.models.some(m => m.formalism === t)).map(t => TYPE_NAMES[t] || t))].join(", ")} only)` : "";
+	return field.types ? ` (${[...new Set(field.types.filter(t => S.models.some(m => m.formalism === t)).map(typeName))].join(", ")} only)` : "";
 }
 // Few default columns, so the table stays readable; the Columns menu adds more.
-const DEFAULT_COLS = ["states", "transitions", "choices", "max-scc-size"];
+const DEFAULT_COLS = ["states", "choices", "branches", "max-scc-size"];
 
 function fmtSig(x, digits = 3) {
 	if (!Number.isFinite(x)) return fmtNumber(x);
@@ -162,6 +163,8 @@ const S = {
 	sort: { key: "name", dir: 1 },
 	view: "models",               // "models" or "instances"
 	openFamilies: new Set(),     // families expanded in the model table
+	facetsOpen: new Set(),       // filters (details.facet) open before the filters were last drawn
+	subgroups: {},               // group id -> true/false: its subgroups shown in the filters (default: if one is selected)
 	cols: DEFAULT_COLS.slice(),   // statistic columns of the instance view
 	isort: { key: "id", dir: 1 }, // sort of the instance view
 	charsHelp: false,             // the explanation of the characteristics is open
@@ -745,7 +748,7 @@ function renderOverview() {
 
 /* Explanation of every characteristic, grouped as in the Columns menu. */
 function charsHelpHtml() {
-	const typesOf = f => f.types ? "Only " + [...new Set(f.types.map(t => TYPE_NAMES[t] || t.toUpperCase()))].join(", ") : "All model types";
+	const typesOf = f => f.types ? "Only " + [...new Set(f.types.map(typeName))].join(", ") : "All model types";
 	return `<section class="panel chars-help" id="chars-help"${S.charsHelp ? "" : " hidden"} aria-label="What the characteristics mean">
 		<div class="chars-help-head"><h2>Characteristics</h2><button type="button" class="linkbutton" id="chars-help-close">Close</button></div>
 		<p class="sub">Structural properties of each instance's built model. They are computed with <code>compute_characteristics.py</code> (Storm 2.0.0 through stormpy) and help to find instances that are large, have many end components, are stiff or converge slowly.
@@ -836,6 +839,14 @@ function onOverviewClick(e) {
 		renderTable();
 		return;
 	}
+	const sub = e.target.closest("[data-subgroups]");
+	if (sub) {
+		S.subgroups[sub.dataset.subgroups] = sub.getAttribute("aria-expanded") !== "true";
+		renderFacets();
+		const again = document.querySelector(`[data-subgroups="${CSS.escape(sub.dataset.subgroups)}"]`);
+		if (again) again.focus();
+		return;
+	}
 	const fam = e.target.closest(".fam-toggle");
 	if (fam) {
 		const id = fam.dataset.family, open = !S.openFamilies.has(id);
@@ -860,7 +871,9 @@ function onOverviewClick(e) {
 }
 
 function facetHtml(title, facet, options, open = true, extra = "") {
-	// options: [{value, label, title?, child?, section?}]; a new section starts a new labelled row of chips.
+	// options: [{value, label, title?, section?, parent?}]; a new section starts a new labelled row of chips. With
+	// 'parent' (null for top-level options) the options form a tree: an option with children gets a toggle that shows
+	// them on a row of their own below it.
 	const selected = facet.startsWith("g:") ? S.filters.g : S.filters[facet];
 	const chip = o => {
 		// Counts are models in the model view and instances in the instance view.
@@ -868,16 +881,26 @@ function facetHtml(title, facet, options, open = true, extra = "") {
 			? S.models.filter(m => matches(m, facet) && o.test(m)).length
 			: S.cat.instances.filter(i => instanceMatches(i, facet) && (o.testInst ? o.testInst(i) : o.test(S.modelById[i.model]))).length;
 		const on = selected.has(o.value);
-		return `<button type="button" class="chip${on ? " on" : ""}${o.child ? " child" : ""}" data-facet="${facet.startsWith("g:") ? "g" : facet}" data-value="${esc(o.value)}" aria-pressed="${on}"${o.title ? ` title="${esc(o.title)}"` : ""}${!n && !on ? " disabled" : ""}>${esc(o.label)}<span class="count">${n}</span></button>`;
+		return `<button type="button" class="chip${on ? " on" : ""}" data-facet="${facet.startsWith("g:") ? "g" : facet}" data-value="${esc(o.value)}" aria-pressed="${on}"${o.title ? ` title="${esc(o.title)}"` : ""}${!n && !on ? " disabled" : ""}>${esc(o.label)}<span class="count">${n}</span></button>`;
 	};
 	const sections = [];
 	for (const o of options) {
 		if (!sections.length || sections[sections.length - 1].name !== o.section) sections.push({ name: o.section, options: [] });
 		sections[sections.length - 1].options.push(o);
 	}
-	const body = sections.map(s => `${s.name ? `<div class="facet-sub">${esc(s.name)}</div>` : ""}<div class="chips">${s.options.map(chip).join("")}</div>`).join("");
+	const kids = v => options.filter(o => o.parent === v);
+	const below = o => kids(o.value).flatMap(c => [c, ...below(c)]);
+	const tree = list => list.map(o => {
+		const ch = kids(o.value);
+		if (!ch.length) return chip(o);
+		const open = S.subgroups[o.value] ?? below(o).some(c => selected.has(c.value));
+		const toggle = `<button type="button" class="subtoggle" data-subgroups="${esc(o.value)}" aria-expanded="${open}" title="${open ? "Hide" : "Show"} the ${ch.length} parts of ${esc(o.label)}">${open ? "−" : "+" + ch.length}</button>`;
+		return `<span class="chip-tree">${chip(o)}${toggle}</span>${open ? `<div class="chips sub">${tree(ch)}</div>` : ""}`;
+	}).join("");
+	const body = options.some(o => "parent" in o) ? `<div class="chips">${tree(kids(null))}</div>`
+		: sections.map(s => `${s.name ? `<div class="facet-sub">${esc(s.name)}</div>` : ""}<div class="chips">${s.options.map(chip).join("")}</div>`).join("");
 	const anyOn = options.some(o => selected.has(o.value));
-	return `<details class="facet"${open || anyOn ? " open" : ""}><summary>${esc(title)}</summary>${extra}${body}</details>`;
+	return `<details class="facet" data-facet-id="${esc(facet)}"${open || anyOn || S.facetsOpen.has(facet) ? " open" : ""}><summary>${esc(title)}</summary>${extra}${body}</details>`;
 }
 
 /* The "Uses any" / "Only these" switch of a filter. */
@@ -889,6 +912,8 @@ function modeHtml(facet, anyLabel, anyTitle, onlyTitle) {
 }
 
 function renderFacets() {
+	// Filters the user has opened stay open when they are drawn again.
+	S.facetsOpen = new Set([...document.querySelectorAll("#facets details.facet[open]")].map(d => d.dataset.facetId));
 	const used = f => S.models.some(f);
 	const html = [];
 	const types = Object.keys(FORMALISMS).filter(t => used(m => m.formalism === t));
@@ -899,7 +924,7 @@ function renderFacets() {
 		const ranges = activeRanges().filter(([k]) => [...next].some(x => statApplies(STAT_BY_KEY[k], x)));
 		return S.cat.instances.filter(i => i.formalism === t && instanceMatches(i, "type", ranges)).length;
 	};
-	html.push(facetHtml("Model type", "type", types.map(t => ({ value: t, label: t.toUpperCase(), title: FORMALISMS[t], test: m => m.formalism === t,
+	html.push(facetHtml("Model type", "type", types.map(t => ({ value: t, label: typeName(t), title: FORMALISMS[t], test: m => m.formalism === t,
 		count: S.view === "instances" ? typeCount(t) : undefined }))));
 	const unit = S.view === "models" ? "Models" : "Instances";
 	const ofModels = S.view === "models" ? "Models" : "Instances of models";
@@ -935,13 +960,10 @@ function renderFacets() {
 		if (kind.id === "family") continue;  // families are rows of the model table, not a filter
 		const groups = S.cat.groups.filter(g => g.kind === kind.id && used(m => m.groups.includes(g.id)));
 		if (!groups.length) continue;
-		// Parents first, each followed by its children.
-		const ordered = [];
-		const roots = groups.filter(g => !g.parent || !groups.some(p => p.id === g.parent));
-		const visit = (g, depth) => { ordered.push({ g, depth }); groups.filter(c => c.parent === g.id).sort((a, b) => a.name.localeCompare(b.name)).forEach(c => visit(c, depth + 1)); };
-		roots.sort((a, b) => a.name.localeCompare(b.name)).forEach(g => visit(g, 0));
-		html.push(facetHtml(kind.name, "g:" + kind.id, ordered.map(({ g, depth }) => ({
-			value: g.id, label: g.name, title: g.description, child: depth > 0, test: m => m.groups.includes(g.id),
+		// A tree: subgroups (e.g. the QComp editions) are folded under their parent group.
+		const shownParent = g => g.parent && groups.some(p => p.id === g.parent) ? g.parent : null;
+		html.push(facetHtml(kind.name, "g:" + kind.id, groups.slice().sort((a, b) => a.name.localeCompare(b.name)).map(g => ({
+			value: g.id, label: g.name, title: g.description, parent: shownParent(g), test: m => m.groups.includes(g.id),
 		})), S.kinds.length < 4));
 	}
 	document.getElementById("facets").innerHTML = html.join("");
@@ -985,14 +1007,14 @@ function renderInstanceTable() {
 	const cols = S.cols.filter(k => visible.has(k)).map(k => STAT_BY_KEY[k]);
 	const cell = (f, i) => statApplies(f, i.formalism)
 		? `${fmtStat(f, i._stats[f.key])}${f.key === "states" && !i._computed && i._stats.states !== undefined ? `<span class="sub" title="Earlier state count; not analysed with compute_characteristics.py"> *</span>` : ""}`
-		: `<span class="na" title="${esc(f.label)} does not apply to ${esc(i.formalism.toUpperCase())}s">n/a</span>`;
+		: `<span class="na" title="${esc(f.label)} does not apply to ${esc(typeName(i.formalism))}s">n/a</span>`;
 	const body = rows.map(i => {
 		const m = S.modelById[i.model];
 		const medals = MEDALS.filter(k => i._medals[k]).map(k => medalBadge(k, String(i._medals[k]))).join(" ");
 		const params = Object.entries(i.parameters).map(([k, v]) => `${k}=${v}`).join(", ");
 		return `<tr>
 			<td class="nowrap"><a class="mono" href="#${esc(m.id)}" title="${esc(m.name + (params ? " · " + params : ""))}">${esc(i.id)}</a>${i.files.some(f => f.format === "jani" && f.path) ? ` <a class="jb-open" href="#${esc(m.id)}?build=${encodeURIComponent(i.id)}" title="Build one ready-to-run JANI file for this instance">Build JANI</a>` : ""}${umbLinks(i)}</td>
-			<td>${esc(i.formalism.toUpperCase())}</td>
+			<td>${esc(typeName(i.formalism))}</td>
 			${cols.map(f => `<td class="num nowrap">${cell(f, i)}</td>`).join("")}
 			<td>${medals || `<span class="muted">—</span>`}</td>
 		</tr>`;
@@ -1019,7 +1041,7 @@ function renderTable() {
 	const medalHtml = counts => MEDALS.filter(k => counts[k]).map(k => medalBadge(k, String(counts[k]))).join(" ") || `<span class="muted">—</span>`;
 	const modelRow = (m, family, open) => `<tr${family ? ` class="family-member" data-member-of="${esc(family)}"${open ? "" : " hidden"}` : ""}>
 			<td data-label="Model"><a class="model-name mono" href="#${esc(m.id)}">${esc(m.id)}</a>${longName(m) ? `<div class="sub">${esc(longName(m))}</div>` : ""}</td>
-			<td data-label="Type"><span title="${esc(FORMALISMS[m.formalism] || "")}">${esc(m.formalism.toUpperCase())}</span></td>
+			<td data-label="Type"><span title="${esc(FORMALISMS[m.formalism] || "")}">${esc(typeName(m.formalism))}</span></td>
 			<td data-label="Original">${esc(m.original || "")}</td>
 			<td data-label="Instances" class="num">${m._insts.length}</td>
 			<td data-label="States" class="num nowrap">${fmtStatesRange(m)}</td>
@@ -1051,7 +1073,7 @@ function renderTable() {
 		return `<tr class="family-row">
 			<td data-label="Family"><button type="button" class="fam-toggle" data-family="${esc(b.family)}" aria-expanded="${open}" title="${esc(g.description || "")}"><span class="mono">${esc(b.label)}</span></button>
 				<div class="sub">${esc(g.name || "")} · family of ${ms.length < total ? `${ms.length} of ${total}` : ms.length} models</div></td>
-			<td data-label="Type">${distinct(ms.map(m => m.formalism.toUpperCase())).map(t => `<span title="${esc(FORMALISMS[t.toLowerCase()] || "")}">${esc(t)}</span>`).join(", ")}</td>
+			<td data-label="Type">${distinct(ms.map(m => m.formalism)).map(t => `<span title="${esc(FORMALISMS[t] || "")}">${esc(typeName(t))}</span>`).join(", ")}</td>
 			<td data-label="Original">${esc(distinct(ms.map(m => m.original)).join(", "))}</td>
 			<td data-label="Instances" class="num">${ms.reduce((n, m) => n + m._insts.length, 0)}</td>
 			<td data-label="States" class="num nowrap">${fmtStatesRange(range)}</td>
@@ -1203,7 +1225,7 @@ function modelHtml(m, full) {
 		<div class="model-head">
 			<h1><span class="mono">${esc(m.id)}</span>${longName(m) ? `<span class="long-name">${esc(longName(m))}</span>` : ""}</h1>
 			<div class="meta">
-				<span title="${esc(FORMALISMS[m.formalism] || "")}">${esc(m.formalism.toUpperCase())} · ${esc(FORMALISMS[m.formalism] || "")}</span>
+				<span title="${esc(FORMALISMS[m.formalism] || "")}">${esc(typeName(m.formalism))} · ${esc(FORMALISMS[m.formalism] || "")}</span>
 				${full.original ? `<span>Originally in ${esc(full.original.language)}</span>` : ""}
 				<span>Version ${full.version} (${esc(full.date)})</span>
 				<span><a href="${esc(m.path)}/model.json">model.json</a></span>
@@ -1408,11 +1430,11 @@ function instanceDetailHtml(m, inst, cinst, full) {
 		<h3>Reference results</h3>${results || `<p class="muted">No reference results yet.</p>`}`;
 }
 
-/* The reward structures of an instance, one row each. */
-function rewardStructuresHtml(list) {
+/* The rewards of an instance, one row each. */
+function rewardRangesHtml(list) {
 	if (!list || !list.length) return "";
 	const num = v => v === undefined ? `<span class="muted">—</span>` : fmtSig(v);
-	return `<div class="table-scroll"><table class="reward-table"><thead><tr><th>Reward structure</th><th class="num">Min. non-zero</th><th class="num">Max.</th><th class="num">Ratio</th></tr></thead>
+	return `<div class="table-scroll"><table class="reward-table"><thead><tr><th>Reward</th><th class="num">Min. non-zero</th><th class="num">Max.</th><th class="num">Ratio</th></tr></thead>
 		<tbody>${list.map(r => `<tr><td><code>${esc(r.name || "(unnamed)")}</code>${r.negative ? ` <span class="sub">has negative rewards</span>` : ""}${r.parametric ? ` <span class="sub">parametric rewards left out</span>` : ""}</td><td class="num">${num(r.min)}</td><td class="num">${num(r.max)}</td><td class="num">${num(r.ratio)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
@@ -1430,7 +1452,7 @@ function statsGridHtml(inst) {
 			return `<div class="stat-group"><div class="stat-group-name">${g}</div><dl>${fields.map(f =>
 				`<div title="${esc(f.desc)}"><dt>${esc(f.label)}</dt><dd>${fmtStat(f, comp[f.key])}</dd></div>`).join("")}</dl></div>`;
 		}).join("")}</div>
-		${rewardStructuresHtml(comp["reward-structures"])}
+		${rewardRangesHtml(comp["reward-ranges"])}
 		<p class="sub">Computed with ${esc(comp.tool)} (${esc(comp.version || "")}) on ${esc(comp.date || "")}.${comp.sccs === undefined ? " Component and graph analyses were skipped because the state space is too large." : ""}</p>`;
 	} else {
 		html += `<p class="sub">Not yet analysed with <code>compute_characteristics.py</code>.</p>`;

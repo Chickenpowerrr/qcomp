@@ -2,9 +2,9 @@
 
 Usage: python qvbs/scripts/convert_prism.py [--models a,b] [--jobs 3] [--memory 8g] [--root QVBS_ROOT]
 
-- Parametric models (pmc, pmdp): each PRISM file becomes a JANI file (storm-conv). Symbolic parameters stay undefined
+- Parametric models (pdtmc, pmdp): each PRISM file becomes a JANI file (storm-conv). Symbolic parameters stay undefined
   JANI constants. Checked with storm-pars on every instance: same model information, and the same solution functions
-  for unbounded properties of pMCs.
+  for unbounded properties of pDTMCs.
 - POMDPs and stochastic games: each instance becomes an exact UMB file (storm --buildfull --exact --exportbuild),
   checked by reading it back. Instances that cannot be converted are left out and listed in the report.
 Needs Docker with movesrwth/stormpy:2.0.0. Models without PRISM files are skipped, so the script can be rerun.
@@ -22,7 +22,7 @@ import build_catalogue
 
 IMAGE = "movesrwth/stormpy:2.0.0"
 PRISM_FORMATS = {"prism": "PRISM", "prism-games": "PRISM-games"}
-PARAMETRIC = {"pmc", "pmdp"}
+PARAMETRIC = {"pdtmc", "pmdp"}
 
 
 def plan(model):

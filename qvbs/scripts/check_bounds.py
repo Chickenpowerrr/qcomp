@@ -24,7 +24,7 @@ from qvbs_common import (QVBS_ROOT, load_json, write_report, model_ids, constant
 	run_in_docker, add_resource_options, setup_resources)
 
 IMAGE = "qvbs-characteristics:2"
-SUPPORTED = {"dtmc", "ctmc", "mdp", "ma", "pmc", "pmdp"}
+SUPPORTED = {"dtmc", "ctmc", "mdp", "ma", "pdtmc", "pmdp"}
 OUT_OF_BOUNDS = re.compile(r"The update (.*) leads to an out-of-bounds value \((-?\d+)\) for the variable '([^']+)'")
 
 
@@ -68,7 +68,7 @@ def main(argv=None):
 			if size is not None and size > args.max_states:
 				skipped["larger than %g states" % args.max_states] += 1
 				continue
-			jobs.append((mid, inst["id"], jani[0]["file"], constant_string(m, inst), m["formalism"] in ("pmc", "pmdp")))
+			jobs.append((mid, inst["id"], jani[0]["file"], constant_string(m, inst), m["formalism"] in ("pdtmc", "pmdp")))
 	setup_resources(args, IMAGE)
 	print("%d instances to check; skipped: %s" % (len(jobs), dict(skipped)), flush=True)
 	results = {}

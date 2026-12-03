@@ -6,7 +6,7 @@ Usage: python qvbs/scripts/compute_characteristics.py [--models a,b] [--instance
                                                  [--only groups] [--missing fields] [--umb] [--dry-run]
 
 For each selected instance with a local JANI or UMB file and a formalism Storm can build (dtmc, ctmc, mdp, ma,
-pmc, pmdp, pomdp, smg), runs scripts/characteristics_worker.py inside the Docker image and adds one entry to the instance's
+pdtmc, pmdp, pomdp, tsg), runs scripts/characteristics_worker.py inside the Docker image and adds one entry to the instance's
 'characteristics' in model.json, marked with note "compute_characteristics.py". Existing entries from other
 sources (e.g. the QVBS 1 state counts) are kept. Each result is saved as soon as it is computed, so
 the script can be interrupted and simply run again: instances that already have statistics are
@@ -15,7 +15,7 @@ skipped (unless --recompute), and so are earlier failures recorded in reports/ch
 starts instead of --recompute --retry-failed: it redoes the instances whose statistics or failure are older, and the
 same command, run again after an interruption, skips what is already done. At the end catalogue.json is rebuilt, and reports/characteristics-report.md summarises
 failures, skipped instances and state counts that differ from earlier entries.
-The characteristics come in groups (CHARACTERISTIC_GROUPS in qvbs_common.py: size, rewards, transitions, components,
+The characteristics come in groups (CHARACTERISTIC_GROUPS in qvbs_common.py: size, rewards, branches, components,
 convergence, mecs, distances). On instances that already have computed statistics,
   --only convergence,distances      recomputes only these groups (where they apply) and keeps the other fields;
   --missing mixing-time,mean-distance  selects only the instances that lack one of these fields where its group
@@ -27,7 +27,7 @@ With --umb, each analysed instance built from a plain JANI file (not parametric,
 UMB file yet is also
 exported with exact values as an xz-compressed UMB file, <instance id>.umb in the model folder: only the model, since
 Storm cannot check JANI properties on it. It is read back, and kept and added to model.json (derived from the JANI
-file) only if it has the same numbers of states and transitions and is smaller than --umb-max-size (default 100m).
+file) only if it has the same numbers of states and branches and is smaller than --umb-max-size (default 100m).
 With --benchexec, BenchExec runs each instance on physical cores of its own (--cores per run), with --timeout as a
 CPU-time limit and --memory as a limit without swap, and measures the CPU time, wall time and peak memory.
 Requires Docker and the image qvbs-characteristics:2: the pinned stormpy image plus numpy, scipy and BenchExec. Build it
@@ -55,7 +55,7 @@ import build_catalogue
 
 IMAGE = "qvbs-characteristics:2"  # movesrwth/stormpy:2.0.0 + numpy/scipy/BenchExec, see Dockerfile.characteristics
 MARKER = "compute_characteristics.py"
-SUPPORTED = {"dtmc", "ctmc", "mdp", "ma", "pmc", "pmdp", "pomdp", "smg"}
+SUPPORTED = {"dtmc", "ctmc", "mdp", "ma", "pdtmc", "pmdp", "pomdp", "tsg"}
 
 
 def wants_umb(model, inst, jani):
@@ -63,12 +63,12 @@ def wants_umb(model, inst, jani):
 	a Markov automaton (the Storm command line exports Markov automata only after reducing them, e.g. cabinets.2-2-false
 	has 198660 states but its UMB file 35723)."""
 	has_umb = any(f.get("file") in inst["files"] and f["format"] == "umb" for f in model["files"])
-	return jani.endswith(".jani") and model["formalism"] not in ("pmc", "pmdp", "ma") and not has_umb
+	return jani.endswith(".jani") and model["formalism"] not in ("pdtmc", "pmdp", "ma") and not has_umb
 
 
 def export_umb(args, mid, jani, consts, iid, stats):
 	"""Export the instance with exact values as an xz-compressed UMB file and read it back. Keeps it in the model folder
-	if it has the same numbers of states and transitions as 'stats' and is smaller than --umb-max-size.
+	if it has the same numbers of states and branches as 'stats' and is smaller than --umb-max-size.
 	Returns (conversion record or None, message)."""
 	name = iid + ".umb"
 
@@ -86,9 +86,9 @@ def export_umb(args, mid, jani, consts, iid, stats):
 		if p.returncode != 0:
 			return None, "UMB not exported: %s" % (p.stderr or p.stdout).strip()[-200:]
 		read = tuple(int(x) for x in re.findall(r"^(?:States|Transitions):\s*(\d+)", p.stdout, re.M)[-2:])
-		if read != (stats["states"], stats["transitions"]):
-			return None, "UMB not kept: read back with %s states and transitions instead of %s" % (
-				read, (stats["states"], stats["transitions"]))
+		if read != (stats["states"], stats["branches"]):  # Storm prints the branches as "Transitions"
+			return None, "UMB not kept: read back with %s states and branches instead of %s" % (
+				read, (stats["states"], stats["branches"]))
 		size = os.path.getsize(os.path.join(out, name))
 		if size >= memory_bytes(args.umb_max_size):
 			return None, "UMB not kept: %s (limit %s)" % (size_text(size), args.umb_max_size)
@@ -97,7 +97,7 @@ def export_umb(args, mid, jani, consts, iid, stats):
 	conversion = {"tool": "Storm", "version": "2.0.0", "url": "https://www.stormchecker.org", "command": export,
 		"environment": "Docker image %s" % IMAGE, "check": check,
 		"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as "
-			"they refer to model variables. Checked by reading it back: same numbers of states and transitions as the "
+			"they refer to model variables. Checked by reading it back: same numbers of states and branches as the "
 			"characteristics."}
 	return conversion, "UMB " + size_text(size)
 
@@ -249,7 +249,7 @@ def main(argv=None):
 					or (args.older_than and failed.get("date", "") < args.older_than)):
 				skipped_failed += 1
 				continue
-			jobs.append((mid, inst, pick_file(m, inst), constant_string(m, inst), m["formalism"] in ("pmc", "pmdp"), groups))
+			jobs.append((mid, inst, pick_file(m, inst), constant_string(m, inst), m["formalism"] in ("pdtmc", "pmdp"), groups))
 
 	print("%d instances to analyse with %s (%d at a time, %d s each); %d earlier failures skipped (use --retry-failed)"
 		% (len(jobs), IMAGE, args.jobs, args.timeout, skipped_failed))

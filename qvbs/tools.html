@@ -78,7 +78,7 @@ for inst in cat["instances"]:
 		"requires": ["jani", "jani:derived-operators"],
 		"properties": ["p1", "p2", "p4"]
 	}],
-	"characteristics": [{ "tool": "Storm", "states": 677, "transitions": 867, … }],
+	"characteristics": [{ "tool": "Storm", "states": 677, "branches": 867, … }],
 	"properties": [{
 		"name": "p1", "type": "prob-reach",
 		"reference": { "value": { "num": "…", "den": "…", "approx": 0.000423 },
@@ -87,7 +87,7 @@ for inst in cat["instances"]:
 }</code></pre>
 		<ul>
 			<li><code>parameters</code> are all parameter values of the instance; <code>open-parameters</code> are those the file leaves open (JANI constants without a value), which the tool must set. Values fixed in the file are not repeated there.</li>
-			<li><code>formalism</code> is one of <code>dtmc</code>, <code>ctmc</code>, <code>mdp</code>, <code>ma</code>, <code>pta</code>, <code>pomdp</code>, <code>smg</code> (stochastic games), <code>pmc</code> and <code>pmdp</code> (parametric), and the other JANI model types.</li>
+			<li><code>formalism</code> is one of <code>dtmc</code>, <code>ctmc</code>, <code>mdp</code>, <code>ma</code>, <code>pta</code>, <code>pomdp</code>, <code>tsg</code> (turn-based stochastic games), <code>pdtmc</code> and <code>pmdp</code> (parametric), and the other JANI model types.</li>
 			<li><code>type</code> of a property is e.g. <code>prob-reach</code>, <code>prob-reach-time-bounded</code>, <code>exp-reward</code>, <code>steady-state-prob</code> or <code>multi-objective</code>. The full description of each property, and of the model and its parameters, is in the model's <code>model.json</code> (path in <code>models[].path</code>).</li>
 			<li><code>characteristics</code> lists structural numbers per tool; the entry with <code>"note": "compute_characteristics.py"</code> comes from one pinned Storm version. The <a href="./?view=instances">Instances view</a> explains every field ("What do the characteristics mean?").</li>
 			<li><code>groups</code> include the families, suites, application domains and challenges of the model, with their parents (e.g. <code>suite:qcomp-2020</code>), so you can select e.g. all QComp 2020 benchmarks.</li>
