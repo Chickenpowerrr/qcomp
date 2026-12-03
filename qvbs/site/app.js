@@ -1305,9 +1305,9 @@ function instancesTable(m, full) {
 			const how = `${METHOD_NAMES[r.method] || r.method}${r.tool ? ", " + r.tool : ""}`;
 			return `<td class="cell-value" title="${esc(`${MEDAL_INFO[r.medal][0]}: ${how}`)}">${medalBadge(r.medal, fmtValue(r.value))}</td>`;
 		}).join("");
-		// One state count per tool; a computed entry replaces an older one from the same tool with the same count.
+		// The computed count, as under Structure; without one, the counts given by the model's sources, one per tool.
 		const comp = computedStats(inst);
-		const shown = (inst.characteristics || []).filter(s => s.states !== undefined && (s === comp || !comp || s.tool !== comp.tool || s.states !== comp.states));
+		const shown = comp && comp.states !== undefined ? [comp] : (inst.characteristics || []).filter(s => s.states !== undefined);
 		const states = shown.map(s => `<div class="nowrap" title="${esc(s.note || s.tool)}">${fmtCount(s.states)}${shown.length > 1 ? ` <span class="sub">${esc(s.tool)}</span>` : ""}</div>`).join("") || `<span class="muted">—</span>`;
 		const st = inst._stats && inst._stats.states;
 		return `<tr class="instance-row" data-id="${esc(inst.id)}" data-states="${st === "∞" ? "Infinity" : st === undefined ? "" : esc(String(st))}" tabindex="0" aria-expanded="false">
