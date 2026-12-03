@@ -165,7 +165,7 @@ A result with `needs-review` was classified automatically and should be checked 
   - A later value of the script replaces its earlier value with the same method. The earlier run is deleted once no result names it.
 - **Disagreements and failures:**
   - A value that disagrees with another reference result (exact rationals must be equal; otherwise within either precision, at least 10⁻⁶ relative) is kept, and listed in `reports/references-report.md`.
-  - Properties that failed are listed in `reports/references-failures.json`, per variant: unsupported by the engine, errors, timeouts and out-of-memory kills. They are skipped next time unless `--retry-failed` is given, or the instance is named with `--instances`.
+  - Properties that failed are listed in `reports/references-failures.json`, per variant: unsupported by the engine, errors, timeouts and out-of-memory kills. They are skipped next time unless `--retry-failed` is given, or the instance is named with `--instances`. Timeouts and out-of-memory kills are retried by a run with a larger `--timeout` or `--memory` than they had, so a short test run does not block the real one.
 - **Resuming:** each run is saved when it ends. `--older-than D` redoes all properties whose result of this script, or whose failure, is dated before D, including properties that have a reference result from elsewhere. Started with the day a run begins, the same command resumes it.
 - **CPU ratings:** a new CPU should be added to `cpu-data.json` with its Passmark ratings (`validate.py` warns until then).
 

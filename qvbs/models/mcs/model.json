@@ -1848,6 +1848,24 @@
 					"initial-states": 1,
 					"markovian-states": 28066537
 				}
+			],
+			"reference-results": [
+				{
+					"property": "Unavailability",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani mcs.1-1-2-false.jani --janiproperty Unreliability,Unavailability --exact --timemem"
+					},
+					"date": "2026-12-03",
+					"run": "results/Storm.exact.1-1-2-false.2026-12-03.json",
+					"note": "compute_references.py"
+				}
 			]
 		},
 		{
@@ -1860,6 +1878,24 @@
 			},
 			"files": [
 				"mcs.1-1-2-true.jani"
+			],
+			"reference-results": [
+				{
+					"property": "Unavailability",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani mcs.1-1-2-true.jani --janiproperty Unreliability,Unavailability --exact --timemem"
+					},
+					"date": "2026-12-03",
+					"run": "results/Storm.exact.1-1-2-true.2026-12-03.json",
+					"note": "compute_references.py"
+				}
 			]
 		},
 		{
@@ -2389,6 +2425,16 @@
 			"files": [
 				"mcs.3-3-4-true.jani"
 			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.exact.1-1-2-false.2026-12-03.json",
+			"instance": "mcs.1-1-2-false"
+		},
+		{
+			"file": "results/Storm.exact.1-1-2-true.2026-12-03.json",
+			"instance": "mcs.1-1-2-true"
 		}
 	]
 }

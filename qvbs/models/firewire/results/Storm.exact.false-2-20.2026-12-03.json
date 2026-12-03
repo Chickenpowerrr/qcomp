@@ -1,0 +1,138 @@
+{
+	"file": "../firewire.false.jani",
+	"version": 2,
+	"date": "2026-12-03",
+	"submitter": "Mark van Wijk <mark.vanwijk@utwente.nl>",
+	"log": "Storm.exact.false-2-20.2026-12-03.txt",
+	"open-parameter-values": [
+		{
+			"name": "delay",
+			"value": 2
+		},
+		{
+			"name": "deadline",
+			"value": 20
+		}
+	],
+	"tool": {
+		"name": "Storm",
+		"version": "2.0.0",
+		"url": "https://www.stormchecker.org",
+		"variant": [
+			"exact"
+		]
+	},
+	"system": {
+		"cpu": "AMD Ryzen 9 7950X3D",
+		"ram": 125,
+		"os": "Ubuntu 26.10 (Docker image qvbs-characteristics:2) on Linux 5.15.0-204-generic"
+	},
+	"command": "storm --jani firewire.false.jani --janiproperty elected,time_max,time_min,time_sending,deadline --constants delay=2,deadline=20 --exact --timemem",
+	"time": 0.139,
+	"memory": 73400320,
+	"property-times": [
+		{
+			"name": "elected",
+			"time": 0.001
+		},
+		{
+			"name": "time_max",
+			"time": 0.029
+		},
+		{
+			"name": "time_min",
+			"time": 0.007
+		},
+		{
+			"name": "time_sending",
+			"time": 0.016
+		},
+		{
+			"name": "deadline",
+			"time": 0.029
+		}
+	],
+	"data": [
+		{
+			"group": "State space exploration",
+			"values": [
+				{
+					"name": "time",
+					"value": 0.034,
+					"unit": "s"
+				},
+				{
+					"name": "states",
+					"value": 2862
+				},
+				{
+					"name": "transitions",
+					"value": 3756
+				},
+				{
+					"name": "choices",
+					"value": 3712
+				}
+			]
+		},
+		{
+			"property": "elected",
+			"value": true,
+			"values": [
+				{
+					"name": "time",
+					"value": 0.001,
+					"unit": "s"
+				}
+			]
+		},
+		{
+			"property": "time_max",
+			"value": 297,
+			"values": [
+				{
+					"name": "time",
+					"value": 0.029,
+					"unit": "s"
+				}
+			]
+		},
+		{
+			"property": "time_min",
+			"value": {
+				"num": "553",
+				"den": "4",
+				"approx": 138.25
+			},
+			"values": [
+				{
+					"name": "time",
+					"value": 0.007,
+					"unit": "s"
+				}
+			]
+		},
+		{
+			"property": "time_sending",
+			"value": 12,
+			"values": [
+				{
+					"name": "time",
+					"value": 0.016,
+					"unit": "s"
+				}
+			]
+		},
+		{
+			"property": "deadline",
+			"value": 0,
+			"values": [
+				{
+					"name": "time",
+					"value": 0.029,
+					"unit": "s"
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,82 @@
+{
+	"file": "../erlang.jani",
+	"version": 2,
+	"date": "2026-12-03",
+	"submitter": "Mark van Wijk <mark.vanwijk@utwente.nl>",
+	"log": "Storm.exact.10-10-5.2026-12-03.txt",
+	"open-parameter-values": [
+		{
+			"name": "K",
+			"value": 10
+		},
+		{
+			"name": "R",
+			"value": 10
+		},
+		{
+			"name": "TIME_BOUND",
+			"value": 5
+		}
+	],
+	"tool": {
+		"name": "Storm",
+		"version": "2.0.0",
+		"url": "https://www.stormchecker.org",
+		"variant": [
+			"exact"
+		]
+	},
+	"system": {
+		"cpu": "AMD Ryzen 9 7950X3D",
+		"ram": 125,
+		"os": "Ubuntu 26.10 (Docker image qvbs-characteristics:2) on Linux 5.15.0-204-generic"
+	},
+	"command": "storm --jani erlang.jani --janiproperty PmaxReachBound,SmaxNotReach --constants K=10,R=10,TIME_BOUND=5 --exact --timemem",
+	"time": 0.039,
+	"memory": 74448896,
+	"property-times": [
+		{
+			"name": "SmaxNotReach",
+			"time": 0.01
+		}
+	],
+	"data": [
+		{
+			"group": "State space exploration",
+			"values": [
+				{
+					"name": "time",
+					"value": 0.008,
+					"unit": "s"
+				},
+				{
+					"name": "states",
+					"value": 67
+				},
+				{
+					"name": "transitions",
+					"value": 73
+				},
+				{
+					"name": "choices",
+					"value": 70
+				}
+			]
+		},
+		{
+			"property": "SmaxNotReach",
+			"value": {
+				"num": "1",
+				"den": "2",
+				"approx": 0.5
+			},
+			"values": [
+				{
+					"name": "time",
+					"value": 0.01,
+					"unit": "s"
+				}
+			]
+		}
+	]
+}

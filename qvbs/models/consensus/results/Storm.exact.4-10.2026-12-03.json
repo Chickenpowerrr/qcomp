@@ -1,0 +1,88 @@
+{
+	"file": "../consensus.4.jani",
+	"version": 1,
+	"date": "2026-12-03",
+	"submitter": "Mark van Wijk <mark.vanwijk@utwente.nl>",
+	"log": "Storm.exact.4-10.2026-12-03.txt",
+	"open-parameter-values": [
+		{
+			"name": "K",
+			"value": 10
+		}
+	],
+	"tool": {
+		"name": "Storm",
+		"version": "2.0.0",
+		"url": "https://www.stormchecker.org",
+		"variant": [
+			"exact"
+		]
+	},
+	"system": {
+		"cpu": "AMD Ryzen 9 7950X3D",
+		"ram": 125,
+		"os": "Ubuntu 26.10 (Docker image qvbs-characteristics:2) on Linux 5.15.0-204-generic"
+	},
+	"command": "storm --jani consensus.4.jani --janiproperty c1,c2,disagree,steps_max,steps_min --constants K=10 --exact --timemem",
+	"time": 5.252,
+	"property-times": [
+		{
+			"name": "c1",
+			"time": 0.097
+		},
+		{
+			"name": "c2",
+			"time": 0.76
+		}
+	],
+	"data": [
+		{
+			"group": "State space exploration",
+			"values": [
+				{
+					"name": "time",
+					"value": 0.47,
+					"unit": "s"
+				},
+				{
+					"name": "states",
+					"value": 104576
+				},
+				{
+					"name": "transitions",
+					"value": 351712
+				},
+				{
+					"name": "choices",
+					"value": 281728
+				}
+			]
+		},
+		{
+			"property": "c1",
+			"value": true,
+			"values": [
+				{
+					"name": "time",
+					"value": 0.097,
+					"unit": "s"
+				}
+			]
+		},
+		{
+			"property": "c2",
+			"value": {
+				"num": "1017048255699",
+				"den": "2199023255552",
+				"approx": 0.46250000000281943
+			},
+			"values": [
+				{
+					"name": "time",
+					"value": 0.76,
+					"unit": "s"
+				}
+			]
+		}
+	]
+}

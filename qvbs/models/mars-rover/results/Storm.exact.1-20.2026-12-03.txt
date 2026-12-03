@@ -1,0 +1,38 @@
+Storm 2.0.0
+
+Date: Thu Dec  3 09:59:59 2026
+Command line arguments: --jani mars-rover.jani --janiproperty 'max_value_bounded,safe_collection' --constants 'Unf=1,B=20' --exact --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.001s.
+
+Time for model construction: 0.038s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	751
+Transitions: 	1401
+Choices: 	901
+Reward Models:  value, time, energy
+State Labels: 	5 labels
+   * init -> 1 item(s)
+   * valueCollected -> 1 item(s)
+   * exceedTime -> 751 item(s)
+   * deadlock -> 1 item(s)
+   * exceedEnergy -> 751 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "max_value_bounded": Pmax=? [true U^{rew{"value"}>=100 , rew{"time"}<=180 , rew{"energy"}<=100 }true] ...
+Result (for initial states): 3315467349721325213937053/4096000000000000000000000 (approx. 0.8094402709)
+Time for model checking: 28.938s.
+
+Model checking property "safe_collection": Pmax=? [F (("valueCollected" & (!"exceedTime")) & (!"exceedEnergy"))] ...
+Result (for initial states): 0 (approx. 0). Exact solution.
+Time for model checking: 0.000s.
+
+Performance statistics:
+  * peak memory usage: 250MB
+  * CPU time: 28.903s
+  * wallclock time: 28.978s
+WARNING:root:System has swapped during benchmarking. Benchmark results are unreliable!

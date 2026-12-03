@@ -1,0 +1,101 @@
+{
+	"file": "../human-uav.jani",
+	"version": 1,
+	"date": "2026-12-03",
+	"submitter": "Mark van Wijk <mark.vanwijk@utwente.nl>",
+	"log": "Storm.exact.1-500-0.2026-12-03.txt",
+	"open-parameter-values": [
+		{
+			"name": "Unf",
+			"value": 1
+		},
+		{
+			"name": "B",
+			"value": 500
+		},
+		{
+			"name": "COUNTER",
+			"value": 0
+		}
+	],
+	"tool": {
+		"name": "Storm",
+		"version": "2.0.0",
+		"url": "https://www.stormchecker.org",
+		"variant": [
+			"exact"
+		]
+	},
+	"system": {
+		"cpu": "AMD Ryzen 9 7950X3D",
+		"ram": 125,
+		"os": "Ubuntu 26.10 (Docker image qvbs-characteristics:2) on Linux 5.15.0-204-generic"
+	},
+	"command": "storm --jani human-uav.jani --janiproperty performant_bounded,performant --constants Unf=1,B=500,COUNTER=0 --exact --timemem",
+	"time": 1.232,
+	"memory": 186646528,
+	"property-times": [
+		{
+			"name": "performant_bounded",
+			"time": 0.814
+		},
+		{
+			"name": "performant",
+			"time": 0.024
+		}
+	],
+	"data": [
+		{
+			"group": "State space exploration",
+			"values": [
+				{
+					"name": "time",
+					"value": 0.359,
+					"unit": "s"
+				},
+				{
+					"name": "states",
+					"value": 29448
+				},
+				{
+					"name": "transitions",
+					"value": 119176
+				},
+				{
+					"name": "choices",
+					"value": 39148
+				}
+			]
+		},
+		{
+			"property": "performant_bounded",
+			"value": {
+				"num": "152994143736516754463119330421808117645210427315049",
+				"den": "157286400000000000000000000000000000000000000000000",
+				"approx": 0.9727105696138811
+			},
+			"values": [
+				{
+					"name": "time",
+					"value": 0.814,
+					"unit": "s"
+				}
+			]
+		},
+		{
+			"property": "performant",
+			"value": {
+				"num": "152994143736516754463119330421808117645210427315049",
+				"den": "157286400000000000000000000000000000000000000000000",
+				"approx": 0.9727105696138811
+			},
+			"values": [
+				{
+					"name": "time",
+					"value": 0.024,
+					"unit": "s"
+				}
+			]
+		}
+	]
+}

@@ -451,6 +451,22 @@ class ReferencesTest(unittest.TestCase):
 		self.assertEqual(out["results"]["p4"]["value"]["den"], "125000")
 		self.assertEqual(out["results"]["p5"]["value"], 1)
 
+	def test_failures_retried_with_larger_limits(self):
+		import argparse
+		import compute_references as cr
+		args = argparse.Namespace(timeout=3600, memory="32g", older_than=None, retry_failed=False, instance_set=set(),
+			variant="exact")
+		inst = {"id": "m.1", "reference-results": []}
+		def failed(error, timeout=5, memory="32g"):
+			return {"exact": {"m.1:p": {"error": error, "timeout": timeout, "memory": memory, "date": "2026-12-03"}}}
+		self.assertTrue(cr.wanted({}, inst, "p", args, failed("timeout after 5 s CPU time")))
+		self.assertFalse(cr.wanted({}, inst, "p", args, failed("timeout after 3600 s CPU time", timeout=3600)))
+		self.assertTrue(cr.wanted({}, inst, "p", args, failed("out of memory (limit 16g)", memory="16g")))
+		self.assertFalse(cr.wanted({}, inst, "p", args, failed("Property is unsupported by selected engine/settings.")))
+		self.assertTrue(cr.wanted({}, inst, "p", args, {"sound": failed("x")["exact"]}))  # other variant
+		inst["reference-results"] = [{"property": "p", "value": 1, "method": "exact"}]
+		self.assertFalse(cr.wanted({}, inst, "p", args, {}))  # already Gold
+
 	def test_run_name(self):
 		import compute_references as cr
 		model = {"id": "no-such-model", "files": [{"file": "m.jani"}, {"file": "m.multi.jani", "derived-from": "m.jani"}]}

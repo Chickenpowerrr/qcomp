@@ -1,0 +1,37 @@
+Storm 2.0.0
+
+Date: Thu Dec  3 10:03:44 2026
+Command line arguments: --jani human-uav.jani --janiproperty 'performant_bounded,performant' --constants 'Unf=1,B=500,COUNTER=0' --exact --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.003s.
+
+Time for model construction: 0.359s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	29448
+Transitions: 	119176
+Choices: 	39148
+Reward Models:  time
+State Labels: 	4 labels
+   * init -> 1 item(s)
+   * timeExceeded -> 0 item(s)
+   * deadlock -> 4128 item(s)
+   * mission -> 7752 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "performant_bounded": Pmax=? [true Urew{"time"}<=500 "mission"] ...
+Result (for initial states): 152994143736516754463119330421808117645210427315049/157286400000000000000000000000000000000000000000000 (approx. 0.9727105696)
+Time for model checking: 0.814s.
+
+Model checking property "performant": Pmax=? [F ((!"timeExceeded") & "mission")] ...
+Result (for initial states): 152994143736516754463119330421808117645210427315049/157286400000000000000000000000000000000000000000000 (approx. 0.9727105696). Exact solution.
+Time for model checking: 0.024s.
+
+Performance statistics:
+  * peak memory usage: 178MB
+  * CPU time: 1.180s
+  * wallclock time: 1.210s
+WARNING:root:System has swapped during benchmarking. Benchmark results are unreliable!

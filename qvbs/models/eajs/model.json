@@ -638,6 +638,26 @@
 					},
 					"date": "2026-02-11",
 					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+				},
+				{
+					"property": "lra_energyLocal_max",
+					"value": {
+						"num": "5517",
+						"den": "1517",
+						"approx": 3.6367831245880025
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani eajs.2.jani --janiproperty lra_energyLocal_max --constants energy_capacity=100,B=5 --exact --timemem"
+					},
+					"date": "2026-12-03",
+					"run": "results/Storm.exact.2-100-5.2026-12-03.json",
+					"note": "compute_references.py"
 				}
 			]
 		},
@@ -1539,6 +1559,42 @@
 					},
 					"date": "2026-11-10",
 					"note": "Computed by scripts/import_lra.py for the QComp 2023 LRA benchmark (https://doi.org/10.5281/zenodo.8219191)."
+				},
+				{
+					"property": "ExpUtil",
+					"value": {
+						"num": "552091937387267234173022823953414730677362978",
+						"den": "26183890704263137277674192438430182020124347",
+						"approx": 21.08517575263856
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani eajs.2.jani --janiproperty ExpUtil,ProbUtil --constants energy_capacity=500,B=5 --exact --timemem"
+					},
+					"date": "2026-12-03",
+					"run": "results/Storm.exact.2-500-5.2026-12-03.json",
+					"note": "compute_references.py"
+				},
+				{
+					"property": "ProbUtil",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani eajs.2.jani --janiproperty ExpUtil,ProbUtil --constants energy_capacity=500,B=5 --exact --timemem"
+					},
+					"date": "2026-12-03",
+					"run": "results/Storm.exact.2-500-5.2026-12-03.json",
+					"note": "compute_references.py"
 				}
 			]
 		},
@@ -1654,6 +1710,14 @@
 		{
 			"file": "results/Storm.exact.6-300-13.2018-10-28.json",
 			"instance": "eajs.6-300-13"
+		},
+		{
+			"file": "results/Storm.exact.2-100-5.2026-12-03.json",
+			"instance": "eajs.2-100-5"
+		},
+		{
+			"file": "results/Storm.exact.2-500-5.2026-12-03.json",
+			"instance": "eajs.2-500-5"
 		}
 	]
 }

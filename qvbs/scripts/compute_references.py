@@ -22,7 +22,8 @@ earlier value of this script with the same method is replaced (and its run remov
 value that disagrees with another reference result is kept, and listed in the report.
 
 Properties that failed (unsupported, error, timeout, out of memory) are recorded in reports/references-failures.json
-and skipped next time unless --retry-failed or named with --instances. Every result is saved when its run ends, so
+and skipped next time unless --retry-failed or named with --instances; timeouts and out-of-memory failures are
+retried by a run with a larger --timeout or --memory than they had. Every result is saved when its run ends, so
 an interrupted run can simply be started again. --older-than D redoes the properties whose result of this script or
 failure is dated before D, also those with a reference result from elsewhere: started with the day a run begins, the
 same command resumes it. At the end catalogue.json is rebuilt and reports/references-report.md written.
@@ -42,7 +43,7 @@ from fractions import Fraction
 
 from qvbs_common import (QVBS_ROOT, REPORTS_DIR, MEDALS, load_json, write_json, write_report, model_ids, constant_string,
 	known_states, local_files, medal_of, values_agree, run_in_docker, docker, add_resource_options, setup_resources,
-	measured_text)
+	measured_text, memory_bytes)
 import build_catalogue
 
 IMAGE = "qvbs-characteristics:2"  # movesrwth/stormpy:2.0.0 (with the Storm command line) + BenchExec
@@ -113,6 +114,15 @@ def date_arg(text):
 	return text
 
 
+def limits_raised(failed, args):
+	"""Whether a failure was a timeout or out-of-memory kill under a smaller limit than this run's."""
+	if failed["error"].startswith("timeout"):
+		return failed["timeout"] < args.timeout
+	if failed["error"].startswith("out of memory"):
+		return memory_bytes(failed["memory"]) < memory_bytes(args.memory)
+	return False
+
+
 def wanted(model, inst, prop, args, failures):
 	"""Whether to compute the property of the instance in this run (see the module documentation)."""
 	results = [r for r in inst.get("reference-results", []) if r["property"] == prop]
@@ -120,11 +130,12 @@ def wanted(model, inst, prop, args, failures):
 	if args.older_than:
 		if any(r.get("note") == MARKER and r.get("date", "") >= args.older_than for r in results):
 			return False
-		return not failed or failed["date"] < args.older_than or args.retry_failed or inst["id"] in args.instance_set
+		return (not failed or failed["date"] < args.older_than or args.retry_failed or inst["id"] in args.instance_set
+			or limits_raised(failed, args))
 	target = MEDALS.index(medal_of({"method": VARIANTS[args.variant][1]}))
 	if any(MEDALS.index(medal_of(r)) <= target for r in results):
 		return False
-	return not failed or args.retry_failed or inst["id"] in args.instance_set
+	return not failed or args.retry_failed or inst["id"] in args.instance_set or limits_raised(failed, args)
 
 
 def jobs_of(model, args, failures):
@@ -270,7 +281,7 @@ def main(argv=None):
 	ap.add_argument("--older-than", metavar="YYYY-MM-DD", type=date_arg, help="redo properties whose result of this "
 		"script or failure is dated before this day; rerun the same command to resume an interrupted run")
 	ap.add_argument("--retry-failed", action="store_true", help="also retry properties in references-failures.json")
-	ap.add_argument("--submitter", help="for the run files (default: user.name <user.email> from Git)")
+	ap.add_argument("--submitter", help='for the run files, e.g. "Name <email>" (default: user.name <user.email> from Git)')
 	ap.add_argument("--dry-run", action="store_true")
 	args = ap.parse_args(argv)
 	args.variant = "sound" if args.sound else "exact"
@@ -293,9 +304,11 @@ def main(argv=None):
 			print("  %s: %s %s" % (inst["id"], jani, ",".join(props)))
 		return 0
 
+	submitter = args.submitter or default_submitter()
+	if not submitter:
+		ap.error('no submitter for the run files: give --submitter "Name <email>" or set user.name and user.email in Git')
 	setup_resources(args, IMAGE)
 	system = system_info()
-	submitter = args.submitter or default_submitter()
 	print("system: %s, %s GB, %s; submitter: %s" % (system["cpu"], system["ram"], system["os"], submitter))
 	lock = threading.Lock()
 	done, disagreements, computed = [0], [], [0]
@@ -375,7 +388,7 @@ def report(args, failures, disagreements, computed, runs):
 		lines += ["- " + d for d in disagreements]
 	for variant, bucket in sorted(failures.items()):
 		if bucket:
-			lines += ["", "## Failed %s (%d; retry with --retry-failed, more time or memory, or --sound)" % (variant, len(bucket)), ""]
+			lines += ["", "## Failed %s (%d; retried with a larger --timeout or --memory, or with --retry-failed; or try --sound)" % (variant, len(bucket)), ""]
 			lines += ["- `%s`: %s (timeout %s s, memory %s, %s)" % (k, f["error"], f["timeout"], f["memory"], f["date"])
 				for k, f in sorted(bucket.items())]
 	write_report("references-report.md", lines)
