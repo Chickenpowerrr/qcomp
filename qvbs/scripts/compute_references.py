@@ -383,9 +383,13 @@ def main(argv=None):
 		mid, inst, jani, props = job
 		mdir = os.path.join(QVBS_ROOT, "models", mid)
 		consts = constant_string(models[mid], inst)
-		storm = ["storm", "--jani", jani, "--janiproperty", ",".join(props)] + (["--constants", consts] if consts else [])
+		unpack, storm_file = "", jani
+		if jani.endswith(".gz"):  # Storm reads no compressed JANI: unpack it in the container first
+			storm_file = "/tmp/" + os.path.basename(jani)[:-len(".gz")]
+			unpack = "gunzip -c %s > %s && " % (shlex.quote(jani), shlex.quote(storm_file))
+		storm = ["storm", "--jani", storm_file, "--janiproperty", ",".join(props)] + (["--constants", consts] if consts else [])
 		storm += VARIANTS[args.variant][0] + (MULTI_OPTIONS if any(is_multi(models[mid], q) for q in props) else []) + ["--timemem"]
-		command = shlex.join(storm)
+		command = unpack + shlex.join(storm)
 		p, failure = run_in_docker(IMAGE, ["sh", "-c", "cd /model && " + command], {mdir: "/model:ro"}, args.memory,
 			args.timeout, args.pool)
 		log = (p.stdout + (p.stderr or "")) if p is not None else ""

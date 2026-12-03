@@ -374,6 +374,28 @@
 					"branches": 9000002,
 					"initial-states": 1
 				}
+			],
+			"reference-results": [
+				{
+					"property": "prob_max",
+					"value": {
+						"num": "1",
+						"den": "2",
+						"approx": 0.5
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani manymecs.jani --janiproperty prob_max --constants N=1000000 --exact --timemem"
+					},
+					"date": "2026-12-03",
+					"run": "results/Storm.exact.1000000.2026-12-03.json",
+					"note": "compute_references.py"
+				}
 			]
 		},
 		{
@@ -396,6 +418,12 @@
 					"initial-states": 1
 				}
 			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.exact.1000000.2026-12-03.json",
+			"instance": "manymecs.1000000"
 		}
 	]
 }

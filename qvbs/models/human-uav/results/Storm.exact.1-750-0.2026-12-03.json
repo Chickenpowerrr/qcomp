@@ -1,0 +1,101 @@
+{
+	"file": "../human-uav.jani",
+	"version": 1,
+	"date": "2026-12-03",
+	"submitter": "Mark van Wijk <mark.vanwijk@utwente.nl>",
+	"log": "Storm.exact.1-750-0.2026-12-03.txt",
+	"open-parameter-values": [
+		{
+			"name": "Unf",
+			"value": 1
+		},
+		{
+			"name": "B",
+			"value": 750
+		},
+		{
+			"name": "COUNTER",
+			"value": 0
+		}
+	],
+	"tool": {
+		"name": "Storm",
+		"version": "2.0.0",
+		"url": "https://www.stormchecker.org",
+		"variant": [
+			"exact"
+		]
+	},
+	"system": {
+		"cpu": "AMD Ryzen 9 7950X3D",
+		"ram": 125,
+		"os": "Ubuntu 26.10 (Docker image qvbs-characteristics:2) on Linux 5.15.0-204-generic"
+	},
+	"command": "storm --jani human-uav.jani --janiproperty performant_bounded,performant --constants Unf=1,B=750,COUNTER=0 --exact --timemem",
+	"time": 11.144,
+	"memory": 790626304,
+	"property-times": [
+		{
+			"name": "performant_bounded",
+			"time": 8.451
+		},
+		{
+			"name": "performant",
+			"time": 0.212
+		}
+	],
+	"data": [
+		{
+			"group": "State space exploration",
+			"values": [
+				{
+					"name": "time",
+					"value": 2.359,
+					"unit": "s"
+				},
+				{
+					"name": "states",
+					"value": 160520
+				},
+				{
+					"name": "transitions",
+					"value": 759202
+				},
+				{
+					"name": "choices",
+					"value": 257796
+				}
+			]
+		},
+		{
+			"property": "performant_bounded",
+			"value": {
+				"num": "2373727121286722360382041920112737225633239115611815103838837786421994489176116337684104928769472028679843233",
+				"den": "2374945115996160000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+				"approx": 0.9994871482708236
+			},
+			"values": [
+				{
+					"name": "time",
+					"value": 8.451,
+					"unit": "s"
+				}
+			]
+		},
+		{
+			"property": "performant",
+			"value": {
+				"num": "2373727121286722360382041920112737225633239115611815103838837786421994489176116337684104928769472028679843233",
+				"den": "2374945115996160000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+				"approx": 0.9994871482708236
+			},
+			"values": [
+				{
+					"name": "time",
+					"value": 0.212,
+					"unit": "s"
+				}
+			]
+		}
+	]
+}

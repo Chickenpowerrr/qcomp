@@ -1,0 +1,35 @@
+Storm 2.0.0
+
+Date: Thu Dec  3 11:06:44 2026
+Command line arguments: --jani eajs.2.jani --janiproperty 'ExpUtil,ProbUtil' --constants 'energy_capacity=1000,B=5' --exact --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.001s.
+
+Time for model construction: 5.151s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	193728
+Transitions: 	328695
+Choices: 	220749
+Reward Models:  utilityLocal
+State Labels: 	3 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * (battery_load = 0) -> 201 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "ExpUtil": R{"utilityLocal"}max=? [F (battery_load = 0)] ...
+Result (for initial states): 21103614568596932040980050531143953026732844025374519657447898939495164978089633605689037020/499799580528929400138079903574958700644537122001114885706174272852663778107639762446602161 (approx. 42.22415422). Exact solution.
+Time for model checking: 0.477s.
+
+Model checking property "ProbUtil": Pmax=? [true Urew{"utilityLocal"}>=5 (battery_load = 0)] ...
+Result (for initial states): 1 (approx. 1)
+Time for model checking: 1.204s.
+
+Performance statistics:
+  * peak memory usage: 473MB
+  * CPU time: 6.780s
+  * wallclock time: 6.873s

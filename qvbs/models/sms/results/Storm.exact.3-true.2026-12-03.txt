@@ -1,12 +1,13 @@
-Storm 1.2.4 (dev)
+Storm 2.0.0
 
-Date: Mon Dec  3 20:47:25 2018
-Command line arguments: --jani sms.3-true.jani --janiproperty Unavailability --timemem --exact --lramethod vi --precision 1e-10
-Current working directory: /home/tim.quatmann/storm/build/bin
+Date: Thu Dec  3 11:30:02 2026
+Command line arguments: --jani sms.3-true.jani --janiproperty 'Unreliability,Unavailability' --exact --timemem
+Current working directory: /model
 
-Time for model input parsing: 0.015s.
+Time for model input parsing: 0.003s.
 
-Time for model construction: 79.705s.
+WARN  (storm-cli.cpp:27): The model checking query does not seem to be supported for the selected engine. Storm will try to solve the query, but you will most likely get an error for at least one of the provided properties.
+Time for model construction: 7.558s.
 
 -------------------------------------------------------------- 
 Model type: 	Markov Automaton (sparse)
@@ -14,12 +15,12 @@ States: 	1486857
 Transitions: 	2437116
 Choices: 	1486857
 Markovian St.: 	131071
-Max. Rate.: 	75603089/25000000
+Max. Rate: 	75603089/25000000
 Reward Models:  none
 State Labels: 	3 labels
    * deadlock -> 1 item(s)
-   * marked -> 1486704 item(s)
    * init -> 1 item(s)
+   * marked -> 1486704 item(s)
 Choice Labels: 	none
 -------------------------------------------------------------- 
 
@@ -31,21 +32,24 @@ States: 	1486857
 Transitions: 	2437116
 Choices: 	1486857
 Markovian St.: 	131071
-Max. Rate.: 	75603089/25000000
+Max. Rate: 	75603089/25000000
 Reward Models:  none
 State Labels: 	3 labels
    * deadlock -> 1 item(s)
-   * marked -> 1486704 item(s)
    * init -> 1 item(s)
+   * marked -> 1486704 item(s)
 Choice Labels: 	none
 -------------------------------------------------------------- 
 
+Model checking property "Unreliability": Pmax=? [true U<=1 (marked)] ...
+ERROR (model-handling-main-cli.h:230): Property is unsupported by selected engine/settings.
+
+
 Model checking property "Unavailability": LRAmax=? [marked] ...
 Result (for initial states): 1 (approx. 1)
-Time for model checking: 14.812s.
+Time for model checking: 3.455s.
 
 Performance statistics:
-  * peak memory usage: 1574MB
-  * CPU time: 94.264s
-  * wallclock time: 95.019s
-
+  * peak memory usage: 1626MB
+  * CPU time: 10.466s
+  * wallclock time: 11.145s

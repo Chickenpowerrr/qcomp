@@ -1,0 +1,41 @@
+Storm 2.0.0
+
+Date: Thu Dec  3 10:56:30 2026
+Command line arguments: --jani consensus.4.jani --janiproperty 'disagree,steps_max,steps_min' --constants K=10 --exact --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.001s.
+
+Time for model construction: 0.490s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	104576
+Transitions: 	351712
+Choices: 	281728
+Reward Models:  steps
+State Labels: 	4 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * finished -> 64 item(s)
+   * agree -> 22130 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "disagree": Pmax=? [F ("finished" & (!"agree"))] ...
+Result (for initial states): 5130820060632424205905641782684879768487/82093121013237858823402747399096940625920 (approx. 0.06249999997). Exact solution.
+Time for model checking: 23.849s.
+
+Model checking property "steps_max": R{"steps"}max=? [F "finished"] ...
+Result (for initial states): 5547 (approx. 5547). Exact solution.
+Time for model checking: 1.590s.
+
+Model checking property "steps_min": R{"steps"}min=? [F "finished"] ...
+Result (for initial states): 4800 (approx. 4800). Exact solution.
+Time for model checking: 4.296s.
+
+Performance statistics:
+  * peak memory usage: 365MB
+  * CPU time: 30.170s
+  * wallclock time: 30.253s
+WARNING:root:System has swapped during benchmarking. Benchmark results are unreliable!

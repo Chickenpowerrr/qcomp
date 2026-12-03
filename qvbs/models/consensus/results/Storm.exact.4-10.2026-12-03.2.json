@@ -1,0 +1,104 @@
+{
+	"file": "../consensus.4.jani",
+	"version": 1,
+	"date": "2026-12-03",
+	"submitter": "Mark van Wijk <mark.vanwijk@utwente.nl>",
+	"log": "Storm.exact.4-10.2026-12-03.2.txt",
+	"open-parameter-values": [
+		{
+			"name": "K",
+			"value": 10
+		}
+	],
+	"tool": {
+		"name": "Storm",
+		"version": "2.0.0",
+		"url": "https://www.stormchecker.org",
+		"variant": [
+			"exact"
+		]
+	},
+	"system": {
+		"cpu": "AMD Ryzen 9 7950X3D",
+		"ram": 125,
+		"os": "Ubuntu 26.10 (Docker image qvbs-characteristics:2) on Linux 5.15.0-204-generic"
+	},
+	"command": "storm --jani consensus.4.jani --janiproperty disagree,steps_max,steps_min --constants K=10 --exact --timemem",
+	"time": 30.286,
+	"memory": 382730240,
+	"property-times": [
+		{
+			"name": "disagree",
+			"time": 23.849
+		},
+		{
+			"name": "steps_max",
+			"time": 1.59
+		},
+		{
+			"name": "steps_min",
+			"time": 4.296
+		}
+	],
+	"data": [
+		{
+			"group": "State space exploration",
+			"values": [
+				{
+					"name": "time",
+					"value": 0.49,
+					"unit": "s"
+				},
+				{
+					"name": "states",
+					"value": 104576
+				},
+				{
+					"name": "transitions",
+					"value": 351712
+				},
+				{
+					"name": "choices",
+					"value": 281728
+				}
+			]
+		},
+		{
+			"property": "disagree",
+			"value": {
+				"num": "5130820060632424205905641782684879768487",
+				"den": "82093121013237858823402747399096940625920",
+				"approx": 0.062499999967172135
+			},
+			"values": [
+				{
+					"name": "time",
+					"value": 23.849,
+					"unit": "s"
+				}
+			]
+		},
+		{
+			"property": "steps_max",
+			"value": 5547,
+			"values": [
+				{
+					"name": "time",
+					"value": 1.59,
+					"unit": "s"
+				}
+			]
+		},
+		{
+			"property": "steps_min",
+			"value": 4800,
+			"values": [
+				{
+					"name": "time",
+					"value": 4.296,
+					"unit": "s"
+				}
+			]
+		}
+	]
+}

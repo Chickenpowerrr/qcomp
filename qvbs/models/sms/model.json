@@ -1340,23 +1340,19 @@
 				},
 				{
 					"property": "Unavailability",
-					"value": {
-						"lower": 0.9999999999,
-						"upper": 1.0000000001
-					},
-					"method": "iterative-unsound",
+					"value": 1,
+					"method": "exact",
 					"tool": {
 						"name": "Storm",
+						"version": "2.0.0",
 						"variant": [
-							"exact",
-							"vi"
+							"exact"
 						],
-						"version": "1.2.4 (dev)",
-						"command": "storm --jani sms.3-true.jani --janiproperty Unavailability  --timemem --exact --lramethod vi --precision 1e-10"
+						"command": "storm --jani sms.3-true.jani --janiproperty Unreliability,Unavailability --exact --timemem"
 					},
-					"note": "Storm/exact/vi",
-					"run": "results/Storm.exact-vi.3-true.2018-12-03.json",
-					"date": "2018-12-03"
+					"date": "2026-12-03",
+					"run": "results/Storm.exact.3-true.2026-12-03.json",
+					"note": "compute_references.py"
 				}
 			]
 		},
@@ -1531,6 +1527,24 @@
 			},
 			"files": [
 				"sms.6-true.jani"
+			],
+			"reference-results": [
+				{
+					"property": "Unavailability",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani sms.6-true.jani --janiproperty Unreliability,Unavailability --exact --timemem"
+					},
+					"date": "2026-12-03",
+					"run": "results/Storm.exact.6-true.2026-12-03.json",
+					"note": "compute_references.py"
+				}
 			]
 		},
 		{
@@ -1822,10 +1836,6 @@
 			"instance": "sms.3-true"
 		},
 		{
-			"file": "results/Storm.exact-vi.3-true.2018-12-03.json",
-			"instance": "sms.3-true"
-		},
-		{
 			"file": "results/Storm.exact.12-false.2026-12-03.json",
 			"instance": "sms.12-false"
 		},
@@ -1912,6 +1922,14 @@
 		{
 			"file": "results/Storm.exact.8-true.2026-12-03.json",
 			"instance": "sms.8-true"
+		},
+		{
+			"file": "results/Storm.exact.3-true.2026-12-03.json",
+			"instance": "sms.3-true"
+		},
+		{
+			"file": "results/Storm.exact.6-true.2026-12-03.json",
+			"instance": "sms.6-true"
 		}
 	]
 }

@@ -1,0 +1,37 @@
+Storm 2.0.0
+
+Date: Thu Dec  3 11:47:03 2026
+Command line arguments: --jani care-home.jani --janiproperty 'performant,effective' --constants 'Unf=1,B=160' --exact --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.001s.
+
+Time for model construction: 22.201s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	3408977
+Transitions: 	7252749
+Choices: 	6576217
+Reward Models:  time
+State Labels: 	4 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * timeExceeded -> 47296 item(s)
+   * ((((wants_water11 > 0) & ((((((wants_water6 = 1) & !(delivered_water6)) ? 1 : 0) + (((wants_water7 = 1) & !(delivered_water7)) ? 1 : 0)) + (((wants_water11 = 1) & !(delivered_water11)) ? 1 : 0)) = 0)) & (wants_water6 > 0)) & ((wants_water7 > 0) & (n_water = 0))) -> 330996 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "performant": Pmax=? [true Urew{"time"}<=160 ((((wants_water11 > 0) & ((((((wants_water6 = 1) & !(delivered_water6)) ? 1 : 0) + (((wants_water7 = 1) & !(delivered_water7)) ? 1 : 0)) + (((wants_water11 = 1) & !(delivered_water11)) ? 1 : 0)) = 0)) & (wants_water6 > 0)) & ((wants_water7 > 0) & (n_water = 0)))] ...
+Result (for initial states): 16753042940449/16815125390625 (approx. 0.9963079401)
+Time for model checking: 472.444s.
+
+Model checking property "effective": Pmax=? [F ((!"timeExceeded") & ((((wants_water11 > 0) & ((((((wants_water6 = 1) & !(delivered_water6)) ? 1 : 0) + (((wants_water7 = 1) & !(delivered_water7)) ? 1 : 0)) + (((wants_water11 = 1) & !(delivered_water11)) ? 1 : 0)) = 0)) & (wants_water6 > 0)) & ((wants_water7 > 0) & (n_water = 0))))] ...
+Result (for initial states): 3350021202029/3363025078125 (approx. 0.9961332801). Exact solution.
+Time for model checking: 7.264s.
+
+Performance statistics:
+  * peak memory usage: 12832MB
+  * CPU time: 489.168s
+  * wallclock time: 503.545s
+WARNING:root:System has swapped during benchmarking. Benchmark results are unreliable!

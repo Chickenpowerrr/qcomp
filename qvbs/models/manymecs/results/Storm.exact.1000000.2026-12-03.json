@@ -1,0 +1,74 @@
+{
+	"file": "../manymecs.jani",
+	"version": 1,
+	"date": "2026-12-03",
+	"submitter": "Mark van Wijk <mark.vanwijk@utwente.nl>",
+	"log": "Storm.exact.1000000.2026-12-03.txt",
+	"open-parameter-values": [
+		{
+			"name": "N",
+			"value": 1000000
+		}
+	],
+	"tool": {
+		"name": "Storm",
+		"version": "2.0.0",
+		"url": "https://www.stormchecker.org",
+		"variant": [
+			"exact"
+		]
+	},
+	"system": {
+		"cpu": "AMD Ryzen 9 7950X3D",
+		"ram": 125,
+		"os": "Ubuntu 26.10 (Docker image qvbs-characteristics:2) on Linux 5.15.0-204-generic"
+	},
+	"command": "storm --jani manymecs.jani --janiproperty prob_max --constants N=1000000 --exact --timemem",
+	"time": 90.034,
+	"memory": 5201985536,
+	"property-times": [
+		{
+			"name": "prob_max",
+			"time": 81.046
+		}
+	],
+	"data": [
+		{
+			"group": "State space exploration",
+			"values": [
+				{
+					"name": "time",
+					"value": 8.609,
+					"unit": "s"
+				},
+				{
+					"name": "states",
+					"value": 3000002
+				},
+				{
+					"name": "transitions",
+					"value": 9000002
+				},
+				{
+					"name": "choices",
+					"value": 6000002
+				}
+			]
+		},
+		{
+			"property": "prob_max",
+			"value": {
+				"num": "1",
+				"den": "2",
+				"approx": 0.5
+			},
+			"values": [
+				{
+					"name": "time",
+					"value": 81.046,
+					"unit": "s"
+				}
+			]
+		}
+	]
+}
