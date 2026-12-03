@@ -481,7 +481,6 @@ function prepare(cat) {
 			else if (known.length) stats.states = Math.max(...known);
 		}
 		i._stats = stats;
-		i._computed = !!computedStats(i);
 		i._reqSets = i.files.map(f => f.requires);
 		i._medals = {};
 		for (const p of i.properties) { const medal = isReference(p) ? p.reference.medal : "none"; i._medals[medal] = (i._medals[medal] || 0) + 1; }
@@ -752,8 +751,8 @@ function charsHelpHtml() {
 	const typesOf = f => f.types ? "Only " + [...new Set(f.types.map(typeName))].join(", ") : "All model types";
 	return `<section class="panel chars-help" id="chars-help"${S.charsHelp ? "" : " hidden"} aria-label="What the characteristics mean">
 		<div class="chars-help-head"><h2>Characteristics</h2><button type="button" class="linkbutton" id="chars-help-close">Close</button></div>
-		<p class="sub">Structural properties of each instance's built model. They are computed with <code>compute_characteristics.py</code> (Storm 2.0.0 through stormpy) and help to find instances that are large, have many end components, are stiff or converge slowly.
-		<span class="muted">—</span> means not computed (the instance was too large or has not been analysed yet), <span class="na">n/a</span> means the characteristic does not apply to the model type, and * marks a state count from QVBS 1 for an instance that has not been analysed yet.
+		<p class="sub">Structural properties of each instance's built model. They are computed with Storm 2.0.0 (through stormpy) and help to find instances that are large, have many end components, are stiff or converge slowly.
+		<span class="muted">—</span> means not computed (the instance was too large or has not been analysed yet) and <span class="na">n/a</span> means the characteristic does not apply to the model type.
 		Show or hide columns with <em>Columns</em>; filter on value ranges in the filter panel.</p>
 		<p class="sub">Several characteristics follow studies of what makes convergence slow: in random graphs and small Markov chains, the number of states hardly mattered, while distances (diameter, radius, average distance) and the second-largest eigenvalue (here: the relaxation time) did
 		(<a href="https://purl.utwente.nl/essays/91521">Huynh 2022</a>, <a href="https://purl.utwente.nl/essays/94341">Doychev 2023</a>; see also <a href="https://purl.utwente.nl/essays/100962">Adam 2024</a> and <a href="https://purl.utwente.nl/essays/105141">van der Most 2025</a> on graph entropy and structural metrics).</p>
@@ -797,7 +796,7 @@ function renderRanges() {
 				<input type="text" inputmode="decimal" data-range="${f.key}" data-side="max" placeholder="max" value="${esc(r.maxText || "")}" aria-label="${esc(f.label)} at most"></div>`;
 		}).join("")}</div>` : "";
 		}).join("")}
-		<p class="sub">${S.filters.type.size ? "Only characteristics that apply to the selected model types are listed. " : "Select model types to see only the characteristics that apply to them. "}Instances without the characteristic are hidden when its range is set. Characteristics come from <code>compute_characteristics.py</code>; instances that were not analysed only have a state count.</p>
+		<p class="sub">${S.filters.type.size ? "Only characteristics that apply to the selected model types are listed. " : "Select model types to see only the characteristics that apply to them. "}Instances without the characteristic are hidden when its range is set. Characteristics are computed with Storm 2.0.0; instances that were not analysed only have a state count.</p>
 	</details>`;
 }
 
@@ -1007,7 +1006,7 @@ function renderInstanceTable() {
 	const visible = new Set(visibleStatFields().map(f => f.key));
 	const cols = S.cols.filter(k => visible.has(k)).map(k => STAT_BY_KEY[k]);
 	const cell = (f, i) => statApplies(f, i.formalism)
-		? `${fmtStat(f, i._stats[f.key])}${f.key === "states" && !i._computed && i._stats.states !== undefined ? `<span class="sub" title="Earlier state count; not analysed with compute_characteristics.py"> *</span>` : ""}`
+		? fmtStat(f, i._stats[f.key])
 		: `<span class="na" title="${esc(f.label)} does not apply to ${esc(typeName(i.formalism))}s">n/a</span>`;
 	const body = rows.map(i => {
 		const m = S.modelById[i.model];
@@ -1024,7 +1023,7 @@ function renderInstanceTable() {
 		<thead><tr>${th("id", "Instance")}${th("type", "Type")}${cols.map(f => th(f.key, esc(f.label), "num", f.desc + appliesNote(f))).join("")}${th("refs", "Reference results")}</tr></thead>
 		<tbody>${body || `<tr><td colspan="${cols.length + 3}" class="muted">No instances match these filters.</td></tr>`}</tbody>`;
 	const shown = new Set(rows.map(i => i.model));
-	document.getElementById("result-count").innerHTML = `${rows.length} of ${S.cat.instances.length} instances <span class="sub">(${shown.size} models; * = state count from QVBS 1, not yet analysed)</span>`;
+	document.getElementById("result-count").innerHTML = `${rows.length} of ${S.cat.instances.length} instances <span class="sub">(${shown.size} models)</span>`;
 }
 
 function renderTable() {
@@ -1332,7 +1331,7 @@ function instancesTable(m, full) {
 		// The computed count, as under Structure; without one, the counts given by the model's sources, one per tool.
 		const comp = computedStats(inst);
 		const shown = comp && comp.states !== undefined ? [comp] : (inst.characteristics || []).filter(s => s.states !== undefined);
-		const states = shown.map(s => `<div class="nowrap" title="${esc(s.note || s.tool)}">${fmtCount(s.states)}${shown.length > 1 ? ` <span class="sub">${esc(s.tool)}</span>` : ""}</div>`).join("") || `<span class="muted">—</span>`;
+		const states = shown.map(s => `<div class="nowrap" title="${s.states === "∞" ? "∞" : s.states.toLocaleString("en-US")}">${fmtCount(s.states)}${shown.length > 1 ? ` <span class="sub">${esc(s.tool)}</span>` : ""}</div>`).join("") || `<span class="muted">—</span>`;
 		const st = inst._stats && inst._stats.states;
 		return `<tr class="instance-row" data-id="${esc(inst.id)}" data-states="${st === "∞" ? "Infinity" : st === undefined ? "" : esc(String(st))}" tabindex="0" aria-expanded="false">
 			<td class="mono nowrap">${esc(inst.id)}${janiFilesOf(full.instances.find(i => i.id === inst.id) || { files: [] }, full).length ? ` <button type="button" class="jb-open" data-build="${esc(inst.id)}" title="Build one ready-to-run JANI file for this instance">Build JANI</button>` : ""}${umbLinks(inst)}</td><td>${fmtParams(inst.parameters)}</td><td class="num">${states}</td>${cells}</tr>`;
@@ -1462,7 +1461,7 @@ function statsGridHtml(inst) {
 		${rewardRangesHtml(comp["reward-ranges"])}
 		<p class="sub">Computed with ${esc(comp.tool)} (${esc(comp.version || "")}) on ${esc(comp.date || "")}.${comp.sccs === undefined ? " Component and graph analyses were skipped because the state space is too large." : ""}</p>`;
 	} else {
-		html += `<p class="sub">Not yet analysed with <code>compute_characteristics.py</code>.</p>`;
+		html += `<p class="sub">Not analysed yet.</p>`;
 	}
 	if (others.length) {
 		html += `<p class="sub">Earlier state counts: ${others.map(s => `${s.states === undefined ? "—" : fmtCount(s.states)} (${esc(s.note || s.tool)})`).join(", ")}.</p>`;
