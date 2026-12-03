@@ -176,12 +176,46 @@ def value_as_float(v):
 	return None
 
 
-def values_agree(a, b, rel_tol=1e-6, abs_tol=1e-12):
-	"""Whether two reference values agree, e.g. a new value and the one it replaces."""
+def fronts_agree(a, b, directions=None, rel_tol=1e-6, abs_tol=1e-12):
+	"""Whether two Pareto fronts (lists of points) can approximate the same achievable set: for every weight vector w
+	(non-negative, summing to 1, coordinates of minimised objectives negated) the largest weighted sum over a and over b
+	differ by at most the tolerance. The fronts of two approximations with absolute precisions e1 and e2 differ by at
+	most e1 + e2 in each such direction, so a larger difference shows that one of them is wrong. Checked for the axes,
+	the pairs of axes and the uniform weights (all weights in {0, 1, 2} up to four objectives)."""
+	if not a or not b or len({len(p) for p in a + b}) != 1:
+		return False
+	d = len(a[0])
+	signs = [-1 if (directions or [])[i:i + 1] == ["min"] else 1 for i in range(d)]
+	if d <= 4:
+		weights = [[]]
+		for _ in range(d):
+			weights = [w + [k] for w in weights for k in (0, 1, 2)]
+		weights = [w for w in weights if any(w)]
+	else:
+		weights = [[int(i == j) for i in range(d)] for j in range(d)] + [[1] * d]
+		weights += [[int(i in (j, k)) for i in range(d)] for j in range(d) for k in range(j + 1, d)]
+	scale = max(1.0, max(abs(x) for p in a + b for x in p))
+	tol = abs_tol + rel_tol * scale
+	for w in weights:
+		total = sum(w)
+		def best(points):
+			return max(sum(wi * si * x for wi, si, x in zip(w, signs, p)) for p in points) / total
+		if abs(best(a) - best(b)) > tol:
+			return False
+	return True
+
+
+def values_agree(a, b, rel_tol=1e-6, abs_tol=1e-12, approximate=False, directions=None):
+	"""Whether two reference values agree, e.g. a new value and the one it replaces. Two exact rationals must be equal
+	unless 'approximate' says that one of them is only exact up to a precision (e.g. Storm's multi-objective queries in
+	exact arithmetic). Pareto fronts are compared with fronts_agree(), using the objectives' directions."""
 	if isinstance(a, bool) or isinstance(b, bool):
 		return a is b
+	pa, pb = isinstance(a, dict) and "points" in a, isinstance(b, dict) and "points" in b
+	if pa or pb:
+		return pa and pb and fronts_agree(a["points"], b["points"], directions, rel_tol, abs_tol)
 	fa, fb = value_as_fraction(a), value_as_fraction(b)
-	if fa is not None and fb is not None:
+	if fa is not None and fb is not None and not approximate:
 		return fa == fb
 	for x, y in ((a, b), (b, a)):
 		if isinstance(x, dict) and "lower" in x:
@@ -201,14 +235,15 @@ def values_agree(a, b, rel_tol=1e-6, abs_tol=1e-12):
 
 
 def looseness(result):
-	"""How far the value may be from the true one: 0 for exact values, the width of an interval, else the largest
-	precision given; infinite without a precision."""
+	"""How far the value may be from the true one: the width of an interval, else the largest precision given (also
+	for exact arithmetic up to a precision, as in multi-objective queries), else 0 for exact values; infinite
+	otherwise."""
 	v = result["value"]
 	if isinstance(v, dict) and "lower" in v:
 		return v["upper"] - v["lower"]
-	if result["method"] == "exact":
-		return 0
-	return max(result.get("precision", {}).values(), default=math.inf)
+	if result.get("precision"):
+		return max(result["precision"].values())
+	return 0 if result["method"] == "exact" else math.inf
 
 
 def best_result(results):

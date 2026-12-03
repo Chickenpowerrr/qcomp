@@ -139,14 +139,14 @@ The **medal** is derived (`qvbs_common.medal_of`):
 
 | medal | when |
 |---|---|
-| **Gold** | `exact` arithmetic, or `interval-safe-rounding` (sound with outward rounding). Both share Gold; the method is shown next to the medal. |
+| **Gold** | `exact` arithmetic, or `interval-safe-rounding` (sound with outward rounding). Both share Gold; the method is shown next to the medal. An `exact` result with a `precision` was computed in exact arithmetic but is only an approximation up to that precision, like Storm's multi-objective numbers and Pareto fronts. |
 | **Silver** | `interval-float`: sound algorithm (interval iteration, sound VI, …) in floating point without safe rounding |
 | **Bronze** | `analytical` or `claimed`: the modeller's claim based on how the model was built |
 | none (shown as a red **Missing** badge) | `iterative-unsound` (value iteration with a convergence criterion), `simulation` or `unknown`: the value is kept and shown in the instance details, but the property counts as having no reference result. Properties without any reference result are counted as Missing too. |
 
 Until 2026-12-01, unsound methods were Bronze and claims had a separate "Claimed" badge outside the medal scale. Claims became Bronze because the website should only vouch for values with some guarantee; the 9 unsound values of that time (storm-pars feasibility witnesses, `resource-gathering`, `sms`) now count as missing.
 
-Each property of an instance has **at most one reference result** (`validate.py` checks this), with one run behind it. Of several candidates the best one is kept (`qvbs_common.best_result`): the higher medal, then the tighter value (exact; else the smaller interval or precision; a value without a precision counts as loose), then the newer one. Until 2026-12-03 a property could have several results, and the catalogue had a `cross-validated` flag for results of different tools that agreed; the 24 properties with two results (QComp 2023 games and POMDPs) kept the best one.
+Each property of an instance has **at most one reference result** (`validate.py` checks this), with one run behind it. Of several candidates the best one is kept (`qvbs_common.best_result`): the higher medal, then the tighter value (the smaller interval or precision, else exact; a value without either counts as loose), then the newer one. Until 2026-12-03 a property could have several results, and the catalogue had a `cross-validated` flag for results of different tools that agreed; the 24 properties with two results (QComp 2023 games and POMDPs) kept the best one.
 
 A result with `needs-review` was classified automatically and should be checked by a maintainer.
 
@@ -154,7 +154,13 @@ A result with `needs-review` was classified automatically and should be checked 
 
 `scripts/compute_references.py` computes reference results with the Storm command line of the pinned image `qvbs-characteristics:2` (Storm 2.0.0):
 - **What:** for each instance, the properties of its local JANI files that have no reference result yet that is at least as good as the one the run gives. By default these are exact values, `storm --exact`, method `exact`, Gold. With `--sound` they are sound floating-point values, `storm --sound --precision 1e-6 --absolute`, method `interval-float` with absolute precision 10⁻⁶, Silver. The sound run is meant for what Storm cannot check exactly, such as time bounds and steady-state properties of CTMCs. An absolute precision of 10⁻⁶ says little about very small values (rare events); there, exact values are needed.
-- **Skipped:** models that Storm cannot check from JANI (PTAs, STAs, hybrid models, POMDPs and parametric models), and multi-objective and Pareto properties.
+- **Skipped:** models that Storm cannot check from JANI (PTAs, STAs, hybrid models, POMDPs and parametric models).
+- **Multi-objective properties** (since 2026-12-03; before, they were skipped):
+  - They are checked with `--multiobjective:precision 1e-6 abs` in both variants, as in the FM 2026 runs.
+  - Achievability queries give true or false. Numerical queries give a number. Trade-off queries give a Pareto front: the points of Storm's "N Pareto optimal points found:" list, one coordinate per objective, as floats.
+  - Numbers and fronts are approximations up to that precision, also with `--exact`. With `--exact` they are computed in exact arithmetic: the points are exactly achievable and the front is within 10⁻⁶ of the true one. They get method `exact` (Gold) with the precision; achievability results get no precision. Storm does not finish with precision 0, even for a model with 272 states.
+  - With `--exact`, Storm 2.0.0 cannot check long-run averages or time bounds in Markov automata in multi-objective queries ("Scheduler extraction is not yet implemented for LP based LRA method"). Those properties fail and are left to `--sound`.
+  - A new front is compared with the earlier one (`qvbs_common.fronts_agree`): for weight vectors over the objectives (minimised ones negated), the largest weighted sums of the two fronts may differ by at most the sum of their precisions. A larger difference is reported as a disagreement.
 - **Runs:** each property of an instance gets a Storm run of its own, so `--timeout` and `--memory` are limits per property; building the state space counts towards them. With `--benchexec`, which is the intended use, BenchExec runs it on cores of its own, limits it and measures time and memory (see "Resources and BenchExec" below).
 - **Storage:**
   - A run that computed a value is stored as a reference run in the model's `results/` folder: `Storm.<exact|sound>[.<sibling>].<parameter values>.<property>.<date>.json` in the QVBS 1 format, with Storm's log beside it.

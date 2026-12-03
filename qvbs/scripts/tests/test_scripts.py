@@ -89,6 +89,21 @@ class FixtureTest(unittest.TestCase):
 		self.assertFalse(values_agree({"lower": 0.1, "upper": 0.2}, 0.3))
 		self.assertTrue(values_agree("∞", "∞"))
 		self.assertFalse(values_agree(True, 1))
+		# rationals that are exact only up to a precision may differ within it
+		self.assertTrue(values_agree({"num": "1", "den": "3", "approx": 1 / 3}, 0.3333336, abs_tol=1e-6, approximate=True))
+
+	def test_fronts_agree(self):
+		front = {"points": [[4, 0], [3.170731724, 0.170731707]]}
+		self.assertTrue(values_agree(front, {"points": [[3.9999995, 0.0], [3.1707319, 0.1707317]]}, abs_tol=2e-6))
+		self.assertTrue(values_agree(front, {"points": [[3.170731724, 0.170731707], [4, 0]]}))  # order does not matter
+		self.assertFalse(values_agree(front, {"points": [[4, 0]]}, abs_tol=2e-6))  # a missing corner
+		self.assertFalse(values_agree(front, {"points": [[4.01, 0], [3.170731724, 0.170731707]]}, abs_tol=2e-6))
+		self.assertFalse(values_agree(front, {"points": [[4, 0, 1]]}))  # other dimension
+		self.assertFalse(values_agree(front, 4))
+		# a minimised objective: the front is the lower-left corner, so a point with more steps is not on it
+		steps = {"points": [[1, 48]]}
+		self.assertTrue(values_agree(steps, {"points": [[1, 48], [0.5, 60]]}, directions=["max", "min"]))
+		self.assertFalse(values_agree(steps, {"points": [[1, 50]]}, abs_tol=1e-6, directions=["max", "min"]))
 
 	# ------------------------------------------------------------ errors are caught
 
@@ -121,6 +136,9 @@ class FixtureTest(unittest.TestCase):
 		exact = {"value": {"num": "1", "den": "2", "approx": 0.5}, "method": "exact", "date": "2019-01-01"}
 		newer = dict(exact, date="2026-12-03")
 		self.assertIs(best_result([pet, exact, newer]), newer)  # the medal first, then the newest
+		up_to = dict(newer, precision={"absolute": 1e-6})  # exact arithmetic, but only up to a precision
+		self.assertIs(best_result([up_to, exact]), exact)
+		self.assertIs(best_result([pet, up_to]), up_to)
 
 	def test_unknown_group(self):
 		self.edit_model("toy", lambda m: m["groups"].append("family:nonexistent"))
@@ -440,6 +458,58 @@ Performance statistics:
 """
 
 
+STORM_MULTI_SOUND = """Model checking property "pareto": multi(R{"withvirus"}max=? [LRA], R{"clean"}max=? [LRA]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 3 Halfspaces:
+   (         0,          1) * x <= 0.170732
+   (  0.205882,          1) * x <= 0.823529
+   (         1,          0) * x <= 4
+
+Overapproximation of achievable values: Polytope with 4 Halfspaces:
+   (         1,          0) * x <= 4
+   (         0,          1) * x <= 0.170732
+
+2 Pareto optimal points found:
+   (          4,           0 )
+   (3.170731724, 0.170731707 )
+
+
+Time for model checking: 0.088s.
+
+Model checking property "qual1": multi(R{"withvirus"}max>=(16 / 5) [LRA], R{"clean"}max>=3/20 [LRA]) ...
+WARN  (SparseMultiObjectivePreprocessor.cpp:312): Optimization direction of formula R{"withvirus"}max>=(16 / 5) [LRA] ignored as the formula also specifies a threshold.
+Result (for initial states): true
+
+Time for model checking: 0.021s.
+
+Model checking property "quant": multi(R{"withvirus"}max=? [LRA], R{"clean"}max>=3/20 [LRA]) ...
+Result (for initial states): 3.271428639
+Time for model checking: 0.070s.
+"""
+
+STORM_MULTI_EXACT = """Model checking property "multi_neg": multi(Pmax=? [F ("finished" & (!"agree"))], R{"steps"}max=? [F "finished"]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 3 Halfspaces:
+   (         0,          1) * x <= 75
+   (         1,          0) * x <= 13/120
+
+2 Pareto optimal points found:
+   (              13/120,                258/5 ) approx.    (0.1083333333,        51.6 )
+   (                   0,                   75 ) approx.    (          0,          75 )
+
+
+Time for model checking: 0.219s.
+
+Model checking property "multi_pos": multi(Pmax>=1 [F "done"], R{"time"}min=? [F "done"]) ...
+Result (for initial states): 1305734337235823384456589/9444732965739290427392 (approx. 138.2500005)
+Time for model checking: 0.234s.
+
+Model checking property "lra": multi(R{"a"}max=? [LRA], R{"b"}max=? [LRA]) ...
+ERROR (SparseNondeterministicInfiniteHorizonHelper.cpp:111): Scheduler generation not supported for the chosen LRA method. Try value-iteration.
+ERROR (model-handling-main-cli.h:230): Property is unsupported by selected engine/settings.
+"""
+
+
 class ReferencesTest(unittest.TestCase):
 	"""compute_references.py: reading Storm's output, naming runs and adding results."""
 
@@ -464,6 +534,19 @@ class ReferencesTest(unittest.TestCase):
 		self.assertEqual(out["results"]["p2"], {"error": "Property is unsupported by selected engine/settings."})
 		self.assertEqual(out["results"]["p4"]["value"]["den"], "125000")
 		self.assertEqual(out["results"]["p5"]["value"], 1)
+
+	def test_parse_storm_multi_objective(self):
+		import compute_references as cr
+		out = cr.parse_storm(STORM_MULTI_SOUND, False)["results"]
+		self.assertEqual(out["pareto"], {"value": {"points": [[4.0, 0.0], [3.170731724, 0.170731707]]}, "time": 0.088})
+		self.assertEqual(out["qual1"]["value"], True)
+		self.assertEqual(out["quant"]["value"], 3.271428639)
+		out = cr.parse_storm(STORM_MULTI_EXACT, True)["results"]
+		self.assertEqual(out["multi_neg"]["value"], {"points": [[13 / 120, 51.6], [0.0, 75.0]]})
+		self.assertEqual(out["multi_pos"]["value"]["den"], "9444732965739290427392")
+		self.assertIn("Scheduler generation not supported", out["lra"]["error"])
+		with self.assertRaises(ValueError):
+			cr.pareto_points("1 Pareto optimal points found:\n   (0.5, 1)\n", True)  # not exact
 
 	def test_failures_retried_with_larger_limits(self):
 		import argparse
@@ -497,7 +580,8 @@ class ReferencesTest(unittest.TestCase):
 			"instances": [{"id": "m.1", "parameters": {}, "files": ["m.jani"], "reference-results": []}]}
 		args = cr.argparse.Namespace(instance_set=set(), property_set=set(), max_states=1e8, older_than=None,
 			retry_failed=False, variant="exact", timeout=60, memory="1g")
-		self.assertEqual([(j[1], j[2]) for j in cr.jobs_of(model, args, {})], [("m.jani", ["p1"]), ("m.jani", ["p2"])])
+		self.assertEqual([(j[1], j[2]) for j in cr.jobs_of(model, args, {})], [("m.jani", ["p1"]), ("m.jani", ["p2"]),
+			("m.jani", ["mo"])])
 
 	def test_add_results(self):
 		import compute_references as cr
@@ -520,12 +604,34 @@ class ReferencesTest(unittest.TestCase):
 		self.assertEqual([r["property"] for r in inst["reference-results"]], ["p1", "p2", "p3", "p4"])
 		self.assertTrue(all(r["run"] == "results/new.json" for r in inst["reference-results"][:3]))
 		# a sound value agrees with an exact one within its precision
-		self.assertTrue(cr.agree(0.3333336, "interval-float", third))
+		self.assertTrue(cr.agree({"value": 0.3333336, "precision": cr.SOUND_PRECISION}, third))
 		# a worse value is not kept, and its run is not needed
 		found, unused = cr.add_results(model, inst, "sound.json", "sound", "2026-12-04", "storm ...", "2.0.0", {"p4": 0.7500001})
 		self.assertEqual((found, unused), ([], ["results/sound.json"]))
 		self.assertEqual(inst["reference-results"][3]["value"], 0.75)
 		self.assertEqual([r["file"] for r in model["runs"]], ["results/old.json", "results/new.json"])
+
+	def test_add_multi_objective_results(self):
+		import compute_references as cr
+		silver = {"property": "front", "value": {"points": [[1, 48.0000004]]}, "method": "interval-float",
+			"precision": {"absolute": 1e-6}, "run": "results/fm.json"}
+		inst = {"id": "m.1", "reference-results": [silver,
+			{"property": "num", "value": 138.250001, "method": "interval-float", "precision": {"absolute": 1e-6}}]}
+		model = {"properties": [{"name": "front", "type": "multi-objective", "objectives": [{"direction": "max"},
+			{"direction": "min"}]}, {"name": "num", "type": "multi-objective"}, {"name": "ach", "type": "multi-objective"}],
+			"instances": [inst], "runs": []}
+		values = {"front": {"points": [[1.0, 48.0]]}, "num": {"num": "553", "den": "4", "approx": 138.25}, "ach": True}
+		found, unused = cr.add_results(model, inst, "new.json", "exact", "2026-12-03", "storm ...", "2.0.0", values)
+		self.assertEqual((found, unused), ([], ["results/fm.json"]))
+		results = {r["property"]: r for r in inst["reference-results"]}
+		# exact arithmetic, but numbers and fronts only up to the precision; achievability is exact
+		self.assertEqual([(results[p]["method"], results[p].get("precision")) for p in ("front", "num", "ach")],
+			[("exact", {"absolute": 1e-6}), ("exact", {"absolute": 1e-6}), ("exact", None)])
+		# a front that misses a corner by more than the precisions is reported
+		found, _ = cr.add_results(model, inst, "sound.json", "sound", "2026-12-04", "storm ...", "2.0.0",
+			{"front": {"points": [[1.0, 48.1]]}})
+		self.assertEqual(len(found), 1)
+		self.assertIn("a front of 1 points", found[0])
 
 
 @unittest.skipUnless(os.path.isdir(os.path.join(QVBS_ROOT, "models")), "no migrated data")

@@ -10,8 +10,14 @@ good as the one this run gives:
 - by default exact values, with 'storm --exact' (method exact: Gold);
 - with --sound, sound values in floating point, with 'storm --sound --precision 1e-6 --absolute' (method
   interval-float: Silver), e.g. for properties that Storm cannot check exactly, such as time bounds in CTMCs.
-Models Storm cannot check (PTAs, STAs, hybrid models, POMDPs, parametric models) and multi-objective and Pareto
-properties are skipped. Each property gets a Storm run of its own, so --timeout and --memory are limits per property
+Models Storm cannot check (PTAs, STAs, hybrid models, POMDPs, parametric models) are skipped.
+Multi-objective properties (type multi-objective or pareto) are checked with '--multiobjective:precision 1e-6 abs', in
+both variants. Their values are true/false for achievability queries, a number for numerical queries and a Pareto front
+{"points": [...]} for trade-off queries, read from Storm's "N Pareto optimal points found:" list (one coordinate per
+objective). Numbers and Pareto fronts are approximations up to that precision, also with --exact: there they are computed
+in exact arithmetic (method exact, Gold) and get the precision, so a result that is only approximate says so; Storm does
+not finish with precision 0. With --exact, Storm cannot check long-run averages or time bounds in Markov automata in
+multi-objective queries; those fail and are left to --sound. Each property gets a Storm run of its own, so --timeout and --memory are limits per property
 (building the state space included). With --benchexec (the intended use, on the server) BenchExec runs it on CPU
 cores of its own, limits it (--timeout CPU seconds, --memory without swap) and measures time and memory.
 
@@ -34,6 +40,7 @@ Requires Docker and the image qvbs-characteristics:2 (see compute_characteristic
 import argparse
 import concurrent.futures
 import datetime
+import math
 import os
 import re
 import shlex
@@ -50,7 +57,9 @@ import build_catalogue
 IMAGE = "qvbs-characteristics:2"  # movesrwth/stormpy:2.0.0 (with the Storm command line) + BenchExec
 MARKER = "compute_references.py"
 SUPPORTED = {"dtmc", "ctmc", "mdp", "ma", "tsg"}
-SKIPPED_TYPES = {"multi-objective", "pareto"}
+MULTI_TYPES = {"multi-objective", "pareto"}
+MULTI_OPTIONS = ["--multiobjective:precision", "1e-6", "abs"]
+MULTI_PRECISION = {"absolute": 1e-6}
 VARIANTS = {  # variant: (Storm options, method)
 	"exact": (["--exact"], "exact"),
 	"sound": (["--sound", "--precision", "1e-6", "--absolute"], "interval-float"),
@@ -81,6 +90,32 @@ def storm_value(text, exact):
 	return value
 
 
+def storm_number(text, exact):
+	"""One coordinate of a Pareto point as a float; with 'exact', Storm prints it as a rational."""
+	token = text.strip()
+	if re.fullmatch(r"-?\d+(/\d+)?", token):
+		return float(Fraction(token))
+	if exact:
+		raise ValueError("not an exact coordinate: %s" % token)
+	value = float(token)
+	if math.isinf(value) or math.isnan(value):
+		raise ValueError("cannot store the coordinate %s" % token)
+	return value
+
+
+def pareto_points(body, exact):
+	"""The points of Storm's "N Pareto optimal points found:" list, as {"points": [[...], ...]}, or None if there is
+	none. Each line is "( x, y )", with exact runs followed by "approx. ( ... )"."""
+	match = re.search(r"^(\d+) Pareto optimal points found:[ \t]*\n((?:[ \t]*\(.*\n?)*)", body, re.M)
+	if not match:
+		return None
+	points = [[storm_number(x, exact) for x in re.match(r"\s*\(([^)]*)\)", line).group(1).split(",")]
+		for line in match.group(2).splitlines() if line.strip()]
+	if len(points) != int(match.group(1)):
+		raise ValueError("expected %s Pareto points, read %d" % (match.group(1), len(points)))
+	return {"points": points}
+
+
 def parse_storm(text, exact):
 	"""Storm's output (with --timemem) as a dict: version, states, transitions, choices, build-time, walltime, memory
 	(bytes) and results: {property: {"value": v, "time": s} or {"error": message}} for every property it started."""
@@ -99,7 +134,8 @@ def parse_storm(text, exact):
 		error = re.search(r"^ERROR \([^)]*\): (.*)$", body, re.M)
 		if result:
 			try:
-				out["results"][name] = {"value": storm_value(result.group(1), exact),
+				points = pareto_points(body, exact)
+				out["results"][name] = {"value": points if points else storm_value(result.group(1), exact),
 					"time": float(re.search(r"^Time for model checking: ([\d.]+)s", body, re.M).group(1))}
 			except (ValueError, AttributeError) as e:
 				out["results"][name] = {"error": str(e)}
@@ -155,7 +191,7 @@ def jobs_of(model, args, failures):
 		if states is not None and states > args.max_states:
 			continue
 		for prop in types:
-			if types[prop] in SKIPPED_TYPES or (args.property_set and prop not in args.property_set):
+			if args.property_set and prop not in args.property_set:
 				continue
 			files = local_files(model, inst, ("jani",), prop)
 			if files and wanted(model, inst, prop, args, failures):
@@ -203,6 +239,24 @@ def run_record(model, inst, jani, variant, date, command, parsed, measured, syst
 	return run
 
 
+def is_multi(model, prop):
+	return any(p["name"] == prop and p["type"] in MULTI_TYPES for p in model.get("properties", []))
+
+
+def directions(model, prop):
+	"""The optimisation direction of each objective of a multi-objective property, in the order of its points."""
+	q = next((p for p in model.get("properties", []) if p["name"] == prop), {})
+	return [o.get("direction") for o in q.get("objectives", [])]
+
+
+def result_precision(variant, multi, value):
+	"""The precision of a computed value: that of multi-objective numbers and Pareto fronts (also in exact arithmetic),
+	else that of the sound variant; None for exact values."""
+	if multi and not isinstance(value, bool):
+		return dict(MULTI_PRECISION)
+	return dict(SOUND_PRECISION) if variant == "sound" else None
+
+
 def add_results(model, inst, run_file, variant, date, command, version, values):
 	"""Add the computed values ({property: value}) to the instance. Each property keeps one reference result,
 	best_result() of the new and the earlier one: normally the new one, which wanted() only computes when nothing at
@@ -213,13 +267,14 @@ def add_results(model, inst, run_file, variant, date, command, version, values):
 	disagreements, dropped = [], set()
 	for prop, value in values.items():
 		earlier = [r for r in results if r["property"] == prop]
+		entry = {"property": prop, "value": value, "method": method}
+		precision = result_precision(variant, is_multi(model, prop), value)
+		if precision:
+			entry["precision"] = precision
 		for r in earlier:
-			if not agree(value, method, r):
+			if not agree(entry, r, directions(model, prop)):
 				disagreements.append("`%s` %s: %s gives %s, %s (%s, %s) gives %s" % (inst["id"], prop, variant, short(value),
 					r.get("tool", {}).get("name", "?"), r["method"], r.get("date", "?"), short(r["value"])))
-		entry = {"property": prop, "value": value, "method": method}
-		if variant == "sound":
-			entry["precision"] = dict(SOUND_PRECISION)
 		entry.update({"tool": {"name": "Storm", "version": version, "variant": [variant], "command": command},
 			"date": date, "run": run, "note": MARKER})
 		keep = best_result([entry] + earlier)
@@ -236,15 +291,18 @@ def add_results(model, inst, run_file, variant, date, command, version, values):
 	return disagreements, unused
 
 
-def agree(value, method, other):
-	"""Whether a new value agrees with another reference result, within the precision of either."""
-	slack = [SOUND_PRECISION] if method == "interval-float" else []
-	slack += [other["precision"]] if "precision" in other else []
-	return values_agree(value, other["value"], rel_tol=max([1e-6] + [p.get("relative", 0) for p in slack]),
-		abs_tol=max([1e-12] + [p.get("absolute", 0) for p in slack]))
+def agree(entry, other, objective_directions=None):
+	"""Whether a new result agrees with another reference result: within the sum of their precisions, since each may
+	be that far from the true value."""
+	slack = [r["precision"] for r in (entry, other) if r.get("precision")]
+	return values_agree(entry["value"], other["value"], rel_tol=max([1e-6] + [p.get("relative", 0) for p in slack]),
+		abs_tol=max(1e-12, sum(p.get("absolute", 0) for p in slack)), approximate=bool(slack),
+		directions=objective_directions)
 
 
 def short(value):
+	if isinstance(value, dict) and "points" in value:
+		return "a front of %d points" % len(value["points"])
 	if isinstance(value, dict) and "approx" in value:
 		return "%.10g (exact)" % value["approx"]
 	return str(value)
@@ -326,7 +384,7 @@ def main(argv=None):
 		mdir = os.path.join(QVBS_ROOT, "models", mid)
 		consts = constant_string(models[mid], inst)
 		storm = ["storm", "--jani", jani, "--janiproperty", ",".join(props)] + (["--constants", consts] if consts else [])
-		storm += VARIANTS[args.variant][0] + ["--timemem"]
+		storm += VARIANTS[args.variant][0] + (MULTI_OPTIONS if any(is_multi(models[mid], q) for q in props) else []) + ["--timemem"]
 		command = shlex.join(storm)
 		p, failure = run_in_docker(IMAGE, ["sh", "-c", "cd /model && " + command], {mdir: "/model:ro"}, args.memory,
 			args.timeout, args.pool)
