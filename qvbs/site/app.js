@@ -155,6 +155,121 @@ const PTYPES = {
 	MO: "Multi-objective", LTL: "LTL",
 };
 
+/* The Property types filter, over the property shapes in the catalogue (scripts/property_shapes.py). Each measure is a
+ * chip; its rows of sub-chips narrow it down along one dimension of the shape. Chip values: "P", "P:time", and for the
+ * objectives of multi-objective properties "MO:E", "MO:E:total". */
+const MEASURE_ABBREV = { probability: "P", expectation: "E", "long-run": "S", ltl: "LTL", "multi-objective": "MO" };
+const PROP_FILTER = {
+	P: { label: "Probability", title: "Probability of reaching a target or of a path formula (P in the tables)", rows: {
+		bounds: { label: "Bound", values: s => s.bounds || ["unbounded"], chips: {
+			unbounded: ["Unbounded", "No bound on time, steps or reward"],
+			time: ["Time-bounded", "Within a time bound"], step: ["Step-bounded", "Within a number of steps"],
+			reward: ["Reward-bounded", "Within a bound on an accumulated reward"] } } } },
+	E: { label: "Expected reward", title: "Expected accumulated reward, time or number of steps (E in the tables)", rows: {
+		horizon: { label: "Reward", values: s => [s.horizon], chips: {
+			reach: ["Reachability", "Reachability reward: accumulated until a target is reached"],
+			total: ["Total", "Total reward: accumulated over the whole run, without a target"],
+			cumulative: ["Cumulative", "Cumulative reward: accumulated up to a time or step bound"],
+			instant: ["Instantaneous", "Instantaneous reward: the reward at a time or step instant"] } } } },
+	S: { label: "Long-run average", title: "Long-run average reward or steady-state probability (S in the tables)", rows: {} },
+	LTL: { label: "LTL", title: "Probability of an LTL formula", rows: {} },
+	MO: { label: "Multi-objective", title: "Several objectives at once (MO in the tables)", rows: {
+		query: { label: "Query", values: s => [s.query], chips: {
+			pareto: ["Pareto", "Pareto query: the Pareto front, the optimal tradeoffs between two or more optimised objectives"],
+			numerical: ["Numerical", "Numerical query: the optimum of one objective while the others meet their bounds"],
+			achievability: ["Achievability", "Achievability query: whether one strategy meets the bounds of all objectives (yes or no)"] } },
+		objectives: { label: "Objectives", objectives: ["P", "E", "S"] } } },
+};
+
+/* All filter values a shape has: its measure, its value in every row, and those of its objectives. */
+function shapeTokens(shape, prefix = "") {
+	const top = prefix + MEASURE_ABBREV[shape.measure];
+	const out = [top];
+	for (const [rk, row] of Object.entries(PROP_FILTER[MEASURE_ABBREV[shape.measure]].rows)) {
+		if (row.objectives) for (const o of shape.objectives || []) out.push(...shapeTokens(o, top + ":"));
+		else for (const v of row.values(shape)) if (v) out.push(top + ":" + v);
+	}
+	return out;
+}
+
+/* Whether a shape fits the selection. A selected measure takes all its properties; otherwise every row with selected
+ * chips must fit: "uses" mode, the shape has a selected value in that row (an objective of a selected kind);
+ * "only" mode, all its values in that row are selected (all objectives fit). Rows combine with "and". */
+function shapeMatches(shape, sel, only, prefix = "") {
+	const M = MEASURE_ABBREV[shape.measure], top = prefix + M;
+	if (!M) return false;
+	if (sel.has(top)) return true;
+	let constrained = false;
+	for (const [rk, row] of Object.entries(PROP_FILTER[M].rows)) {
+		if (row.objectives) {
+			if (![...sel].some(v => row.objectives.some(o => v === top + ":" + o || v.startsWith(top + ":" + o + ":")))) continue;
+			const objs = shape.objectives || [];
+			const fits = o => shapeMatches(o, sel, only, top + ":");
+			if (!(only ? objs.length && objs.every(fits) : objs.some(fits))) return false;
+		} else {
+			const chosen = Object.keys(row.chips).filter(c => sel.has(top + ":" + c));
+			if (!chosen.length) continue;
+			const have = row.values(shape);
+			if (!(only ? have.every(v => chosen.includes(v)) : have.some(v => chosen.includes(v)))) return false;
+		}
+		constrained = true;
+	}
+	return constrained;
+}
+
+/* Whether a model fits the Property types filter: "uses", some property fits; "only", all properties fit. */
+function propMatch(m, sel, mode) {
+	if (!sel.size) return true;
+	return mode === "only" ? m._shapes.length > 0 && m._shapes.every(s => shapeMatches(s, sel, true)) : m._shapes.some(s => shapeMatches(s, sel, false));
+}
+
+/* The chips of the Property types filter as a tree for facetHtml; 'row' names the row a chip is in ("MO|query"). */
+function propFilterOptions(used) {
+	const out = [];
+	const add = (abbrev, prefix, parent, row, section) => {
+		const def = PROP_FILTER[abbrev], top = prefix + abbrev;
+		if (!used.has(top)) return;
+		out.push({ value: top, label: def.label, title: def.title, parent, row, section });
+		for (const [rk, r] of Object.entries(def.rows)) {
+			if (r.objectives) for (const o of r.objectives) add(o, top + ":", top, top + "|" + rk, r.label);
+			else for (const [c, [label, title]] of Object.entries(r.chips)) {
+				if (used.has(top + ":" + c)) out.push({ value: top + ":" + c, label, title, parent: top, row: top + "|" + rk, section: r.label });
+			}
+		}
+	};
+	for (const k of Object.keys(PROP_FILTER)) add(k, "", null, null, undefined);
+	return out;
+}
+
+/* Old chip values (QVBS 2 before property shapes) in links. */
+const LEGACY_PROP = { Pb: ["P:time", "P:step", "P:reward"], Eb: ["E:cumulative"], Ei: ["E:instant"] };
+
+const HORIZON_TEXT = { reach: "reachability", total: "total", cumulative: "cumulative", instant: "instantaneous" };
+const QUERY_TEXT = { threshold: "threshold", pareto: "Pareto query", numerical: "numerical query", achievability: "achievability query",
+	"solution-function": "solution function", feasibility: "feasibility", verification: "verification" };
+
+/* A bound such as "> 5e-08" with powers of ten written out: "> 5·10⁻⁸". */
+function boundText(b) {
+	const sup = t => [...t].map(c => "⁰¹²³⁴⁵⁶⁷⁸⁹"["0123456789".indexOf(c)] || (c === "-" ? "⁻" : "")).join("");
+	return b.replace(/(\d+(?:\.\d+)?)e([+-]?)0*(\d+)/g, (all, m, sign, e) => `${m === "1" ? "" : m + "·"}10${sup((sign === "-" ? "-" : "") + e)}`);
+}
+
+/* A shape in words, e.g. "max probability, time-bounded". */
+function shapeText(s) {
+	if (s.measure === "multi-objective") {
+		const n = (s.objectives || []).length;
+		return [QUERY_TEXT[s.query] || "multi-objective", n ? `${n} objectives` : ""].filter(Boolean).join(" with ");
+	}
+	// Literature names: "max expected reachability reward", "time-bounded probability", "long-run average".
+	const what = { probability: "probability", expectation: `expected ${s.horizon ? HORIZON_TEXT[s.horizon] + " " : ""}reward`, "long-run": "long-run average", ltl: "LTL probability" }[s.measure];
+	const bits = [[s.opt, what].filter(Boolean).join(" ")];
+	if (s.bounds) bits.push(s.bounds.join("/") + "-bounded");
+	// A threshold query asks whether the value meets the bound; an objective with a bound is a constraint.
+	if (s.bound) bits.push((s.query ? "threshold " : "constraint ") + boundText(s.bound));
+	if (s.query && s.query !== "value" && !(s.query === "threshold" && s.bound)) bits.push(QUERY_TEXT[s.query] || s.query);
+	return bits.join(", ");
+}
+
 // ------------------------------------------------------------ state
 
 const S = {
@@ -262,6 +377,20 @@ function fmtValue(v) {
 	if ("points" in v) return `Pareto curve (${v.points.length} ${v.points.length === 1 ? "point" : "points"})`;
 	if ("function" in v) return v.function.length <= 40 ? `<span class="mono">${esc(v.function)}</span>` : `rational function (${v.function.length} chars)`;
 	return esc(JSON.stringify(v));
+}
+
+/* A row of the property table of a model page: type and shape, description, objectives and extras. */
+function propertyRow(p, shape) {
+	const objs = (p.objectives || []).map((o, k) => {
+		const so = shape && shape.objectives && shape.objectives[k];
+		const name = o.property ? `<code>${esc(o.property)}</code>` : esc(o.description || "");
+		const how = so ? shapeText(so) : o.direction ? (o.direction === "max" ? "maximise" : "minimise") : "";
+		return `<li>${name}${how ? ` <span class="muted">${esc(how)}</span>` : ""}${o.bound ? " " + esc(o.bound) : ""}</li>`;
+	});
+	const fromType = shape && shape.source === "type" ? " (from the type: no JANI file has this property)" : "";
+	return `<tr><td><code>${esc(p.name)}</code></td>
+		<td><span class="ptype" title="${esc(PTYPES[ptypeAbbrev(p.type)])}">${ptypeAbbrev(p.type)}</span> <span class="sub nowrap">${esc(p.type)}</span>${shape ? `<div class="sub" title="What the property asks${esc(fromType)}">${esc(shapeText(shape))}</div>` : ""}</td>
+		<td>${formatText(p.description)}${objs.length ? `<div class="sub">Objectives:</div><ul class="objectives sub">${objs.join("")}</ul>` : ""}${propertyExtras(p)}</td></tr>`;
 }
 
 const QUERY_NAMES = { "solution-function": "Solution function", feasibility: "Feasibility", verification: "Verification" };
@@ -419,7 +548,9 @@ function fmtStatesRange(m) {
 }
 
 async function fetchJson(path) {
-	const r = await fetch(path);
+	// "no-cache": always ask the server whether the file changed (a cheap 304 if not). Servers without Cache-Control
+	// headers otherwise let browsers reuse an old model.json for weeks.
+	const r = await fetch(path, { cache: "no-cache" });
 	if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
 	return r.json();
 }
@@ -452,6 +583,7 @@ function prepare(cat) {
 			}
 		}
 		for (const p of m.properties) { const a = ptypeAbbrev(p.type); ptypes[a] = (ptypes[a] || 0) + 1; }
+		const shapes = m.properties.map(p => p.shape).filter(s => s && MEASURE_ABBREV[s.measure]);
 		const structure = {};
 		for (const i of insts) {
 			const c = computedStats(i);
@@ -462,7 +594,7 @@ function prepare(cat) {
 			if (c["max-scc-size"] > 1e4) structure["large-scc"] = true;
 		}
 		const search = [m.id, m.name, m.notes, m.challenge, m.original, m.formalism, ...m.groups.map(groupName)].filter(Boolean).join(" ").toLowerCase();
-		return Object.assign({}, m, { _insts: insts, _min: min, _max: max, _inf: inf, _medals: medals, _refs: refs, _props: props, _ptypes: ptypes, _structure: structure, _search: search });
+		return Object.assign({}, m, { _insts: insts, _min: min, _max: max, _inf: inf, _medals: medals, _refs: refs, _props: props, _ptypes: ptypes, _shapes: shapes, _shapeTokens: new Set(shapes.flatMap(s => shapeTokens(s))), _structure: structure, _search: search });
 	});
 	for (const m of S.models) {
 		S.modelById[m.id] = m;
@@ -548,6 +680,7 @@ function readFilters() {
 	const p = new URLSearchParams(location.search);
 	const set = k => new Set((p.get(k) || "").split(",").filter(Boolean));
 	S.filters = { q: p.get("q") || "", type: set("type"), prop: set("prop"), req: set("req"), medal: set("medal"), struct: set("struct"), g: set("g"), ranges: {} };
+	for (const [old, now] of Object.entries(LEGACY_PROP)) if (S.filters.prop.delete(old)) now.forEach(v => S.filters.prop.add(v));
 	S.modes = Object.fromEntries(MODE_FACETS.map(f => [f, p.get(f + "mode") === "only" ? "only" : "uses"]));
 	for (const f of STAT_FIELDS) {
 		const lo = parseBound(p.get("min." + f.key)), hi = parseBound(p.get("max." + f.key));
@@ -606,7 +739,7 @@ function matches(m, skip) {
 		for (const term of F.q.toLowerCase().split(/\s+/).filter(Boolean)) if (!m._search.includes(term)) return false;
 	}
 	if (skip !== "type" && F.type.size && !F.type.has(m.formalism)) return false;
-	if (skip !== "prop" && !setMatch(Object.keys(m._ptypes), F.prop, S.modes.prop)) return false;
+	if (skip !== "prop" && !propMatch(m, F.prop, S.modes.prop)) return false;
 	if (perModel && skip !== "medal" && !setMatch(Object.keys(m._medals), F.medal, S.modes.medal)) return false;
 	if (perModel && skip !== "req" && !reqMatch(m._reqSets, F.req, S.modes.req)) return false;
 	if (perModel && skip !== "struct" && F.struct.size && ![...F.struct].some(x => m._structure[x])) return false;
@@ -902,8 +1035,15 @@ function facetHtml(title, facet, options, open = true, extra = "") {
 		const ch = kids(o.value);
 		if (!ch.length) return chip(o);
 		const open = S.subgroups[o.value] ?? below(o).some(c => selected.has(c.value));
-		const toggle = `<button type="button" class="subtoggle" data-subgroups="${esc(o.value)}" aria-expanded="${open}" title="${open ? "Hide" : "Show"} the ${ch.length} parts of ${esc(o.label)}">${open ? "−" : "+" + ch.length}</button>`;
-		return `<span class="chip-tree">${chip(o)}${toggle}</span>${open ? `<div class="chips sub">${tree(ch)}</div>` : ""}`;
+		const what = ch.some(c => c.section) ? "ways to narrow down" : "parts of";
+		const toggle = `<button type="button" class="subtoggle" data-subgroups="${esc(o.value)}" aria-expanded="${open}" title="${open ? "Hide" : "Show"} the ${ch.length} ${what} ${esc(o.label)}">${open ? "−" : "+" + ch.length}</button>`;
+		// Children with a 'section' form labelled rows (e.g. "Bound", "Accumulated").
+		const rows = [];
+		for (const c of ch) {
+			if (!rows.length || rows[rows.length - 1].name !== c.section) rows.push({ name: c.section, options: [] });
+			rows[rows.length - 1].options.push(c);
+		}
+		return `<span class="chip-tree">${chip(o)}${toggle}</span>${open ? rows.map(r => `<div class="chips sub">${r.name ? `<span class="row-label">${esc(r.name)}</span>` : ""}${tree(r.options)}</div>`).join("") : ""}`;
 	}).join("");
 	const body = options.some(o => "parent" in o) ? `<div class="chips">${tree(kids(null))}</div>`
 		: sections.map(s => `${s.name ? `<div class="facet-sub">${esc(s.name)}</div>` : ""}<div class="chips">${s.options.map(chip).join("")}</div>`).join("");
@@ -938,10 +1078,20 @@ function renderFacets() {
 	const ofModels = S.view === "models" ? "Models" : "Instances of models";
 	// Counts: in "Uses any" mode the matches having that chip; in "Only these" mode the result if that chip were added.
 	const withOpt = (facet, v) => new Set([...S.filters[facet], v]);
-	const ptypes = Object.keys(PTYPES).filter(t => used(m => m._ptypes[t]));
-	html.push(facetHtml("Property types", "prop", ptypes.map(t => ({ value: t, label: t, title: PTYPES[t],
-		test: m => S.modes.prop === "only" ? setMatch(Object.keys(m._ptypes), withOpt("prop", t), "only") : !!m._ptypes[t] })), true,
-		modeHtml("prop", "Has any", `${ofModels} with a property of any selected type`, `${ofModels} whose properties all have a selected type`)));
+	// Counts, "Has any": the models with a property of that kind, within what the other selected rows of the same
+	// measure ask (e.g. Pareto properties with a total-reward objective); "Only these": the result if the chip were added.
+	const propOpts = propFilterOptions(new Set(S.models.flatMap(m => [...m._shapeTokens])));
+	const optOf = Object.fromEntries(propOpts.map(o => [o.value, o]));
+	const ancestors = v => { const out = []; for (let o = optOf[v]; o && o.parent; o = optOf[o.parent]) out.push(o.parent); return out; };
+	const inRow = (v, row) => [v, ...ancestors(v)].some(x => optOf[x] && optOf[x].row === row);
+	const propSel = o => {
+		if (S.modes.prop === "only") return withOpt("prop", o.value);
+		const root = [o.value, ...ancestors(o.value)].pop(), anc = new Set(ancestors(o.value));
+		return new Set([o.value, ...[...S.filters.prop].filter(v => v.startsWith(root + ":") && !anc.has(v) && !(o.row && inRow(v, o.row)))]);
+	};
+	html.push(facetHtml("Property types", "prop", propOpts.map(o => Object.assign(o, { test: m => propMatch(m, propSel(o), S.modes.prop) })), true,
+		modeHtml("prop", "Has any", `${ofModels} with a property of any selected kind`,
+			`${ofModels} whose properties are all of the selected kinds: tick what a tool supports to see what it can check`)));
 	if (S.requirements.length > 1) {
 		// Counts show the result if that chip were added to the selection.
 		const mode = `<p class="tool-filter sub">${toolLineHtml()} · <a href="${esc(toolFilterHref())}">show only what it can read</a></p>` + modeHtml("req", "Uses any", `${unit} with a file that needs any of the selected formats or JANI extensions`,
@@ -1215,9 +1365,10 @@ function modelHtml(m, full) {
 		<tbody>${full.parameters.map(p => `<tr><td><code>${esc(p.name)}</code></td><td>${p.kind === "open" ? "open" : p.kind === "symbolic" ? `<span title="Stays a parameter in the model; queries are about all its values">symbolic</span>` : "fixed per file"}</td><td>${esc(p.type)}</td><td>${formatText(p.description)}</td></tr>`).join("")}</tbody>
 	</table></div>` : `<p class="muted">This model has no parameters.</p>`;
 
+	const shapeOf = Object.fromEntries(m.properties.map(p => [p.name, p.shape]));
 	const props = `<div class="table-scroll"><table>
 		<thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
-		<tbody>${full.properties.map(p => `<tr><td><code>${esc(p.name)}</code></td><td><span class="ptype" title="${esc(PTYPES[ptypeAbbrev(p.type)])}">${ptypeAbbrev(p.type)}</span> <span class="sub nowrap">${esc(p.type)}</span></td><td>${formatText(p.description)}${p.objectives ? `<div class="sub">Objectives: ${p.objectives.map(o => (o.property ? `<code>${esc(o.property)}</code>` : esc(o.description || "")) + (o.direction ? ` (${o.direction === "max" ? "maximise" : "minimise"})` : "") + (o.bound ? " " + esc(o.bound) : "")).join(", ")}</div>` : ""}${propertyExtras(p)}</td></tr>`).join("")}</tbody>
+		<tbody>${full.properties.map(p => propertyRow(p, shapeOf[p.name])).join("")}</tbody>
 	</table></div>`;
 
 	const files = `<div class="table-scroll"><table id="files">

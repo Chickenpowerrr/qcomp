@@ -67,8 +67,8 @@ A **reference run** (`results/*.json`) records the tool execution that computed 
 - `validate.py` checks that the *model part* of the two JANI files is identical: everything except `properties`, `features` and `metadata`. The copies cannot drift apart. The derived file may also add transient variables (reward structures that only its extra properties use) with their values in locations: they do not change the state space, so the original properties keep their values.
 - **Long-run averages** are core JANI (`Smin`/`Smax`), but a PRISM state reward is converted with the feature `state-exit-rewards`. So where a long-run average property needs a new reward structure, it goes into a sibling `foo.lra.jani` (`derived-from: "foo.jani"`, requiring `jani:state-exit-rewards`) that holds the original properties too. The QComp 2023 LRA copies of `ij`, `pnueli-zuck`, `rabin` and `zeroconf` were merged into their models this way, and the one of `eajs`, whose reward already existed, as a property of `eajs.2.jani` (2026-11-30). Each merge was checked with Storm (exact): the same state space and the same values for all original properties, and the QComp 2023 long-run average values. `mer-lra` (a generalised model with more users and other probabilities) and `pacman-lra` (slightly different probabilities, see `known-issues.md`) stay separate models.
 - Multi-objective properties are declared in `model.json` with type `multi-objective` (or `pareto`) and an `objectives` list naming the single-objective properties they combine.
-- In the JANI file they use the format Storm reads and writes. The file declares the feature `multi-objective-properties`. The property is a filter over the initial states whose value is `{"op": "Multi", "type": "tradeoff", "properties": [{"exp": <Pmax/Pmin/Emax/Emin/Smax/Smin expression>, "opt": "max"|"min"}, …]}`. Each objective is a quantitative property; threshold properties (e.g. `P>=1 [...]`) cannot be objectives.
-- Reference results of such properties are Pareto curves: `{"points": [[…], …]}`, one coordinate per objective in the order of `objectives`.
+- In the JANI file they use the format Storm reads and writes. The file declares the feature `multi-objective-properties`. The property is a filter over the initial states whose value is `{"op": "Multi", "type": "tradeoff", "properties": [{"exp": <Pmax/Pmin/Emax/Emin/Smax/Smin expression>, "opt": "max"|"min"}, …]}`. An objective is either optimised (`opt`) or a constraint: a comparison with a bound, e.g. `{"exp": {"op": "≥", "left": <Pmax expression>, "right": 1}}`. With two or more optimised objectives the property asks for a Pareto front, with one for that objective's optimum under the constraints (numerical query), with none whether the constraints can be met (achievability). See "Property shapes".
+- Reference results are Pareto curves (`{"points": [[…], …]}`, one coordinate per objective in the order of `objectives`), numbers for numerical queries and Booleans for achievability queries.
 - The multi-objective properties come from the benchmark set of *Tools and Algorithms for Sound Multi-Objective Probabilistic Model Checking* (FM 2026, https://doi.org/10.5281/zenodo.18604532), imported by `import_fm26.py` (report: `reports/import-fm26-report.md`).
   - For many existing models, the artifact re-converted the model with extra reward structures that its properties use. There, the `.multi.jani` file is the artifact's file, without `derived-from`, and its note says the model part differs.
   - Reference results are the results of Storm's most precise sound run in the paper's logs: Pareto points, or true/false and numbers for achievability and numerical queries. They are Silver, with the run's precision.
@@ -109,6 +109,26 @@ A **reference run** (`results/*.json`) records the tool execution that computed 
 - The UMB files are checked structurally only (read back: same states, choices, labels and players). Storm 2.0.0 cannot check these game properties, so no values were compared.
 
 The conversions are done by `scripts/convert_prism.py` (worker `prism_convert.py`), which the three import scripts called; report: `reports/convert-prism-report.md`. Every `conversion` record of these files (and of the DRN-to-UMB files of the Practitioner's Guide) has the command exactly as it was run, with its inputs, the Docker image `movesrwth/stormpy:2.0.0` and the check command. Rerunning the recorded command reproduces the stored UMB file: for three samples (DRN, PRISM POMDP and PRISM-games) all model data was byte-identical, only the creation date in `index.json` differs. Large UMB files (up to about 30 MB, gzip-compressed by Storm) are candidates for external hosting.
+
+## Property shapes
+
+The `type` of a property is one string from the QVBS 1 vocabulary: `prob-reach`, `exp-reward-time-bounded`, `multi-objective`, …. It is too coarse to say what a tool must support. It does not say whether a reward is accumulated until a target or over the whole run, whether a property is compared to a bound, what a multi-objective property asks for, or what its objectives are.
+
+So `build_catalogue.py` gives every property in `catalogue.json` (`models[].properties[]`) a **shape**, derived by `scripts/property_shapes.py` from the property's JANI expression (in the smallest local JANI file that has it). Nothing is typed in by hand, so the shape cannot drift from the files. The fields:
+
+| Field | Values |
+|---|---|
+| `measure` | `probability`, `expectation`, `long-run`, `ltl`, `multi-objective` |
+| `opt` | `min` or `max`; left out for Markov chains, where there is no choice |
+| `bounds` | `time`, `step`, `reward`: bounds on the path (probabilities) or on the accumulation (expectations) |
+| `horizon` | expectations: `reach` (reachability reward: until a target), `total` (total reward: no target), `cumulative` (cumulative reward: up to a bound), `instant` (instantaneous reward: at an instant) |
+| `query` | `value`; `threshold` with a `bound` such as `≥ 7/25`; for multi-objective properties `pareto`, `numerical` or `achievability`; for parametric properties the `query.kind` of model.json (`solution-function`, `feasibility`, `verification`) |
+| `objectives` | multi-objective properties: the shape of each objective (measure, opt, bounds, horizon); one with a `bound` is a constraint |
+| `source` | `jani`, or `type` for the 17 properties without a JANI file (UMB-only POMDPs, games and MDPs): their shape comes from the type and has no `opt` |
+
+`property_shapes.py` also writes `reports/property-shapes-report.md`, with the number of properties per shape and the **disagreements**: where the shape contradicts the type, the objectives listed in model.json, or the kind of the reference results. The first run (2026-12-03) found 5: `hill-toggle` (`Switching`, `RareEvent`) and `p53` (`RareEvent1–3`) had type `prob-reach-step-bounded` and descriptions saying "steps", but their PRISM and JANI properties are time-bounded (CTMCs, `F<=t`). Read as step bounds, three of them could never hold: each reaction changes a count by 1, and e.g. p53 starts at 70, so it cannot exceed 120 within 5 steps. Version 2 of both models (2026-12-03) has type `prob-reach-time-bounded` and descriptions in time; now there are none. The multi-objective properties all agree with their reference results: 53 ask for a Pareto front, 4 for a number (`client-server` and `network-virus` `quant`, `firewire` `multi_pos`, `wlan-large` `MultiPos`) and 4 for achievability (`qual1`/`qual2` of `client-server` and `network-virus`). The 78 objectives that model.json only describes in words (e.g. "Smax objective") have a shape too, from the JANI file.
+
+The type stays: tools and QVBS 1 use it, and the shape refines it. The website's Property types filter (see "Website") is built on the shapes.
 
 ## Reference results and medals
 
@@ -205,7 +225,7 @@ Before (until 2026-12-02), `scripts/certify.py` ran Storm 2.0.0 with `--exact --
 | kind | for | examples |
 |---|---|---|
 | `family` | variants of one system; the model list shows each family as one row that expands to its members | `family:firewire` (5 models), `family:zeroconf` |
-| `suite` | where a model comes from or what it is part of: benchmark suites, competitions, papers' benchmark sets | `suite:prism` ⊃ `suite:prism-benchmark-suite`, `suite:prism-case-studies`; `suite:ippc` ⊃ `suite:ippc-2006`, `suite:ippc-2008`; `suite:qcomp` ⊃ `suite:qcomp-2019`, `suite:qcomp-2020`, `suite:qcomp-2023` (⊃ its four categories); `suite:practitioners-set-2024`; `suite:qvbs-1`: the 78 models of QVBS 1 (since 2026-12-03; not for new models) |
+| `suite` | where a model comes from or what it is part of: benchmark suites, competitions, papers' benchmark sets | `suite:prism` ⊃ `suite:prism-benchmark-suite`, `suite:prism-case-studies`; `suite:ippc` ⊃ `suite:ippc-2006`, `suite:ippc-2008`; `suite:qcomp` ⊃ `suite:qcomp-2019`, `suite:qcomp-2020`, `suite:qcomp-2023` (⊃ its five categories; `suite:qcomp-2023-parametric` was `suite:parametric-markov-models` until 2026-12-03); `suite:practitioners-set-2024`; `suite:qvbs-1`: the 78 models of QVBS 1 (since 2026-12-03; not for new models) |
 | `domain` | application area | `domain:protocol`, `domain:planning`, `domain:biology` |
 | `challenge` | what makes it hard | `challenge:rare-event`, `challenge:infinite-state` |
 | `language` | original modelling language | `language:prism` ⊃ `language:prism-ma`, `language:prism-inf`, `language:prism-games`; `language:modest` |
@@ -304,7 +324,7 @@ Every local file entry has its `size` in bytes, and every model entry has `file-
 
 `qvbs/index.html` with `site/app.js` and `site/style.css` is plain HTML, CSS and JavaScript, with no libraries and no build step.
 - **Overview.** The page reads `catalogue.json` and shows the models.
-  - Filters: free-text search, model type, property type, medal, and every group kind (OR within a kind, AND across kinds), each with live counts.
+  - Filters: free-text search, model type, property type (over the property shapes), medal, and every group kind (OR within a kind, AND across kinds), each with live counts.
   - The table is sortable.
   - Filters and sorting are kept in the query string, so a filtered view can be linked, e.g. `qvbs/?g=suite:qcomp-2020`.
 - **Model page.** `qvbs/#<model id>` opens a model, using the same anchors as QVBS 1. It loads that model's `model.json` and shows:
@@ -323,7 +343,10 @@ Every local file entry has its `size` in bytes, and every model entry has `file-
 - **Formats & extensions filter.** Two rows of chips: the file formats (JANI, UMB) and the JANI extensions found in `requires` (e.g. `multi-objective-properties`), each with a tooltip saying what it is.
 - **Filter modes.** Three filters have a switch, kept in the URL as `<filter>mode=only`:
   - **Formats & extensions** (`reqmode`). *Uses any*: models or instances with a file that needs any selected item, e.g. `?req=jani:multi-objective-properties`. *Only these*: a file that needs nothing beyond the selection. Tick what a tool supports to see what it can run, e.g. `?req=jani,jani:derived-operators&reqmode=only`.
-  - **Property types** (`propmode`). *Has any*: models with a property of a selected type. *Only these*: models all of whose properties have a selected type.
+  - **Property types** (`propmode`), over the property shapes. The chips are the measures: Probability, Expected reward, Long-run average, Multi-objective. Each has a "+N" toggle that opens rows of sub-chips narrowing it down: Probability by *Bound* (Unbounded, Time-bounded, Step-bounded, Reward-bounded), Expected reward by *Reward* (Reachability, Total, Cumulative, Instantaneous), Multi-objective by *Query* (Pareto, Numerical, Achievability) and by *Objectives* (Probability, Expected reward, Long-run average, each with the same sub-rows). The names are those common in the literature; the tooltips explain them. Values: `P`, `P:time`, `E:total`, `MO:pareto`, `MO:E:total`; the old values `Pb`, `Eb` and `Ei` in links still work.
+    - A selected measure takes all its properties. Otherwise each row with selected chips must fit, and rows combine with *and*, e.g. `?prop=MO:pareto,MO:E:total`: Pareto queries with a total-reward objective.
+    - *Has any*: models with a property that fits; within a row, the property has a selected value (an objective of a selected kind). *Only these*: models all of whose properties fit; within a row, all the property's values are selected (all objectives fit). Tick what a tool supports, e.g. `?prop=P,E:reach,MO:pareto,MO:P,MO:E:reach&propmode=only`.
+    - In *Has any* mode a sub-chip's count is the number of models with a property of that kind within the other selected rows of the same measure.
   - **Reference results** (`medalmode`). *Has any*: models (or instances) with a best reference result of a selected kind. *Only these*: all best reference results are of the selected kinds, e.g. `?medal=bronze,none&medalmode=only` finds where better results are needed. The red Missing chip counts properties without a reference result.
   - In *Only these* mode a chip's count is the number of matches if that chip were added. Model type is not given a switch, since a model has exactly one; groups and structure keep OR within a filter.
 - **Display.** A theme button in the header cycles between System (follow the operating system), Dark and Light (`site/theme.js`). The choice is remembered per browser. On narrow screens the model table turns into cards.

@@ -29,7 +29,11 @@
 					"notes": { "type": "string" },
 					"challenge": { "type": "string" },
 					"parameters": { "type": "array" },
-					"properties": { "type": "array" },
+					"properties": {
+						"type": "array",
+						"description": "The properties of model.json, each with its derived 'shape'.",
+						"items": { "type": "object", "required": ["name", "type", "shape"], "properties": { "shape": { "$ref": "#/$defs/shape" } } }
+					},
 					"instances": { "type": "array", "items": { "type": "string" } },
 					"file-sizes": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 },
 						"description": "Size in bytes of every file in the model folder, as stored in the repository (text files with LF line endings)." }
@@ -105,6 +109,35 @@
 						}
 					}
 				}
+			}
+		}
+	},
+	"$defs": {
+		"shape": {
+			"type": "object",
+			"description": "What a property asks, derived by scripts/property_shapes.py from its JANI expression (source 'jani') or, without one, from its type (source 'type').",
+			"required": ["measure", "source"],
+			"additionalProperties": false,
+			"properties": {
+				"measure": { "enum": ["probability", "expectation", "long-run", "ltl", "multi-objective"] },
+				"opt": { "enum": ["min", "max"], "description": "Optimised over the strategies; left out for Markov chains and for shapes from the type." },
+				"bounds": { "type": "array", "items": { "enum": ["time", "step", "reward"] }, "description": "Bounds on the path (probabilities) or on the accumulation (expectations)." },
+				"horizon": { "enum": ["reach", "total", "cumulative", "instant"], "description": "Expectations: until a target, total, accumulated up to a bound, or at an instant." },
+				"query": { "enum": ["value", "threshold", "pareto", "numerical", "achievability", "solution-function", "feasibility", "verification"] },
+				"bound": { "type": "string", "description": "For threshold queries: the comparison and bound, e.g. '≥ 7/25'." },
+				"objectives": { "type": "array", "items": { "$ref": "#/$defs/objective" } },
+				"source": { "enum": ["jani", "type"] }
+			}
+		},
+		"objective": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"measure": { "enum": ["probability", "expectation", "long-run"] },
+				"opt": { "enum": ["min", "max"] },
+				"bounds": { "type": "array", "items": { "enum": ["time", "step", "reward"] } },
+				"horizon": { "enum": ["reach", "total", "cumulative", "instant"] },
+				"bound": { "type": "string", "description": "A constraint, e.g. '≥ 7/25', rather than an optimised objective." }
 			}
 		}
 	}

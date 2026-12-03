@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
 import build_catalogue  # noqa: E402
+import property_shapes  # noqa: E402
 import validate  # noqa: E402
 from qvbs_common import QVBS_ROOT, load_json, write_json, values_agree, best_result, medal_of  # noqa: E402
 
@@ -685,6 +686,71 @@ Result (for initial states): Certified reachability probability: [5/128, 5/128] 
 		self.assertTrue(contradicts("1", "1", "∞"))
 		self.assertEqual(canonical("intercept-mdp.20-0.0"), "intercept-mdp.20-0")
 		self.assertEqual(canonical("wlan.2-0"), "wlan.2-0")
+
+
+def _filter(values):
+	return {"op": "filter", "fun": "values", "states": {"op": "initial"}, "values": values}
+
+
+class PropertyShapeTest(unittest.TestCase):
+	shape = staticmethod(property_shapes.jani_shape)
+
+	def test_probabilities(self):
+		until = {"op": "U", "left": True, "right": "goal"}
+		self.assertEqual(self.shape(_filter({"op": "Pmax", "exp": until}), "mdp"), {"measure": "probability", "opt": "max", "query": "value"})
+		bounded = dict(until, **{"time-bounds": {"upper": 5}})
+		self.assertEqual(self.shape(_filter({"op": "Pmin", "exp": bounded}), "ctmc"), {"measure": "probability", "bounds": ["time"], "query": "value"})
+		# The bound on the left is flipped: 0.9 < P means P > 0.9.
+		self.assertEqual(self.shape(_filter({"op": "<", "left": 0.9, "right": {"op": "Pmax", "exp": until}}), "mdp"),
+			{"measure": "probability", "opt": "max", "query": "threshold", "bound": "> 0.9"})
+		forall = {"op": "filter", "fun": "∀", "states": {"op": "initial"}, "values": {"op": "=", "left": {"op": "Pmin", "exp": {"op": "F", "exp": "x"}}, "right": 1}}
+		self.assertEqual(self.shape(forall, "pta")["bound"], "= 1")
+
+	def test_expectations(self):
+		e = {"op": "Emin", "exp": "r", "accumulate": ["steps"]}
+		self.assertEqual(self.shape(_filter(dict(e, reach="goal")), "mdp")["horizon"], "reach")
+		self.assertEqual(self.shape(_filter(e), "mdp")["horizon"], "total")
+		self.assertEqual(self.shape(_filter(dict(e, **{"time-instant": 10})), "ctmc")["horizon"], "cumulative")
+		self.assertEqual(self.shape(_filter({"op": "Emax", "exp": "r", "time-instant": 10}), "ctmc")["horizon"], "instant")
+		self.assertEqual(self.shape(_filter({"op": "Smax", "exp": "r", "accumulate": ["time"]}), "ma"), {"measure": "long-run", "opt": "max", "query": "value"})
+
+	def test_multi_objective(self):
+		p = {"op": "Pmax", "exp": {"op": "F", "exp": "goal"}}
+		e = {"op": "Emin", "exp": "time", "accumulate": ["steps"], "reach": "goal"}
+		bounded = {"op": "≥", "left": p, "right": {"op": "/", "left": 7, "right": 25}}
+		multi = lambda *objs: _filter({"op": "Multi", "type": "tradeoff", "properties": objs})
+		pareto = self.shape(multi({"exp": p, "opt": "max"}, {"exp": e, "opt": "min"}), "mdp")
+		self.assertEqual(pareto["query"], "pareto")
+		self.assertEqual(pareto["objectives"], [{"measure": "probability", "opt": "max"}, {"measure": "expectation", "horizon": "reach", "opt": "min"}])
+		numerical = self.shape(multi({"exp": bounded}, {"exp": e, "opt": "min"}), "mdp")
+		self.assertEqual((numerical["query"], numerical["objectives"][0]["bound"]), ("numerical", "≥ 7/25"))
+		self.assertEqual(self.shape(multi({"exp": bounded}, {"exp": bounded}), "mdp")["query"], "achievability")
+
+	def test_type_shape(self):
+		ts = property_shapes.type_shape
+		self.assertEqual(ts({"type": "prob-reach-step-bounded"}, "dtmc"), {"measure": "probability", "bounds": ["step"], "query": "value"})
+		self.assertEqual(ts({"type": "exp-reward-time-bounded"}, "ctmc")["horizon"], "cumulative")
+		named = {"goal": {"name": "goal", "type": "prob-reach"}}
+		mo = ts({"type": "multi-objective", "objectives": [{"property": "goal", "direction": "max"}, {"description": "x"}]}, "mdp", named)
+		self.assertEqual(mo["objectives"], [{"measure": "probability"}, {}])
+
+	def test_disagreements(self):
+		m = {"formalism": "mdp", "properties": [{"name": "a", "type": "prob-reach-step-bounded"}, {"name": "m", "type": "multi-objective", "objectives": [{"description": "x"}, {"description": "y"}]}],
+			"instances": [{"reference-results": [{"property": "m", "value": 0.5}]}]}
+		shapes = {"a": {"measure": "probability", "bounds": ["time"], "query": "value", "source": "jani"},
+			"m": {"measure": "multi-objective", "query": "pareto", "objectives": [{}, {}], "source": "jani"}}
+		found = [name for name, _ in property_shapes.disagreements(m, shapes)]
+		self.assertEqual(found, ["a", "m"])
+
+	def test_catalogue_has_shapes(self):
+		root = os.path.join(tempfile.mkdtemp(), "qvbs")
+		shutil.copytree(FIXTURES, root)
+		try:
+			for m in build_catalogue.build(root)["models"]:
+				for p in m["properties"]:
+					self.assertIn(p["shape"]["source"], ("jani", "type"))
+		finally:
+			shutil.rmtree(os.path.dirname(root))
 
 
 @unittest.skipUnless(os.path.isdir(os.path.join(QVBS_ROOT, "models")), "no migrated data")

@@ -3,13 +3,18 @@
 	"id": "p53",
 	"name": "p53 System",
 	"formalism": "ctmc",
-	"version": 1,
-	"date": "2018-10-28",
+	"version": 2,
+	"date": "2026-12-03",
 	"version-history": [
 		{
 			"version": 1,
 			"date": "2018-10-28",
 			"notes": "Initial version."
+		},
+		{
+			"version": 2,
+			"date": "2026-12-03",
+			"notes": "Property types prob-reach-step-bounded corrected to prob-reach-time-bounded and descriptions changed from steps to time: the PRISM and JANI properties of this CTMC are time-bounded, and with step bounds some could never hold. The model is unchanged."
 		}
 	],
 	"authors": [
@@ -40,18 +45,18 @@
 	"properties": [
 		{
 			"name": "RareEvent1",
-			"description": "The probability to reach a concentration of p53 greater than 120 within <= 5 steps",
-			"type": "prob-reach-step-bounded"
+			"description": "The probability to reach a concentration of p53 greater than 120 within time 5.",
+			"type": "prob-reach-time-bounded"
 		},
 		{
 			"name": "RareEvent2",
-			"description": "The probability to reach a concentration of 0 for Mdm2 within <= 100 steps",
-			"type": "prob-reach-step-bounded"
+			"description": "The probability to reach a concentration of 0 for Mdm2 within time 100.",
+			"type": "prob-reach-time-bounded"
 		},
 		{
 			"name": "RareEvent3",
-			"description": "The probability to reach a concentration of p53, pMdm2 and Mdm2 >150 within <= 100 steps",
-			"type": "prob-reach-step-bounded"
+			"description": "The probability to reach concentrations of p53, pMdm2 and Mdm2 all greater than 150 within time 100.",
+			"type": "prob-reach-time-bounded"
 		},
 		{
 			"name": "Steady1",

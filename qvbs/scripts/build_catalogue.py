@@ -12,6 +12,7 @@ import os
 import sys
 
 from qvbs_common import (QVBS_ROOT, load_json, dump_json, read_version, model_ids, expand_groups, summarize_reference_results)
+from property_shapes import model_shapes
 
 MODEL_SUMMARY_KEYS = ["id", "name", "formalism", "version", "date"]
 
@@ -78,7 +79,9 @@ def build(root):
 			if k in m:
 				summary[k] = m[k]
 		summary["parameters"] = m["parameters"]
-		summary["properties"] = m["properties"]
+		# Each property with its shape (property_shapes.py), derived from its JANI expression.
+		shapes = model_shapes(os.path.join(root, "models", mid), m)
+		summary["properties"] = [dict(p, shape=shapes[p["name"]]) for p in m["properties"]]
 		summary["instances"] = [i["id"] for i in m["instances"]]
 		summary["file-sizes"] = sizes
 		models.append(summary)

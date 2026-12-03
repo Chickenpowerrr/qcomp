@@ -3,13 +3,18 @@
 	"id": "hill-toggle",
 	"name": "Hill Toggle",
 	"formalism": "ctmc",
-	"version": 1,
-	"date": "2018-10-28",
+	"version": 2,
+	"date": "2026-12-03",
 	"version-history": [
 		{
 			"version": 1,
 			"date": "2018-10-28",
 			"notes": "Initial version."
+		},
+		{
+			"version": 2,
+			"date": "2026-12-03",
+			"notes": "Property types prob-reach-step-bounded corrected to prob-reach-time-bounded and descriptions changed from steps to time: the PRISM and JANI properties of this CTMC are time-bounded, and with step bounds some could never hold. The descriptions now also say that both properties compare the probability with a bound (P>5e-8, P>1e-33). The model is unchanged."
 		}
 	],
 	"authors": [
@@ -50,13 +55,13 @@
 	"properties": [
 		{
 			"name": "Switching",
-			"description": "probability of protein 2 concentration being greater 10 after <= 10 steps",
-			"type": "prob-reach-step-bounded"
+			"description": "Whether the probability that the concentration of protein 2 exceeds 10 within time 10 is greater than 5·10⁻⁸.",
+			"type": "prob-reach-time-bounded"
 		},
 		{
 			"name": "RareEvent",
-			"description": "probability of protein 1 and 2 concentration being greater 5 after <= 10 steps",
-			"type": "prob-reach-step-bounded"
+			"description": "Whether the probability that the concentrations of proteins 1 and 2 both exceed 5 within time 10 is greater than 10⁻³³.",
+			"type": "prob-reach-time-bounded"
 		}
 	],
 	"files": [
