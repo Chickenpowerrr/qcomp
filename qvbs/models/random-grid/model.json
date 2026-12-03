@@ -284,13 +284,30 @@
 					"method": "exact",
 					"tool": {
 						"name": "Storm",
-						"version": "1.9.0",
+						"version": "1.9.0 (reachcert)",
 						"variant": [
-							"exact"
-						]
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --prism random-grid.prism --prop random-grid.props time_min --constants N=40,pover=0.3,pstay=0.3 --certificate --exact --cert:method ex-pi --cert:topological --exportbuild certificates/random-grid.40-0.3-0.3.time_min_topoexpi.cem --exportresult certificates/random-grid.40-0.3-0.3.time_min_topoexpi.txt --timemem"
 					},
-					"date": "2025-03-07",
-					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.pi-topo-exactlu, Storm.pi-mono-exactlu, Storm.vi2pi-mono-exactlu, Storm.rs-topo-mecq-exact, Storm.vi2pi-topo-exactlu-bisim-sylvan1, Storm.vi2pi-topo-exactlu-mono, Storm.pi-topo-exactlu-mono, Storm.pi-mono-exactlu-topo, Storm.vi2pi-mono-exactlu-topo."
+					"date": "2024-10-09",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						},
+						"log": {
+							"url": "https://zenodo.org/records/14626586",
+							"description": "reachcert/original/logs/cert.topoexpi.random-grid.40-0.3-0.3.time_min.run1.log in reachcert.zip; Storm's log is reachcert/original/logs/Storm.exprt-topoexpi.random-grid.40-0.3-0.3.time_min.run1.log. The certificate and the exported model are not in the artifact."
+						}
+					},
+					"note": "import_reachcert.py: certified for the explicit model Storm built from the PRISM file random-grid.prism; Cert took 5.8 s"
 				},
 				{
 					"property": "multi",

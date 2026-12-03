@@ -197,20 +197,36 @@
 				{
 					"property": "steps_min",
 					"value": {
-						"num": "10877888429752066115702479338842975206611570247933884297520661157024793388429752066115702479338842975206611570247933884297520661157024793388429752066115702479338842975206611570247933884297520661157024793388429752066115702479338842975206611570247933884297520661157024793388429752066115702479338842975206611570247933884297520661157024793388429752066115702479338842975206611570247933884297520661157024793",
-						"den": "20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-						"approx": 543.8944214876033
+						"lower": 543.8944214870161,
+						"upper": 543.8944214876434
 					},
-					"method": "exact",
+					"method": "interval-float",
 					"tool": {
 						"name": "Storm",
-						"version": "1.9.0",
+						"version": "1.9.0 (reachcert)",
 						"variant": [
-							"exact"
-						]
+							"exact",
+							"certificate",
+							"fp-roundii",
+							"topological"
+						],
+						"command": "storm --prism obstacle-mdp.prism --prop obstacle-mdp.props steps_min --constants N=400 --certificate --exact --cert:method fp-roundii 0.05 --cert:topological --exportbuild certificates/obstacle-mdp.400.steps_min_topofproundii05.cem --exportresult certificates/obstacle-mdp.400.steps_min_topofproundii05.txt --timemem"
 					},
-					"date": "2025-03-07",
-					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.pi-topo-exactlu, Storm.pi-mono-exactlu, Storm.vi2pi-mono-exactlu, Storm.pi-topo-exactlu-mono, Storm.vi2pi-topo-exactlu-mono, Storm.vi2pi-topo-exactlu-bisim-sylvan1, Storm.pi-mono-exactlu-topo, Storm.vi2pi-mono-exactlu-topo."
+					"date": "2024-10-09",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						},
+						"log": {
+							"url": "https://zenodo.org/records/14626586",
+							"description": "reachcert/original/logs/cert.topofproundii05.obstacle-mdp.400.steps_min.run1.log in reachcert.zip; Storm's log is reachcert/original/logs/Storm.exprt-topofproundii05.obstacle-mdp.400.steps_min.run1.log. The certificate and the exported model are not in the artifact."
+						}
+					},
+					"note": "import_reachcert.py: certified for the explicit model Storm built from the PRISM file obstacle-mdp.prism; Cert took 8.9 s"
 				}
 			],
 			"characteristics": [

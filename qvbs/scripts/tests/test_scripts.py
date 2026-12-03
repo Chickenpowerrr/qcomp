@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 
 import build_catalogue  # noqa: E402
 import validate  # noqa: E402
-from qvbs_common import QVBS_ROOT, load_json, write_json, values_agree, best_result  # noqa: E402
+from qvbs_common import QVBS_ROOT, load_json, write_json, values_agree, best_result, medal_of  # noqa: E402
 
 FIXTURES = os.path.join(HERE, "fixtures")
 
@@ -139,6 +139,19 @@ class FixtureTest(unittest.TestCase):
 		up_to = dict(newer, precision={"absolute": 1e-6})  # exact arithmetic, but only up to a precision
 		self.assertIs(best_result([up_to, exact]), exact)
 		self.assertIs(best_result([pet, up_to]), up_to)
+		checker = {"name": "Cert", "verified": True}
+		certified = {"value": {"lower": 0.49, "upper": 0.51}, "method": "interval-float", "certificate": {"checker": checker}}
+		self.assertEqual(medal_of(certified), "platinum")  # a verified checker beats the method's medal
+		self.assertIs(best_result([newer, certified]), certified)
+		unverified = dict(certified, certificate={"checker": dict(checker, verified=False)})
+		self.assertEqual(medal_of(unverified), "silver")
+
+	def test_certificate_file_missing(self):
+		def add(m):
+			r = m["instances"][0]["reference-results"][0]
+			r["certificate"] = {"file": "missing.cert", "checker": {"name": "Cert", "verified": True}}
+		self.edit_model("toy", add)
+		self.assertError(self.check(), "certificate missing.cert does not exist")
 
 	def test_unknown_group(self):
 		self.edit_model("toy", lambda m: m["groups"].append("family:nonexistent"))
@@ -632,6 +645,46 @@ class ReferencesTest(unittest.TestCase):
 			{"front": {"points": [[1.0, 48.1]]}})
 		self.assertEqual(len(found), 1)
 		self.assertIn("a front of 1 points", found[0])
+
+
+class ReachcertImportTest(unittest.TestCase):
+	STORM = """Command:	$REACH_CERT/bin/storm --prism $REACH_CERT/qcomp/benchmarks/mdp/toy/toy.prism --prop $REACH_CERT/qcomp/benchmarks/mdp/toy/toy.props goal --constants N=2 --certificate --exact --cert:method ex-pi --cert:topological --timemem
+Repitition:	1
+Output:
+Storm 1.9.0
+
+Date: Wed Oct  9 09:53:18 2024
+Result (for initial states): Certified reachability probability: [5/128, 5/128] (approx. [0.0390625, 0.0390625])
+"""
+
+	def logs(self, verdict):
+		return {"Storm.exprt-topoexpi.toy.2.goal.run1.log": self.STORM,
+			"cert.topoexpi.toy.2.goal.run1.log": "Command:\t$REACH_CERT/bin/Cert a.cem a.txt\nWallclock time:\t0.5\nOutput:\n%s\n" % verdict}
+
+	def test_certified(self):
+		from import_reachcert import certified, short_command
+		c = certified(self.logs("Certificate valid!"), "toy.2.goal", "topoexpi")
+		self.assertEqual((c["lower"], c["upper"], c["date"], c["version"], c["checked"]), ("5/128", "5/128", "2024-10-09", "1.9.0", 0.5))
+		self.assertTrue(short_command(c["command"]).startswith("storm --prism toy.prism --prop toy.props goal --constants N=2"))
+		self.assertIsNone(certified(self.logs("Certificate invalid!Value Vector not (co-)inductive"), "toy.2.goal", "topoexpi"))
+		self.assertIsNone(certified(self.logs(""), "toy.2.goal", "topoexpi"))  # killed: no verdict
+
+	def test_values(self):
+		from import_reachcert import reference_value, contradicts, canonical
+		self.assertEqual(reference_value("5/128", "5/128"), {"num": "5", "den": "128", "approx": 0.0390625})
+		self.assertEqual(reference_value("75", "75"), 75)
+		self.assertEqual(reference_value("inf", "inf"), "∞")
+		self.assertIsNone(reference_value("1", "inf"))
+		v = reference_value("1/3", "2/3")  # rounded outward
+		self.assertLessEqual(v["lower"], 1 / 3)
+		self.assertGreaterEqual(v["upper"], 2 / 3)
+		self.assertFalse(contradicts("5/128", "5/128", {"num": "10", "den": "256", "approx": 0.0390625}))
+		self.assertTrue(contradicts("5/128", "5/128", {"num": "1", "den": "2", "approx": 0.5}))
+		self.assertFalse(contradicts("1/3", "2/3", 0.5))
+		self.assertTrue(contradicts("1/3", "2/3", {"lower": 0.7, "upper": 0.8}))
+		self.assertTrue(contradicts("1", "1", "∞"))
+		self.assertEqual(canonical("intercept-mdp.20-0.0"), "intercept-mdp.20-0")
+		self.assertEqual(canonical("wlan.2-0"), "wlan.2-0")
 
 
 @unittest.skipUnless(os.path.isdir(os.path.join(QVBS_ROOT, "models")), "no migrated data")

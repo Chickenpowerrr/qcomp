@@ -238,6 +238,9 @@ class Checker:
 					self.warn(iw, "reference result for %s, which none of the instance's files contains" % r["property"])
 				if "run" in r and not os.path.isfile(os.path.join(mdir, r["run"])):
 					self.error(iw, "run %s does not exist" % r["run"])
+				cert = r.get("certificate", {})
+				if "file" in cert and not os.path.isfile(os.path.join(mdir, cert["file"])):
+					self.error(iw, "certificate %s does not exist" % cert["file"])
 		for key in files:
 			if key not in used_files:
 				self.warn(where, "file %s is not used by any instance" % key)

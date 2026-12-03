@@ -32,7 +32,7 @@ qvbs/
   scripts/                Python 3 scripts (only dependency: jsonschema; the Storm scripts use Docker)
 ```
 
-The one-time import scripts named in this document (`migrate_v1.py`, `import_*.py`, `drn_to_umb.py`, `prop_worker.py`) were removed once the imports were done; commit `bbcad9c` has them (e.g. `git show bbcad9c:qvbs/scripts/import_lra.py`). Their reports are in `reports/`.
+The one-time import scripts named in this document (`migrate_v1.py`, `import_*.py` except `import_reachcert.py`, `drn_to_umb.py`, `prop_worker.py`) were removed once the imports were done; commit `bbcad9c` has them (e.g. `git show bbcad9c:qvbs/scripts/import_lra.py`). Their reports are in `reports/`.
 
 ## Concepts
 
@@ -133,12 +133,15 @@ Each reference result records facts:
 - an interval `{lower, upper}`;
 - a Pareto curve `{points: [[…], …]}`.
 
+A result can also have a `certificate` (see "Platinum: certified values" below).
+
 `method` is one of `exact`, `interval-safe-rounding`, `interval-float`, `iterative-unsound`, `simulation`, `analytical`, `claimed`, `unknown`.
 
 The **medal** is derived (`qvbs_common.medal_of`):
 
 | medal | when |
 |---|---|
+| **Platinum** | a `certificate` accepted by a formally verified checker (`"verified": true`), whatever the method. It proves the value for the explicit model the tool built; the model building is unverified code (see "Platinum: certified values"). |
 | **Gold** | `exact` arithmetic, or `interval-safe-rounding` (sound with outward rounding). Both share Gold; the method is shown next to the medal. An `exact` result with a `precision` was computed in exact arithmetic but is only an approximation up to that precision, like Storm's multi-objective numbers and Pareto fronts. |
 | **Silver** | `interval-float`: sound algorithm (interval iteration, sound VI, …) in floating point without safe rounding |
 | **Bronze** | `analytical` or `claimed`: the modeller's claim based on how the model was built |
@@ -180,11 +183,20 @@ python qvbs/scripts/compute_references.py --sound --benchexec --timeout 3600 --m
 python qvbs/scripts/compute_references.py --older-than 2026-12-10 --benchexec  # everything again with this Storm, resumable
 ```
 
-### Platinum (planned)
+### Platinum: certified values
 
-Gold is the highest medal for now. A Platinum medal for formally guaranteed values is planned, once there is a simple way to obtain them: for example a certificate checked by a formally verified checker, or a verified pipeline.
+A result is **Platinum** if a formally verified checker accepted a certificate for its value: its `certificate` has `"checker": {"verified": true}`. **What Platinum proves, and what it does not:** the checker proves the value correct for the *explicit model that the model checker built*. Building that model from the JANI or PRISM file (parsing, the semantics of the modelling language, the target and reward states), exporting it and the certificate, and reading the initial state's value are done by unverified code. A mistake there would affect the other medals in the same way, but Platinum does not exclude it.
 
-Until 2026-12-02, `scripts/certify.py` gave 61 reference results Platinum. It ran Storm 2.0.0 with `--exact --certificate` and the checker `Cert`, whose soundness is proved in Isabelle/HOL (Chatterjee, Quatmann, Schäffeler, Weininger, Winkler, Zilken: *Fixed Point Certificates for Reachability and Expected Rewards in MDPs*, TACAS 2025). It needed a separate Docker image and a lot of code to convert models and certificates into the checker's formats, so it was removed. Every certified value also had an exact Storm result, which still gives Gold. The script, its worker and `Dockerfile.cert` are in commit `8517b18`.
+`certificate` records the checker (`name`, `version`, `url`, `verified`), the certificate's `format`, and the certificate itself (`file` in the model folder or `link`), or else a `log` link to where the checker's verdict is recorded.
+
+**Since 2026-12-03:** 244 Platinum results from the artifact of *Fixed Point Certificates for Reachability and Expected Rewards in MDPs* (Chatterjee, Quatmann, Schäffeler, Weininger, Winkler, Zilken, TACAS 2025, https://doi.org/10.5281/zenodo.14626585, CC-BY 4.0), imported by `scripts/import_reachcert.py` (report: `reports/import-reachcert-report.md`):
+- The artifact ran a modified Storm 1.9.0 with `--exact --certificate` on 447 instances and properties of QComp (MDPs, MAs and PTAs; unbounded reachability probabilities and expected rewards), exported the built model and the certificate, and checked the certificate with the checker `Cert`, whose soundness is proved in Isabelle/HOL and whose code is generated from the proof.
+- Imported is the value of each certificate that `Cert` accepted: of exact policy iteration (`ex-pi`, an exact value, 220 results) if there is one, else of rounded interval iteration (`fp-roundii 0.05`, an interval rounded outward to floats, 24 results). The value is from Storm's log of the same run; `Cert` only reports whether the certificate is valid.
+- The artifact contains the logs of Storm and `Cert`, not the certificates or the exported models, so the check cannot be repeated from QVBS. `certificate.log` names the log in the archive. The artifact's Storm sources can create them again.
+- Storm read the PRISM file in 320 of the 447 runs and the JANI file in the others. The PTAs were checked as digital-clocks translations made for the artifact (`converted_*.jani`, not part of QVBS). Both are model building that Platinum does not cover.
+- 218 results replaced a Gold result, with which every value agreed; 26 properties had no reference result. 43 reference runs that no result named any more were removed, as for any replaced result. `Cert` accepted no certificate for 203 of the 447: Storm or `Cert` ran out of time or memory, or `Cert` rejected the certificate (19, all of rounded interval iteration).
+
+Before (until 2026-12-02), `scripts/certify.py` ran Storm 2.0.0 with `--exact --certificate` and `Cert` itself, which gave 61 results Platinum. It needed a separate Docker image and a lot of code to convert models and certificates into the checker's formats, so it was removed; the script, its worker and `Dockerfile.cert` are in commit `8517b18`.
 
 ## Groups
 

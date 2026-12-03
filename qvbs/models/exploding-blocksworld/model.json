@@ -251,15 +251,30 @@
 					"method": "exact",
 					"tool": {
 						"name": "Storm",
+						"version": "1.9.0 (reachcert)",
 						"variant": [
-							"exact"
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
 						],
-						"version": "1.2.4 (dev)",
-						"command": "storm --jani exploding-blocksworld.5.jani --janiproperty --exact --timemem"
+						"command": "storm --jani exploding-blocksworld.5.jani --janiproperty goal --certificate --exact --cert:method ex-pi --cert:topological --exportbuild certificates/exploding-blocksworld.5.goal_topoexpi.cem --exportresult certificates/exploding-blocksworld.5.goal_topoexpi.txt --timemem"
 					},
-					"note": "Storm/exact",
-					"run": "results/Storm.exact.5.2018-10-03.json",
-					"date": "2018-10-03"
+					"date": "2024-10-09",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						},
+						"log": {
+							"url": "https://zenodo.org/records/14626586",
+							"description": "reachcert/original/logs/cert.topoexpi.exploding-blocksworld.5.goal.run1.log in reachcert.zip; Storm's log is reachcert/original/logs/Storm.exprt-topoexpi.exploding-blocksworld.5.goal.run1.log. The certificate and the exported model are not in the artifact."
+						}
+					},
+					"note": "import_reachcert.py: certified for the explicit model Storm built from the JANI file exploding-blocksworld.5.jani; Cert took 2.1 s"
 				}
 			]
 		},
@@ -289,12 +304,6 @@
 			"files": [
 				"exploding-blocksworld.17.jani"
 			]
-		}
-	],
-	"runs": [
-		{
-			"file": "results/Storm.exact.5.2018-10-03.json",
-			"instance": "exploding-blocksworld.5"
 		}
 	]
 }

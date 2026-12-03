@@ -273,15 +273,30 @@
 					"method": "exact",
 					"tool": {
 						"name": "Storm",
+						"version": "1.9.0 (reachcert)",
 						"variant": [
-							"exact"
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
 						],
-						"version": "1.2.4 (dev)",
-						"command": "storm --jani tireworld.17.jani --janiproperty --exact --timemem"
+						"command": "storm --jani tireworld.17.jani --janiproperty goal --certificate --exact --cert:method ex-pi --cert:topological --exportbuild certificates/tireworld.17.goal_topoexpi.cem --exportresult certificates/tireworld.17.goal_topoexpi.txt --timemem"
 					},
-					"note": "Storm/exact",
-					"run": "results/Storm.exact.17.2018-10-03.json",
-					"date": "2018-10-03"
+					"date": "2024-10-09",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						},
+						"log": {
+							"url": "https://zenodo.org/records/14626586",
+							"description": "reachcert/original/logs/cert.topoexpi.tireworld.17.goal.run1.log in reachcert.zip; Storm's log is reachcert/original/logs/Storm.exprt-topoexpi.tireworld.17.goal.run1.log. The certificate and the exported model are not in the artifact."
+						}
+					},
+					"note": "import_reachcert.py: certified for the explicit model Storm built from the JANI file tireworld.17.jani; Cert took 0.2 s"
 				}
 			]
 		},
@@ -438,10 +453,6 @@
 		}
 	],
 	"runs": [
-		{
-			"file": "results/Storm.exact.17.2018-10-03.json",
-			"instance": "tireworld.17"
-		},
 		{
 			"file": "results/Storm.exact.25.2018-10-03.json",
 			"instance": "tireworld.25"

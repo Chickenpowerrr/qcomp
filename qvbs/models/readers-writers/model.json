@@ -270,15 +270,30 @@
 					"method": "exact",
 					"tool": {
 						"name": "Storm",
+						"version": "1.9.0 (reachcert)",
 						"variant": [
-							"exact"
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
 						],
-						"version": "1.2.4 (dev)",
-						"command": "storm --jani readers-writers.5.jani --janiproperty --exact --timemem"
+						"command": "storm --jani readers-writers.5.jani --janiproperty exp_time_many_requests --certificate --exact --cert:method ex-pi --cert:topological --exportbuild certificates/readers-writers.5.exp_time_many_requests_topoexpi.cem --exportresult certificates/readers-writers.5.exp_time_many_requests_topoexpi.txt --timemem"
 					},
-					"note": "Storm/exact",
-					"run": "results/Storm.exact.5.2018-10-03.json",
-					"date": "2018-10-03"
+					"date": "2024-10-09",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						},
+						"log": {
+							"url": "https://zenodo.org/records/14626586",
+							"description": "reachcert/original/logs/cert.topoexpi.readers-writers.5.exp_time_many_requests.run1.log in reachcert.zip; Storm's log is reachcert/original/logs/Storm.exprt-topoexpi.readers-writers.5.exp_time_many_requests.run1.log. The certificate and the exported model are not in the artifact."
+						}
+					},
+					"note": "import_reachcert.py: certified for the explicit model Storm built from the JANI file readers-writers.5.jani; Cert took 0.0 s"
 				},
 				{
 					"property": "pr_network",
@@ -366,6 +381,40 @@
 					"note": "Storm/exact",
 					"run": "results/Storm.exact.20.2018-10-03.json",
 					"date": "2018-10-03"
+				},
+				{
+					"property": "exp_time_many_requests",
+					"value": {
+						"lower": 15.446133570263958,
+						"upper": 15.446148656577687
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0 (reachcert)",
+						"variant": [
+							"exact",
+							"certificate",
+							"fp-roundii",
+							"topological"
+						],
+						"command": "storm --jani readers-writers.20.jani --janiproperty exp_time_many_requests --certificate --exact --cert:method fp-roundii 0.05 --cert:topological --exportbuild certificates/readers-writers.20.exp_time_many_requests_topofproundii05.cem --exportresult certificates/readers-writers.20.exp_time_many_requests_topofproundii05.txt --timemem"
+					},
+					"date": "2024-10-09",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						},
+						"log": {
+							"url": "https://zenodo.org/records/14626586",
+							"description": "reachcert/original/logs/cert.topofproundii05.readers-writers.20.exp_time_many_requests.run1.log in reachcert.zip; Storm's log is reachcert/original/logs/Storm.exprt-topofproundii05.readers-writers.20.exp_time_many_requests.run1.log. The certificate and the exported model are not in the artifact."
+						}
+					},
+					"note": "import_reachcert.py: certified for the explicit model Storm built from the JANI file readers-writers.20.jani; Cert took 8.2 s"
 				}
 			]
 		},

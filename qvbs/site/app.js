@@ -7,8 +7,9 @@
 // ------------------------------------------------------------ constants
 
 // "none" is shown as the red Missing badge: no reference result, or only one from an unsound method.
-const MEDALS = ["gold", "silver", "bronze", "none"];
+const MEDALS = ["platinum", "gold", "silver", "bronze", "none"];
 const MEDAL_INFO = {
+	platinum: ["Platinum", "A formally verified checker accepted a certificate for the value. It proves the value for the explicit model that the model checker built; building that model from the model file is still done by unverified code"],
 	gold: ["Gold", "No numerical error: exact arithmetic, or a sound method with safe rounding"],
 	silver: ["Silver", "Sound method (e.g. interval iteration) in floating point, without safe rounding"],
 	bronze: ["Bronze", "Claimed by the modeller based on how the model was constructed (analytical)"],
@@ -1325,7 +1326,8 @@ function instancesTable(m, full) {
 			if (!p.reference) return `<td>${medalBadge("none", "—")}</td>`;
 			const r = p.reference;
 			const how = `${METHOD_NAMES[r.method] || r.method}${r.tool ? ", " + r.tool : ""}`;
-			return `<td class="cell-value" title="${esc(`${MEDAL_INFO[r.medal][0]}: ${how}`)}">${medalBadge(r.medal, fmtValue(r.value))}</td>`;
+			const title = r.medal === "platinum" ? `Platinum: certificate accepted by a formally verified checker, for the model that ${r.tool || "the tool"} built (unverified model building); value computed with ${METHOD_NAMES[r.method] || r.method}` : `${MEDAL_INFO[r.medal][0]}: ${how}`;
+			return `<td class="cell-value" title="${esc(title)}">${medalBadge(r.medal, fmtValue(r.value))}</td>`;
 		}).join("");
 		// The computed count, as under Structure; without one, the counts given by the model's sources, one per tool.
 		const comp = computedStats(inst);
@@ -1403,12 +1405,17 @@ function instanceDetailHtml(m, inst, cinst, full) {
 		return `<li>${label} <span class="sub">${esc(f.format)} · requires ${f.requires.map(esc).join(", ")}</span>${open}</li>`;
 	}).join("");
 	const results = (inst["reference-results"] || []).map(r => {
-		const medal = medalOfMethod(r.method);
+		const medal = medalOfResult(r);
 		const parts = [`<code>${esc(r.property)}</code> = <strong>${fmtValue(r.value)}</strong>`, medalBadge(medal), esc(METHOD_NAMES[r.method] || r.method)];
 		if (r.tool) parts.push(`${esc(r.tool.name)}${r.tool.version ? " " + esc(r.tool.version) : ""}${r.tool.variant ? ` <span class="sub">(${r.tool.variant.map(esc).join(", ")})</span>` : ""}`);
 		if (r.date) parts.push(`<span class="sub">${esc(r.date)}</span>`);
 		if (r.precision) parts.push(`<span class="sub">precision ${esc(Object.entries(r.precision).map(([k, v]) => `${k} ${v}`).join(", "))}</span>`);
 		if (r.run) parts.push(`<a href="${m.path}/${esc(r.run)}">run</a>`);
+		if (r.certificate) {
+			const c = r.certificate, checker = c.checker.url ? `<a href="${esc(c.checker.url)}">${esc(c.checker.name)}</a>` : esc(c.checker.name);
+			const where = c.file ? ` <a href="${m.path}/${esc(c.file)}">certificate</a>` : c.link ? ` <a href="${esc(c.link.url)}">certificate</a>` : c.log ? ` <a href="${esc(c.log.url)}" title="${esc(c.log.description || "")}">checker log</a>` : "";
+			parts.push(`<span class="sub">certificate accepted by ${checker}${c.checker.verified ? " (formally verified), for the model the tool built" : ""}</span>${where}`);
+		}
 		if (r["needs-review"]) parts.push(`<span class="sub">needs review: ${esc(r["needs-review"])}</span>`);
 		if (r.witness) parts.push(`<span class="sub">witness ${fmtParams(r.witness)}</span>`);
 		let extra = "";
@@ -1461,6 +1468,11 @@ function statsGridHtml(inst) {
 		html += `<p class="sub">Earlier state counts: ${others.map(s => `${s.states === undefined ? "—" : fmtCount(s.states)} (${esc(s.note || s.tool)})`).join(", ")}.</p>`;
 	}
 	return html;
+}
+
+// As qvbs_common.medal_of: Platinum for a certificate accepted by a formally verified checker, else by the method.
+function medalOfResult(r) {
+	return r.certificate && r.certificate.checker && r.certificate.checker.verified ? "platinum" : medalOfMethod(r.method);
 }
 
 function medalOfMethod(method) {

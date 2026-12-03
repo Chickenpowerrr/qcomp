@@ -191,15 +191,30 @@
 					"method": "exact",
 					"tool": {
 						"name": "Storm",
+						"version": "1.9.0 (reachcert)",
 						"variant": [
-							"exact"
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
 						],
-						"version": "1.2.4 (dev)",
-						"command": "storm --jani pacman.jani --janiproperty --constants MAXSTEPS=5 --exact --timemem"
+						"command": "storm --prism pacman.nm --prop pacman.props crash --constants MAXSTEPS=5 --certificate --exact --cert:method ex-pi --cert:topological --exportbuild certificates/pacman.5.crash_topoexpi.cem --exportresult certificates/pacman.5.crash_topoexpi.txt --timemem"
 					},
-					"note": "Storm/exact",
-					"run": "results/Storm.exact.5.2018-10-29.json",
-					"date": "2018-10-29"
+					"date": "2024-10-09",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						},
+						"log": {
+							"url": "https://zenodo.org/records/14626586",
+							"description": "reachcert/original/logs/cert.topoexpi.pacman.5.crash.run1.log in reachcert.zip; Storm's log is reachcert/original/logs/Storm.exprt-topoexpi.pacman.5.crash.run1.log. The certificate and the exported model are not in the artifact."
+						}
+					},
+					"note": "import_reachcert.py: certified for the explicit model Storm built from the PRISM file pacman.nm; Cert took 0.0 s"
 				}
 			]
 		},
@@ -290,10 +305,6 @@
 		}
 	],
 	"runs": [
-		{
-			"file": "results/Storm.exact.5.2018-10-29.json",
-			"instance": "pacman.5"
-		},
 		{
 			"file": "results/Storm.exact.60.2018-10-29.json",
 			"instance": "pacman.60"

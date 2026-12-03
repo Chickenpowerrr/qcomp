@@ -481,15 +481,30 @@
 					"method": "exact",
 					"tool": {
 						"name": "Storm",
+						"version": "1.9.0 (reachcert)",
 						"variant": [
-							"exact"
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
 						],
-						"version": "1.2.4 (dev)",
-						"command": "storm --jani wlan_dl.0.jani --janiproperty --constants deadline=80 --exact --timemem"
+						"command": "storm --prism wlan_dl.0.prism --prop wlan_dl.props deadline --constants deadline=80 --certificate --exact --cert:method ex-pi --cert:topological --exportbuild certificates/wlan_dl.0-80.deadline_topoexpi.cem --exportresult certificates/wlan_dl.0-80.deadline_topoexpi.txt --timemem"
 					},
-					"note": "Storm/exact",
-					"run": "results/Storm.exact.0-80.2018-10-17.json",
-					"date": "2018-10-17"
+					"date": "2024-10-09",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						},
+						"log": {
+							"url": "https://zenodo.org/records/14626586",
+							"description": "reachcert/original/logs/cert.topoexpi.wlan_dl.0-80.deadline.run1.log in reachcert.zip; Storm's log is reachcert/original/logs/Storm.exprt-topoexpi.wlan_dl.0-80.deadline.run1.log. The certificate and the exported model are not in the artifact."
+						}
+					},
+					"note": "import_reachcert.py: certified for the explicit model Storm built from the PRISM file wlan_dl.0.prism; Cert took 2.1 s"
 				}
 			]
 		},
@@ -552,15 +567,30 @@
 					"method": "exact",
 					"tool": {
 						"name": "Storm",
+						"version": "1.9.0 (reachcert)",
 						"variant": [
-							"exact"
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
 						],
-						"version": "1.2.4 (dev)",
-						"command": "storm --jani wlan_dl.1.jani --janiproperty --constants deadline=80 --exact --timemem"
+						"command": "storm --prism wlan_dl.1.prism --prop wlan_dl.props deadline --constants deadline=80 --certificate --exact --cert:method ex-pi --cert:topological --exportbuild certificates/wlan_dl.1-80.deadline_topoexpi.cem --exportresult certificates/wlan_dl.1-80.deadline_topoexpi.txt --timemem"
 					},
-					"note": "Storm/exact",
-					"run": "results/Storm.exact.1-80.2018-10-17.json",
-					"date": "2018-10-17"
+					"date": "2024-10-09",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						},
+						"log": {
+							"url": "https://zenodo.org/records/14626586",
+							"description": "reachcert/original/logs/cert.topoexpi.wlan_dl.1-80.deadline.run1.log in reachcert.zip; Storm's log is reachcert/original/logs/Storm.exprt-topoexpi.wlan_dl.1-80.deadline.run1.log. The certificate and the exported model are not in the artifact."
+						}
+					},
+					"note": "import_reachcert.py: certified for the explicit model Storm built from the PRISM file wlan_dl.1.prism; Cert took 4.8 s"
 				}
 			]
 		},
@@ -833,14 +863,6 @@
 		}
 	],
 	"runs": [
-		{
-			"file": "results/Storm.exact.0-80.2018-10-17.json",
-			"instance": "wlan_dl.0-80"
-		},
-		{
-			"file": "results/Storm.exact.1-80.2018-10-17.json",
-			"instance": "wlan_dl.1-80"
-		},
 		{
 			"file": "results/Storm.exact.2-80.2018-10-17.json",
 			"instance": "wlan_dl.2-80"

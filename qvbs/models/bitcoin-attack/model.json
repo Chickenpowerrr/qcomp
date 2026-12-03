@@ -183,15 +183,30 @@
 					"method": "exact",
 					"tool": {
 						"name": "Storm",
+						"version": "1.9.0 (reachcert)",
 						"variant": [
-							"exact"
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
 						],
-						"version": "1.2.4 (dev)",
-						"command": "storm --jani bitcoin-attack.jani --janiproperty --constants MALICIOUS=20,CD=6 --exact --timemem"
+						"command": "storm --jani bitcoin-attack.jani --janiproperty T_MWinMin --constants MALICIOUS=20,CD=6 --certificate --exact --cert:method ex-pi --cert:topological --exportbuild certificates/bitcoin-attack.20-6.T_MWinMin_topoexpi.cem --exportresult certificates/bitcoin-attack.20-6.T_MWinMin_topoexpi.txt --timemem"
 					},
-					"note": "Storm/exact",
-					"run": "results/Storm.exact.20-6.2018-10-03.json",
-					"date": "2018-10-03"
+					"date": "2024-10-09",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						},
+						"log": {
+							"url": "https://zenodo.org/records/14626586",
+							"description": "reachcert/original/logs/cert.topoexpi.bitcoin-attack.20-6.T_MWinMin.run1.log in reachcert.zip; Storm's log is reachcert/original/logs/Storm.exprt-topoexpi.bitcoin-attack.20-6.T_MWinMin.run1.log. The certificate and the exported model are not in the artifact."
+						}
+					},
+					"note": "import_reachcert.py: certified for the explicit model Storm built from the JANI file bitcoin-attack.jani; Cert took 0.0 s"
 				},
 				{
 					"property": "P_MWinMax",
@@ -215,10 +230,6 @@
 	"runs": [
 		{
 			"file": "results/mcsta.20-6.json",
-			"instance": "bitcoin-attack.20-6"
-		},
-		{
-			"file": "results/Storm.exact.20-6.2018-10-03.json",
 			"instance": "bitcoin-attack.20-6"
 		}
 	]

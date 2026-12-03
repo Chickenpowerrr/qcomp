@@ -364,7 +364,7 @@
 				"value": { "$ref": "#/$defs/value" },
 				"method": {
 					"enum": ["exact", "interval-safe-rounding", "interval-float", "iterative-unsound", "simulation", "analytical", "claimed", "unknown"],
-					"description": "How the value was obtained. The medal (gold/silver/bronze) is derived from this; unsound methods get none."
+					"description": "How the value was obtained. The medal (gold/silver/bronze) is derived from this, Platinum from 'certificate'; unsound methods get none."
 				},
 				"precision": {
 					"type": "object",
@@ -389,6 +389,29 @@
 				"date": { "$ref": "#/$defs/date" },
 				"run": { "type": "string", "pattern": "^results/", "description": "The reference run (in results/, listed in 'runs') that computed this value, if it is stored." },
 				"witness": { "$ref": "#/$defs/parameter-valuation", "description": "For feasibility queries: parameter values that satisfy the threshold." },
+				"certificate": {
+					"type": "object",
+					"required": ["checker"],
+					"additionalProperties": false,
+					"description": "A certificate for the value that a checker accepted. With a formally verified checker the result is Platinum: the value is proved for the explicit model the tool built; building that model from the model file is not verified.",
+					"properties": {
+						"file": { "type": "string", "description": "The certificate, in the model folder." },
+						"link": { "$ref": "#/$defs/link", "description": "The certificate, hosted elsewhere." },
+						"log": { "$ref": "#/$defs/link", "description": "Where the checker's verdict is recorded, e.g. when the certificate itself is not stored." },
+						"format": { "type": "string" },
+						"checker": {
+							"type": "object",
+							"required": ["name", "verified"],
+							"additionalProperties": false,
+							"properties": {
+								"name": { "type": "string" },
+								"version": { "type": "string" },
+								"url": { "type": "string" },
+								"verified": { "type": "boolean", "description": "True if the checker itself is formally verified (e.g. in Isabelle/HOL)." }
+							}
+						}
+					}
+				},
 				"note": { "type": "string", "description": "Free text; for migrated results the QVBS 1 note (e.g. 'Storm/exact')." },
 				"needs-review": { "type": "string", "description": "Why the method classification is uncertain. Remove once a maintainer has checked it." }
 			}

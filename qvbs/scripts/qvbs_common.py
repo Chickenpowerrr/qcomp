@@ -18,7 +18,7 @@ QVBS_ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file
 SCHEMA_DIR = os.path.join(QVBS_ROOT, "schema")
 REPORTS_DIR = os.path.join(QVBS_ROOT, "reports")  # generated reports and failure lists of the scripts
 
-MEDALS = ["gold", "silver", "bronze", "none"]  # best first; Platinum (formally verified) is planned, see DESIGN.md
+MEDALS = ["platinum", "gold", "silver", "bronze", "none"]  # best first
 
 # Bronze is a modeller's claim (since 2026-12-01; it was a separate "claimed" badge before). Unsound methods get no
 # medal: such values are kept and shown, but the property counts as having no reference result.
@@ -150,6 +150,10 @@ def characteristic_group(field):
 # ---------------------------------------------------------------- reference values and medals
 
 def medal_of(result):
+	"""Platinum for a certificate accepted by a formally verified checker (which checks the value for the explicit model
+	the tool built; building that model is not verified), else the medal of the method."""
+	if result.get("certificate", {}).get("checker", {}).get("verified"):
+		return "platinum"
 	return METHOD_MEDAL.get(result["method"], "none")
 
 

@@ -215,13 +215,30 @@
 					"method": "exact",
 					"tool": {
 						"name": "Storm",
-						"version": "1.9.0",
+						"version": "1.9.0 (reachcert)",
 						"variant": [
-							"exact"
-						]
+							"exact",
+							"certificate",
+							"ex-pi",
+							"topological"
+						],
+						"command": "storm --prism intercept-mdp.prism --prop intercept-mdp.props time_min --constants N=10,slippery=0.0 --certificate --exact --cert:method ex-pi --cert:topological --exportbuild certificates/intercept-mdp.10-0.0.time_min_topoexpi.cem --exportresult certificates/intercept-mdp.10-0.0.time_min_topoexpi.txt --timemem"
 					},
-					"date": "2025-03-07",
-					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact, Storm.rs-topo-mecq-exact."
+					"date": "2024-10-09",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						},
+						"log": {
+							"url": "https://zenodo.org/records/14626586",
+							"description": "reachcert/original/logs/cert.topoexpi.intercept-mdp.10-0.0.time_min.run1.log in reachcert.zip; Storm's log is reachcert/original/logs/Storm.exprt-topoexpi.intercept-mdp.10-0.0.time_min.run1.log. The certificate and the exported model are not in the artifact."
+						}
+					},
+					"note": "import_reachcert.py: certified for the explicit model Storm built from the PRISM file intercept-mdp.prism; Cert took 0.4 s"
 				}
 			],
 			"characteristics": [
@@ -273,20 +290,36 @@
 				{
 					"property": "time_min",
 					"value": {
-						"num": "41228220586864374316793934175039469841815454694511407859815676011423924784651323676864918152569052646443643528493841137849180839283073236028238826061721090596675347046612421255591664391562363695230682301164468087754460795343403072375595171899126711921262151923858053306265565192682357588374421491090249",
-						"den": "670944074784538019922547230206536381712827913056491911517866728668778249605460947211018333583048389796064816165774490049081540195726930718062817408265917061165563177326657423766650046621772492474954980087117935698241355224873783397792877096463119583699886458712638466392705980170240000000000000000000",
-						"approx": 61.448073149918045
+						"lower": 61.44807314991472,
+						"upper": 61.44807314993832
 					},
-					"method": "exact",
+					"method": "interval-float",
 					"tool": {
 						"name": "Storm",
-						"version": "1.9.0",
+						"version": "1.9.0 (reachcert)",
 						"variant": [
-							"exact"
-						]
+							"exact",
+							"certificate",
+							"fp-roundii",
+							"topological"
+						],
+						"command": "storm --prism intercept-mdp.prism --prop intercept-mdp.props time_min --constants N=20,slippery=0.0 --certificate --exact --cert:method fp-roundii 0.05 --cert:topological --exportbuild certificates/intercept-mdp.20-0.0.time_min_topofproundii05.cem --exportresult certificates/intercept-mdp.20-0.0.time_min_topofproundii05.txt --timemem"
 					},
-					"date": "2025-03-07",
-					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-topo-exactlu."
+					"date": "2024-10-09",
+					"certificate": {
+						"format": "reachcert",
+						"checker": {
+							"name": "Cert (reachcert)",
+							"version": "TACAS 2025 artifact",
+							"url": "https://doi.org/10.5281/zenodo.14626585",
+							"verified": true
+						},
+						"log": {
+							"url": "https://zenodo.org/records/14626586",
+							"description": "reachcert/original/logs/cert.topofproundii05.intercept-mdp.20-0.0.time_min.run1.log in reachcert.zip; Storm's log is reachcert/original/logs/Storm.exprt-topofproundii05.intercept-mdp.20-0.0.time_min.run1.log. The certificate and the exported model are not in the artifact."
+						}
+					},
+					"note": "import_reachcert.py: certified for the explicit model Storm built from the PRISM file intercept-mdp.prism; Cert took 9.2 s"
 				}
 			],
 			"characteristics": [
