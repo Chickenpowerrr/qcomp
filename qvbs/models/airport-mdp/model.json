@@ -83,6 +83,116 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv"
 			}
+		},
+		{
+			"file": "airport-mdp.100-100.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"DMAX": 100,
+				"PMAX": 100
+			},
+			"derived-from": "airport-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani airport-mdp.jani --constants DMAX=100,PMAX=100 --exact --buildfull --exportbuild airport-mdp.100-100.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb airport-mdp.100-100.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "airport-mdp.130-130.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"DMAX": 130,
+				"PMAX": 130
+			},
+			"derived-from": "airport-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani airport-mdp.jani --constants DMAX=130,PMAX=130 --exact --buildfull --exportbuild airport-mdp.130-130.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb airport-mdp.130-130.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "airport-mdp.160-160.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"DMAX": 160,
+				"PMAX": 160
+			},
+			"derived-from": "airport-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani airport-mdp.jani --constants DMAX=160,PMAX=160 --exact --buildfull --exportbuild airport-mdp.160-160.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb airport-mdp.160-160.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "airport-mdp.200-200.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"DMAX": 200,
+				"PMAX": 200
+			},
+			"derived-from": "airport-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani airport-mdp.jani --constants DMAX=200,PMAX=200 --exact --buildfull --exportbuild airport-mdp.200-200.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb airport-mdp.200-200.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "airport-mdp.250-250.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"DMAX": 250,
+				"PMAX": 250
+			},
+			"derived-from": "airport-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani airport-mdp.jani --constants DMAX=250,PMAX=250 --exact --buildfull --exportbuild airport-mdp.250-250.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb airport-mdp.250-250.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -93,7 +203,8 @@
 				"PMAX": 100
 			},
 			"files": [
-				"airport-mdp.jani"
+				"airport-mdp.jani",
+				"airport-mdp.100-100.umb"
 			],
 			"reference-results": [
 				{
@@ -119,12 +230,13 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 294400,
 					"transitions": 2190844,
 					"choices": 435404,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 7,
 					"max-choices": 6,
 					"nondeterministic-states": 135450,
@@ -156,7 +268,8 @@
 				"PMAX": 130
 			},
 			"files": [
-				"airport-mdp.jani"
+				"airport-mdp.jani",
+				"airport-mdp.130-130.umb"
 			],
 			"reference-results": [
 				{
@@ -182,12 +295,13 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 499720,
 					"transitions": 3721684,
 					"choices": 737624,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 7,
 					"max-choices": 6,
 					"nondeterministic-states": 230670,
@@ -219,7 +333,8 @@
 				"PMAX": 160
 			},
 			"files": [
-				"airport-mdp.jani"
+				"airport-mdp.jani",
+				"airport-mdp.160-160.umb"
 			],
 			"reference-results": [
 				{
@@ -245,23 +360,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-11",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 759040,
 					"transitions": 5655724,
 					"choices": 1119044,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 7,
 					"max-choices": 6,
 					"nondeterministic-states": 351090,
 					"min-nonzero-probability": 0.0001,
 					"distinct-probabilities": 4086,
+					"mean-branching-entropy": 1.2354,
+					"max-branching-entropy": 2.7656,
+					"max-self-loop-probability": 0.0,
 					"sccs": 77920,
 					"max-scc-size": 28,
+					"cyclic-sccs": 25440,
+					"states-in-cyclic-sccs": 706560,
 					"mecs": 328,
 					"max-mec-size": 20,
 					"states-in-mecs": 5768,
-					"bfs-depth": 318
+					"nontrivial-mecs": 320,
+					"states-in-nontrivial-mecs": 5760,
+					"exitable-mecs": 320,
+					"states-in-exitable-mecs": 5760,
+					"bfs-depth": 318,
+					"mean-distance": 211.696
 				}
 			]
 		},
@@ -272,7 +398,8 @@
 				"PMAX": 200
 			},
 			"files": [
-				"airport-mdp.jani"
+				"airport-mdp.jani",
+				"airport-mdp.200-200.umb"
 			],
 			"reference-results": [
 				{
@@ -298,23 +425,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-11",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 1188800,
 					"transitions": 8861644,
 					"choices": 1750804,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 7,
 					"max-choices": 6,
 					"nondeterministic-states": 550850,
 					"min-nonzero-probability": 0.0001,
 					"distinct-probabilities": 5168,
+					"mean-branching-entropy": 1.23791,
+					"max-branching-entropy": 2.7656,
+					"max-self-loop-probability": 0.0,
 					"sccs": 121400,
 					"max-scc-size": 28,
+					"cyclic-sccs": 39800,
+					"states-in-cyclic-sccs": 1107200,
 					"mecs": 408,
 					"max-mec-size": 20,
 					"states-in-mecs": 7208,
-					"bfs-depth": 398
+					"nontrivial-mecs": 400,
+					"states-in-nontrivial-mecs": 7200,
+					"exitable-mecs": 400,
+					"states-in-exitable-mecs": 7200,
+					"bfs-depth": 398,
+					"mean-distance": 265.028
 				}
 			]
 		},
@@ -325,7 +463,8 @@
 				"PMAX": 250
 			},
 			"files": [
-				"airport-mdp.jani"
+				"airport-mdp.jani",
+				"airport-mdp.250-250.umb"
 			],
 			"reference-results": [
 				{
@@ -351,23 +490,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-11",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 1861000,
 					"transitions": 13877044,
 					"choices": 2738504,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 7,
 					"max-choices": 6,
 					"nondeterministic-states": 863550,
 					"min-nonzero-probability": 0.0001,
 					"distinct-probabilities": 6381,
+					"mean-branching-entropy": 1.23992,
+					"max-branching-entropy": 2.7656,
+					"max-self-loop-probability": 0.0,
 					"sccs": 189250,
 					"max-scc-size": 28,
+					"cyclic-sccs": 62250,
+					"states-in-cyclic-sccs": 1734000,
 					"mecs": 508,
 					"max-mec-size": 20,
 					"states-in-mecs": 9008,
-					"bfs-depth": 498
+					"nontrivial-mecs": 500,
+					"states-in-nontrivial-mecs": 9000,
+					"exitable-mecs": 500,
+					"states-in-exitable-mecs": 9000,
+					"bfs-depth": 498,
+					"mean-distance": 331.693
 				}
 			]
 		}

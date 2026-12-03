@@ -82,6 +82,116 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv"
 			}
+		},
+		{
+			"file": "intercept-mdp.10-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 10,
+				"slippery": 0.0
+			},
+			"derived-from": "intercept-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani intercept-mdp.jani --constants N=10,slippery=0.0 --exact --buildfull --exportbuild intercept-mdp.10-0.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb intercept-mdp.10-0.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "intercept-mdp.20-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 20,
+				"slippery": 0.0
+			},
+			"derived-from": "intercept-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani intercept-mdp.jani --constants N=20,slippery=0.0 --exact --buildfull --exportbuild intercept-mdp.20-0.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb intercept-mdp.20-0.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "intercept-mdp.30-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 30,
+				"slippery": 0.0
+			},
+			"derived-from": "intercept-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani intercept-mdp.jani --constants N=30,slippery=0.0 --exact --buildfull --exportbuild intercept-mdp.30-0.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb intercept-mdp.30-0.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "intercept-mdp.40-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 40,
+				"slippery": 0.0
+			},
+			"derived-from": "intercept-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani intercept-mdp.jani --constants N=40,slippery=0.0 --exact --buildfull --exportbuild intercept-mdp.40-0.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb intercept-mdp.40-0.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "intercept-mdp.50-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 50,
+				"slippery": 0.0
+			},
+			"derived-from": "intercept-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani intercept-mdp.jani --constants N=50,slippery=0.0 --exact --buildfull --exportbuild intercept-mdp.50-0.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb intercept-mdp.50-0.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -92,7 +202,8 @@
 				"slippery": 0.0
 			},
 			"files": [
-				"intercept-mdp.jani"
+				"intercept-mdp.jani",
+				"intercept-mdp.10-0.umb"
 			],
 			"reference-results": [
 				{
@@ -118,21 +229,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 19981,
 					"transitions": 78095,
 					"choices": 49385,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 4,
+					"max-choices": 4,
+					"nondeterministic-states": 10000,
 					"min-nonzero-probability": 0.25,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.388904,
+					"max-branching-entropy": 2.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 489,
 					"max-scc-size": 19493,
+					"cyclic-sccs": 210,
+					"states-in-cyclic-sccs": 19702,
 					"mecs": 576,
 					"max-mec-size": 1,
 					"states-in-mecs": 576,
-					"bfs-depth": 36
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 298,
+					"states-in-exitable-mecs": 298,
+					"bfs-depth": 36,
+					"mean-distance": 20.5909
 				}
 			]
 		},
@@ -143,7 +267,8 @@
 				"slippery": 0.0
 			},
 			"files": [
-				"intercept-mdp.jani"
+				"intercept-mdp.jani",
+				"intercept-mdp.20-0.umb"
 			],
 			"reference-results": [
 				{
@@ -169,21 +294,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 319961,
 					"transitions": 1272375,
 					"choices": 797565,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 4,
+					"max-choices": 4,
+					"nondeterministic-states": 160000,
 					"min-nonzero-probability": 0.25,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.397217,
+					"max-branching-entropy": 2.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 1979,
 					"max-scc-size": 317983,
+					"cyclic-sccs": 820,
+					"states-in-cyclic-sccs": 318802,
 					"mecs": 2356,
 					"max-mec-size": 1,
 					"states-in-mecs": 2356,
-					"bfs-depth": 76
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 1198,
+					"states-in-exitable-mecs": 1198,
+					"bfs-depth": 76,
+					"mean-distance": 44.712
 				}
 			]
 		},
@@ -194,7 +332,8 @@
 				"slippery": 0.0
 			},
 			"files": [
-				"intercept-mdp.jani"
+				"intercept-mdp.jani",
+				"intercept-mdp.30-0.umb"
 			],
 			"reference-results": [
 				{
@@ -220,21 +359,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 1619941,
 					"transitions": 6462855,
 					"choices": 4044545,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 4,
+					"max-choices": 4,
+					"nondeterministic-states": 810000,
 					"min-nonzero-probability": 0.25,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.398761,
+					"max-branching-entropy": 2.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 4469,
 					"max-scc-size": 1615473,
+					"cyclic-sccs": 1830,
+					"states-in-cyclic-sccs": 1617302,
 					"mecs": 5336,
 					"max-mec-size": 1,
 					"states-in-mecs": 5336,
-					"bfs-depth": 116
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 2698,
+					"states-in-exitable-mecs": 2698,
+					"bfs-depth": 116,
+					"mean-distance": 69.2345
 				}
 			]
 		},
@@ -245,7 +397,8 @@
 				"slippery": 0.0
 			},
 			"files": [
-				"intercept-mdp.jani"
+				"intercept-mdp.jani",
+				"intercept-mdp.40-0.umb"
 			],
 			"reference-results": [
 				{
@@ -271,7 +424,7 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 5119921,
 					"transitions": 20449535,
@@ -287,13 +440,14 @@
 				"slippery": 0.0
 			},
 			"files": [
-				"intercept-mdp.jani"
+				"intercept-mdp.jani",
+				"intercept-mdp.50-0.umb"
 			],
 			"characteristics": [
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 12499901,
 					"transitions": 49952415,

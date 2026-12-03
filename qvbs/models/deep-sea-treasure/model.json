@@ -98,6 +98,50 @@
 				]
 			},
 			"note": "JANI file from the artifact (converted from the Modest model by the authors); the Pareto property was added from the Modest model's property 'Pareto0'."
+		},
+		{
+			"file": "deep-sea-treasure.5-100.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"Width": 5,
+				"Step": 100
+			},
+			"derived-from": "deep-sea-treasure.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani deep-sea-treasure.jani --constants Width=5,Step=100 --exact --buildfull --exportbuild deep-sea-treasure.5-100.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb deep-sea-treasure.5-100.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "deep-sea-treasure.30-1000.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"Width": 30,
+				"Step": 1000
+			},
+			"derived-from": "deep-sea-treasure.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani deep-sea-treasure.jani --constants Width=30,Step=1000 --exact --buildfull --exportbuild deep-sea-treasure.30-1000.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb deep-sea-treasure.30-1000.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -108,7 +152,8 @@
 				"Step": 100
 			},
 			"files": [
-				"deep-sea-treasure.jani"
+				"deep-sea-treasure.jani",
+				"deep-sea-treasure.5-100.umb"
 			],
 			"reference-results": [
 				{
@@ -146,21 +191,53 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 2396,
 					"transitions": 7339,
 					"choices": 7339,
 					"initial-states": 1,
+					"reward-models": 2,
+					"reward-structures": [
+						{
+							"name": "time",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "treasure",
+							"max": 3316.0,
+							"negative": false,
+							"min": 1000.0,
+							"ratio": 3.316
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 3316.0,
+					"reward-ratio": 3.316,
 					"max-branching": 1,
+					"max-choices": 4,
+					"nondeterministic-states": 1901,
 					"min-nonzero-probability": 1.0,
 					"distinct-probabilities": 1,
+					"mean-branching-entropy": 0.0,
+					"max-branching-entropy": 0.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 2396,
 					"max-scc-size": 1,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"mecs": 25,
 					"max-mec-size": 1,
 					"states-in-mecs": 25,
-					"bfs-depth": 100
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 100,
+					"mean-distance": 52.3418
 				}
 			]
 		},
@@ -171,7 +248,8 @@
 				"Step": 1000
 			},
 			"files": [
-				"deep-sea-treasure.jani"
+				"deep-sea-treasure.jani",
+				"deep-sea-treasure.30-1000.umb"
 			],
 			"reference-results": [
 				{
@@ -309,21 +387,53 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 532450,
 					"transitions": 2008982,
 					"choices": 2008982,
 					"initial-states": 1,
+					"reward-models": 2,
+					"reward-structures": [
+						{
+							"name": "time",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "treasure",
+							"max": 7810.0,
+							"negative": false,
+							"min": 1000.0,
+							"ratio": 7.81
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 7810.0,
+					"reward-ratio": 7.81,
 					"max-branching": 1,
+					"max-choices": 4,
+					"nondeterministic-states": 502855,
 					"min-nonzero-probability": 1.0,
 					"distinct-probabilities": 1,
+					"mean-branching-entropy": 0.0,
+					"max-branching-entropy": 0.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 532450,
 					"max-scc-size": 1,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"mecs": 548,
 					"max-mec-size": 1,
 					"states-in-mecs": 548,
-					"bfs-depth": 1000
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 1000,
+					"mean-distance": 514.544
 				}
 			]
 		},

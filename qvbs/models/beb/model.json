@@ -184,6 +184,52 @@
 				"url": "http://www.modestchecker.net/",
 				"command": "moconv.exe beb.6.modest -O beb.9-16.jani -E \"K=16\" --unroll-distrs"
 			}
+		},
+		{
+			"file": "beb.3-4-3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"H": 3,
+				"K": 4,
+				"N": 3
+			},
+			"derived-from": "beb.3-4.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani beb.3-4.jani --constants N=3 --exact --buildfull --exportbuild beb.3-4-3.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb beb.3-4-3.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "beb.4-8-7.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"H": 4,
+				"K": 8,
+				"N": 7
+			},
+			"derived-from": "beb.4-8.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani beb.4-8.jani --constants N=7 --exact --buildfull --exportbuild beb.4-8-7.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb beb.4-8-7.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -195,7 +241,8 @@
 				"N": 3
 			},
 			"files": [
-				"beb.3-4.jani"
+				"beb.3-4.jani",
+				"beb.3-4-3.umb"
 			],
 			"characteristics": [
 				{
@@ -209,12 +256,13 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 4660,
 					"transitions": 7031,
 					"choices": 5006,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 4,
 					"max-choices": 3,
 					"nondeterministic-states": 320,
@@ -289,7 +337,8 @@
 				"N": 7
 			},
 			"files": [
-				"beb.4-8.jani"
+				"beb.4-8.jani",
+				"beb.4-8-7.umb"
 			],
 			"characteristics": [
 				{
@@ -299,7 +348,7 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 20186888,
 					"transitions": 35508778,

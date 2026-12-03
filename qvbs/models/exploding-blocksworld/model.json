@@ -164,6 +164,27 @@
 				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
 				"command": "ppddl2jani.py domain.pddl p15-n15-N17-s15.pddl --jani exploding-blocksworld.17.jani"
 			}
+		},
+		{
+			"file": "exploding-blocksworld.5.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 5
+			},
+			"derived-from": "exploding-blocksworld.5.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani exploding-blocksworld.5.jani --exact --buildfull --exportbuild exploding-blocksworld.5.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb exploding-blocksworld.5.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -173,7 +194,8 @@
 				"N": 5
 			},
 			"files": [
-				"exploding-blocksworld.5.jani"
+				"exploding-blocksworld.5.jani",
+				"exploding-blocksworld.5.umb"
 			],
 			"characteristics": [
 				{
@@ -187,21 +209,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 87426,
 					"transitions": 159920,
 					"choices": 134045,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
+					"max-choices": 5,
+					"nondeterministic-states": 38906,
 					"min-nonzero-probability": 0.1,
 					"distinct-probabilities": 5,
+					"mean-branching-entropy": 0.113355,
+					"max-branching-entropy": 0.970951,
+					"max-self-loop-probability": 0.0,
 					"sccs": 39821,
 					"max-scc-size": 866,
+					"cyclic-sccs": 11776,
+					"states-in-cyclic-sccs": 48501,
 					"mecs": 19775,
 					"max-mec-size": 11,
 					"states-in-mecs": 42095,
-					"bfs-depth": 22
+					"nontrivial-mecs": 15635,
+					"states-in-nontrivial-mecs": 37955,
+					"exitable-mecs": 5205,
+					"states-in-exitable-mecs": 16645,
+					"bfs-depth": 22,
+					"mean-distance": 12.6816
 				}
 			],
 			"reference-results": [

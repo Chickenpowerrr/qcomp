@@ -87,6 +87,72 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv --prism haddad-monmege.pm --tojani haddad-monmege.jani --prop haddad-monmege.prctl --globalvars"
 			}
+		},
+		{
+			"file": "haddad-monmege.20-0.7.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 20,
+				"p": 0.7
+			},
+			"derived-from": "haddad-monmege.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani haddad-monmege.jani --constants N=20,p=0.7 --exact --buildfull --exportbuild haddad-monmege.20-0.7.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb haddad-monmege.20-0.7.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "haddad-monmege.100-0.7.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 100,
+				"p": 0.7
+			},
+			"derived-from": "haddad-monmege.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani haddad-monmege.jani --constants N=100,p=0.7 --exact --buildfull --exportbuild haddad-monmege.100-0.7.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb haddad-monmege.100-0.7.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "haddad-monmege.300-0.7.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 300,
+				"p": 0.7
+			},
+			"derived-from": "haddad-monmege.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani haddad-monmege.jani --constants N=300,p=0.7 --exact --buildfull --exportbuild haddad-monmege.300-0.7.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb haddad-monmege.300-0.7.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -97,7 +163,8 @@
 				"p": 0.7
 			},
 			"files": [
-				"haddad-monmege.jani"
+				"haddad-monmege.jani",
+				"haddad-monmege.20-0.7.umb"
 			],
 			"characteristics": [
 				{
@@ -107,11 +174,12 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 41,
 					"transitions": 80,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
 					"min-nonzero-probability": 0.3,
 					"distinct-probabilities": 4,
@@ -172,7 +240,8 @@
 				"p": 0.7
 			},
 			"files": [
-				"haddad-monmege.jani"
+				"haddad-monmege.jani",
+				"haddad-monmege.100-0.7.umb"
 			],
 			"characteristics": [
 				{
@@ -182,18 +251,26 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-11",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 201,
 					"transitions": 400,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
 					"min-nonzero-probability": 0.3,
 					"distinct-probabilities": 4,
+					"mean-branching-entropy": 0.989459,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 3,
 					"max-scc-size": 199,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 199,
 					"bsccs": 2,
-					"bfs-depth": 100
+					"nontrivial-bsccs": 0,
+					"bfs-depth": 100,
+					"mean-distance": 50.2488
 				}
 			],
 			"reference-results": [
@@ -242,7 +319,8 @@
 				"p": 0.7
 			},
 			"files": [
-				"haddad-monmege.jani"
+				"haddad-monmege.jani",
+				"haddad-monmege.300-0.7.umb"
 			],
 			"characteristics": [
 				{
@@ -252,18 +330,26 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-11",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 601,
 					"transitions": 1200,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
 					"min-nonzero-probability": 0.3,
 					"distinct-probabilities": 4,
+					"mean-branching-entropy": 0.996475,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 3,
 					"max-scc-size": 599,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 599,
 					"bsccs": 2,
-					"bfs-depth": 300
+					"nontrivial-bsccs": 0,
+					"bfs-depth": 300,
+					"mean-distance": 150.25
 				}
 			],
 			"reference-results": [

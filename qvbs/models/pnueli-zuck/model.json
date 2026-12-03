@@ -216,6 +216,48 @@
 				"check": "storm --jani pnueli-zuck.3.lra.jani --janiproperty <property> --exact",
 				"note": "pnueli-zuck.3.jani with the long-run average property lra_live_max of QComp 2023 added: the transient reward variable 'live', its value in location 'l' of automaton 'process0', the property, and the feature 'state-exit-rewards' are taken from the JANI file that stormpy 2.0.0 made from pnueli-zuck-lra.3.prism (PrismProgram.to_jani). Only a reward variable is added, so the model is the same as pnueli-zuck.3.jani. Checked with Storm 2.0.0 (exact): the same state space and the same values for all original properties as pnueli-zuck.3.jani; the long-run average value equals the QComp 2023 result."
 			}
+		},
+		{
+			"file": "pnueli-zuck.3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 3
+			},
+			"derived-from": "pnueli-zuck.3.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani pnueli-zuck.3.jani --exact --buildfull --exportbuild pnueli-zuck.3.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb pnueli-zuck.3.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "pnueli-zuck.5.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 5
+			},
+			"derived-from": "pnueli-zuck.5.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani pnueli-zuck.5.jani --exact --buildfull --exportbuild pnueli-zuck.5.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb pnueli-zuck.5.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -226,7 +268,8 @@
 			},
 			"files": [
 				"pnueli-zuck.3.jani",
-				"pnueli-zuck.3.lra.jani"
+				"pnueli-zuck.3.lra.jani",
+				"pnueli-zuck.3.umb"
 			],
 			"characteristics": [
 				{
@@ -236,7 +279,7 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 2701,
 					"transitions": 9981,
@@ -306,7 +349,8 @@
 				"N": 5
 			},
 			"files": [
-				"pnueli-zuck.5.jani"
+				"pnueli-zuck.5.jani",
+				"pnueli-zuck.5.umb"
 			],
 			"characteristics": [
 				{
@@ -316,21 +360,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 397435,
 					"transitions": 2492035,
 					"choices": 2323315,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
+					"max-choices": 10,
+					"nondeterministic-states": 397435,
 					"min-nonzero-probability": 0.5,
 					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.0726204,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 1,
 					"max-scc-size": 397435,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"mecs": 1,
 					"max-mec-size": 397435,
 					"states-in-mecs": 397435,
-					"bfs-depth": 37
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 397435,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 37,
+					"mean-distance": 19.1151
 				}
 			],
 			"reference-results": [

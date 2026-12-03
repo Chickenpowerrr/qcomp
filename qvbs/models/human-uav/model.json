@@ -150,6 +150,98 @@
 			],
 			"derived-from": "human-uav.jani",
 			"note": "human-uav.jani plus its multi-objective properties, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
+		},
+		{
+			"file": "human-uav.1-500-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"Unf": 1,
+				"B": 500,
+				"COUNTER": 0
+			},
+			"derived-from": "human-uav.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani human-uav.jani --constants Unf=1,B=500,COUNTER=0 --exact --buildfull --exportbuild human-uav.1-500-0.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb human-uav.1-500-0.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "human-uav.1-750-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"Unf": 1,
+				"B": 750,
+				"COUNTER": 0
+			},
+			"derived-from": "human-uav.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani human-uav.jani --constants Unf=1,B=750,COUNTER=0 --exact --buildfull --exportbuild human-uav.1-750-0.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb human-uav.1-750-0.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "human-uav.1-1000-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"Unf": 1,
+				"B": 1000,
+				"COUNTER": 0
+			},
+			"derived-from": "human-uav.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani human-uav.jani --constants Unf=1,B=1000,COUNTER=0 --exact --buildfull --exportbuild human-uav.1-1000-0.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb human-uav.1-1000-0.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "human-uav.1-1500-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"Unf": 1,
+				"B": 1500,
+				"COUNTER": 0
+			},
+			"derived-from": "human-uav.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani human-uav.jani --constants Unf=1,B=1500,COUNTER=0 --exact --buildfull --exportbuild human-uav.1-1500-0.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb human-uav.1-1500-0.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -162,7 +254,8 @@
 			},
 			"files": [
 				"human-uav.jani",
-				"human-uav.multi.jani"
+				"human-uav.multi.jani",
+				"human-uav.1-500-0.umb"
 			],
 			"reference-results": [
 				{
@@ -396,21 +489,53 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 29448,
 					"transitions": 119176,
 					"choices": 39148,
 					"initial-states": 1,
+					"reward-models": 2,
+					"reward-structures": [
+						{
+							"name": "ROZ",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "time",
+							"max": 60.0,
+							"negative": false,
+							"min": 10.0,
+							"ratio": 6.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 60.0,
+					"reward-ratio": 6.0,
 					"max-branching": 32,
+					"max-choices": 3,
+					"nondeterministic-states": 8980,
 					"min-nonzero-probability": 0.00833333333333,
 					"distinct-probabilities": 15,
+					"mean-branching-entropy": 0.752385,
+					"max-branching-entropy": 4.58496,
+					"max-self-loop-probability": 0.0,
 					"sccs": 29448,
 					"max-scc-size": 1,
+					"cyclic-sccs": 1632,
+					"states-in-cyclic-sccs": 1632,
 					"mecs": 8004,
 					"max-mec-size": 1,
 					"states-in-mecs": 8004,
-					"bfs-depth": 58
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 1632,
+					"states-in-exitable-mecs": 1632,
+					"bfs-depth": 58,
+					"mean-distance": 30.2891
 				}
 			]
 		},
@@ -423,7 +548,8 @@
 			},
 			"files": [
 				"human-uav.jani",
-				"human-uav.multi.jani"
+				"human-uav.multi.jani",
+				"human-uav.1-750-0.umb"
 			],
 			"reference-results": [
 				{
@@ -1041,21 +1167,53 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 160520,
 					"transitions": 759202,
 					"choices": 257796,
 					"initial-states": 1,
+					"reward-models": 2,
+					"reward-structures": [
+						{
+							"name": "ROZ",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "time",
+							"max": 60.0,
+							"negative": false,
+							"min": 10.0,
+							"ratio": 6.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 60.0,
+					"reward-ratio": 6.0,
 					"max-branching": 32,
+					"max-choices": 3,
+					"nondeterministic-states": 79164,
 					"min-nonzero-probability": 0.00833333333333,
 					"distinct-probabilities": 15,
+					"mean-branching-entropy": 0.735226,
+					"max-branching-entropy": 4.58496,
+					"max-self-loop-probability": 0.0,
 					"sccs": 160520,
 					"max-scc-size": 1,
+					"cyclic-sccs": 25408,
+					"states-in-cyclic-sccs": 25408,
 					"mecs": 50076,
 					"max-mec-size": 1,
 					"states-in-mecs": 50076,
-					"bfs-depth": 70
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 25408,
+					"states-in-exitable-mecs": 25408,
+					"bfs-depth": 70,
+					"mean-distance": 40.1039
 				}
 			]
 		},
@@ -1068,7 +1226,8 @@
 			},
 			"files": [
 				"human-uav.jani",
-				"human-uav.multi.jani"
+				"human-uav.multi.jani",
+				"human-uav.1-1000-0.umb"
 			],
 			"reference-results": [
 				{
@@ -2102,21 +2261,53 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 389554,
 					"transitions": 2100412,
 					"choices": 696780,
 					"initial-states": 1,
+					"reward-models": 2,
+					"reward-structures": [
+						{
+							"name": "ROZ",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "time",
+							"max": 60.0,
+							"negative": false,
+							"min": 10.0,
+							"ratio": 6.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 60.0,
+					"reward-ratio": 6.0,
 					"max-branching": 32,
+					"max-choices": 3,
+					"nondeterministic-states": 236074,
 					"min-nonzero-probability": 0.00833333333333,
 					"distinct-probabilities": 15,
+					"mean-branching-entropy": 0.776641,
+					"max-branching-entropy": 4.58496,
+					"max-self-loop-probability": 0.0,
 					"sccs": 389554,
 					"max-scc-size": 1,
+					"cyclic-sccs": 83000,
+					"states-in-cyclic-sccs": 83000,
 					"mecs": 126366,
 					"max-mec-size": 1,
 					"states-in-mecs": 126366,
-					"bfs-depth": 82
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 83000,
+					"states-in-exitable-mecs": 83000,
+					"bfs-depth": 82,
+					"mean-distance": 45.8444
 				}
 			]
 		},
@@ -2129,7 +2320,8 @@
 			},
 			"files": [
 				"human-uav.jani",
-				"human-uav.multi.jani"
+				"human-uav.multi.jani",
+				"human-uav.1-1500-0.umb"
 			],
 			"reference-results": [
 				{
@@ -3143,21 +3335,53 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 874100,
 					"transitions": 5092664,
 					"choices": 1657491,
 					"initial-states": 1,
+					"reward-models": 2,
+					"reward-structures": [
+						{
+							"name": "ROZ",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "time",
+							"max": 60.0,
+							"negative": false,
+							"min": 10.0,
+							"ratio": 6.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 60.0,
+					"reward-ratio": 6.0,
 					"max-branching": 32,
+					"max-choices": 3,
+					"nondeterministic-states": 585103,
 					"min-nonzero-probability": 0.00833333333333,
 					"distinct-probabilities": 15,
+					"mean-branching-entropy": 0.80741,
+					"max-branching-entropy": 4.58496,
+					"max-self-loop-probability": 0.0,
 					"sccs": 874100,
 					"max-scc-size": 1,
+					"cyclic-sccs": 212152,
+					"states-in-cyclic-sccs": 212152,
 					"mecs": 286709,
 					"max-mec-size": 1,
 					"states-in-mecs": 286709,
-					"bfs-depth": 91
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 212152,
+					"states-in-exitable-mecs": 212152,
+					"bfs-depth": 91,
+					"mean-distance": 51.7766
 				}
 			]
 		}

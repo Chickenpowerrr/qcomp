@@ -94,6 +94,27 @@
 				]
 			},
 			"note": "JANI file from the artifact (converted from the Modest model by the authors); the Pareto property was added from the Modest model's property 'Pareto0'."
+		},
+		{
+			"file": "puddle-world-barto-small.50.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"Fuel": 50
+			},
+			"derived-from": "puddle-world-barto-small.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani puddle-world-barto-small.jani --constants Fuel=50 --exact --buildfull --exportbuild puddle-world-barto-small.50.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb puddle-world-barto-small.50.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -103,7 +124,8 @@
 				"Fuel": 50
 			},
 			"files": [
-				"puddle-world-barto-small.jani"
+				"puddle-world-barto-small.jani",
+				"puddle-world-barto-small.50.umb"
 			],
 			"reference-results": [
 				{
@@ -260,6 +282,66 @@
 					"date": "2026-06-22",
 					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-02",
+					"note": "compute_characteristics.py",
+					"states": 840909,
+					"transitions": 5602162,
+					"choices": 2881446,
+					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "(puddleScore / Fuel)",
+							"max": 0.1,
+							"negative": false,
+							"min": 0.02,
+							"ratio": 5.0
+						},
+						{
+							"name": "(s / Fuel)",
+							"max": 0.02,
+							"negative": false,
+							"min": 0.02,
+							"ratio": 1.0
+						},
+						{
+							"name": "puddleScore",
+							"max": 5.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 5.0
+						}
+					],
+					"min-nonzero-reward": 0.02,
+					"max-reward": 5.0,
+					"reward-ratio": 5.0,
+					"max-branching": 2,
+					"max-choices": 4,
+					"nondeterministic-states": 680179,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.442835,
+					"max-branching-entropy": 0.468996,
+					"max-self-loop-probability": 0.1,
+					"sccs": 840909,
+					"max-scc-size": 1,
+					"cyclic-sccs": 12363,
+					"states-in-cyclic-sccs": 12363,
+					"mecs": 160730,
+					"max-mec-size": 1,
+					"states-in-mecs": 160730,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 22,
+					"mean-distance": 13.6131
+				}
 			]
 		},
 		{
@@ -396,6 +478,18 @@
 					"method": "claimed",
 					"date": "2026-06-22",
 					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-02",
+					"note": "compute_characteristics.py",
+					"states": 2675884,
+					"transitions": 19679129,
+					"choices": 9962989,
+					"initial-states": 1
 				}
 			]
 		},

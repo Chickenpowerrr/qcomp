@@ -134,6 +134,48 @@
 				"multi"
 			],
 			"note": "The FM 2026 artifact's version of firewire_abst.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from firewire_abst.jani."
+		},
+		{
+			"file": "firewire_abst.3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"delay": 3
+			},
+			"derived-from": "firewire_abst.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani firewire_abst.jani --constants delay=3 --exact --buildfull --exportbuild firewire_abst.3.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb firewire_abst.3.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "firewire_abst.36.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"delay": 36
+			},
+			"derived-from": "firewire_abst.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani firewire_abst.jani --constants delay=36 --exact --buildfull --exportbuild firewire_abst.36.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb firewire_abst.36.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -144,7 +186,8 @@
 			},
 			"files": [
 				"firewire_abst.jani",
-				"firewire_abst.multi.jani"
+				"firewire_abst.multi.jani",
+				"firewire_abst.3.umb"
 			],
 			"characteristics": [
 				{
@@ -154,21 +197,53 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 611,
 					"transitions": 718,
 					"choices": 694,
 					"initial-states": 1,
+					"reward-models": 2,
+					"reward-structures": [
+						{
+							"name": "rounds",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "time",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
+					"max-choices": 3,
+					"nondeterministic-states": 63,
 					"min-nonzero-probability": 0.5,
 					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.0345821,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 338,
 					"max-scc-size": 274,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 274,
 					"mecs": 1,
 					"max-mec-size": 1,
 					"states-in-mecs": 1,
-					"bfs-depth": 169
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 169,
+					"mean-distance": 76.9902
 				}
 			],
 			"reference-results": [
@@ -274,7 +349,8 @@
 			},
 			"files": [
 				"firewire_abst.jani",
-				"firewire_abst.multi.jani"
+				"firewire_abst.multi.jani",
+				"firewire_abst.36.umb"
 			],
 			"characteristics": [
 				{
@@ -284,21 +360,53 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 776,
 					"transitions": 1411,
 					"choices": 1189,
 					"initial-states": 1,
+					"reward-models": 2,
+					"reward-structures": [
+						{
+							"name": "rounds",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "time",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
+					"max-choices": 3,
+					"nondeterministic-states": 360,
 					"min-nonzero-probability": 0.5,
 					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.186712,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 338,
 					"max-scc-size": 439,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 439,
 					"mecs": 1,
 					"max-mec-size": 1,
 					"states-in-mecs": 1,
-					"bfs-depth": 169
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 169,
+					"mean-distance": 65.0
 				}
 			],
 			"reference-results": [

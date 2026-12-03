@@ -78,6 +78,27 @@
 				"url": "https://github.com/moves-rwth/stormpy",
 				"command": "stormpy PrismProgram.to_jani (scripts/prop_worker.py convert)"
 			}
+		},
+		{
+			"file": "sensors.5.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"K": 5
+			},
+			"derived-from": "sensors.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani sensors.jani --constants K=5 --exact --buildfull --exportbuild sensors.5.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb sensors.5.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -87,7 +108,8 @@
 				"K": 5
 			},
 			"files": [
-				"sensors.jani"
+				"sensors.jani",
+				"sensors.5.umb"
 			],
 			"reference-results": [
 				{
@@ -119,21 +141,46 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 267,
 					"transitions": 656,
 					"choices": 594,
 					"initial-states": 1,
+					"reward-models": 1,
+					"reward-structures": [
+						{
+							"name": "default",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
+					"max-choices": 4,
+					"nondeterministic-states": 228,
 					"min-nonzero-probability": 0.05,
 					"distinct-probabilities": 5,
+					"mean-branching-entropy": 0.0716867,
+					"max-branching-entropy": 0.721928,
+					"max-self-loop-probability": 0.0,
 					"sccs": 187,
 					"max-scc-size": 60,
+					"cyclic-sccs": 63,
+					"states-in-cyclic-sccs": 143,
 					"mecs": 77,
 					"max-mec-size": 60,
 					"states-in-mecs": 151,
-					"bfs-depth": 19
+					"nontrivial-mecs": 16,
+					"states-in-nontrivial-mecs": 90,
+					"exitable-mecs": 63,
+					"states-in-exitable-mecs": 137,
+					"bfs-depth": 19,
+					"mean-distance": 11.2397
 				}
 			]
 		}

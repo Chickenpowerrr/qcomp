@@ -83,6 +83,90 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv --prism kanban.prism --tojani kanban.jani --prop kanban.props --globalvars --prismcompat"
 			}
+		},
+		{
+			"file": "kanban.1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"t": 1
+			},
+			"derived-from": "kanban.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani kanban.jani --constants t=1 --exact --buildfull --exportbuild kanban.1.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb kanban.1.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "kanban.2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"t": 2
+			},
+			"derived-from": "kanban.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani kanban.jani --constants t=2 --exact --buildfull --exportbuild kanban.2.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb kanban.2.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "kanban.4.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"t": 4
+			},
+			"derived-from": "kanban.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani kanban.jani --constants t=4 --exact --buildfull --exportbuild kanban.4.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb kanban.4.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "kanban.5.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"t": 5
+			},
+			"derived-from": "kanban.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani kanban.jani --constants t=5 --exact --buildfull --exportbuild kanban.5.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb kanban.5.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -92,7 +176,8 @@
 				"t": 1
 			},
 			"files": [
-				"kanban.jani"
+				"kanban.jani",
+				"kanban.1.umb"
 			],
 			"characteristics": [
 				{
@@ -102,19 +187,69 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 160,
 					"transitions": 616,
 					"initial-states": 1,
+					"reward-models": 5,
+					"reward-structures": [
+						{
+							"name": "throughput",
+							"max": 1.0,
+							"negative": false,
+							"min": 0.208333333333,
+							"ratio": 4.8
+						},
+						{
+							"name": "tokens_cell1",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "tokens_cell2",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "tokens_cell3",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "tokens_cell4",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 0.208333333333,
+					"max-reward": 1.0,
+					"reward-ratio": 4.8,
 					"max-branching": 8,
 					"min-nonzero-probability": 0.066,
 					"distinct-probabilities": 249,
+					"mean-branching-entropy": 1.67764,
+					"max-branching-entropy": 2.87551,
+					"max-self-loop-probability": 0.0,
 					"rate-ratio": 16.666666666666668,
 					"sccs": 1,
 					"max-scc-size": 160,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"bsccs": 1,
-					"bfs-depth": 14
+					"nontrivial-bsccs": 1,
+					"relaxation-time": 30.3986,
+					"mixing-time": 420,
+					"bfs-depth": 14,
+					"mean-distance": 10.15
 				}
 			],
 			"reference-results": [
@@ -146,7 +281,8 @@
 				"t": 2
 			},
 			"files": [
-				"kanban.jani"
+				"kanban.jani",
+				"kanban.2.umb"
 			],
 			"characteristics": [
 				{
@@ -156,19 +292,69 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 4600,
 					"transitions": 28120,
 					"initial-states": 1,
+					"reward-models": 5,
+					"reward-structures": [
+						{
+							"name": "throughput",
+							"max": 1.0,
+							"negative": false,
+							"min": 0.133333333333,
+							"ratio": 7.5
+						},
+						{
+							"name": "tokens_cell1",
+							"max": 2.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 2.0
+						},
+						{
+							"name": "tokens_cell2",
+							"max": 2.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 2.0
+						},
+						{
+							"name": "tokens_cell3",
+							"max": 2.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 2.0
+						},
+						{
+							"name": "tokens_cell4",
+							"max": 2.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 2.0
+						}
+					],
+					"min-nonzero-reward": 0.133333333333,
+					"max-reward": 2.0,
+					"reward-ratio": 7.5,
 					"max-branching": 12,
 					"min-nonzero-probability": 0.04,
 					"distinct-probabilities": 581,
+					"mean-branching-entropy": 2.38216,
+					"max-branching-entropy": 3.43314,
+					"max-self-loop-probability": 0.0,
 					"rate-ratio": 25.000000000000004,
 					"sccs": 1,
 					"max-scc-size": 4600,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"bsccs": 1,
-					"bfs-depth": 28
+					"nontrivial-bsccs": 1,
+					"relaxation-time": 61.2063,
+					"mixing-time": 851,
+					"bfs-depth": 28,
+					"mean-distance": 20.1304
 				}
 			]
 		},
@@ -210,7 +396,8 @@
 				"t": 4
 			},
 			"files": [
-				"kanban.jani"
+				"kanban.jani",
+				"kanban.4.umb"
 			],
 			"characteristics": [
 				{
@@ -220,19 +407,68 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 454475,
 					"transitions": 3979850,
 					"initial-states": 1,
+					"reward-models": 5,
+					"reward-structures": [
+						{
+							"name": "throughput",
+							"max": 1.0,
+							"negative": false,
+							"min": 0.111111111111,
+							"ratio": 9.0
+						},
+						{
+							"name": "tokens_cell1",
+							"max": 4.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 4.0
+						},
+						{
+							"name": "tokens_cell2",
+							"max": 4.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 4.0
+						},
+						{
+							"name": "tokens_cell3",
+							"max": 4.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 4.0
+						},
+						{
+							"name": "tokens_cell4",
+							"max": 4.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 4.0
+						}
+					],
+					"min-nonzero-reward": 0.111111111111,
+					"max-reward": 4.0,
+					"reward-ratio": 9.0,
 					"max-branching": 16,
 					"min-nonzero-probability": 0.0333333333333,
 					"distinct-probabilities": 765,
+					"mean-branching-entropy": 2.92629,
+					"max-branching-entropy": 3.83857,
+					"max-self-loop-probability": 0.0,
 					"rate-ratio": 30.000000000000007,
 					"sccs": 1,
 					"max-scc-size": 454475,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"bsccs": 1,
-					"bfs-depth": 56
+					"nontrivial-bsccs": 1,
+					"relaxation-time": 124.948,
+					"bfs-depth": 56,
+					"mean-distance": 39.9623
 				}
 			]
 		},
@@ -242,7 +478,8 @@
 				"t": 5
 			},
 			"files": [
-				"kanban.jani"
+				"kanban.jani",
+				"kanban.5.umb"
 			],
 			"characteristics": [
 				{
@@ -252,7 +489,7 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 2546432,
 					"transitions": 24460016,
@@ -297,7 +534,7 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 11261376,
 					"transitions": 115708992,
@@ -317,6 +554,15 @@
 				{
 					"tool": "Storm",
 					"states": 41644800
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-02",
+					"note": "compute_characteristics.py",
+					"states": 41644800,
+					"transitions": 450455040,
+					"initial-states": 1
 				}
 			]
 		}

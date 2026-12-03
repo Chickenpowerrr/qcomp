@@ -137,6 +137,48 @@
 				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
 				"command": "ppddl2jani.py domain.pddl p14-x30-y30-h25-v20-u700-s14.pddl --jani rectangle-tireworld.30.jani"
 			}
+		},
+		{
+			"file": "rectangle-tireworld.5.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"xy": 5
+			},
+			"derived-from": "rectangle-tireworld.5.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani rectangle-tireworld.5.jani --exact --buildfull --exportbuild rectangle-tireworld.5.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb rectangle-tireworld.5.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "rectangle-tireworld.11.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"xy": 11
+			},
+			"derived-from": "rectangle-tireworld.11.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani rectangle-tireworld.11.jani --exact --buildfull --exportbuild rectangle-tireworld.11.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb rectangle-tireworld.11.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -146,7 +188,8 @@
 				"xy": 5
 			},
 			"files": [
-				"rectangle-tireworld.5.jani"
+				"rectangle-tireworld.5.jani",
+				"rectangle-tireworld.5.umb"
 			],
 			"characteristics": [
 				{
@@ -156,21 +199,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-08",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 50,
 					"transitions": 855,
 					"choices": 743,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
+					"max-choices": 24,
+					"nondeterministic-states": 50,
 					"min-nonzero-probability": 0.2,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.108824,
+					"max-branching-entropy": 0.721928,
+					"max-self-loop-probability": 0.2,
 					"sccs": 2,
 					"max-scc-size": 25,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 25,
 					"mecs": 2,
 					"max-mec-size": 25,
 					"states-in-mecs": 50,
-					"bfs-depth": 4
+					"nontrivial-mecs": 2,
+					"states-in-nontrivial-mecs": 50,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 25,
+					"bfs-depth": 4,
+					"mean-distance": 2.38
 				}
 			],
 			"reference-results": [
@@ -198,7 +254,8 @@
 				"xy": 11
 			},
 			"files": [
-				"rectangle-tireworld.11.jani"
+				"rectangle-tireworld.11.jani",
+				"rectangle-tireworld.11.umb"
 			],
 			"characteristics": [
 				{
@@ -208,21 +265,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-08",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 242,
 					"transitions": 16089,
 					"choices": 15369,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
+					"max-choices": 120,
+					"nondeterministic-states": 242,
 					"min-nonzero-probability": 0.2,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.0338206,
+					"max-branching-entropy": 0.721928,
+					"max-self-loop-probability": 0.2,
 					"sccs": 37,
 					"max-scc-size": 121,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 86,
 					"mecs": 4,
 					"max-mec-size": 121,
 					"states-in-mecs": 205,
-					"bfs-depth": 11
+					"nontrivial-mecs": 4,
+					"states-in-nontrivial-mecs": 205,
+					"exitable-mecs": 3,
+					"states-in-exitable-mecs": 84,
+					"bfs-depth": 11,
+					"mean-distance": 4.47521
 				}
 			],
 			"reference-results": [

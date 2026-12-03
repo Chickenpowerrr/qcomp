@@ -158,6 +158,90 @@
 				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
 				"command": "ppddl2jani.py domain.pddl p15.pddl --jani cdrive.10.jani"
 			}
+		},
+		{
+			"file": "cdrive.2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"c": 2
+			},
+			"derived-from": "cdrive.2.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani cdrive.2.jani --exact --buildfull --exportbuild cdrive.2.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb cdrive.2.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "cdrive.3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"c": 3
+			},
+			"derived-from": "cdrive.3.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani cdrive.3.jani --exact --buildfull --exportbuild cdrive.3.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb cdrive.3.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "cdrive.6.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"c": 6
+			},
+			"derived-from": "cdrive.6.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani cdrive.6.jani --exact --buildfull --exportbuild cdrive.6.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb cdrive.6.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "cdrive.10.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"c": 10
+			},
+			"derived-from": "cdrive.10.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani cdrive.10.jani --exact --buildfull --exportbuild cdrive.10.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb cdrive.10.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -167,7 +251,8 @@
 				"c": 2
 			},
 			"files": [
-				"cdrive.2.jani"
+				"cdrive.2.jani",
+				"cdrive.2.umb"
 			],
 			"characteristics": [
 				{
@@ -181,12 +266,13 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 55,
 					"transitions": 142,
 					"choices": 67,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 4,
 					"max-choices": 2,
 					"nondeterministic-states": 12,
@@ -239,7 +325,8 @@
 				"c": 3
 			},
 			"files": [
-				"cdrive.3.jani"
+				"cdrive.3.jani",
+				"cdrive.3.umb"
 			],
 			"characteristics": [
 				{
@@ -253,12 +340,13 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 153,
 					"transitions": 478,
 					"choices": 227,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 4,
 					"max-choices": 3,
 					"nondeterministic-states": 66,
@@ -311,7 +399,8 @@
 				"c": 6
 			},
 			"files": [
-				"cdrive.6.jani"
+				"cdrive.6.jani",
+				"cdrive.6.umb"
 			],
 			"characteristics": [
 				{
@@ -325,12 +414,13 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 747,
 					"transitions": 2331,
 					"choices": 1203,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 4,
 					"max-choices": 3,
 					"nondeterministic-states": 334,
@@ -383,7 +473,8 @@
 				"c": 10
 			},
 			"files": [
-				"cdrive.10.jani"
+				"cdrive.10.jani",
+				"cdrive.10.umb"
 			],
 			"characteristics": [
 				{
@@ -397,12 +488,13 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 2203,
 					"transitions": 6997,
 					"choices": 3699,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 4,
 					"max-choices": 3,
 					"nondeterministic-states": 996,

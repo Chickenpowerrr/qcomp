@@ -111,6 +111,48 @@
 				"url": "https://github.com/moves-rwth/stormpy",
 				"command": "stormpy PrismProgram.to_jani (scripts/prop_worker.py convert)"
 			}
+		},
+		{
+			"file": "pacman-lra.10.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"MAXSTEPS": 10
+			},
+			"derived-from": "pacman-lra.10.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani pacman-lra.10.jani --exact --buildfull --exportbuild pacman-lra.10.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb pacman-lra.10.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "pacman-lra.15.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"MAXSTEPS": 15
+			},
+			"derived-from": "pacman-lra.15.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani pacman-lra.15.jani --exact --buildfull --exportbuild pacman-lra.15.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb pacman-lra.15.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -120,7 +162,8 @@
 				"MAXSTEPS": 10
 			},
 			"files": [
-				"pacman-lra.10.jani"
+				"pacman-lra.10.jani",
+				"pacman-lra.10.umb"
 			],
 			"reference-results": [
 				{
@@ -152,21 +195,46 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 6854,
 					"transitions": 8809,
 					"choices": 8484,
 					"initial-states": 1,
+					"reward-models": 1,
+					"reward-structures": [
+						{
+							"name": "default",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 3,
+					"max-choices": 5,
+					"nondeterministic-states": 705,
 					"min-nonzero-probability": 0.08,
 					"distinct-probabilities": 12,
+					"mean-branching-entropy": 0.0297148,
+					"max-branching-entropy": 1.58482,
+					"max-self-loop-probability": 0.0,
 					"sccs": 6854,
 					"max-scc-size": 1,
+					"cyclic-sccs": 418,
+					"states-in-cyclic-sccs": 418,
 					"mecs": 1010,
 					"max-mec-size": 1,
 					"states-in-mecs": 1010,
-					"bfs-depth": 32
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 418,
+					"states-in-exitable-mecs": 418,
+					"bfs-depth": 32,
+					"mean-distance": 25.9876
 				}
 			]
 		},
@@ -176,7 +244,8 @@
 				"MAXSTEPS": 15
 			},
 			"files": [
-				"pacman-lra.15.jani"
+				"pacman-lra.15.jani",
+				"pacman-lra.15.umb"
 			],
 			"reference-results": [
 				{
@@ -208,21 +277,46 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 96894,
 					"transitions": 129170,
 					"choices": 121101,
 					"initial-states": 1,
+					"reward-models": 1,
+					"reward-structures": [
+						{
+							"name": "default",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 3,
+					"max-choices": 5,
+					"nondeterministic-states": 9030,
 					"min-nonzero-probability": 0.05,
 					"distinct-probabilities": 36,
+					"mean-branching-entropy": 0.0560477,
+					"max-branching-entropy": 1.58482,
+					"max-self-loop-probability": 0.0,
 					"sccs": 96894,
 					"max-scc-size": 1,
+					"cyclic-sccs": 2289,
+					"states-in-cyclic-sccs": 2289,
 					"mecs": 3958,
 					"max-mec-size": 1,
 					"states-in-mecs": 3958,
-					"bfs-depth": 47
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 2289,
+					"states-in-exitable-mecs": 2289,
+					"bfs-depth": 47,
+					"mean-distance": 38.752
 				}
 			]
 		}

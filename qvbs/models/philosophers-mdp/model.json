@@ -166,6 +166,27 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm --prism philosophers-mdp.30.prism --prop philosophers-mdp.30.props  --prism2jani --jani-output philosophers-mdp.30.jani"
 			}
+		},
+		{
+			"file": "philosophers-mdp.3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 3
+			},
+			"derived-from": "philosophers-mdp.3.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani philosophers-mdp.3.jani --exact --buildfull --exportbuild philosophers-mdp.3.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb philosophers-mdp.3.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -175,7 +196,8 @@
 				"N": 3
 			},
 			"files": [
-				"philosophers-mdp.3.jani"
+				"philosophers-mdp.3.jani",
+				"philosophers-mdp.3.umb"
 			],
 			"characteristics": [
 				{
@@ -185,21 +207,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 956,
 					"transitions": 3696,
 					"choices": 3342,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 956,
 					"min-nonzero-probability": 0.5,
 					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.105925,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 1,
 					"max-scc-size": 956,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"mecs": 1,
 					"max-mec-size": 956,
 					"states-in-mecs": 956,
-					"bfs-depth": 17
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 956,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 17,
+					"mean-distance": 9.70921
 				}
 			],
 			"reference-results": [

@@ -267,6 +267,69 @@
 				"check": "storm --jani ij.10.lra.jani --janiproperty <property> --exact",
 				"note": "ij.10.jani with the long-run average property lra_default_max of QComp 2023 added: the transient reward variable 'default', its value in location 'l' of automaton 'process1', the property, and the feature 'state-exit-rewards' are taken from the JANI file that stormpy 2.0.0 made from ij-lra.10.prism (PrismProgram.to_jani). Only a reward variable is added, so the model is the same as ij.10.jani. Checked with Storm 2.0.0 (exact): the same state space and the same values for all original properties as ij.10.jani; the long-run average value equals the QComp 2023 result."
 			}
+		},
+		{
+			"file": "ij.3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"num_tokens_var": 3
+			},
+			"derived-from": "ij.3.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani ij.3.jani --exact --buildfull --exportbuild ij.3.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb ij.3.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "ij.10.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"num_tokens_var": 10
+			},
+			"derived-from": "ij.10.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani ij.10.jani --exact --buildfull --exportbuild ij.10.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb ij.10.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "ij.20.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"num_tokens_var": 20
+			},
+			"derived-from": "ij.20.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani ij.20.jani --exact --buildfull --exportbuild ij.20.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb ij.20.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -276,7 +339,8 @@
 				"num_tokens_var": 3
 			},
 			"files": [
-				"ij.3.jani"
+				"ij.3.jani",
+				"ij.3.umb"
 			],
 			"characteristics": [
 				{
@@ -286,21 +350,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 7,
 					"transitions": 21,
 					"choices": 12,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
+					"max-choices": 3,
+					"nondeterministic-states": 4,
 					"min-nonzero-probability": 0.5,
 					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.75,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 3,
 					"max-scc-size": 3,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 3,
 					"mecs": 1,
 					"max-mec-size": 3,
 					"states-in-mecs": 3,
-					"bfs-depth": 2
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 3,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 2,
+					"mean-distance": 1.28571
 				}
 			],
 			"reference-results": [
@@ -329,7 +406,8 @@
 			},
 			"files": [
 				"ij.10.jani",
-				"ij.10.lra.jani"
+				"ij.10.lra.jani",
+				"ij.10.umb"
 			],
 			"characteristics": [
 				{
@@ -339,21 +417,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 1023,
 					"transitions": 8960,
 					"choices": 5120,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
+					"max-choices": 10,
+					"nondeterministic-states": 1013,
 					"min-nonzero-probability": 0.5,
 					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.75,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 10,
 					"max-scc-size": 252,
+					"cyclic-sccs": 8,
+					"states-in-cyclic-sccs": 1012,
 					"mecs": 1,
 					"max-mec-size": 10,
 					"states-in-mecs": 10,
-					"bfs-depth": 9
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 10,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 9,
+					"mean-distance": 4.99511
 				}
 			],
 			"reference-results": [
@@ -396,7 +487,8 @@
 				"num_tokens_var": 20
 			},
 			"files": [
-				"ij.20.jani"
+				"ij.20.jani",
+				"ij.20.umb"
 			],
 			"characteristics": [
 				{
@@ -406,21 +498,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 1048575,
 					"transitions": 18350080,
 					"choices": 10485760,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
+					"max-choices": 20,
+					"nondeterministic-states": 1048555,
 					"min-nonzero-probability": 0.5,
 					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.75,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 20,
 					"max-scc-size": 184756,
+					"cyclic-sccs": 18,
+					"states-in-cyclic-sccs": 1048554,
 					"mecs": 1,
 					"max-mec-size": 20,
 					"states-in-mecs": 20,
-					"bfs-depth": 19
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 20,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 19,
+					"mean-distance": 9.99999
 				}
 			],
 			"reference-results": [

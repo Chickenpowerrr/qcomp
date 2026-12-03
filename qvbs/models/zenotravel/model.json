@@ -184,6 +184,29 @@
 				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
 				"command": "ppddl2jani.py domain.pddl p15-c20-p10-a6-s24164.pddl --jani zenotravel.20-10-6.jani"
 			}
+		},
+		{
+			"file": "zenotravel.4-2-2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"c": 4,
+				"p": 2,
+				"a": 2
+			},
+			"derived-from": "zenotravel.4-2-2.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani zenotravel.4-2-2.jani --exact --buildfull --exportbuild zenotravel.4-2-2.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb zenotravel.4-2-2.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -195,7 +218,8 @@
 				"a": 2
 			},
 			"files": [
-				"zenotravel.4-2-2.jani"
+				"zenotravel.4-2-2.jani",
+				"zenotravel.4-2-2.umb"
 			],
 			"characteristics": [
 				{
@@ -205,21 +229,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 462400,
 					"transitions": 3851520,
 					"choices": 3002880,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
+					"max-choices": 22,
+					"nondeterministic-states": 462400,
 					"min-nonzero-probability": 0.04,
 					"distinct-probabilities": 10,
+					"mean-branching-entropy": 0.145102,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.96,
 					"sccs": 1,
 					"max-scc-size": 462400,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"mecs": 1,
 					"max-mec-size": 462400,
 					"states-in-mecs": 462400,
-					"bfs-depth": 40
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 462400,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 40,
+					"mean-distance": 19.4213
 				}
 			],
 			"reference-results": [

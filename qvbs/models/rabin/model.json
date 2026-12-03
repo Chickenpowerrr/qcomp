@@ -185,6 +185,27 @@
 				"check": "storm --jani rabin.3.lra.jani --janiproperty <property> --exact",
 				"note": "rabin.3.jani with the long-run average property lra_critical_max of QComp 2023 added: the transient reward variable 'critical', its value in location 'l' of automaton 'process1', the property, and the feature 'state-exit-rewards' are taken from the JANI file that stormpy 2.0.0 made from rabin-lra.3.prism (PrismProgram.to_jani). Only a reward variable is added, so the model is the same as rabin.3.jani. Checked with Storm 2.0.0 (exact): the same state space and the same values for all original properties as rabin.3.jani."
 			}
+		},
+		{
+			"file": "rabin.3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 3
+			},
+			"derived-from": "rabin.3.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani rabin.3.jani --exact --buildfull --exportbuild rabin.3.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb rabin.3.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -195,7 +216,8 @@
 			},
 			"files": [
 				"rabin.3.jani",
-				"rabin.3.lra.jani"
+				"rabin.3.lra.jani",
+				"rabin.3.umb"
 			],
 			"characteristics": [
 				{
@@ -205,21 +227,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 27766,
 					"transitions": 137802,
 					"choices": 45636,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 6,
+					"max-choices": 3,
+					"nondeterministic-states": 10198,
 					"min-nonzero-probability": 0.03125,
 					"distinct-probabilities": 6,
+					"mean-branching-entropy": 0.877293,
+					"max-branching-entropy": 1.9375,
+					"max-self-loop-probability": 0.0,
 					"sccs": 1,
 					"max-scc-size": 27766,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"mecs": 1,
 					"max-mec-size": 27766,
 					"states-in-mecs": 27766,
-					"bfs-depth": 20
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 27766,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 20,
+					"mean-distance": 15.6278
 				}
 			],
 			"reference-results": [
@@ -257,7 +292,7 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 27381358,
 					"transitions": 177834300,

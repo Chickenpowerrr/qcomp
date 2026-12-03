@@ -337,6 +337,116 @@
 			},
 			"derived-from": "wlan-mec.5.jani",
 			"note": "wlan-mec.5.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
+		},
+		{
+			"file": "wlan-mec.1-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 1,
+				"COL": 0
+			},
+			"derived-from": "wlan-mec.1.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani wlan-mec.1.jani --constants COL=0 --exact --buildfull --exportbuild wlan-mec.1-0.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb wlan-mec.1-0.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "wlan-mec.2-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 2,
+				"COL": 0
+			},
+			"derived-from": "wlan-mec.2.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani wlan-mec.2.jani --constants COL=0 --exact --buildfull --exportbuild wlan-mec.2-0.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb wlan-mec.2-0.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "wlan-mec.3-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 3,
+				"COL": 0
+			},
+			"derived-from": "wlan-mec.3.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani wlan-mec.3.jani --constants COL=0 --exact --buildfull --exportbuild wlan-mec.3-0.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb wlan-mec.3-0.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "wlan-mec.4-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 4,
+				"COL": 0
+			},
+			"derived-from": "wlan-mec.4.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani wlan-mec.4.jani --constants COL=0 --exact --buildfull --exportbuild wlan-mec.4-0.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb wlan-mec.4-0.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "wlan-mec.5-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"MAX_BACKOFF": 5,
+				"COL": 0
+			},
+			"derived-from": "wlan-mec.5.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani wlan-mec.5.jani --constants COL=0 --exact --buildfull --exportbuild wlan-mec.5-0.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb wlan-mec.5-0.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -348,27 +458,67 @@
 			},
 			"files": [
 				"wlan-mec.1.jani",
-				"wlan-mec.1.multi.jani"
+				"wlan-mec.1.multi.jani",
+				"wlan-mec.1-0.umb"
 			],
 			"characteristics": [
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 8625,
 					"transitions": 16196,
 					"choices": 11356,
 					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "collisions",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "cost",
+							"max": 100000.0,
+							"negative": false,
+							"min": 50.0,
+							"ratio": 2000.0
+						},
+						{
+							"name": "time",
+							"max": 50.0,
+							"negative": false,
+							"min": 50.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 100000.0,
+					"reward-ratio": 2000.0,
 					"max-branching": 16,
+					"max-choices": 3,
+					"nondeterministic-states": 2688,
 					"min-nonzero-probability": 0.0625,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.131737,
+					"max-branching-entropy": 4.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 7012,
 					"max-scc-size": 1614,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1614,
 					"mecs": 1,
 					"max-mec-size": 1,
 					"states-in-mecs": 1,
-					"bfs-depth": 69
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 69,
+					"mean-distance": 44.1491
 				}
 			]
 		},
@@ -380,7 +530,8 @@
 			},
 			"files": [
 				"wlan-mec.2.jani",
-				"wlan-mec.2.multi.jani"
+				"wlan-mec.2.multi.jani",
+				"wlan-mec.2-0.umb"
 			],
 			"reference-results": [
 				{
@@ -441,21 +592,60 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 284800,
 					"transitions": 1112760,
 					"choices": 654620,
 					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "collisions",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "cost",
+							"max": 100000.0,
+							"negative": false,
+							"min": 50.0,
+							"ratio": 2000.0
+						},
+						{
+							"name": "time",
+							"max": 50.0,
+							"negative": false,
+							"min": 50.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 100000.0,
+					"reward-ratio": 2000.0,
 					"max-branching": 16,
+					"max-choices": 4,
+					"nondeterministic-states": 284800,
 					"min-nonzero-probability": 0.0625,
 					"distinct-probabilities": 4,
+					"mean-branching-entropy": 0.486878,
+					"max-branching-entropy": 4.0,
+					"max-self-loop-probability": 0.5,
 					"sccs": 25229,
 					"max-scc-size": 32520,
+					"cyclic-sccs": 25228,
+					"states-in-cyclic-sccs": 284790,
 					"mecs": 28480,
 					"max-mec-size": 10,
 					"states-in-mecs": 284800,
-					"bfs-depth": 103
+					"nontrivial-mecs": 28480,
+					"states-in-nontrivial-mecs": 284800,
+					"exitable-mecs": 28479,
+					"states-in-exitable-mecs": 284790,
+					"bfs-depth": 103,
+					"mean-distance": 70.1607
 				}
 			]
 		},
@@ -467,7 +657,8 @@
 			},
 			"files": [
 				"wlan-mec.3.jani",
-				"wlan-mec.3.multi.jani"
+				"wlan-mec.3.multi.jani",
+				"wlan-mec.3-0.umb"
 			],
 			"reference-results": [
 				{
@@ -528,21 +719,60 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 963020,
 					"transitions": 3875498,
 					"choices": 2200320,
 					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "collisions",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "cost",
+							"max": 100000.0,
+							"negative": false,
+							"min": 50.0,
+							"ratio": 2000.0
+						},
+						{
+							"name": "time",
+							"max": 50.0,
+							"negative": false,
+							"min": 50.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 100000.0,
+					"reward-ratio": 2000.0,
 					"max-branching": 16,
+					"max-choices": 4,
+					"nondeterministic-states": 963020,
 					"min-nonzero-probability": 0.0625,
 					"distinct-probabilities": 5,
+					"mean-branching-entropy": 0.501308,
+					"max-branching-entropy": 4.0,
+					"max-self-loop-probability": 0.5,
 					"sccs": 89775,
 					"max-scc-size": 65280,
+					"cyclic-sccs": 89774,
+					"states-in-cyclic-sccs": 963010,
 					"mecs": 96302,
 					"max-mec-size": 10,
 					"states-in-mecs": 963020,
-					"bfs-depth": 128
+					"nontrivial-mecs": 96302,
+					"states-in-nontrivial-mecs": 963020,
+					"exitable-mecs": 96301,
+					"states-in-exitable-mecs": 963010,
+					"bfs-depth": 128,
+					"mean-distance": 94.2848
 				}
 			]
 		},
@@ -554,13 +784,14 @@
 			},
 			"files": [
 				"wlan-mec.4.jani",
-				"wlan-mec.4.multi.jani"
+				"wlan-mec.4.multi.jani",
+				"wlan-mec.4-0.umb"
 			],
 			"characteristics": [
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 3450000,
 					"transitions": 14177520,
@@ -604,13 +835,14 @@
 			},
 			"files": [
 				"wlan-mec.5.jani",
-				"wlan-mec.5.multi.jani"
+				"wlan-mec.5.multi.jani",
+				"wlan-mec.5-0.umb"
 			],
 			"characteristics": [
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 12952180,
 					"transitions": 53908742,

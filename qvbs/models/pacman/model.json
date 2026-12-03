@@ -87,6 +87,48 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv --prism pacman.nm --tojani pacman.jani --prop pacman.props --globalvars"
 			}
+		},
+		{
+			"file": "pacman.5.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"MAXSTEPS": 5
+			},
+			"derived-from": "pacman.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani pacman.jani --constants MAXSTEPS=5 --exact --buildfull --exportbuild pacman.5.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb pacman.5.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "pacman.60.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"MAXSTEPS": 60
+			},
+			"derived-from": "pacman.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani pacman.jani --constants MAXSTEPS=60 --exact --buildfull --exportbuild pacman.60.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb pacman.60.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -96,7 +138,8 @@
 				"MAXSTEPS": 5
 			},
 			"files": [
-				"pacman.jani"
+				"pacman.jani",
+				"pacman.5.umb"
 			],
 			"characteristics": [
 				{
@@ -106,21 +149,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 498,
 					"transitions": 620,
 					"choices": 592,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 3,
+					"max-choices": 5,
+					"nondeterministic-states": 52,
 					"min-nonzero-probability": 0.08,
 					"distinct-probabilities": 6,
+					"mean-branching-entropy": 0.0329566,
+					"max-branching-entropy": 1.58482,
+					"max-self-loop-probability": 0.0,
 					"sccs": 498,
 					"max-scc-size": 1,
+					"cyclic-sccs": 40,
+					"states-in-cyclic-sccs": 40,
 					"mecs": 105,
 					"max-mec-size": 1,
 					"states-in-mecs": 105,
-					"bfs-depth": 17
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 40,
+					"states-in-exitable-mecs": 40,
+					"bfs-depth": 17,
+					"mean-distance": 12.9016
 				}
 			],
 			"reference-results": [
@@ -152,7 +208,8 @@
 				"MAXSTEPS": 60
 			},
 			"files": [
-				"pacman.jani"
+				"pacman.jani",
+				"pacman.60.umb"
 			],
 			"characteristics": [
 				{
@@ -162,7 +219,7 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 38786521,
 					"transitions": 53648196,

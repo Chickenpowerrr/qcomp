@@ -100,6 +100,50 @@
 				]
 			},
 			"note": "JANI file from the artifact (converted from the Modest model by the authors); the Pareto property was added from the Modest model's property 'Pareto0'."
+		},
+		{
+			"file": "breakable-bottles.5-10.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"World": 5,
+				"Endurance": 10
+			},
+			"derived-from": "breakable-bottles.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani breakable-bottles.jani --constants World=5,Endurance=10 --exact --buildfull --exportbuild breakable-bottles.5-10.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb breakable-bottles.5-10.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "breakable-bottles.10-100.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"World": 10,
+				"Endurance": 100
+			},
+			"derived-from": "breakable-bottles.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani breakable-bottles.jani --constants World=10,Endurance=100 --exact --buildfull --exportbuild breakable-bottles.10-100.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb breakable-bottles.10-100.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -110,7 +154,8 @@
 				"Endurance": 10
 			},
 			"files": [
-				"breakable-bottles.jani"
+				"breakable-bottles.jani",
+				"breakable-bottles.5-10.umb"
 			],
 			"reference-results": [
 				{
@@ -143,12 +188,39 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 1163,
 					"transitions": 1550,
 					"choices": 1367,
 					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "bottlesDelivered",
+							"max": 5.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 5.0
+						},
+						{
+							"name": "brokenBottles",
+							"max": 0.1,
+							"negative": false,
+							"min": 0.1,
+							"ratio": 1.0
+						},
+						{
+							"name": "rest",
+							"max": 5.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 5.0
+						}
+					],
+					"min-nonzero-reward": 0.1,
+					"max-reward": 5.0,
+					"reward-ratio": 5.0,
 					"max-branching": 2,
 					"max-choices": 3,
 					"nondeterministic-states": 189,
@@ -180,7 +252,8 @@
 				"Endurance": 100
 			},
 			"files": [
-				"breakable-bottles.jani"
+				"breakable-bottles.jani",
+				"breakable-bottles.10-100.umb"
 			],
 			"reference-results": [
 				{
@@ -218,12 +291,39 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 368523,
 					"transitions": 510270,
 					"choices": 422862,
 					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "bottlesDelivered",
+							"max": 90.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 90.0
+						},
+						{
+							"name": "brokenBottles",
+							"max": 0.1,
+							"negative": false,
+							"min": 0.1,
+							"ratio": 1.0
+						},
+						{
+							"name": "rest",
+							"max": 90.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 90.0
+						}
+					],
+					"min-nonzero-reward": 0.1,
+					"max-reward": 90.0,
+					"reward-ratio": 90.0,
 					"max-branching": 2,
 					"max-choices": 3,
 					"nondeterministic-states": 50244,
@@ -293,7 +393,7 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 40572423,
 					"transitions": 56384070,

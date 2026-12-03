@@ -113,6 +113,94 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv --prism egl.prism --tojani egl.jani --prop egl.props --globalvars"
 			}
+		},
+		{
+			"file": "egl.5-2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 5,
+				"L": 2
+			},
+			"derived-from": "egl.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani egl.jani --constants N=5,L=2 --exact --buildfull --exportbuild egl.5-2.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb egl.5-2.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "egl.5-4.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 5,
+				"L": 4
+			},
+			"derived-from": "egl.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani egl.jani --constants N=5,L=4 --exact --buildfull --exportbuild egl.5-4.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb egl.5-4.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "egl.5-6.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 5,
+				"L": 6
+			},
+			"derived-from": "egl.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani egl.jani --constants N=5,L=6 --exact --buildfull --exportbuild egl.5-6.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb egl.5-6.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "egl.5-8.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 5,
+				"L": 8
+			},
+			"derived-from": "egl.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani egl.jani --constants N=5,L=8 --exact --buildfull --exportbuild egl.5-8.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb egl.5-8.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -123,7 +211,8 @@
 				"L": 2
 			},
 			"files": [
-				"egl.jani"
+				"egl.jani",
+				"egl.5-2.umb"
 			],
 			"characteristics": [
 				{
@@ -133,18 +222,48 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 33790,
 					"transitions": 34813,
 					"initial-states": 1,
+					"reward-models": 2,
+					"reward-structures": [
+						{
+							"name": "messages_A_needs",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "messages_B_needs",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
 					"min-nonzero-probability": 0.5,
 					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.0302752,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 33790,
 					"max-scc-size": 1,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"bsccs": 1,
-					"bfs-depth": 50
+					"nontrivial-bsccs": 0,
+					"transient-spectral-radius": 0.0,
+					"relaxation-time": 1.0,
+					"mixing-time": 50,
+					"bfs-depth": 50,
+					"mean-distance": 25.0
 				}
 			],
 			"reference-results": [
@@ -237,7 +356,8 @@
 				"L": 4
 			},
 			"files": [
-				"egl.jani"
+				"egl.jani",
+				"egl.5-4.umb"
 			],
 			"characteristics": [
 				{
@@ -247,18 +367,48 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 74750,
 					"transitions": 75773,
 					"initial-states": 1,
+					"reward-models": 2,
+					"reward-structures": [
+						{
+							"name": "messages_A_needs",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "messages_B_needs",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
 					"min-nonzero-probability": 0.5,
 					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.0136856,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 74750,
 					"max-scc-size": 1,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"bsccs": 1,
-					"bfs-depth": 90
+					"nontrivial-bsccs": 0,
+					"transient-spectral-radius": 0.0,
+					"relaxation-time": 1.0,
+					"mixing-time": 90,
+					"bfs-depth": 90,
+					"mean-distance": 45.0
 				}
 			],
 			"reference-results": [
@@ -351,7 +501,8 @@
 				"L": 6
 			},
 			"files": [
-				"egl.jani"
+				"egl.jani",
+				"egl.5-6.umb"
 			],
 			"characteristics": [
 				{
@@ -361,18 +512,48 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 115710,
 					"transitions": 116733,
 					"initial-states": 1,
+					"reward-models": 2,
+					"reward-structures": [
+						{
+							"name": "messages_A_needs",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "messages_B_needs",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
 					"min-nonzero-probability": 0.5,
 					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.00884107,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 115710,
 					"max-scc-size": 1,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"bsccs": 1,
-					"bfs-depth": 130
+					"nontrivial-bsccs": 0,
+					"transient-spectral-radius": 0.0,
+					"relaxation-time": 1.0,
+					"mixing-time": 130,
+					"bfs-depth": 130,
+					"mean-distance": 65.0
 				}
 			],
 			"reference-results": [
@@ -465,7 +646,8 @@
 				"L": 8
 			},
 			"files": [
-				"egl.jani"
+				"egl.jani",
+				"egl.5-8.umb"
 			],
 			"characteristics": [
 				{
@@ -475,18 +657,48 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 156670,
 					"transitions": 157693,
 					"initial-states": 1,
+					"reward-models": 2,
+					"reward-structures": [
+						{
+							"name": "messages_A_needs",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "messages_B_needs",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
 					"min-nonzero-probability": 0.5,
 					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.00652965,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 156670,
 					"max-scc-size": 1,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"bsccs": 1,
-					"bfs-depth": 170
+					"nontrivial-bsccs": 0,
+					"transient-spectral-radius": 0.0,
+					"relaxation-time": 1.0,
+					"mixing-time": 170,
+					"bfs-depth": 170,
+					"mean-distance": 85.0
 				}
 			],
 			"reference-results": [

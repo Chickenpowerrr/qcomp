@@ -76,6 +76,90 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv"
 			}
+		},
+		{
+			"file": "bigmec.10000.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 10000
+			},
+			"derived-from": "bigmec.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani bigmec.jani --constants N=10000 --exact --buildfull --exportbuild bigmec.10000.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb bigmec.10000.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "bigmec.100000.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 100000
+			},
+			"derived-from": "bigmec.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani bigmec.jani --constants N=100000 --exact --buildfull --exportbuild bigmec.100000.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb bigmec.100000.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "bigmec.1000000.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 1000000
+			},
+			"derived-from": "bigmec.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani bigmec.jani --constants N=1000000 --exact --buildfull --exportbuild bigmec.1000000.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb bigmec.1000000.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "bigmec.10000000.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 10000000
+			},
+			"derived-from": "bigmec.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani bigmec.jani --constants N=10000000 --exact --buildfull --exportbuild bigmec.10000000.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb bigmec.10000000.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -85,7 +169,8 @@
 				"N": 10000
 			},
 			"files": [
-				"bigmec.jani"
+				"bigmec.jani",
+				"bigmec.10000.umb"
 			],
 			"reference-results": [
 				{
@@ -111,12 +196,13 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 20003,
 					"transitions": 40006,
 					"choices": 40004,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
 					"max-choices": 2,
 					"nondeterministic-states": 20001,
@@ -147,7 +233,8 @@
 				"N": 100000
 			},
 			"files": [
-				"bigmec.jani"
+				"bigmec.jani",
+				"bigmec.100000.umb"
 			],
 			"reference-results": [
 				{
@@ -173,12 +260,13 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 200003,
 					"transitions": 400006,
 					"choices": 400004,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
 					"max-choices": 2,
 					"nondeterministic-states": 200001,
@@ -209,7 +297,8 @@
 				"N": 1000000
 			},
 			"files": [
-				"bigmec.jani"
+				"bigmec.jani",
+				"bigmec.1000000.umb"
 			],
 			"reference-results": [
 				{
@@ -235,7 +324,7 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 2000003,
 					"transitions": 4000006,
@@ -250,7 +339,8 @@
 				"N": 10000000
 			},
 			"files": [
-				"bigmec.jani"
+				"bigmec.jani",
+				"bigmec.10000000.umb"
 			],
 			"reference-results": [
 				{
@@ -276,7 +366,7 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 20000003,
 					"transitions": 40000006,
@@ -292,6 +382,18 @@
 			},
 			"files": [
 				"bigmec.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-02",
+					"note": "compute_characteristics.py",
+					"states": 200000003,
+					"transitions": 400000006,
+					"choices": 400000004,
+					"initial-states": 1
+				}
 			]
 		}
 	]

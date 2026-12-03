@@ -89,6 +89,27 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv --prism toggle-switch.prism --tojani toggle-switch.jani -jprop --prismcompat --prop toggle-switch.props --globalvars"
 			}
+		},
+		{
+			"file": "toggle-switch.2100.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"T": 2100
+			},
+			"derived-from": "toggle-switch.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani toggle-switch.jani --constants T=2100 --exact --buildfull --exportbuild toggle-switch.2100.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb toggle-switch.2100.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -98,7 +119,8 @@
 				"T": 2100
 			},
 			"files": [
-				"toggle-switch.jani"
+				"toggle-switch.jani",
+				"toggle-switch.2100.umb"
 			],
 			"characteristics": [
 				{
@@ -108,19 +130,29 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 99,
 					"transitions": 356,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 4,
 					"min-nonzero-probability": 0.00183000465602,
 					"distinct-probabilities": 348,
+					"mean-branching-entropy": 1.16465,
+					"max-branching-entropy": 1.98354,
+					"max-self-loop-probability": 0.0,
 					"rate-ratio": 24.37231724651182,
 					"sccs": 1,
 					"max-scc-size": 99,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"bsccs": 1,
-					"bfs-depth": 16
+					"nontrivial-bsccs": 1,
+					"relaxation-time": 18252.0,
+					"mixing-time": 210398,
+					"bfs-depth": 16,
+					"mean-distance": 7.66667
 				}
 			]
 		}

@@ -161,6 +161,27 @@
 				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
 				"command": "ppddl2jani.py p13-c0-C0-g1-n18-domain.pddl p13-c0-C0-g1-n18-problem.pddl --jani blocksworld.18.jani"
 			}
+		},
+		{
+			"file": "blocksworld.5.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"n": 5
+			},
+			"derived-from": "blocksworld.5.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani blocksworld.5.jani --exact --buildfull --exportbuild blocksworld.5.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb blocksworld.5.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -170,7 +191,8 @@
 				"n": 5
 			},
 			"files": [
-				"blocksworld.5.jani"
+				"blocksworld.5.jani",
+				"blocksworld.5.umb"
 			],
 			"characteristics": [
 				{
@@ -184,12 +206,13 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 1126,
 					"transitions": 5755,
 					"choices": 3190,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
 					"max-choices": 5,
 					"nondeterministic-states": 1126,

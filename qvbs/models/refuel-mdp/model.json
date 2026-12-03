@@ -84,6 +84,116 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv"
 			}
+		},
+		{
+			"file": "refuel-mdp.50-25.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 50,
+				"ENERGY": 25
+			},
+			"derived-from": "refuel-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani refuel-mdp.jani --constants N=50,ENERGY=25 --exact --buildfull --exportbuild refuel-mdp.50-25.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb refuel-mdp.50-25.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "refuel-mdp.80-40.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 80,
+				"ENERGY": 40
+			},
+			"derived-from": "refuel-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani refuel-mdp.jani --constants N=80,ENERGY=40 --exact --buildfull --exportbuild refuel-mdp.80-40.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb refuel-mdp.80-40.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "refuel-mdp.120-60.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 120,
+				"ENERGY": 60
+			},
+			"derived-from": "refuel-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani refuel-mdp.jani --constants N=120,ENERGY=60 --exact --buildfull --exportbuild refuel-mdp.120-60.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb refuel-mdp.120-60.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "refuel-mdp.180-90.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 180,
+				"ENERGY": 90
+			},
+			"derived-from": "refuel-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani refuel-mdp.jani --constants N=180,ENERGY=90 --exact --buildfull --exportbuild refuel-mdp.180-90.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb refuel-mdp.180-90.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "refuel-mdp.220-110.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 220,
+				"ENERGY": 110
+			},
+			"derived-from": "refuel-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani refuel-mdp.jani --constants N=220,ENERGY=110 --exact --buildfull --exportbuild refuel-mdp.220-110.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb refuel-mdp.220-110.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -94,7 +204,8 @@
 				"ENERGY": 25
 			},
 			"files": [
-				"refuel-mdp.jani"
+				"refuel-mdp.jani",
+				"refuel-mdp.50-25.umb"
 			],
 			"reference-results": [
 				{
@@ -120,21 +231,60 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 39760,
 					"transitions": 293652,
 					"choices": 149194,
 					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "costs",
+							"max": 12.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 12.0
+						},
+						{
+							"name": "refuels",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "steps",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 12.0,
+					"reward-ratio": 12.0,
 					"max-branching": 2,
+					"max-choices": 4,
+					"nondeterministic-states": 37178,
 					"min-nonzero-probability": 0.3,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.853315,
+					"max-branching-entropy": 0.881291,
+					"max-self-loop-probability": 0.0,
 					"sccs": 20036,
 					"max-scc-size": 19725,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 19725,
 					"mecs": 2512,
 					"max-mec-size": 1457,
 					"states-in-mecs": 3968,
-					"bfs-depth": 60
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1457,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 1457,
+					"bfs-depth": 60,
+					"mean-distance": 33.8829
 				}
 			]
 		},
@@ -145,7 +295,8 @@
 				"ENERGY": 40
 			},
 			"files": [
-				"refuel-mdp.jani"
+				"refuel-mdp.jani",
+				"refuel-mdp.80-40.umb"
 			],
 			"reference-results": [
 				{
@@ -171,21 +322,60 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 161070,
 					"transitions": 1226247,
 					"choices": 619179,
 					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "costs",
+							"max": 12.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 12.0
+						},
+						{
+							"name": "refuels",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "steps",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 12.0,
+					"reward-ratio": 12.0,
 					"max-branching": 2,
+					"max-choices": 4,
+					"nondeterministic-states": 154533,
 					"min-nonzero-probability": 0.3,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.864053,
+					"max-branching-entropy": 0.881291,
+					"max-self-loop-probability": 0.0,
 					"sccs": 79832,
 					"max-scc-size": 81239,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 81239,
 					"mecs": 6422,
 					"max-mec-size": 5487,
 					"states-in-mecs": 11908,
-					"bfs-depth": 95
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 5487,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 5487,
+					"bfs-depth": 95,
+					"mean-distance": 53.5727
 				}
 			]
 		},
@@ -196,7 +386,8 @@
 				"ENERGY": 60
 			},
 			"files": [
-				"refuel-mdp.jani"
+				"refuel-mdp.jani",
+				"refuel-mdp.120-60.umb"
 			],
 			"reference-results": [
 				{
@@ -222,21 +413,60 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 541438,
 					"transitions": 4191273,
 					"choices": 2109307,
 					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "costs",
+							"max": 12.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 12.0
+						},
+						{
+							"name": "refuels",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "steps",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 12.0,
+					"reward-ratio": 12.0,
 					"max-branching": 2,
+					"max-choices": 4,
+					"nondeterministic-states": 526825,
 					"min-nonzero-probability": 0.3,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.869868,
+					"max-branching-entropy": 0.881291,
+					"max-self-loop-probability": 0.0,
 					"sccs": 264858,
 					"max-scc-size": 276581,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 276581,
 					"mecs": 14438,
 					"max-mec-size": 17660,
 					"states-in-mecs": 32097,
-					"bfs-depth": 143
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 17660,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 17660,
+					"bfs-depth": 143,
+					"mean-distance": 80.2812
 				}
 			]
 		},
@@ -247,27 +477,67 @@
 				"ENERGY": 90
 			},
 			"files": [
-				"refuel-mdp.jani"
+				"refuel-mdp.jani",
+				"refuel-mdp.180-90.umb"
 			],
 			"characteristics": [
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 1818158,
 					"transitions": 14230503,
 					"choices": 7145957,
 					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "costs",
+							"max": 12.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 12.0
+						},
+						{
+							"name": "refuels",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "steps",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 12.0,
+					"reward-ratio": 12.0,
 					"max-branching": 2,
+					"max-choices": 4,
+					"nondeterministic-states": 1785435,
 					"min-nonzero-probability": 0.3,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.873717,
+					"max-branching-entropy": 0.881291,
+					"max-self-loop-probability": 0.0,
 					"sccs": 885488,
 					"max-scc-size": 932671,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 932671,
 					"mecs": 32458,
 					"max-mec-size": 57690,
 					"states-in-mecs": 90147,
-					"bfs-depth": 213
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 57690,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 57690,
+					"bfs-depth": 213,
+					"mean-distance": 119.637
 				}
 			]
 		},
@@ -278,13 +548,14 @@
 				"ENERGY": 110
 			},
 			"files": [
-				"refuel-mdp.jani"
+				"refuel-mdp.jani",
+				"refuel-mdp.220-110.umb"
 			],
 			"characteristics": [
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 3308906,
 					"transitions": 26001769,

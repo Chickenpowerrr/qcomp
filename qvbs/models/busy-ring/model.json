@@ -81,6 +81,27 @@
 				"url": "https://github.com/moves-rwth/stormpy",
 				"command": "stormpy PrismProgram.to_jani (scripts/prop_worker.py convert)"
 			}
+		},
+		{
+			"file": "busy-ring.4.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 4
+			},
+			"derived-from": "busy-ring.4.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani busy-ring.4.jani --exact --buildfull --exportbuild busy-ring.4.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb busy-ring.4.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -90,7 +111,8 @@
 				"N": 4
 			},
 			"files": [
-				"busy-ring.4.jani"
+				"busy-ring.4.jani",
+				"busy-ring.4.umb"
 			],
 			"reference-results": [
 				{
@@ -118,12 +140,25 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 1912,
 					"transitions": 12381,
 					"choices": 6103,
 					"initial-states": 1,
+					"reward-models": 1,
+					"reward-structures": [
+						{
+							"name": "r",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 3,
 					"max-choices": 5,
 					"nondeterministic-states": 1805,

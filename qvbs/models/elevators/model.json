@@ -182,6 +182,98 @@
 				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
 				"command": "ppddl2jani.py domain.pddl p15.pddl --jani elevators.b-11-9.jani"
 			}
+		},
+		{
+			"file": "elevators.a-3-3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"variant": "a",
+				"p": 3,
+				"c": 3
+			},
+			"derived-from": "elevators.a-3-3.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani elevators.a-3-3.jani --exact --buildfull --exportbuild elevators.a-3-3.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb elevators.a-3-3.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "elevators.b-3-3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"variant": "b",
+				"p": 3,
+				"c": 3
+			},
+			"derived-from": "elevators.b-3-3.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani elevators.b-3-3.jani --exact --buildfull --exportbuild elevators.b-3-3.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb elevators.b-3-3.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "elevators.a-11-9.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"variant": "a",
+				"p": 11,
+				"c": 9
+			},
+			"derived-from": "elevators.a-11-9.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani elevators.a-11-9.jani --exact --buildfull --exportbuild elevators.a-11-9.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb elevators.a-11-9.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "elevators.b-11-9.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"variant": "b",
+				"p": 11,
+				"c": 9
+			},
+			"derived-from": "elevators.b-11-9.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani elevators.b-11-9.jani --exact --buildfull --exportbuild elevators.b-11-9.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb elevators.b-11-9.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -193,7 +285,8 @@
 				"c": 3
 			},
 			"files": [
-				"elevators.a-3-3.jani"
+				"elevators.a-3-3.jani",
+				"elevators.a-3-3.umb"
 			],
 			"characteristics": [
 				{
@@ -207,21 +300,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 1008,
 					"transitions": 4596,
 					"choices": 4380,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
+					"max-choices": 8,
+					"nondeterministic-states": 1008,
 					"min-nonzero-probability": 0.5,
 					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.0493151,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 8,
 					"max-scc-size": 126,
+					"cyclic-sccs": 7,
+					"states-in-cyclic-sccs": 882,
 					"mecs": 8,
 					"max-mec-size": 126,
 					"states-in-mecs": 1008,
-					"bfs-depth": 19
+					"nontrivial-mecs": 8,
+					"states-in-nontrivial-mecs": 1008,
+					"exitable-mecs": 7,
+					"states-in-exitable-mecs": 882,
+					"bfs-depth": 19,
+					"mean-distance": 10.7421
 				}
 			],
 			"reference-results": [
@@ -251,7 +357,8 @@
 				"c": 3
 			},
 			"files": [
-				"elevators.b-3-3.jani"
+				"elevators.b-3-3.jani",
+				"elevators.b-3-3.umb"
 			],
 			"characteristics": [
 				{
@@ -261,21 +368,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 1008,
 					"transitions": 4668,
 					"choices": 4380,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
+					"max-choices": 9,
+					"nondeterministic-states": 1008,
 					"min-nonzero-probability": 0.5,
 					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.0657534,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 8,
 					"max-scc-size": 126,
+					"cyclic-sccs": 7,
+					"states-in-cyclic-sccs": 882,
 					"mecs": 8,
 					"max-mec-size": 126,
 					"states-in-mecs": 1008,
-					"bfs-depth": 17
+					"nontrivial-mecs": 8,
+					"states-in-nontrivial-mecs": 1008,
+					"exitable-mecs": 7,
+					"states-in-exitable-mecs": 882,
+					"bfs-depth": 17,
+					"mean-distance": 10.3413
 				}
 			],
 			"reference-results": [
@@ -305,7 +425,8 @@
 				"c": 9
 			},
 			"files": [
-				"elevators.a-11-9.jani"
+				"elevators.a-11-9.jani",
+				"elevators.a-11-9.umb"
 			],
 			"characteristics": [
 				{
@@ -319,21 +440,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 14976,
 					"transitions": 71616,
 					"choices": 68160,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
+					"max-choices": 8,
+					"nondeterministic-states": 14976,
 					"min-nonzero-probability": 0.5,
 					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.0507042,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 64,
 					"max-scc-size": 234,
+					"cyclic-sccs": 63,
+					"states-in-cyclic-sccs": 14742,
 					"mecs": 64,
 					"max-mec-size": 234,
 					"states-in-mecs": 14976,
-					"bfs-depth": 43
+					"nontrivial-mecs": 64,
+					"states-in-nontrivial-mecs": 14976,
+					"exitable-mecs": 63,
+					"states-in-exitable-mecs": 14742,
+					"bfs-depth": 43,
+					"mean-distance": 26.3307
 				}
 			],
 			"reference-results": [
@@ -363,7 +497,8 @@
 				"c": 9
 			},
 			"files": [
-				"elevators.b-11-9.jani"
+				"elevators.b-11-9.jani",
+				"elevators.b-11-9.umb"
 			],
 			"characteristics": [
 				{
@@ -373,21 +508,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 539136,
 					"transitions": 3462912,
 					"choices": 3214080,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
+					"max-choices": 11,
+					"nondeterministic-states": 539136,
 					"min-nonzero-probability": 0.5,
 					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.0774194,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 512,
 					"max-scc-size": 1053,
+					"cyclic-sccs": 511,
+					"states-in-cyclic-sccs": 538083,
 					"mecs": 512,
 					"max-mec-size": 1053,
 					"states-in-mecs": 539136,
-					"bfs-depth": 58
+					"nontrivial-mecs": 512,
+					"states-in-nontrivial-mecs": 539136,
+					"exitable-mecs": 511,
+					"states-in-exitable-mecs": 538083,
+					"bfs-depth": 58,
+					"mean-distance": 35.6184
 				}
 			],
 			"reference-results": [

@@ -77,6 +77,111 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv"
 			}
+		},
+		{
+			"file": "obstacle-mdp.400.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 400
+			},
+			"derived-from": "obstacle-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani obstacle-mdp.jani --constants N=400 --exact --buildfull --exportbuild obstacle-mdp.400.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb obstacle-mdp.400.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "obstacle-mdp.800.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 800
+			},
+			"derived-from": "obstacle-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani obstacle-mdp.jani --constants N=800 --exact --buildfull --exportbuild obstacle-mdp.800.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb obstacle-mdp.800.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "obstacle-mdp.1600.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 1600
+			},
+			"derived-from": "obstacle-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani obstacle-mdp.jani --constants N=1600 --exact --buildfull --exportbuild obstacle-mdp.1600.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb obstacle-mdp.1600.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "obstacle-mdp.1200.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 1200
+			},
+			"derived-from": "obstacle-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani obstacle-mdp.jani --constants N=1200 --exact --buildfull --exportbuild obstacle-mdp.1200.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb obstacle-mdp.1200.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "obstacle-mdp.2000.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 2000
+			},
+			"derived-from": "obstacle-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani obstacle-mdp.jani --constants N=2000 --exact --buildfull --exportbuild obstacle-mdp.2000.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb obstacle-mdp.2000.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -86,7 +191,8 @@
 				"N": 400
 			},
 			"files": [
-				"obstacle-mdp.jani"
+				"obstacle-mdp.jani",
+				"obstacle-mdp.400.umb"
 			],
 			"reference-results": [
 				{
@@ -112,21 +218,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 160001,
 					"transitions": 1276799,
 					"choices": 639998,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 4,
+					"max-choices": 4,
+					"nondeterministic-states": 159999,
 					"min-nonzero-probability": 0.1,
 					"distinct-probabilities": 4,
+					"mean-branching-entropy": 0.466654,
+					"max-branching-entropy": 2.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 3,
 					"max-scc-size": 159999,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 159999,
 					"mecs": 2,
 					"max-mec-size": 159999,
 					"states-in-mecs": 160000,
-					"bfs-depth": 201
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 159999,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 159999,
+					"bfs-depth": 201,
+					"mean-distance": 132.602
 				}
 			]
 		},
@@ -136,7 +255,8 @@
 				"N": 800
 			},
 			"files": [
-				"obstacle-mdp.jani"
+				"obstacle-mdp.jani",
+				"obstacle-mdp.800.umb"
 			],
 			"reference-results": [
 				{
@@ -162,21 +282,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 640001,
 					"transitions": 5113599,
 					"choices": 2559998,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 4,
+					"max-choices": 4,
+					"nondeterministic-states": 639999,
 					"min-nonzero-probability": 0.1,
 					"distinct-probabilities": 4,
+					"mean-branching-entropy": 0.467824,
+					"max-branching-entropy": 2.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 3,
 					"max-scc-size": 639999,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 639999,
 					"mecs": 2,
 					"max-mec-size": 639999,
 					"states-in-mecs": 640000,
-					"bfs-depth": 401
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 639999,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 639999,
+					"bfs-depth": 401,
+					"mean-distance": 265.926
 				}
 			]
 		},
@@ -186,7 +319,8 @@
 				"N": 1200
 			},
 			"files": [
-				"obstacle-mdp.jani"
+				"obstacle-mdp.jani",
+				"obstacle-mdp.1200.umb"
 			],
 			"reference-results": [
 				{
@@ -212,21 +346,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 1440001,
 					"transitions": 11510399,
 					"choices": 5759998,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 4,
+					"max-choices": 4,
+					"nondeterministic-states": 1439999,
 					"min-nonzero-probability": 0.1,
 					"distinct-probabilities": 4,
+					"mean-branching-entropy": 0.468214,
+					"max-branching-entropy": 2.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 3,
 					"max-scc-size": 1439999,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1439999,
 					"mecs": 2,
 					"max-mec-size": 1439999,
 					"states-in-mecs": 1440000,
-					"bfs-depth": 601
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1439999,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 1439999,
+					"bfs-depth": 601,
+					"mean-distance": 399.256
 				}
 			]
 		},
@@ -236,7 +383,8 @@
 				"N": 1600
 			},
 			"files": [
-				"obstacle-mdp.jani"
+				"obstacle-mdp.jani",
+				"obstacle-mdp.1600.umb"
 			],
 			"reference-results": [
 				{
@@ -262,7 +410,7 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 2560001,
 					"transitions": 20467199,
@@ -277,13 +425,14 @@
 				"N": 2000
 			},
 			"files": [
-				"obstacle-mdp.jani"
+				"obstacle-mdp.jani",
+				"obstacle-mdp.2000.umb"
 			],
 			"characteristics": [
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 4000001,
 					"transitions": 31983999,

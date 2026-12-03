@@ -121,6 +121,94 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv --prism consensus-mec.6.prism --tojani consensus-mec.6.jani --prop consensus-mec.props --globalvars"
 			}
+		},
+		{
+			"file": "consensus-mec.4-2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 4,
+				"K": 2
+			},
+			"derived-from": "consensus-mec.4.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani consensus-mec.4.jani --constants K=2 --exact --buildfull --exportbuild consensus-mec.4-2.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb consensus-mec.4-2.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "consensus-mec.4-6.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 4,
+				"K": 6
+			},
+			"derived-from": "consensus-mec.4.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani consensus-mec.4.jani --constants K=6 --exact --buildfull --exportbuild consensus-mec.4-6.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb consensus-mec.4-6.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "consensus-mec.4-8.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 4,
+				"K": 8
+			},
+			"derived-from": "consensus-mec.4.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani consensus-mec.4.jani --constants K=8 --exact --buildfull --exportbuild consensus-mec.4-8.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb consensus-mec.4-8.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "consensus-mec.4-10.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 4,
+				"K": 10
+			},
+			"derived-from": "consensus-mec.4.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani consensus-mec.4.jani --constants K=10 --exact --buildfull --exportbuild consensus-mec.4-10.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb consensus-mec.4-10.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -131,7 +219,8 @@
 				"K": 2
 			},
 			"files": [
-				"consensus-mec.4.jani"
+				"consensus-mec.4.jani",
+				"consensus-mec.4-2.umb"
 			],
 			"reference-results": [
 				{
@@ -157,12 +246,25 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 226560,
 					"transitions": 1182784,
 					"choices": 832000,
 					"initial-states": 1,
+					"reward-models": 1,
+					"reward-structures": [
+						{
+							"name": "steps",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
 					"max-choices": 5,
 					"nondeterministic-states": 226560,
@@ -194,7 +296,8 @@
 				"K": 6
 			},
 			"files": [
-				"consensus-mec.4.jani"
+				"consensus-mec.4.jani",
+				"consensus-mec.4-6.umb"
 			],
 			"reference-results": [
 				{
@@ -220,21 +323,46 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 636160,
 					"transitions": 3343424,
 					"choices": 2347520,
 					"initial-states": 1,
+					"reward-models": 1,
+					"reward-structures": [
+						{
+							"name": "steps",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
+					"max-choices": 5,
+					"nondeterministic-states": 636160,
 					"min-nonzero-probability": 0.5,
 					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.424237,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.5,
 					"sccs": 2611,
 					"max-scc-size": 123980,
+					"cyclic-sccs": 2547,
+					"states-in-cyclic-sccs": 635520,
 					"mecs": 63616,
 					"max-mec-size": 10,
 					"states-in-mecs": 636160,
-					"bfs-depth": 299
+					"nontrivial-mecs": 63616,
+					"states-in-nontrivial-mecs": 636160,
+					"exitable-mecs": 63552,
+					"states-in-exitable-mecs": 635520,
+					"bfs-depth": 299,
+					"mean-distance": 151.209
 				}
 			]
 		},
@@ -245,7 +373,8 @@
 				"K": 8
 			},
 			"files": [
-				"consensus-mec.4.jani"
+				"consensus-mec.4.jani",
+				"consensus-mec.4-8.umb"
 			],
 			"reference-results": [
 				{
@@ -271,21 +400,46 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 840960,
 					"transitions": 4423744,
 					"choices": 3105280,
 					"initial-states": 1,
+					"reward-models": 1,
+					"reward-structures": [
+						{
+							"name": "steps",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
+					"max-choices": 5,
+					"nondeterministic-states": 840960,
 					"min-nonzero-probability": 0.5,
 					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.424588,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.5,
 					"sccs": 2611,
 					"max-scc-size": 164940,
+					"cyclic-sccs": 2547,
+					"states-in-cyclic-sccs": 840320,
 					"mecs": 84096,
 					"max-mec-size": 10,
 					"states-in-mecs": 840960,
-					"bfs-depth": 395
+					"nontrivial-mecs": 84096,
+					"states-in-nontrivial-mecs": 840960,
+					"exitable-mecs": 84032,
+					"states-in-exitable-mecs": 840320,
+					"bfs-depth": 395,
+					"mean-distance": 200.083
 				}
 			]
 		},
@@ -296,27 +450,53 @@
 				"K": 10
 			},
 			"files": [
-				"consensus-mec.4.jani"
+				"consensus-mec.4.jani",
+				"consensus-mec.4-10.umb"
 			],
 			"characteristics": [
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 1045760,
 					"transitions": 5504064,
 					"choices": 3863040,
 					"initial-states": 1,
+					"reward-models": 1,
+					"reward-structures": [
+						{
+							"name": "steps",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
+					"max-choices": 5,
+					"nondeterministic-states": 1045760,
 					"min-nonzero-probability": 0.5,
 					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.424801,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.5,
 					"sccs": 2611,
 					"max-scc-size": 205900,
+					"cyclic-sccs": 2547,
+					"states-in-cyclic-sccs": 1045120,
 					"mecs": 104576,
 					"max-mec-size": 10,
 					"states-in-mecs": 1045760,
-					"bfs-depth": 491
+					"nontrivial-mecs": 104576,
+					"states-in-nontrivial-mecs": 1045760,
+					"exitable-mecs": 104512,
+					"states-in-exitable-mecs": 1045120,
+					"bfs-depth": 491,
+					"mean-distance": 248.968
 				}
 			]
 		},
@@ -333,7 +513,7 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 12582400,
 					"transitions": 86273920,

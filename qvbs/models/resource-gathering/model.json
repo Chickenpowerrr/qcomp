@@ -111,6 +111,98 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv --prism resource-gathering.pm --tojani resource-gathering.jani --prop resource-gathering.prctl --globalvars"
 			}
+		},
+		{
+			"file": "resource-gathering.200-15-15.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"B": 200,
+				"GOLD_TO_COLLECT": 15,
+				"GEM_TO_COLLECT": 15
+			},
+			"derived-from": "resource-gathering.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani resource-gathering.jani --constants B=200,GOLD_TO_COLLECT=15,GEM_TO_COLLECT=15 --exact --buildfull --exportbuild resource-gathering.200-15-15.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb resource-gathering.200-15-15.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "resource-gathering.400-30-30.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"B": 400,
+				"GOLD_TO_COLLECT": 30,
+				"GEM_TO_COLLECT": 30
+			},
+			"derived-from": "resource-gathering.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani resource-gathering.jani --constants B=400,GOLD_TO_COLLECT=30,GEM_TO_COLLECT=30 --exact --buildfull --exportbuild resource-gathering.400-30-30.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb resource-gathering.400-30-30.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "resource-gathering.1000000-0-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"B": 1000000,
+				"GOLD_TO_COLLECT": 0,
+				"GEM_TO_COLLECT": 0
+			},
+			"derived-from": "resource-gathering.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani resource-gathering.jani --constants B=1000000,GOLD_TO_COLLECT=0,GEM_TO_COLLECT=0 --exact --buildfull --exportbuild resource-gathering.1000000-0-0.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb resource-gathering.1000000-0-0.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "resource-gathering.1300-100-100.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"B": 1300,
+				"GOLD_TO_COLLECT": 100,
+				"GEM_TO_COLLECT": 100
+			},
+			"derived-from": "resource-gathering.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani resource-gathering.jani --constants B=1300,GOLD_TO_COLLECT=100,GEM_TO_COLLECT=100 --exact --buildfull --exportbuild resource-gathering.1300-100-100.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb resource-gathering.1300-100-100.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -122,7 +214,8 @@
 				"GEM_TO_COLLECT": 15
 			},
 			"files": [
-				"resource-gathering.jani"
+				"resource-gathering.jani",
+				"resource-gathering.200-15-15.umb"
 			],
 			"characteristics": [
 				{
@@ -132,21 +225,60 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 24064,
 					"transitions": 83456,
 					"choices": 77312,
 					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "attacks",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "rew_gem",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "rew_gold",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
+					"max-choices": 4,
+					"nondeterministic-states": 24064,
 					"min-nonzero-probability": 0.1,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.0372712,
+					"max-branching-entropy": 0.468996,
+					"max-self-loop-probability": 0.0,
 					"sccs": 256,
 					"max-scc-size": 94,
+					"cyclic-sccs": 255,
+					"states-in-cyclic-sccs": 23970,
 					"mecs": 256,
 					"max-mec-size": 94,
 					"states-in-mecs": 24064,
-					"bfs-depth": 194
+					"nontrivial-mecs": 256,
+					"states-in-nontrivial-mecs": 24064,
+					"exitable-mecs": 255,
+					"states-in-exitable-mecs": 23970,
+					"bfs-depth": 194,
+					"mean-distance": 113.097
 				}
 			],
 			"reference-results": [
@@ -220,7 +352,8 @@
 				"GEM_TO_COLLECT": 30
 			},
 			"files": [
-				"resource-gathering.jani"
+				"resource-gathering.jani",
+				"resource-gathering.400-30-30.umb"
 			],
 			"characteristics": [
 				{
@@ -230,21 +363,60 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 90334,
 					"transitions": 313286,
 					"choices": 290222,
 					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "attacks",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "rew_gem",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "rew_gold",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
+					"max-choices": 4,
+					"nondeterministic-states": 90334,
 					"min-nonzero-probability": 0.1,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.0372712,
+					"max-branching-entropy": 0.468996,
+					"max-self-loop-probability": 0.0,
 					"sccs": 961,
 					"max-scc-size": 94,
+					"cyclic-sccs": 960,
+					"states-in-cyclic-sccs": 90240,
 					"mecs": 961,
 					"max-mec-size": 94,
 					"states-in-mecs": 90334,
-					"bfs-depth": 374
+					"nontrivial-mecs": 961,
+					"states-in-nontrivial-mecs": 90334,
+					"exitable-mecs": 960,
+					"states-in-exitable-mecs": 90240,
+					"bfs-depth": 374,
+					"mean-distance": 218.127
 				}
 			],
 			"reference-results": [
@@ -318,7 +490,8 @@
 				"GEM_TO_COLLECT": 100
 			},
 			"files": [
-				"resource-gathering.jani"
+				"resource-gathering.jani",
+				"resource-gathering.1300-100-100.umb"
 			],
 			"characteristics": [
 				{
@@ -328,21 +501,60 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 958894,
 					"transitions": 3325526,
 					"choices": 3080702,
 					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "attacks",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "rew_gem",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "rew_gold",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
+					"max-choices": 4,
+					"nondeterministic-states": 958894,
 					"min-nonzero-probability": 0.1,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.0372712,
+					"max-branching-entropy": 0.468996,
+					"max-self-loop-probability": 0.0,
 					"sccs": 10201,
 					"max-scc-size": 94,
+					"cyclic-sccs": 10200,
+					"states-in-cyclic-sccs": 958800,
 					"mecs": 10201,
 					"max-mec-size": 94,
 					"states-in-mecs": 958894,
-					"bfs-depth": 1214
+					"nontrivial-mecs": 10201,
+					"states-in-nontrivial-mecs": 958894,
+					"exitable-mecs": 10200,
+					"states-in-exitable-mecs": 958800,
+					"bfs-depth": 1214,
+					"mean-distance": 708.15
 				}
 			],
 			"reference-results": [
@@ -416,7 +628,8 @@
 				"GEM_TO_COLLECT": 0
 			},
 			"files": [
-				"resource-gathering.jani"
+				"resource-gathering.jani",
+				"resource-gathering.1000000-0-0.umb"
 			],
 			"characteristics": [
 				{
@@ -426,21 +639,60 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 94,
 					"transitions": 326,
 					"choices": 302,
 					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "attacks",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "rew_gem",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "rew_gold",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
+					"max-choices": 4,
+					"nondeterministic-states": 94,
 					"min-nonzero-probability": 0.1,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.0372712,
+					"max-branching-entropy": 0.468996,
+					"max-self-loop-probability": 0.0,
 					"sccs": 1,
 					"max-scc-size": 94,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"mecs": 1,
 					"max-mec-size": 94,
 					"states-in-mecs": 94,
-					"bfs-depth": 14
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 94,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 14,
+					"mean-distance": 7.15957
 				}
 			],
 			"reference-results": [

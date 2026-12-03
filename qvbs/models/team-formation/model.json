@@ -210,6 +210,90 @@
 				"url": "https://www.stormchecker.org",
 				"command": "storm-conv --prism team-formation.5.prism --prop team-formation.props --tojani team-formation.5.jani"
 			}
+		},
+		{
+			"file": "team-formation.2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 2
+			},
+			"derived-from": "team-formation.2.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani team-formation.2.jani --exact --buildfull --exportbuild team-formation.2.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb team-formation.2.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "team-formation.3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 3
+			},
+			"derived-from": "team-formation.3.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani team-formation.3.jani --exact --buildfull --exportbuild team-formation.3.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb team-formation.3.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "team-formation.4.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 4
+			},
+			"derived-from": "team-formation.4.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani team-formation.4.jani --exact --buildfull --exportbuild team-formation.4.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb team-formation.4.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "team-formation.5.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 5
+			},
+			"derived-from": "team-formation.5.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani team-formation.5.jani --exact --buildfull --exportbuild team-formation.5.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb team-formation.5.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -219,7 +303,8 @@
 				"N": 2
 			},
 			"files": [
-				"team-formation.2.jani"
+				"team-formation.2.jani",
+				"team-formation.2.umb"
 			],
 			"reference-results": [
 				{
@@ -297,21 +382,53 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 1847,
 					"transitions": 2288,
 					"choices": 2191,
 					"initial-states": 1,
+					"reward-models": 2,
+					"reward-structures": [
+						{
+							"name": "w_1_total",
+							"max": 2.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 2.0
+						},
+						{
+							"name": "w_2_total",
+							"max": 2.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 2.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 2.0,
+					"reward-ratio": 2.0,
 					"max-branching": 49,
+					"max-choices": 3,
+					"nondeterministic-states": 248,
 					"min-nonzero-probability": 0.0204081632653,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.00558166,
+					"max-branching-entropy": 5.61471,
+					"max-self-loop-probability": 0.0,
 					"sccs": 1847,
 					"max-scc-size": 1,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"mecs": 442,
 					"max-mec-size": 1,
 					"states-in-mecs": 442,
-					"bfs-depth": 9
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 9,
+					"mean-distance": 6.08554
 				}
 			]
 		},
@@ -321,7 +438,8 @@
 				"N": 3
 			},
 			"files": [
-				"team-formation.3.jani"
+				"team-formation.3.jani",
+				"team-formation.3.umb"
 			],
 			"reference-results": [
 				{
@@ -413,21 +531,53 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 12475,
 					"transitions": 15228,
 					"choices": 14935,
 					"initial-states": 1,
+					"reward-models": 2,
+					"reward-structures": [
+						{
+							"name": "w_1_total",
+							"max": 3.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 3.0
+						},
+						{
+							"name": "w_2_total",
+							"max": 2.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 2.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 3.0,
+					"reward-ratio": 3.0,
 					"max-branching": 49,
+					"max-choices": 3,
+					"nondeterministic-states": 1788,
 					"min-nonzero-probability": 0.0204081632653,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.00242874,
+					"max-branching-entropy": 5.61471,
+					"max-self-loop-probability": 0.0,
 					"sccs": 12475,
 					"max-scc-size": 1,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"mecs": 2754,
 					"max-mec-size": 1,
 					"states-in-mecs": 2754,
-					"bfs-depth": 12
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 12,
+					"mean-distance": 8.17587
 				}
 			]
 		},
@@ -437,7 +587,8 @@
 				"N": 4
 			},
 			"files": [
-				"team-formation.4.jani"
+				"team-formation.4.jani",
+				"team-formation.4.umb"
 			],
 			"reference-results": [
 				{
@@ -529,21 +680,53 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 96665,
 					"transitions": 116464,
 					"choices": 115289,
 					"initial-states": 1,
+					"reward-models": 2,
+					"reward-structures": [
+						{
+							"name": "w_1_total",
+							"max": 4.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 4.0
+						},
+						{
+							"name": "w_2_total",
+							"max": 2.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 2.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 4.0,
+					"reward-ratio": 4.0,
 					"max-branching": 49,
+					"max-choices": 3,
+					"nondeterministic-states": 14176,
 					"min-nonzero-probability": 0.0204081632653,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.0012086,
+					"max-branching-entropy": 5.61471,
+					"max-self-loop-probability": 0.0,
 					"sccs": 96665,
 					"max-scc-size": 1,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"mecs": 19800,
 					"max-mec-size": 1,
 					"states-in-mecs": 19800,
-					"bfs-depth": 15
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 15,
+					"mean-distance": 10.1777
 				}
 			]
 		},
@@ -553,7 +736,8 @@
 				"N": 5
 			},
 			"files": [
-				"team-formation.5.jani"
+				"team-formation.5.jani",
+				"team-formation.5.umb"
 			],
 			"reference-results": [
 				{
@@ -645,21 +829,53 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 907993,
 					"transitions": 1084752,
 					"choices": 1078873,
 					"initial-states": 1,
+					"reward-models": 2,
+					"reward-structures": [
+						{
+							"name": "w_1_total",
+							"max": 5.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 5.0
+						},
+						{
+							"name": "w_2_total",
+							"max": 2.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 2.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 5.0,
+					"reward-ratio": 5.0,
 					"max-branching": 120,
+					"max-choices": 3,
+					"nondeterministic-states": 134304,
 					"min-nonzero-probability": 0.00833333333333,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.00063091,
+					"max-branching-entropy": 6.90689,
+					"max-self-loop-probability": 0.0,
 					"sccs": 907993,
 					"max-scc-size": 1,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"mecs": 176760,
 					"max-mec-size": 1,
 					"states-in-mecs": 176760,
-					"bfs-depth": 18
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 18,
+					"mean-distance": 12.2581
 				}
 			]
 		}

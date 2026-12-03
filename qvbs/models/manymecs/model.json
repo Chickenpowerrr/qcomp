@@ -76,6 +76,90 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv"
 			}
+		},
+		{
+			"file": "manymecs.1000.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 1000
+			},
+			"derived-from": "manymecs.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani manymecs.jani --constants N=1000 --exact --buildfull --exportbuild manymecs.1000.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb manymecs.1000.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "manymecs.10000.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 10000
+			},
+			"derived-from": "manymecs.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani manymecs.jani --constants N=10000 --exact --buildfull --exportbuild manymecs.10000.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb manymecs.10000.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "manymecs.100000.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 100000
+			},
+			"derived-from": "manymecs.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani manymecs.jani --constants N=100000 --exact --buildfull --exportbuild manymecs.100000.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb manymecs.100000.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "manymecs.1000000.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 1000000
+			},
+			"derived-from": "manymecs.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani manymecs.jani --constants N=1000000 --exact --buildfull --exportbuild manymecs.1000000.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb manymecs.1000000.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -85,7 +169,8 @@
 				"N": 1000
 			},
 			"files": [
-				"manymecs.jani"
+				"manymecs.jani",
+				"manymecs.1000.umb"
 			],
 			"reference-results": [
 				{
@@ -111,12 +196,13 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 3002,
 					"transitions": 9002,
 					"choices": 6002,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
 					"max-choices": 2,
 					"nondeterministic-states": 3000,
@@ -147,7 +233,8 @@
 				"N": 10000
 			},
 			"files": [
-				"manymecs.jani"
+				"manymecs.jani",
+				"manymecs.10000.umb"
 			],
 			"reference-results": [
 				{
@@ -173,21 +260,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 30002,
 					"transitions": 90002,
 					"choices": 60002,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
+					"max-choices": 2,
+					"nondeterministic-states": 30000,
 					"min-nonzero-probability": 0.4,
 					"distinct-probabilities": 4,
+					"mean-branching-entropy": 0.490301,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 10002,
 					"max-scc-size": 3,
+					"cyclic-sccs": 10000,
+					"states-in-cyclic-sccs": 30000,
 					"mecs": 10002,
 					"max-mec-size": 3,
 					"states-in-mecs": 30002,
-					"bfs-depth": 20000
+					"nontrivial-mecs": 10000,
+					"states-in-nontrivial-mecs": 30000,
+					"exitable-mecs": 10000,
+					"states-in-exitable-mecs": 30000,
+					"bfs-depth": 20000,
+					"mean-distance": 10000.3
 				}
 			]
 		},
@@ -197,7 +297,8 @@
 				"N": 100000
 			},
 			"files": [
-				"manymecs.jani"
+				"manymecs.jani",
+				"manymecs.100000.umb"
 			],
 			"reference-results": [
 				{
@@ -223,21 +324,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 300002,
 					"transitions": 900002,
 					"choices": 600002,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
+					"max-choices": 2,
+					"nondeterministic-states": 300000,
 					"min-nonzero-probability": 0.4,
 					"distinct-probabilities": 4,
+					"mean-branching-entropy": 0.490315,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 100002,
 					"max-scc-size": 3,
+					"cyclic-sccs": 100000,
+					"states-in-cyclic-sccs": 300000,
 					"mecs": 100002,
 					"max-mec-size": 3,
 					"states-in-mecs": 300002,
-					"bfs-depth": 200000
+					"nontrivial-mecs": 100000,
+					"states-in-nontrivial-mecs": 300000,
+					"exitable-mecs": 100000,
+					"states-in-exitable-mecs": 300000,
+					"bfs-depth": 200000,
+					"mean-distance": 100000.0
 				}
 			]
 		},
@@ -247,13 +361,14 @@
 				"N": 1000000
 			},
 			"files": [
-				"manymecs.jani"
+				"manymecs.jani",
+				"manymecs.1000000.umb"
 			],
 			"characteristics": [
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 3000002,
 					"transitions": 9000002,
@@ -269,6 +384,18 @@
 			},
 			"files": [
 				"manymecs.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-02",
+					"note": "compute_characteristics.py",
+					"states": 300000002,
+					"transitions": 900000002,
+					"choices": 600000002,
+					"initial-states": 1
+				}
 			]
 		}
 	]

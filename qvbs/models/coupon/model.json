@@ -205,6 +205,75 @@
 				"command": "storm-pgcl --pgclfile coupon.15-4.pgcl --to-jani coupon.5-2.jani --prop coupon.props",
 				"note": "manually changing the model type to DTMC"
 			}
+		},
+		{
+			"file": "coupon.5-2-5.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 5,
+				"DRAWS": 2,
+				"B": 5
+			},
+			"derived-from": "coupon.5-2.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani coupon.5-2.jani --constants B=5 --exact --buildfull --exportbuild coupon.5-2-5.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb coupon.5-2-5.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "coupon.7-3-5.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 7,
+				"DRAWS": 3,
+				"B": 5
+			},
+			"derived-from": "coupon.7-3.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani coupon.7-3.jani --constants B=5 --exact --buildfull --exportbuild coupon.7-3-5.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb coupon.7-3-5.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "coupon.9-4-5.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 9,
+				"DRAWS": 4,
+				"B": 5
+			},
+			"derived-from": "coupon.9-4.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani coupon.9-4.jani --constants B=5 --exact --buildfull --exportbuild coupon.9-4-5.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb coupon.9-4-5.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -216,7 +285,8 @@
 				"B": 5
 			},
 			"files": [
-				"coupon.5-2.jani"
+				"coupon.5-2.jani",
+				"coupon.5-2-5.umb"
 			],
 			"characteristics": [
 				{
@@ -226,11 +296,24 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 5397,
 					"transitions": 7781,
 					"initial-states": 1,
+					"reward-models": 1,
+					"reward-structures": [
+						{
+							"name": "numberDraws",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 5,
 					"min-nonzero-probability": 0.2,
 					"distinct-probabilities": 2,
@@ -323,7 +406,8 @@
 				"B": 5
 			},
 			"files": [
-				"coupon.7-3.jani"
+				"coupon.7-3.jani",
+				"coupon.7-3-5.umb"
 			],
 			"characteristics": [
 				{
@@ -333,11 +417,24 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 337710,
 					"transitions": 585894,
 					"initial-states": 1,
+					"reward-models": 1,
+					"reward-structures": [
+						{
+							"name": "numberDraws",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 7,
 					"min-nonzero-probability": 0.142857142857,
 					"distinct-probabilities": 2,
@@ -429,7 +526,8 @@
 				"B": 5
 			},
 			"files": [
-				"coupon.9-4.jani"
+				"coupon.9-4.jani",
+				"coupon.9-4-5.umb"
 			],
 			"characteristics": [
 				{
@@ -440,7 +538,7 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 27642923,
 					"transitions": 55677355,

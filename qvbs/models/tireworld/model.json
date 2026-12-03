@@ -165,6 +165,48 @@
 				"url": "https://fai.cs.uni-saarland.de/downloads/ppddl2jani.zip",
 				"command": "ppddl2jani.py domain.pddl p15.pddl --jani tireworld.45.jani"
 			}
+		},
+		{
+			"file": "tireworld.17.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"n": 17
+			},
+			"derived-from": "tireworld.17.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani tireworld.17.jani --exact --buildfull --exportbuild tireworld.17.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb tireworld.17.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "tireworld.25.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"n": 25
+			},
+			"derived-from": "tireworld.25.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani tireworld.25.jani --exact --buildfull --exportbuild tireworld.25.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb tireworld.25.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -174,7 +216,8 @@
 				"n": 17
 			},
 			"files": [
-				"tireworld.17.jani"
+				"tireworld.17.jani",
+				"tireworld.17.umb"
 			],
 			"characteristics": [
 				{
@@ -188,21 +231,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 8670,
 					"transitions": 34582,
 					"choices": 19044,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
+					"max-choices": 8,
+					"nondeterministic-states": 4200,
 					"min-nonzero-probability": 0.4,
 					"distinct-probabilities": 4,
+					"mean-branching-entropy": 0.798785,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.5,
 					"sccs": 4590,
 					"max-scc-size": 17,
+					"cyclic-sccs": 2414,
+					"states-in-cyclic-sccs": 6494,
 					"mecs": 1728,
 					"max-mec-size": 1,
 					"states-in-mecs": 1728,
-					"bfs-depth": 24
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 24,
+					"mean-distance": 14.1393
 				}
 			],
 			"reference-results": [
@@ -234,7 +290,8 @@
 				"n": 25
 			},
 			"files": [
-				"tireworld.25.jani"
+				"tireworld.25.jani",
+				"tireworld.25.umb"
 			],
 			"characteristics": [
 				{
@@ -248,21 +305,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 819150,
 					"transitions": 3804898,
 					"choices": 2084708,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
+					"max-choices": 11,
+					"nondeterministic-states": 434138,
 					"min-nonzero-probability": 0.4,
 					"distinct-probabilities": 4,
+					"mean-branching-entropy": 0.806884,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.5,
 					"sccs": 425958,
 					"max-scc-size": 25,
+					"cyclic-sccs": 221158,
+					"states-in-cyclic-sccs": 614350,
 					"mecs": 151552,
 					"max-mec-size": 1,
 					"states-in-mecs": 151552,
-					"bfs-depth": 33
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 33,
+					"mean-distance": 19.479
 				}
 			],
 			"reference-results": [
@@ -304,7 +374,7 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 18350010,
 					"transitions": 118554098,

@@ -84,6 +84,116 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv"
 			}
+		},
+		{
+			"file": "evade-mdp.4-0.7.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 4,
+				"slippery": 0.7
+			},
+			"derived-from": "evade-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani evade-mdp.jani --constants N=4,slippery=0.7 --exact --buildfull --exportbuild evade-mdp.4-0.7.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb evade-mdp.4-0.7.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "evade-mdp.6-0.7.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 6,
+				"slippery": 0.7
+			},
+			"derived-from": "evade-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani evade-mdp.jani --constants N=6,slippery=0.7 --exact --buildfull --exportbuild evade-mdp.6-0.7.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb evade-mdp.6-0.7.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "evade-mdp.8-0.7.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 8,
+				"slippery": 0.7
+			},
+			"derived-from": "evade-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani evade-mdp.jani --constants N=8,slippery=0.7 --exact --buildfull --exportbuild evade-mdp.8-0.7.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb evade-mdp.8-0.7.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "evade-mdp.10-0.7.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 10,
+				"slippery": 0.7
+			},
+			"derived-from": "evade-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani evade-mdp.jani --constants N=10,slippery=0.7 --exact --buildfull --exportbuild evade-mdp.10-0.7.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb evade-mdp.10-0.7.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "evade-mdp.12-0.7.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 12,
+				"slippery": 0.7
+			},
+			"derived-from": "evade-mdp.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani evade-mdp.jani --constants N=12,slippery=0.7 --exact --buildfull --exportbuild evade-mdp.12-0.7.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb evade-mdp.12-0.7.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -94,7 +204,8 @@
 				"slippery": 0.7
 			},
 			"files": [
-				"evade-mdp.jani"
+				"evade-mdp.jani",
+				"evade-mdp.4-0.7.umb"
 			],
 			"reference-results": [
 				{
@@ -120,21 +231,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 4465,
 					"transitions": 46609,
 					"choices": 13105,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 16,
+					"max-choices": 5,
+					"nondeterministic-states": 2160,
 					"min-nonzero-probability": 0.0625,
 					"distinct-probabilities": 6,
+					"mean-branching-entropy": 1.0498,
+					"max-branching-entropy": 4.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 146,
 					"max-scc-size": 4320,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 4320,
 					"mecs": 145,
 					"max-mec-size": 4320,
 					"states-in-mecs": 4464,
-					"bfs-depth": 13
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 4320,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 4320,
+					"bfs-depth": 13,
+					"mean-distance": 8.06943
 				}
 			]
 		},
@@ -145,27 +269,41 @@
 				"slippery": 0.7
 			},
 			"files": [
-				"evade-mdp.jani"
+				"evade-mdp.jani",
+				"evade-mdp.6-0.7.umb"
 			],
 			"characteristics": [
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 63901,
 					"transitions": 735561,
 					"choices": 189901,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 16,
+					"max-choices": 5,
+					"nondeterministic-states": 31500,
 					"min-nonzero-probability": 0.0625,
 					"distinct-probabilities": 6,
+					"mean-branching-entropy": 1.13424,
+					"max-branching-entropy": 4.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 902,
 					"max-scc-size": 63000,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 63000,
 					"mecs": 901,
 					"max-mec-size": 63000,
 					"states-in-mecs": 63900,
-					"bfs-depth": 21
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 63000,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 63000,
+					"bfs-depth": 21,
+					"mean-distance": 13.2341
 				}
 			]
 		},
@@ -176,27 +314,41 @@
 				"slippery": 0.7
 			},
 			"files": [
-				"evade-mdp.jani"
+				"evade-mdp.jani",
+				"evade-mdp.8-0.7.umb"
 			],
 			"characteristics": [
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 398273,
 					"transitions": 4736369,
 					"choices": 1188545,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 16,
+					"max-choices": 5,
+					"nondeterministic-states": 197568,
 					"min-nonzero-probability": 0.0625,
 					"distinct-probabilities": 6,
+					"mean-branching-entropy": 1.16925,
+					"max-branching-entropy": 4.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 3138,
 					"max-scc-size": 395136,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 395136,
 					"mecs": 3137,
 					"max-mec-size": 395136,
 					"states-in-mecs": 398272,
-					"bfs-depth": 29
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 395136,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 395136,
+					"bfs-depth": 29,
+					"mean-distance": 18.5194
 				}
 			]
 		},
@@ -207,27 +359,41 @@
 				"slippery": 0.7
 			},
 			"files": [
-				"evade-mdp.jani"
+				"evade-mdp.jani",
+				"evade-mdp.10-0.7.umb"
 			],
 			"characteristics": [
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 1611901,
 					"transitions": 19464265,
 					"choices": 4819501,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 16,
+					"max-choices": 5,
+					"nondeterministic-states": 801900,
 					"min-nonzero-probability": 0.0625,
 					"distinct-probabilities": 6,
+					"mean-branching-entropy": 1.18841,
+					"max-branching-entropy": 4.0,
+					"max-self-loop-probability": 0.0,
 					"sccs": 8102,
 					"max-scc-size": 1603800,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1603800,
 					"mecs": 8101,
 					"max-mec-size": 1603800,
 					"states-in-mecs": 1611900,
-					"bfs-depth": 37
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 1603800,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 1603800,
+					"bfs-depth": 37,
+					"mean-distance": 23.8522
 				}
 			]
 		},
@@ -238,13 +404,14 @@
 				"slippery": 0.7
 			},
 			"files": [
-				"evade-mdp.jani"
+				"evade-mdp.jani",
+				"evade-mdp.12-0.7.umb"
 			],
 			"characteristics": [
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 5000689,
 					"transitions": 60904977,

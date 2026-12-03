@@ -214,6 +214,111 @@
 				"url": "https://www.stormchecker.org",
 				"command": "storm-conv --prism sensor-network.5.prism --prop sensor-network.5.props --tojani sensor-network.5.jani"
 			}
+		},
+		{
+			"file": "sensor-network.1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 1
+			},
+			"derived-from": "sensor-network.1.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani sensor-network.1.jani --exact --buildfull --exportbuild sensor-network.1.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb sensor-network.1.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "sensor-network.2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 2
+			},
+			"derived-from": "sensor-network.2.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani sensor-network.2.jani --exact --buildfull --exportbuild sensor-network.2.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb sensor-network.2.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "sensor-network.3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 3
+			},
+			"derived-from": "sensor-network.3.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani sensor-network.3.jani --exact --buildfull --exportbuild sensor-network.3.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb sensor-network.3.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "sensor-network.4.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 4
+			},
+			"derived-from": "sensor-network.4.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani sensor-network.4.jani --exact --buildfull --exportbuild sensor-network.4.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb sensor-network.4.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "sensor-network.5.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 5
+			},
+			"derived-from": "sensor-network.5.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani sensor-network.5.jani --exact --buildfull --exportbuild sensor-network.5.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb sensor-network.5.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -223,7 +328,8 @@
 				"N": 1
 			},
 			"files": [
-				"sensor-network.1.jani"
+				"sensor-network.1.jani",
+				"sensor-network.1.umb"
 			],
 			"reference-results": [
 				{
@@ -267,21 +373,60 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 462,
 					"transitions": 1186,
 					"choices": 1079,
 					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "failure",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "success",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "working",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
+					"max-choices": 4,
+					"nondeterministic-states": 423,
 					"min-nonzero-probability": 0.05,
 					"distinct-probabilities": 5,
+					"mean-branching-entropy": 0.0675542,
+					"max-branching-entropy": 0.721928,
+					"max-self-loop-probability": 0.0,
 					"sccs": 322,
 					"max-scc-size": 110,
+					"cyclic-sccs": 108,
+					"states-in-cyclic-sccs": 248,
 					"mecs": 132,
 					"max-mec-size": 110,
 					"states-in-mecs": 266,
-					"bfs-depth": 24
+					"nontrivial-mecs": 26,
+					"states-in-nontrivial-mecs": 160,
+					"exitable-mecs": 108,
+					"states-in-exitable-mecs": 242,
+					"bfs-depth": 24,
+					"mean-distance": 14.0173
 				}
 			]
 		},
@@ -291,7 +436,8 @@
 				"N": 2
 			},
 			"files": [
-				"sensor-network.2.jani"
+				"sensor-network.2.jani",
+				"sensor-network.2.umb"
 			],
 			"reference-results": [
 				{
@@ -340,21 +486,60 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 7860,
 					"transitions": 26624,
 					"choices": 24584,
 					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "failure",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "success",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "working",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
+					"max-choices": 6,
+					"nondeterministic-states": 7622,
 					"min-nonzero-probability": 0.05,
 					"distinct-probabilities": 5,
+					"mean-branching-entropy": 0.0560086,
+					"max-branching-entropy": 0.721928,
+					"max-self-loop-probability": 0.0,
 					"sccs": 5403,
 					"max-scc-size": 220,
+					"cyclic-sccs": 3425,
+					"states-in-cyclic-sccs": 5882,
 					"mecs": 4001,
 					"max-mec-size": 220,
 					"states-in-mecs": 6110,
-					"bfs-depth": 33
+					"nontrivial-mecs": 559,
+					"states-in-nontrivial-mecs": 2668,
+					"exitable-mecs": 3701,
+					"states-in-exitable-mecs": 5810,
+					"bfs-depth": 33,
+					"mean-distance": 19.1013
 				}
 			]
 		},
@@ -364,7 +549,8 @@
 				"N": 3
 			},
 			"files": [
-				"sensor-network.3.jani"
+				"sensor-network.3.jani",
+				"sensor-network.3.umb"
 			],
 			"reference-results": [
 				{
@@ -418,21 +604,60 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 77766,
 					"transitions": 320847,
 					"choices": 299889,
 					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "failure",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "success",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "working",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
+					"max-choices": 8,
+					"nondeterministic-states": 76815,
 					"min-nonzero-probability": 0.05,
 					"distinct-probabilities": 5,
+					"mean-branching-entropy": 0.0471413,
+					"max-branching-entropy": 0.721928,
+					"max-self-loop-probability": 0.0,
 					"sccs": 51361,
 					"max-scc-size": 330,
+					"cyclic-sccs": 39145,
+					"states-in-cyclic-sccs": 65550,
 					"mecs": 46621,
 					"max-mec-size": 330,
 					"states-in-mecs": 68568,
-					"bfs-depth": 42
+					"nontrivial-mecs": 4735,
+					"states-in-nontrivial-mecs": 26682,
+					"exitable-mecs": 43147,
+					"states-in-exitable-mecs": 65094,
+					"bfs-depth": 42,
+					"mean-distance": 23.6701
 				}
 			]
 		},
@@ -442,7 +667,8 @@
 				"N": 4
 			},
 			"files": [
-				"sensor-network.4.jani"
+				"sensor-network.4.jani",
+				"sensor-network.4.umb"
 			],
 			"reference-results": [
 				{
@@ -491,21 +717,60 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 572452,
 					"transitions": 2767656,
 					"choices": 2611336,
 					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "failure",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "success",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "working",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
+					"max-choices": 10,
+					"nondeterministic-states": 569516,
 					"min-nonzero-probability": 0.05,
 					"distinct-probabilities": 5,
+					"mean-branching-entropy": 0.0404208,
+					"max-branching-entropy": 0.721928,
+					"max-self-loop-probability": 0.0,
 					"sccs": 365158,
 					"max-scc-size": 440,
+					"cyclic-sccs": 303750,
+					"states-in-cyclic-sccs": 511044,
 					"mecs": 361038,
 					"max-mec-size": 440,
 					"states-in-mecs": 532452,
-					"bfs-depth": 51
+					"nontrivial-mecs": 28274,
+					"states-in-nontrivial-mecs": 199688,
+					"exitable-mecs": 337422,
+					"states-in-exitable-mecs": 508836,
+					"bfs-depth": 51,
+					"mean-distance": 27.6761
 				}
 			]
 		},
@@ -515,7 +780,8 @@
 				"N": 5
 			},
 			"files": [
-				"sensor-network.5.jani"
+				"sensor-network.5.jani",
+				"sensor-network.5.umb"
 			],
 			"reference-results": [
 				{
@@ -569,7 +835,7 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 3565990,
 					"transitions": 19736435,

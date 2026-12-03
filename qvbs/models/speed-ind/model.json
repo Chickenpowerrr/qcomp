@@ -92,6 +92,27 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-conv --prism speed-ind.prism --tojani speed-ind.jani -jprop --prismcompat --prop speed-ind.props --globalvars"
 			}
+		},
+		{
+			"file": "speed-ind.2100.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"T": 2100
+			},
+			"derived-from": "speed-ind.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani speed-ind.jani --constants T=2100 --exact --buildfull --exportbuild speed-ind.2100.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb speed-ind.2100.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -101,7 +122,8 @@
 				"T": 2100
 			},
 			"files": [
-				"speed-ind.jani"
+				"speed-ind.jani",
+				"speed-ind.2100.umb"
 			],
 			"characteristics": [
 				{
@@ -111,19 +133,27 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 743424,
 					"transitions": 9518080,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 16,
 					"min-nonzero-probability": 3.33993295312e-05,
 					"distinct-probabilities": 5385528,
+					"mean-branching-entropy": 2.49755,
+					"max-branching-entropy": 3.38424,
+					"max-self-loop-probability": 0.0,
 					"rate-ratio": 24.105776765831276,
 					"sccs": 1,
 					"max-scc-size": 743424,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"bsccs": 1,
-					"bfs-depth": 37
+					"nontrivial-bsccs": 1,
+					"bfs-depth": 37,
+					"mean-distance": 17.8788
 				}
 			],
 			"reference-results": [

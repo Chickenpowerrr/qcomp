@@ -91,6 +91,48 @@
 				]
 			},
 			"note": "JANI file from the artifact (converted from the Modest model by the authors); the Pareto property was added from the Modest model's property 'Pareto0'."
+		},
+		{
+			"file": "fruit-tree-2.5.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"D": 5
+			},
+			"derived-from": "fruit-tree-2.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani fruit-tree-2.jani --constants D=5 --exact --buildfull --exportbuild fruit-tree-2.5.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb fruit-tree-2.5.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "fruit-tree-2.10.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"D": 10
+			},
+			"derived-from": "fruit-tree-2.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani fruit-tree-2.jani --constants D=10 --exact --buildfull --exportbuild fruit-tree-2.10.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb fruit-tree-2.10.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -100,7 +142,8 @@
 				"D": 5
 			},
 			"files": [
-				"fruit-tree-2.jani"
+				"fruit-tree-2.jani",
+				"fruit-tree-2.5.umb"
 			],
 			"reference-results": [
 				{
@@ -182,21 +225,53 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 77,
 					"transitions": 122,
 					"choices": 92,
 					"initial-states": 1,
+					"reward-models": 2,
+					"reward-structures": [
+						{
+							"name": "a",
+							"max": 0.9375,
+							"negative": false,
+							"min": 0.0625,
+							"ratio": 15.0
+						},
+						{
+							"name": "b",
+							"max": 1.0,
+							"negative": false,
+							"min": 0.12109375,
+							"ratio": 8.25806
+						}
+					],
+					"min-nonzero-reward": 0.0625,
+					"max-reward": 1.0,
+					"reward-ratio": 15.0,
 					"max-branching": 2,
+					"max-choices": 2,
+					"nondeterministic-states": 15,
 					"min-nonzero-probability": 0.1,
 					"distinct-probabilities": 5,
+					"mean-branching-entropy": 0.194172,
+					"max-branching-entropy": 0.721928,
+					"max-self-loop-probability": 0.0,
 					"sccs": 77,
 					"max-scc-size": 1,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"mecs": 16,
 					"max-mec-size": 1,
 					"states-in-mecs": 16,
-					"bfs-depth": 9
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 9,
+					"mean-distance": 6.57143
 				}
 			]
 		},
@@ -206,7 +281,8 @@
 				"D": 10
 			},
 			"files": [
-				"fruit-tree-2.jani"
+				"fruit-tree-2.jani",
+				"fruit-tree-2.10.umb"
 			],
 			"reference-results": [
 				{
@@ -464,21 +540,53 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 2557,
 					"transitions": 4090,
 					"choices": 3068,
 					"initial-states": 1,
+					"reward-models": 2,
+					"reward-structures": [
+						{
+							"name": "a",
+							"max": 0.998046875,
+							"negative": false,
+							"min": 0.001953125,
+							"ratio": 511.0
+						},
+						{
+							"name": "b",
+							"max": 1.0,
+							"negative": false,
+							"min": 0.00390243530273,
+							"ratio": 256.25
+						}
+					],
+					"min-nonzero-reward": 0.001953125,
+					"max-reward": 1.0,
+					"reward-ratio": 511.0,
 					"max-branching": 2,
+					"max-choices": 2,
+					"nondeterministic-states": 511,
 					"min-nonzero-probability": 0.1,
 					"distinct-probabilities": 5,
+					"mean-branching-entropy": 0.198358,
+					"max-branching-entropy": 0.721928,
+					"max-self-loop-probability": 0.0,
 					"sccs": 2557,
 					"max-scc-size": 1,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"mecs": 512,
 					"max-mec-size": 1,
 					"states-in-mecs": 512,
-					"bfs-depth": 19
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 19,
+					"mean-distance": 16.2229
 				}
 			]
 		},

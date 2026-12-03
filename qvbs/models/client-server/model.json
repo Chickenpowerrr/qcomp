@@ -222,6 +222,69 @@
 				"url": "https://www.stormchecker.org",
 				"command": "storm-conv --prism client-server.5.prism --prop client-server.5.props --tojani client-server.5.jani"
 			}
+		},
+		{
+			"file": "client-server.3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 3
+			},
+			"derived-from": "client-server.3.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani client-server.3.jani --exact --buildfull --exportbuild client-server.3.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb client-server.3.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "client-server.4.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 4
+			},
+			"derived-from": "client-server.4.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani client-server.4.jani --exact --buildfull --exportbuild client-server.4.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb client-server.4.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "client-server.5.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 5
+			},
+			"derived-from": "client-server.5.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani client-server.5.jani --exact --buildfull --exportbuild client-server.5.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb client-server.5.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -231,7 +294,8 @@
 				"N": 3
 			},
 			"files": [
-				"client-server.3.jani"
+				"client-server.3.jani",
+				"client-server.3.umb"
 			],
 			"reference-results": [
 				{
@@ -349,12 +413,46 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 184,
 					"transitions": 541,
 					"choices": 439,
 					"initial-states": 1,
+					"reward-models": 4,
+					"reward-structures": [
+						{
+							"name": "grants",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "grants1",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "grants2",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "grants3",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
 					"max-choices": 4,
 					"nondeterministic-states": 147,
@@ -385,7 +483,8 @@
 				"N": 4
 			},
 			"files": [
-				"client-server.4.jani"
+				"client-server.4.jani",
+				"client-server.4.umb"
 			],
 			"reference-results": [
 				{
@@ -624,12 +723,53 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 960,
 					"transitions": 3521,
 					"choices": 2785,
 					"initial-states": 1,
+					"reward-models": 5,
+					"reward-structures": [
+						{
+							"name": "grants",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "grants1",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "grants2",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "grants3",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "grants4",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
 					"max-choices": 5,
 					"nondeterministic-states": 839,
@@ -660,7 +800,8 @@
 				"N": 5
 			},
 			"files": [
-				"client-server.5.jani"
+				"client-server.5.jani",
+				"client-server.5.umb"
 			],
 			"reference-results": [
 				{
@@ -722,12 +863,74 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-30",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 4864,
 					"transitions": 21121,
 					"choices": 16321,
 					"initial-states": 1,
+					"reward-models": 8,
+					"reward-structures": [
+						{
+							"name": "denies",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "energy",
+							"max": 2.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 2.0
+						},
+						{
+							"name": "grants",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "grants1",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "grants2",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "grants3",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "grants4",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "grants5",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 2.0,
+					"reward-ratio": 2.0,
 					"max-branching": 2,
 					"max-choices": 6,
 					"nondeterministic-states": 4443,

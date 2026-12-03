@@ -112,6 +112,69 @@
 				"url": "http://www.modestchecker.net",
 				"command": "mono moconv.exe echoring.modest -O echoring.jani --digital-clocks"
 			}
+		},
+		{
+			"file": "echoring.2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"ITERATIONS": 2
+			},
+			"derived-from": "echoring.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani echoring.jani --constants ITERATIONS=2 --exact --buildfull --exportbuild echoring.2.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb echoring.2.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "echoring.50.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"ITERATIONS": 50
+			},
+			"derived-from": "echoring.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani echoring.jani --constants ITERATIONS=50 --exact --buildfull --exportbuild echoring.50.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb echoring.50.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "echoring.100.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"ITERATIONS": 100
+			},
+			"derived-from": "echoring.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani echoring.jani --constants ITERATIONS=100 --exact --buildfull --exportbuild echoring.100.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb echoring.100.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -121,7 +184,8 @@
 				"ITERATIONS": 2
 			},
 			"files": [
-				"echoring.jani"
+				"echoring.jani",
+				"echoring.2.umb"
 			],
 			"characteristics": [
 				{
@@ -131,21 +195,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 109515,
 					"transitions": 197153,
 					"choices": 178396,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 2,
+					"max-choices": 5,
+					"nondeterministic-states": 60082,
 					"min-nonzero-probability": 0.1,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.0493114,
+					"max-branching-entropy": 0.468996,
+					"max-self-loop-probability": 0.0,
 					"sccs": 75180,
 					"max-scc-size": 34336,
+					"cyclic-sccs": 8114,
+					"states-in-cyclic-sccs": 42449,
 					"mecs": 9081,
 					"max-mec-size": 1,
 					"states-in-mecs": 9081,
-					"bfs-depth": 422
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 8113,
+					"states-in-exitable-mecs": 8113,
+					"bfs-depth": 422,
+					"mean-distance": 233.523
 				}
 			],
 			"reference-results": [
@@ -297,7 +374,8 @@
 				"ITERATIONS": 50
 			},
 			"files": [
-				"echoring.jani"
+				"echoring.jani",
+				"echoring.50.umb"
 			],
 			"characteristics": [
 				{
@@ -307,7 +385,7 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 2378235,
 					"transitions": 4269137,
@@ -464,7 +542,8 @@
 				"ITERATIONS": 100
 			},
 			"files": [
-				"echoring.jani"
+				"echoring.jani",
+				"echoring.100.umb"
 			],
 			"characteristics": [
 				{
@@ -474,7 +553,7 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 4741485,
 					"transitions": 8510787,

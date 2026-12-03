@@ -267,6 +267,50 @@
 				"url": "http://www.stormchecker.org",
 				"command": "storm-gspn --gspnfile philosophers.32.PNPRO --to-jani philosophers.32.jani --addprops --capacity 1"
 			}
+		},
+		{
+			"file": "philosophers.4-1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 4,
+				"TIME_BOUND": 1
+			},
+			"derived-from": "philosophers.4.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani philosophers.4.jani --constants TIME_BOUND=1 --exact --buildfull --exportbuild philosophers.4-1.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb philosophers.4-1.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "philosophers.16-1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 16,
+				"TIME_BOUND": 1
+			},
+			"derived-from": "philosophers.16.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani philosophers.16.jani --constants TIME_BOUND=1 --exact --buildfull --exportbuild philosophers.16-1.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb philosophers.16-1.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -277,7 +321,8 @@
 				"TIME_BOUND": 1
 			},
 			"files": [
-				"philosophers.4.jani"
+				"philosophers.4.jani",
+				"philosophers.4-1.umb"
 			],
 			"characteristics": [
 				{
@@ -288,19 +333,30 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 34,
 					"transitions": 89,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 4,
 					"min-nonzero-probability": 0.25,
 					"distinct-probabilities": 4,
+					"mean-branching-entropy": 1.26528,
+					"max-branching-entropy": 2.0,
+					"max-self-loop-probability": 0.0,
 					"rate-ratio": 4.0,
 					"sccs": 2,
 					"max-scc-size": 33,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 33,
 					"bsccs": 1,
-					"bfs-depth": 4
+					"nontrivial-bsccs": 0,
+					"transient-spectral-radius": 0.9482431436,
+					"relaxation-time": 19.3211,
+					"mixing-time": 263,
+					"bfs-depth": 4,
+					"mean-distance": 2.58824
 				}
 			],
 			"reference-results": [
@@ -404,7 +460,8 @@
 				"TIME_BOUND": 1
 			},
 			"files": [
-				"philosophers.16.jani"
+				"philosophers.16.jani",
+				"philosophers.16-1.umb"
 			],
 			"characteristics": [
 				{
@@ -415,19 +472,27 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-09",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 1331714,
 					"transitions": 13774113,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 16,
 					"min-nonzero-probability": 0.0625,
 					"distinct-probabilities": 16,
+					"mean-branching-entropy": 3.33907,
+					"max-branching-entropy": 4.0,
+					"max-self-loop-probability": 0.0,
 					"rate-ratio": 16.0,
 					"sccs": 2,
 					"max-scc-size": 1331713,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 1331713,
 					"bsccs": 1,
-					"bfs-depth": 16
+					"nontrivial-bsccs": 0,
+					"bfs-depth": 16,
+					"mean-distance": 10.3431
 				}
 			],
 			"reference-results": [
@@ -500,6 +565,15 @@
 					"tool": "Storm",
 					"note": "Storm/dd",
 					"states": 45239074
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-02",
+					"note": "compute_characteristics.py",
+					"states": 45239074,
+					"transitions": 584892921,
+					"initial-states": 1
 				}
 			],
 			"reference-results": [

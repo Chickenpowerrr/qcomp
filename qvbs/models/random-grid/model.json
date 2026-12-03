@@ -126,6 +126,121 @@
 			],
 			"derived-from": "random-grid.jani",
 			"note": "random-grid.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
+		},
+		{
+			"file": "random-grid.40-0.3-0.3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 40,
+				"pover": 0.3,
+				"pstay": 0.3
+			},
+			"derived-from": "random-grid.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani random-grid.jani --constants N=40,pover=0.3,pstay=0.3 --exact --buildfull --exportbuild random-grid.40-0.3-0.3.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb random-grid.40-0.3-0.3.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "random-grid.80-0.3-0.3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 80,
+				"pover": 0.3,
+				"pstay": 0.3
+			},
+			"derived-from": "random-grid.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani random-grid.jani --constants N=80,pover=0.3,pstay=0.3 --exact --buildfull --exportbuild random-grid.80-0.3-0.3.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb random-grid.80-0.3-0.3.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "random-grid.140-0.3-0.3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 140,
+				"pover": 0.3,
+				"pstay": 0.3
+			},
+			"derived-from": "random-grid.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani random-grid.jani --constants N=140,pover=0.3,pstay=0.3 --exact --buildfull --exportbuild random-grid.140-0.3-0.3.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb random-grid.140-0.3-0.3.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "random-grid.180-0.3-0.3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 180,
+				"pover": 0.3,
+				"pstay": 0.3
+			},
+			"derived-from": "random-grid.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani random-grid.jani --constants N=180,pover=0.3,pstay=0.3 --exact --buildfull --exportbuild random-grid.180-0.3-0.3.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb random-grid.180-0.3-0.3.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "random-grid.200-0.3-0.3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 200,
+				"pover": 0.3,
+				"pstay": 0.3
+			},
+			"derived-from": "random-grid.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani random-grid.jani --constants N=200,pover=0.3,pstay=0.3 --exact --buildfull --exportbuild random-grid.200-0.3-0.3.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb random-grid.200-0.3-0.3.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -138,7 +253,8 @@
 			},
 			"files": [
 				"random-grid.jani",
-				"random-grid.multi.jani"
+				"random-grid.multi.jani",
+				"random-grid.40-0.3-0.3.umb"
 			],
 			"reference-results": [
 				{
@@ -223,21 +339,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 64000,
 					"transitions": 1123200,
 					"choices": 384000,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 3,
+					"max-choices": 6,
+					"nondeterministic-states": 64000,
 					"min-nonzero-probability": 0.3,
 					"distinct-probabilities": 4,
+					"mean-branching-entropy": 1.51444,
+					"max-branching-entropy": 1.57095,
+					"max-self-loop-probability": 0.3,
 					"sccs": 1,
 					"max-scc-size": 64000,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"mecs": 1,
 					"max-mec-size": 64000,
 					"states-in-mecs": 64000,
-					"bfs-depth": 60
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 64000,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 60,
+					"mean-distance": 30.0
 				}
 			]
 		},
@@ -250,7 +379,8 @@
 			},
 			"files": [
 				"random-grid.jani",
-				"random-grid.multi.jani"
+				"random-grid.multi.jani",
+				"random-grid.80-0.3-0.3.umb"
 			],
 			"reference-results": [
 				{
@@ -335,21 +465,34 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 512000,
 					"transitions": 9100800,
 					"choices": 3072000,
 					"initial-states": 1,
+					"reward-models": 0,
 					"max-branching": 3,
+					"max-choices": 6,
+					"nondeterministic-states": 512000,
 					"min-nonzero-probability": 0.3,
 					"distinct-probabilities": 4,
+					"mean-branching-entropy": 1.54269,
+					"max-branching-entropy": 1.57095,
+					"max-self-loop-probability": 0.3,
 					"sccs": 1,
 					"max-scc-size": 512000,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
 					"mecs": 1,
 					"max-mec-size": 512000,
 					"states-in-mecs": 512000,
-					"bfs-depth": 120
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 512000,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 120,
+					"mean-distance": 60.0
 				}
 			]
 		},
@@ -362,7 +505,8 @@
 			},
 			"files": [
 				"random-grid.jani",
-				"random-grid.multi.jani"
+				"random-grid.multi.jani",
+				"random-grid.140-0.3-0.3.umb"
 			],
 			"reference-results": [
 				{
@@ -388,7 +532,7 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 2744000,
 					"transitions": 49039200,
@@ -406,13 +550,14 @@
 			},
 			"files": [
 				"random-grid.jani",
-				"random-grid.multi.jani"
+				"random-grid.multi.jani",
+				"random-grid.180-0.3-0.3.umb"
 			],
 			"characteristics": [
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 5832000,
 					"transitions": 104392800,
@@ -430,13 +575,14 @@
 			},
 			"files": [
 				"random-grid.jani",
-				"random-grid.multi.jani"
+				"random-grid.multi.jani",
+				"random-grid.200-0.3-0.3.umb"
 			],
 			"characteristics": [
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 8000000,
 					"transitions": 143280000,

@@ -93,6 +93,69 @@
 				]
 			},
 			"note": "JANI file from the artifact (converted from the Modest model by the authors); the Pareto property was added from the Modest model's property 'Pareto0'."
+		},
+		{
+			"file": "puddle-world-tiny.5.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"Fuel": 5
+			},
+			"derived-from": "puddle-world-tiny.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani puddle-world-tiny.jani --constants Fuel=5 --exact --buildfull --exportbuild puddle-world-tiny.5.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb puddle-world-tiny.5.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "puddle-world-tiny.10.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"Fuel": 10
+			},
+			"derived-from": "puddle-world-tiny.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani puddle-world-tiny.jani --constants Fuel=10 --exact --buildfull --exportbuild puddle-world-tiny.10.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb puddle-world-tiny.10.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
+		},
+		{
+			"file": "puddle-world-tiny.100.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"Fuel": 100
+			},
+			"derived-from": "puddle-world-tiny.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani puddle-world-tiny.jani --constants Fuel=100 --exact --buildfull --exportbuild puddle-world-tiny.100.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb puddle-world-tiny.100.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+			}
 		}
 	],
 	"instances": [
@@ -102,7 +165,8 @@
 				"Fuel": 5
 			},
 			"files": [
-				"puddle-world-tiny.jani"
+				"puddle-world-tiny.jani",
+				"puddle-world-tiny.5.umb"
 			],
 			"reference-results": [
 				{
@@ -128,21 +192,60 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 1268,
 					"transitions": 4922,
 					"choices": 2834,
 					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "(puddleScore / Fuel)",
+							"max": 0.2,
+							"negative": false,
+							"min": 0.2,
+							"ratio": 1.0
+						},
+						{
+							"name": "(s / Fuel)",
+							"max": 0.2,
+							"negative": false,
+							"min": 0.2,
+							"ratio": 1.0
+						},
+						{
+							"name": "puddleScore",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 0.2,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
+					"max-choices": 4,
+					"nondeterministic-states": 522,
 					"min-nonzero-probability": 0.1,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.345541,
+					"max-branching-entropy": 0.468996,
+					"max-self-loop-probability": 0.1,
 					"sccs": 1268,
 					"max-scc-size": 1,
+					"cyclic-sccs": 44,
+					"states-in-cyclic-sccs": 44,
 					"mecs": 746,
 					"max-mec-size": 1,
 					"states-in-mecs": 746,
-					"bfs-depth": 9
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 9,
+					"mean-distance": 5.10174
 				}
 			]
 		},
@@ -152,7 +255,8 @@
 				"Fuel": 10
 			},
 			"files": [
-				"puddle-world-tiny.jani"
+				"puddle-world-tiny.jani",
+				"puddle-world-tiny.10.umb"
 			],
 			"reference-results": [
 				{
@@ -182,21 +286,60 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 4546,
 					"transitions": 24258,
 					"choices": 12994,
 					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "(puddleScore / Fuel)",
+							"max": 0.1,
+							"negative": false,
+							"min": 0.1,
+							"ratio": 1.0
+						},
+						{
+							"name": "(s / Fuel)",
+							"max": 0.1,
+							"negative": false,
+							"min": 0.1,
+							"ratio": 1.0
+						},
+						{
+							"name": "puddleScore",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 0.1,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
+					"max-choices": 4,
+					"nondeterministic-states": 2816,
 					"min-nonzero-probability": 0.1,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.406554,
+					"max-branching-entropy": 0.468996,
+					"max-self-loop-probability": 0.1,
 					"sccs": 4546,
 					"max-scc-size": 1,
+					"cyclic-sccs": 162,
+					"states-in-cyclic-sccs": 162,
 					"mecs": 1730,
 					"max-mec-size": 1,
 					"states-in-mecs": 1730,
-					"bfs-depth": 10
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 10,
+					"mean-distance": 6.40959
 				}
 			]
 		},
@@ -206,7 +349,8 @@
 				"Fuel": 100
 			},
 			"files": [
-				"puddle-world-tiny.jani"
+				"puddle-world-tiny.jani",
+				"puddle-world-tiny.100.umb"
 			],
 			"reference-results": [
 				{
@@ -240,21 +384,60 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-11-10",
+					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
 					"states": 130774,
 					"transitions": 929754,
 					"choices": 473194,
 					"initial-states": 1,
+					"reward-models": 3,
+					"reward-structures": [
+						{
+							"name": "(puddleScore / Fuel)",
+							"max": 0.01,
+							"negative": false,
+							"min": 0.01,
+							"ratio": 1.0
+						},
+						{
+							"name": "(s / Fuel)",
+							"max": 0.01,
+							"negative": false,
+							"min": 0.01,
+							"ratio": 1.0
+						},
+						{
+							"name": "puddleScore",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 0.01,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
 					"max-branching": 2,
+					"max-choices": 4,
+					"nondeterministic-states": 114140,
 					"min-nonzero-probability": 0.1,
 					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.452509,
+					"max-branching-entropy": 0.468996,
+					"max-self-loop-probability": 0.1,
 					"sccs": 130774,
 					"max-scc-size": 1,
+					"cyclic-sccs": 2322,
+					"states-in-cyclic-sccs": 2322,
 					"mecs": 16634,
 					"max-mec-size": 1,
 					"states-in-mecs": 16634,
-					"bfs-depth": 24
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 24,
+					"mean-distance": 14.2504
 				}
 			]
 		}
