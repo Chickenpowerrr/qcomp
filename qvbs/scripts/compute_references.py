@@ -12,10 +12,12 @@ good as the one this run gives:
   interval-float: Silver), e.g. for properties that Storm cannot check exactly, such as time bounds in CTMCs;
 - with --symbolic, exact values with Storm's symbolic engine, 'storm --engine dd --ddlib sylvan --exact' (method exact:
   Gold; tool variant ["exact", "dd"]), for state spaces too large to build explicitly but small as BDDs (e.g. egl with
-  10^14 states). Only DTMCs and MDPs and no multi-objective queries (Storm 2.0.0's dd engine checks neither CTMCs, MAs
-  nor those), and no state limit unless --max-states is given. Sylvan gets 3/4 of --memory and one thread per core.
+  10^14 states). Only DTMCs and MDPs and no multi-objective or reward-bounded queries (Storm 2.0.0's dd engine checks
+  neither CTMCs, MAs nor those), and no state limit unless --max-states is given. Sylvan gets 3/4 of --memory and one thread per core.
   Not offered with --sound: on MDPs the dd engine replaces sound methods by plain value iteration.
-Models Storm cannot check (PTAs, STAs, hybrid models, POMDPs, parametric models) are skipped.
+Models Storm cannot check (PTAs, STAs, hybrid models, POMDPs, parametric models) are skipped, and so are properties the
+variant cannot check (UNSUPPORTED: e.g. time bounds of CTMCs and MAs with --exact) and files with a JANI extension Storm
+cannot read (nondet-selection): Storm would only say so after building the model.
 Multi-objective properties (type multi-objective or pareto) are checked with '--multiobjective:precision 1e-6 abs', in
 both variants. Their values are true/false for achievability queries, a number for numerical queries and a Pareto front
 {"points": [...]} for trade-off queries, read from Storm's "N Pareto optimal points found:" list (one coordinate per
@@ -73,6 +75,17 @@ VARIANTS = {  # variant: (Storm options, method, the run's tool variant)
 	"exact-dd": (["--engine", "dd", "--ddlib", "sylvan", "--exact"], "exact", ["exact", "dd"]),
 }
 SYMBOLIC_SUPPORTED = {"dtmc", "mdp"}  # Storm 2.0.0's dd engine checks no CTMCs or MAs, and no multi-objective queries
+# Property types a variant cannot check, per model type: they are not run, since Storm only says so after building the
+# model, which can take minutes or reach the limits. Storm's exact mode has no transient analysis of CTMCs and MAs
+# (174 runs of 2026-12 said "unsupported", none computed a value); its dd engine checks no multi-objective or
+# reward-bounded queries (the symbolic run of 2026-12).
+TRANSIENT_TYPES = {"prob-reach-time-bounded", "exp-reward-time-bounded", "exp-reward-time-instant"}
+SYMBOLIC_UNSUPPORTED = MULTI_TYPES | {"prob-reach-reward-bounded"}
+UNSUPPORTED = {
+	"exact": {"ctmc": TRANSIENT_TYPES, "ma": TRANSIENT_TYPES},
+	"exact-dd": {"dtmc": SYMBOLIC_UNSUPPORTED, "mdp": SYMBOLIC_UNSUPPORTED},
+}
+UNSUPPORTED_REQUIRES = {"jani:nondet-selection"}  # JANI extensions Storm cannot read: files that need them are not used
 SYLVAN_SHARE = 0.75  # of --memory for Sylvan's tables; the rest is for Storm itself
 SOUND_PRECISION = {"absolute": 1e-6}
 FAILURES = os.path.join(REPORTS_DIR, "references-failures.json")
@@ -189,11 +202,13 @@ def wanted(model, inst, prop, args, failures):
 
 def jobs_of(model, args, failures):
 	"""[(instance, JANI file, [property])]: one Storm run each, so that the limits hold per property. The property is
-	checked from the first local JANI file that has it."""
+	checked from the first local JANI file that has it and needs no extension Storm cannot read. Properties of a type
+	the variant cannot check (UNSUPPORTED) are left out."""
 	symbolic = args.variant == "exact-dd"
 	if model["formalism"] not in (SYMBOLIC_SUPPORTED if symbolic else SUPPORTED):
 		return []
 	types = {p["name"]: p["type"] for p in model["properties"]}
+	unsupported = UNSUPPORTED.get(args.variant, {}).get(model["formalism"], set())
 	jobs = []
 	for inst in model["instances"]:
 		if args.instance_set and inst["id"] not in args.instance_set:
@@ -204,9 +219,9 @@ def jobs_of(model, args, failures):
 		for prop in types:
 			if args.property_set and prop not in args.property_set:
 				continue
-			if symbolic and types[prop] in MULTI_TYPES:
+			if types[prop] in unsupported:
 				continue
-			files = local_files(model, inst, ("jani",), prop)
+			files = [f for f in local_files(model, inst, ("jani",), prop) if not UNSUPPORTED_REQUIRES & set(f["requires"])]
 			if files and wanted(model, inst, prop, args, failures):
 				jobs.append((inst, files[0]["file"], [prop]))
 	return jobs
