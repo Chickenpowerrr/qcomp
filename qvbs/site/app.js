@@ -428,14 +428,15 @@ function objectiveLabels(full, propName, dims) {
 
 function dirText(o) { return o.dir === "max" ? " (max)" : o.dir === "min" ? " (min)" : ""; }
 
-/* Points are listed in a table (filled when opened); two-dimensional curves are also plotted. */
+/* Points are listed in a table (filled when opened); two-dimensional curves are also plotted, with the bound that an
+ * absolute precision gives (eps) when the objectives' directions are known. */
 const PARETO = new Map();
-function paretoHtml(points, labels) {
+function paretoHtml(points, labels, eps) {
 	const key = "p" + PARETO.size;
 	const sorted = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 	PARETO.set(key, { points: sorted, labels });
 	const n = sorted.length;
-	const plot = labels.length === 2 ? paretoPlot(key, sorted, labels) : "";
+	const plot = labels.length === 2 ? paretoPlot(key, sorted, labels, eps) : "";
 	return `<div class="pareto">${plot}<details class="pareto-points" data-pareto="${key}"${n <= 8 ? " open" : ""}>
 		<summary class="sub">${n} Pareto-optimal point${n === 1 ? "" : "s"}${labels.length !== 2 ? ` · ${labels.length} objectives` : ""}</summary>
 		<div class="pareto-table"></div></details></div>`;
@@ -454,10 +455,19 @@ function plainNumber(x) {
 	return a !== 0 && (a >= 1e6 || a < 1e-3) ? x.toExponential(1) : String(Number(x.toPrecision(4)));
 }
 
-function paretoPlot(key, pts, labels) {
+/* The bound of an approximate front: the points are achievable, and the true front lies at most the absolute precision
+ * eps beyond them, so it lies below the points moved by eps in each optimised direction (+eps for max, -eps for min).
+ * This holds whether the precision is measured along weight vectors summing to 1 (as in fronts_agree) or of length 1. */
+function paretoBound(pts, labels, eps) {
+	if (!(eps > 0) || labels.some(o => o.dir !== "max" && o.dir !== "min")) return null;
+	return pts.map(p => p.map((x, k) => x + (labels[k].dir === "max" ? eps : -eps)));
+}
+
+function paretoPlot(key, pts, labels, eps) {
 	const W = 440, H = 280, L = 58, R = 16, T = 14, B = 44;
+	const bound = paretoBound(pts, labels, eps), all = bound ? pts.concat(bound) : pts;
 	const range = k => {
-		let lo = Math.min(...pts.map(p => p[k])), hi = Math.max(...pts.map(p => p[k]));
+		let lo = Math.min(...all.map(p => p[k])), hi = Math.max(...all.map(p => p[k]));
 		if (hi - lo < 1e-12 * Math.max(1, Math.abs(hi))) { const d = Math.abs(hi) * 0.1 || 1; lo -= d; hi += d; }
 		const pad = (hi - lo) * 0.06;
 		return [lo - pad, hi + pad];
@@ -468,6 +478,16 @@ function paretoPlot(key, pts, labels) {
 		+ niceTicks(y0, y1).map(t => `<line class="grid" x1="${L}" x2="${W - R}" y1="${sy(t)}" y2="${sy(t)}"/><text class="tick" x="${L - 6}" y="${sy(t) + 4}" text-anchor="end">${plainNumber(t)}</text>`).join("");
 	const line = pts.length > 1 ? `<polyline class="front" points="${pts.map(p => `${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join(" ")}"/>` : "";
 	const dots = pts.map(p => `<circle class="pt" cx="${sx(p[0]).toFixed(1)}" cy="${sy(p[1]).toFixed(1)}" r="4"/>`).join("");
+	// The band between the computed front and its bound, where the true front lies.
+	const xy = list => list.map(p => `${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join(" ");
+	let band = "", caption = "";
+	if (bound) {
+		band = pts.length > 1
+			? `<polygon class="bound-band" points="${xy(pts)} ${xy(bound.slice().reverse())}"/><polyline class="bound" points="${xy(bound)}"/>`
+			: `<line class="bound" x1="${sx(pts[0][0]).toFixed(1)}" y1="${sy(pts[0][1]).toFixed(1)}" x2="${sx(bound[0][0]).toFixed(1)}" y2="${sy(bound[0][1]).toFixed(1)}"/><circle class="bound-pt" cx="${sx(bound[0][0]).toFixed(1)}" cy="${sy(bound[0][1]).toFixed(1)}" r="3"/>`;
+		const px = Math.max(eps / (x1 - x0) * (W - L - R), eps / (y1 - y0) * (H - T - B));
+		caption = `<figcaption class="sub">Dashed: the bound of the true front, the points plus the precision ${esc(plainNumber(eps))} in each optimised direction${px < 1 ? " (within a pixel of the points here)" : ""}.</figcaption>`;
+	}
 	const title = `Pareto curve: ${labels[0].name} against ${labels[1].name}`;
 	return `<figure class="pareto-plot" data-pareto="${key}">
 		<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}"><title>${esc(title)}</title>
@@ -475,10 +495,11 @@ function paretoPlot(key, pts, labels) {
 			<line class="axis" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/><line class="axis" x1="${L}" x2="${L}" y1="${T}" y2="${H - B}"/>
 			<text class="axis-label" x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle">${esc(labels[0].name + dirText(labels[0]))}</text>
 			<text class="axis-label" transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">${esc(labels[1].name + dirText(labels[1]))}</text>
-			${line}${dots}
+			${band}${line}${dots}
 			<circle class="pt-hover" r="7" visibility="hidden"/>
 			<rect class="hit" x="0" y="0" width="${W}" height="${H}"/>
 		</svg>
+		${caption}
 		<div class="pareto-tip" hidden></div>
 	</figure>`;
 }
@@ -1661,7 +1682,7 @@ function instanceDetailHtml(m, inst, cinst, full) {
 		if (r.value && typeof r.value === "object" && "function" in r.value && r.value.function.length > 40)
 			extra = `<details><summary class="sub">solution function</summary><div class="exact">${esc(r.value.function)}</div></details>`;
 		if (r.value && typeof r.value === "object" && "points" in r.value && r.value.points.length)
-			extra = paretoHtml(r.value.points, objectiveLabels(full, r.property, r.value.points[0].length));
+			extra = paretoHtml(r.value.points, objectiveLabels(full, r.property, r.value.points[0].length), (r.precision || {}).absolute);
 		if (r.value && typeof r.value === "object" && "num" in r.value) {
 			const frac = `${r.value.num}/${r.value.den}`;
 			extra = frac.length < 60 ? ` <span class="sub mono">= ${esc(frac)}</span>` : `<details><summary class="sub">exact value (${r.value.num.length} / ${r.value.den.length} digits)</summary><div class="exact">${esc(frac)}</div></details>`;

@@ -1,6 +1,7 @@
 """Compute reference results of QVBS instances by model checking with a pinned Storm version (in Docker).
 
-Usage: python qvbs/scripts/compute_references.py [--models a,b] [--instances x,y] [--properties p,q] [--sound | --symbolic]
+Usage: python qvbs/scripts/compute_references.py [--models a,b] [--instances x,y] [--properties p,q] [--multi-objective]
+                                                [--sound | --symbolic]
                                                 [--jobs 4] [--timeout 3600] [--memory 16g] [--benchexec [--cores 1]]
                                                 [--max-states 1e8] [--older-than YYYY-MM-DD] [--retry-failed]
                                                 [--submitter "Name <email>"] [--dry-run]
@@ -20,7 +21,8 @@ Models Storm cannot check (PTAs, STAs, hybrid models, POMDPs, parametric models)
 variant cannot check (UNSUPPORTED: e.g. time bounds of CTMCs and MAs with --exact) and files with a JANI extension Storm
 cannot read (nondet-selection): Storm would only say so after building the model.
 Multi-objective properties (type multi-objective or pareto) are checked with '--multiobjective:precision 1e-6 abs', in
-both variants. Their values are true/false for achievability queries, a number for numerical queries and a Pareto front
+both variants; --multi-objective selects only them, e.g. for a run that tries to make their Silver results (the FM
+2026 runs) Gold with --exact. Their values are true/false for achievability queries, a number for numerical queries and a Pareto front
 {"points": [...]} for trade-off queries, read from Storm's "N Pareto optimal points found:" list (one coordinate per
 objective). Numbers and Pareto fronts are approximations up to that precision, also with --exact: there they are computed
 in exact arithmetic (method exact, Gold) and get the precision, so a result that is only approximate says so; Storm does
@@ -220,7 +222,7 @@ def jobs_of(model, args, failures):
 		for prop in types:
 			if args.property_set and prop not in args.property_set:
 				continue
-			if types[prop] in unsupported:
+			if types[prop] in unsupported or (getattr(args, "multi_objective", False) and types[prop] not in MULTI_TYPES):
 				continue
 			files = [f for f in local_files(model, inst, ("jani",), prop) if not UNSUPPORTED_REQUIRES & set(f["requires"])]
 			if files and wanted(model, inst, prop, args, failures):
@@ -385,6 +387,8 @@ def main(argv=None):
 	ap.add_argument("--models", default="", help="comma-separated model ids (default: all)")
 	ap.add_argument("--instances", default="", help="comma-separated instance ids")
 	ap.add_argument("--properties", default="", help="comma-separated property names")
+	ap.add_argument("--multi-objective", action="store_true", help="only multi-objective properties (types "
+		"multi-objective and pareto), e.g. to try to make them Gold with the default --exact")
 	variant = ap.add_mutually_exclusive_group()
 	variant.add_argument("--sound", action="store_true", help="sound floating-point values (Silver) instead of exact ones (Gold)")
 	variant.add_argument("--symbolic", action="store_true", help="exact values (Gold) with Storm's symbolic engine (BDDs, "

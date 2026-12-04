@@ -670,18 +670,20 @@ class ReferencesTest(unittest.TestCase):
 		# Properties the variant cannot check and files Storm cannot read are not run
 		model = {"id": "m", "formalism": "mdp", "parameters": [], "files": [
 			{"file": "m.jani", "format": "jani", "requires": ["jani", "jani:nondet-selection"], "properties": ["p", "rb", "tb"]},
-			{"file": "m.plain.jani", "format": "jani", "requires": ["jani"], "derived-from": "m.jani", "properties": ["p", "rb"]}],
+			{"file": "m.plain.jani", "format": "jani", "requires": ["jani"], "derived-from": "m.jani", "properties": ["p", "rb", "mo"]}],
 			"properties": [{"name": "p", "type": "prob-reach"}, {"name": "rb", "type": "prob-reach-reward-bounded"},
-			{"name": "tb", "type": "prob-reach-time-bounded"}], "instances": [{"id": "m.1", "parameters": {},
+			{"name": "tb", "type": "prob-reach-time-bounded"}, {"name": "mo", "type": "multi-objective"}], "instances": [{"id": "m.1", "parameters": {},
 			"files": ["m.jani", "m.plain.jani"], "reference-results": []}]}
 		self.assertEqual([(j[1], j[2]) for j in cr.jobs_of(model, args, {})], [("m.plain.jani", ["p"])])
 		args.variant = "exact"
-		self.assertEqual([(j[1], j[2]) for j in cr.jobs_of(model, args, {})], [("m.plain.jani", ["p"]), ("m.plain.jani", ["rb"])])
+		self.assertEqual([(j[1], j[2]) for j in cr.jobs_of(model, args, {})], [("m.plain.jani", ["p"]), ("m.plain.jani", ["rb"]), ("m.plain.jani", ["mo"])])
 		model["formalism"] = "ctmc"
 		model["files"][1]["properties"].append("tb")
-		self.assertEqual([j[2] for j in cr.jobs_of(model, args, {})], [["p"], ["rb"]])  # no time bounds with --exact
+		self.assertEqual([j[2] for j in cr.jobs_of(model, args, {})], [["p"], ["rb"], ["mo"]])  # no time bounds with --exact
 		args.variant = "sound"
-		self.assertEqual([j[2] for j in cr.jobs_of(model, args, {})], [["p"], ["rb"], ["tb"]])
+		self.assertEqual([j[2] for j in cr.jobs_of(model, args, {})], [["p"], ["rb"], ["tb"], ["mo"]])
+		args.multi_objective, args.variant = True, "exact"  # --multi-objective: only those
+		self.assertEqual([j[2] for j in cr.jobs_of(model, args, {})], [["mo"]])
 		# --symbolic and --sound exclude each other
 		with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
 			cr.main(["--symbolic", "--sound", "--dry-run"])
