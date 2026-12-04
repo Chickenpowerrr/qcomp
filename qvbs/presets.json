@@ -28,6 +28,42 @@
 			"model-types": ["dtmc", "ctmc", "mdp", "ma", "pta"],
 			"properties": ["P", "E:reach", "S", "MO:pareto", "MO:numerical", "MO:achievability", "MO:P:unbounded", "MO:E:reach", "MO:E:total"],
 			"requires": ["jani", "umb", "jani:arrays", "jani:datatypes", "jani:derived-operators", "jani:functions", "jani:hyperbolic-functions", "jani:multi-objective-properties", "jani:named-expressions", "jani:nondet-selection", "jani:state-exit-rewards", "jani:trigonometric-functions"]
+		},
+		{
+			"id": "prism",
+			"name": "PRISM",
+			"tool": { "name": "PRISM", "version": "4.11", "url": "https://www.prismmodelchecker.org" },
+			"description": "PRISM 4.11 on UMB files (imported since PRISM 4.10), with their PRISM property files; it does not read JANI.",
+			"basis": "The PRISM manual (property specification, model types, importing models, parametric model checking) and release notes.",
+			"checked": "2026-12-04",
+			"notes": [
+				"Long-run averages (S, R[S]) only for DTMCs and CTMCs, not for MDPs.",
+				"Multi-objective queries only for MDPs, with transition rewards only (no state rewards), and a single initial state.",
+				"PTAs: only Pmin/Pmax of (time-bounded) reachability and Rmin/Rmax of reachability rewards.",
+				"POMDPs: only unbounded reachability, until and globally probabilities and reachability rewards.",
+				"Parametric DTMCs and MDPs with -param, with parameters only in probabilities.",
+				"Many JANI files were converted from PRISM files, which are kept with the model (see the model pages) and which PRISM can read; the filters only count JANI and UMB files, so these models are not shown."
+			],
+			"model-types": ["dtmc", "ctmc", "mdp", "pta", "pomdp", "pdtmc", "pmdp"],
+			"properties": ["P:unbounded", "P:step", "P:time", "E", "S", "LTL", "MO:pareto", "MO:numerical", "MO:achievability", "MO:P:unbounded", "MO:P:step", "MO:E:total", "MO:E:cumulative"],
+			"requires": ["umb"]
+		},
+		{
+			"id": "prism-games",
+			"name": "PRISM-games",
+			"tool": { "name": "PRISM-games", "version": "3.2.4", "url": "https://www.prismmodelchecker.org/games/" },
+			"description": "PRISM-games 3.2.4 on UMB files with their PRISM property files: PRISM (merged up to 4.10.1) extended with stochastic games; it does not read JANI.",
+			"basis": "The PRISM-games website (modelling, properties, release notes) and the PRISM manual.",
+			"checked": "2026-12-04",
+			"notes": [
+				"Turn-based games: rPATL probabilities (unbounded and step-bounded), reachability, total, cumulative and instantaneous rewards, mean payoff (in controllable multichain games), and multi-objective Boolean combinations of objectives of the same type.",
+				"Also concurrent stochastic games and turn-based probabilistic timed games, with Nash and correlated equilibria; none are in the set yet.",
+				"The other model types and their limits are as in the PRISM preset, from which PRISM-games is built.",
+				"The games' original PRISM-games files are kept with the models (see the model pages); the filters only count JANI and UMB files."
+			],
+			"model-types": ["dtmc", "ctmc", "mdp", "pta", "pomdp", "pdtmc", "pmdp", "tsg"],
+			"properties": ["P:unbounded", "P:step", "P:time", "E", "S", "LTL", "MO:pareto", "MO:numerical", "MO:achievability", "MO:P:unbounded", "MO:P:step", "MO:E:total", "MO:E:cumulative"],
+			"requires": ["umb"]
 		}
 	]
 }

@@ -485,8 +485,8 @@ function renderToolDialog() {
 	const d = dialogEl();
 	d.innerHTML = `<div class="jb-inner">
 		<header class="jb-head"><h2 id="jb-title">Your tool</h2><button type="button" class="jb-close" data-close aria-label="Close">×</button></header>
-		<p class="sub jb-intro">Tick what your tool reads. <em>Build JANI</em> then only offers properties your tool can read, for every model. This is stored in this browser only. To filter the overview on what a tool supports, use the Tool presets there.</p>
-		${(S.presets || []).length ? `<p class="sub">Take the formats and extensions from a preset: ${S.presets.map(p => `<button type="button" class="linkbutton" data-from-preset="${esc(p.id)}">${esc(p.name)}</button>`).join(" · ")}</p>` : ""}
+		<p class="sub jb-intro">Tick what your tool reads. <em>Build JANI</em> then only offers properties your tool can read, for every model. This is stored in this browser only. To filter the overview on what a tool supports, use the Presets there.</p>
+		${(S.presets || []).some(p => p.requires.has("jani")) ? `<p class="sub">Take the formats and extensions from a preset: ${S.presets.filter(p => p.requires.has("jani")).map(p => `<button type="button" class="linkbutton" data-from-preset="${esc(p.id)}">${esc(p.name)}</button>`).join(" · ")}</p>` : ""}
 		<div class="jb-group-name">Formats</div>
 		<div class="jb-exts jb-exts-list"><label class="jb-fixed"><input type="checkbox" checked disabled> <span><strong>JANI</strong> <span class="sub">${esc(REQ_INFO.jani)}</span></span></label>
 			<label><input type="checkbox" data-ext="umb"${toolSupports("umb") ? " checked" : ""}> <span><strong>UMB</strong> <span class="sub">${esc(REQ_INFO.umb)}</span></span></label></div>

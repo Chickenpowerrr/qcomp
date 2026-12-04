@@ -1,13 +1,14 @@
-/* QVBS 2: tool presets, shortcuts at the top of the overview's filters.
+/* QVBS 2: presets, shortcuts at the top of the overview's filters: a saved selection of model types, property types
+ * and formats & extensions, e.g. what one tool supports, or what several tools to be compared have in common.
  *
- * A preset says what a tool supports: model types, property kinds (chips of the Property types filter, e.g. "P",
+ * A built-in preset says what a tool supports: model types, property kinds (chips of the Property types filter, e.g. "P",
  * "E:reach", "MO:pareto", "MO:E:total") and formats and JANI extensions (chips of the Formats & extensions filter).
  * Choosing a preset selects those chips in the three filters, with "Only these" for properties and formats, so the
  * overview shows what the tool can check: a model of a supported type with a file the tool can read and a property of
  * only supported kinds. The selection can then be changed like any other, e.g. to add PTAs when a preset is outdated.
  *
  * Built-in presets come from presets.json. Custom presets are snapshots of the three filters, kept in this browser
- * (localStorage, key qvbs.presets). Uses the globals of app.js (S, PROP_FILTER, esc, refresh, ...). */
+ * (localStorage, key qvbs.presets), listed above the built-in ones. Uses the globals of app.js (S, PROP_FILTER, esc, refresh, ...). */
 
 const PRESET_KEY = "qvbs.presets";
 let PD = null; // state of the open preset dialog
@@ -140,14 +141,43 @@ function presetCount(p) {
 	}
 }
 
+/* The number of properties of instances in the whole set that the preset's selection covers, by the filters' rules
+ * and ignoring the other filters: the instance's model type is selected, and the property is in a file that fits the
+ * formats & extensions and has a kind that fits the property types. Used to order the presets. */
+const SUPPORTED = new Map();
+function supportedCount(p) {
+	const key = JSON.stringify(presetJson(p));
+	if (SUPPORTED.has(key)) return SUPPORTED.get(key);
+	const e = effective(p);
+	let n = 0;
+	for (const i of S.cat.instances) {
+		if (e.types.size && !e.types.has(i.formalism)) continue;
+		const m = S.modelById[i.model];
+		const shapeOf = m._shapeOf || (m._shapeOf = Object.fromEntries(m.properties.filter(q => q.shape && MEASURE_ABBREV[q.shape.measure]).map(q => [q.name, q.shape])));
+		const names = new Set();
+		for (const f of i.files) {
+			if (!reqMatch([f.requires], e.requires, e.reqMode)) continue;
+			for (const name of f.properties) if (!e.props.size || (shapeOf[name] && shapeMatches(shapeOf[name], e.props, e.propMode === "only"))) names.add(name);
+		}
+		n += names.size;
+	}
+	SUPPORTED.set(key, n);
+	return n;
+}
+
+/* Most supported properties first. */
+const bySupport = list => list.map(p => [p, supportedCount(p)]).sort((a, b) => b[1] - a[1] || a[0].name.localeCompare(b[0].name)).map(([p]) => p);
+
 /* ------------------------------------------------------------ the filter */
 
 function presetFacetHtml() {
 	const chip = p => {
 		const on = presetActive(p), n = presetCount(p);
-		const title = `${p.builtin ? p.description : "Your preset, saved in this browser."} ${on ? "Click again to clear the selection." : "Selects its model types, property types and formats & extensions below."}`;
-		const edit = p.builtin ? ["i", `What ${p.name} selects and where it comes from`] : ["✎", `Rename, update or delete ${p.name}`];
-		return `<span class="chip-tree"><button type="button" class="chip${on ? " on" : ""}" data-preset-apply="${esc(p.id)}" aria-pressed="${on}" title="${esc(title)}">${esc(p.name)}<span class="count">${n}</span></button><button type="button" class="chip-edit" data-preset-edit="${esc(p.id)}" title="${esc(edit[1])}" aria-label="${esc(edit[1])}">${edit[0]}</button></span>`;
+		const title = p.builtin ? (p.tool && p.tool.version ? `${p.tool.name} ${p.tool.version}` : p.tool ? p.tool.name : p.name) : "Custom preset";
+		const button = `<button type="button" class="chip${on ? " on" : ""}" data-preset-apply="${esc(p.id)}" aria-pressed="${on}" title="${esc(title)}">${esc(p.name)}<span class="count">${n}</span></button>`;
+		if (p.builtin) return button;
+		const edit = `Rename, update or delete ${p.name}`;
+		return `<span class="chip-tree">${button}<button type="button" class="chip-edit" data-preset-edit="${esc(p.id)}" title="${esc(edit)}" aria-label="${esc(edit)}">✎</button></span>`;
 	};
 	const group = (list, name) => list.length ? `${name ? `<div class="facet-sub">${name}</div>` : ""}<div class="chips">${list.map(chip).join("")}</div>` : "";
 	const custom = S.presets.filter(p => p.custom);
@@ -155,13 +185,12 @@ function presetFacetHtml() {
 	const changed = applied && !presetActive(applied);
 	const F = S.filters, any = F.type.size || F.prop.size || F.req.size, matching = S.presets.some(presetActive);
 	const links = [];
-	if (changed) links.push(`<span class="muted">Changed since choosing ${esc(applied.name)}:</span> <button type="button" class="linkbutton" data-preset-apply="${esc(applied.id)}">choose it again</button>`);
-	if (changed && applied.custom) links.push(`<button type="button" class="linkbutton" data-preset-update="${esc(applied.id)}">update ${esc(applied.name)}</button>`);
-	if (any && !matching) links.push(`<button type="button" class="linkbutton" data-preset-new>Save as a preset…</button>`);
-	return `<details class="facet" data-facet-id="preset" open><summary>Tool presets</summary>
-		<p class="sub facet-help">Selects a tool's model types, property types and formats &amp; extensions below, to show what it can check. Change the selection as you like.</p>
-		${group(S.presets.filter(p => p.builtin), custom.length ? "Tools" : "")}${group(custom, "Yours")}
-		<p class="sub preset-new">${links.length ? links.join(" · ") : `<span class="muted">Your own: select what your tool supports below, then save it as a preset.</span>`}</p>
+	if (changed) links.push(`<button type="button" class="linkbutton" data-preset-apply="${esc(applied.id)}" title="Select what ${esc(applied.name)} selects again">Back to ${esc(applied.name)}</button>`);
+	if (changed && applied.custom) links.push(`<button type="button" class="linkbutton" data-preset-update="${esc(applied.id)}">Update ${esc(applied.name)}</button>`);
+	if (any && !matching) links.push(`<button type="button" class="linkbutton" data-preset-new title="Save the selection in Model type, Property types and Formats &amp; extensions">Save as a preset…</button>`);
+	return `<details class="facet" data-facet-id="preset" open><summary>Presets</summary>
+		${group(bySupport(custom), "Custom")}${group(bySupport(S.presets.filter(p => p.builtin)), custom.length ? "Tools" : "")}
+		${links.length ? `<p class="sub preset-new">${links.join(" · ")}</p>` : ""}
 	</details>`;
 }
 
@@ -222,24 +251,17 @@ function presetDialogEl() {
 	return d;
 }
 
-/* id null: save the current selection as a new preset. Built-in presets open read-only; custom ones can be renamed,
- * updated to the current selection or deleted. */
+/* id null: save the current selection as a new preset; otherwise rename, update or delete a custom preset. */
 function openPresetDialog(id) {
 	const p = id ? presetById(id) : null;
 	PD = { id: p ? p.id : null, opener: document.activeElement };
 	const d = presetDialogEl(), cur = currentSelection();
-	const nameField = value => `<label class="pd-top">Name <input type="text" id="pd-name" value="${esc(value)}" maxlength="40" placeholder="e.g. My tool 1.2" autocomplete="off"></label>`;
+	const nameField = value => `<label class="pd-top">Name <input type="text" id="pd-name" value="${esc(value)}" maxlength="40" placeholder="e.g. Tool comparison 2027" autocomplete="off"></label>`;
 	let body, actions;
 	if (!p) {
-		body = `<p class="sub jb-intro">Saves the current selection in Model type, Property types and Formats &amp; extensions, so you can choose it again with one click. Your presets are stored in this browser only; to share the view, share the page's link.</p>
+		body = `<p class="sub jb-intro">Stored in this browser only; to share the view, share the page's link.</p>
 			${nameField("")}${selectionHtml(cur)}`;
 		actions = `<button type="button" class="jb-download" data-pd-save>Save</button><button type="button" class="linkbutton" data-close>Cancel</button>`;
-	} else if (p.builtin) {
-		body = `<p class="jb-intro">${esc(p.description)}${p.tool && p.tool.url ? ` <a href="${esc(p.tool.url)}">${esc(p.tool.url.replace(/^https?:\/\/(www\.)?/, ""))}</a>` : ""}</p>
-			<p class="sub">Based on: ${esc(p.basis)} Last checked ${esc(p.checked)}. If it is outdated, change the selection after choosing it; corrections to <a href="presets.json">presets.json</a> are welcome, see <a href="contributing.html#presets">Contributing</a>.</p>
-			${p.notes.length ? `<ul class="pd-notes">${p.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
-			<h3 class="pd-h">Selects</h3>${selectionHtml(p)}`;
-		actions = `<button type="button" class="jb-download" data-pd-apply>${presetActive(p) ? "Clear the selection" : "Choose this preset"}</button><button type="button" class="linkbutton" data-close>Close</button>`;
 	} else {
 		const differs = !presetActive(p);
 		body = `${nameField(p.name)}<h3 class="pd-h">Selects</h3>${selectionHtml(p)}
@@ -247,7 +269,7 @@ function openPresetDialog(id) {
 		actions = `<button type="button" class="jb-download" data-pd-save>Save</button><button type="button" class="linkbutton" data-pd-delete>Delete</button><button type="button" class="linkbutton" data-close>Cancel</button>`;
 	}
 	d.innerHTML = `<div class="jb-inner">
-		<header class="jb-head"><h2 id="pd-title">${esc(!p ? "Save as a preset" : p.builtin ? `Preset: ${p.name}` : `Your preset: ${p.name}`)}</h2><button type="button" class="jb-close" data-close aria-label="Close">×</button></header>
+		<header class="jb-head"><h2 id="pd-title">${esc(!p ? "Save as a preset" : `Custom preset: ${p.name}`)}</h2><button type="button" class="jb-close" data-close aria-label="Close">×</button></header>
 		${body}
 		<div class="jb-actions">${actions}<span class="sub" id="pd-error" role="alert"></span></div>
 	</div>`;
@@ -268,7 +290,7 @@ function savePreset() {
 			S.appliedPreset = old.id;
 		}
 	} else {
-		const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "tool";
+		const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "preset";
 		let id = "my-" + slug.replace(/^my-/, ""), n = 2;
 		while (presetById(id)) id = `my-${slug}-${n++}`;
 		S.presets.push(Object.assign(currentSelection(), { id, name, custom: true }));
@@ -291,7 +313,6 @@ function onPresetDialogClick(e) {
 	const d = presetDialogEl(), q = s => e.target.closest(s);
 	if (q("[data-close]")) return d.close();
 	if (q("[data-pd-save]")) return savePreset();
-	if (q("[data-pd-apply]")) { const id = PD.id; d.close(); return applyPreset(id); }
 	if (q("[data-pd-delete]")) {
 		const p = presetById(PD.id);
 		if (!confirm(`Delete the preset "${p.name}" from this browser? The filters stay as they are.`)) return;

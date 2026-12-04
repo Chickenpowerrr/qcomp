@@ -706,6 +706,9 @@ function readFilters() {
 	for (const [old, now] of Object.entries(LEGACY_PROP)) if (S.filters.prop.delete(old)) now.forEach(v => S.filters.prop.add(v));
 	// Older links select JANI together with the extensions a tool supports: the extensions alone mean that now.
 	if ([...S.filters.req].some(r => r.startsWith("jani:"))) S.filters.req.delete("jani");
+	// The medals are a range: older links with gaps (e.g. Gold and Bronze) take the range they span.
+	const medals = MEDALS.filter(k => S.filters.medal.has(k));
+	S.filters.medal = new Set(medals.length ? MEDALS.slice(MEDALS.indexOf(medals[0]), MEDALS.indexOf(medals[medals.length - 1]) + 1) : []);
 	S.modes = Object.fromEntries(MODE_FACETS.map(f => [f, p.get(f + "mode") === "only" ? "only" : "uses"]));
 	for (const f of STAT_FIELDS) {
 		const lo = parseBound(p.get("min." + f.key)), hi = parseBound(p.get("max." + f.key));
@@ -753,7 +756,7 @@ function activeFilterCount() {
 	const F = S.filters;
 	const struct = S.view === "models" ? F.struct.size : 0;
 	const ranges = S.view === "instances" ? activeRanges().length : 0;
-	return (F.q ? 1 : 0) + F.type.size + F.prop.size + F.req.size + F.medal.size + struct + F.g.size + ranges;
+	return (F.q ? 1 : 0) + F.type.size + F.prop.size + F.req.size + (F.medal.size ? 1 : 0) + struct + F.g.size + ranges;
 }
 
 /* skip: the facet whose own selection is ignored (to compute that facet's option counts).
@@ -791,6 +794,7 @@ function instanceMatches(i, skip, ranges = activeRanges()) {
 }
 
 function toggleFilter(facet, value) {
+	if (facet === "medal") { S.filters.medal = medalClick(value); refresh(); return; }
 	const set = facet === "g" ? S.filters.g : S.filters[facet];
 	if (set.has(value)) set.delete(value);
 	else if (facet === "req") S.filters.req = reqWith(set, value);
@@ -1087,11 +1091,55 @@ function facetHtml(title, facet, options, open = true, extra = "") {
 }
 
 /* The "Uses any" / "Only these" switch of a filter. */
-function modeHtml(facet, anyLabel, anyTitle, onlyTitle) {
+function modeHtml(facet, anyLabel, anyTitle, onlyTitle, onlyLabel = "Only these") {
 	return `<div class="seg" role="group" aria-label="How the selection is used">
 		<button type="button" data-facet="${facet}" data-mode="uses" aria-pressed="${S.modes[facet] === "uses"}" title="${esc(anyTitle)}">${anyLabel}</button>
-		<button type="button" data-facet="${facet}" data-mode="only" aria-pressed="${S.modes[facet] === "only"}" title="${esc(onlyTitle)}">Only these</button>
+		<button type="button" data-facet="${facet}" data-mode="only" aria-pressed="${S.modes[facet] === "only"}" title="${esc(onlyTitle)}">${onlyLabel}</button>
 	</div>`;
+}
+
+/* The medals as a range on their scale (MEDALS runs from the best, Platinum, down to Missing). The filter keeps the
+ * medals of the range as a set, so matching is setMatch: "uses", some property's best result is in the range;
+ * "only", every property's best result is. The full range is no filter (an empty set). */
+function medalRange(lo, hi) {
+	const range = MEDALS.slice(MEDALS.indexOf(hi), MEDALS.indexOf(lo) + 1);
+	const present = MEDALS.filter(k => S.models.some(m => m._medals[k]));
+	return new Set(present.every(k => range.includes(k)) ? [] : range);
+}
+
+/* A click on medal chip k, like picking dates: a first click selects one medal, a click on another
+ * stretches the range to it; clicking an end of the range shrinks it, a medal inside it starts over from that one,
+ * and clicking the only selected medal clears the filter. */
+function medalClick(k) {
+	const sel = MEDALS.filter(x => S.filters.medal.has(x)), i = MEDALS.indexOf(k);
+	if (!sel.length) return new Set([k]);
+	const hi = MEDALS.indexOf(sel[0]), lo = MEDALS.indexOf(sel[sel.length - 1]);
+	if (sel.length === 1 && i === hi) return new Set();
+	if (sel.length === 1 || i < hi || i > lo) return medalRange(MEDALS[Math.max(i, lo)], MEDALS[Math.min(i, hi)]);
+	if (i === hi) return new Set(MEDALS.slice(hi + 1, lo + 1));
+	if (i === lo) return new Set(MEDALS.slice(hi, lo));
+	return new Set([k]);
+}
+
+function medalFacetHtml(unit) {
+	const present = MEDALS.filter(k => S.models.some(m => m._medals[k]));
+	if (!present.length) return "";
+	const mode = S.modes.medal;
+	// A chip's count is the result of clicking it.
+	const count = sel => S.view === "models"
+		? S.models.filter(m => matches(m, "medal") && setMatch(Object.keys(m._medals), sel, mode)).length
+		: S.cat.instances.filter(i => instanceMatches(i, "medal") && setMatch(Object.keys(i._medals), sel, mode)).length;
+	const chips = present.map(k => {
+		const on = S.filters.medal.has(k);
+		return `<button type="button" class="chip${on ? " on" : ""}" data-facet="medal" data-value="${k}" aria-pressed="${on}" title="${esc(MEDAL_INFO[k][0] + ": " + MEDAL_INFO[k][1])}"><span class="medal-dot medal-${k}"></span>${esc(MEDAL_INFO[k][0])}<span class="count">${count(medalClick(k))}</span></button>`;
+	}).join("");
+	const what = S.view === "models" ? "a property of one of its instances" : "a property";
+	return `<details class="facet" data-facet-id="medal" open><summary>Reference results</summary>
+		<p class="sub facet-help">By the medal of the best result per property of each instance. Click a medal, then another to select the range between them.</p>
+		${modeHtml("medal", "Some property", `${unit} where ${what} has a best result in the range`,
+			`${unit} where every property${S.view === "models" ? " of every instance" : ""} has a best result in the range, e.g. Platinum to Gold for reliable benchmarks`, "Every property")}
+		<div class="chips medal-chips">${chips}</div>
+	</details>`;
 }
 
 function renderFacets() {
@@ -1141,13 +1189,7 @@ function renderFacets() {
 			testInst: i => reqMatch(i._reqSets, reqWith(S.filters.req, o.value), S.modes.req),
 		})), true, mode));
 	}
-	const medals = MEDALS.filter(k => used(m => m._medals[k]));
-	const only = S.modes.medal === "only";
-	html.push(facetHtml("Reference results", "medal", medals.map(k => ({ value: k, label: MEDAL_INFO[k][0], title: MEDAL_INFO[k][1],
-		test: m => only ? setMatch(Object.keys(m._medals), withOpt("medal", k), "only") : !!m._medals[k],
-		testInst: i => only ? setMatch(Object.keys(i._medals), withOpt("medal", k), "only") : !!i._medals[k] })), true,
-		`<p class="sub facet-help">Counted per property of each instance, by its best result.</p>` + modeHtml("medal", "Has any", `${unit} with a best reference result of any selected kind`,
-			`${unit} whose best reference results are all of the selected kinds, e.g. Bronze and Claimed to find where better results are needed`)));
+	html.push(medalFacetHtml(unit));
 	const selectedTypes = statTypes();
 	const structs = Object.keys(STRUCTURE).filter(k => used(m => m._structure[k]) && (!STRUCTURE[k][2] || selectedTypes.some(t => STRUCTURE[k][2].includes(t))));
 	if (structs.length && S.view === "models") html.push(facetHtml("Structure", "struct", structs.map(k => ({ value: k, label: STRUCTURE[k][0], title: STRUCTURE[k][1], test: m => !!m._structure[k] })), false));
