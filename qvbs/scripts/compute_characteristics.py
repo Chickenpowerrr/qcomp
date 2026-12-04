@@ -49,7 +49,7 @@ import tempfile
 import threading
 
 from qvbs_common import (QVBS_ROOT, REPORTS_DIR, load_json, write_json, write_report, model_ids, constant_string, known_states,
-	local_files, run_in_docker, add_resource_options, setup_resources, measured_text, memory_bytes, CHARACTERISTIC_GROUPS,
+	local_files, run_in_docker, add_resource_options, setup_resources, measured_text, memory_bytes, error_line, CHARACTERISTIC_GROUPS,
 	CHARACTERISTIC_FORMALISMS, characteristic_group)
 import build_catalogue
 
@@ -195,7 +195,7 @@ def run_worker(args, mid, jani, consts, parametric=False, groups=None):
 	try:
 		return dict(json.loads(line), measured=measured_text(p))
 	except ValueError:
-		return {"ok": False, "error": "exit code %d: %s" % (p.returncode, (p.stderr or p.stdout).strip()[-300:])}
+		return {"ok": False, "error": "exit code %d: %s" % (p.returncode, error_line(p.stdout + (p.stderr or "")))}
 
 
 def main(argv=None):

@@ -9,6 +9,7 @@ import os
 import queue
 import subprocess
 import sys
+import re
 from fractions import Fraction
 
 # Some exact reference results have numerators/denominators with thousands of digits.
@@ -294,8 +295,9 @@ def run_in_docker(image, command, mounts, memory, timeout=None, pool=None):
 	- Without a pool: the timeout (seconds) is a wall-time limit, enforced with 'timeout' inside the container.
 	- With a CorePool 'pool' (--benchexec): the command runs under BenchExec (measure.py) on CPU cores of its own,
 	  the timeout is a CPU-time limit, and process.measured holds the CPU time, wall time and peak memory.
-	Returns (process, failure): failure is None, ("timeout", "timeout after N s") or ("memory", "out of memory (limit M)");
-	process is None if the container did not end in time."""
+	Returns (process, failure): failure is None, ("timeout", "timeout after N s") or ("memory", "out of memory (limit M)"),
+	also when the tool stopped itself for lack of memory (see own_memory_failure); process is None if the container did
+	not end in time."""
 	if pool is not None:
 		with pool.take() as cpus:
 			return run_measured(image, command, mounts, memory, timeout, cpus)
@@ -307,7 +309,7 @@ def run_in_docker(image, command, mounts, memory, timeout=None, pool=None):
 		return p, ("timeout", "timeout after %s s" % timeout)
 	if p.returncode in (137, 9, -9):  # killed; 'timeout' passes on 9 when the out-of-memory killer stops the command
 		return p, ("memory", "out of memory (limit %s)" % memory)
-	return p, None
+	return p, own_memory_failure(p, memory)
 
 
 def run_measured(image, command, mounts, memory, timeout, cpus):
@@ -327,6 +329,8 @@ def run_measured(image, command, mounts, memory, timeout, cpus):
 		return p, ("error", "BenchExec did not run: %s" % (p.stderr or p.stdout).strip()[-300:])
 	p.measured = json.loads(lines[-1][9:])
 	p.stdout = "\n".join(lines[:-1]).rstrip("\n") + "\n"
+	if SWAP_WARNING in (p.stderr or ""):
+		p.measured["swapped"] = True
 	reason = p.measured.get("terminationreason")
 	if reason in ("cputime", "cputime-soft", "walltime"):
 		return p, ("timeout", "timeout after %s s %s time" % (timeout, "wall" if reason == "walltime" else "CPU"))
@@ -334,7 +338,35 @@ def run_measured(image, command, mounts, memory, timeout, cpus):
 		return p, ("memory", "out of memory (limit %s)" % memory)
 	if reason:
 		return p, ("error", "BenchExec stopped the run: %s" % reason)
-	return p, None
+	return p, own_memory_failure(p, memory)
+
+
+# What a tool prints when it stops itself for lack of memory before the memory limit is reached: Sylvan's BDD node
+# table cannot grow any further (Storm's symbolic engine; the table's size is capped by --sylvan:maxmem), or an
+# allocation failed.
+OWN_MEMORY_FAILURES = {"BDD Unique table full": "BDD table full", "std::bad_alloc": "allocation failed"}
+# BenchExec's warning (on standard error) when the machine swapped during a run: its measured times are then unreliable.
+SWAP_WARNING = "System has swapped during benchmarking"
+
+
+def own_memory_failure(p, memory):
+	"""("memory", "out of memory (limit M): <what>") if the failed process's output shows that it ran out of memory
+	itself (OWN_MEMORY_FAILURES), else None."""
+	if p.returncode == 0:
+		return None
+	log = p.stdout + (p.stderr or "")
+	for text, what in OWN_MEMORY_FAILURES.items():
+		if text in log:
+			return "memory", "out of memory (limit %s): %s" % (memory, what)
+	return None
+
+
+def error_line(log):
+	"""The line of a tool's output that best explains why it failed: the last line with an error or exception, else
+	the last line; BenchExec's own warnings left out."""
+	lines = [line.strip() for line in log.splitlines() if line.strip() and not line.startswith("WARNING:root:")]
+	errors = [line for line in lines if re.search(r"\bERROR\b|[Ee]rror:|[Ee]xception|terminate called", line)]
+	return (errors or lines or [""])[-1][:200]
 
 
 def docker(cmd, timeout):
@@ -418,11 +450,30 @@ def setup_resources(args, image):
 			print("--jobs %d lowered to %d: there are %d sets of %d physical core(s)" % (args.jobs, len(args.pool.sets),
 				len(args.pool.sets), args.cores))
 		args.jobs = min(args.jobs, len(args.pool.sets))
+	ram = machine_memory(image)
+	if ram and args.jobs * memory_bytes(args.memory) > ram:
+		print("warning: --jobs %d x --memory %s is more than the machine's %d GB of memory: when the runs use it, the "
+			"machine swaps, which makes the measured times unreliable (BenchExec: 'System has swapped'); use fewer --jobs "
+			"or a smaller --memory" % (args.jobs, args.memory, round(ram / 2 ** 30)), flush=True)
+
+
+def machine_memory(image):
+	"""The memory of the machine in bytes, as Docker sees it (read in a container of 'image'), or None."""
+	p = docker(["docker", "run", "--rm", image, "grep", "MemTotal", "/proc/meminfo"], 120)
+	m = re.search(r"MemTotal:\s*(\d+)\s*kB", p.stdout) if p is not None and p.returncode == 0 else None
+	return int(m.group(1)) * 2 ** 10 if m else None
 
 
 def measured_text(p):
-	"""'CPU 12.3 s, wall 12.5 s, 512 MB' for a run under BenchExec, else ''."""
+	"""'CPU 12.3 s, wall 12.5 s, 512 MB' for a run under BenchExec, else ''. Without BenchExec's peak memory, Storm's
+	own ('512 MB (Storm)'), else 'memory not measured'; ', the system swapped' if BenchExec saw the machine swap (times unreliable)."""
 	m = getattr(p, "measured", None)
 	if not m:
 		return ""
-	return "CPU %.1f s, wall %.1f s, %d MB" % (m["cputime"], m["walltime"], (m["memory"] or 0) // 2 ** 20)
+	text = "CPU %.1f s, wall %.1f s" % (m["cputime"], m["walltime"])
+	if m.get("memory"):
+		text += ", %d MB" % (m["memory"] // 2 ** 20)
+	else:  # BenchExec measures no peak memory on some systems: Storm's own measure (--timemem), marked as such
+		storm = re.search(r"peak memory usage: (\d+)MB", (getattr(p, "stdout", "") or "") + (getattr(p, "stderr", "") or ""))
+		text += ", %s MB (Storm)" % storm.group(1) if storm else ", memory not measured"
+	return text + (", the system swapped" if m.get("swapped") else "")

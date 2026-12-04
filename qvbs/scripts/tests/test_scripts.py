@@ -389,6 +389,30 @@ class InstanceHelperTest(unittest.TestCase):
 		self.assertEqual(core_sets(siblings, 4), [])
 		self.assertEqual((memory_bytes("12g"), memory_bytes("3500m"), memory_bytes(1024)), (12 * 2 ** 30, 3500 * 2 ** 20, 1024))
 
+	def test_failure_helpers(self):
+		import types
+		from qvbs_common import own_memory_failure, error_line, measured_text
+		# The end of a symbolic run of the server (2026-12-04): Sylvan's table full, after BenchExec's swap warning.
+		log = ("Time for model checking: 0.898s.\n\nUsing Sylvan with 1 parallel threads.\n"
+			"WARNING:root:System has swapped during benchmarking. Benchmark results are unreliable!\n"
+			"BDD Unique table full, 262564960 of 268435456 buckets filled!\n")
+		run = types.SimpleNamespace(returncode=1, stdout="", stderr=log)
+		self.assertEqual(own_memory_failure(run, "32g"), ("memory", "out of memory (limit 32g): BDD table full"))
+		self.assertIsNone(own_memory_failure(types.SimpleNamespace(returncode=0, stdout=log, stderr=""), "32g"))
+		self.assertIsNone(own_memory_failure(types.SimpleNamespace(returncode=1, stdout="ERROR: x", stderr=None), "32g"))
+		self.assertEqual(error_line(log), "BDD Unique table full, 262564960 of 268435456 buckets filled!")
+		self.assertEqual(error_line("Storm 2.0.0\nERROR (Foo.cpp:12): Not supported.\nTime: 1s\n"), "ERROR (Foo.cpp:12): Not supported.")
+		self.assertEqual(error_line(""), "")
+		measured = {"cputime": 527.7, "walltime": 527.7, "memory": None, "swapped": True}
+		self.assertEqual(measured_text(types.SimpleNamespace(measured=measured, stdout=log, stderr="")),
+			"CPU 527.7 s, wall 527.7 s, memory not measured, the system swapped")
+		timemem = "Performance statistics:\n  * peak memory usage: 2048MB\n  * CPU time: 1.0s\n"
+		self.assertEqual(measured_text(types.SimpleNamespace(measured=measured, stdout=timemem, stderr=None)),
+			"CPU 527.7 s, wall 527.7 s, 2048 MB (Storm), the system swapped")
+		measured.update(memory=512 * 2 ** 20, swapped=False)
+		self.assertEqual(measured_text(types.SimpleNamespace(measured=measured, stdout=timemem, stderr="")),
+			"CPU 527.7 s, wall 527.7 s, 512 MB")
+
 	def test_known_states(self):
 		from qvbs_common import known_states
 		self.assertEqual(known_states({"characteristics": [{"states": 10}, {"states": 12}]}), 12)
@@ -592,6 +616,8 @@ class ReferencesTest(unittest.TestCase):
 		self.assertTrue(cr.wanted({}, inst, "p", args, failed("timeout after 5 s CPU time")))
 		self.assertFalse(cr.wanted({}, inst, "p", args, failed("timeout after 3600 s CPU time", timeout=3600)))
 		self.assertTrue(cr.wanted({}, inst, "p", args, failed("out of memory (limit 16g)", memory="16g")))
+		self.assertTrue(cr.wanted({}, inst, "p", args, failed("out of memory (limit 16g): BDD table full", memory="16g")))
+		self.assertFalse(cr.wanted({}, inst, "p", args, failed("out of memory (limit 32g): BDD table full")))
 		self.assertFalse(cr.wanted({}, inst, "p", args, failed("Property is unsupported by selected engine/settings.")))
 		self.assertTrue(cr.wanted({}, inst, "p", args, {"sound": failed("x")["exact"]}))  # other variant
 		inst["reference-results"] = [{"property": "p", "value": 1, "method": "exact"}]

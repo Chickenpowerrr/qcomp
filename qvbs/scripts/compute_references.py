@@ -33,7 +33,8 @@ property of an instance keeps one reference result: a new value replaces the ear
 (qvbs_common.best_result: a higher medal, else a tighter value), and a run that no result names any more is removed.
 A value that disagrees with the one it replaces is listed in the report.
 
-Properties that failed (unsupported, error, timeout, out of memory) are recorded in reports/references-failures.json,
+Properties that failed (unsupported, error, timeout, out of memory, also when Storm stops itself for lack of it, e.g. a
+full BDD table) are recorded in reports/references-failures.json,
 per variant (exact, sound, exact-dd), and skipped next time unless --retry-failed or named with --instances; timeouts and out-of-memory failures are
 retried by a run with a larger --timeout or --memory than they had. Every result is saved when its run ends, so
 an interrupted run can simply be started again. --older-than D redoes the properties whose result of this script or
@@ -56,7 +57,7 @@ from fractions import Fraction
 
 from qvbs_common import (QVBS_ROOT, REPORTS_DIR, MEDALS, load_json, write_json, write_report, model_ids, constant_string,
 	known_states, local_files, medal_of, values_agree, best_result, run_in_docker, docker, add_resource_options, setup_resources,
-	measured_text, memory_bytes)
+	measured_text, memory_bytes, error_line)
 import build_catalogue
 
 IMAGE = "qvbs-characteristics:2"  # movesrwth/stormpy:2.0.0 (with the Storm command line) + BenchExec
@@ -428,7 +429,7 @@ def main(argv=None):
 			if failure:
 				errors[q] = failure[1]
 			elif not errors[q]:
-				errors[q] = "no result (exit code %s): %s" % (p.returncode, log.strip()[-200:])
+				errors[q] = "no result (exit code %s): %s" % (p.returncode, error_line(log))
 		with lock:
 			done[0] += 1
 			model = models[mid]
@@ -453,7 +454,7 @@ def main(argv=None):
 				bucket["%s:%s" % (inst["id"], q)] = {"error": error[:300], "file": jani, "timeout": args.timeout,
 					"memory": args.memory, "date": today}
 			write_json(FAILURES, {v: dict(sorted(b.items())) for v, b in sorted(failures.items())})
-			outcome = "; ".join(["computed %s" % short(values[q]) if q in values else errors[q][:80] for q in props])
+			outcome = "; ".join(["computed %s" % short(values[q]) if q in values else errors[q][:140] for q in props])
 			print("[%d/%d] %s %s (%s): %s%s" % (done[0], len(jobs), inst["id"], ", ".join(props), jani, outcome,
 				"; " + measured_text(p) if p is not None and measured_text(p) else ""), flush=True)
 
