@@ -1,0 +1,75 @@
+{
+	"file": "../egl.jani",
+	"version": 1,
+	"date": "2026-12-04",
+	"submitter": "Mark van Wijk <mark.vanwijk@utwente.nl>",
+	"log": "Storm.exact-dd.10-6.messagesB.2026-12-04.txt",
+	"open-parameter-values": [
+		{
+			"name": "N",
+			"value": 10
+		},
+		{
+			"name": "L",
+			"value": 6
+		}
+	],
+	"tool": {
+		"name": "Storm",
+		"version": "2.0.0",
+		"url": "https://www.stormchecker.org",
+		"variant": [
+			"exact",
+			"dd"
+		]
+	},
+	"system": {
+		"cpu": "AMD Ryzen 9 7950X3D",
+		"ram": 125,
+		"os": "Ubuntu 26.10 (Docker image qvbs-characteristics:2) on Linux 5.15.0-204-generic"
+	},
+	"command": "storm --jani egl.jani --janiproperty messagesB --constants N=10,L=6 --engine dd --ddlib sylvan --exact --sylvan:maxmem 24576 --sylvan:threads 1 --timemem",
+	"time": 24.178,
+	"memory": 12064915456,
+	"property-times": [
+		{
+			"name": "messagesB",
+			"time": 18.136
+		}
+	],
+	"data": [
+		{
+			"group": "State space exploration",
+			"values": [
+				{
+					"name": "time",
+					"value": 4.492,
+					"unit": "s"
+				},
+				{
+					"name": "states",
+					"value": 233832446
+				},
+				{
+					"name": "transitions",
+					"value": 234881021
+				}
+			]
+		},
+		{
+			"property": "messagesB",
+			"value": {
+				"num": "2123239",
+				"den": "524288",
+				"approx": 4.04975700378418
+			},
+			"values": [
+				{
+					"name": "time",
+					"value": 18.136,
+					"unit": "s"
+				}
+			]
+		}
+	]
+}

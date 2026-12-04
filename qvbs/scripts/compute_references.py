@@ -81,12 +81,13 @@ SYMBOLIC_SUPPORTED = {"dtmc", "mdp"}  # Storm 2.0.0's dd engine checks no CTMCs 
 # Property types a variant cannot check, per model type: they are not run, since Storm only says so after building the
 # model, which can take minutes or reach the limits. Storm's exact mode has no transient analysis of CTMCs and MAs
 # (174 runs of 2026-12 said "unsupported", none computed a value); its dd engine checks no multi-objective or
-# reward-bounded queries (the symbolic run of 2026-12).
+# reward-bounded queries, and no long-run averages of MDPs (the symbolic run of 2026-12: 8 reward-bounded and 2
+# long-run reward properties "unsupported").
 TRANSIENT_TYPES = {"prob-reach-time-bounded", "exp-reward-time-bounded", "exp-reward-time-instant"}
 SYMBOLIC_UNSUPPORTED = MULTI_TYPES | {"prob-reach-reward-bounded"}
 UNSUPPORTED = {
 	"exact": {"ctmc": TRANSIENT_TYPES, "ma": TRANSIENT_TYPES},
-	"exact-dd": {"dtmc": SYMBOLIC_UNSUPPORTED, "mdp": SYMBOLIC_UNSUPPORTED},
+	"exact-dd": {"dtmc": SYMBOLIC_UNSUPPORTED, "mdp": SYMBOLIC_UNSUPPORTED | {"steady-state-reward", "steady-state-prob"}},
 }
 UNSUPPORTED_REQUIRES = {"jani:nondet-selection"}  # JANI extensions Storm cannot read: files that need them are not used
 SYLVAN_SHARE = 0.75  # of --memory for Sylvan's tables; the rest is for Storm itself

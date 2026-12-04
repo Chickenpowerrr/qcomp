@@ -1,0 +1,37 @@
+Storm 2.0.0
+
+Date: Fri Dec  4 10:14:33 2026
+Command line arguments: --jani mars-rover.jani --janiproperty safe_collection --constants 'Unf=1,B=1000' --engine dd --ddlib sylvan --exact '--sylvan:maxmem' 24576 '--sylvan:threads' 1 --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.001s.
+
+Using Sylvan with 1 parallel threads.
+WARN  (DdJaniModelBuilder.cpp:1505): The guard 'false' is unsatisfiable.
+WARN  (DdJaniModelBuilder.cpp:1505): The guard 'false' is unsatisfiable.
+Time for model construction: 8.558s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (symbolic)
+States: 	37501 (45 nodes)
+Transitions: 	70001 (1029 nodes)
+Choices: 	45001
+Reward Models:  none
+Variables: 	rows: 13 meta variables (27 DD variables), columns: 13 meta variables (27 DD variables), nondeterminism: 6 meta variables (6 DD variables)
+Labels: 	5
+   * deadlock -> 1 state(s) (28 nodes)
+   * init -> 1 state(s) (28 nodes)
+   * exceedEnergy
+   * exceedTime
+   * valueCollected
+-------------------------------------------------------------- 
+
+Model checking property "safe_collection": Pmax=? [F (("valueCollected" & (!"exceedTime")) & (!"exceedEnergy"))] ...
+Result (for initial states): 0 (approx. 0)
+Time for model checking: 0.019s.
+
+Performance statistics:
+  * peak memory usage: 10297MB
+  * CPU time: 7.014s
+  * wallclock time: 9.787s
+WARNING:root:System has swapped during benchmarking. Benchmark results are unreliable!

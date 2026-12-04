@@ -1,0 +1,79 @@
+{
+	"file": "../mars-rover.jani",
+	"version": 1,
+	"date": "2026-12-04",
+	"submitter": "Mark van Wijk <mark.vanwijk@utwente.nl>",
+	"log": "Storm.exact-dd.2-20.safe_collection.2026-12-04.txt",
+	"open-parameter-values": [
+		{
+			"name": "Unf",
+			"value": 2
+		},
+		{
+			"name": "B",
+			"value": 20
+		}
+	],
+	"tool": {
+		"name": "Storm",
+		"version": "2.0.0",
+		"url": "https://www.stormchecker.org",
+		"variant": [
+			"exact",
+			"dd"
+		]
+	},
+	"system": {
+		"cpu": "AMD Ryzen 9 7950X3D",
+		"ram": 125,
+		"os": "Ubuntu 26.10 (Docker image qvbs-characteristics:2) on Linux 5.15.0-204-generic"
+	},
+	"command": "storm --jani mars-rover.jani --janiproperty safe_collection --constants Unf=2,B=20 --engine dd --ddlib sylvan --exact --sylvan:maxmem 24576 --sylvan:threads 1 --timemem",
+	"time": 92.612,
+	"memory": 14969470976,
+	"property-times": [
+		{
+			"name": "safe_collection",
+			"time": 89.252
+		}
+	],
+	"data": [
+		{
+			"group": "State space exploration",
+			"values": [
+				{
+					"name": "time",
+					"value": 1.665,
+					"unit": "s"
+				},
+				{
+					"name": "states",
+					"value": 1376194
+				},
+				{
+					"name": "transitions",
+					"value": 2580362
+				},
+				{
+					"name": "choices",
+					"value": 1720242
+				}
+			]
+		},
+		{
+			"property": "safe_collection",
+			"value": {
+				"num": "3315467349721325213937053",
+				"den": "4096000000000000000000000",
+				"approx": 0.8094402709280579
+			},
+			"values": [
+				{
+					"name": "time",
+					"value": 89.252,
+					"unit": "s"
+				}
+			]
+		}
+	]
+}

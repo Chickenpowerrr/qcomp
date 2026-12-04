@@ -4461,39 +4461,43 @@
 				{
 					"property": "time_min",
 					"value": {
-						"lower": 138.249999,
-						"upper": 138.250001
+						"num": "553",
+						"den": "4",
+						"approx": 138.25
 					},
-					"method": "interval-float",
+					"method": "exact",
 					"tool": {
 						"name": "Storm",
 						"version": "2.0.0",
 						"variant": [
-							"sound"
+							"exact",
+							"dd"
 						],
-						"command": "storm --jani firewire.true.jani --janiproperty time_min --constants delay=36,deadline=600 --sound --precision 1e-6 --absolute --timemem"
+						"command": "storm --jani firewire.true.jani --janiproperty time_min --constants delay=36,deadline=600 --engine dd --ddlib sylvan --exact --sylvan:maxmem 24576 --sylvan:threads 1 --timemem"
 					},
-					"date": "2026-12-03",
-					"run": "results/Storm.sound.true-36-600.time_min.2026-12-03.json",
+					"date": "2026-12-04",
+					"run": "results/Storm.exact-dd.true-36-600.time_min.2026-12-04.json",
 					"note": "compute_references.py"
 				},
 				{
 					"property": "deadline",
 					"value": {
-						"lower": 0.8515615,
-						"upper": 0.8515635
+						"num": "109",
+						"den": "128",
+						"approx": 0.8515625
 					},
-					"method": "interval-float",
+					"method": "exact",
 					"tool": {
 						"name": "Storm",
 						"version": "2.0.0",
 						"variant": [
-							"sound"
+							"exact",
+							"dd"
 						],
-						"command": "storm --jani firewire.true.jani --janiproperty deadline --constants delay=36,deadline=600 --sound --precision 1e-6 --absolute --timemem"
+						"command": "storm --jani firewire.true.jani --janiproperty deadline --constants delay=36,deadline=600 --engine dd --ddlib sylvan --exact --sylvan:maxmem 24576 --sylvan:threads 1 --timemem"
 					},
-					"date": "2026-12-03",
-					"run": "results/Storm.sound.true-36-600.deadline.2026-12-03.json",
+					"date": "2026-12-04",
+					"run": "results/Storm.exact-dd.true-36-600.deadline.2026-12-04.json",
 					"note": "compute_references.py"
 				},
 				{
@@ -4532,6 +4536,46 @@
 				{
 					"tool": "mcsta",
 					"states": 129479287
+				}
+			],
+			"reference-results": [
+				{
+					"property": "elected",
+					"value": true,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"dd"
+						],
+						"command": "storm --jani firewire.true.jani --janiproperty elected --constants delay=36,deadline=800 --engine dd --ddlib sylvan --exact --sylvan:maxmem 24576 --sylvan:threads 1 --timemem"
+					},
+					"date": "2026-12-04",
+					"run": "results/Storm.exact-dd.true-36-800.elected.2026-12-04.json",
+					"note": "compute_references.py"
+				},
+				{
+					"property": "time_min",
+					"value": {
+						"num": "553",
+						"den": "4",
+						"approx": 138.25
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact",
+							"dd"
+						],
+						"command": "storm --jani firewire.true.jani --janiproperty time_min --constants delay=36,deadline=800 --engine dd --ddlib sylvan --exact --sylvan:maxmem 24576 --sylvan:threads 1 --timemem"
+					},
+					"date": "2026-12-04",
+					"run": "results/Storm.exact-dd.true-36-800.time_min.2026-12-04.json",
+					"note": "compute_references.py"
 				}
 			]
 		},
@@ -4800,20 +4844,28 @@
 			"instance": "firewire.false-36-800"
 		},
 		{
-			"file": "results/Storm.sound.true-36-600.deadline.2026-12-03.json",
-			"instance": "firewire.true-36-600"
-		},
-		{
 			"file": "results/Storm.sound.true-36-600.time_max.2026-12-03.json",
-			"instance": "firewire.true-36-600"
-		},
-		{
-			"file": "results/Storm.sound.true-36-600.time_min.2026-12-03.json",
 			"instance": "firewire.true-36-600"
 		},
 		{
 			"file": "results/Storm.sound.true-36-600.time_sending.2026-12-03.json",
 			"instance": "firewire.true-36-600"
+		},
+		{
+			"file": "results/Storm.exact-dd.true-36-600.deadline.2026-12-04.json",
+			"instance": "firewire.true-36-600"
+		},
+		{
+			"file": "results/Storm.exact-dd.true-36-600.time_min.2026-12-04.json",
+			"instance": "firewire.true-36-600"
+		},
+		{
+			"file": "results/Storm.exact-dd.true-36-800.elected.2026-12-04.json",
+			"instance": "firewire.true-36-800"
+		},
+		{
+			"file": "results/Storm.exact-dd.true-36-800.time_min.2026-12-04.json",
+			"instance": "firewire.true-36-800"
 		}
 	]
 }

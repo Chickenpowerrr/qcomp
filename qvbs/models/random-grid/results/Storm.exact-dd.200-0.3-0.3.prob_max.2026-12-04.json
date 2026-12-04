@@ -1,0 +1,83 @@
+{
+	"file": "../random-grid.jani",
+	"version": 1,
+	"date": "2026-12-04",
+	"submitter": "Mark van Wijk <mark.vanwijk@utwente.nl>",
+	"log": "Storm.exact-dd.200-0.3-0.3.prob_max.2026-12-04.txt",
+	"open-parameter-values": [
+		{
+			"name": "N",
+			"value": 200
+		},
+		{
+			"name": "pover",
+			"value": 0.3
+		},
+		{
+			"name": "pstay",
+			"value": 0.3
+		}
+	],
+	"tool": {
+		"name": "Storm",
+		"version": "2.0.0",
+		"url": "https://www.stormchecker.org",
+		"variant": [
+			"exact",
+			"dd"
+		]
+	},
+	"system": {
+		"cpu": "AMD Ryzen 9 7950X3D",
+		"ram": 125,
+		"os": "Ubuntu 26.10 (Docker image qvbs-characteristics:2) on Linux 5.15.0-204-generic"
+	},
+	"command": "storm --jani random-grid.jani --janiproperty prob_max --constants N=200,pover=0.3,pstay=0.3 --engine dd --ddlib sylvan --exact --sylvan:maxmem 24576 --sylvan:threads 1 --timemem",
+	"time": 340.876,
+	"memory": 16071524352,
+	"property-times": [
+		{
+			"name": "prob_max",
+			"time": 338.464
+		}
+	],
+	"data": [
+		{
+			"group": "State space exploration",
+			"values": [
+				{
+					"name": "time",
+					"value": 0.77,
+					"unit": "s"
+				},
+				{
+					"name": "states",
+					"value": 7999800
+				},
+				{
+					"name": "transitions",
+					"value": 141967783
+				},
+				{
+					"name": "choices",
+					"value": 47600795
+				}
+			]
+		},
+		{
+			"property": "prob_max",
+			"value": {
+				"num": "9",
+				"den": "49",
+				"approx": 0.1836734693877551
+			},
+			"values": [
+				{
+					"name": "time",
+					"value": 338.464,
+					"unit": "s"
+				}
+			]
+		}
+	]
+}

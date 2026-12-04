@@ -756,20 +756,22 @@
 				{
 					"property": "max_success",
 					"value": {
-						"lower": 0.9999350199,
-						"upper": 0.9999370199
+						"num": "15624",
+						"den": "15625",
+						"approx": 0.999936
 					},
-					"method": "interval-float",
+					"method": "exact",
 					"tool": {
 						"name": "Storm",
 						"version": "2.0.0",
 						"variant": [
-							"sound"
+							"exact",
+							"dd"
 						],
-						"command": "storm --jani sensor.6.jani --janiproperty max_success --sound --precision 1e-6 --absolute --timemem"
+						"command": "storm --jani sensor.6.jani --janiproperty max_success --engine dd --ddlib sylvan --exact --sylvan:maxmem 24576 --sylvan:threads 1 --timemem"
 					},
-					"date": "2026-12-03",
-					"run": "results/Storm.sound.6.max_success.2026-12-03.json",
+					"date": "2026-12-04",
+					"run": "results/Storm.exact-dd.6.max_success.2026-12-04.json",
 					"note": "compute_references.py"
 				}
 			]
@@ -777,7 +779,7 @@
 	],
 	"runs": [
 		{
-			"file": "results/Storm.sound.6.max_success.2026-12-03.json",
+			"file": "results/Storm.exact-dd.6.max_success.2026-12-04.json",
 			"instance": "sensor.6"
 		}
 	]

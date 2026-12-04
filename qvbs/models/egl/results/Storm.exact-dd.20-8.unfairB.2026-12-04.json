@@ -1,0 +1,75 @@
+{
+	"file": "../egl.jani",
+	"version": 1,
+	"date": "2026-12-04",
+	"submitter": "Mark van Wijk <mark.vanwijk@utwente.nl>",
+	"log": "Storm.exact-dd.20-8.unfairB.2026-12-04.txt",
+	"open-parameter-values": [
+		{
+			"name": "N",
+			"value": 20
+		},
+		{
+			"name": "L",
+			"value": 8
+		}
+	],
+	"tool": {
+		"name": "Storm",
+		"version": "2.0.0",
+		"url": "https://www.stormchecker.org",
+		"variant": [
+			"exact",
+			"dd"
+		]
+	},
+	"system": {
+		"cpu": "AMD Ryzen 9 7950X3D",
+		"ram": 125,
+		"os": "Ubuntu 26.10 (Docker image qvbs-characteristics:2) on Linux 5.15.0-204-generic"
+	},
+	"command": "storm --jani egl.jani --janiproperty unfairB --constants N=20,L=8 --engine dd --ddlib sylvan --exact --sylvan:maxmem 24576 --sylvan:threads 1 --timemem",
+	"time": 15.244,
+	"memory": 11967397888,
+	"property-times": [
+		{
+			"name": "unfairB",
+			"time": 3.221
+		}
+	],
+	"data": [
+		{
+			"group": "State space exploration",
+			"values": [
+				{
+					"name": "time",
+					"value": 10.457,
+					"unit": "s"
+				},
+				{
+					"name": "states",
+					"value": 663005511548926
+				},
+				{
+					"name": "transitions",
+					"value": 664105023176701
+				}
+			]
+		},
+		{
+			"property": "unfairB",
+			"value": {
+				"num": "1048575",
+				"den": "2097152",
+				"approx": 0.4999995231628418
+			},
+			"values": [
+				{
+					"name": "time",
+					"value": 3.221,
+					"unit": "s"
+				}
+			]
+		}
+	]
+}
