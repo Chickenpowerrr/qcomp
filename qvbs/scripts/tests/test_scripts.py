@@ -156,6 +156,23 @@ class FixtureTest(unittest.TestCase):
 		self.edit_model("toy", add)
 		self.assertError(self.check(), "certificate missing.cert does not exist")
 
+	def test_presets(self):
+		path = os.path.join(self.root, "presets.json")
+		preset = {"id": "tool", "name": "Tool", "description": "A tool.", "basis": "Its manual.", "checked": "2026-12-04",
+			"model-types": ["dtmc"], "properties": ["P", "E:reach", "MO:pareto", "MO:E:total"], "requires": ["jani"]}
+		write_json(path, {"qvbs-schema": "presets/1", "presets": [preset]})
+		self.assertEqual(self.check(deep=False).errors, [])
+		write_json(path, {"qvbs-schema": "presets/1", "presets": [preset, dict(preset, properties=["P:sometimes", "LTL:x"], requires=["jani", "jani:teleport"])]})
+		c = self.check(deep=False)
+		self.assertError(c, "duplicate preset id tool")
+		self.assertError(c, "unknown property kind P:sometimes")
+		self.assertError(c, "unknown property kind LTL:x")
+		self.assertError(c, "unknown format or JANI extension jani:teleport")
+		write_json(path, {"qvbs-schema": "presets/1", "presets": [dict(preset, requires=["jani", "jani:trigonometric-functions"])]})
+		self.assertEqual(self.check(deep=False).errors, [])  # a known extension no file of the set requires
+		write_json(path, {"qvbs-schema": "presets/1", "presets": [dict(preset, **{"model-types": ["markov-chain"]})]})
+		self.assertError(self.check(deep=False), "schema")
+
 	def test_unknown_group(self):
 		self.edit_model("toy", lambda m: m["groups"].append("family:nonexistent"))
 		self.assertError(self.check(), "unknown group family:nonexistent")

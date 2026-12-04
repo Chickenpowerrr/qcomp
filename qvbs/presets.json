@@ -1,0 +1,33 @@
+{
+	"qvbs-schema": "presets/1",
+	"presets": [
+		{
+			"id": "storm",
+			"name": "Storm",
+			"tool": { "name": "Storm", "version": "2.0.0", "url": "https://www.stormchecker.org" },
+			"description": "Storm 2.0 with its default (floating-point) engines, storm-pars for parametric models and storm-pomdp for POMDPs.",
+			"basis": "Storm's documentation and the Storm 2.0.0 reference runs in this set (exact and sound, 2026-12).",
+			"checked": "2026-12-04",
+			"notes": [
+				"With --exact, Storm does not support time-bounded probabilities of CTMCs and MAs, or cumulative and instantaneous rewards of CTMCs.",
+				"PTAs only after conversion to an MDP with digital clocks (moconv --digital-clocks), as for the PTA reference results.",
+				"Turn-based stochastic games (tsg): Storm 2.0.0 cannot check the game properties of this set.",
+				"On UMB files Storm can only check properties over labels, not the JANI properties."
+			],
+			"model-types": ["dtmc", "ctmc", "mdp", "ma", "pdtmc", "pmdp", "pomdp"],
+			"properties": ["P", "E", "S", "LTL", "MO"],
+			"requires": ["jani", "umb", "jani:arrays", "jani:derived-operators", "jani:functions", "jani:multi-objective-properties", "jani:state-exit-rewards"]
+		},
+		{
+			"id": "mcsta",
+			"name": "mcsta",
+			"tool": { "name": "mcsta (Modest Toolset)", "url": "https://www.modestchecker.net" },
+			"description": "The mcsta model checker of the Modest Toolset.",
+			"basis": "Provided by the QVBS maintainers.",
+			"checked": "2026-12-04",
+			"model-types": ["dtmc", "ctmc", "mdp", "ma", "pta"],
+			"properties": ["P", "E:reach", "S", "MO:pareto", "MO:numerical", "MO:achievability", "MO:P:unbounded", "MO:E:reach", "MO:E:total"],
+			"requires": ["jani", "umb", "jani:arrays", "jani:datatypes", "jani:derived-operators", "jani:functions", "jani:hyperbolic-functions", "jani:multi-objective-properties", "jani:named-expressions", "jani:nondet-selection", "jani:state-exit-rewards", "jani:trigonometric-functions"]
+		}
+	]
+}

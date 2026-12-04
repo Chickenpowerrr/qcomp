@@ -217,10 +217,12 @@ function shapeMatches(shape, sel, only, prefix = "") {
 	return constrained;
 }
 
-/* Whether a model fits the Property types filter: "uses", some property fits; "only", all properties fit. */
+/* Whether a model fits the Property types filter: it has a property that fits. "uses": the property has a selected
+ * value in each row with selected chips; "only": all its values are selected (like a file that needs only the selected
+ * formats), so ticking what a tool supports shows the models with a property it can check. */
 function propMatch(m, sel, mode) {
 	if (!sel.size) return true;
-	return mode === "only" ? m._shapes.length > 0 && m._shapes.every(s => shapeMatches(s, sel, true)) : m._shapes.some(s => shapeMatches(s, sel, false));
+	return m._shapes.some(s => shapeMatches(s, sel, mode === "only"));
 }
 
 /* The chips of the Property types filter as a tree for facetHtml; 'row' names the row a chip is in ("MO|query"). */
@@ -286,6 +288,8 @@ const S = {
 	charsHelp: false,             // the explanation of the characteristics is open
 	modelCache: {},
 	overviewScroll: 0,
+	presets: [],                  // tool presets (site/presets.js)
+	appliedPreset: null,          // the preset chosen last, to offer choosing it again after changes
 };
 
 const app = () => document.getElementById("app");
@@ -636,6 +640,10 @@ const REQ_INFO = {
 	jani: "JANI model files (jani-spec.org)",
 	umb: "UMB files: explicit-state models in the unified Markov binary format",
 	"jani:arrays": "Array types, values and accesses",
+	"jani:datatypes": "Complex data types (records)",
+	"jani:hyperbolic-functions": "Hyperbolic functions such as sinh and cosh",
+	"jani:named-expressions": "Named expressions defined once and used in several places",
+	"jani:trigonometric-functions": "Trigonometric functions such as sin and cos",
 	"jani:derived-operators": "Derived operators such as implication, min, max, abs and floor",
 	"jani:functions": "Function definitions in the model",
 	"jani:multi-objective-properties": "Multi-objective and Pareto queries",
@@ -658,14 +666,29 @@ function setMatch(have, selected, mode) {
 	return mode === "only" ? have.length > 0 && have.every(x => selected.has(x)) : have.some(x => selected.has(x));
 }
 
-/* Whether some file (given by its requirement list) fits the selection:
- * "uses": the file needs any of the selected formats/extensions;
- * "only": the file needs nothing beyond the selection (what a tool supporting exactly these can read). */
+/* Whether some file (given by its requirement list) fits the Formats & extensions selection. The formats are chips
+ * (JANI, UMB); the JANI extensions are sub-chips of JANI, plus "jani:none" (No extensions). JANI selected: every JANI
+ * file. Otherwise selected extensions narrow JANI down: "uses", JANI files that use one of them (or none, for No
+ * extensions); "only", JANI files that need nothing beyond them (what a tool supporting exactly these can read). */
 function reqMatch(reqSets, selected, mode) {
 	if (!selected.size) return true;
-	return mode === "only"
-		? reqSets.some(rs => rs.every(r => selected.has(r)))
-		: reqSets.some(rs => rs.some(r => selected.has(r)));
+	const exts = [...selected].filter(r => r.startsWith("jani:"));
+	return reqSets.some(rs => {
+		const format = rs.find(r => !r.includes(":"));
+		if (selected.has(format)) return true;
+		if (format !== "jani" || !exts.length) return false;
+		const uses = rs.filter(r => r.startsWith("jani:"));
+		return mode === "only" ? uses.every(r => selected.has(r)) : uses.some(r => selected.has(r)) || (!uses.length && selected.has("jani:none"));
+	});
+}
+
+/* The Formats & extensions selection with chip r added: JANI and its sub-chips exclude each other (JANI takes all JANI files). */
+function reqWith(selected, r) {
+	const out = new Set(selected);
+	if (r === "jani") for (const x of selected) { if (x.startsWith("jani:")) out.delete(x); }
+	if (r.startsWith("jani:")) out.delete("jani");
+	out.add(r);
+	return out;
 }
 
 /* Numeric value of a statistic for sorting and range filters (∞ counts as Infinity). */
@@ -681,6 +704,8 @@ function readFilters() {
 	const set = k => new Set((p.get(k) || "").split(",").filter(Boolean));
 	S.filters = { q: p.get("q") || "", type: set("type"), prop: set("prop"), req: set("req"), medal: set("medal"), struct: set("struct"), g: set("g"), ranges: {} };
 	for (const [old, now] of Object.entries(LEGACY_PROP)) if (S.filters.prop.delete(old)) now.forEach(v => S.filters.prop.add(v));
+	// Older links select JANI together with the extensions a tool supports: the extensions alone mean that now.
+	if ([...S.filters.req].some(r => r.startsWith("jani:"))) S.filters.req.delete("jani");
 	S.modes = Object.fromEntries(MODE_FACETS.map(f => [f, p.get(f + "mode") === "only" ? "only" : "uses"]));
 	for (const f of STAT_FIELDS) {
 		const lo = parseBound(p.get("min." + f.key)), hi = parseBound(p.get("max." + f.key));
@@ -767,7 +792,9 @@ function instanceMatches(i, skip, ranges = activeRanges()) {
 
 function toggleFilter(facet, value) {
 	const set = facet === "g" ? S.filters.g : S.filters[facet];
-	if (set.has(value)) set.delete(value); else set.add(value);
+	if (set.has(value)) set.delete(value);
+	else if (facet === "req") S.filters.req = reqWith(set, value);
+	else set.add(value);
 	if (facet === "type") {
 		// Statistics, columns and structure filters depend on the selected model types.
 		syncStatisticsToTypes();
@@ -851,6 +878,7 @@ function renderOverview() {
 	filters.querySelector("#clear").addEventListener("click", () => {
 		S.filters = emptyFilters();
 		S.modes = Object.fromEntries(MODE_FACETS.map(f => [f, "uses"]));
+		S.appliedPreset = null;
 		filters.querySelector(".search").value = "";
 		syncStatisticsToTypes();
 		refresh();
@@ -943,6 +971,13 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeToolbar
 
 function onOverviewClick(e) {
 	if (e.target.closest("[data-tool-settings]")) return openToolSettings();
+	const presetEdit = e.target.closest("[data-preset-edit]");
+	if (presetEdit) return openPresetDialog(presetEdit.dataset.presetEdit);
+	if (e.target.closest("[data-preset-new]")) return openPresetDialog(null);
+	const presetApply = e.target.closest("[data-preset-apply]");
+	if (presetApply) return applyPreset(presetApply.dataset.presetApply);
+	const presetUpdate = e.target.closest("[data-preset-update]");
+	if (presetUpdate) return updatePreset(presetUpdate.dataset.presetUpdate);
 	const build = e.target.closest("button.jb-open[data-build]");
 	if (build) {
 		const { id } = parseHash();
@@ -1063,7 +1098,7 @@ function renderFacets() {
 	// Filters the user has opened stay open when they are drawn again.
 	S.facetsOpen = new Set([...document.querySelectorAll("#facets details.facet[open]")].map(d => d.dataset.facetId));
 	const used = f => S.models.some(f);
-	const html = [];
+	const html = [presetFacetHtml()];
 	const types = Object.keys(FORMALISMS).filter(t => used(m => m.formalism === t));
 	// In the instance view, selecting a type drops statistic filters that do not apply to it, so count accordingly.
 	const typeCount = t => () => {
@@ -1091,15 +1126,19 @@ function renderFacets() {
 	};
 	html.push(facetHtml("Property types", "prop", propOpts.map(o => Object.assign(o, { test: m => propMatch(m, propSel(o), S.modes.prop) })), true,
 		modeHtml("prop", "Has any", `${ofModels} with a property of any selected kind`,
-			`${ofModels} whose properties are all of the selected kinds: tick what a tool supports to see what it can check`)));
+			`${ofModels} with a property of only the selected kinds (all its objectives too): tick what a tool supports to see what it can check`)));
 	if (S.requirements.length > 1) {
 		// Counts show the result if that chip were added to the selection.
-		const mode = `<p class="tool-filter sub">${toolLineHtml()} · <a href="${esc(toolFilterHref())}">show only what it can read</a></p>` + modeHtml("req", "Uses any", `${unit} with a file that needs any of the selected formats or JANI extensions`,
-			`${unit} with a file that needs nothing beyond the selection: what a tool supporting exactly these can read (select JANI or UMB, plus the JANI extensions the tool supports)`);
-		html.push(facetHtml("Formats & extensions", "req", S.requirements.map(r => ({
-			value: r, label: reqLabel(r), title: reqTitle(r), section: r.startsWith("jani:") ? "JANI extensions" : "File formats",
-			test: m => reqMatch(m._reqSets, withOpt("req", r), S.modes.req),
-			testInst: i => reqMatch(i._reqSets, withOpt("req", r), S.modes.req),
+		const mode = modeHtml("req", "Uses any", `${unit} with a file in a selected format; JANI extensions narrow JANI down to the files that use one of them`,
+			`${unit} with a file in a selected format; JANI extensions narrow JANI down to the files that need nothing beyond them: tick the extensions a tool supports to see what it can read`);
+		const opts = S.requirements.filter(r => !r.startsWith("jani:")).map(r => ({ value: r, label: reqLabel(r), title: reqTitle(r), parent: null }));
+		if (S.requirements.some(r => r.startsWith("jani:"))) {
+			opts.push({ value: "jani:none", label: "No extensions", title: "JANI files that need no extension", parent: "jani", section: "Extensions" });
+			for (const r of S.requirements.filter(x => x.startsWith("jani:"))) opts.push({ value: r, label: reqLabel(r), title: reqTitle(r), parent: "jani", section: "Extensions" });
+		}
+		html.push(facetHtml("Formats & extensions", "req", opts.map(o => Object.assign(o, {
+			test: m => reqMatch(m._reqSets, reqWith(S.filters.req, o.value), S.modes.req),
+			testInst: i => reqMatch(i._reqSets, reqWith(S.filters.req, o.value), S.modes.req),
 		})), true, mode));
 	}
 	const medals = MEDALS.filter(k => used(m => m._medals[k]));
@@ -1683,7 +1722,9 @@ function route() {
 
 async function init() {
 	try {
-		prepare(await fetchJson("catalogue.json"));
+		const [cat, presets] = await Promise.all([fetchJson("catalogue.json"), fetchJson("presets.json").catch(() => null)]);
+		prepare(cat);
+		initPresets(presets);
 	} catch (err) {
 		app().innerHTML = `<p class="status">Could not load catalogue.json (${esc(err.message)}). If you opened this file directly from disk, serve the folder over HTTP instead, e.g. <code>python -m http.server</code> in the repository root.</p>`;
 		return;

@@ -1,0 +1,54 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://qcomp.org/qvbs/schema/presets.schema.json",
+	"title": "QVBS 2 tool presets (presets.json)",
+	"description": "What tools support, for the website's Tool presets: the model types, property kinds and formats and JANI extensions of each tool. Choosing a preset selects these in the Model type, Property types and Formats & extensions filters (by default in 'Only these' mode), which the user can then change.",
+	"type": "object",
+	"required": ["qvbs-schema", "presets"],
+	"additionalProperties": false,
+	"properties": {
+		"qvbs-schema": { "const": "presets/1" },
+		"presets": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": ["id", "name", "description", "basis", "checked", "model-types", "properties", "requires"],
+				"additionalProperties": false,
+				"properties": {
+					"id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "Used in links: ?preset=<id>." },
+					"name": { "type": "string", "minLength": 1 },
+					"tool": {
+						"type": "object",
+						"required": ["name"],
+						"additionalProperties": false,
+						"properties": {
+							"name": { "type": "string" },
+							"version": { "type": "string" },
+							"url": { "type": "string", "format": "uri" }
+						}
+					},
+					"description": { "type": "string", "description": "What the preset stands for, e.g. which tool version and settings." },
+					"basis": { "type": "string", "description": "Where the support information comes from (documentation, runs in this set, the tool's authors)." },
+					"checked": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "When the information was last checked." },
+					"notes": { "type": "array", "items": { "type": "string" }, "description": "Limits a flat list cannot express, e.g. property kinds that are only supported for some model types or settings." },
+					"model-types": {
+						"type": "array", "uniqueItems": true,
+						"items": { "enum": ["dtmc", "ctmc", "mdp", "ctmdp", "ma", "pta", "sta", "ha", "pha", "sha", "pomdp", "tsg", "imdp", "pdtmc", "pmdp"] }
+					},
+					"properties": {
+						"type": "array", "uniqueItems": true,
+						"description": "Supported property kinds, as chips of the Property types filter: a measure ('P', 'E', 'S', 'LTL', 'MO') for all its properties, or values per row, e.g. 'P:unbounded', 'P:time', 'E:reach', 'MO:pareto', 'MO:P', 'MO:E:total'.",
+						"items": { "type": "string", "pattern": "^(P|E|S|LTL|MO)(:[a-z]+){0,1}$|^MO:(P|E|S)(:[a-z]+)?$" }
+					},
+					"properties-mode": { "enum": ["only", "uses"], "default": "only", "description": "Mode of the Property types filter: 'only' (a property of only these kinds) or 'uses' (has any)." },
+					"requires-mode": { "enum": ["only", "uses"], "default": "only", "description": "Mode of the Formats & extensions filter: 'only' (a file that needs only these) or 'uses' (uses any)." },
+					"requires": {
+						"type": "array", "uniqueItems": true,
+						"description": "Supported formats and JANI extensions, in the vocabulary of the files' 'requires'.",
+						"items": { "type": "string", "pattern": "^[a-z0-9-]+(:[A-Za-z0-9-]+)?$" }
+					}
+				}
+			}
+		}
+	}
+}

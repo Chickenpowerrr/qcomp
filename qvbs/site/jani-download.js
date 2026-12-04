@@ -168,11 +168,6 @@ function refreshToolLines() {
 	for (const el of document.querySelectorAll(".tool-summary")) el.textContent = toolSummary();
 }
 
-/* The overview, filtered to the models a tool with these extensions can read. */
-function toolFilterHref() {
-	return "./?req=" + ["jani", ...allExtensions().filter(toolSupports), ...(toolSupports("umb") ? ["umb"] : [])].join(",") + "&reqmode=only";
-}
-
 /* ------------------------------------------------------------ the dialog */
 
 let JB = null; // state of the open dialog
@@ -396,7 +391,7 @@ function onDialogChange(e) {
 	const t = e.target;
 	if (t.dataset.ext !== undefined) {
 		setToolExt(t.dataset.ext, t.checked);
-		if (JB && JB.mode === "tool") return updateToolDialog();
+		if (JB && JB.mode === "tool") return;
 	}
 	if (!JB || JB.mode !== "build") return;
 	if (t.dataset.instance !== undefined) return selectInstance(t.value, JB.chosen);
@@ -411,6 +406,13 @@ async function onDialogClick(e) {
 		resetSupport();
 		refreshToolLines();
 		return JB.mode === "tool" ? renderToolDialog() : renderDialog();
+	}
+	const fromPreset = q("[data-from-preset]");
+	if (fromPreset) {
+		const p = presetById(fromPreset.dataset.fromPreset);
+		saveSupport(Object.fromEntries(["umb", ...allExtensions()].map(r => [r, p.requires.has(r)])));
+		refreshToolLines();
+		return renderToolDialog();
 	}
 	if (q("[data-mine]")) {
 		JB.linkExt = null;
@@ -483,22 +485,17 @@ function renderToolDialog() {
 	const d = dialogEl();
 	d.innerHTML = `<div class="jb-inner">
 		<header class="jb-head"><h2 id="jb-title">Your tool</h2><button type="button" class="jb-close" data-close aria-label="Close">×</button></header>
-		<p class="sub jb-intro">Tick what your tool reads. <em>Build JANI</em> then only offers properties your tool can read, for every model, and "Show only models my tool can read" filters the overview. This is stored in this browser only.</p>
+		<p class="sub jb-intro">Tick what your tool reads. <em>Build JANI</em> then only offers properties your tool can read, for every model. This is stored in this browser only. To filter the overview on what a tool supports, use the Tool presets there.</p>
+		${(S.presets || []).length ? `<p class="sub">Take the formats and extensions from a preset: ${S.presets.map(p => `<button type="button" class="linkbutton" data-from-preset="${esc(p.id)}">${esc(p.name)}</button>`).join(" · ")}</p>` : ""}
 		<div class="jb-group-name">Formats</div>
 		<div class="jb-exts jb-exts-list"><label class="jb-fixed"><input type="checkbox" checked disabled> <span><strong>JANI</strong> <span class="sub">${esc(REQ_INFO.jani)}</span></span></label>
 			<label><input type="checkbox" data-ext="umb"${toolSupports("umb") ? " checked" : ""}> <span><strong>UMB</strong> <span class="sub">${esc(REQ_INFO.umb)}</span></span></label></div>
 		<div class="jb-group-name">JANI extensions</div>
 		<div class="jb-exts jb-exts-list">${allExtensions().map(r =>
 			`<label><input type="checkbox" data-ext="${esc(r)}"${toolSupports(r) ? " checked" : ""}> <span><strong>${esc(reqLabel(r))}</strong> <span class="sub">${esc(REQ_INFO[r] || "")}</span></span></label>`).join("")}</div>
-		<div class="jb-actions"><a class="jb-filter-link" href="${esc(toolFilterHref())}">Show only models my tool can read</a>
-			<button type="button" class="linkbutton" data-reset>Reset</button>
+		<div class="jb-actions"><button type="button" class="linkbutton" data-reset>Reset</button>
 			<button type="button" class="jb-download" data-close>Done</button></div>
 	</div>`;
-}
-
-function updateToolDialog() {
-	const link = dialogEl().querySelector(".jb-filter-link");
-	if (link) link.href = toolFilterHref();
 }
 
 /* A parameter value as a JANI literal; numbers keep the text they have in model.json. */

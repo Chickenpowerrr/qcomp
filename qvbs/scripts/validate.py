@@ -63,7 +63,8 @@ class Checker:
 	def __init__(self, root, deep, check_links):
 		self.root, self.deep, self.check_links = root, deep, check_links
 		self.errors, self.warnings = [], []
-		self.validators = {n: jsonschema.Draft202012Validator(load_schema(n)) for n in ("model", "run", "groups", "catalogue")}
+		self.requirements = set()  # of all files, for presets.json
+		self.validators = {n: jsonschema.Draft202012Validator(load_schema(n)) for n in ("model", "run", "groups", "catalogue", "presets")}
 
 	def error(self, where, msg):
 		self.errors.append("%s: %s" % (where, msg))
@@ -149,6 +150,7 @@ class Checker:
 		Returns the files by key (file name or link URL)."""
 		files = {}
 		for f in m["files"]:
+			self.requirements.update(f["requires"])
 			key = f.get("file") or f["link"]["url"]
 			if key in files:
 				self.error(where, "file %s listed twice" % key)
@@ -304,6 +306,49 @@ class Checker:
 		except Exception as e:  # report, don't crash
 			self.error(where, "link %s is not reachable: %s" % (url, e))
 
+	# ------------------------------------------------------------ tool presets
+
+	# The values of the website's Property types filter (site/app.js, PROP_FILTER).
+	PROP_ROWS = {"P": ["unbounded", "time", "step", "reward"], "E": ["reach", "total", "cumulative", "instant"], "S": [], "LTL": []}
+	MO_QUERIES = ["pareto", "numerical", "achievability"]
+	# Formats and the JANI extensions of the JANI specification, also those no file of the set requires.
+	KNOWN_REQUIREMENTS = {"jani", "umb", "prism", "prism-games", "modest"} | {"jani:" + e for e in (
+		"arrays", "datatypes", "derived-operators", "edge-priorities", "functions", "hyperbolic-functions",
+		"multi-objective-properties", "named-expressions", "nondet-selection", "state-exit-rewards",
+		"tradeoff-properties", "trigonometric-functions")}
+
+	@classmethod
+	def preset_tokens(cls):
+		tokens = {"MO"} | {"MO:" + q for q in cls.MO_QUERIES}
+		for m, values in cls.PROP_ROWS.items():
+			for prefix in ("", "MO:"):
+				if prefix and m == "LTL":
+					continue
+				tokens.add(prefix + m)
+				tokens.update(prefix + m + ":" + v for v in values)
+		return tokens
+
+	def check_presets(self, requirements):
+		"""presets.json (optional): schema, unique ids, known property kinds, and known formats and JANI extensions."""
+		where = "presets.json"
+		path = os.path.join(self.root, where)
+		if not os.path.exists(path):
+			return
+		doc = load_json(path)
+		if not self.schema("presets", doc, where):
+			return
+		ids = [p["id"] for p in doc["presets"]]
+		for i in sorted({i for i in ids if ids.count(i) > 1}):
+			self.error(where, "duplicate preset id %s" % i)
+		tokens = self.preset_tokens()
+		for p in doc["presets"]:
+			for t in p["properties"]:
+				if t not in tokens:
+					self.error(where, "preset %s: unknown property kind %s" % (p["id"], t))
+			for r in p["requires"]:
+				if r not in requirements and r not in self.KNOWN_REQUIREMENTS:
+					self.error(where, "preset %s: unknown format or JANI extension %s" % (p["id"], r))
+
 	# ------------------------------------------------------------ all
 
 	def run(self):
@@ -316,6 +361,7 @@ class Checker:
 			self.error("models", "no models found")
 		for mid in mids:
 			self.check_model(mid, groups_by_id, members)
+		self.check_presets(self.requirements)
 		for g in groups_by_id:
 			if g not in members:
 				self.warn("groups.json", "group %s has no members" % g)
