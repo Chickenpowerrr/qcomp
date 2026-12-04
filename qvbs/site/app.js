@@ -741,7 +741,7 @@ function writeFilters() {
 		if (S.isort.key !== "id" || S.isort.dir !== 1) p.set("isort", (S.isort.dir < 0 ? "-" : "") + S.isort.key);
 	}
 	const qs = p.toString().replace(/%2C/g, ",").replace(/%3A/g, ":");
-	history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+	history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
 }
 
 function emptyFilters() {
@@ -1772,6 +1772,7 @@ async function init() {
 		return;
 	}
 	readFilters();
+	writeFilters();  // the link in its current form: options the site no longer knows (e.g. medalui) are dropped
 	app().addEventListener("click", onOverviewClick);
 	window.addEventListener("hashchange", route);
 	route();

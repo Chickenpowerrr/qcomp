@@ -713,6 +713,23 @@ class ReferencesTest(unittest.TestCase):
 		self.assertEqual((found, unused), ([], ["results/sound.json"]))
 		self.assertEqual(inst["reference-results"][3]["value"], 0.75)
 		self.assertEqual([r["file"] for r in model["runs"]], ["results/old.json", "results/new.json"])
+		# a sound number is stored as the interval its precision guarantees, within [0, 1] for probabilities
+		model["properties"] = [{"name": "p5", "type": "prob-reach"}, {"name": "p6", "type": "exp-reward"}]
+		cr.add_results(model, inst, "sound.json", "sound", "2026-12-04", "storm ...", "2.0.0", {"p5": 0.9999995, "p6": 137})
+		p5, p6 = inst["reference-results"][4:]
+		self.assertEqual((p5["value"], "precision" in p5), ({"lower": 0.9999985, "upper": 1.0}, False))
+		self.assertEqual(p6["value"], {"lower": 136.999999, "upper": 137.000001})
+
+	def test_sound_interval(self):
+		from qvbs_common import sound_interval, is_probability
+		self.assertEqual(sound_interval(0.09123940783, {"absolute": 1e-6}), {"lower": 0.09123840783, "upper": 0.09124040783})
+		self.assertEqual(sound_interval(5e-7, {"absolute": 1e-6}, True), {"lower": 0.0, "upper": 1.5e-6})
+		for value in (True, "∞", {"points": [[1, 2]]}):
+			self.assertIsNone(sound_interval(value, {"absolute": 1e-6}))
+		self.assertIsNone(sound_interval(0.5, {"relative": 1e-6}))
+		self.assertIsNone(sound_interval(0.5, None))
+		self.assertEqual([is_probability(t) for t in ("prob-reach", "steady-state-prob", "steady-state-reward", "exp-time")],
+			[True, True, False, False])
 
 	def test_add_multi_objective_results(self):
 		import compute_references as cr

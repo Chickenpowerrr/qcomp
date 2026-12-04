@@ -9,7 +9,8 @@ Selects, per instance, the properties of its local JANI files that have no refer
 good as the one this run gives:
 - by default exact values, with 'storm --exact' (method exact: Gold);
 - with --sound, sound values in floating point, with 'storm --sound --precision 1e-6 --absolute' (method
-  interval-float: Silver), e.g. for properties that Storm cannot check exactly, such as time bounds in CTMCs;
+  interval-float: Silver, a number stored as the interval value -/+ 1e-6), e.g. for properties that Storm cannot check
+  exactly, such as time bounds in CTMCs;
 - with --symbolic, exact values with Storm's symbolic engine, 'storm --engine dd --ddlib sylvan --exact' (method exact:
   Gold; tool variant ["exact", "dd"]), for state spaces too large to build explicitly but small as BDDs (e.g. egl with
   10^14 states). Only DTMCs and MDPs and no multi-objective or reward-bounded queries (Storm 2.0.0's dd engine checks
@@ -59,7 +60,7 @@ from fractions import Fraction
 
 from qvbs_common import (QVBS_ROOT, REPORTS_DIR, MEDALS, load_json, write_json, write_report, model_ids, constant_string,
 	known_states, local_files, medal_of, values_agree, best_result, run_in_docker, docker, add_resource_options, setup_resources,
-	measured_text, memory_bytes, error_line)
+	measured_text, memory_bytes, error_line, sound_interval, is_probability)
 import build_catalogue
 
 IMAGE = "qvbs-characteristics:2"  # movesrwth/stormpy:2.0.0 (with the Storm command line) + BenchExec
@@ -294,11 +295,16 @@ def add_results(model, inst, run_file, variant, date, command, version, values):
 	run = "results/" + run_file
 	results = inst.setdefault("reference-results", [])
 	disagreements, dropped = [], set()
+	types = {p["name"]: p["type"] for p in model.get("properties", [])}
 	for prop, value in values.items():
 		earlier = [r for r in results if r["property"] == prop]
 		entry = {"property": prop, "value": value, "method": method}
 		precision = result_precision(variant, is_multi(model, prop), value)
-		if precision:
+		# A sound number is stored as the interval its precision guarantees; other values keep the precision.
+		interval = sound_interval(value, precision, is_probability(types.get(prop, ""))) if variant == "sound" else None
+		if interval:
+			entry["value"] = interval
+		elif precision:
 			entry["precision"] = precision
 		for r in earlier:
 			if not agree(entry, r, directions(model, prop)):

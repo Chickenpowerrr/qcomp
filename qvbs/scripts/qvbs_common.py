@@ -10,6 +10,7 @@ import queue
 import subprocess
 import sys
 import re
+from decimal import Decimal
 from fractions import Fraction
 
 # Some exact reference results have numerators/denominators with thousands of digits.
@@ -237,6 +238,24 @@ def values_agree(a, b, rel_tol=1e-6, abs_tol=1e-12, approximate=False, direction
 	if math.isinf(fa) or math.isinf(fb):
 		return fa == fb
 	return math.isclose(fa, fb, rel_tol=rel_tol, abs_tol=abs_tol)
+
+
+def is_probability(prop_type):
+	"""Whether a property type's values are probabilities (in [0, 1])."""
+	return prop_type.startswith("prob-") or prop_type == "steady-state-prob"
+
+
+def sound_interval(value, precision, probability=False):
+	"""A number from a sound method up to an absolute precision (Silver), as the interval that precision guarantees:
+	{lower, upper} = value -/+ precision, computed in decimal so that the bounds keep the value's digits, and within
+	[0, 1] for probabilities. None for other values (booleans, Pareto fronts, infinity) or other precisions."""
+	if isinstance(value, bool) or not isinstance(value, (int, float)) or not precision or set(precision) != {"absolute"}:
+		return None
+	v, eps = Decimal(repr(value)), Decimal(repr(precision["absolute"]))
+	lower, upper = float(v - eps), float(v + eps)
+	if probability:
+		lower, upper = max(lower, 0.0), min(upper, 1.0)
+	return {"lower": lower, "upper": upper}
 
 
 def looseness(result):
