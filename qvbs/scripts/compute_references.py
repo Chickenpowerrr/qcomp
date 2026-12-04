@@ -1,6 +1,6 @@
 """Compute reference results of QVBS instances by model checking with a pinned Storm version (in Docker).
 
-Usage: python qvbs/scripts/compute_references.py [--models a,b] [--instances x,y] [--properties p,q] [--sound]
+Usage: python qvbs/scripts/compute_references.py [--models a,b] [--instances x,y] [--properties p,q] [--sound | --symbolic]
                                                 [--jobs 4] [--timeout 3600] [--memory 16g] [--benchexec [--cores 1]]
                                                 [--max-states 1e8] [--older-than YYYY-MM-DD] [--retry-failed]
                                                 [--submitter "Name <email>"] [--dry-run]
@@ -9,7 +9,12 @@ Selects, per instance, the properties of its local JANI files that have no refer
 good as the one this run gives:
 - by default exact values, with 'storm --exact' (method exact: Gold);
 - with --sound, sound values in floating point, with 'storm --sound --precision 1e-6 --absolute' (method
-  interval-float: Silver), e.g. for properties that Storm cannot check exactly, such as time bounds in CTMCs.
+  interval-float: Silver), e.g. for properties that Storm cannot check exactly, such as time bounds in CTMCs;
+- with --symbolic, exact values with Storm's symbolic engine, 'storm --engine dd --ddlib sylvan --exact' (method exact:
+  Gold; tool variant ["exact", "dd"]), for state spaces too large to build explicitly but small as BDDs (e.g. egl with
+  10^14 states). Only DTMCs and MDPs and no multi-objective queries (Storm 2.0.0's dd engine checks neither CTMCs, MAs
+  nor those), and no state limit unless --max-states is given. Sylvan gets 3/4 of --memory and one thread per core.
+  Not offered with --sound: on MDPs the dd engine replaces sound methods by plain value iteration.
 Models Storm cannot check (PTAs, STAs, hybrid models, POMDPs, parametric models) are skipped.
 Multi-objective properties (type multi-objective or pareto) are checked with '--multiobjective:precision 1e-6 abs', in
 both variants. Their values are true/false for achievability queries, a number for numerical queries and a Pareto front
@@ -28,8 +33,8 @@ property of an instance keeps one reference result: a new value replaces the ear
 (qvbs_common.best_result: a higher medal, else a tighter value), and a run that no result names any more is removed.
 A value that disagrees with the one it replaces is listed in the report.
 
-Properties that failed (unsupported, error, timeout, out of memory) are recorded in reports/references-failures.json
-and skipped next time unless --retry-failed or named with --instances; timeouts and out-of-memory failures are
+Properties that failed (unsupported, error, timeout, out of memory) are recorded in reports/references-failures.json,
+per variant (exact, sound, exact-dd), and skipped next time unless --retry-failed or named with --instances; timeouts and out-of-memory failures are
 retried by a run with a larger --timeout or --memory than they had. Every result is saved when its run ends, so
 an interrupted run can simply be started again. --older-than D redoes the properties whose result of this script or
 failure is dated before D, also those with a reference result from elsewhere: started with the day a run begins, the
@@ -60,10 +65,14 @@ SUPPORTED = {"dtmc", "ctmc", "mdp", "ma", "tsg"}
 MULTI_TYPES = {"multi-objective", "pareto"}
 MULTI_OPTIONS = ["--multiobjective:precision", "1e-6", "abs"]
 MULTI_PRECISION = {"absolute": 1e-6}
-VARIANTS = {  # variant: (Storm options, method)
-	"exact": (["--exact"], "exact"),
-	"sound": (["--sound", "--precision", "1e-6", "--absolute"], "interval-float"),
+VARIANTS = {  # variant: (Storm options, method, the run's tool variant)
+	"exact": (["--exact"], "exact", ["exact"]),
+	"sound": (["--sound", "--precision", "1e-6", "--absolute"], "interval-float", ["sound"]),
+	# Storm's symbolic engine with Sylvan's BDDs, in exact arithmetic; work_options() adds Sylvan's memory and threads
+	"exact-dd": (["--engine", "dd", "--ddlib", "sylvan", "--exact"], "exact", ["exact", "dd"]),
 }
+SYMBOLIC_SUPPORTED = {"dtmc", "mdp"}  # Storm 2.0.0's dd engine checks no CTMCs or MAs, and no multi-objective queries
+SYLVAN_SHARE = 0.75  # of --memory for Sylvan's tables; the rest is for Storm itself
 SOUND_PRECISION = {"absolute": 1e-6}
 FAILURES = os.path.join(REPORTS_DIR, "references-failures.json")
 
@@ -180,7 +189,8 @@ def wanted(model, inst, prop, args, failures):
 def jobs_of(model, args, failures):
 	"""[(instance, JANI file, [property])]: one Storm run each, so that the limits hold per property. The property is
 	checked from the first local JANI file that has it."""
-	if model["formalism"] not in SUPPORTED:
+	symbolic = args.variant == "exact-dd"
+	if model["formalism"] not in (SYMBOLIC_SUPPORTED if symbolic else SUPPORTED):
 		return []
 	types = {p["name"]: p["type"] for p in model["properties"]}
 	jobs = []
@@ -188,10 +198,12 @@ def jobs_of(model, args, failures):
 		if args.instance_set and inst["id"] not in args.instance_set:
 			continue
 		states = known_states(inst)
-		if states is not None and states > args.max_states:
+		if states is not None and args.max_states is not None and states > args.max_states:
 			continue
 		for prop in types:
 			if args.property_set and prop not in args.property_set:
+				continue
+			if symbolic and types[prop] in MULTI_TYPES:
 				continue
 			files = local_files(model, inst, ("jani",), prop)
 			if files and wanted(model, inst, prop, args, failures):
@@ -227,7 +239,8 @@ def run_record(model, inst, jani, variant, date, command, parsed, measured, syst
 	run = {"file": "../" + jani, "version": model["version"], "date": date, "submitter": submitter, "log": log,
 		"open-parameter-values": [{"name": p["name"], "value": inst["parameters"][p["name"]]} for p in model["parameters"]
 			if p["kind"] == "open" and p["name"] in inst["parameters"]],
-		"tool": {"name": "Storm", "version": parsed["version"] or "?", "url": "https://www.stormchecker.org", "variant": [variant]},
+		"tool": {"name": "Storm", "version": parsed["version"] or "?", "url": "https://www.stormchecker.org",
+			"variant": list(VARIANTS[variant][2])},
 		"system": system, "command": command, "time": round(time or 0.0, 3)}
 	if memory:
 		run["memory"] = memory
@@ -275,7 +288,7 @@ def add_results(model, inst, run_file, variant, date, command, version, values):
 			if not agree(entry, r, directions(model, prop)):
 				disagreements.append("`%s` %s: %s gives %s, %s (%s, %s) gives %s" % (inst["id"], prop, variant, short(value),
 					r.get("tool", {}).get("name", "?"), r["method"], r.get("date", "?"), short(r["value"])))
-		entry.update({"tool": {"name": "Storm", "version": version, "variant": [variant], "command": command},
+		entry.update({"tool": {"name": "Storm", "version": version, "variant": list(VARIANTS[variant][2]), "command": command},
 			"date": date, "run": run, "note": MARKER})
 		keep = best_result([entry] + earlier)
 		dropped.update(r.get("run") for r in [entry] + earlier if r is not keep)
@@ -306,6 +319,15 @@ def short(value):
 	if isinstance(value, dict) and "approx" in value:
 		return "%.10g (exact)" % value["approx"]
 	return str(value)
+
+
+def storm_options(args, multi):
+	"""Storm's options for the variant of this run (after the model, properties and constants)."""
+	options = list(VARIANTS[args.variant][0])
+	if args.variant == "exact-dd":  # Sylvan: most of the memory limit (its default is 4 GB), one thread per core
+		options += ["--sylvan:maxmem", str(int(memory_bytes(args.memory) * SYLVAN_SHARE) // 2 ** 20),
+			"--sylvan:threads", str(args.cores if args.benchexec else 1)]
+	return options + (MULTI_OPTIONS if multi else []) + ["--timemem"]
 
 
 def system_info():
@@ -341,16 +363,22 @@ def main(argv=None):
 	ap.add_argument("--models", default="", help="comma-separated model ids (default: all)")
 	ap.add_argument("--instances", default="", help="comma-separated instance ids")
 	ap.add_argument("--properties", default="", help="comma-separated property names")
-	ap.add_argument("--sound", action="store_true", help="sound floating-point values (Silver) instead of exact ones (Gold)")
+	variant = ap.add_mutually_exclusive_group()
+	variant.add_argument("--sound", action="store_true", help="sound floating-point values (Silver) instead of exact ones (Gold)")
+	variant.add_argument("--symbolic", action="store_true", help="exact values (Gold) with Storm's symbolic engine (BDDs, "
+		"Sylvan) instead of explicit state spaces: DTMCs and MDPs, no multi-objective queries, no state limit unless "
+		"--max-states is given")
 	add_resource_options(ap, jobs=4, timeout=3600, memory="16g", image=IMAGE)
-	ap.add_argument("--max-states", type=float, default=1e8, help="skip instances known to be larger")
+	ap.add_argument("--max-states", type=float, help="skip instances known to be larger (default 1e8; none with --symbolic)")
 	ap.add_argument("--older-than", metavar="YYYY-MM-DD", type=date_arg, help="redo properties whose result of this "
 		"script or failure is dated before this day; rerun the same command to resume an interrupted run")
 	ap.add_argument("--retry-failed", action="store_true", help="also retry properties in references-failures.json")
 	ap.add_argument("--submitter", help='for the run files, e.g. "Name <email>" (default: user.name <user.email> from Git)')
 	ap.add_argument("--dry-run", action="store_true")
 	args = ap.parse_args(argv)
-	args.variant = "sound" if args.sound else "exact"
+	args.variant = "sound" if args.sound else "exact-dd" if args.symbolic else "exact"
+	if args.max_states is None and not args.symbolic:
+		args.max_states = 1e8
 	args.instance_set = set(filter(None, args.instances.split(",")))
 	args.property_set = set(filter(None, args.properties.split(",")))
 	want_models = set(filter(None, args.models.split(",")))
@@ -388,12 +416,12 @@ def main(argv=None):
 			storm_file = "/tmp/" + os.path.basename(jani)[:-len(".gz")]
 			unpack = "gunzip -c %s > %s && " % (shlex.quote(jani), shlex.quote(storm_file))
 		storm = ["storm", "--jani", storm_file, "--janiproperty", ",".join(props)] + (["--constants", consts] if consts else [])
-		storm += VARIANTS[args.variant][0] + (MULTI_OPTIONS if any(is_multi(models[mid], q) for q in props) else []) + ["--timemem"]
+		storm += storm_options(args, any(is_multi(models[mid], q) for q in props))
 		command = unpack + shlex.join(storm)
 		p, failure = run_in_docker(IMAGE, ["sh", "-c", "cd /model && " + command], {mdir: "/model:ro"}, args.memory,
 			args.timeout, args.pool)
 		log = (p.stdout + (p.stderr or "")) if p is not None else ""
-		parsed = parse_storm(log, args.variant == "exact")
+		parsed = parse_storm(log, VARIANTS[args.variant][1] == "exact")
 		values = {q: r["value"] for q, r in parsed["results"].items() if "value" in r and q in props}
 		errors = {q: parsed["results"].get(q, {}).get("error") for q in props if q not in values}
 		for q in errors:

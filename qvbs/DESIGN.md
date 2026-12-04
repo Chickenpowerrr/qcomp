@@ -177,6 +177,11 @@ A result with `needs-review` was classified automatically and should be checked 
 
 `scripts/compute_references.py` computes reference results with the Storm command line of the pinned image `qvbs-characteristics:2` (Storm 2.0.0):
 - **What:** for each instance, the properties of its local JANI files that have no reference result yet that is at least as good as the one the run gives. By default these are exact values, `storm --exact`, method `exact`, Gold. With `--sound` they are sound floating-point values, `storm --sound --precision 1e-6 --absolute`, method `interval-float` with absolute precision 10⁻⁶, Silver. The sound run is meant for what Storm cannot check exactly, such as time bounds and steady-state properties of CTMCs. An absolute precision of 10⁻⁶ says little about very small values (rare events); there, exact values are needed.
+- **Symbolic:** with `--symbolic` they are exact values computed with Storm's symbolic engine, `storm --engine dd --ddlib sylvan --exact`: method `exact` (Gold), tool variant `["exact", "dd"]`. It is meant for instances whose state space is too large to build explicitly but small as a BDD. In a test on 2026-12-04, egl.20-8 (6.6·10¹⁴ states) took 38 s and philosophers-mdp.10 (4.3·10⁸ states) 8 s; beb, bluetooth, consensus and csma built quickly but were not solved within 170 s and 3 GB.
+  - Only DTMCs and MDPs, without multi-objective properties: Storm 2.0.0's dd engine checks neither CTMCs nor MAs.
+  - No state limit unless `--max-states` is given (explicit runs skip instances known to have more than 10⁸ states).
+  - Sylvan gets three quarters of `--memory` (its default is 4 GB) and one thread per core.
+  - There is no sound symbolic variant: on MDPs, Storm's dd engine replaces sound methods by plain value iteration ("Selected method is not supported for this solver, switching to value iteration").
 - **Skipped:** models that Storm cannot check from JANI (PTAs, STAs, hybrid models, POMDPs and parametric models).
 - **Multi-objective properties** (since 2026-12-03; before, they were skipped):
   - They are checked with `--multiobjective:precision 1e-6 abs` in both variants, as in the FM 2026 runs.
@@ -186,7 +191,7 @@ A result with `needs-review` was classified automatically and should be checked 
   - A new front is compared with the earlier one (`qvbs_common.fronts_agree`): for weight vectors over the objectives (minimised ones negated), the largest weighted sums of the two fronts may differ by at most the sum of their precisions. A larger difference is reported as a disagreement.
 - **Runs:** each property of an instance gets a Storm run of its own, so `--timeout` and `--memory` are limits per property; building the state space counts towards them. With `--benchexec`, which is the intended use, BenchExec runs it on cores of its own, limits it and measures time and memory (see "Resources and BenchExec" below).
 - **Storage:**
-  - A run that computed a value is stored as a reference run in the model's `results/` folder: `Storm.<exact|sound>[.<sibling>].<parameter values>.<property>.<date>.json` in the QVBS 1 format, with Storm's log beside it.
+  - A run that computed a value is stored as a reference run in the model's `results/` folder: `Storm.<exact|sound|exact-dd>[.<sibling>].<parameter values>.<property>.<date>.json` in the QVBS 1 format, with Storm's log beside it.
   - The run records the machine as seen in the container: CPU, RAM, and the OS of the image and the host kernel. The submitter comes from the Git configuration, or from `--submitter`.
   - Its values go into the instance's `reference-results` with note `compute_references.py`, and the run goes into `runs`.
   - A new value replaces the property's earlier reference result, whatever its source, unless that one is better (see above). A run is deleted once no result names it.
@@ -200,6 +205,7 @@ A result with `needs-review` was classified automatically and should be checked 
 python qvbs/scripts/compute_references.py --models brp --dry-run           # what would be computed
 python qvbs/scripts/compute_references.py --benchexec --timeout 3600 --memory 32g        # exact values (Gold)
 python qvbs/scripts/compute_references.py --sound --benchexec --timeout 3600 --memory 32g  # then sound ones (Silver)
+python qvbs/scripts/compute_references.py --symbolic --benchexec --timeout 3600 --memory 32g  # exact, BDDs (Gold)
 python qvbs/scripts/compute_references.py --older-than 2026-12-10 --benchexec  # everything again with this Storm, resumable
 ```
 

@@ -5,6 +5,8 @@ Needs the 'jsonschema' package (qvbs/scripts/requirements.txt); the tests of cha
 and scipy, as in the Docker image qvbs-characteristics, and are skipped without them.
 """
 
+import contextlib
+import io
 import os
 import shutil
 import sys
@@ -596,6 +598,35 @@ class ReferencesTest(unittest.TestCase):
 			retry_failed=False, variant="exact", timeout=60, memory="1g")
 		self.assertEqual([(j[1], j[2]) for j in cr.jobs_of(model, args, {})], [("m.jani", ["p1"]), ("m.jani", ["p2"]),
 			("m.jani", ["mo"])])
+
+	def test_symbolic(self):
+		import compute_references as cr
+		model = {"id": "m", "formalism": "mdp", "parameters": [], "files": [{"file": "m.jani", "format": "jani",
+			"requires": ["jani"], "properties": ["p", "mo"]}], "properties": [{"name": "p", "type": "prob-reach"},
+			{"name": "mo", "type": "multi-objective"}], "instances": [{"id": "m.1", "parameters": {}, "files": ["m.jani"],
+			"characteristics": [{"states": 10 ** 14}], "reference-results": []}]}
+		# no state limit by default, no multi-objective properties, failures of explicit runs do not count
+		args = cr.argparse.Namespace(instance_set=set(), property_set=set(), max_states=None, older_than=None,
+			retry_failed=False, variant="exact-dd", timeout=60, memory="32g", benchexec=True, cores=2)
+		failed = {"exact": {"m.1:p": {"error": "out of memory (limit 32g)", "timeout": 60, "memory": "32g", "date": "2026-12-03"}}}
+		self.assertEqual([j[2] for j in cr.jobs_of(model, args, failed)], [["p"]])
+		args.max_states = 1e8
+		self.assertEqual(cr.jobs_of(model, args, {}), [])
+		model["formalism"] = "ctmc"  # not supported by the dd engine
+		args.max_states = None
+		self.assertEqual(cr.jobs_of(model, args, {}), [])
+		self.assertEqual(cr.storm_options(args, False), ["--engine", "dd", "--ddlib", "sylvan", "--exact",
+			"--sylvan:maxmem", "24576", "--sylvan:threads", "2", "--timemem"])
+		# Gold like explicit exact runs, recorded as tool variant ["exact", "dd"]
+		inst = model["instances"][0]
+		cr.add_results({"instances": [inst], "runs": []}, inst, "r.json", "exact-dd", "2026-12-04", "storm ...", "2.0.0",
+			{"p": {"num": "1025", "den": "2048", "approx": 1025 / 2048}})
+		self.assertEqual((inst["reference-results"][0]["method"], inst["reference-results"][0]["tool"]["variant"]),
+			("exact", ["exact", "dd"]))
+		self.assertEqual(cr.run_name(model, inst, "m.jani", "exact-dd", ["p"], "2026-12-04"), "Storm.exact-dd.1.p.2026-12-04")
+		# --symbolic and --sound exclude each other
+		with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+			cr.main(["--symbolic", "--sound", "--dry-run"])
 
 	def test_add_results(self):
 		import compute_references as cr
