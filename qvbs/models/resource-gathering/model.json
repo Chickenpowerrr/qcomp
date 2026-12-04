@@ -730,15 +730,21 @@
 				{
 					"property": "expgold",
 					"value": 112032.8394,
-					"method": "iterative-unsound",
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
 					"tool": {
 						"name": "Storm",
-						"version": "1.2.4 (dev)",
-						"command": "storm --jani resource-gathering.jani --janiproperty  --constants B=1000000,GOLD_TO_COLLECT=0,GEM_TO_COLLECT=0 --timemem"
+						"version": "2.0.0",
+						"variant": [
+							"sound"
+						],
+						"command": "storm --jani resource-gathering.jani --janiproperty expgold --constants B=1000000,GOLD_TO_COLLECT=0,GEM_TO_COLLECT=0 --sound --precision 1e-6 --absolute --timemem"
 					},
-					"note": "Storm",
-					"run": "results/Storm.1000000-0-0.2018-11-22.json",
-					"date": "2018-11-22"
+					"date": "2026-12-03",
+					"run": "results/Storm.sound.1000000-0-0.expgold.2026-12-03.json",
+					"note": "compute_references.py"
 				},
 				{
 					"property": "expsteps",
@@ -777,10 +783,6 @@
 	],
 	"runs": [
 		{
-			"file": "results/Storm.1000000-0-0.2018-11-22.json",
-			"instance": "resource-gathering.1000000-0-0"
-		},
-		{
 			"file": "results/Storm.exact.200-15-15.2018-11-22.json",
 			"instance": "resource-gathering.200-15-15"
 		},
@@ -794,6 +796,10 @@
 		},
 		{
 			"file": "results/Storm.exact.1000000-0-0.2018-11-22.json",
+			"instance": "resource-gathering.1000000-0-0"
+		},
+		{
+			"file": "results/Storm.sound.1000000-0-0.expgold.2026-12-03.json",
 			"instance": "resource-gathering.1000000-0-0"
 		}
 	]

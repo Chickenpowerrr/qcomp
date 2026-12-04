@@ -1,0 +1,49 @@
+Storm 2.0.0
+
+Date: Thu Dec  3 16:45:43 2026
+Command line arguments: --jani puddle-world-river.jani --janiproperty pareto --constants Fuel=30 --sound --precision 1e-6 --absolute '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.002s.
+
+Time for model construction: 186.650s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	674061
+Transitions: 	3504875
+Choices: 	1887267
+Reward Models:  (s / Fuel), (puddleScore / Fuel)
+State Labels: 	3 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * (goals[((y * 50) + x)] | (fuel <= 0)) -> 269659 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "pareto": multi(R{"(s / Fuel)"}min=? [F [steps](goals[((y * 50) + x)] | (fuel <= 0))], R{"(puddleScore / Fuel)"}min=? [F [steps](goals[((y * 50) + x)] | (fuel <= 0))]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 4 Halfspaces:
+   (-1.36594e-08,         -1) * x <= -6.81124e-08
+   (         0,         -1) * x <= -4.41942e-08
+   (        -1, -1.13075e-08) * x <= -0.309748
+   (        -1,          0) * x <= -0.309748
+
+Overapproximation of achievable values: Polytope with 3 Halfspaces:
+   (        -1,          0) * x <= -0.309748
+   (         0,         -1) * x <= 8.83883e-08
+   ( -0.722074,  -0.691815) * x <= -0.223661
+
+3 Pareto optimal points found:
+   (0.3097479968, 1.504342436 )
+   (0.3097480138, 6.38814582e-08 )
+   (1.751049748, 4.419417382e-08 )
+
+
+Time for model checking: 17.972s.
+
+Performance statistics:
+  * peak memory usage: 15244MB
+  * CPU time: 193.564s
+  * wallclock time: 204.764s
+WARNING:root:System has swapped during benchmarking. Benchmark results are unreliable!

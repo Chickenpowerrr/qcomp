@@ -133,18 +133,42 @@
 					"value": {
 						"points": [
 							[
-								0.2498974629871955,
-								0.6347324228198801
+								0.2498975086,
+								0.6371600893
 							],
 							[
-								0.3097479461,
-								0.0
+								1.877673748,
+								4.419417382e-08
+							],
+							[
+								0.3097480739,
+								4.745921869e-08
+							],
+							[
+								0.2498975088,
+								0.6347329476
+							],
+							[
+								0.309747997,
+								4.707712311e-07
 							]
 						]
 					},
-					"method": "claimed",
-					"date": "2026-06-22",
-					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"sound"
+						],
+						"command": "storm --jani puddle-world-barto-big.jani --janiproperty pareto --constants Fuel=30 --sound --precision 1e-6 --absolute --multiobjective:precision 1e-6 abs --timemem"
+					},
+					"date": "2026-12-03",
+					"run": "results/Storm.sound.30.pareto.2026-12-03.json",
+					"note": "compute_references.py"
 				}
 			],
 			"characteristics": [
@@ -222,18 +246,42 @@
 					"value": {
 						"points": [
 							[
-								0.1499384696,
-								0.3808394545853222
+								0.1499385228,
+								0.3840549214
 							],
 							[
-								0.2310607519000003,
-								0.0
+								1.922840466,
+								4.419417382e-08
+							],
+							[
+								0.2310609687,
+								4.521922272e-08
+							],
+							[
+								0.1499385238,
+								0.3808396989
+							],
+							[
+								0.2310608052,
+								2.121298548e-07
 							]
 						]
 					},
-					"method": "claimed",
-					"date": "2026-06-22",
-					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"sound"
+						],
+						"command": "storm --jani puddle-world-barto-big.jani --janiproperty pareto --constants Fuel=50 --sound --precision 1e-6 --absolute --multiobjective:precision 1e-6 abs --timemem"
+					},
+					"date": "2026-12-03",
+					"run": "results/Storm.sound.50.pareto.2026-12-03.json",
+					"note": "compute_references.py"
 				}
 			],
 			"characteristics": [
@@ -305,6 +353,16 @@
 			"files": [
 				"puddle-world-barto-big.jani"
 			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.sound.30.pareto.2026-12-03.json",
+			"instance": "puddle-world-barto-big.30"
+		},
+		{
+			"file": "results/Storm.sound.50.pareto.2026-12-03.json",
+			"instance": "puddle-world-barto-big.50"
 		}
 	]
 }

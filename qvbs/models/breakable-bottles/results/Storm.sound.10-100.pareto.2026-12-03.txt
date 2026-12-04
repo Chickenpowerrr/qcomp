@@ -1,0 +1,75 @@
+Storm 2.0.0
+
+Date: Thu Dec  3 16:32:59 2026
+Command line arguments: --jani breakable-bottles.jani --janiproperty pareto --constants 'World=10,Endurance=100' --sound --precision 1e-6 --absolute '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.000s.
+
+Time for model construction: 0.283s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	368523
+Transitions: 	510270
+Choices: 	422862
+Reward Models:  rest, brokenBottles, bottlesDelivered
+State Labels: 	3 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * finished -> 2110 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "pareto": multi(R{"brokenBottles"}min=? [F (finished)], R{"bottlesDelivered"}max=? [F (finished)], R{"rest"}max=? [F (finished)]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 16 Halfspaces:
+   (        -1, 1.76403e-06, 3.4436e-15) * x <= 8.79607e-06
+   (        -1, 1.57389e-06, 3.44355e-15) * x <= 7.8454e-06
+   (         0,          1,   0.988764) * x <= 89
+   ( -0.479608,          1,   0.983375) * x <= 88.5204
+   (        -1, 3.88293e-13,          0) * x <= -2.40559e-08
+   (        -1,  0.0119112, 0.000541418) * x <= 0.0600974
+   (        -1,   0.471726,   0.455189) * x <= 40.9836
+   (        -1,  0.0119048,          0) * x <= 0.0595238
+   (        -1, 3.83453e-12, 1.54887e-13) * x <= -2.40386e-08
+   (         0,          1,          0) * x <= 89
+   (        -1, 1.57389e-06,          0) * x <= 7.84539e-06
+   (        -1, 4.9145e-06,          0) * x <= 2.45484e-05
+   (         0,          0,          1) * x <= 90
+   (         0,          1,          1) * x <= 90
+   (        -1,          0,          0) * x <= -2.40563e-08
+   (        -1, 7.66868e-08, 3.48574e-09) * x <= 3.62862e-07
+
+Overapproximation of achievable values: Polytope with 12 Halfspaces:
+   (        -1,          0,          0) * x <= 7.21688e-08
+   (         0,          1,          0) * x <= 89
+   (         0,          0,          1) * x <= 90
+   (         0,   0.711046,   0.703145) * x <= 63.291
+   (         0,   0.707107,   0.707107) * x <= 63.6396
+   ( -0.323568,   0.674652,   0.663436) * x <= 59.7205
+   ( -0.999935,  0.0113629,          0) * x <= 0.0568146
+   ( -0.999929,  0.0119039, 0.000535007) * x <= 0.0600547
+   (         0,    0.71109,   0.703101) * x <= 63.287
+   ( -0.836323,   0.394515,   0.380685) * x <= 34.2755
+   ( -0.999929,  0.0119104, 0.000541379) * x <= 0.0600933
+   ( -0.999929,  0.0119039,          0) * x <= 0.0595197
+
+9 Pareto optimal points found:
+   (2.405626122e-08, 0.999999966, 88.99999997 )
+   (1.000000024, 88.99999998,           0 )
+   (2.405781439e-08, 4.999997883, -3.626009066e-08 )
+   (2.405626122e-08, 0.9999999662, 88.99999997 )
+   (2.405797119e-08,  4.99999798, 0.9999555649 )
+   (2.405796582e-08, 4.999997979, -4.443511972e-05 )
+   (2.405626122e-08, -2.405626122e-08, 89.99999998 )
+   (2.405626122e-08, 0.9999999662, 88.99999997 )
+   (2.405796927e-08, 4.999997979, 0.9999550356 )
+
+
+Time for model checking: 4.792s.
+
+Performance statistics:
+  * peak memory usage: 272MB
+  * CPU time: 5.031s
+  * wallclock time: 5.078s

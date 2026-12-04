@@ -110,14 +110,34 @@
 					"value": {
 						"points": [
 							[
-								0.3097479287,
-								0.0
+								0.3097479968,
+								1.504342436
+							],
+							[
+								0.3097480138,
+								6.38814582e-08
+							],
+							[
+								1.751049748,
+								4.419417382e-08
 							]
 						]
 					},
-					"method": "claimed",
-					"date": "2026-06-22",
-					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"sound"
+						],
+						"command": "storm --jani puddle-world-river.jani --janiproperty pareto --constants Fuel=30 --sound --precision 1e-6 --absolute --multiobjective:precision 1e-6 abs --timemem"
+					},
+					"date": "2026-12-03",
+					"run": "results/Storm.sound.30.pareto.2026-12-03.json",
+					"note": "compute_references.py"
 				}
 			],
 			"characteristics": [
@@ -242,6 +262,12 @@
 			"files": [
 				"puddle-world-river.jani"
 			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.sound.30.pareto.2026-12-03.json",
+			"instance": "puddle-world-river.30"
 		}
 	]
 }

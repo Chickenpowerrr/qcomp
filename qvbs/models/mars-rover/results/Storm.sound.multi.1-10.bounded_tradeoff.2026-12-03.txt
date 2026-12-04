@@ -1,0 +1,44 @@
+Storm 2.0.0
+
+Date: Thu Dec  3 16:03:09 2026
+Command line arguments: --jani mars-rover.multi.jani --janiproperty bounded_tradeoff --constants 'Unf=1,B=10' --sound --precision 1e-6 --absolute '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.001s.
+
+Time for model construction: 0.009s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	376
+Transitions: 	701
+Choices: 	451
+Reward Models:  value, time, energy
+State Labels: 	3 labels
+   * deadlock -> 1 item(s)
+   * init -> 1 item(s)
+   * done -> 0 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "bounded_tradeoff": multi(Pmax=? [true Urew{"value"}>=50 true], Pmax=? [true U^{rew{"time"}<=90 , rew{"energy"}<=50 }(done)]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 2 Halfspaces:
+   (         1,          0) * x <= 1
+   (         0,          1) * x <= -8.83883e-08
+
+Overapproximation of achievable values: Polytope with 2 Halfspaces:
+   (         1,          0) * x <= 1
+   (         0,          1) * x <= 8.83883e-08
+
+1 Pareto optimal points found:
+   (0.9999999116, -8.838834765e-08 )
+
+
+Time for model checking: 1.641s.
+
+Performance statistics:
+  * peak memory usage: 90MB
+  * CPU time: 1.642s
+  * wallclock time: 1.652s
+WARNING:root:System has swapped during benchmarking. Benchmark results are unreliable!

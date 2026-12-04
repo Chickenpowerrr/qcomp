@@ -1,0 +1,81 @@
+{
+	"file": "../mars-rover.multi.jani",
+	"version": 1,
+	"date": "2026-12-03",
+	"submitter": "Mark van Wijk <mark.vanwijk@utwente.nl>",
+	"log": "Storm.sound.multi.1-20.bounded_tradeoff.2026-12-03.txt",
+	"open-parameter-values": [
+		{
+			"name": "Unf",
+			"value": 1
+		},
+		{
+			"name": "B",
+			"value": 20
+		}
+	],
+	"tool": {
+		"name": "Storm",
+		"version": "2.0.0",
+		"url": "https://www.stormchecker.org",
+		"variant": [
+			"sound"
+		]
+	},
+	"system": {
+		"cpu": "AMD Ryzen 9 7950X3D",
+		"ram": 125,
+		"os": "Ubuntu 26.10 (Docker image qvbs-characteristics:2) on Linux 5.15.0-204-generic"
+	},
+	"command": "storm --jani mars-rover.multi.jani --janiproperty bounded_tradeoff --constants Unf=1,B=20 --sound --precision 1e-6 --absolute --multiobjective:precision 1e-6 abs --timemem",
+	"time": 30.315,
+	"memory": 252706816,
+	"property-times": [
+		{
+			"name": "bounded_tradeoff",
+			"time": 30.272
+		}
+	],
+	"data": [
+		{
+			"group": "State space exploration",
+			"values": [
+				{
+					"name": "time",
+					"value": 0.012,
+					"unit": "s"
+				},
+				{
+					"name": "states",
+					"value": 751
+				},
+				{
+					"name": "transitions",
+					"value": 1401
+				},
+				{
+					"name": "choices",
+					"value": 901
+				}
+			]
+		},
+		{
+			"property": "bounded_tradeoff",
+			"value": {
+				"points": [
+					[
+						0.9999999116,
+						-8.838834765e-08
+					]
+				]
+			},
+			"values": [
+				{
+					"name": "time",
+					"value": 30.272,
+					"unit": "s"
+				}
+			]
+		}
+	]
+}

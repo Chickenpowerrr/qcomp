@@ -1,0 +1,71 @@
+Storm 2.0.0
+
+Date: Thu Dec  3 17:23:21 2026
+Command line arguments: --jani care-home.multi.jani --janiproperty social --constants 'Unf=1,B=160' --sound --precision 1e-6 --absolute '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.003s.
+
+Time for model construction: 13.780s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	3408977
+Transitions: 	7252749
+Choices: 	6576217
+Reward Models:  time, interaction
+State Labels: 	2 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "social": multi(R{"time"}min=? [C], R{"interaction"}max=? [C]) ...
+WARN  (StandardPcaaWeightVectorChecker.cpp:45): There might be infinite reward for some scheduler. Multi-objective model checking restricts to schedulers that yield finite reward for all objectives. Be aware that solutions yielding infinite reward are discarded.
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 10 Halfspaces:
+   (-0.0512821,          1) * x <= -2.70892
+   (-0.0521173,          1) * x <= -2.7927
+   (-0.0509351,          1) * x <= -2.67047
+   (-0.0516129,          1) * x <= -2.74236
+   (-0.0666667,          1) * x <= -3.99733
+   (-4.0942e-05,          1) * x <= 3.99464
+   (-0.0588235,          1) * x <= -3.40941
+   (-9.70742e-14,          1) * x <= 4
+   (         0,          1) * x <= 4
+   (        -1,          0) * x <= -59.96
+
+Overapproximation of achievable values: Polytope with 13 Halfspaces:
+   (        -1,          0) * x <= -59.96
+   (         0,          1) * x <= 4
+   (-0.0220295,   0.999757) * x <= 1.11404
+   (-0.0562488,   0.998417) * x <= -3.17581
+   (-0.0623783,   0.998053) * x <= -3.67782
+   ( -0.058722,   0.998274) * x <= -3.40353
+   (-0.0512148,   0.998688) * x <= -2.70537
+   (-0.0515824,   0.998669) * x <= -2.74252
+   (-0.0520466,   0.998645) * x <= -2.78892
+   (-0.0512518,   0.998686) * x <= -2.70911
+   ( -0.066519,   0.997785) * x <= -3.98848
+   (-0.0515443,   0.998671) * x <= -2.73871
+   (-0.0508692,   0.998705) * x <= -2.66701
+
+9 Pareto optimal points found:
+   (241.4902539, 3.999999956 )
+   (130.9600009, 3.999999956 )
+   (91.96000075, 1.999999956 )
+   (99.81920085, 2.409599956 )
+   ( 130.960002, 3.999999956 )
+   (101.0592009, 2.473599956 )
+   (59.96000004,           0 )
+   (74.96000066, 0.9999999557 )
+   (110.8560009, 2.975999956 )
+
+
+Time for model checking: 541.959s.
+
+Performance statistics:
+  * peak memory usage: 2332MB
+  * CPU time: 541.007s
+  * wallclock time: 555.930s
+WARNING:root:System has swapped during benchmarking. Benchmark results are unreliable!

@@ -174,18 +174,38 @@
 					"value": {
 						"points": [
 							[
-								0.6602222,
-								0.019999997585068763
+								0.6602222664,
+								0.02000004419
 							],
 							[
-								0.8424219744000008,
-								0.0
+								0.8424226273,
+								4.445962441e-08
+							],
+							[
+								0.8424248345,
+								4.420049982e-08
+							],
+							[
+								1.842222266,
+								4.419417382e-08
 							]
 						]
 					},
-					"method": "claimed",
-					"date": "2026-06-22",
-					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"sound"
+						],
+						"command": "storm --jani puddle-world-tiny.jani --janiproperty pareto --constants Fuel=5 --sound --precision 1e-6 --absolute --multiobjective:precision 1e-6 abs --timemem"
+					},
+					"date": "2026-12-03",
+					"run": "results/Storm.sound.5.pareto.2026-12-03.json",
+					"note": "compute_references.py"
 				}
 			],
 			"characteristics": [
@@ -264,22 +284,46 @@
 					"value": {
 						"points": [
 							[
-								0.33111110360000007,
-								0.020000005177531532
+								0.3311111553,
+								0.02000004419
 							],
 							[
-								0.34001114350611705,
-								0.009999994853830074
+								0.5403129984,
+								4.424921469e-08
 							],
 							[
-								0.5403116839,
-								0.0
+								1.921111155,
+								4.419417382e-08
+							],
+							[
+								0.5403156258,
+								4.419766992e-08
+							],
+							[
+								0.3400115755,
+								0.0100000444
+							],
+							[
+								0.3400111703,
+								0.01000006647
 							]
 						]
 					},
-					"method": "claimed",
-					"date": "2026-06-22",
-					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"sound"
+						],
+						"command": "storm --jani puddle-world-tiny.jani --janiproperty pareto --constants Fuel=10 --sound --precision 1e-6 --absolute --multiobjective:precision 1e-6 abs --timemem"
+					},
+					"date": "2026-12-03",
+					"run": "results/Storm.sound.10.pareto.2026-12-03.json",
+					"note": "compute_references.py"
 				}
 			],
 			"characteristics": [
@@ -358,26 +402,46 @@
 					"value": {
 						"points": [
 							[
-								0.03311111109999987,
-								0.0020000000136031204
+								0.03511120999,
+								0.001000049404
 							],
 							[
-								0.035111111665079076,
-								0.0009999999841586726
+								0.09799728626,
+								4.419419686e-08
 							],
 							[
-								0.09789847851444156,
-								5.136255931681433e-08
+								1.992111155,
+								4.419417382e-08
 							],
 							[
-								0.09794878829994824,
-								0.0
+								0.09795677753,
+								4.419976132e-08
+							],
+							[
+								0.03311115531,
+								0.002000044194
+							],
+							[
+								0.09795677574,
+								4.419976852e-08
 							]
 						]
 					},
-					"method": "claimed",
-					"date": "2026-06-22",
-					"note": "Reference Pareto front of the multi-objective SMC paper (https://doi.org/10.5281/zenodo.19660159), from insight into the model or from probabilistic model checking."
+					"method": "interval-float",
+					"precision": {
+						"absolute": 1e-06
+					},
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"sound"
+						],
+						"command": "storm --jani puddle-world-tiny.jani --janiproperty pareto --constants Fuel=100 --sound --precision 1e-6 --absolute --multiobjective:precision 1e-6 abs --timemem"
+					},
+					"date": "2026-12-03",
+					"run": "results/Storm.sound.100.pareto.2026-12-03.json",
+					"note": "compute_references.py"
 				}
 			],
 			"characteristics": [
@@ -440,6 +504,20 @@
 					"mean-distance": 14.2504
 				}
 			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.sound.10.pareto.2026-12-03.json",
+			"instance": "puddle-world-tiny.10"
+		},
+		{
+			"file": "results/Storm.sound.100.pareto.2026-12-03.json",
+			"instance": "puddle-world-tiny.100"
+		},
+		{
+			"file": "results/Storm.sound.5.pareto.2026-12-03.json",
+			"instance": "puddle-world-tiny.5"
 		}
 	]
 }

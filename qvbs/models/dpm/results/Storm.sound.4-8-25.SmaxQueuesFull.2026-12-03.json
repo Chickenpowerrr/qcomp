@@ -1,0 +1,78 @@
+{
+	"file": "../dpm.jani",
+	"version": 2,
+	"date": "2026-12-03",
+	"submitter": "Mark van Wijk <mark.vanwijk@utwente.nl>",
+	"log": "Storm.sound.4-8-25.SmaxQueuesFull.2026-12-03.txt",
+	"open-parameter-values": [
+		{
+			"name": "N",
+			"value": 4
+		},
+		{
+			"name": "C",
+			"value": 8
+		},
+		{
+			"name": "TIME_BOUND",
+			"value": 25
+		}
+	],
+	"tool": {
+		"name": "Storm",
+		"version": "2.0.0",
+		"url": "https://www.stormchecker.org",
+		"variant": [
+			"sound"
+		]
+	},
+	"system": {
+		"cpu": "AMD Ryzen 9 7950X3D",
+		"ram": 125,
+		"os": "Ubuntu 26.10 (Docker image qvbs-characteristics:2) on Linux 5.15.0-204-generic"
+	},
+	"command": "storm --jani dpm.jani --janiproperty SmaxQueuesFull --constants N=4,C=8,TIME_BOUND=25 --sound --precision 1e-6 --absolute --timemem",
+	"time": 6.71,
+	"memory": 248512512,
+	"property-times": [
+		{
+			"name": "SmaxQueuesFull",
+			"time": 6.149
+		}
+	],
+	"data": [
+		{
+			"group": "State space exploration",
+			"values": [
+				{
+					"name": "time",
+					"value": 0.501,
+					"unit": "s"
+				},
+				{
+					"name": "states",
+					"value": 356481
+				},
+				{
+					"name": "transitions",
+					"value": 681372
+				},
+				{
+					"name": "choices",
+					"value": 418932
+				}
+			]
+		},
+		{
+			"property": "SmaxQueuesFull",
+			"value": 0.9999997508,
+			"values": [
+				{
+					"name": "time",
+					"value": 6.149,
+					"unit": "s"
+				}
+			]
+		}
+	]
+}

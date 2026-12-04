@@ -1,0 +1,60 @@
+Storm 2.0.0
+
+Date: Thu Dec  3 16:03:13 2026
+Command line arguments: --jani breakable-bottles.jani --janiproperty pareto --constants 'World=5,Endurance=10' --sound --precision 1e-6 --absolute '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.000s.
+
+Time for model construction: 0.009s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	1163
+Transitions: 	1550
+Choices: 	1367
+Reward Models:  rest, brokenBottles, bottlesDelivered
+State Labels: 	3 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * finished -> 100 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "pareto": multi(R{"brokenBottles"}min=? [F (finished)], R{"bottlesDelivered"}max=? [F (finished)], R{"rest"}max=? [F (finished)]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 8 Halfspaces:
+   ( -0.168983,          1,    0.85388) * x <= 4.41552
+   (         0,          0,          1) * x <= 5
+   (        -1,   0.709599,   0.495904) * x <= 2.69321
+   (        -1,          0,          0) * x <= -2.40563e-08
+   (        -1,   0.142854,          0) * x <= 0.142854
+   (         0,          1,   0.875003) * x <= 4.50001
+   (         0,          1,          1) * x <= 5
+   (         0,          1,          0) * x <= 4.50001
+
+Overapproximation of achievable values: Polytope with 8 Halfspaces:
+   (        -1,          0,          0) * x <= 7.21688e-08
+   (         0,          1,          0) * x <= 4.50001
+   (         0,          0,          1) * x <= 5
+   (         0,   0.743293,   0.668966) * x <= 3.41916
+   (  -0.98995,   0.141418,          0) * x <= 0.141418
+   (         0,   0.707107,   0.707107) * x <= 3.53553
+   (  -0.12746,   0.754279,   0.644063) * x <= 3.33053
+   (         0,   0.752576,   0.658506) * x <= 3.3866
+
+5 Pareto optimal points found:
+   (2.405626122e-08, -2.405626122e-08, 4.999999976 )
+   (2.405626122e-08, 0.999999968, 3.999999963 )
+   (2.405626122e-08, 0.999999966, 3.999999966 )
+   (0.4999900241, 4.500009976,           0 )
+   (2.405626122e-08, 0.9999999676, 3.999999964 )
+
+
+Time for model checking: 0.190s.
+
+Performance statistics:
+  * peak memory usage: 75MB
+  * CPU time: 0.064s
+  * wallclock time: 0.200s
+WARNING:root:System has swapped during benchmarking. Benchmark results are unreliable!

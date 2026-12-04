@@ -1,0 +1,59 @@
+Storm 2.0.0
+
+Date: Thu Dec  3 16:23:56 2026
+Command line arguments: --jani puddle-world-tiny.jani --janiproperty pareto --constants Fuel=100 --sound --precision 1e-6 --absolute '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.000s.
+
+Time for model construction: 0.959s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	130774
+Transitions: 	929754
+Choices: 	473194
+Reward Models:  (s / Fuel), (puddleScore / Fuel)
+State Labels: 	3 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * (goals[((y * 5) + x)] | (fuel <= 0)) -> 16634 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "pareto": multi(R{"(s / Fuel)"}min=? [F [steps](goals[((y * 5) + x)] | (fuel <= 0))], R{"(puddleScore / Fuel)"}min=? [F [steps](goals[((y * 5) + x)] | (fuel <= 0))]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 7 Halfspaces:
+   (-4.02517e-06,         -1) * x <= -4.38492e-07
+   (         0,         -1) * x <= -4.41942e-08
+   (-1.21596e-14,         -1) * x <= -4.41942e-08
+   (-0.0159121,         -1) * x <= -0.00155874
+   ( -0.499984,         -1) * x <= -0.0185551
+   (-1.37365e-07,         -1) * x <= -5.76555e-08
+   (        -1,          0) * x <= -0.0331112
+
+Overapproximation of achievable values: Polytope with 7 Halfspaces:
+   (        -1,          0) * x <= -0.033111
+   (         0,         -1) * x <= 8.83883e-08
+   (-0.00102093,  -0.999999) * x <= -9.99156e-05
+   (-0.0308086,  -0.999525) * x <= -0.00208116
+   (-0.0159001,  -0.999874) * x <= -0.00155739
+   (-0.0159103,  -0.999873) * x <= -0.00155839
+   ( -0.446965,  -0.894551) * x <= -0.0165879
+
+6 Pareto optimal points found:
+   (0.03511120999, 0.001000049404 )
+   (0.09799728626, 4.419419686e-08 )
+   (1.992111155, 4.419417382e-08 )
+   (0.09795677753, 4.419976132e-08 )
+   (0.03311115531, 0.002000044194 )
+   (0.09795677574, 4.419976852e-08 )
+
+
+Time for model checking: 1.295s.
+
+Performance statistics:
+  * peak memory usage: 223MB
+  * CPU time: 2.168s
+  * wallclock time: 2.257s
+WARNING:root:System has swapped during benchmarking. Benchmark results are unreliable!

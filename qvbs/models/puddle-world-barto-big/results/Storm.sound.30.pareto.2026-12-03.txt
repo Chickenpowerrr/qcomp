@@ -1,0 +1,54 @@
+Storm 2.0.0
+
+Date: Thu Dec  3 16:33:36 2026
+Command line arguments: --jani puddle-world-barto-big.jani --janiproperty pareto --constants Fuel=30 --sound --precision 1e-6 --absolute '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.001s.
+
+Time for model construction: 41.327s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	411150
+Transitions: 	2180715
+Choices: 	1169535
+Reward Models:  (s / Fuel), (puddleScore / Fuel)
+State Labels: 	3 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * (goals[((y * 30) + x)] | (fuel <= 0)) -> 158355 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "pareto": multi(R{"(s / Fuel)"}min=? [F [steps](goals[((y * 30) + x)] | (fuel <= 0))], R{"(puddleScore / Fuel)"}min=? [F [steps](goals[((y * 30) + x)] | (fuel <= 0))]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 6 Halfspaces:
+   (        -1, -0.0942925) * x <= -0.309748
+   (        -1,  -0.181558) * x <= -0.309748
+   (        -1, -8.01539e-08) * x <= -0.249898
+   (         0,         -1) * x <= -4.41942e-08
+   (-2.0824e-09,         -1) * x <= -4.81042e-08
+   (        -1,          0) * x <= -0.249898
+
+Overapproximation of achievable values: Polytope with 5 Halfspaces:
+   (        -1,          0) * x <= -0.249897
+   (         0,         -1) * x <= 8.83883e-08
+   ( -0.364501,  -0.931203) * x <= -0.112903
+   ( -0.995617, -0.0935216) * x <= -0.308163
+   ( -0.995584, -0.0938761) * x <= -0.30838
+
+5 Pareto optimal points found:
+   (0.2498975086, 0.6371600893 )
+   (1.877673748, 4.419417382e-08 )
+   (0.3097480739, 4.745921869e-08 )
+   (0.2498975088, 0.6347329476 )
+   (0.309747997, 4.707712311e-07 )
+
+
+Time for model checking: 4.000s.
+
+Performance statistics:
+  * peak memory usage: 6628MB
+  * CPU time: 42.652s
+  * wallclock time: 45.336s
