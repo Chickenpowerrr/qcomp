@@ -747,6 +747,8 @@ function readFilters() {
 }
 
 function writeFilters() {
+	// The preset chosen last is not part of the link, but survives a reload of this tab (for "Back to …").
+	try { if (S.appliedPreset) sessionStorage.setItem(APPLIED_KEY, S.appliedPreset); else sessionStorage.removeItem(APPLIED_KEY); } catch (e) { /* storage blocked */ }
 	const F = S.filters, p = new URLSearchParams();
 	if (S.view !== "models") p.set("view", S.view);
 	if (F.q) p.set("q", F.q);
@@ -756,7 +758,7 @@ function writeFilters() {
 		if (r.minText) p.set("min." + k, r.minText);
 		if (r.maxText) p.set("max." + k, r.maxText);
 	}
-	if (S.sort.key !== "name" || S.sort.dir !== 1) p.set("sort", (S.sort.dir < 0 ? "-" : "") + S.sort.key);
+	if (S.view === "models" && (S.sort.key !== "name" || S.sort.dir !== 1)) p.set("sort", (S.sort.dir < 0 ? "-" : "") + S.sort.key);
 	if (S.view === "instances") {
 		if (S.cols.join(",") !== DEFAULT_COLS.join(",")) p.set("cols", S.cols.join(","));
 		if (S.isort.key !== "id" || S.isort.dir !== 1) p.set("isort", (S.isort.dir < 0 ? "-" : "") + S.isort.key);
@@ -993,6 +995,17 @@ function closeToolbarPopups(except) {
 }
 document.addEventListener("click", e => closeToolbarPopups(e.target.closest(".toolbar details")));
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeToolbarPopups(null); });
+// Sortable headers sort with Enter or Space too; the table is redrawn, so focus moves to the same header in the new one.
+document.addEventListener("keydown", e => {
+	const th = e.target.closest && e.target.closest("th.sortable");
+	if (!th || (e.key !== "Enter" && e.key !== " ")) return;
+	e.preventDefault();
+	const attr = ["data-sort", "data-isort", "data-isort-model"].find(a => th.hasAttribute(a));
+	const table = th.closest("table"), tableId = table && table.id;
+	th.click();
+	const again = (tableId && document.getElementById(tableId) || document).querySelector(`th[${attr}="${CSS.escape(th.getAttribute(attr))}"]`);
+	if (again) again.focus();
+});
 
 function onOverviewClick(e) {
 	if (e.target.closest("[data-tool-settings]")) return openToolSettings();
@@ -1262,7 +1275,7 @@ function renderInstanceTable() {
 		const c = typeof x === "string" ? x.localeCompare(y, undefined, { numeric: true }) : x - y;
 		return (c || a.id.localeCompare(b.id, undefined, { numeric: true })) * dir;
 	});
-	const th = (k, label, cls = "", title = "") => `<th class="sortable ${cls}" data-isort="${k}"${title ? ` title="${esc(title)}"` : ""}${key === k ? ` aria-sort="${dir > 0 ? "ascending" : "descending"}"` : ""} scope="col">${label}</th>`;
+	const th = (k, label, cls = "", title = "") => `<th tabindex="0" class="sortable ${cls}" data-isort="${k}"${title ? ` title="${esc(title)}"` : ""}${key === k ? ` aria-sort="${dir > 0 ? "ascending" : "descending"}"` : ""} scope="col">${label}</th>`;
 	const visible = new Set(visibleStatFields().map(f => f.key));
 	const cols = S.cols.filter(k => visible.has(k)).map(k => STAT_BY_KEY[k]);
 	const cell = (f, i) => statApplies(f, i.formalism)
@@ -1294,7 +1307,7 @@ function renderTable() {
 		const x = sortValue(a, key), y = sortValue(b, key);
 		return (x < y ? -1 : x > y ? 1 : a.id.localeCompare(b.id)) * dir;
 	});
-	const th = (k, label, cls = "") => `<th class="sortable ${cls}" data-sort="${k}"${key === k ? ` aria-sort="${dir > 0 ? "ascending" : "descending"}"` : ""} scope="col">${label}</th>`;
+	const th = (k, label, cls = "") => `<th tabindex="0" class="sortable ${cls}" data-sort="${k}"${key === k ? ` aria-sort="${dir > 0 ? "ascending" : "descending"}"` : ""} scope="col">${label}</th>`;
 	const tagsOf = groups => groups.filter(g => kindOf(g) === "challenge" && !groups.some(o => S.groupById[o] && S.groupById[o].parent === g))
 		.map(g => `<button type="button" class="tag" data-facet="g" data-value="${esc(g)}" title="${esc(kindOf(g))}: filter by this group">${esc(groupName(g))}</button>`).join("");
 	const ptypeHtml = counts => Object.keys(PTYPES).filter(t => counts[t]).map(t => `<span class="ptype" title="${esc(PTYPES[t])}">${counts[t] > 1 ? counts[t] + "×" : ""}${t}</span>`).join("");
@@ -1317,7 +1330,26 @@ function renderTable() {
 		if (!byFamily.has(f)) { const b = { family: f, label: f.slice(f.indexOf(":") + 1), models: [] }; byFamily.set(f, b); blocks.push(b); }
 		byFamily.get(f).models.push(m);
 	}
-	if (key === "name") blocks.sort((a, b) => a.label.localeCompare(b.label) * dir);
+	// A family row shows its members' totals (states: the largest), so it is sorted by those; by type and original it keeps its first member's place.
+	const blockValue = b => {
+		if (b.models.length === 1) return sortValue(b.models[0], key);
+		const ms = b.models, total = f => ms.reduce((n, m) => n + f(m), 0);
+		switch (key) {
+			case "name": return b.label.toLowerCase();
+			case "instances": return total(m => m._insts.length);
+			case "states": return Math.max(...ms.map(m => sortValue(m, "states")));
+			case "props": return total(m => m.properties.length);
+			case "refs": return total(m => m._refs);
+			default: return null;
+		}
+	};
+	if (key !== "type" && key !== "language") {
+		const value = new Map(blocks.map(b => [b, blockValue(b)]));
+		blocks.sort((a, b) => {
+			const x = value.get(a), y = value.get(b);
+			return (x < y ? -1 : x > y ? 1 : a.label.localeCompare(b.label)) * dir;
+		});
+	}
 	const body = blocks.map(b => {
 		if (!b.family || b.models.length === 1) return modelRow(b.models[0]);
 		const ms = b.models, open = S.openFamilies.has(b.family);
@@ -1377,7 +1409,10 @@ async function renderModel(id, params = new URLSearchParams()) {
 	});
 	app().querySelector("#instances").addEventListener("keydown", e => {
 		const row = e.target.closest(".instance-row");
-		if (row && !e.target.closest("button") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggleInstance(row, m, full); }
+		if (!row || e.target.closest("a, button, input, select, textarea") || (e.key !== "Enter" && e.key !== " ")) return; // links in the row (e.g. UMB downloads) keep their own keys
+		e.preventDefault();
+		toggleInstance(row, m, full);
+		setInstanceHash(m, row.getAttribute("aria-expanded") === "true" ? row.dataset.id : null);
 	});
 	const filesTable = app().querySelector("#files");
 	if (filesTable) filesTable.addEventListener("click", e => {
@@ -1578,7 +1613,7 @@ function generationHtml(m, f) {
 
 function instancesTable(m, full) {
 	const props = full.properties.map(p => p.name);
-	const head = `<tr><th class="sortable" data-isort-model="id" scope="col">Instance</th><th>Parameters</th><th class="sortable num" data-isort-model="states" scope="col" title="Sort by the number of states">States</th>${props.map(p => `<th>${esc(p)}</th>`).join("")}</tr>`;
+	const head = `<tr><th tabindex="0" class="sortable" data-isort-model="id" scope="col">Instance</th><th>Parameters</th><th tabindex="0" class="sortable num" data-isort-model="states" scope="col" title="Sort by the number of states">States</th>${props.map(p => `<th>${esc(p)}</th>`).join("")}</tr>`;
 	const body = m._insts.map(inst => {
 		const cells = props.map(name => {
 			const p = inst.properties.find(x => x.name === name);
@@ -1793,6 +1828,7 @@ async function init() {
 		return;
 	}
 	readFilters();
+	try { const id = sessionStorage.getItem(APPLIED_KEY); if (id && presetById(id)) S.appliedPreset = id; } catch (e) { /* storage blocked */ }
 	writeFilters();  // the link in its current form: options the site no longer knows (e.g. medalui) are dropped
 	app().addEventListener("click", onOverviewClick);
 	window.addEventListener("hashchange", route);

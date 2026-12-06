@@ -11,6 +11,7 @@
  * (localStorage, key qvbs.presets), listed above the built-in ones. Uses the globals of app.js (S, PROP_FILTER, esc, refresh, ...). */
 
 const PRESET_KEY = "qvbs.presets";
+const APPLIED_KEY = "qvbs.appliedPreset";  // sessionStorage: the preset chosen last in this tab
 let PD = null; // state of the open preset dialog
 
 /* ------------------------------------------------------------ presets */

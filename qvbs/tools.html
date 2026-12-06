@@ -54,7 +54,8 @@ cat = json.load(open("qvbs/catalogue.json", encoding="utf-8"))
 mine = {"jani", "jani:derived-operators", "umb"}            <span class="c"># what my tool reads</span>
 for inst in cat["instances"]:
 	for p in inst["properties"]:
-		f = next((f for f in inst["files"] if set(f["requires"]) &lt;= mine and p["name"] in f["properties"]), None)
+		f = next((f for f in inst["files"]
+		          if set(f["requires"]) &lt;= mine and p["name"] in f["properties"]), None)
 		ref = p.get("reference")
 		if f is None or ref is None or ref["medal"] == "none":
 			continue                                        <span class="c"># no readable file, or no reference result</span>
@@ -62,7 +63,7 @@ for inst in cat["instances"]:
 		<span class="c"># setting the constants inst.get("open-parameters", {}); UMB files take their</span>
 		<span class="c"># properties from f["property-files"]</span>
 		expected = ref["value"]                             <span class="c"># see "Reference values" below</span></code></pre>
-		<p>Paths are relative to the <code>qvbs/</code> folder of the repository (or of the website). With the tool support above, this finds 673 property–instance pairs with a reference result.</p>
+		<p>Paths are relative to the <code>qvbs/</code> folder of the repository (or of the website). With the tool support above, this finds 1056 property–instance pairs with a reference result.</p>
 
 		<h2 id="catalogue">What is in the catalogue</h2>
 		<p>The top level has <code>qvbs-schema</code> (the format version, currently <code>catalogue/2</code>), <code>qvbs-version</code>, the group <code>kinds</code> and <code>groups</code>, the <code>models</code> and the <code>instances</code>. An instance looks like this (shortened):</p>

@@ -13,6 +13,7 @@ Exit code 0 if there are no errors (warnings are allowed).
 
 import argparse
 import os
+import re
 import sys
 import urllib.request
 
@@ -375,7 +376,24 @@ class Checker:
 				with open(cat_path, encoding="utf-8") as f:
 					if f.read() != dump_json(build_catalogue.build(self.root)):
 						self.error("catalogue.json", "out of date; run scripts/build_catalogue.py")
+					self.check_quick_start(cat)
 		return len(mids)
+
+	def check_quick_start(self, cat):
+		"""tools.html states how many property-instance pairs its quick-start snippet finds; that number must stay current."""
+		path = os.path.join(self.root, "tools.html")
+		if not os.path.exists(path):
+			return
+		with open(path, encoding="utf-8") as f:
+			m = re.search(r"this finds (\d+) property", f.read())
+		if not m:
+			return
+		mine = {"jani", "jani:derived-operators", "umb"}  # as in the snippet
+		n = sum(1 for inst in cat["instances"] for p in inst["properties"]
+			if p.get("reference") and p["reference"]["medal"] != "none"
+			and any(set(f["requires"]) <= mine and p["name"] in f["properties"] for f in inst["files"]))
+		if n != int(m.group(1)):
+			self.warn("tools.html", "the quick start says it finds %s property-instance pairs, but it finds %d" % (m.group(1), n))
 
 
 def main(argv=None):
