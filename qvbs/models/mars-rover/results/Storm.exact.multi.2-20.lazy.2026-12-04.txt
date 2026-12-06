@@ -1,0 +1,42 @@
+Storm 2.0.0
+
+Date: Fri Dec  4 17:11:32 2026
+Command line arguments: --jani mars-rover.multi.jani --janiproperty lazy --constants 'Unf=2,B=20' --exact '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.001s.
+
+Time for model construction: 51.302s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	1376194
+Transitions: 	2580362
+Choices: 	1720242
+Reward Models:  time, energy
+State Labels: 	2 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "lazy": multi(R{"time"}min=? [C], R{"energy"}min=? [C]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 2 Halfspaces:
+   (        -1,          0) * x <= 0
+   (         0,         -1) * x <= 0
+
+Overapproximation of achievable values: Polytope with 2 Halfspaces:
+   (        -1,          0) * x <= 0
+   (         0,         -1) * x <= 0
+
+1 Pareto optimal points found:
+   (                   0,                    0 ) approx.    (          0,           0 )
+
+
+Time for model checking: 19.954s.
+
+Performance statistics:
+  * peak memory usage: 3999MB
+  * CPU time: 70.110s
+  * wallclock time: 72.052s

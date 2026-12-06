@@ -1,0 +1,51 @@
+Storm 2.0.0
+
+Date: Fri Dec  4 15:55:10 2026
+Command line arguments: --jani team-formation.4.jani --janiproperty tradeoff_finish1_teamsize --exact '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.009s.
+
+Time for model construction: 8.455s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	96665
+Transitions: 	116464
+Choices: 	115289
+Reward Models:  w_1_total
+State Labels: 	3 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * (((!((t1_r3 = 1)) | (m3_t1 = 1)) & (!((t1_r1 = 1)) | ((m1_t1 = 1) | (m4_t1 = 1)))) & ((!((t1_r2 = 1)) | (m2_t1 = 1)) & (status = 6))) -> 4872 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "tradeoff_finish1_teamsize": multi(Pmax=? [F (((!((t1_r3 = 1)) | (m3_t1 = 1)) & (!((t1_r1 = 1)) | ((m1_t1 = 1) | (m4_t1 = 1)))) & ((!((t1_r2 = 1)) | (m2_t1 = 1)) & (status = 6)))], R{"w_1_total"}max=? [C]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 4 Halfspaces:
+   (         1,          1) * x <= 165/49
+   (         0,          1) * x <= 125/49
+   (         1,        1/2) * x <= 106/49
+   (         1,          0) * x <= 1
+
+Overapproximation of achievable values: Polytope with 6 Halfspaces:
+   (         1,          0) * x <= 1
+   (         0,          1) * x <= 125/49
+   (     66/91,      64/91) * x <= 1522/637
+   (       4/5,        2/5) * x <= 424/245
+   (     42/67,      52/67) * x <= 8180/3283
+   (       2/3,        2/3) * x <= 110/49
+
+3 Pareto optimal points found:
+   (                   1,               114/49 ) approx.    (          1, 2.326530612 )
+   (               47/49,               118/49 ) approx.    (0.9591836735, 2.408163265 )
+   (               40/49,               125/49 ) approx.    (0.8163265306, 2.551020408 )
+
+
+Time for model checking: 1.055s.
+
+Performance statistics:
+  * peak memory usage: 230MB
+  * CPU time: 9.448s
+  * wallclock time: 9.552s

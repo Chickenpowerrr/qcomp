@@ -1,0 +1,52 @@
+Storm 2.0.0
+
+Date: Fri Dec  4 16:31:58 2026
+Command line arguments: --jani firewire.true.multi.jani --janiproperty multi_neg --constants 'delay=3,deadline=400' --exact '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.002s.
+
+Time for model construction: 4.130s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	430537
+Transitions: 	586224
+Choices: 	577318
+Reward Models:  time_sending, time
+State Labels: 	4 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * done -> 652 item(s)
+   * ((((s1 = 8) & (s2 = 7)) | ((s1 = 7) & (s2 = 8))) & (t <= 400)) -> 650 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "multi_neg": multi(R{"time"}max=? [F "done"], Pmin=? [F ((((s1 = 8) & (s2 = 7)) | ((s1 = 7) & (s2 = 8))) & (t <= 400))], R{"time_sending"}max=? [F "done"]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 4 Halfspaces:
+   (         1,          0,          0) * x <= 299
+   (         1,          0,        1/4) * x <= 1211/4
+   (         0,          0,          1) * x <= 18
+   (         0,         -1,          0) * x <= -25/32
+
+Overapproximation of achievable values: Polytope with 7 Halfspaces:
+   (         1,          0,          0) * x <= 299
+   (         0,         -1,          0) * x <= -25/32
+   (         0,          0,          1) * x <= 18
+   (         0, -6144/6145,     2/6145) * x <= -4764/6145
+   ( 1024/1689,          0,  4030/5067) * x <= 329588/1689
+   (     32/33,          0,       2/33) * x <= 9598/33
+   (       8/9,          0,        2/9) * x <= 2422/9
+
+2 Pareto optimal points found:
+   (              1193/4,                25/32,                   18 ) approx.    (     298.25,     0.78125,          18 )
+   (                 299,                25/32,                   15 ) approx.    (        299,     0.78125,          15 )
+
+
+Time for model checking: 16.229s.
+
+Performance statistics:
+  * peak memory usage: 1494MB
+  * CPU time: 20.069s
+  * wallclock time: 20.544s

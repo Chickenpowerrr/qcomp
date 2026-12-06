@@ -1,0 +1,51 @@
+Storm 2.0.0
+
+Date: Fri Dec  4 16:52:24 2026
+Command line arguments: --jani team-formation.5.jani --janiproperty tradeoff_finish1_teamsize --exact '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.022s.
+
+Time for model construction: 101.642s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	907993
+Transitions: 	1084752
+Choices: 	1078873
+Reward Models:  w_1_total
+State Labels: 	3 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * (((!((t1_r3 = 1)) | (m3_t1 = 1)) & (!((t1_r1 = 1)) | ((m1_t1 = 1) | (m4_t1 = 1)))) & ((!((t1_r2 = 1)) | ((m2_t1 = 1) | (m5_t1 = 1))) & (status = 7))) -> 52200 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "tradeoff_finish1_teamsize": multi(Pmax=? [F (((!((t1_r3 = 1)) | (m3_t1 = 1)) & (!((t1_r1 = 1)) | ((m1_t1 = 1) | (m4_t1 = 1)))) & ((!((t1_r2 = 1)) | ((m2_t1 = 1) | (m5_t1 = 1))) & (status = 7)))], R{"w_1_total"}max=? [C]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 4 Halfspaces:
+   (         1,          1) * x <= 186/49
+   (         1,        1/2) * x <= 117/49
+   (         0,          1) * x <= 142/49
+   (         1,          0) * x <= 1
+
+Overapproximation of achievable values: Polytope with 6 Halfspaces:
+   (         1,          0) * x <= 1
+   (         0,          1) * x <= 142/49
+   (     30/43,     92/129) * x <= 2432/903
+   (       4/5,        2/3) * x <= 652/245
+   (       2/3,        2/3) * x <= 124/49
+   (       4/5,        2/5) * x <= 468/245
+
+3 Pareto optimal points found:
+   (                   1,               136/49 ) approx.    (          1, 2.775510204 )
+   (               44/49,               142/49 ) approx.    (0.8979591837, 2.897959184 )
+   (               48/49,               138/49 ) approx.    (0.9795918367, 2.816326531 )
+
+
+Time for model checking: 16.184s.
+
+Performance statistics:
+  * peak memory usage: 1621MB
+  * CPU time: 117.636s
+  * wallclock time: 118.105s

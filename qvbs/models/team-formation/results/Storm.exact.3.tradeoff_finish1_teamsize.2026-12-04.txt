@@ -1,0 +1,51 @@
+Storm 2.0.0
+
+Date: Fri Dec  4 15:34:00 2026
+Command line arguments: --jani team-formation.3.jani --janiproperty tradeoff_finish1_teamsize --exact '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.006s.
+
+Time for model construction: 0.783s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	12475
+Transitions: 	15228
+Choices: 	14935
+Reward Models:  w_1_total
+State Labels: 	3 labels
+   * init -> 1 item(s)
+   * deadlock -> 0 item(s)
+   * (((!((t1_r3 = 1)) | (m3_t1 = 1)) & (!((t1_r1 = 1)) | (m1_t1 = 1))) & ((!((t1_r2 = 1)) | (m2_t1 = 1)) & (status = 5))) -> 546 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "tradeoff_finish1_teamsize": multi(Pmax=? [F (((!((t1_r3 = 1)) | (m3_t1 = 1)) & (!((t1_r1 = 1)) | (m1_t1 = 1))) & ((!((t1_r2 = 1)) | (m2_t1 = 1)) & (status = 5)))], R{"w_1_total"}max=? [C]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 4 Halfspaces:
+   (         1,          1) * x <= 151/49
+   (         0,          1) * x <= 114/49
+   (         1,        1/2) * x <= 197/98
+   (         1,          0) * x <= 1
+
+Overapproximation of achievable values: Polytope with 6 Halfspaces:
+   (         1,          0) * x <= 1
+   (         0,          1) * x <= 114/49
+   (     10/13,        2/3) * x <= 1370/637
+   (       2/3,      20/27) * x <= 982/441
+   (       2/3,        2/3) * x <= 302/147
+   (       4/5,        2/5) * x <= 394/245
+
+3 Pareto optimal points found:
+   (                   1,                99/49 ) approx.    (          1, 2.020408163 )
+   (               46/49,                 15/7 ) approx.    (0.9387755102, 2.142857143 )
+   (               37/49,               114/49 ) approx.    (0.7551020408, 2.326530612 )
+
+
+Time for model checking: 0.176s.
+
+Performance statistics:
+  * peak memory usage: 93MB
+  * CPU time: 0.911s
+  * wallclock time: 0.975s

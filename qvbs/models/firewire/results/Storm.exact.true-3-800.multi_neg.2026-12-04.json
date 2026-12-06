@@ -1,0 +1,87 @@
+{
+	"file": "../firewire.true.multi.jani",
+	"version": 2,
+	"date": "2026-12-04",
+	"submitter": "Mark van Wijk <mark.vanwijk@utwente.nl>",
+	"log": "Storm.exact.true-3-800.multi_neg.2026-12-04.txt",
+	"open-parameter-values": [
+		{
+			"name": "delay",
+			"value": 3
+		},
+		{
+			"name": "deadline",
+			"value": 800
+		}
+	],
+	"tool": {
+		"name": "Storm",
+		"version": "2.0.0",
+		"url": "https://www.stormchecker.org",
+		"variant": [
+			"exact"
+		]
+	},
+	"system": {
+		"cpu": "AMD Ryzen 9 7950X3D",
+		"ram": 125,
+		"os": "Ubuntu 26.10 (Docker image qvbs-characteristics:2) on Linux 5.15.0-204-generic"
+	},
+	"command": "storm --jani firewire.true.multi.jani --janiproperty multi_neg --constants delay=3,deadline=800 --exact --multiobjective:precision 1e-6 abs --timemem",
+	"time": 110.917,
+	"memory": 6677331968,
+	"property-times": [
+		{
+			"name": "multi_neg",
+			"time": 91.027
+		}
+	],
+	"data": [
+		{
+			"group": "State space exploration",
+			"values": [
+				{
+					"name": "time",
+					"value": 18.304,
+					"unit": "s"
+				},
+				{
+					"name": "states",
+					"value": 1887528
+				},
+				{
+					"name": "transitions",
+					"value": 2576406
+				},
+				{
+					"name": "choices",
+					"value": 2542600
+				}
+			]
+		},
+		{
+			"property": "multi_neg",
+			"value": {
+				"points": [
+					[
+						298.25,
+						0.975494384765625,
+						18.0
+					],
+					[
+						299.0,
+						0.975494384765625,
+						15.0
+					]
+				]
+			},
+			"values": [
+				{
+					"name": "time",
+					"value": 91.027,
+					"unit": "s"
+				}
+			]
+		}
+	]
+}

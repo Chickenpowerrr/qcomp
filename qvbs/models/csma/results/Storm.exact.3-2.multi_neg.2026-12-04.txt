@@ -1,0 +1,47 @@
+Storm 2.0.0
+
+Date: Fri Dec  4 15:46:53 2026
+Command line arguments: --jani csma.3-2.multi.jani --janiproperty multi_neg --exact '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.001s.
+
+Time for model construction: 0.187s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	36850
+Transitions: 	55862
+Choices: 	38456
+Reward Models:  time
+State Labels: 	5 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * collision_max_backoff -> 119 item(s)
+   * all_delivered -> 7 item(s)
+   * ((min((min(((s1 = 4) ? cd1 : 3), ((s2 = 4) ? cd2 : 3))), ((s3 = 4) ? cd3 : 3))) < 2) -> 3576 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "multi_neg": multi(Pmin=? [(!"collision_max_backoff") U "all_delivered"], Pmin=? [F ((min((min(((s1 = 4) ? cd1 : 3), ((s2 = 4) ? cd2 : 3))), ((s3 = 4) ? cd3 : 3))) < 2)], R{"time"}max=? [F "all_delivered"]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 3 Halfspaces:
+   (         0,          0,          1) * x <= 11202988443130019828763430733667877/106480793509112341655310720565248
+   (        -1,          0,          0) * x <= -16047436019417766735/36893488147419103232
+   (         0,         -1,          0) * x <= -75/128
+
+Overapproximation of achievable values: Polytope with 3 Halfspaces:
+   (        -1,          0,          0) * x <= -16047436019417766735/36893488147419103232
+   (         0,         -1,          0) * x <= -75/128
+   (         0,          0,          1) * x <= 11202988443130019828763430733667877/106480793509112341655310720565248
+
+1 Pareto optimal points found:
+   (16047436019417766735/36893488147419103232,               75/128, 11202988443130019828763430733667877/106480793509112341655310720565248 ) approx.    (0.4349666249,   0.5859375, 105.2113538 )
+
+
+Time for model checking: 0.698s.
+
+Performance statistics:
+  * peak memory usage: 221MB
+  * CPU time: 0.833s
+  * wallclock time: 0.892s

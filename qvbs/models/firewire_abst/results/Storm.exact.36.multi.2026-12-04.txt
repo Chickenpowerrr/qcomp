@@ -1,0 +1,43 @@
+Storm 2.0.0
+
+Date: Fri Dec  4 15:23:01 2026
+Command line arguments: --jani firewire_abst.multi.jani --janiproperty multi --constants delay=36 --exact '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.000s.
+
+Time for model construction: 0.010s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	776
+Transitions: 	1411
+Choices: 	1189
+Reward Models:  time, rounds
+State Labels: 	3 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * done -> 1 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "multi": multi(R{"rounds"}min=? [F "done"], R{"time"}min=? [F "done"]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 2 Halfspaces:
+   (        -1,          0) * x <= -1
+   (         0,         -1) * x <= -409/4
+
+Overapproximation of achievable values: Polytope with 2 Halfspaces:
+   (        -1,          0) * x <= -1
+   (         0,         -1) * x <= -409/4
+
+1 Pareto optimal points found:
+   (                   1,                409/4 ) approx.    (          1,      102.25 )
+
+
+Time for model checking: 0.028s.
+
+Performance statistics:
+  * peak memory usage: 76MB
+  * CPU time: 0.024s
+  * wallclock time: 0.040s

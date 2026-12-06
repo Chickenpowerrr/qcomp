@@ -1,0 +1,48 @@
+Storm 2.0.0
+
+Date: Fri Dec  4 15:22:57 2026
+Command line arguments: --jani consensus.2.multi.jani --janiproperty multi_neg --constants K=2 --exact '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.001s.
+
+Time for model construction: 0.009s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	272
+Transitions: 	492
+Choices: 	400
+Reward Models:  steps
+State Labels: 	4 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * finished -> 8 item(s)
+   * agree -> 154 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "multi_neg": multi(Pmax=? [F ("finished" & (!"agree"))], R{"steps"}max=? [F "finished"]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 3 Halfspaces:
+   (         0,          1) * x <= 75
+   (         1,          0) * x <= 13/120
+   (         1,      1/216) * x <= 25/72
+
+Overapproximation of achievable values: Polytope with 3 Halfspaces:
+   (         1,          0) * x <= 13/120
+   (         0,          1) * x <= 75
+   (   432/433,      2/433) * x <= 150/433
+
+2 Pareto optimal points found:
+   (              13/120,                258/5 ) approx.    (0.1083333333,        51.6 )
+   (                   0,                   75 ) approx.    (          0,          75 )
+
+
+Time for model checking: 0.059s.
+
+Performance statistics:
+  * peak memory usage: 76MB
+  * CPU time: 0.024s
+  * wallclock time: 0.070s
+WARNING:root:System has swapped during benchmarking. Benchmark results are unreliable!

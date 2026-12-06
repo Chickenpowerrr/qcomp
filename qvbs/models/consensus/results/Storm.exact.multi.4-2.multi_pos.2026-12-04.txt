@@ -1,0 +1,43 @@
+Storm 2.0.0
+
+Date: Fri Dec  4 15:45:51 2026
+Command line arguments: --jani consensus.4.multi.jani --janiproperty multi_pos --constants K=2 --exact '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.001s.
+
+Time for model construction: 0.111s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	22656
+Transitions: 	75232
+Choices: 	60544
+Reward Models:  steps
+State Labels: 	3 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * finished -> 64 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "multi_pos": multi(Pmax=? [F "finished"], R{"steps"}min=? [F "finished"]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 2 Halfspaces:
+   (         0,         -1) * x <= -192
+   (         1,          0) * x <= 1
+
+Overapproximation of achievable values: Polytope with 2 Halfspaces:
+   (         1,          0) * x <= 1
+   (         0,         -1) * x <= -192
+
+1 Pareto optimal points found:
+   (                   1,                  192 ) approx.    (          1,         192 )
+
+
+Time for model checking: 1.170s.
+
+Performance statistics:
+  * peak memory usage: 186MB
+  * CPU time: 1.247s
+  * wallclock time: 1.287s

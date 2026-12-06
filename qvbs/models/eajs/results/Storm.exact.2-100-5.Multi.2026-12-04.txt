@@ -1,0 +1,43 @@
+Storm 2.0.0
+
+Date: Fri Dec  4 15:34:03 2026
+Command line arguments: --jani eajs.2.multi.jani --janiproperty Multi --constants 'energy_capacity=100,B=5' --exact '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.001s.
+
+Time for model construction: 0.349s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	12828
+Transitions: 	21795
+Choices: 	14649
+Reward Models:  utilityLocal
+State Labels: 	3 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * (battery_load = 0) -> 201 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "Multi": multi(R{"utilityLocal"}max=? [F (battery_load = 0)], Pmax=? [true Urew{"utilityLocal"}>=5 (battery_load = 0)]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 2 Halfspaces:
+   (         1,          0) * x <= 26428/6561
+   (         0,          1) * x <= 184/6561
+
+Overapproximation of achievable values: Polytope with 2 Halfspaces:
+   (         1,          0) * x <= 26428/6561
+   (         0,          1) * x <= 184/6561
+
+1 Pareto optimal points found:
+   (          26428/6561,             184/6561 ) approx.    (4.028044505, 0.02804450541 )
+
+
+Time for model checking: 0.293s.
+
+Performance statistics:
+  * peak memory usage: 113MB
+  * CPU time: 0.624s
+  * wallclock time: 0.647s

@@ -1,0 +1,44 @@
+Storm 2.0.0
+
+Date: Fri Dec  4 15:54:43 2026
+Command line arguments: --jani csma.2-6.multi.jani --janiproperty multi_pos --exact '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.002s.
+
+Time for model construction: 0.280s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	66718
+Transitions: 	93072
+Choices: 	66788
+Reward Models:  time
+State Labels: 	4 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * collision_max_backoff -> 2 item(s)
+   * all_delivered -> 27 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "multi_pos": multi(Pmax=? [(!"collision_max_backoff") U "all_delivered"], R{"time"}min=? [F "all_delivered"]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 2 Halfspaces:
+   (         0,         -1) * x <= -1688889632512203490021373794436225/19965496953594613073573075484672
+   (         1,          0) * x <= 2097151/2097152
+
+Overapproximation of achievable values: Polytope with 2 Halfspaces:
+   (         1,          0) * x <= 2097151/2097152
+   (         0,         -1) * x <= -1688889632512203490021373794436225/19965496953594613073573075484672
+
+1 Pareto optimal points found:
+   (     2097151/2097152, 1688889632512203490021373794436225/19965496953594613073573075484672 ) approx.    (0.9999995232, 84.59041297 )
+
+
+Time for model checking: 0.860s.
+
+Performance statistics:
+  * peak memory usage: 293MB
+  * CPU time: 1.080s
+  * wallclock time: 1.152s

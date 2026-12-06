@@ -1,0 +1,65 @@
+Storm 2.0.0
+
+Date: Fri Dec  4 15:55:20 2026
+Command line arguments: --jani team-formation.4.jani --janiproperty tradeoff_finish1_finish_teamsize --exact '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.009s.
+
+Time for model construction: 8.486s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	96665
+Transitions: 	116464
+Choices: 	115289
+Reward Models:  w_1_total
+State Labels: 	4 labels
+   * init -> 1 item(s)
+   * deadlock -> 0 item(s)
+   * (((!((t2_r3 = 1)) | (m3_t2 = 1)) & (!((t2_r1 = 1)) | ((m1_t2 = 1) | (m4_t2 = 1)))) & ((!((t2_r2 = 1)) | (m2_t2 = 1)) & (status = 6))) -> 4872 item(s)
+   * (((!((t1_r3 = 1)) | (m3_t1 = 1)) & (!((t1_r1 = 1)) | ((m1_t1 = 1) | (m4_t1 = 1)))) & ((!((t1_r2 = 1)) | (m2_t1 = 1)) & (status = 6))) -> 4872 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "tradeoff_finish1_finish_teamsize": multi(Pmax=? [F (((!((t1_r3 = 1)) | (m3_t1 = 1)) & (!((t1_r1 = 1)) | ((m1_t1 = 1) | (m4_t1 = 1)))) & ((!((t1_r2 = 1)) | (m2_t1 = 1)) & (status = 6)))], R{"w_1_total"}max=? [C], Pmax=? [F (((!((t2_r3 = 1)) | (m3_t2 = 1)) & (!((t2_r1 = 1)) | ((m1_t2 = 1) | (m4_t2 = 1)))) & ((!((t2_r2 = 1)) | (m2_t2 = 1)) & (status = 6)))]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 8 Halfspaces:
+   (         0,          0,          1) * x <= 1
+   (         0,          1,          1) * x <= 165/49
+   (         0,        1/2,          1) * x <= 106/49
+   (         0,          1,          0) * x <= 125/49
+   (         1,          1,          0) * x <= 165/49
+   (         1,          0,          0) * x <= 1
+   (         1,        1/2,          0) * x <= 106/49
+   (         1,          0,          1) * x <= 10/7
+
+Overapproximation of achievable values: Polytope with 12 Halfspaces:
+   (         1,          0,          0) * x <= 1
+   (         0,          1,          0) * x <= 125/49
+   (         0,          0,          1) * x <= 1
+   (     66/91,      64/91,          0) * x <= 1522/637
+   (         0,    104/123,      22/41) * x <= 15640/6027
+   (         0,      18/29,      22/29) * x <= 3158/1421
+   (         0,        2/5,        4/5) * x <= 424/245
+   (         0,        2/3,        2/3) * x <= 110/49
+   (     42/67,      52/67,          0) * x <= 8180/3283
+   (       2/3,        2/3,          0) * x <= 110/49
+   (       4/5,        2/5,          0) * x <= 424/245
+   (       2/3,          0,        2/3) * x <= 20/21
+
+6 Pareto optimal points found:
+   (                   1,               114/49,                  3/7 ) approx.    (          1, 2.326530612, 0.4285714286 )
+   (               47/49,               118/49,                23/49 ) approx.    (0.9591836735, 2.408163265, 0.4693877551 )
+   (               40/49,               125/49,                30/49 ) approx.    (0.8163265306, 2.551020408, 0.612244898 )
+   (               30/49,               125/49,                40/49 ) approx.    (0.612244898, 2.551020408, 0.8163265306 )
+   (               23/49,               118/49,                47/49 ) approx.    (0.4693877551, 2.408163265, 0.9591836735 )
+   (                 3/7,               114/49,                    1 ) approx.    (0.4285714286, 2.326530612,           1 )
+
+
+Time for model checking: 2.245s.
+
+Performance statistics:
+  * peak memory usage: 243MB
+  * CPU time: 10.541s
+  * wallclock time: 10.783s

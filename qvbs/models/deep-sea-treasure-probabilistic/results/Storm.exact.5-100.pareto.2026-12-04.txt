@@ -1,0 +1,59 @@
+Storm 2.0.0
+
+Date: Fri Dec  4 15:23:13 2026
+Command line arguments: --jani deep-sea-treasure-probabilistic.jani --janiproperty pareto --constants 'Width=5,Step=100' --exact '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.000s.
+
+Time for model construction: 0.219s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	2214
+Transitions: 	6702
+Choices: 	6702
+Reward Models:  treasure, timeReward
+State Labels: 	3 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * (s = 100) -> 23 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "pareto": multi(R{"timeReward"}min=? [F [steps](s = 100)], R{"treasure"}max=? [F (s = 100)]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 6 Halfspaces:
+   (        -1,      2/379) * x <= 2245/379
+   (        -1,      1/167) * x <= 1325/167
+   (        -1,      1/239) * x <= 776/239
+   (        -1,      1/366) * x <= 134/183
+   (         0,          1) * x <= 3162
+   (        -1,          0) * x <= -2
+
+Overapproximation of achievable values: Polytope with 10 Halfspaces:
+   (        -1,          0) * x <= -2
+   (         0,          1) * x <= 3162
+   (-2162/2165,    98/2165) * x <= 286094/2165
+   (-4324/4325,    18/4325) * x <= 2776/865
+   (  -732/733,      2/733) * x <= 536/733
+   (-2860/2861,    14/2861) * x <= 14266/2861
+   (  -478/479,      2/479) * x <= 1552/479
+   (-1426/1427,     8/1427) * x <= 9790/1427
+   (  -758/759,      4/759) * x <= 4490/759
+   (  -334/335,      2/335) * x <= 530/67
+
+5 Pareto optimal points found:
+   (                   2,                 1000 ) approx.    (          2,        1000 )
+   (                  11,                 3162 ) approx.    (         11,        3162 )
+   (                   4,                 1732 ) approx.    (          4,        1732 )
+   (                   7,                 2449 ) approx.    (          7,        2449 )
+   (                   9,                 2828 ) approx.    (          9,        2828 )
+
+
+Time for model checking: 0.221s.
+
+Performance statistics:
+  * peak memory usage: 272MB
+  * CPU time: 0.264s
+  * wallclock time: 0.444s

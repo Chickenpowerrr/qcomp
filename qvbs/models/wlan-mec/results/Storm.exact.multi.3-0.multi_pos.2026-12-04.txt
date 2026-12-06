@@ -1,0 +1,44 @@
+Storm 2.0.0
+
+Date: Fri Dec  4 16:56:13 2026
+Command line arguments: --jani wlan-mec.3.multi.jani --janiproperty multi_pos --constants COL=0 --exact '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.003s.
+
+Time for model construction: 20.030s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	963020
+Transitions: 	3875498
+Choices: 	2200320
+Reward Models:  time, cost
+State Labels: 	3 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * ((s1 = 12) & (s2 = 12)) -> 10 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "multi_pos": multi(R{"cost"}min=? [F ((s1 = 12) & (s2 = 12))], R{"time"}min=? [F ((s1 = 12) & (s2 = 12))]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 2 Halfspaces:
+   (        -1,          0) * x <= 0
+   (         0,         -1) * x <= 0
+
+Overapproximation of achievable values: Polytope with 2 Halfspaces:
+   (        -1,          0) * x <= 0
+   (         0,         -1) * x <= 0
+
+1 Pareto optimal points found:
+   (                   0,                    0 ) approx.    (          0,           0 )
+
+
+Time for model checking: 72.133s.
+
+Performance statistics:
+  * peak memory usage: 3814MB
+  * CPU time: 91.109s
+  * wallclock time: 93.158s
+WARNING:root:System has swapped during benchmarking. Benchmark results are unreliable!

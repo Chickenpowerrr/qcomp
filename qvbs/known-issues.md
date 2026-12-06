@@ -79,6 +79,35 @@ The `version-history` entry of 2021-02-17 has no version number. The migration s
 
 The runs `PRISM.20.deadline.2020-02-29.json` and `PRISM.20.eventually.2020-02-29.json` use the CPU "Intel Core i7-920", which is not in `cpu-data.json`, so their times cannot be compared with other runs.
 
+### `wlan-mec`: multi-objective fronts below the single-objective minima (Import)
+
+The multi-objective property `multi_pos` (from the FM 2026 artifact, https://doi.org/10.5281/zenodo.18604532) asks for the tradeoff between `cost_min` and `time_min`: both minimise an expected reward until both stations have sent (`F ((s1 = 12) & (s2 = 12))`). The reference values are:
+
+| Instance | `cost_min` | `time_min` | `multi_pos` |
+|---|---|---|---|
+| `wlan-mec.1-0` | 7625 | 1325 | (7625, 1325), exact |
+| `wlan-mec.2-0` | 7625 (certified) | 1325 (certified) | (0, 0), exact; the FM 2026 artifact (sound) gave (7625, 1325) |
+| `wlan-mec.3-0` | 7625 | 1325 | (0, 0), exact and sound |
+| `wlan-mec.4-0` | 7625 | 1325 | (0, 0), exact and sound |
+
+A point of the Pareto front cannot lie below the single-objective minima if both use the same semantics, so (0, 0) contradicts the exact (and for 2-0 certified) values 7625 and 1325. A likely explanation: Storm's multi-objective engine uses total-reward semantics, where a scheduler that stays forever in a zero-reward end component and never reaches the goal gets reward 0, while the single-objective query only considers schedulers that reach the goal almost surely (otherwise the value is ∞). The model was added for exactly such end components (group `challenge:end-components`). For 2-0, the FM 2026 artifact's sound result and Storm 2.0.0's exact result also disagree with each other.
+
+- Found when merging the `--multi-objective` server run on 2026-12-06 (`reports/references-report.md`, "Disagreements").
+- To decide: which semantics the property means. If it means reaching the goal, the (0, 0) results are wrong for this property and should be removed or the property rewritten; if it means total reward, its description should say so and differ from `cost_min`/`time_min`. Tools that use the reachability semantics will disagree with the current reference values.
+- Status: not resolved; the exact results are kept as reference results for now.
+
+## Tool problems
+
+Problems of the tools used to compute reference results, which leave properties without a result.
+
+### Storm 2.0.0 crashes on `fruit-tree-6` Pareto queries in exact mode
+
+Storm with `--exact` (as run by `scripts/compute_references.py --multi-objective`) on `fruit-tree-6.jani`, property `pareto`, terminates with "An unexpected exception occurred and caused Storm to terminate. The message of this exception is: boost::bad_any_cast: failed conversion using boost::any_cast" (exit code 2), for `fruit-tree-6.7` and `fruit-tree-6.14`.
+
+- Found in the `--multi-objective` server run of 2026-12-04 (`reports/references-failures.json`, variant `exact`).
+- The cause has not been investigated (no smaller reproduction yet); it may be worth reporting to the Storm developers.
+- Status: the two properties keep only their claimed (Bronze) front; they have no exact result.
+
 ## Instances left out during import
 
 These are not errors in the models, but the instances could not be converted on the maintainers' hardware. They can be added again with a larger time or memory limit.

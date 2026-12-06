@@ -1,0 +1,43 @@
+Storm 2.0.0
+
+Date: Fri Dec  4 15:54:28 2026
+Command line arguments: --jani care-home.multi.jani --janiproperty efficient_bounded --constants 'Unf=0,B=0' --exact '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.001s.
+
+Time for model construction: 0.293s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	47296
+Transitions: 	99424
+Choices: 	90448
+Reward Models:  time, interaction
+State Labels: 	3 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * ((((wants_water11 > 0) & ((((((wants_water6 = 1) & !(delivered_water6)) ? 1 : 0) + (((wants_water7 = 1) & !(delivered_water7)) ? 1 : 0)) + (((wants_water11 = 1) & !(delivered_water11)) ? 1 : 0)) = 0)) & (wants_water6 > 0)) & ((wants_water7 > 0) & (n_water = 0))) -> 6096 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "efficient_bounded": multi(Pmax=? [true Urew{"time"}<=0 ((((wants_water11 > 0) & ((((((wants_water6 = 1) & !(delivered_water6)) ? 1 : 0) + (((wants_water7 = 1) & !(delivered_water7)) ? 1 : 0)) + (((wants_water11 = 1) & !(delivered_water11)) ? 1 : 0)) = 0)) & (wants_water6 > 0)) & ((wants_water7 > 0) & (n_water = 0)))], R{"interaction"}max=? [Crew{"time"}<=0]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 2 Halfspaces:
+   (         1,          0) * x <= 0
+   (         0,          1) * x <= 0
+
+Overapproximation of achievable values: Polytope with 2 Halfspaces:
+   (         1,          0) * x <= 0
+   (         0,          1) * x <= 0
+
+1 Pareto optimal points found:
+   (                   0,                    0 ) approx.    (          0,           0 )
+
+
+Time for model checking: 0.675s.
+
+Performance statistics:
+  * peak memory usage: 301MB
+  * CPU time: 0.931s
+  * wallclock time: 0.994s

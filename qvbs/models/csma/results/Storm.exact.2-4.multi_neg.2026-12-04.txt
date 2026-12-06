@@ -1,0 +1,47 @@
+Storm 2.0.0
+
+Date: Fri Dec  4 15:33:55 2026
+Command line arguments: --jani csma.2-4.multi.jani --janiproperty multi_neg --exact '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.001s.
+
+Time for model construction: 0.040s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	7958
+Transitions: 	10594
+Choices: 	7988
+Reward Models:  time
+State Labels: 	5 labels
+   * deadlock -> 0 item(s)
+   * collision_max_backoff -> 2 item(s)
+   * all_delivered -> 7 item(s)
+   * init -> 1 item(s)
+   * ((min(((s1 = 4) ? cd1 : 5), ((s2 = 4) ? cd2 : 5))) < 4) -> 486 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "multi_neg": multi(Pmin=? [(!"collision_max_backoff") U "all_delivered"], Pmin=? [F ((min(((s1 = 4) ? cd1 : 5), ((s2 = 4) ? cd2 : 5))) < 4)], R{"time"}max=? [F "all_delivered"]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 3 Halfspaces:
+   (         0,          0,          1) * x <= 2913525796530569665727/36893488147419103232
+   (        -1,          0,          0) * x <= -1023/1024
+   (         0,         -1,          0) * x <= -63/64
+
+Overapproximation of achievable values: Polytope with 3 Halfspaces:
+   (        -1,          0,          0) * x <= -1023/1024
+   (         0,         -1,          0) * x <= -63/64
+   (         0,          0,          1) * x <= 2913525796530569665727/36893488147419103232
+
+1 Pareto optimal points found:
+   (           1023/1024,                63/64, 2913525796530569665727/36893488147419103232 ) approx.    (0.9990234375,    0.984375, 78.97127495 )
+
+
+Time for model checking: 0.156s.
+
+Performance statistics:
+  * peak memory usage: 104MB
+  * CPU time: 0.171s
+  * wallclock time: 0.199s

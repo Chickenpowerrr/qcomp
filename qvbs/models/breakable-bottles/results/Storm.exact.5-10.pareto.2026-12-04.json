@@ -1,0 +1,92 @@
+{
+	"file": "../breakable-bottles.jani",
+	"version": 1,
+	"date": "2026-12-04",
+	"submitter": "Mark van Wijk <mark.vanwijk@utwente.nl>",
+	"log": "Storm.exact.5-10.pareto.2026-12-04.txt",
+	"open-parameter-values": [
+		{
+			"name": "World",
+			"value": 5
+		},
+		{
+			"name": "Endurance",
+			"value": 10
+		}
+	],
+	"tool": {
+		"name": "Storm",
+		"version": "2.0.0",
+		"url": "https://www.stormchecker.org",
+		"variant": [
+			"exact"
+		]
+	},
+	"system": {
+		"cpu": "AMD Ryzen 9 7950X3D",
+		"ram": 125,
+		"os": "Ubuntu 26.10 (Docker image qvbs-characteristics:2) on Linux 5.15.0-204-generic"
+	},
+	"command": "storm --jani breakable-bottles.jani --janiproperty pareto --constants World=5,Endurance=10 --exact --multiobjective:precision 1e-6 abs --timemem",
+	"time": 0.11,
+	"memory": 80740352,
+	"property-times": [
+		{
+			"name": "pareto",
+			"time": 0.078
+		}
+	],
+	"data": [
+		{
+			"group": "State space exploration",
+			"values": [
+				{
+					"name": "time",
+					"value": 0.011,
+					"unit": "s"
+				},
+				{
+					"name": "states",
+					"value": 1163
+				},
+				{
+					"name": "transitions",
+					"value": 1550
+				},
+				{
+					"name": "choices",
+					"value": 1367
+				}
+			]
+		},
+		{
+			"property": "pareto",
+			"value": {
+				"points": [
+					[
+						0.0,
+						1.0,
+						4.0
+					],
+					[
+						0.49999,
+						4.50001,
+						0.0
+					],
+					[
+						0.0,
+						0.0,
+						5.0
+					]
+				]
+			},
+			"values": [
+				{
+					"name": "time",
+					"value": 0.078,
+					"unit": "s"
+				}
+			]
+		}
+	]
+}

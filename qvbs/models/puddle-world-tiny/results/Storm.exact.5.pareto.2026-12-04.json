@@ -1,0 +1,81 @@
+{
+	"file": "../puddle-world-tiny.jani",
+	"version": 1,
+	"date": "2026-12-04",
+	"submitter": "Mark van Wijk <mark.vanwijk@utwente.nl>",
+	"log": "Storm.exact.5.pareto.2026-12-04.txt",
+	"open-parameter-values": [
+		{
+			"name": "Fuel",
+			"value": 5
+		}
+	],
+	"tool": {
+		"name": "Storm",
+		"version": "2.0.0",
+		"url": "https://www.stormchecker.org",
+		"variant": [
+			"exact"
+		]
+	},
+	"system": {
+		"cpu": "AMD Ryzen 9 7950X3D",
+		"ram": 125,
+		"os": "Ubuntu 26.10 (Docker image qvbs-characteristics:2) on Linux 5.15.0-204-generic"
+	},
+	"command": "storm --jani puddle-world-tiny.jani --janiproperty pareto --constants Fuel=5 --exact --multiobjective:precision 1e-6 abs --timemem",
+	"time": 0.288,
+	"memory": 105906176,
+	"property-times": [
+		{
+			"name": "pareto",
+			"time": 0.041
+		}
+	],
+	"data": [
+		{
+			"group": "State space exploration",
+			"values": [
+				{
+					"name": "time",
+					"value": 0.226,
+					"unit": "s"
+				},
+				{
+					"name": "states",
+					"value": 1268
+				},
+				{
+					"name": "transitions",
+					"value": 4922
+				},
+				{
+					"name": "choices",
+					"value": 2834
+				}
+			]
+		},
+		{
+			"property": "pareto",
+			"value": {
+				"points": [
+					[
+						0.6602222222222223,
+						0.02
+					],
+					[
+						0.8424222222222222,
+						0.0
+					]
+				]
+			},
+			"values": [
+				{
+					"name": "time",
+					"value": 0.041,
+					"unit": "s"
+				}
+			]
+		}
+	]
+}

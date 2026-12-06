@@ -314,41 +314,38 @@
 					"value": {
 						"points": [
 							[
-								0.1836734658,
-								125.0512864
-							],
-							[
-								0.09,
+								0.09000000000000125,
 								117.9
 							],
 							[
-								0.1285714271,
-								119.5984695
+								0.14510204081632777,
+								120.33650562265723
 							],
 							[
-								0.183673465,
-								125.0511333
+								0.1836734693877551,
+								125.05113147299721
 							],
 							[
-								0.1451020385,
-								120.3365059
+								0.1285714285714317,
+								119.59846938775519
 							]
 						]
 					},
-					"method": "interval-float",
+					"method": "exact",
 					"precision": {
 						"absolute": 1e-06
 					},
 					"tool": {
 						"name": "Storm",
-						"version": "1.11.1 (dev)",
+						"version": "2.0.0",
 						"variant": [
-							"topoii-abs-e6-g5"
+							"exact"
 						],
-						"command": "$MDPMC_DIR/bin/storm --jani $MDPMC_DIR/qcomp/benchmarks/mdp/random-grid/random-grid.jani --janiproperty multi --constants N=40,pover=0.3,pstay=0.3 --multiobjective:precision 1e-6 abs --sound --timemem --statistics"
+						"command": "storm --jani random-grid.multi.jani --janiproperty multi --constants N=40,pover=0.3,pstay=0.3 --exact --multiobjective:precision 1e-6 abs --timemem"
 					},
-					"date": "2026-02-11",
-					"note": "Pareto-optimal points of Storm's sound under-approximation, from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532): (sound) topological II with epsilon=10^-6  absolute precision, and gamma=0.5."
+					"date": "2026-12-04",
+					"run": "results/Storm.exact.multi.40-0.3-0.3.multi.2026-12-04.json",
+					"note": "compute_references.py"
 				}
 			],
 			"characteristics": [
@@ -731,6 +728,10 @@
 		{
 			"file": "results/Storm.exact-dd.200-0.3-0.3.prob_max.2026-12-04.json",
 			"instance": "random-grid.200-0.3-0.3"
+		},
+		{
+			"file": "results/Storm.exact.multi.40-0.3-0.3.multi.2026-12-04.json",
+			"instance": "random-grid.40-0.3-0.3"
 		}
 	]
 }

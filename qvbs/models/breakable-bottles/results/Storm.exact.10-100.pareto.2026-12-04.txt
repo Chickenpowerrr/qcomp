@@ -1,0 +1,59 @@
+Storm 2.0.0
+
+Date: Fri Dec  4 16:18:21 2026
+Command line arguments: --jani breakable-bottles.jani --janiproperty pareto --constants 'World=10,Endurance=100' --exact '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.000s.
+
+Time for model construction: 1.328s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	368523
+Transitions: 	510270
+Choices: 	422862
+Reward Models:  rest, brokenBottles, bottlesDelivered
+State Labels: 	3 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * finished -> 2110 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "pareto": multi(R{"brokenBottles"}min=? [F (finished)], R{"bottlesDelivered"}max=? [F (finished)], R{"rest"}max=? [F (finished)]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 7 Halfspaces:
+   (         0,          1,          1) * x <= 90
+   (         0,          1,      88/89) * x <= 89
+   (         0,          0,          1) * x <= 90
+   (        -1,    22/1847,     1/1847) * x <= 111/1847
+   (         0,          1,          0) * x <= 89
+   (        -1,       1/84,          0) * x <= 5/84
+   (        -1,          0,          0) * x <= 0
+
+Overapproximation of achievable values: Polytope with 10 Halfspaces:
+   (        -1,          0,          0) * x <= 0
+   (         0,          1,          0) * x <= 89
+   (         0,          0,          1) * x <= 90
+   (         0,    180/253,    178/253) * x <= 16022/253
+   (  -176/177,      2/177,          0) * x <= 10/177
+   (         0,        2/3,        2/3) * x <= 60
+   (         0,    178/251,    176/251) * x <= 15842/251
+   (-14952/14953,  178/14953,    8/14953) * x <= 898/14953
+   (-3694/3695,    44/3695,     2/3695) * x <= 222/3695
+   (  -168/169,      2/169,          0) * x <= 10/169
+
+4 Pareto optimal points found:
+   (                   0,                    5,                    1 ) approx.    (          0,           5,           1 )
+   (                   1,                   89,                    0 ) approx.    (          1,          89,           0 )
+   (                   0,                    0,                   90 ) approx.    (          0,           0,          90 )
+   (                   0,                    1,                   89 ) approx.    (          0,           1,          89 )
+
+
+Time for model checking: 20.826s.
+
+Performance statistics:
+  * peak memory usage: 1226MB
+  * CPU time: 21.962s
+  * wallclock time: 22.441s

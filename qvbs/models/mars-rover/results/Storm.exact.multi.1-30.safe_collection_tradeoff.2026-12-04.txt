@@ -1,0 +1,46 @@
+Storm 2.0.0
+
+Date: Fri Dec  4 15:23:08 2026
+Command line arguments: --jani mars-rover.multi.jani --janiproperty safe_collection_tradeoff --constants 'Unf=1,B=30' --exact '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.001s.
+
+Time for model construction: 0.012s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	1126
+Transitions: 	2101
+Choices: 	1351
+Reward Models:  none
+State Labels: 	6 labels
+   * init -> 1 item(s)
+   * valueCollected -> 1 item(s)
+   * exceedTime -> 1126 item(s)
+   * deadlock -> 1 item(s)
+   * exceedEnergy -> 1126 item(s)
+   * done -> 0 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "safe_collection_tradeoff": multi(Pmax=? [F "valueCollected"], Pmax=? [F (((!"exceedTime") & (!"exceedEnergy")) & (done))]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 2 Halfspaces:
+   (         1,          0) * x <= 1
+   (         0,          1) * x <= 0
+
+Overapproximation of achievable values: Polytope with 2 Halfspaces:
+   (         1,          0) * x <= 1
+   (         0,          1) * x <= 0
+
+1 Pareto optimal points found:
+   (                   1,                    0 ) approx.    (          1,           0 )
+
+
+Time for model checking: 0.047s.
+
+Performance statistics:
+  * peak memory usage: 77MB
+  * CPU time: 0.047s
+  * wallclock time: 0.062s

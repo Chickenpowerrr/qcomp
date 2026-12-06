@@ -1,0 +1,58 @@
+Storm 2.0.0
+
+Date: Fri Dec  4 15:33:56 2026
+Command line arguments: --jani wlan.1.multi.jani --janiproperty multi_neg --constants COL=0 --exact '--multiobjective:precision' 1e-6 abs --timemem
+Current working directory: /model
+
+Time for model input parsing: 0.003s.
+
+Time for model construction: 0.189s.
+
+-------------------------------------------------------------- 
+Model type: 	MDP (sparse)
+States: 	8625
+Transitions: 	16196
+Choices: 	11356
+Reward Models:  time, cost, collisions
+State Labels: 	3 labels
+   * deadlock -> 0 item(s)
+   * init -> 1 item(s)
+   * ((s1 = 12) & (s2 = 12)) -> 1 item(s)
+Choice Labels: 	none
+-------------------------------------------------------------- 
+
+Model checking property "multi_neg": multi(R{"cost"}max=? [F ((s1 = 12) & (s2 = 12))], R{"collisions"}max=? [F ((s1 = 12) & (s2 = 12))], R{"time"}max=? [F ((s1 = 12) & (s2 = 12))]) ...
+Result (for initial states): 
+Underapproximation of achievable values: Polytope with 7 Halfspaces:
+   (         1,          0,          0) * x <= 1696029275/7432
+   (         0,          1,          0) * x <= 1117/929
+   (         0,          0,          1) * x <= 5751325/1488
+   (         0,          1, 256/1232375) * x <= 98627/49295
+   (         0,          1, 256/5975375) * x <= 326699/239015
+   (47803/1999173,          0,          1) * x <= 18584477900/1999173
+   (9859/2037117,          0,          1) * x <= 10079350700/2037117
+
+Overapproximation of achievable values: Polytope with 10 Halfspaces:
+   (         1,          0,          0) * x <= 1696029275/7432
+   (         0,          1,          0) * x <= 1117/929
+   (         0,          0,          1) * x <= 5751325/1488
+   (         0, 71285950/71285951, 62464/356429755) * x <= 133724170/71285951
+   (         0, 11950750/11950751, 512/11950751) * x <= 16334950/11950751
+   (1227264/8213982848881, 8213982615250/8213982848881, 1959097856/8213982848881) * x <= 17685871870350/8213982848881
+   (19718/10193901,          0, 10193882/10193901) * x <= 131435952050/30581703
+   (         0, 2464750/2464751, 512/2464751) * x <= 4931350/2464751
+   (95606/3999489,          0, 1332782/1333163) * x <= 37168955800/3999489
+   (19718/4074281,          0, 4074234/4074281) * x <= 20158701400/4074281
+
+3 Pareto optimal points found:
+   (      904679775/3968,              559/465,       45764125/11904 ) approx.    (227993.8949, 1.202150538, 3844.432544 )
+   (       110962975/496,              557/465,         5751325/1488 ) approx.    (223715.6754, 1.197849462, 3865.137769 )
+   (     1696029275/7432,             1117/929,        28534075/7432 ) approx.    (228206.3072, 1.202368138, 3839.353471 )
+
+
+Time for model checking: 0.729s.
+
+Performance statistics:
+  * peak memory usage: 109MB
+  * CPU time: 0.747s
+  * wallclock time: 0.926s

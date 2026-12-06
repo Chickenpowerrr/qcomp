@@ -1,0 +1,97 @@
+{
+	"file": "../deep-sea-treasure.jani",
+	"version": 1,
+	"date": "2026-12-04",
+	"submitter": "Mark van Wijk <mark.vanwijk@utwente.nl>",
+	"log": "Storm.exact.5-100.pareto.2026-12-04.txt",
+	"open-parameter-values": [
+		{
+			"name": "Width",
+			"value": 5
+		},
+		{
+			"name": "Step",
+			"value": 100
+		}
+	],
+	"tool": {
+		"name": "Storm",
+		"version": "2.0.0",
+		"url": "https://www.stormchecker.org",
+		"variant": [
+			"exact"
+		]
+	},
+	"system": {
+		"cpu": "AMD Ryzen 9 7950X3D",
+		"ram": 125,
+		"os": "Ubuntu 26.10 (Docker image qvbs-characteristics:2) on Linux 5.15.0-204-generic"
+	},
+	"command": "storm --jani deep-sea-treasure.jani --janiproperty pareto --constants Width=5,Step=100 --exact --multiobjective:precision 1e-6 abs --timemem",
+	"time": 0.456,
+	"memory": 284164096,
+	"property-times": [
+		{
+			"name": "pareto",
+			"time": 0.228
+		}
+	],
+	"data": [
+		{
+			"group": "State space exploration",
+			"values": [
+				{
+					"name": "time",
+					"value": 0.206,
+					"unit": "s"
+				},
+				{
+					"name": "states",
+					"value": 2396
+				},
+				{
+					"name": "transitions",
+					"value": 7339
+				},
+				{
+					"name": "choices",
+					"value": 7339
+				}
+			]
+		},
+		{
+			"property": "pareto",
+			"value": {
+				"points": [
+					[
+						1.0,
+						1000.0
+					],
+					[
+						11.0,
+						3316.0
+					],
+					[
+						6.0,
+						2449.0
+					],
+					[
+						3.0,
+						1732.0
+					],
+					[
+						9.0,
+						3000.0
+					]
+				]
+			},
+			"values": [
+				{
+					"name": "time",
+					"value": 0.228,
+					"unit": "s"
+				}
+			]
+		}
+	]
+}
