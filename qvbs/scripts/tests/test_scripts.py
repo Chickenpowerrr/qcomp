@@ -874,6 +874,7 @@ class SubmitHelperTest(unittest.TestCase):
 		with open(os.path.join(self.dir, "toy.prism"), "w", encoding="utf-8") as f:
 			f.write("mdp\n")
 		self.work = submit_server.Work(self.dir)
+		self.space = submit_server.Workspace(self.dir)
 
 	def tearDown(self):
 		shutil.rmtree(self.dir)
@@ -897,12 +898,15 @@ class SubmitHelperTest(unittest.TestCase):
 		self.assertEqual(mo["type"], "multi-objective")
 		self.assertEqual([o["direction"] for o in mo["objectives"]], ["max", "min"])
 		self.assertEqual(a["others"], [{"file": "toy.prism", "language": "PRISM", "original-of": "toy.jani"}])
+		with open(os.path.join(self.dir, "toy.0.5.umb"), "wb") as f:
+			f.write(b"x")
+		self.assertEqual(self.s.analyse(self.work)["umb"], [{"file": "toy.0.5.umb", "derived-from": "toy.jani"}])
 
 	def test_check_and_export(self):
 		self.work.save_draft(self.draft())
 		stage = self.s.Stage()
 		try:
-			result = self.s.check(self.work, stage)
+			result = self.s.check(self.space, stage, ".")
 			self.assertEqual(result["errors"], [])
 			# toy.multi.jani and toy.prism are not named in model.json
 			self.assertEqual(len([w for w in result["warnings"] if "not named in model.json" in w]), 2)
@@ -910,7 +914,7 @@ class SubmitHelperTest(unittest.TestCase):
 		finally:
 			shutil.rmtree(stage.dir)
 		import zipfile
-		with zipfile.ZipFile(io.BytesIO(self.s.export_zip(self.work))) as z:
+		with zipfile.ZipFile(io.BytesIO(self.s.export_zip(self.space))) as z:
 			self.assertEqual(sorted(z.namelist()), ["qvbs/models/toy-submit/model.json", "qvbs/models/toy-submit/toy.jani"])
 
 	def test_check_reports_errors(self):
@@ -920,11 +924,81 @@ class SubmitHelperTest(unittest.TestCase):
 		self.work.save_draft(m)
 		stage = self.s.Stage()
 		try:
-			errors = self.s.check(self.work, stage)["errors"]
+			errors = self.s.check(self.space, stage, ".")["errors"]
+			os.mkdir(os.path.join(self.dir, "empty"))
+			self.assertEqual(self.s.check(self.space, stage, "empty")["errors"], ["model.json: no model id yet (step 2)"])
 		finally:
 			shutil.rmtree(stage.dir)
 		self.assertTrue(any("description" in e for e in errors), errors)
-		self.assertEqual(self.s.check(self.s.Work(tempfile.mkdtemp(dir=self.dir)), stage)["errors"], ["model.json: no model id yet (step 2)"])
+
+	def test_workspace(self):
+		self.assertEqual(self.space.folders(), ["."])  # the files of the first version: the workspace is one model
+		self.assertEqual(self.space.folder_warning(), "")
+		self.work.save_draft(self.draft())
+		self.assertEqual(self.space.new_model("toy-two", copy_from="."), "toy-two")
+		two = self.space.work("toy-two").draft()
+		self.assertEqual((two["id"], two["authors"], two["license"]), ("toy-two", [{"name": "A. Author"}], "CC-BY-4.0"))
+		self.assertEqual(self.space.folders(), [".", "toy-two"])
+		self.assertEqual([m["id"] for m in self.space.models()], ["toy-submit", "toy-two"])
+		for bad in ("toy-two", "toy-submit", "results", "a/b", ""):
+			with self.assertRaises(ValueError):
+				self.space.new_model(bad)
+		with self.assertRaises(ValueError):
+			self.space.work("nope")
+		with self.assertRaises(ValueError):  # two models: the folder must be named
+			self.space.work("")
+		os.mkdir(os.path.join(self.dir, "qvbs"))
+		self.assertIn("clone of the QVBS repository", self.space.folder_warning())
+		self.assertEqual(self.space.folders(), [])
+
+	def test_new_groups(self):
+		new = {"id": "suite:my-suite", "kind": "suite", "name": "My suite", "description": "Models of a paper."}
+		self.space.save_new_groups([new])
+		doc = self.space.groups(mark=True)
+		self.assertIn(dict(new, new=True), doc["groups"])
+		ids = [g["id"] for g in doc["groups"]]
+		self.assertEqual(ids.index("suite:my-suite"), max(k for k, g in enumerate(doc["groups"]) if g["kind"] == "suite"))
+		m = self.draft()
+		m["groups"] = ["suite:my-suite"]
+		self.work.save_draft(m)
+		stage = self.s.Stage()
+		try:
+			result = self.s.check(self.space, stage, ".")
+		finally:
+			shutil.rmtree(stage.dir)
+		self.assertEqual(result["errors"], [])
+		import zipfile
+		with zipfile.ZipFile(io.BytesIO(self.s.export_zip(self.space))) as z:
+			groups = __import__("json").loads(z.read("qvbs/groups.json"))
+		self.assertIn(new, groups["groups"])
+		self.assertNotIn("new", next(g for g in groups["groups"] if g["id"] == "suite:my-suite"))
+		self.space.save_new_groups([])
+		self.assertFalse(os.path.exists(os.path.join(self.dir, "new-groups.json")))
+
+	def test_two_models(self):
+		self.work.save_draft(self.draft())
+		self.space.new_model("toy-two", copy_from=".")
+		two = self.space.work("toy-two")
+		m = two.draft()
+		shutil.copyfile(os.path.join(self.dir, "toy.jani"), os.path.join(two.path, "toy-two.jani"))
+		m.update({k: v for k, v in self.draft().items() if k not in ("id", "files", "instances")})
+		m["files"] = [dict(self.draft()["files"][0], file="toy-two.jani")]
+		m["instances"] = [dict(i, id=i["id"].replace("toy-submit", "toy-two"), files=["toy-two.jani"]) for i in self.draft()["instances"]]
+		two.save_draft(m)
+		stage = self.s.Stage()
+		try:
+			self.assertEqual(self.s.check(self.space, stage, "toy-two")["errors"], [])
+			self.assertTrue(os.path.isdir(stage.model_dir("toy-submit")) and os.path.isdir(stage.model_dir("toy-two")))
+			# the root model's copy has no model folders in it
+			self.assertFalse(os.path.exists(os.path.join(stage.model_dir("toy-submit"), "toy-two")))
+		finally:
+			shutil.rmtree(stage.dir)
+		import zipfile
+		with zipfile.ZipFile(io.BytesIO(self.s.export_zip(self.space))) as z:
+			self.assertEqual(sorted(z.namelist()), ["qvbs/models/toy-submit/model.json", "qvbs/models/toy-submit/toy.jani",
+				"qvbs/models/toy-two/model.json", "qvbs/models/toy-two/toy-two.jani"])
+		with zipfile.ZipFile(io.BytesIO(self.s.export_zip(self.space, "toy-two"))) as z:
+			self.assertEqual(sorted(z.namelist()), ["qvbs/models/toy-two/model.json", "qvbs/models/toy-two/toy-two.jani"])
 
 	def test_file_names(self):
 		for bad in ("../x.jani", ".hidden", "model.json", "a/b.jani", ""):
@@ -985,7 +1059,16 @@ class SubmitHelperTest(unittest.TestCase):
 				call("POST", "/api/upload?name=..%2Fescape.txt", b"x")
 			self.assertEqual(e.exception.code, 400)
 			self.assertEqual(_json.loads(call("POST", "/api/check"))["errors"], [])
+			models = _json.loads(call("POST", "/api/models", b'{"name": "second", "copy_from": "."}'))["models"]
+			self.assertEqual([m["folder"] for m in models], [".", "second"])
+			self.assertEqual(_json.loads(call("GET", "/api/draft?model=second"))["model"]["submitter"], {"name": "A. Author"})
+			with self.assertRaises(urllib.error.HTTPError) as e:  # two models: the page must say which
+				call("GET", "/api/draft")
+			self.assertEqual(e.exception.code, 400)
+			groups = _json.loads(call("PUT", "/api/groups", b'[{"id": "family:toys", "kind": "family", "name": "Toys"}]'))["groups"]
+			self.assertIn({"id": "family:toys", "kind": "family", "name": "Toys", "new": True}, groups["groups"])
 			self.assertIn(b"toy-submit", call("GET", "/preview/catalogue.json"))
+			call("POST", "/api/check?model=.")
 			with self.assertRaises(urllib.error.HTTPError) as e:  # no Storm outside the image
 				call("POST", "/api/job", b'{"kind": "references", "memory": "4g"}')
 			self.assertEqual(e.exception.code, 400)

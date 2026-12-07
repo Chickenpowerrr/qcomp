@@ -48,7 +48,7 @@
 		<h2 id="submit">How to submit</h2>
 		<ul>
 			<li>Open a pull request on <a href="https://github.com/ahartmanns/qcomp">GitHub</a> with all commits in your full name, or email a <code>.zip</code> with only the added or changed files to <a class="mail" data-m="n.etnewtu@snnamtrah.a:otliaml" data-t="" href="#">the maintainers</a>. Emailed contributions are committed in your name; include your full name and the email address of your GitHub account.</li>
-			<li>Each submission should contain a single contribution: one new model, an update to one model, or new results for one model.</li>
+			<li>Each submission should contain a single contribution: one new model (or several new models from one source, e.g. a suite), an update to one model, or new results for one model.</li>
 			<li><strong>Licensing.</strong> Everything in the benchmark set is redistributed under <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY 4.0</a>. Make sure you have the right to release your contribution under this license, and say so in an email to the maintainers before you open the pull request (or in the email with your <code>.zip</code>).</li>
 		</ul>
 
@@ -69,10 +69,11 @@
 
 		<h2 id="helper">The submission helper</h2>
 		<p>
-			The submission helper is a web form that runs on your own machine and guides you through adding a new model.
+			The submission helper is a web form that runs on your own machine and guides you through adding new models: one, or several at once, e.g. the models of one suite.
 			You add your model files and fill in the form; the helper writes <code>model.json</code>,
 			runs the same checks as the maintainers, computes characteristics and exact reference results with Storm,
 			shows the model page as it will appear on this website, and gives you a <code>.zip</code> to <a href="#submit">submit</a>.
+			It also lets you propose new groups (a family, a suite, an application domain, a challenge) when none of the existing ones fits.
 			It sends nothing anywhere. For updates to existing models and new results, follow the steps by hand below.
 		</p>
 		<h3>Getting it</h3>
@@ -84,7 +85,7 @@
 			It is based on the Storm image, so the first download is large (about 5 GB on disk). Run the same command again to update the helper.
 		</p>
 		<h3>Starting it</h3>
-		<p>Put your model files (the JANI files and the original model, e.g. the PRISM files) in a folder of their own, open a terminal in that folder and start the helper:</p>
+		<p>Make a new, empty folder for your submission, outside the <code>qcomp</code> folder if you built the helper yourself. Open a terminal in that folder and start the helper:</p>
 <pre><code><span class="c"># macOS</span>
 docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/work" ghcr.io/ahartmanns/qvbs-submit
 <span class="c"># Linux (--user makes the files the helper writes yours)</span>
@@ -95,7 +96,9 @@ docker run --rm -p 127.0.0.1:8080:8080 -v "${PWD}:/work" ghcr.io/ahartmanns/qvbs
 docker run --rm -p 127.0.0.1:8080:8080 -v "%cd%:/work" ghcr.io/ahartmanns/qvbs-submit</code></pre>
 		<p>
 			Then open <a href="http://localhost:8080">http://localhost:8080</a> in your browser.
-			The helper saves your work in the folder as you go, so you can stop it (<kbd>Ctrl</kbd>+<kbd>C</kbd>) and start it again in the same folder later.
+			Add a model with its id, then its files (the JANI files and the original model, e.g. the PRISM files); add further models the same way.
+			Each model gets a subfolder named after its id, and new groups are kept in <code>new-groups.json</code>.
+			The helper saves your work as you go, so you can stop it (<kbd>Ctrl</kbd>+<kbd>C</kbd>) and start it again in the same folder later.
 			To limit the memory of the Storm computations, add e.g. <code>--memory 8g</code> before the image name.
 		</p>
 		<h3>Building it yourself</h3>

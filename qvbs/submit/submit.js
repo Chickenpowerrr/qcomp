@@ -13,6 +13,10 @@ const S = {
 	note: "",           // message shown above the current step
 	checking: false,    // a check is running
 	groupFilter: "",
+	folder: null,       // the selected model's folder in the workspace ("." for the workspace itself)
+	models: [],         // the workspace's models: {folder, id, name}
+	newGroups: [],      // the groups proposed in this workspace (new-groups.json)
+	addingGroup: null,  // the kind for which the "new group" form is open
 };
 
 const STEPS = [
@@ -27,6 +31,8 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const $ = sel => document.querySelector(sel);
 const defs = () => S.info.schema.$defs;
 const topProp = name => S.info.schema.properties[name] || {};
+const mq = (sep = "?") => S.folder === null ? "" : `${sep}model=${encodeURIComponent(S.folder)}`;
+const folderLabel = f => f === "." ? "(this folder)" : f;
 const fmtSize = n => n < 1024 ? `${n} B` : n < 2 ** 20 ? `${(n / 1024).toFixed(1)} kB` : `${(n / 2 ** 20).toFixed(1)} MB`;
 
 async function api(method, path, body, raw = false) {
@@ -71,30 +77,89 @@ function cleaned(model) {
 	if (m.submitter && m.submitter.email === "") delete m.submitter.email;
 	if (Array.isArray(m.references)) m.references = m.references.filter(r => r.trim());
 	for (const f of m.files || []) {
-		if (!f.original) continue;
-		f.original.files = f.original.files || [];
-		if (!f.original.language && !f.original.files.length) delete f.original;
+		if (f.original) {
+			f.original.files = f.original.files || [];
+			if (!f.original.language && !f.original.files.length) delete f.original;
+		}
+		if (f["derived-from"] === "") delete f["derived-from"];
+		if (f["file-parameter-values"] && !Object.keys(f["file-parameter-values"]).length) delete f["file-parameter-values"];
+		if (f.conversion) {
+			for (const [k, v] of Object.entries(f.conversion)) if (v === "" || (Array.isArray(v) && !v.length)) delete f.conversion[k];
+			if (!Object.keys(f.conversion).length) delete f.conversion;
+		}
 	}
-	for (const i of m.instances || []) i.parameters = i.parameters || {};
+	const prune = o => { for (const [k, v] of Object.entries(o)) if (v === "" || v === undefined || (Array.isArray(v) && !v.length)) delete o[k]; };
+	for (const i of m.instances || []) {
+		i.parameters = i.parameters || {};
+		i.id = autoInstanceId(i, m);
+		for (const c of i.characteristics || []) { prune(c); if (c.tool === undefined) c.tool = ""; }
+		for (const r of i["reference-results"] || []) {
+			prune(r);
+			if (r.tool) { prune(r.tool); if (!Object.keys(r.tool).length) delete r.tool; }
+			if (r.precision) { prune(r.precision); if (!Object.keys(r.precision).length) delete r.precision; }
+		}
+	}
 	return m;
 }
 
+const savedIn = () => `Saved in ${S.info.work}${S.folder === "." ? "" : "/" + S.folder}/model.json`;
+
 let saveTimer = null;
 function save() {
+	syncLanguage();
 	$("#save-state").textContent = "Saving…";
 	clearTimeout(saveTimer);
 	saveTimer = setTimeout(async () => {
+		saveTimer = null;
 		try {
-			await api("PUT", "/api/draft", cleaned(S.model));
-			$("#save-state").textContent = `Saved in ${S.info.work}/model.json`;
+			await api("PUT", `/api/draft${mq()}`, cleaned(S.model));
+			$("#save-state").textContent = savedIn();
+			const entry = S.models.find(m => m.folder === S.folder);
+			if (entry && (entry.id !== S.model.id || entry.name !== S.model.name)) { entry.id = S.model.id; entry.name = S.model.name; renderNav(); }
 		} catch (e) {
 			$("#save-state").textContent = `Not saved: ${e.message}`;
 		}
 	}, 400);
 }
 
+let groupsTimer = null;
+function saveGroups(now = false) {
+	clearTimeout(groupsTimer);
+	const run = async () => {
+		const d = await api("PUT", "/api/groups", S.newGroups);
+		S.info.groups = d.groups;
+	};
+	if (now) return run();
+	groupsTimer = setTimeout(run, 400);
+}
+
+const slug = text => String(text).toLowerCase().replace(/∞/g, "inf").normalize("NFKD").replace(/[^a-z0-9._-]+/g, "-").replace(/^[-._]+|[-._]+$/g, "");
+
+/* The original language is chosen per file (step 1); the model's language and its language group follow from it. With
+ * create (when the field is left, not while typing), a language without a group gets a new one. */
+function syncLanguage(create = false) {
+	if (!S.model) return;
+	const langs = [...new Set(S.model.files.map(f => (f.original || {}).language).filter(Boolean))];
+	if (!langs.length) return;
+	S.model.original = { language: langs[0] };
+	const all = S.info.groups.groups;
+	const ids = langs.map(l => {
+		const g = all.find(x => x.kind === "language" && x.name.toLowerCase() === l.toLowerCase()) || all.find(x => x.id === `language:${slug(l)}`);
+		if (g) return g.id;
+		if (!create || !slug(l)) return null;
+		const ng = { id: `language:${slug(l)}`, kind: "language", name: l };
+		S.newGroups.push(ng);
+		all.push(Object.assign({ new: true }, ng));
+		saveGroups();
+		return ng.id;
+	}).filter(Boolean);
+	S.model.groups = S.model.groups.filter(g => !g.startsWith("language:") || ids.includes(g));
+	for (const id of ids) if (!S.model.groups.includes(id)) S.model.groups.push(id);
+}
+
 async function reload() {
-	const d = await api("GET", "/api/draft");
+	if (S.folder === null) { S.model = null; S.files = []; return; }
+	const d = await api("GET", `/api/draft${mq()}`);
 	S.model = d.model;
 	S.files = d.files;
 	for (const k of ["authors", "references", "groups", "parameters", "properties", "files", "instances"]) S.model[k] = S.model[k] || [];
@@ -136,11 +201,16 @@ function markValidity(el) {
 // ------------------------------------------------------------ steps
 
 function renderNav() {
-	$("#steps").innerHTML = STEPS.map(([k, label]) =>
-		`<button type="button" data-step="${k}"${k === S.step ? ' aria-current="step"' : ""}>${esc(label)}</button>`).join("");
+	const models = S.models.map(m => `<button type="button" data-model="${esc(m.folder)}"${m.folder === S.folder && S.step !== "newmodel" ? ' aria-current="true"' : ""}>
+		<span class="mono">${esc(m.id || folderLabel(m.folder))}</span></button>`).join("");
+	const steps = S.model ? `<div class="nav-title">Steps for <span class="mono">${esc(S.model.id || folderLabel(S.folder))}</span></div>` + STEPS.map(([k, label]) =>
+		`<button type="button" data-step="${k}"${k === S.step ? ' aria-current="step"' : ""}>${esc(label)}</button>`).join("") : "";
+	$("#steps").innerHTML = `<div class="nav-title">Models</div>${models}
+		<button type="button" class="add" data-step="newmodel"${S.step === "newmodel" ? ' aria-current="step"' : ""}>+ New model</button>${steps}`;
 }
 
 function render() {
+	if (!S.model && S.step !== "newmodel") S.step = "newmodel";
 	renderNav();
 	const note = S.note ? `<p class="note">${S.note}</p>` : "";
 	$("#step").innerHTML = note + (VIEWS[S.step] || VIEWS.files)();
@@ -158,6 +228,20 @@ function go(step) {
 
 const VIEWS = {};
 
+VIEWS.newmodel = () => {
+	const warn = S.info.folder_warning ? `<p class="note warn">${esc(S.info.folder_warning)}</p>` : "";
+	const copy = S.models.length ? `<div class="field"><label for="nm-copy">Start from</label><select id="nm-copy">
+		<option value="">an empty model</option>${S.models.map(m => `<option value="${esc(m.folder)}"${m.folder === S.folder ? " selected" : ""}>a copy of the details of ${esc(m.id || folderLabel(m.folder))}</option>`).join("")}</select>
+		<div class="help">Copies the people, licence, source, references and groups, which models of one contribution (e.g. from one suite) usually share. Files, parameters, properties and instances are not copied.</div></div>` : "";
+	return `<h1>${S.models.length ? "New model" : "Add a model"}</h1>${warn}
+		<p>Each model gets a folder of its own in <code>${esc(S.info.work)}</code>, named after its id. To submit several models at once, e.g. the models of one suite, add them here one by one and switch between them on the left:
+			new groups (a family, a suite, …) are shared between them, the checks see all of them, and the export can contain all of them.</p>
+		<div class="row">${`<div class="field"><label for="nm-id">Model id *</label><input id="nm-id" data-pattern="${esc(defs().identifier.pattern)}" placeholder="e.g. my-protocol">
+			<div class="help">${esc(topProp("id").description)} Lower case, words separated by - or _. It is also the folder's name.</div></div>`}</div>
+		${copy}
+		<p><button type="button" class="primary" data-action="create-model">Create the model</button></p>`;
+};
+
 VIEWS.files = () => {
 	const listed = new Set(S.model.files.map(f => f.file));
 	const originals = new Set(S.model.files.flatMap(f => (f.original || {}).files || []));
@@ -166,8 +250,10 @@ VIEWS.files = () => {
 		<td>${f.name.startsWith("results/") ? "" : `<button type="button" class="linkbutton" data-delete-file="${esc(f.name)}">Remove</button>`}</td></tr>`).join("");
 	const janiNote = S.files.some(f => f.name.endsWith(".jani")) ? "" :
 		`<p class="note">Tools read JANI or UMB files. If you have a PRISM model, convert it first, e.g. <code>storm-conv --prism model.prism --prop model.props --tojani model.jani</code>, and add the original files as well.</p>`;
+	const folderNote = S.info.folder_warning ? `<p class="note warn">${esc(S.info.folder_warning)}</p>` : "";
 	return `<h1>Files</h1>
-		<p>Add the model files (JANI, or UMB for explicit-state models) and the original model (PRISM, Modest, …). They are stored in <code>${esc(S.info.work)}</code>. Name files after the model id; a file with hard-coded parameter values is named <code>&lt;id&gt;.&lt;value&gt;-&lt;value&gt;….jani</code>.</p>
+		${folderNote}
+		<p>Add the model files (JANI, or UMB for explicit-state models) and the original model (PRISM, Modest, …). They are stored in ${S.info.work === "/work" ? `${S.folder === "." ? "the folder" : `the subfolder <code>${esc(S.folder)}</code> of the folder`} in which you started the helper` : `<code>${esc(S.info.work + (S.folder === "." ? "" : "/" + S.folder))}</code>`}. Only the files named in <code>model.json</code> go into the export; other files in the folder are left out. Name files after the model id; a file with hard-coded parameter values is named <code>&lt;id&gt;.&lt;value&gt;-&lt;value&gt;….jani</code>.</p>
 		<div class="dropzone" id="dropzone">
 			<input type="file" id="upload" multiple>
 			<label for="upload">Choose files</label> or drop them here.
@@ -175,25 +261,76 @@ VIEWS.files = () => {
 		${janiNote}
 		${rows ? `<table class="submit-table"><thead><tr><th>File</th><th class="num">Size</th><th>Role</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="muted">No files yet.</p>`}
 		<p><button type="button" class="primary" data-action="analyse">Fill in from the files</button>
-		<span class="help">Reads the JANI files: model type, required JANI features, open constants (parameters) and properties with their types. Only adds what is missing; nothing you entered is changed.</span></p>
+		<span class="help">Reads the JANI files (model type, required JANI features, open constants as parameters, properties with their types) and adds the UMB files, with the JANI file they were exported from and the parameter values in their names. Only adds what is missing; nothing you entered is changed.</span></p>
 		${filesTable()}`;
 };
 
 function filesTable() {
 	if (!S.model.files.length) return "";
-	const others = S.files.map(f => f.name).filter(n => !n.endsWith(".jani") && !n.endsWith(".umb") && !n.startsWith("results/"));
-	const rows = S.model.files.map((f, i) => {
+	const names = S.files.map(f => f.name).filter(n => !n.startsWith("results/"));
+	const cards = S.model.files.map((f, i) => {
+		const own = f.file || (f.link || {}).url;
+		const others = names.filter(n => n !== f.file && !n.endsWith(".jani") && !n.endsWith(".umb"));
 		const orig = f.original || { language: "", files: [] };
-		const boxes = others.map(n => `<label class="check"><input type="checkbox" data-original="${i}" value="${esc(n)}"${(orig.files || []).includes(n) ? " checked" : ""}> ${esc(n)}</label>`).join(" ");
-		return `<tr><td class="mono">${esc(f.file || (f.link || {}).url)}</td><td>${esc(f.format)}</td>
-			<td>${field(`files.${i}.requires`, { type: "list", bare: true })}</td>
-			<td>${field(`files.${i}.properties`, { type: "list", bare: true })}</td>
-			<td>${field(`files.${i}.original.language`, { bare: true, placeholder: "e.g. PRISM" })}<div>${boxes}</div></td>
-			<td><button type="button" class="linkbutton" data-remove="files.${i}">Remove</button></td></tr>`;
+		const conv = f.conversion || {};
+		const boxes = (attr, list, chosen) => list.length ? list.map(n => `<label class="check"><input type="checkbox" ${attr}="${i}" value="${esc(n)}"${(chosen || []).includes(n) ? " checked" : ""}> ${esc(n)}</label>`).join(" ") : `<span class="muted">no other files</span>`;
+		const sources = S.model.files.map(g => g.file).filter(n => n && n !== f.file);
+		return `<fieldset class="filecard"><legend><span class="mono">${esc(own)}</span> · ${esc(f.format)}</legend>
+			<div class="grid2">
+				${field(`files.${i}.requires`, { label: "Requires", type: "list", help: "What a tool must support to read the file." })}
+				${field(`files.${i}.properties`, { label: "Properties", type: "list", help: f.format === "umb" ? "Properties defined for this file (UMB files need property files); often none for an export of a JANI file." : "Names of the properties in this file." })}
+				${field(`files.${i}.original.language`, { label: "Original language", placeholder: "e.g. PRISM", list: "lang-list", help: "The language of the files this file was made from; it also sets the model's original language (step 2)." })}
+				${field(`files.${i}.derived-from`, { label: "Derived from", type: "select", options: sources, help: "A file of this model it was generated from, e.g. the JANI file a UMB file was exported from." })}
+			</div>
+			<div class="field"><span class="label">Original files</span><div>${boxes("data-original", others, orig.files)}</div></div>
+			<details${f.conversion ? " open" : ""}><summary>How this file was made</summary>
+				<p class="help">${esc(defs().conversion.properties.command.description)} The website shows it next to the file, so that others can regenerate it.
+					<button type="button" class="linkbutton" data-suggest-conversion="${i}">Suggest from the other files</button></p>
+				<div class="grid2">
+					${field(`files.${i}.conversion.tool`, { label: "Tool", placeholder: "e.g. Storm-conv" })}
+					${field(`files.${i}.conversion.version`, { label: "Version", placeholder: "e.g. 2.0.0" })}
+				</div>
+				${field(`files.${i}.conversion.command`, { label: "Command", placeholder: "e.g. storm-conv --prism model.prism --prop model.props --tojani model.jani" })}
+				<div class="field"><span class="label">Inputs</span><div>${boxes("data-conv-input", names.filter(n => n !== f.file && !S.model.files.some(g => g.file === n && g["derived-from"] === f.file)), conv.inputs)}</div><div class="help">${esc(defs().conversion.properties.inputs.description)}</div></div>
+				<div class="grid2">
+					${field(`files.${i}.conversion.environment`, { label: "Environment", placeholder: "e.g. Docker image movesrwth/stormpy:2.0.0", help: defs().conversion.properties.environment.description })}
+					${field(`files.${i}.conversion.check`, { label: "Check", help: defs().conversion.properties.check.description })}
+				</div>
+				${field(`files.${i}.conversion.note`, { label: "Note" })}
+			</details>
+			<p><button type="button" class="linkbutton" data-remove="files.${i}">Remove from model.json</button></p>
+		</fieldset>`;
 	}).join("");
-	return `<h2>Model files in model.json</h2>
-		<table class="submit-table"><thead><tr><th>File</th><th>Format</th><th>Requires</th><th>Properties</th><th>Original</th><th></th></tr></thead><tbody>${rows}</tbody></table>
-		<p class="help">${esc(defs().file.properties.requires.description)} Conversion details (tool, command) can be added in the model.json step.</p>`;
+	const langs = S.info.groups.groups.filter(g => g.kind === "language").map(g => g.name);
+	return `<h2>Model files in model.json</h2><datalist id="lang-list">${langs.map(l => `<option value="${esc(l)}">`).join("")}</datalist>${cards}`;
+}
+
+/* A conversion record for a file, from its original files or the file it was derived from. Only fills empty fields. */
+function suggestConversion(f) {
+	const orig = f.original || {}, of = orig.files || [];
+	const isProps = n => /\.(props|pctl|prctl|csl)$/.test(n);
+	const fpv = f["file-parameter-values"] || {};
+	const consts = vals => Object.entries(vals).map(([k, v]) => `${k}=${v}`).join(",");
+	let c = null;
+	if (f.format === "jani" && /^prism$/i.test(orig.language || "") && of.some(n => !isProps(n))) {
+		const model = of.find(n => !isProps(n)), props = of.filter(isProps);
+		c = { tool: "Storm-conv", url: "https://www.stormchecker.org", inputs: of,
+			command: `storm-conv --prism ${model}${props.length ? ` --prop ${props.join(" ")}` : ""}${Object.keys(fpv).length ? ` --constants ${consts(fpv)}` : ""} --tojani ${f.file}` };
+	} else if (f.format === "jani" && /^modest$/i.test(orig.language || "") && of.length) {
+		c = { tool: "moconv", url: "https://www.modestchecker.net", inputs: of,
+			command: `moconv ${of[0]} -O ${f.file}${Object.keys(fpv).length ? ` -E "${consts(fpv)}"` : ""}` };
+	} else if (f.format === "umb" && f["derived-from"]) {
+		const src = S.model.files.find(g => g.file === f["derived-from"]) || {};
+		const fixed = src["file-parameter-values"] || {};
+		const open = Object.fromEntries(Object.entries(fpv).filter(([k]) => !(k in fixed)));
+		c = { tool: "Storm", url: "https://www.stormchecker.org", inputs: [f["derived-from"]],
+			command: `storm --jani ${f["derived-from"]}${Object.keys(open).length ? ` --constants ${consts(open)}` : ""} --exact --buildfull --exportbuild ${f.file}`,
+			check: `storm --explicit-umb ${f.file} --exact` };
+	}
+	if (!c) return false;
+	f.conversion = f.conversion || {};
+	for (const [k, v] of Object.entries(c)) if (f.conversion[k] === undefined || f.conversion[k] === "" || (Array.isArray(f.conversion[k]) && !f.conversion[k].length)) f.conversion[k] = v;
+	return true;
 }
 
 VIEWS.model = () => {
@@ -217,26 +354,49 @@ VIEWS.model = () => {
 		${field("description", { label: "Description", required: true, type: "textarea", rows: 6, help: p("description").description + " Explain every parameter." })}
 		${S.model.references.map((r, i) => `<div class="row">${field(`references.${i}`, { label: `Reference [${i + 1}]` })}<button type="button" class="linkbutton" data-remove="references.${i}">Remove</button></div>`).join("")}
 		<p><button type="button" class="linkbutton" data-add="references">Add a reference</button></p>
-		<div class="grid2">
-			${field("original.language", { label: "Original modelling language", help: topProp("original").properties.language.description })}
-			${field("challenge", { label: "Challenge", help: "Optional: what makes the model hard for tools." })}
-		</div>
-		${field("notes", { label: "Notes", type: "textarea", rows: 2, help: "Optional remarks." })}
+		${field("notes", { label: "Notes", type: "textarea", rows: 3, help: "Optional remarks, e.g. what makes the model interesting or hard for tools (choose the matching challenges below)." })}
 		<h2>Groups</h2>
 		${groupsHtml()}`;
 };
 
 function groupsHtml() {
 	const g = S.info.groups, chosen = new Set(S.model.groups), q = S.groupFilter.toLowerCase();
+	const chip = x => `<button type="button" class="chip${chosen.has(x.id) ? " on" : ""}${x.new ? " new" : ""}" data-group="${esc(x.id)}" aria-pressed="${chosen.has(x.id)}" title="${esc([x.description, x.new ? "(new group, proposed in this folder)" : ""].filter(Boolean).join(" "))}">${esc(x.name)}${x.new ? ' <span class="badge">new</span>' : ""}</button>`;
 	const kinds = g.kinds.map(k => {
-		const list = g.groups.filter(x => x.kind === k.id && (!q || (x.id + " " + x.name).toLowerCase().includes(q) || chosen.has(x.id)));
-		if (!list.length) return "";
-		return `<div class="group-kind"><div class="group-kind-name" title="${esc(k.description)}">${esc(k.name)}</div>
-			<div class="chips">${list.map(x => `<button type="button" class="chip${chosen.has(x.id) ? " on" : ""}" data-group="${esc(x.id)}" aria-pressed="${chosen.has(x.id)}" title="${esc(x.description || "")}">${esc(x.name)}</button>`).join("")}</div></div>`;
+		if (k.id === "language") {
+			const langs = S.model.groups.filter(id => id.startsWith("language:")).map(id => (g.groups.find(x => x.id === id) || { name: id }).name);
+			return `<div class="group-kind"><h3>${esc(k.name)}</h3>
+				<p class="help">${langs.length ? `<strong>${esc(langs.join(", "))}</strong> (set by` : "None yet (set by"} the original language of the files in step 1).</p></div>`;
+		}
+		const list = g.groups.filter(x => x.kind === k.id && (!q || (x.id + " " + x.name).toLowerCase().includes(q) || chosen.has(x.id)))
+			.sort((a, b) => (chosen.has(b.id) - chosen.has(a.id)) || a.name.localeCompare(b.name));
+		const adding = S.addingGroup === k.id;
+		const parents = g.groups.filter(x => x.kind === k.id);
+		const form = adding ? `<div class="newgroup">
+			<div class="grid2">
+				<div class="field"><label for="ng-name">Name *</label><input id="ng-name" placeholder="e.g. ${k.id === "suite" ? "My Benchmark Suite" : k.id === "family" ? "Firewire" : k.id === "domain" ? "Robotics" : "Many end components"}">
+					<div class="help">Its id will be <code id="ng-id">${esc(k.id)}:…</code></div></div>
+				<div class="field"><label for="ng-parent">Part of</label><select id="ng-parent"><option value="">—</option>${parents.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select>
+					<div class="help">Optional: an enclosing ${esc(k.name.toLowerCase())}.</div></div>
+			</div>
+			<div class="field"><label for="ng-desc">Description</label><textarea id="ng-desc" rows="2"></textarea></div>
+			${k.id === "suite" || k.id === "family" ? `<div class="field"><label for="ng-url">Web page</label><input id="ng-url" placeholder="https://…"></div>` : ""}
+			<p><button type="button" class="primary" data-action="add-group">Add and choose it</button> <button type="button" class="linkbutton" data-action="cancel-group">Cancel</button></p>
+		</div>` : "";
+		return `<div class="group-kind"><h3>${esc(k.name)}</h3><p class="help">${esc(k.description)}</p>
+			<div class="chips">${list.map(chip).join("") || '<span class="muted">none match the filter</span>'}</div>
+			${adding ? form : `<p><button type="button" class="linkbutton" data-new-group="${esc(k.id)}">+ New ${esc(k.name.toLowerCase())}</button></p>`}</div>`;
 	}).join("");
-	return `<p class="help">Add the model to the groups that fit: its family, the suites it comes from or was used in, its application domain, challenges and original language. New groups can be proposed in the notes or the email to the maintainers.</p>
+	const mine = S.newGroups;
+	const table = mine.length ? `<h3>New groups in this folder</h3>
+		<p class="help">They are shared by the models in this folder, and the export adds them to <code>groups.json</code>.</p>
+		<table class="submit-table"><thead><tr><th>Id</th><th>Name</th><th>Description</th><th></th></tr></thead><tbody>
+		${mine.map((x, i) => `<tr><td class="mono nowrap">${esc(x.id)}</td><td><input data-ngroup="${i}.name" value="${esc(x.name)}"></td>
+			<td><input data-ngroup="${i}.description" value="${esc(x.description || "")}"></td>
+			<td><button type="button" class="linkbutton" data-remove-group="${i}">Remove</button></td></tr>`).join("")}</tbody></table>` : "";
+	return `<p class="help">Groups put the model in context on the website, where they are filters. Choose the ones that fit, or add a new one if none does: its family (variants of the same system), the suites it comes from or was used in, its application domain and its challenges.</p>
 		<input type="search" class="search" id="group-filter" placeholder="Filter groups…" value="${esc(S.groupFilter)}">
-		${kinds}`;
+		${kinds}${table}`;
 }
 
 VIEWS.instances = () => {
@@ -246,17 +406,19 @@ VIEWS.instances = () => {
 		<td>${field(`parameters.${i}.type`, { bare: true, placeholder: "e.g. positive integer" })}</td>
 		<td>${field(`parameters.${i}.description`, { bare: true })}</td>
 		<td><button type="button" class="linkbutton" data-remove="parameters.${i}">Remove</button></td></tr>`;
-	const valued = params.filter(p => p.kind !== "symbolic");
+	const vparams = valued();
 	const localFiles = S.model.files.filter(f => f.file);
-	const irow = (inst, i) => `<tr><td>${field(`instances.${i}.id`, { bare: true, pattern: defs().identifier.pattern })}</td>
-		${valued.map(p => `<td><input data-path="instances.${i}.parameters.${esc(p.name)}" data-kind="value" value="${esc(inst.parameters[p.name] ?? "")}" size="6"></td>`).join("")}
-		<td>${localFiles.map(f => `<label class="check"><input type="checkbox" data-inst-file="${i}" value="${esc(f.file)}"${(inst.files || []).includes(f.file) ? " checked" : ""}> ${esc(f.file)}</label>`).join(" ")}</td>
+	const irow = (inst, i) => `<tr><td class="mono nowrap" id="inst-id-${i}">${esc(autoInstanceId(inst))}</td>
+		${vparams.map(p => `<td><input data-path="instances.${i}.parameters.${esc(p.name)}" data-kind="value" value="${esc(inst.parameters[p.name] ?? "")}" size="6"></td>`).join("")}
+		<td>${localFiles.filter(f => fitsInstance(f, inst) || (inst.files || []).includes(f.file)).map(f => `<label class="check"><input type="checkbox" data-inst-file="${i}" value="${esc(f.file)}"${(inst.files || []).includes(f.file) ? " checked" : ""}> ${esc(f.file)}</label>`).join(" ")}</td>
 		<td><button type="button" class="linkbutton" data-remove="instances.${i}">Remove</button></td></tr>`;
-	const fileParams = params.filter(p => p.kind === "file");
-	const fpTable = fileParams.length && localFiles.length ? `<h2>Values of file parameters</h2>
-		<p class="help">File parameters are hard-coded in each file; give each file's values.</p>
-		<table class="submit-table"><thead><tr><th>File</th>${fileParams.map(p => `<th>${esc(p.name)}</th>`).join("")}</tr></thead><tbody>
-		${S.model.files.map((f, i) => f.file ? `<tr><td class="mono">${esc(f.file)}</td>${fileParams.map(p => `<td><input data-path="files.${i}.file-parameter-values.${esc(p.name)}" data-kind="value" value="${esc((f["file-parameter-values"] || {})[p.name] ?? "")}" size="6"></td>`).join("")}</tr>` : "").join("")}
+	const fixing = localFiles.filter(f => fixedBy(f).length);
+	const fpTable = fixing.length ? `<h2>Parameter values of the files</h2>
+		<p class="help">A file parameter is hard-coded in each file, and a UMB file fixes all parameters: give the values of each file. <em>Fill in from the files</em> reads them from file names <code>&lt;id&gt;.&lt;value&gt;-&lt;value&gt;….&lt;ext&gt;</code>.</p>
+		<table class="submit-table"><thead><tr><th>File</th>${vparams.map(p => `<th>${esc(p.name)}</th>`).join("")}</tr></thead><tbody>
+		${S.model.files.map((f, i) => f.file && fixedBy(f).length ? `<tr><td class="mono">${esc(f.file)}</td>${vparams.map(p => fixedBy(f).includes(p)
+			? `<td><input data-path="files.${i}.file-parameter-values.${esc(p.name)}" data-kind="value" value="${esc((f["file-parameter-values"] || {})[p.name] ?? "")}" size="6"></td>`
+			: `<td class="muted">open</td>`).join("")}</tr>` : "").join("")}
 		</tbody></table>` : "";
 	return `<h1>Parameters and instances</h1>
 		<h2>Parameters</h2>
@@ -265,9 +427,11 @@ VIEWS.instances = () => {
 		<p><button type="button" class="linkbutton" data-add="parameters">Add a parameter</button></p>
 		${fpTable}
 		<h2>Instances</h2>
-		<p class="help">One instance per full parameter valuation. Provide a few representative ones, from small to hard. ${esc(defs().instance.properties.id.description)} The id is filled in from the values until you change it.</p>
-		<table class="submit-table"><thead><tr><th>Id</th>${valued.map(p => `<th>${esc(p.name)}</th>`).join("")}<th>Files</th><th></th></tr></thead><tbody>${S.model.instances.map(irow).join("")}</tbody></table>
-		<p><button type="button" class="linkbutton" data-add="instances">Add an instance</button></p>`;
+		<p class="help">One instance per full parameter valuation. Provide a few representative ones, from small to hard. The id follows from the values: ${esc(defs().instance.properties.id.description)} Only files whose values fit the instance are offered.</p>
+		<table class="submit-table"><thead><tr><th>Id</th>${vparams.map(p => `<th>${esc(p.name)}</th>`).join("")}<th>Files</th><th></th></tr></thead><tbody>${S.model.instances.map(irow).join("")}</tbody></table>
+		<p><button type="button" class="linkbutton" data-add="instances">Add an instance</button>
+			<button type="button" class="primary" data-action="instances-from-files">Fill in from the files</button>
+			<span class="help">Reads the values of the files from their names, adds an instance for each file that fixes all parameters, and links the files that fit each instance.</span></p>`;
 };
 
 VIEWS.properties = () => {
@@ -324,21 +488,102 @@ function jobLog(kind) {
 	return `${done}<pre class="job-log" id="job-log">${esc(j.log)}</pre>`;
 }
 
-VIEWS.characteristics = () => `<h1>Characteristics</h1>
+VIEWS.characteristics = () => {
+	const nondet = NONDET_TYPES.includes(S.model.formalism);
+	const cols = [["states", "States"], ...(nondet ? [["choices", "Choices"]] : []), ["branches", "Branches"], ...(S.model.formalism === "ma" ? [["markovian-states", "Markovian states"]] : [])];
+	const manual = S.model.instances.map((inst, i) => (inst.characteristics || []).map((c, j) => [inst, i, c, j]).filter(([, , c]) => c.note !== COMPUTED)).flat();
+	const rows = manual.map(([inst, i, c, j]) => {
+		const base = `instances.${i}.characteristics.${j}`;
+		return `<tr><td class="mono nowrap">${esc(inst.id)}</td>
+			<td>${field(`${base}.tool`, { bare: true, placeholder: "e.g. PRISM" })}</td>
+			<td>${field(`${base}.version`, { bare: true, placeholder: "e.g. 4.8" })}</td>
+			<td>${field(`${base}.date`, { bare: true, pattern: defs().date.pattern, placeholder: "YYYY-MM-DD" })}</td>
+			${cols.map(([k]) => `<td><input data-path="${base}.${k}" data-kind="value" value="${esc(c[k] ?? "")}" size="8" inputmode="numeric"></td>`).join("")}
+			<td><button type="button" class="linkbutton" data-remove="${base}">Remove</button></td></tr>`;
+	}).join("");
+	const computed = characteristicsTableHtml(S.model.instances);
+	const tool = S.model.instances.map(computedStats).find(Boolean);
+	return `<h1>Characteristics</h1>
+	<h2>Computed with Storm</h2>
 	<p class="help">Storm builds each instance and computes its states, transitions, end components and the other characteristics shown on the website (<code>compute_characteristics.py</code>). Instances that do not finish within the limits are skipped; the maintainers can compute them later on a larger machine.</p>
 	${S.info.storm ? jobForm("characteristics", 600, "8g") + jobLog("characteristics") : stormMissing()}
-	${instanceSummary(i => (i.characteristics || []).length ? `${(i.characteristics.find(c => c.states !== undefined) || {}).states ?? "?"} states` : "—")}`;
+	${computed ? `<p class="help">Computed with ${esc(tool.tool)} (${esc(tool.version || "")}, ${esc(tool.date || "")}). Hover over a column for what it means; a dash means the analysis was skipped because the state space is too large.</p>${computed}`
+		: `<p class="muted">Nothing computed yet.</p>`}
+	<h2>Entered by hand</h2>
+	<p class="help">Sizes you know from another tool, e.g. the number of states PRISM reports, with the tool and version that computed them. The website shows them when Storm has not computed an instance. Other characteristics can be added on the model.json page.</p>
+	${rows ? `<div class="table-scroll"><table class="submit-table"><thead><tr><th>Instance</th><th>Tool *</th><th>Version</th><th>Date</th>${cols.map(([, l]) => `<th>${esc(l)}</th>`).join("")}<th></th></tr></thead><tbody>${rows}</tbody></table></div>` : ""}
+	${S.model.instances.length ? `<p class="row"><select id="add-char-inst" aria-label="Instance">${S.model.instances.map((inst, i) => `<option value="${i}">${esc(inst.id)}</option>`).join("")}</select>
+		<button type="button" class="linkbutton" data-action="add-char">Add sizes for this instance</button></p>` : `<p class="muted">Add instances first (step 3).</p>`}`;
+};
 
-VIEWS.references = () => `<h1>Reference results</h1>
+const MEDALS = { exact: "Gold", "interval-safe-rounding": "Gold", "interval-float": "Silver", analytical: "Bronze", claimed: "Bronze" };
+
+/* A reference value as typed: a number, true/false, ∞, a rational a/b (exact), or an interval [l, u]. */
+function parseResultValue(text) {
+	const t = text.trim().replace(/\s+/g, " ");
+	if (t === "") return { value: undefined };
+	if (t === "true" || t === "false") return { value: t === "true" };
+	if (/^(\+?∞|inf(inity)?)$/i.test(t)) return { value: "∞" };
+	if (/^-(∞|inf(inity)?)$/i.test(t)) return { value: "-∞" };
+	const q = /^(-?\d+) ?\/ ?(\d+)$/.exec(t);
+	if (q) {
+		if (/^0+$/.test(q[2])) return { error: true };
+		return { value: { num: String(BigInt(q[1])), den: String(BigInt(q[2])), approx: Number(q[1]) / Number(q[2]) } };
+	}
+	const iv = /^\[ ?([^,\]]+) ?, ?([^\]]+) ?\]$/.exec(t);
+	if (iv && !isNaN(Number(iv[1])) && !isNaN(Number(iv[2]))) return { value: { lower: Number(iv[1]), upper: Number(iv[2]) } };
+	if (!isNaN(Number(t))) return { value: Number(t) };
+	return { error: true };
+}
+
+function resultValueText(v) {
+	if (v === undefined || v === null) return "";
+	if (typeof v !== "object") return String(v);
+	if ("num" in v) return `${v.num}/${v.den}`;
+	if ("lower" in v) return `[${v.lower}, ${v.upper}]`;
+	if ("points" in v) return `Pareto front, ${v.points.length} points`;
+	if ("function" in v) return v.function;
+	return JSON.stringify(v);
+}
+
+VIEWS.references = () => {
+	const methods = defs()["reference-result"].properties.method.enum;
+	const props = S.model.properties.map(p => p.name).filter(Boolean);
+	const blocks = S.model.instances.map((inst, i) => {
+		const results = inst["reference-results"] || [];
+		const rows = results.map((r, j) => {
+			const base = `instances.${i}.reference-results.${j}`;
+			const medal = MEDALS[r.method];
+			if (r.run) return `<tr><td class="mono">${esc(r.property)}</td><td class="mono">${esc(resultValueText(r.value))}</td><td>${esc(r.method)}${medal ? ` <span class="badge">${medal}</span>` : ""}</td>
+				<td colspan="3">${esc([r.tool && r.tool.name, r.tool && r.tool.version].filter(Boolean).join(" "))}, ${esc(r.date || "")}; run <span class="mono">${esc(r.run)}</span></td>
+				<td><button type="button" class="linkbutton" data-remove="${base}">Remove</button></td></tr>`;
+			const editable = !(r.value && typeof r.value === "object" && ("points" in r.value || "function" in r.value));
+			return `<tr><td><select data-path="${base}.property" data-kind="text" aria-label="Property"><option value="">—</option>${props.map(n => `<option${n === r.property ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></td>
+				<td>${editable ? `<input data-path="${base}.value" data-kind="result" value="${esc(resultValueText(r.value))}" placeholder="0.25, 1/4, [0.24, 0.26], ∞" aria-label="Value">` : `<span class="mono">${esc(resultValueText(r.value))}</span> <span class="help">(edit in model.json)</span>`}</td>
+				<td><select data-path="${base}.method" data-kind="text" aria-label="Method"><option value="">—</option>${methods.map(m => `<option${m === r.method ? " selected" : ""}>${esc(m)}</option>`).join("")}</select>${medal ? ` <span class="badge">${medal}</span>` : ""}</td>
+				<td>${field(`${base}.tool.name`, { bare: true, placeholder: "Tool" })}</td>
+				<td>${field(`${base}.tool.version`, { bare: true, placeholder: "Version" })}</td>
+				<td>${field(`${base}.date`, { bare: true, pattern: defs().date.pattern, placeholder: "YYYY-MM-DD" })}</td>
+				<td><button type="button" class="linkbutton" data-remove="${base}">Remove</button></td></tr>
+				<tr class="subrow"><td></td><td colspan="6"><details><summary>Precision, command and note</summary><div class="row">
+					<div class="field"><label>Absolute precision</label><input data-path="${base}.precision.absolute" data-kind="value" value="${esc((r.precision || {}).absolute ?? "")}" placeholder="e.g. 1e-6"></div>
+					<div class="field"><label>Relative precision</label><input data-path="${base}.precision.relative" data-kind="value" value="${esc((r.precision || {}).relative ?? "")}"></div>
+					${field(`${base}.tool.variant`, { label: "Variant", type: "list", placeholder: "e.g. exact, sound" })}</div>
+					${field(`${base}.tool.command`, { label: "Command" })}
+					${field(`${base}.note`, { label: "Note" })}</details></td></tr>`;
+		}).join("");
+		return `<h3 class="mono">${esc(inst.id)}</h3>
+			${rows ? `<div class="table-scroll"><table class="submit-table"><thead><tr><th>Property</th><th>Value</th><th>Method</th><th>Tool</th><th>Version</th><th>Date</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="muted">No reference results yet.</p>`}
+			<p><button type="button" class="linkbutton" data-add-result="${i}">Add a reference result by hand</button></p>`;
+	}).join("");
+	return `<h1>Reference results</h1>
+	<h2>Computed with Storm</h2>
 	<p class="help">Storm computes each property of each instance (<code>compute_references.py</code>): exactly (Gold) by default, or with a sound floating-point method (Silver) for what exact runs cannot do in time. The runs are stored in <code>results/</code> and linked from the results. Your values are proposals: the maintainers may recompute them on their server.</p>
 	${S.info.storm ? jobForm("references", 600, "8g", `<label class="check"><input type="checkbox" id="sound"> Sound (Silver) instead of exact</label>`) + jobLog("references") : stormMissing()}
-	${instanceSummary(i => (i["reference-results"] || []).map(r => `${esc(r.property)}: ${esc(r.method)}`).join(", ") || "—")}`;
-
-function instanceSummary(cell) {
-	if (!S.model.instances.length) return "";
-	return `<table class="submit-table"><thead><tr><th>Instance</th><th>So far</th></tr></thead><tbody>
-		${S.model.instances.map(i => `<tr><td class="mono">${esc(i.id)}</td><td>${cell(i)}</td></tr>`).join("")}</tbody></table>`;
-}
+	<h2>Per instance</h2>
+	<p class="help">Add values you obtained otherwise, e.g. with another tool or analytically. Write the value as a number, <code>true</code>/<code>false</code>, <code>∞</code>, an exact rational <code>1/4</code>, or an interval <code>[0.24, 0.26]</code>. Choose the method honestly: the medal follows from it (exact or safely rounded: Gold; sound floating point: Silver; analytical or claimed: Bronze; unsound iteration or simulation: none).</p>
+	${blocks || `<p class="muted">Add instances first (step 3).</p>`}`;
+};
 
 VIEWS.preview = () => {
 	const ok = S.check && S.check.staged && !S.check.errors.length;
@@ -352,17 +597,22 @@ VIEWS.preview = () => {
 
 VIEWS.export = () => {
 	const ok = S.check && !S.check.errors.length;
+	const used = S.newGroups.filter(g => S.model.groups.includes(g.id));
+	const named = S.models.filter(m => m.id);
 	return `<h1>Export</h1>
-		<p>The export is a .zip with <code>model.json</code> and every file it names, under <code>qvbs/models/${esc(S.model.id || "…")}/</code>. Files in the folder that <code>model.json</code> does not name are left out.</p>
+		<p>The export is a .zip with <code>model.json</code> and every file it names, under <code>qvbs/models/${esc(S.model.id || "…")}/</code>${used.length ? `, and <code>qvbs/groups.json</code> with the new groups the model uses (${used.map(g => `<code>${esc(g.id)}</code>`).join(", ")})` : ""}. Files in the folder that <code>model.json</code> does not name are left out.</p>
 		${ok ? "" : `<p class="note">The last check found errors (or has not run yet): fix them first (step 5).</p>`}
-		<p><a class="button primary" href="/api/export.zip" download>Download the .zip</a></p>
+		<p><a class="button primary" href="/api/export.zip${mq()}" download>Download this model</a>
+		${named.length > 1 ? ` <a class="button" href="/api/export.zip" download>Download all ${named.length} models</a> <span class="help">Check each model first (select it on the left).</span>` : ""}</p>
 		<h2>Submitting</h2>
 		<p>Nothing has been sent anywhere: submitting is your step, as described in the contributing guide.</p>
 		<ul>
 			<li>Open a pull request on GitHub: unpack the .zip in the root of your clone of the repository, commit in your full name and push; or</li>
 			<li>email the .zip to the maintainers, with your full name and the email address of your GitHub account.</li>
 		</ul>
-		<p>Everything in the benchmark set is redistributed under CC-BY 4.0: confirm in your email to the maintainers that you have the right to release the model under this licence.</p>`;
+		<p>Several models from one source (e.g. a suite) may go into one submission; otherwise submit one model at a time.
+			If your clone's <code>groups.json</code> changed since the helper was built, add the new groups to it by hand instead of replacing it.</p>
+		<p>Everything in the benchmark set is redistributed under CC-BY 4.0: confirm in your email to the maintainers that you have the right to release the models under this licence.</p>`;
 };
 
 VIEWS.json = () => `<h1>model.json</h1>
@@ -374,7 +624,7 @@ VIEWS.json = () => `<h1>model.json</h1>
 
 /* Merge what the JANI files say into the draft, adding only what is missing. */
 async function analyse() {
-	const a = await api("POST", "/api/analyse");
+	const a = await api("POST", `/api/analyse${mq()}`);
 	const m = S.model, added = [];
 	const errors = a.jani.filter(j => j.error).map(j => `${j.file}: ${j.error}`);
 	for (const j of a.jani.filter(j => !j.error)) {
@@ -397,10 +647,14 @@ async function analyse() {
 			added.push(`property ${p.name}`);
 		}
 	}
-	const lang = a.others.find(o => o.language)?.language;
-	if (lang && !m.original.language) { m.original.language = lang; added.push(`original language ${lang}`); }
-	const langGroup = lang && `language:${lang.toLowerCase()}`;
-	if (langGroup && S.info.groups.groups.some(g => g.id === langGroup) && !m.groups.includes(langGroup)) { m.groups.push(langGroup); added.push(`group ${langGroup}`); }
+	for (const u of a.umb || []) if (!m.files.some(f => f.file === u.file)) {
+		const f = { file: u.file, format: "umb", requires: ["umb"], properties: [] };
+		if (u["derived-from"]) f["derived-from"] = u["derived-from"];
+		const vals = valuesFromName(u.file, valued());
+		if (vals) f["file-parameter-values"] = vals;
+		m.files.push(f);
+		added.push(`file ${u.file}`);
+	}
 	save();
 	S.note = (added.length ? `Added: ${esc(added.join(", "))}.` : "Nothing new found in the files.") + (errors.length ? ` <span class="bad">${esc(errors.join("; "))}</span>` : "") +
 		(added.some(a => a.startsWith("parameter") || a.startsWith("property")) ? " Describe the parameters (step 3) and properties (step 4)." : "");
@@ -414,7 +668,7 @@ async function runCheck() {
 	if (S.step === "check") render();
 	try {
 		await flushSave();
-		S.check = await api("POST", "/api/check");
+		S.check = await api("POST", `/api/check${mq()}`);
 	} catch (e) {
 		S.check = { errors: [e.message], warnings: [], staged: false };
 	} finally {
@@ -427,8 +681,8 @@ async function flushSave() {
 	if (saveTimer) {
 		clearTimeout(saveTimer);
 		saveTimer = null;
-		await api("PUT", "/api/draft", cleaned(S.model));
-		$("#save-state").textContent = `Saved in ${S.info.work}/model.json`;
+		await api("PUT", `/api/draft${mq()}`, cleaned(S.model));
+		$("#save-state").textContent = savedIn();
 	}
 }
 
@@ -436,7 +690,7 @@ async function startJob(kind) {
 	await flushSave();
 	const body = { kind, timeout: Number($(`#t-${kind}`).value), memory: $(`#m-${kind}`).value.trim(), sound: !!($("#sound") || {}).checked };
 	try {
-		S.job = await api("POST", "/api/job", body);
+		S.job = await api("POST", `/api/job${mq()}`, body);
 	} catch (e) {
 		S.note = `<span class="bad">${esc(e.message)}</span>`;
 		return render();
@@ -453,14 +707,14 @@ async function pollJob() {
 		log.scrollTop = log.scrollHeight;
 	}
 	if (S.job.running) return setTimeout(pollJob, 1000);
-	if (S.job.merged) await reload();
+	if (S.job.merged && S.model && S.job.model === S.model.id) await reload();
 	render();
 }
 
 async function upload(files) {
 	for (const f of files) {
 		try {
-			const d = await api("POST", `/api/upload?name=${encodeURIComponent(f.name)}`, f, true);
+			const d = await api("POST", `/api/upload?name=${encodeURIComponent(f.name)}${mq("&")}`, f, true);
 			S.files = d.files;
 		} catch (e) {
 			S.note = `<span class="bad">${esc(f.name)}: ${esc(e.message)}</span>`;
@@ -469,9 +723,109 @@ async function upload(files) {
 	render();
 }
 
-function autoInstanceId(inst) {
-	const vals = S.model.parameters.filter(p => p.kind !== "symbolic").map(p => inst.parameters[p.name]).filter(v => v !== undefined && v !== "");
-	return [S.model.id, vals.join("-")].filter(Boolean).join(".");
+/* The instance id follows from the model id and the parameter values: <model>.<value>-<value>-…, in declaration order. */
+function autoInstanceId(inst, m = S.model) {
+	const vals = valued(m).map(p => (inst.parameters || {})[p.name]).filter(v => v !== undefined && v !== "");
+	return [m.id, vals.join("-")].filter(Boolean).join(".");
+}
+
+const valued = (m = S.model) => m.parameters.filter(p => p.kind !== "symbolic" && p.name);
+
+/* The parameters a file fixes: all of them for a UMB file, the file parameters for others. */
+const fixedBy = f => f.format === "umb" ? valued() : valued().filter(p => p.kind === "file");
+
+/* Parameter values from a file name <id>.<value>-<value>-….<ext> (values of the parameters in declaration order). */
+function valuesFromName(name, params) {
+	if (!params.length) return null;
+	const stem = name.replace(/\.gz$/, "").replace(/\.[^.]+$/, "");
+	for (let i = stem.indexOf("."); i >= 0; i = stem.indexOf(".", i + 1)) {
+		const parts = stem.slice(i + 1).split("-");
+		if (parts.length === params.length && parts.every(x => x !== "")) return Object.fromEntries(params.map((p, k) => [p.name, parseValue(parts[k])]));
+	}
+	return null;
+}
+
+/* Whether a file can realise an instance: the values it fixes agree with the instance's. */
+const fitsInstance = (f, inst) => Object.entries(f["file-parameter-values"] || {}).every(([k, v]) => inst.parameters[k] === undefined || inst.parameters[k] === v);
+
+const sameValues = (a, b) => { const ka = Object.keys(a), kb = Object.keys(b); return ka.length === kb.length && ka.every(k => a[k] === b[k]); };
+
+/* Fill in the values of files from their names, add an instance for every file that fixes all parameters, and link
+ * every file to the instances it fits (files that fix nothing, e.g. a JANI file with only open parameters, fit all). */
+function instancesFromFiles() {
+	const m = S.model, all = valued(), done = [];
+	if (!all.length) return "The model has no parameters: add one instance without values.";
+	for (const f of m.files.filter(f => f.file)) {
+		const want = fixedBy(f), have = f["file-parameter-values"] || {};
+		if (want.length && want.some(p => have[p.name] === undefined)) {
+			const vals = valuesFromName(f.file, want);
+			if (vals) { f["file-parameter-values"] = Object.assign({}, vals, have); done.push(`values of ${f.file}`); }
+		}
+	}
+	for (const f of m.files.filter(f => f.file)) {
+		const vals = f["file-parameter-values"] || {};
+		if (!all.every(p => vals[p.name] !== undefined)) continue;
+		const params = Object.fromEntries(all.map(p => [p.name, vals[p.name]]));
+		if (!m.instances.some(i => sameValues(i.parameters, params))) {
+			m.instances.push({ id: "", parameters: params, files: [] });
+			done.push(`instance ${autoInstanceId({ parameters: params })}`);
+		}
+	}
+	let links = 0;
+	for (const inst of m.instances) {
+		if (!all.every(p => inst.parameters[p.name] !== undefined)) continue;
+		inst.files = inst.files || [];
+		for (const f of m.files.filter(f => f.file && fitsInstance(f, inst) && !inst.files.includes(f.file))) { inst.files.push(f.file); links++; }
+		inst.id = autoInstanceId(inst);
+	}
+	if (links) done.push(`${links} link(s) from instances to files`);
+	return done.length ? `Added: ${esc(done.join(", "))}.` : "Nothing new found in the files: give the values of the files above, or add instances by hand.";
+}
+
+async function selectModel(folder, step) {
+	await flushSave();
+	S.folder = folder;
+	sessionStorage.setItem("qvbs.submit.model", folder);
+	S.check = null;
+	S.note = "";
+	S.addingGroup = null;
+	$("#save-state").textContent = "";
+	await reload();
+	if (step || S.step === "newmodel") S.step = step || "files";
+	history.replaceState(null, "", "#" + S.step);
+	render();
+}
+
+async function createModel() {
+	const name = $("#nm-id").value.trim();
+	try {
+		const d = await api("POST", "/api/models", { name, copy_from: ($("#nm-copy") || {}).value || "" });
+		S.models = d.models;
+		await selectModel(d.folder, "files");
+		S.note = `Created the model ${esc(name)} in the folder ${esc(d.folder)}. Add its files.`;
+		render();
+	} catch (e) {
+		S.note = `<span class="bad">${esc(e.message)}</span>`;
+		render();
+	}
+}
+
+async function addGroup() {
+	const kind = S.addingGroup, name = $("#ng-name").value.trim(), id = `${kind}:${slug(name)}`;
+	const problem = !name || !slug(name) ? "Give the new group a name." : S.info.groups.groups.some(g => g.id === id) ? `There is already a group ${id}: choose it instead, or use another name.` : "";
+	if (problem) { S.note = `<span class="bad">${esc(problem)}</span>`; return render(); }
+	const g = { id, kind, name };
+	for (const [key, el] of [["description", "#ng-desc"], ["url", "#ng-url"], ["parent", "#ng-parent"]]) {
+		const v = ($(el) || {}).value;
+		if (v && v.trim()) g[key] = v.trim();
+	}
+	S.newGroups.push(g);
+	await saveGroups(true);
+	S.model.groups.push(id);
+	S.addingGroup = null;
+	S.note = `Added the new group ${esc(id)} and chose it for this model.`;
+	save();
+	render();
 }
 
 const TEMPLATES = {
@@ -495,17 +849,37 @@ document.addEventListener("input", e => {
 		again.setSelectionRange(pos, pos);
 		return;
 	}
+	if (el.id === "ng-name") {
+		$("#ng-id").textContent = `${S.addingGroup}:${slug(el.value) || "…"}`;
+		return;
+	}
+	if (el.id === "nm-id") return markValidity(el);
+	if (el.dataset.ngroup) {
+		const [i, key] = el.dataset.ngroup.split(".");
+		const ng = S.newGroups[Number(i)];
+		if (el.value) ng[key] = el.value; else delete ng[key];
+		const shown = S.info.groups.groups.find(x => x.id === ng.id);
+		if (shown) Object.assign(shown, { [key]: el.value });
+		return saveGroups();
+	}
 	if (!el.dataset.path) return;
+	if (el.dataset.kind === "result") {
+		const r = parseResultValue(el.value);
+		el.classList.toggle("invalid", !!r.error);
+		if (r.error) return;
+		setPath(S.model, el.dataset.path, r.value);
+		return save();
+	}
 	markValidity(el);
 	const m = /^instances\.(\d+)\.parameters\./.exec(el.dataset.path);
 	const inst = m && S.model.instances[Number(m[1])];
-	const autoBefore = inst && (!inst.id || inst.id === autoInstanceId(inst));
 	setPath(S.model, el.dataset.path, readInput(el));
-	if (inst && autoBefore) {
+	if (inst) {
 		inst.id = autoInstanceId(inst);
-		const idInput = document.getElementById(`f-instances-${m[1]}-id`);
-		if (idInput) idInput.value = inst.id;
+		const cell = document.getElementById(`inst-id-${m[1]}`);
+		if (cell) cell.textContent = inst.id;
 	}
+	if (el.dataset.path === "id") for (const i of S.model.instances) i.id = autoInstanceId(i);
 	save();
 });
 
@@ -521,6 +895,14 @@ document.addEventListener("change", e => {
 		if (!f.original.files.length && !f.original.language) delete f.original;
 		save();
 	}
+	if (el.dataset.convInput !== undefined) {
+		const f = S.model.files[Number(el.dataset.convInput)];
+		f.conversion = f.conversion || {};
+		const set = new Set(f.conversion.inputs || []);
+		el.checked ? set.add(el.value) : set.delete(el.value);
+		f.conversion.inputs = [...set];
+		save();
+	}
 	if (el.dataset.instFile !== undefined) {
 		const inst = S.model.instances[Number(el.dataset.instFile)];
 		const set = new Set(inst.files || []);
@@ -528,6 +910,7 @@ document.addEventListener("change", e => {
 		inst.files = [...set];
 		save();
 	}
+	if (/^files\.\d+\.original\.language$/.test(el.dataset.path || "")) { syncLanguage(true); save(); }
 	if (el.tagName === "SELECT" && el.dataset.path) render();
 });
 
@@ -535,6 +918,29 @@ document.addEventListener("click", async e => {
 	const t = e.target.closest("button, a");
 	if (!t) return;
 	if (t.dataset.step) return go(t.dataset.step);
+	if (t.dataset.model !== undefined) return selectModel(t.dataset.model);
+	if (t.dataset.addResult !== undefined) {
+		const inst = S.model.instances[Number(t.dataset.addResult)];
+		const taken = new Set((inst["reference-results"] || []).map(r => r.property));
+		const prop = S.model.properties.map(p => p.name).find(n => n && !taken.has(n)) || "";
+		(inst["reference-results"] = inst["reference-results"] || []).push({ property: prop, method: "", tool: { name: "" }, date: S.info.today });
+		save();
+		return render();
+	}
+	if (t.dataset.newGroup) {
+		S.addingGroup = t.dataset.newGroup;
+		render();
+		return $("#ng-name").focus();
+	}
+	if (t.dataset.removeGroup !== undefined) {
+		const ng = S.newGroups[Number(t.dataset.removeGroup)];
+		if (!confirm(`Remove the new group ${ng.id}? Other models in this folder that chose it must drop it too.`)) return;
+		S.newGroups.splice(Number(t.dataset.removeGroup), 1);
+		S.model.groups = S.model.groups.filter(g => g !== ng.id);
+		await saveGroups(true);
+		save();
+		return render();
+	}
 	if (t.dataset.group) {
 		const g = t.dataset.group, set = new Set(S.model.groups);
 		set.has(g) ? set.delete(g) : set.add(g);
@@ -556,19 +962,36 @@ document.addEventListener("click", async e => {
 	}
 	if (t.dataset.deleteFile) {
 		if (!confirm(`Remove ${t.dataset.deleteFile} from the model folder?`)) return;
-		const d = await api("DELETE", `/api/file?name=${encodeURIComponent(t.dataset.deleteFile)}`);
+		const d = await api("DELETE", `/api/file?name=${encodeURIComponent(t.dataset.deleteFile)}${mq("&")}`);
 		S.files = d.files;
 		return render();
 	}
 	if (t.dataset.job) return startJob(t.dataset.job);
+	if (t.dataset.suggestConversion !== undefined) {
+		const f = S.model.files[Number(t.dataset.suggestConversion)];
+		S.note = suggestConversion(f) ? `Suggested how ${esc(f.file)} was made: check it against what you actually ran, and add the tool's version.`
+			: `No suggestion for ${esc(f.file)}: name its original files (PRISM or Modest) or the file it was derived from first.`;
+		save();
+		return render();
+	}
 	const action = t.dataset.action;
+	if (action === "create-model") return createModel();
+	if (action === "add-char") {
+		const inst = S.model.instances[Number($("#add-char-inst").value)];
+		(inst.characteristics = inst.characteristics || []).push({ tool: "", version: "", date: S.info.today });
+		save();
+		return render();
+	}
+	if (action === "add-group") return addGroup();
+	if (action === "cancel-group") { S.addingGroup = null; return render(); }
 	if (action === "analyse") return analyse().catch(err => { S.note = `<span class="bad">${esc(err.message)}</span>`; render(); });
 	if (action === "check") return runCheck();
+	if (action === "instances-from-files") { S.note = instancesFromFiles(); save(); return render(); }
 	if (action === "preview") { await runCheck(); return render(); }
 	if (action === "apply-json") {
 		try {
 			S.model = JSON.parse($("#json-editor").value);
-			await api("PUT", "/api/draft", S.model);
+			await api("PUT", `/api/draft${mq()}`, S.model);
 			await reload();
 			$("#json-state").textContent = "Applied and saved.";
 		} catch (err) {
@@ -590,13 +1013,17 @@ document.addEventListener("drop", e => {
 async function init() {
 	try {
 		S.info = await api("GET", "/api/info");
+		S.models = S.info.models;
+		S.newGroups = S.info.groups.groups.filter(g => g.new).map(({ new: _, ...g }) => g);
+		const remembered = sessionStorage.getItem("qvbs.submit.model");
+		S.folder = S.models.some(m => m.folder === remembered) ? remembered : S.models.length ? S.models[0].folder : null;
 		await reload();
 	} catch (e) {
 		$("#step").innerHTML = `<p class="status">Could not reach the helper's server: ${esc(e.message)}</p>`;
 		return;
 	}
 	const fromHash = location.hash.slice(1);
-	if (STEPS.some(([k]) => k === fromHash)) S.step = fromHash;
+	if (STEPS.some(([k]) => k === fromHash) || fromHash === "newmodel") S.step = fromHash;
 	S.job = await api("GET", "/api/job");
 	render();
 	if (S.job.running) pollJob();

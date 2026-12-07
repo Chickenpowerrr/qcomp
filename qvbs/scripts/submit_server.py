@@ -4,16 +4,18 @@
 Usage (normally inside the qvbs-submit image, see qvbs/submit/Dockerfile):
   python qvbs/scripts/submit_server.py --work DIR [--host 127.0.0.1] [--port 8080]
 
-DIR is the new model's folder: the contributor's files, and the model.json the form writes. Nothing is sent anywhere:
-the helper only reads and writes DIR, runs the QVBS scripts on a private staging copy, and offers the result as a .zip.
+DIR is the contributor's workspace: one folder per new model (its files and the model.json the form writes), and
+new-groups.json with the groups the contributor proposes (families, suites, ...). A DIR that holds model files itself is
+one model (the folder ".", as in the first version of the helper). Nothing is sent anywhere: the helper only reads and
+writes DIR, runs the QVBS scripts on a private staging copy, and offers the result as a .zip.
 
 Steps (one page each in qvbs/submit/): 1 files, 2 metadata, 3 parameters and instances, 4 properties (filled in from the
 JANI files), 5 checks (build_catalogue.py and validate.py --deep on the staging copy), 6 characteristics and 7 reference
 results (compute_characteristics.py and compute_references.py; need Storm, i.e. the image), 8 preview (the website over the
 staging copy) and 9 export.
 
-The staging copy is a QVBS root of its own (schema, scripts, site, groups.json, ... and models/<id>/ with a copy of DIR),
-so the scripts run on it unchanged and see only the new model.
+The staging copy is a QVBS root of its own (schema, scripts, site, groups.json with the new groups, ... and models/<id>/
+with a copy of each model folder), so the scripts run on it unchanged and see only the new models.
 """
 
 import argparse
@@ -46,7 +48,9 @@ JANI_TYPES = {"dtmc", "ctmc", "mdp", "ctmdp", "ma", "pta", "sta", "ha", "pha", "
 ORIGINAL_LANGUAGES = {".prism": "PRISM", ".pm": "PRISM", ".nm": "PRISM", ".sm": "PRISM", ".props": "PRISM", ".pctl": "PRISM",
 	".prctl": "PRISM", ".csl": "PRISM", ".modest": "Modest", ".drn": "DRN", ".ppddl": "PPDDL", ".dft": "Galileo"}
 LOGICAL = {"∧", "∨", "¬", "⇒", "=", "≠", "<", "≤", ">", "≥"}
-HIDDEN = {"model.json"}
+NEW_GROUPS = "new-groups.json"
+HIDDEN = {"model.json", NEW_GROUPS}
+ROOT_MODEL = "."  # the workspace folder itself as a model folder
 
 
 # ---------------------------------------------------------------- the model folder
@@ -94,6 +98,97 @@ def new_draft():
 		"version-history": [{"version": 1, "date": today, "notes": "Initial version."}],
 		"authors": [{"name": "", "email": ""}], "submitter": {"name": "", "email": ""}, "source": "", "description": "",
 		"references": [], "groups": [], "license": "CC-BY-4.0", "parameters": [], "properties": [], "files": [], "instances": []}
+
+
+class Workspace:
+	"""The contributor's workspace (DIR): model folders and the proposed new groups."""
+
+	def __init__(self, path):
+		self.path = os.path.abspath(path)
+		os.makedirs(self.path, exist_ok=True)
+
+	def is_clone(self):
+		entries = os.listdir(self.path)
+		return ".git" in entries or "qvbs" in entries or os.path.isfile(os.path.join(self.path, "model.schema.json"))
+
+	def folder_warning(self):
+		if self.is_clone():
+			return ("This folder looks like a clone of the QVBS repository, not a folder for your models. Stop the helper "
+				"(Ctrl+C) and start it again in a new, empty folder outside the clone.")
+		return ""
+
+	def folders(self):
+		"""The model folders: every subfolder, and the workspace itself if it holds files (a single model)."""
+		if self.is_clone():
+			return []
+		entries = sorted(os.listdir(self.path))
+		out = [ROOT_MODEL] if any(os.path.isfile(os.path.join(self.path, e)) and not e.startswith(".") and e != NEW_GROUPS
+			for e in entries) else []
+		return out + [e for e in entries if os.path.isdir(os.path.join(self.path, e)) and not e.startswith(".")
+			and e != "results" and FILE_NAME.match(e)]
+
+	def resolve(self, folder):
+		"""The model folder named folder; an empty name means the only one."""
+		folders = self.folders()
+		if not folder and len(folders) == 1:
+			folder = folders[0]
+		if folder not in folders:
+			raise ValueError("no model folder %r in the workspace" % folder if folder else "choose a model first")
+		return folder
+
+	def work(self, folder):
+		folder = self.resolve(folder)
+		return Work(self.path if folder == ROOT_MODEL else os.path.join(self.path, folder))
+
+	def models(self):
+		out = []
+		for folder in self.folders():
+			m = self.work(folder).draft()
+			out.append({"folder": folder, "id": m.get("id", ""), "name": m.get("name", "")})
+		return out
+
+	def new_model(self, name, copy_from=None):
+		"""A new model folder <name> with a draft whose id is <name>; with copy_from, the details models of one
+		contribution usually share (people, licence, source, references, groups) are copied from that model."""
+		if not FILE_NAME.match(name or "") or name == "results" or not re.match(load_schema("model")["$defs"]["identifier"]["pattern"], name):
+			raise ValueError("not an allowed model id: %r (letters, digits and _ . + - only)" % name)
+		if os.path.exists(os.path.join(self.path, name)) or any(m["id"] == name for m in self.models()):
+			raise ValueError("there is already a model %r" % name)
+		draft = new_draft()
+		draft["id"] = name
+		if copy_from:
+			src = self.work(copy_from).draft()
+			for k in ("authors", "submitter", "license", "source", "references", "groups", "original"):
+				if src.get(k):
+					draft[k] = json.loads(json.dumps(src[k]))
+		os.makedirs(os.path.join(self.path, name))
+		Work(os.path.join(self.path, name)).save_draft(draft)
+		return name
+
+	def new_groups(self):
+		p = os.path.join(self.path, NEW_GROUPS)
+		return load_json(p) if os.path.exists(p) else []
+
+	def save_new_groups(self, groups):
+		if not isinstance(groups, list) or not all(isinstance(g, dict) for g in groups):
+			raise ValueError("the new groups must be a list of objects")
+		p = os.path.join(self.path, NEW_GROUPS)
+		if groups:
+			write_json(p, groups)
+		elif os.path.exists(p):
+			os.remove(p)
+
+	def groups(self, mark=False):
+		"""groups.json with the new groups added after the last group of their kind (marked "new": true with mark)."""
+		doc = load_json(os.path.join(QVBS_ROOT, "groups.json"))
+		known = {g["id"] for g in doc["groups"]}
+		for g in self.new_groups():
+			if g.get("id") in known:
+				continue
+			g = dict(g, new=True) if mark else dict(g)
+			same = [k for k, x in enumerate(doc["groups"]) if x["kind"] == g.get("kind")]
+			doc["groups"].insert(same[-1] + 1 if same else len(doc["groups"]), g)
+		return doc
 
 
 def referenced_files(model):
@@ -167,10 +262,11 @@ def analyse_jani(path, formalism_hint=None):
 
 
 def analyse(work):
-	"""Suggestions from the files of the model folder: per JANI file what analyse_jani() finds (or the error), and
-	original files that share a JANI file's name."""
+	"""Suggestions from the files of the model folder: per JANI file what analyse_jani() finds (or the error), the UMB
+	files (with the JANI file they were probably exported from: the one whose name is the longest prefix of theirs, or
+	the only one), and original files that share a JANI file's name."""
 	files = [f["name"] for f in work.files() if not f["name"].startswith("results/")]
-	out = {"jani": [], "others": []}
+	out = {"jani": [], "umb": [], "others": []}
 	for name in files:
 		if name.endswith(".jani"):
 			try:
@@ -179,7 +275,12 @@ def analyse(work):
 				out["jani"].append({"file": name, "error": "cannot read this JANI file: %s" % e})
 	stems = {n[:-len(".jani")]: n for n in files if n.endswith(".jani")}
 	for name in files:
-		if name.endswith(".jani"):
+		if name.endswith(".umb"):
+			prefixed = sorted((st for st in stems if name.startswith(st + ".")), key=len)
+			src = stems[prefixed[-1]] if prefixed else next(iter(stems.values())) if len(stems) == 1 else None
+			out["umb"].append({"file": name, "derived-from": src})
+	for name in files:
+		if name.endswith(".jani") or name.endswith(".umb"):
 			continue
 		stem, ext = os.path.splitext(name)
 		out["others"].append({"file": name, "language": ORIGINAL_LANGUAGES.get(ext.lower()),
@@ -190,16 +291,17 @@ def analyse(work):
 # ---------------------------------------------------------------- staging and checks
 
 class Stage:
-	"""A private QVBS root with only the new model, on which the scripts run."""
+	"""A private QVBS root with only the new models, on which the scripts run."""
 
 	def __init__(self):
 		self.dir = tempfile.mkdtemp(prefix="qvbs-submit-")
 		self.root = os.path.join(self.dir, "qvbs")
-		self.model_id = None
 		self.lock = threading.RLock()  # one build (and check) at a time
+		self.skipped = []  # model folders left out: no valid id, the id of another model, or not valid against the schema
 
-	def build(self, work, model):
-		"""Copy the shared files and the model folder (as models/<id>) into a fresh staging root."""
+	def build(self, space):
+		"""Copy the shared files (groups.json with the new groups) and every model folder (as models/<id>) into a fresh
+		staging root."""
 		if os.path.exists(self.root):
 			shutil.rmtree(self.root)
 		os.makedirs(os.path.join(self.root, "models"))
@@ -209,50 +311,87 @@ class Stage:
 				shutil.copytree(src, os.path.join(self.root, name), ignore=shutil.ignore_patterns("__pycache__", "tests"))
 			elif os.path.exists(src):
 				shutil.copyfile(src, os.path.join(self.root, name))
-		self.model_id = model.get("id") or "unnamed"
-		mdir = os.path.join(self.root, "models", self.model_id)
-		shutil.copytree(work.path, mdir, ignore=shutil.ignore_patterns(".*"))
-		write_json(os.path.join(mdir, "model.json"), model)
-		return mdir
+		write_json(os.path.join(self.root, "groups.json"), space.groups())
+		schema = validate.jsonschema.Draft202012Validator(load_schema("model"))
+		self.skipped, staged = [], set()
+		for folder in space.folders():
+			work = space.work(folder)
+			model = work.draft()
+			mid = model.get("id")
+			if not mid or not FILE_NAME.match(mid) or mid in staged or next(schema.iter_errors(model), None) is not None:
+				self.skipped.append(folder)
+				continue
+			staged.add(mid)
+			top = work.path
 
-	def model_dir(self):
-		return os.path.join(self.root, "models", self.model_id)
+			def ignore(d, names, top=top):
+				return [n for n in names if n.startswith(".") or (d == top and (n == NEW_GROUPS
+					or (os.path.isdir(os.path.join(d, n)) and n != "results")))]
+
+			shutil.copytree(work.path, self.model_dir(mid), ignore=ignore)
+			write_json(os.path.join(self.model_dir(mid), "model.json"), model)
+
+	def model_dir(self, mid):
+		return os.path.join(self.root, "models", mid)
 
 
-def check(work, stage):
-	"""Stage the model, rebuild the catalogue and run validate.py --deep: errors and warnings about the model."""
+def check(space, stage, folder):
+	"""Stage all models, rebuild the catalogue and run validate.py --deep: errors and warnings about the model in folder
+	(and the new groups), and how many errors the other models have."""
 	with stage.lock:
-		return _check(work, stage)
+		return _check(space, stage, folder)
 
 
-def _check(work, stage):
+def _check(space, stage, folder):
+	folder = space.resolve(folder)
+	work = space.work(folder)
 	model = work.draft()
 	errors, warnings = [], []
 	if not model.get("id"):
 		errors.append("model.json: no model id yet (step 2)")
 	elif not FILE_NAME.match(model["id"]):
 		errors.append("model.json: the id %r may only contain letters, digits and _ . + -" % model["id"])
+	else:
+		same = [m["folder"] for m in space.models() if m["id"] == model["id"] and m["folder"] != folder]
+		if same:
+			errors.append("model.json: the model in folder %s has the same id %s" % (same[0], model["id"]))
 	if errors:
 		return {"errors": errors, "warnings": warnings, "staged": False}
-	stage.build(work, model)
+	jsonschema_errors = []
+	for e in sorted(validate.jsonschema.Draft202012Validator(load_schema("model")).iter_errors(model), key=lambda e: list(e.path)):
+		jsonschema_errors.append("model.json: schema: %s%s" % ("at %s: " % "/".join(map(str, e.path)) if e.path else "", e.message[:300]))
+	if jsonschema_errors:  # the catalogue cannot be built from a model that does not match the schema
+		return {"errors": jsonschema_errors, "warnings": warnings, "staged": False}
+	stage.build(space)
 	try:
-		jsonschema_errors = []
-		for e in sorted(validate.jsonschema.Draft202012Validator(load_schema("model")).iter_errors(model), key=lambda e: list(e.path)):
-			jsonschema_errors.append("model.json: schema: %s%s" % ("at %s: " % "/".join(map(str, e.path)) if e.path else "", e.message[:300]))
-		if jsonschema_errors:  # the catalogue cannot be built from a model that does not match the schema
-			return {"errors": jsonschema_errors, "warnings": warnings, "staged": True}
 		write_json(os.path.join(stage.root, "catalogue.json"), build_catalogue.build(stage.root))
 		c = validate.Checker(stage.root, deep=True, check_links=False)
 		c.run()
 	except Exception as e:  # noqa: BLE001 -- a script failing on an unusual model is reported, not fatal
 		return {"errors": ["the checks stopped: %s: %s" % (type(e).__name__, e)], "warnings": warnings, "staged": True}
-	errors += [e.replace("models/%s/" % stage.model_id, "") for e in c.errors]
-	warnings += [w.replace("models/%s/" % stage.model_id, "") for w in c.warnings if "has no members" not in w and "not in cpu-data.json" not in w]
+	mine = "models/%s/" % model["id"]
+	new_ids = {g.get("id") for g in space.new_groups()}
+	others = {}
+	for e in c.errors:
+		if e.startswith(mine) or not e.startswith("models/"):
+			errors.append(e.replace(mine, ""))
+		else:
+			others[e.split("/")[1]] = others.get(e.split("/")[1], 0) + 1
+	for w in c.warnings:
+		if "not in cpu-data.json" in w or ("has no members" in w and w.split()[-4] not in new_ids):
+			continue
+		if w.startswith(mine) or not w.startswith("models/"):
+			warnings.append(w.replace(mine, ""))
 	warnings += front_warnings(model)
 	listed = referenced_files(model)
 	for f in work.files():
 		if f["name"] not in listed:
 			warnings.append("%s: in the folder but not named in model.json, so it is left out of the export" % f["name"])
+	for mid, n in sorted(others.items()):
+		warnings.append("the model %s in this workspace has %d error(s); select it to see them" % (mid, n))
+	for f in stage.skipped:
+		if f != folder:
+			warnings.append("the model in folder %s is not checked yet: it has no valid id, the id of another model, or does not match the schema" % f)
 	return {"errors": errors, "warnings": warnings, "staged": True}
 
 
@@ -290,13 +429,14 @@ class Job:
 		self.lock = threading.Lock()
 		self.state = {"kind": None, "running": False, "log": "", "returncode": None, "merged": None}
 
-	def start(self, work, stage, kind, timeout, memory, sound=False):
+	def start(self, space, stage, folder, kind, timeout, memory, sound=False):
 		with self.lock:
 			if self.state["running"]:
 				raise ValueError("another computation is still running")
-			result = check(work, stage)
+			result = check(space, stage, folder)
 			if result["errors"]:
 				raise ValueError("fix the errors of step 5 first: " + "; ".join(result["errors"][:3]))
+			work = space.work(folder)
 			model = work.draft()
 			script = {"characteristics": "compute_characteristics.py", "references": "compute_references.py",
 				"bounds": "check_bounds.py"}[kind]
@@ -307,16 +447,17 @@ class Job:
 				cmd += ["--submitter", "%s <%s>" % (sub.get("name", ""), sub.get("email", "")) if sub.get("email") else sub.get("name", "")]
 				if sound:
 					cmd.append("--sound")
-			self.state = {"kind": kind, "running": True, "log": "$ " + " ".join(cmd[1:]) + "\n", "returncode": None, "merged": None}
-		threading.Thread(target=self.run, args=(work, stage, kind, cmd), daemon=True).start()
+			self.state = {"kind": kind, "model": model["id"], "running": True, "log": "$ " + " ".join(cmd[1:]) + "\n",
+				"returncode": None, "merged": None}
+		threading.Thread(target=self.run, args=(work, stage, kind, cmd, model["id"]), daemon=True).start()
 
-	def run(self, work, stage, kind, cmd):
+	def run(self, work, stage, kind, cmd, mid):
 		p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=stage.root)
 		for line in p.stdout:
 			with self.lock:
 				self.state["log"] = (self.state["log"] + line)[-200000:]
 		p.wait()
-		merged = merge_results(work, stage) if kind in ("characteristics", "references") and p.returncode == 0 else None
+		merged = merge_results(work, stage, mid) if kind in ("characteristics", "references") and p.returncode == 0 else None
 		with self.lock:
 			self.state.update(running=False, returncode=p.returncode, merged=merged)
 
@@ -325,10 +466,10 @@ class Job:
 			return dict(self.state)
 
 
-def merge_results(work, stage):
+def merge_results(work, stage, mid):
 	"""Copy what the scripts added on the staging copy (characteristics, reference results, reference runs and their
 	files) into the draft, per instance id, so that edits made in the meantime are kept."""
-	staged = load_json(os.path.join(stage.model_dir(), "model.json"))
+	staged = load_json(os.path.join(stage.model_dir(mid), "model.json"))
 	model = work.draft()
 	by_id = {i["id"]: i for i in staged.get("instances", [])}
 	counts = {"characteristics": 0, "reference-results": 0}
@@ -342,7 +483,7 @@ def merge_results(work, stage):
 				inst[key] = s[key]
 	if staged.get("runs"):
 		model["runs"] = staged["runs"]
-	results = os.path.join(stage.model_dir(), "results")
+	results = os.path.join(stage.model_dir(mid), "results")
 	if os.path.isdir(results):
 		os.makedirs(os.path.join(work.path, "results"), exist_ok=True)
 		for name in os.listdir(results):
@@ -353,17 +494,31 @@ def merge_results(work, stage):
 
 # ---------------------------------------------------------------- export
 
-def export_zip(work):
-	"""The submission: model.json and the files it names, as qvbs/models/<id>/... (unpack in the repository root)."""
-	model = work.draft()
-	base = "qvbs/models/%s/" % (model.get("id") or "unnamed")
+def export_zip(space, folder=None):
+	"""The submission: per model (only the one in folder, if given) model.json and the files it names, as
+	qvbs/models/<id>/..., and qvbs/groups.json with the new groups the exported models use (unpack in the repository
+	root)."""
+	folders = [folder] if folder else [m["folder"] for m in space.models() if m["id"]]
+	used = set()
 	buf = io.BytesIO()
 	with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-		z.writestr(base + "model.json", dump_json(model))
-		for name in sorted(referenced_files(model)):
-			p = os.path.join(work.path, *name.split("/"))
-			if os.path.isfile(p):
-				z.write(p, base + name)
+		for f in folders:
+			work = space.work(f)
+			model = work.draft()
+			used.update(model.get("groups", []))
+			base = "qvbs/models/%s/" % (model.get("id") or "unnamed")
+			z.writestr(base + "model.json", dump_json(model))
+			for name in sorted(referenced_files(model)):
+				p = os.path.join(work.path, *name.split("/"))
+				if os.path.isfile(p):
+					z.write(p, base + name)
+		new = [g for g in space.new_groups() if g.get("id") in used]
+		if new:
+			doc = load_json(os.path.join(QVBS_ROOT, "groups.json"))
+			for g in new:
+				same = [k for k, x in enumerate(doc["groups"]) if x["kind"] == g.get("kind")]
+				doc["groups"].insert(same[-1] + 1 if same else len(doc["groups"]), g)
+			z.writestr("qvbs/groups.json", dump_json(doc))
 	return buf.getvalue()
 
 
@@ -378,7 +533,7 @@ def tools_available():
 
 class Handler(http.server.BaseHTTPRequestHandler):
 	server_version = "qvbs-submit"
-	work, stage, job = None, None, None
+	space, stage, job = None, None, None
 
 	def log_message(self, fmt, *args):  # quieter: only errors
 		if args and str(args[1]).startswith(("4", "5")):
@@ -437,6 +592,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
 		u = urllib.parse.urlsplit(self.path)
 		return u.path, urllib.parse.parse_qs(u.query)
 
+	@staticmethod
+	def folder(query):
+		return (query.get("model") or [""])[0]
+
+	def work(self, query):
+		return self.space.work(self.folder(query))
+
 	def get(self):
 		path, query = self.route()
 		if path == "/":
@@ -446,15 +608,18 @@ class Handler(http.server.BaseHTTPRequestHandler):
 		if path.startswith("/site/"):  # the website's style sheet and theme switch, shared with the helper's page
 			return self.static(os.path.join(QVBS_ROOT, "site"), path[len("/site/"):])
 		if path == "/api/info":
-			return self.reply(200, {"schema": load_schema("model"), "groups": load_json(os.path.join(QVBS_ROOT, "groups.json")),
-				"storm": tools_available(), "work": self.work.path, "today": datetime.date.today().isoformat()})
+			return self.reply(200, {"schema": load_schema("model"), "groups": self.space.groups(mark=True),
+				"storm": tools_available(), "work": self.space.path, "folder_warning": self.space.folder_warning(),
+				"models": self.space.models(), "today": datetime.date.today().isoformat()})
 		if path == "/api/draft":
-			return self.reply(200, {"model": self.work.draft(), "files": self.work.files()})
+			work = self.work(query)
+			return self.reply(200, {"model": work.draft(), "files": work.files()})
 		if path == "/api/job":
 			return self.reply(200, self.job.status())
 		if path == "/api/export.zip":
-			name = "%s.zip" % (self.work.draft().get("id") or "model")
-			return self.reply(200, export_zip(self.work), "application/zip", {"Content-Disposition": 'attachment; filename="%s"' % name})
+			folder = self.folder(query) or None
+			name = "%s.zip" % ((self.space.work(folder).draft().get("id") or "model") if folder else "qvbs-models")
+			return self.reply(200, export_zip(self.space, folder), "application/zip", {"Content-Disposition": 'attachment; filename="%s"' % name})
 		if path.startswith("/preview/"):
 			if not os.path.exists(self.stage.root):
 				return self.reply(404, {"error": "run the checks (step 5) first"}, "text/plain; charset=utf-8")
@@ -462,26 +627,34 @@ class Handler(http.server.BaseHTTPRequestHandler):
 		return self.reply(404, {"error": "not found"})
 
 	def put(self):
-		path, _ = self.route()
+		path, query = self.route()
 		if path == "/api/draft":
 			model = self.json_body()
 			if not isinstance(model, dict):
 				raise ValueError("model.json must be a JSON object")
-			self.work.save_draft(model)
+			self.work(query).save_draft(model)
 			return self.reply(200, {"ok": True})
+		if path == "/api/groups":
+			self.space.save_new_groups(self.json_body())
+			return self.reply(200, {"groups": self.space.groups(mark=True)})
 		return self.reply(404, {"error": "not found"})
 
 	def post(self):
 		path, query = self.route()
+		if path == "/api/models":
+			b = self.json_body()
+			folder = self.space.new_model(b.get("name"), b.get("copy_from") or None)
+			return self.reply(200, {"folder": folder, "models": self.space.models()})
 		if path == "/api/upload":
-			target = self.work.file_path((query.get("name") or [""])[0])
+			work = self.work(query)
+			target = work.file_path((query.get("name") or [""])[0])
 			with open(target, "wb") as f:
 				f.write(self.body())
-			return self.reply(200, {"files": self.work.files()})
+			return self.reply(200, {"files": work.files()})
 		if path == "/api/analyse":
-			return self.reply(200, analyse(self.work))
+			return self.reply(200, analyse(self.work(query)))
 		if path == "/api/check":
-			return self.reply(200, check(self.work, self.stage))
+			return self.reply(200, check(self.space, self.stage, self.space.resolve(self.folder(query))))
 		if path == "/api/job":
 			if not tools_available():
 				raise ValueError("Storm is not available here: start the helper with its Docker image (qvbs/submit/Dockerfile)")
@@ -490,7 +663,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 				raise ValueError("unknown computation %r" % b.get("kind"))
 			if not re.match(r"^\d+(\.\d+)?[kmg]$", str(b.get("memory", "")).lower()):
 				raise ValueError("memory must look like 4g or 500m")
-			self.job.start(self.work, self.stage, b["kind"], max(10, min(int(b.get("timeout", 600)), 86400)),
+			self.job.start(self.space, self.stage, self.space.resolve(self.folder(query)), b["kind"], max(10, min(int(b.get("timeout", 600)), 86400)),
 				str(b["memory"]).lower(), bool(b.get("sound")))
 			return self.reply(200, self.job.status())
 		return self.reply(404, {"error": "not found"})
@@ -498,20 +671,20 @@ class Handler(http.server.BaseHTTPRequestHandler):
 	def delete(self):
 		path, query = self.route()
 		if path == "/api/file":
-			name = (query.get("name") or [""])[0]
-			os.remove(self.work.file_path(name))
-			return self.reply(200, {"files": self.work.files()})
+			work = self.work(query)
+			os.remove(work.file_path((query.get("name") or [""])[0]))
+			return self.reply(200, {"files": work.files()})
 		return self.reply(404, {"error": "not found"})
 
 
 def make_server(work_dir, host="127.0.0.1", port=8080):
-	handler = type("BoundHandler", (Handler,), {"work": Work(work_dir), "stage": Stage(), "job": Job()})
+	handler = type("BoundHandler", (Handler,), {"space": Workspace(work_dir), "stage": Stage(), "job": Job()})
 	return http.server.ThreadingHTTPServer((host, port), handler)
 
 
 def main(argv=None):
 	ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-	ap.add_argument("--work", required=True, help="the model's folder: its files and model.json")
+	ap.add_argument("--work", required=True, help="the workspace: one folder per new model, and new-groups.json")
 	ap.add_argument("--host", default="127.0.0.1", help="address to listen on (0.0.0.0 inside the Docker image)")
 	ap.add_argument("--port", type=int, default=8080)
 	args = ap.parse_args(argv)
