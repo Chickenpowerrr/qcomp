@@ -389,12 +389,40 @@ def error_line(log):
 
 
 def docker(cmd, timeout):
-	"""Run a docker command line; None if it did not end within the timeout."""
+	"""Run a docker command line; None if it did not end within the timeout. With QVBS_STORM_DIRECT=1 (set in the image
+	of the submission helper, which contains Storm itself) a 'docker run' line runs its command directly instead."""
+	if STORM_DIRECT and cmd[:2] == ["docker", "run"]:
+		cmd = direct_command(cmd)
 	try:
 		# MSYS_NO_PATHCONV stops Git Bash on Windows from rewriting the container paths.
 		return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=dict(os.environ, MSYS_NO_PATHCONV="1"))
 	except subprocess.TimeoutExpired:
 		return None
+
+
+STORM_DIRECT = os.environ.get("QVBS_STORM_DIRECT") == "1"
+# Options of 'docker run' that take a value (the ones the scripts use).
+DOCKER_VALUE_OPTIONS = {"-v", "--volume", "--memory", "--memory-swap", "--cpuset-cpus", "--cpus", "-w", "--workdir", "-e", "--env"}
+
+
+def direct_command(cmd):
+	"""The command a 'docker run' line runs in its container, for running it without Docker in an image that has the
+	tools itself: the options and the image are dropped, and container paths of the volumes become the host paths.
+	Limits: the wall-time limit stays (the 'timeout' command inside); a memory limit is the helper container's own."""
+	mounts, i = [], 2
+	while i < len(cmd) and cmd[i].startswith("-"):
+		if cmd[i] in ("-v", "--volume"):
+			spec = cmd[i + 1][:-3] if cmd[i + 1].endswith((":ro", ":rw")) else cmd[i + 1]
+			host, inside = spec.rsplit(":", 1)
+			mounts.append((inside.rstrip("/"), host.rstrip("/")))
+		i += 2 if cmd[i] in DOCKER_VALUE_OPTIONS else 1
+	command = cmd[i + 1:]  # cmd[i] is the image
+	mounts.sort(key=lambda m: -len(m[0]))  # the longest container path first
+	def translate(arg):
+		for inside, host in mounts:
+			arg = re.sub(r"(?<![\w./-])%s(?=/|$|[\s'\"])" % re.escape(inside), lambda _: host, arg)
+		return arg
+	return [translate(a) for a in command]
 
 
 def volume_args(mounts):

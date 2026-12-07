@@ -53,7 +53,8 @@ from qvbs_common import (QVBS_ROOT, REPORTS_DIR, load_json, write_json, write_re
 	CHARACTERISTIC_FORMALISMS, characteristic_group)
 import build_catalogue
 
-IMAGE = "qvbs-characteristics:2"  # movesrwth/stormpy:2.0.0 + numpy/scipy/BenchExec, see Dockerfile.characteristics
+# movesrwth/stormpy:2.0.0 + numpy/scipy/BenchExec, see Dockerfile.characteristics; QVBS_IMAGE: see compute_references.py
+IMAGE = os.environ.get("QVBS_IMAGE", "qvbs-characteristics:2")
 MARKER = "compute_characteristics.py"
 SUPPORTED = {"dtmc", "ctmc", "mdp", "ma", "pdtmc", "pmdp", "pomdp", "tsg"}
 

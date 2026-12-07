@@ -30,6 +30,7 @@ qvbs/
     *.jani, *.umb, ...    model files; original-language files
     results/              reference runs (*.json): the tool runs that computed reference results, and their logs
   scripts/                Python 3 scripts (only dependency: jsonschema; the Storm scripts use Docker)
+  submit/                 the submission helper's page, Dockerfile and README (server: scripts/submit_server.py)
 ```
 
 The one-time import scripts named in this document (`migrate_v1.py`, `import_*.py` except `import_reachcert.py`, `drn_to_umb.py`, `prop_worker.py`) were removed once the imports were done; commit `bbcad9c` has them (e.g. `git show bbcad9c:qvbs/scripts/import_lra.py`). Their reports are in `reports/`.
@@ -445,22 +446,25 @@ qvbs/frontier/<campaign id>/          e.g. 2027-01
 - **Coverage:** a table of model type × property type with the share of instances solved and by which tools, which also shows the types that no tool supports (e.g. POMDPs, games, many PTA properties).
 - **Per instance:** status, time and memory of each tool, linked to the model page; wrong values are highlighted.
 
-## Submission helper (planned)
+## Submission helper
 
-A local tool that guides a contributor through submitting a new model (proposed by a co-author on 2026-12-07). Today a contributor writes `model.json` by hand, installs Storm and runs several scripts following `contributing.html`. The helper puts this behind a browser form: the contributor fills in the form, and the checks, characteristics and reference results run automatically. Nothing of this is built yet.
+A local tool that guides a contributor through submitting a new model (proposed by a co-author on 2026-12-07). Today a contributor writes `model.json` by hand, installs Storm and runs several scripts following `contributing.html`. The helper puts this behind a browser form: the contributor fills in the form, and the checks, characteristics and reference results run automatically. A first version is built (2026-12-07): `scripts/submit_server.py`, the page in `submit/` (`index.html`, `submit.js`, `submit.css`), the image `submit/Dockerfile`, and instructions for contributors in `submit/README.md`; `contributing.html` points to it.
 
 **How it is used.** The helper is a Docker image (`qvbs-submit`) started on the contributor's own machine, with their model folder mounted:
 
 ```
-docker run --rm -p 8080:8080 -v "$PWD/my-model:/work" qvbs-submit
+docker pull ghcr.io/ahartmanns/qvbs-submit
+docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD/my-model:/work" ghcr.io/ahartmanns/qvbs-submit
 ```
+
+The maintainers publish the image on the GitHub container registry with `scripts/publish_submit_image.py` (tags `<VERSION>` and `latest`, for linux/amd64, which Docker on Apple silicon runs emulated; a native arm64 image is optional and untested; the script only builds unless given `--push`, refuses uncommitted files and does not overwrite a published version). The image contains the scripts, schemas, website and `groups.json` of its commit, so it is published again with each version and whenever contributors need a change to those files, e.g. a new group. Contributors who want the newest state build the image from a sparse clone instead (`contributing.html`).
 
 The contributor opens `http://localhost:8080`. Everything the helper writes goes to `/work`, so the work survives a restart and can be continued later.
 
 **Principles.**
-- **Everything stays local.** The helper uploads nothing, sends no email and opens no pull request. It produces the submission (a `.zip` or a Git branch, see step 9), and submitting it stays the contributor's own step, as described in `contributing.html`, including the licence statement.
+- **Everything stays local.** The helper uploads nothing, sends no email and opens no pull request. It produces the submission (a `.zip`, see step 9), and submitting it stays the contributor's own step, as described in `contributing.html`, including the licence statement.
 - **No new tech stack.** A small Python server from the standard library (`http.server`) and static HTML with plain JavaScript in the style of the site: no npm, no build step, like the website.
-- **One source of truth.** The form and its checks are derived from `schema/model.schema.json` and `validate.py`, not written a second time, so they cannot drift apart when the schema changes. Help texts come from the schema's `description` fields.
+- **One source of truth.** The form takes its rules (enums such as the model types and parameter kinds, patterns such as ids, dates and property types) and most help texts from `schema/model.schema.json`; the full checks are `validate.py`'s, not written a second time. The form covers the common fields; a *model.json* page edits the whole file for the rest (conversion details, property files, parametric queries, objectives, links).
 - **Reuse the maintainer scripts.** Every check and computation is done by the existing scripts, run on a temporary QVBS root that contains the new model, so a contribution is checked exactly as the maintainers would check it.
 
 **Steps** (one page each, with a summary of what is done and what is missing):
@@ -475,11 +479,11 @@ The contributor opens `http://localhost:8080`. Everything the helper writes goes
 | 6. Characteristics | starts the computation, with a time and memory limit | `compute_characteristics.py` |
 | 7. Reference results | starts exact (Gold) runs, then sound (Silver) runs for what remains, and follows them live | `compute_references.py` |
 | 8. Preview | sees the model page as it will appear on the site | the site (`index.html`, `app.js`) over a catalogue built with `build_catalogue.py --root` |
-| 9. Export | downloads a `.zip` with only the added files, or gets a Git branch to push | new |
+| 9. Export | downloads a `.zip` with `model.json` and the files it names, under `qvbs/models/<id>/` | new |
 
-Steps 1–5, 8 and 9 come first: a form that writes a valid `model.json` and checks it is most of the value. Steps 6 and 7 follow, since they reuse the server scripts almost unchanged.
+Step 1's *Fill in from the files* reads the JANI files (model type, `requires` from the JANI features, open constants as parameters, properties with a type derived from their shape, `property_shapes.py`) and the original files next to them, and only adds what is missing. The scripts run on a *staging copy*: a temporary QVBS root with the schemas, scripts, website and `groups.json` and only the new model, so they see it exactly as in the repository. Steps 6 and 7 copy the characteristics, reference results and reference runs back into the draft per instance, keeping edits made in the meantime.
 
-**Running Storm inside the helper.** The scripts start Storm with `docker run` (`qvbs_common.run_in_docker`, `run_measured`). The helper image is built on the same image as `Dockerfile.characteristics` and contains Storm itself, so the scripts get a mode in which they run the command directly instead of in a new container (e.g. an environment variable set by the image). Mounting the host's Docker socket into the helper is avoided, because it would give the helper full control over the host. BenchExec needs a privileged container; without it, runs are measured as by `measure.py` and the run files say so.
+**Running Storm inside the helper.** The scripts start Storm with `docker run` (`qvbs_common.run_in_docker`, `run_measured`). The helper image is built on the same Storm image (`movesrwth/stormpy:2.0.0` plus numpy, scipy and jsonschema) and contains Storm itself. It sets `QVBS_STORM_DIRECT=1`, with which `qvbs_common.docker()` runs the command of a `docker run` line directly (`direct_command`: options and image dropped, container paths of the volumes replaced by the host paths; the wall-time limit stays, the memory limit is the helper container's own), and `QVBS_IMAGE`, which names the image in run files and reports. Mounting the host's Docker socket into the helper is avoided, because it would give the helper full control over the host. BenchExec needs a privileged container; without it, runs are measured as by `measure.py` and the run files say so.
 
 **Reference results from contributors.** A contributor's machine is usually smaller than the maintainers' server, so long runs are cut off at a visible limit the contributor chooses. The computed results are proposals: they keep tool, version, command and date like all reference results, and the maintainers may rerun them on the server. The helper also warns about results that look inconsistent, for example a multi-objective front that lies below the single-objective optima of its objectives (see `known-issues.md`, `wlan-mec`, and "Semantics of expected rewards and multi-objective queries").
 
@@ -518,7 +522,7 @@ Steps 1–5, 8 and 9 come first: a form that writes a valid `model.json` and che
    - Curated subsets (e.g. core, quick, hard) as suites.
    - Zenodo releases with DOIs per version.
 5. **Phase 5: frontier (planned).** BenchExec campaigns of current tools on the larger server and the frontier page, see "Frontier (planned)" above. First steps: choose the tools, their configurations and the limit levels with the tool authors; write the missing tool-info modules; a small trial campaign on a few families to fix the `runs.json` format before the full run.
-6. **Phase 6: submission helper (planned).** A local Docker image with a browser form for contributors, see "Submission helper (planned)" above. First steps: generate the form for steps 1–5 from the schema and write a valid `model.json`; the preview and the export; then a mode in which the scripts run Storm without starting a container, for steps 6 and 7.
+6. **Phase 6: submission helper (first version done, 2026-12-07).** A local Docker image with a browser form for contributors, see "Submission helper" above; all nine steps work, tested with a small model in the image. The image is not published yet: the maintainers do this with `publish_submit_image.py --push` and make the package public. Still open: export as a Git branch, conversion of PRISM files inside the helper, updates to existing models, and feedback from a first real contributor.
 
 ## Decisions
 
@@ -539,5 +543,5 @@ Taken on 2026-11-08:
 
 - Frontier: which tools and which configuration per tool (default, or tuned by the authors); the precision a value must meet; the limit levels (e.g. 60 s / 4 GB, 15 min / 16 GB, 2 h / 64 GB); how often campaigns are repeated; whether timings of tools that need a conversion first (e.g. from JANI) include it.
 - Should membership in competition suites (`suite:qcomp-*`) become per instance and property (QComp used specific ones) rather than per model?
-- Submission helper: should it also support updates to an existing model and new results for one, or only new models at first? Is the export a `.zip`, a Git branch, or both? Which limits do contributors get by default for steps 6 and 7?
+- Submission helper: should it also support updates to an existing model and new results for one, or only new models (as now)? Should the export also be a Git branch (now only a `.zip`)? Are the default limits right (600 s and 8 GB per run for steps 6 and 7, 300 s and 4 GB for the bounds check)?
 - `wlan-large.jani` has JANI type `sta` while the model is classified `pta`. The validator accepts more general JANI types with a warning.

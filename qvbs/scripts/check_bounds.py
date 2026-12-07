@@ -23,7 +23,7 @@ import re
 from qvbs_common import (QVBS_ROOT, load_json, write_report, model_ids, constant_string, known_states, local_files,
 	run_in_docker, add_resource_options, setup_resources)
 
-IMAGE = "qvbs-characteristics:2"
+IMAGE = os.environ.get("QVBS_IMAGE", "qvbs-characteristics:2")  # QVBS_IMAGE: see compute_references.py
 SUPPORTED = {"dtmc", "ctmc", "mdp", "ma", "pdtmc", "pmdp"}
 OUT_OF_BOUNDS = re.compile(r"The update (.*) leads to an out-of-bounds value \((-?\d+)\) for the variable '([^']+)'")
 

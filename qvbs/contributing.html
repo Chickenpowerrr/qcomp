@@ -34,6 +34,7 @@
 		<nav class="toc" aria-label="On this page">
 			<a href="#submit">How to submit</a>
 			<a href="#requirements">What makes a good model</a>
+			<a href="#helper">The submission helper</a>
 			<a href="#add">Adding a model</a>
 			<a href="#extensions">Extension and explicit-state files</a>
 			<a href="#results">Reference results and medals</a>
@@ -66,7 +67,54 @@
 			Say so briefly in <code>notes</code> or <code>challenge</code>, and add the matching <a href="#groups">groups</a>.
 		</p>
 
+		<h2 id="helper">The submission helper</h2>
+		<p>
+			The submission helper is a web form that runs on your own machine and guides you through adding a new model.
+			You add your model files and fill in the form; the helper writes <code>model.json</code>,
+			runs the same checks as the maintainers, computes characteristics and exact reference results with Storm,
+			shows the model page as it will appear on this website, and gives you a <code>.zip</code> to <a href="#submit">submit</a>.
+			It sends nothing anywhere. For updates to existing models and new results, follow the steps by hand below.
+		</p>
+		<h3>Getting it</h3>
+		<p>
+			You need <a href="https://docs.docker.com/get-docker/">Docker</a>. Download the helper with
+		</p>
+<pre><code>docker pull ghcr.io/ahartmanns/qvbs-submit</code></pre>
+		<p>
+			It is based on the Storm image, so the first download is large (about 5 GB on disk). Run the same command again to update the helper.
+		</p>
+		<h3>Starting it</h3>
+		<p>Put your model files (the JANI files and the original model, e.g. the PRISM files) in a folder of their own, open a terminal in that folder and start the helper:</p>
+<pre><code><span class="c"># macOS</span>
+docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/work" ghcr.io/ahartmanns/qvbs-submit
+<span class="c"># Linux (--user makes the files the helper writes yours)</span>
+docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/work" --user "$(id -u):$(id -g)" ghcr.io/ahartmanns/qvbs-submit
+<span class="c"># Windows (PowerShell)</span>
+docker run --rm -p 127.0.0.1:8080:8080 -v "${PWD}:/work" ghcr.io/ahartmanns/qvbs-submit
+<span class="c"># Windows (Command Prompt)</span>
+docker run --rm -p 127.0.0.1:8080:8080 -v "%cd%:/work" ghcr.io/ahartmanns/qvbs-submit</code></pre>
+		<p>
+			Then open <a href="http://localhost:8080">http://localhost:8080</a> in your browser.
+			The helper saves your work in the folder as you go, so you can stop it (<kbd>Ctrl</kbd>+<kbd>C</kbd>) and start it again in the same folder later.
+			To limit the memory of the Storm computations, add e.g. <code>--memory 8g</code> before the image name.
+		</p>
+		<h3>Building it yourself</h3>
+		<p>
+			To use the newest version from the repository, build the image yourself with <a href="https://git-scm.com/downloads">Git</a> and Docker.
+			These commands download only the scripts and this website (a few MB), not the models; then start it as above with <code>qvbs-submit</code> as the image name.
+		</p>
+<pre><code>git clone --depth 1 --filter=blob:none --sparse https://github.com/ahartmanns/qcomp.git
+cd qcomp
+git sparse-checkout set qvbs/schema qvbs/scripts qvbs/site qvbs/submit
+docker build -t qvbs-submit -f qvbs/submit/Dockerfile qvbs</code></pre>
+		<p>
+			Without Docker, all steps except the Storm computations work with Python 3 in such a clone:
+			<code>pip install -r qvbs/scripts/requirements.txt</code>, then <code>python qvbs/scripts/submit_server.py --work &lt;your model folder&gt;</code>.
+			The maintainers then compute the characteristics and reference results.
+		</p>
+
 		<h2 id="add">Adding a model</h2>
+		<p>The <a href="#helper">submission helper</a> does these steps for you. To do them by hand:</p>
 		<ol>
 			<li>Clone the repository and choose a short <strong>id</strong> for the model, following the existing ones (lower case, words separated by <code>-</code> or <code>_</code>).</li>
 			<li>Create the folder <code>qvbs/models/&lt;id&gt;/</code> and put the model files there: the JANI (or other) files and the original files.

@@ -861,6 +861,140 @@ class PropertyShapeTest(unittest.TestCase):
 			shutil.rmtree(os.path.dirname(root))
 
 
+class SubmitHelperTest(unittest.TestCase):
+	"""submit_server.py: reading JANI files, checking a draft on a staging copy, the export, and the HTTP interface."""
+
+	def setUp(self):
+		import submit_server
+		self.s = submit_server
+		self.dir = tempfile.mkdtemp()
+		toy = os.path.join(FIXTURES, "models", "toy")
+		for name in ("toy.jani", "toy.multi.jani"):
+			shutil.copyfile(os.path.join(toy, name), os.path.join(self.dir, name))
+		with open(os.path.join(self.dir, "toy.prism"), "w", encoding="utf-8") as f:
+			f.write("mdp\n")
+		self.work = submit_server.Work(self.dir)
+
+	def tearDown(self):
+		shutil.rmtree(self.dir)
+
+	def draft(self):
+		return {"qvbs-schema": "model/2", "id": "toy-submit", "name": "Toy", "formalism": "mdp", "version": 1, "date": "2026-12-07",
+			"authors": [{"name": "A. Author"}], "submitter": {"name": "A. Author"}, "description": "A toy with parameter `p´.",
+			"groups": ["domain:synthetic"], "license": "CC-BY-4.0",
+			"parameters": [{"name": "p", "kind": "open", "type": "probability", "description": "Success probability"}],
+			"properties": [{"name": "goal", "type": "prob-reach", "description": "Goal."}, {"name": "steps", "type": "exp-steps", "description": "Steps."}],
+			"files": [{"file": "toy.jani", "format": "jani", "requires": ["jani"], "properties": ["goal", "steps"]}],
+			"instances": [{"id": "toy-submit.0.5", "parameters": {"p": 0.5}, "files": ["toy.jani"]}]}
+
+	def test_analyse(self):
+		a = self.s.analyse(self.work)
+		toy = next(j for j in a["jani"] if j["file"] == "toy.jani")
+		self.assertEqual((toy["formalism"], toy["requires"], toy["constants"]), ("mdp", ["jani"], [{"name": "p", "type": "real"}]))
+		self.assertEqual({p["name"]: p["type"] for p in toy["properties"]}, {"goal": "prob-reach", "steps": "exp-reward"})
+		multi = next(j for j in a["jani"] if j["file"] == "toy.multi.jani")
+		mo = next(p for p in multi["properties"] if p["name"] == "goal_vs_steps")
+		self.assertEqual(mo["type"], "multi-objective")
+		self.assertEqual([o["direction"] for o in mo["objectives"]], ["max", "min"])
+		self.assertEqual(a["others"], [{"file": "toy.prism", "language": "PRISM", "original-of": "toy.jani"}])
+
+	def test_check_and_export(self):
+		self.work.save_draft(self.draft())
+		stage = self.s.Stage()
+		try:
+			result = self.s.check(self.work, stage)
+			self.assertEqual(result["errors"], [])
+			# toy.multi.jani and toy.prism are not named in model.json
+			self.assertEqual(len([w for w in result["warnings"] if "not named in model.json" in w]), 2)
+			self.assertTrue(os.path.exists(os.path.join(stage.root, "catalogue.json")))
+		finally:
+			shutil.rmtree(stage.dir)
+		import zipfile
+		with zipfile.ZipFile(io.BytesIO(self.s.export_zip(self.work))) as z:
+			self.assertEqual(sorted(z.namelist()), ["qvbs/models/toy-submit/model.json", "qvbs/models/toy-submit/toy.jani"])
+
+	def test_check_reports_errors(self):
+		m = self.draft()
+		del m["description"]
+		m["groups"] = ["domain:no-such-group"]
+		self.work.save_draft(m)
+		stage = self.s.Stage()
+		try:
+			errors = self.s.check(self.work, stage)["errors"]
+		finally:
+			shutil.rmtree(stage.dir)
+		self.assertTrue(any("description" in e for e in errors), errors)
+		self.assertEqual(self.s.check(self.s.Work(tempfile.mkdtemp(dir=self.dir)), stage)["errors"], ["model.json: no model id yet (step 2)"])
+
+	def test_file_names(self):
+		for bad in ("../x.jani", ".hidden", "model.json", "a/b.jani", ""):
+			with self.assertRaises(ValueError):
+				self.work.file_path(bad)
+		self.assertEqual(self.work.file_path("toy.2-3.jani"), os.path.join(self.dir, "toy.2-3.jani"))
+
+	def test_front_warnings(self):
+		m = self.draft()
+		m["properties"].append({"name": "mo", "type": "multi-objective", "description": "",
+			"objectives": [{"property": "goal", "direction": "max"}, {"property": "steps", "direction": "min"}]})
+		m["instances"][0]["reference-results"] = [{"property": "goal", "value": 0.5}, {"property": "steps", "value": 3},
+			{"property": "mo", "value": {"points": [[0.5, 3], [0.4, 2.5]]}}]
+		self.assertEqual(len(self.s.front_warnings(m)), 1)  # 2.5 steps is below the minimum of 3
+		m["instances"][0]["reference-results"][2]["value"] = {"points": [[0.5, 3], [0.4, 4]]}
+		self.assertEqual(self.s.front_warnings(m), [])
+
+	def test_direct_command(self):
+		from qvbs_common import direct_command
+		cmd = ["docker", "run", "--rm", "--memory", "4g", "-v", "/host/models/x:/model:ro", "-v", "/host/q:/qvbs:ro", "img",
+			"timeout", "60", "sh", "-c", "cd /model && storm --jani /model/x.jani --prop /models/y"]
+		self.assertEqual(direct_command(cmd), ["timeout", "60", "sh", "-c", "cd /host/models/x && storm --jani /host/models/x/x.jani --prop /models/y"])
+		self.assertEqual(direct_command(["docker", "run", "--rm", "img", "python3", "/qvbs/scripts/w.py"]), ["python3", "/qvbs/scripts/w.py"])
+
+	def test_publish_command(self):
+		import publish_submit_image as p
+		local = p.build_command("ghcr.io/x/qvbs-submit", "2.0.0", "abc", None, False)
+		self.assertEqual(local[:3], ["docker", "buildx", "build"])
+		self.assertIn("IMAGE_NAME=ghcr.io/x/qvbs-submit:2.0.0", local)
+		self.assertIn("--load", local)
+		self.assertNotIn("--push", local)
+		self.assertEqual(local[-1], QVBS_ROOT)
+		pushed = p.build_command("ghcr.io/x/qvbs-submit", "2.0.0", "abc", "linux/amd64,linux/arm64", True)
+		self.assertEqual(pushed[pushed.index("--platform") + 1], "linux/amd64,linux/arm64")
+		self.assertNotIn("--load", pushed)
+		self.assertIn("--push", pushed)
+		self.assertIn("ghcr.io/x/qvbs-submit:latest", pushed)
+
+	def test_http(self):
+		import json as _json
+		import threading
+		import urllib.request
+		server = self.s.make_server(self.dir, port=0)
+		threading.Thread(target=server.serve_forever, daemon=True).start()
+		base = "http://127.0.0.1:%d" % server.server_address[1]
+
+		def call(method, path, body=None):
+			req = urllib.request.Request(base + path, data=body, method=method)
+			with urllib.request.urlopen(req) as r:
+				return r.read()
+		try:
+			self.assertIn(b"Submit a model", call("GET", "/"))
+			call("PUT", "/api/draft", _json.dumps(self.draft()).encode())
+			self.assertEqual(_json.loads(call("GET", "/api/draft"))["model"]["id"], "toy-submit")
+			files = _json.loads(call("POST", "/api/upload?name=extra.txt", b"hello"))["files"]
+			self.assertIn({"name": "extra.txt", "size": 5}, files)
+			with self.assertRaises(urllib.error.HTTPError) as e:
+				call("POST", "/api/upload?name=..%2Fescape.txt", b"x")
+			self.assertEqual(e.exception.code, 400)
+			self.assertEqual(_json.loads(call("POST", "/api/check"))["errors"], [])
+			self.assertIn(b"toy-submit", call("GET", "/preview/catalogue.json"))
+			with self.assertRaises(urllib.error.HTTPError) as e:  # no Storm outside the image
+				call("POST", "/api/job", b'{"kind": "references", "memory": "4g"}')
+			self.assertEqual(e.exception.code, 400)
+		finally:
+			server.shutdown()
+			server.server_close()
+			shutil.rmtree(server.RequestHandlerClass.stage.dir, ignore_errors=True)
+
+
 @unittest.skipUnless(os.path.isdir(os.path.join(QVBS_ROOT, "models")), "no migrated data")
 class RealDataTest(unittest.TestCase):
 	def test_benchmark_set_is_valid(self):

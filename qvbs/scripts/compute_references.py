@@ -65,7 +65,8 @@ from qvbs_common import (QVBS_ROOT, REPORTS_DIR, MEDALS, load_json, write_json, 
 	measured_text, memory_bytes, error_line, sound_interval, is_probability)
 import build_catalogue
 
-IMAGE = "qvbs-characteristics:2"  # movesrwth/stormpy:2.0.0 (with the Storm command line) + BenchExec
+# movesrwth/stormpy:2.0.0 (with the Storm command line) + BenchExec; QVBS_IMAGE names the submission helper's image
+IMAGE = os.environ.get("QVBS_IMAGE", "qvbs-characteristics:2")
 MARKER = "compute_references.py"
 SUPPORTED = {"dtmc", "ctmc", "mdp", "ma", "tsg"}
 MULTI_TYPES = {"multi-objective", "pareto"}
