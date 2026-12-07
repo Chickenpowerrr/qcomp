@@ -90,11 +90,39 @@ The multi-objective property `multi_pos` (from the FM 2026 artifact, https://doi
 | `wlan-mec.3-0` | 7625 | 1325 | (0, 0), exact and sound |
 | `wlan-mec.4-0` | 7625 | 1325 | (0, 0), exact and sound |
 
-A point of the Pareto front cannot lie below the single-objective minima if both use the same semantics, so (0, 0) contradicts the exact (and for 2-0 certified) values 7625 and 1325. A likely explanation: Storm's multi-objective engine uses total-reward semantics, where a scheduler that stays forever in a zero-reward end component and never reaches the goal gets reward 0, while the single-objective query only considers schedulers that reach the goal almost surely (otherwise the value is ∞). The model was added for exactly such end components (group `challenge:end-components`). For 2-0, the FM 2026 artifact's sound result and Storm 2.0.0's exact result also disagree with each other.
+A point of the Pareto front cannot lie below the single-objective minima if both use the same semantics, so (0, 0) contradicts the exact (and for 2-0 certified) values 7625 and 1325. The cause is the semantic difference of Sect. 3.1 of the FM 2026 paper (see "Semantics of expected rewards and multi-objective queries" below), together with the dummy module that gives the model its name. The files for MAX_BACKOFF 2 to 6 contain
+
+```
+module mecs  // dummy module to introduce mecs
+ mecs_circle : [0..MEC_SIZE-1];
+ [] true -> 0.5 : (mecs_circle'=(mecs_circle+1) % MEC_SIZE) + 0.5 : (mecs_circle'=0);
+endmodule
+```
+
+Its unlabelled action is enabled in every state and earns neither `cost` nor `time` (both are only given on `[time]` actions). A strategy that takes it forever stays in a zero-reward end component and never reaches the goal:
+
+- Under the *infinite* semantics, which Storm uses for single-objective reachability rewards, that strategy gets ∞, so the minimum is taken over strategies that reach the goal: 7625 and 1325.
+- Under the *cumulative* semantics, which Storm uses in multi-objective properties, it gets 0 for both objectives, so (0, 0) is achievable and dominates every other point.
+
+Checked with Storm 2.0.0 (`--exact`, COL=0) on `wlan-mec.2.prism` on 2026-12-07: `Pmin=? [F s1=12 & s2=12]` is 0, `R{"cost"}min=? [F s1=12 & s2=12]` is 7625, and the multi-objective query gives (0, 0). With the `mecs` module removed, `Pmin` is 1 and the multi-objective query gives (7625, 1325). `wlan-mec.1.prism` has no `mecs` module, which is why `wlan-mec.1-0` gets (7625, 1325). The paper itself does not discuss `wlan-mec`. For 2-0, the FM 2026 artifact's sound result and Storm 2.0.0's exact result also disagree with each other.
 
 - Found when merging the `--multi-objective` server run on 2026-12-06 (`reports/references-report.md`, "Disagreements").
-- To decide: which semantics the property means. If it means reaching the goal, the (0, 0) results are wrong for this property and should be removed or the property rewritten; if it means total reward, its description should say so and differ from `cost_min`/`time_min`. Tools that use the reachability semantics will disagree with the current reference values.
-- Status: not resolved; the exact results are kept as reference results for now.
+- To decide: which semantics the property means. Under the infinite semantics (the one of `cost_min` and `time_min`) the front is (7625, 1325), and mcsta would reject the property, because the goal might not be reached; under the cumulative semantics it is (0, 0). Also open: whether `wlan-mec.1` should get the `mecs` module like the other files.
+- Status: not resolved; the exact results are kept as reference results for now. Part of the broader question in "Semantics of expected rewards and multi-objective queries" below.
+
+## Open questions
+
+### Semantics of expected rewards and multi-objective queries (to discuss)
+
+The benchmark set gives one reference value per property, but tools and papers do not agree on what some properties mean. At some point the maintainers should discuss what QVBS does about this: for example, fix one semantics per property type and document it, record the semantics a reference result was computed under, or allow several reference values for one property, one per semantics.
+
+Our FM 2026 paper (A. Hartmanns, T. Quatmann, M. van Wijk: Tools and Algorithms for Sound Multi-Objective Probabilistic Model Checking, FM 2026, LNCS 16556, pp. 189–210, https://doi.org/10.1007/978-3-032-26204-2_10; artifact https://doi.org/10.5281/zenodo.18604532) discusses these differences in Sect. 3.1:
+
+- **Reachability rewards (single objective).** Under the *cumulative* semantics, a path collects reward until it reaches the goal, and a path that never reaches the goal collects its total reward. Under the *infinite* semantics, a path that never reaches the goal gets reward ∞. Most tools, including mcsta and Storm, use the infinite semantics for single-objective properties.
+- **Reachability rewards in multi-objective properties.** Multi-objective algorithms typically need all values to be finite, so the infinite semantics does not work there. mcsta keeps the infinite semantics but rejects reachability rewards whose goal might not be reached; Storm uses the cumulative semantics, so a property φ and multi(φ) can have different values. The paper's introduction notes that QComp 2023 found inconsistent results between multi-objective tools, and that besides bugs these came from tools using different semantics when infinite rewards are involved.
+- **Infinite total rewards in multi-objective properties.** The paper lists five options from the literature: (1) reject the model if some strategy gives an infinite reward for some property (PRISM, EPMC, mcsta); (2) reject it only if a strategy that satisfies all constraints does (typical for LP solvers); (3) only consider strategies with finite rewards for all properties (Storm, with a warning); (4) only consider strategies that are not infinitely good; (5) consider all strategies. Options 3 and 4 can give different results than option 5 (the paper's Table 1).
+- Consequences: reference values can only be compared with a tool's result under the same semantics; cross-validation and the "disagreement" check in `scripts/compute_references.py` may report differences that are really differences in semantics; and the property descriptions (and perhaps the property types) should say which semantics is meant.
+- Status: to discuss; nothing is changed yet.
 
 ## Tool problems
 
