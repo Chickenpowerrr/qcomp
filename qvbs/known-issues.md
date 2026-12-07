@@ -49,6 +49,30 @@ The QComp 2023 long-run average copy of `pacman` writes the ghost-move probabili
 
 ## Data inconsistencies
 
+### Submitters (and possibly authors) of the models added in the rework are not checked (Import)
+
+The 65 models that are not in QVBS 1 were added during the QVBS 2 rework, but their `submitter` field names someone from the source the model came from: an author of the model, the maintainer of the collection, or the organiser of the QComp 2023 category. Those people did not submit the models to QVBS. For example, `refuel-pomdp` lists Alexander Bork as submitter (and as its only author), but the model was imported from the QComp 2023 POMDP category (https://github.com/moves-rwth/pomdp-collection) during the rework. The `authors` fields were filled in from the same sources and may be wrong in the same way.
+
+| Origin (first `version-history` entry) | Submitter now | Models |
+|---|---|---|
+| Imported from the QComp 2023 POMDP category | Alexander Bork | `grid-avoid-pomdp`, `grid-pomdp`, `refuel-pomdp` |
+| Imported from the QComp 2023 stochastic games category | Tobias Meggendorfer | `avoid-game`, `bigmec-game`, `dice-game`, `hallway-human-game`, `investors-game`, `manymecs-game`, `safe-nav-game` |
+| Imported from the QComp 2023 LRA category | Kush Grover | `busy-ring`, `cs-nfail`, `investor`, `larger-grid`, `mer-lra`, `pacman-lra`, `sensors`, `virus` |
+| Imported from the parametric Markov model collection | Sebastian Junges | `brp-param`, `consensus-param`, `crowds-param`, `csma-param`, `egl-param`, `herman-param`, `hotel-room`, `nand-param`, `routing`, `zeroconf-param` |
+| Imported from the multi-objective SMC artifact | Mark van Wijk | `breakable-bottles`, `deep-sea-treasure`, `deep-sea-treasure-probabilistic`, `fruit-tree-2`, `fruit-tree-6`, `puddle-world-barto-big`, `puddle-world-barto-small`, `puddle-world-hansen`, `puddle-world-ring`, `puddle-world-river`, `puddle-world-tiny` |
+| "Initial version." | Tim Quatmann | `airport-mdp`, `avoid-mdp`, `bigmec`, `consensus-mec`, `evade-mdp`, `intercept-mdp`, `manymecs`, `mer`, `obstacle-mdp`, `random-grid`, `refuel-mdp` |
+| "Initial version." | Sebastian Junges | `airportA`, `airportB`, `evadeI`, `evadeV`, `refuelA`, `refuelB` |
+| "Initial version." | Mark van Wijk | `care-home`, `client-server`, `human-uav`, `mars-rover`, `network-virus`, `sensor-network`, `team-formation` |
+| "Initial version." | Michaela Klauck | `wlan-mec` |
+| no `version-history` | "?" | `sensor` (authors "?" too) |
+
+The 78 models from QVBS 1 keep the submitter and authors recorded in QVBS 1. Files added to them during the rework (for example `*.multi.jani` siblings and UMB files) do not record who added them.
+
+- Found by the maintainers on 2026-12-07.
+- To decide: whether `submitter` means the person who added the model to QVBS (then it is the person who did the import for all 65 models) or the person who first published the model in a collection or competition. In the second case the field needs another name or a description in the schema, and the person who added it should be recorded elsewhere, for example in the `version-history` entry.
+- Fix: go over the 65 models by hand, compare `authors` and `submitter` with the original source (the paper in `source`, the collection's README or the QComp 2023 repository), and correct them in a new model version.
+- Status: not fixed yet.
+
 ### State counts of QVBS 1 that differ from Storm 2.0 (QVBS 1)
 
 For 29 instances, the state count recorded in QVBS 1 (tool "Storm") differs from the number of states Storm 2.0.0 builds from the same JANI file with `--buildfull`. The largest differences:
