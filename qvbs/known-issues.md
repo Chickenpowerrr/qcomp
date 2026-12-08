@@ -109,12 +109,12 @@ The multi-objective property `multi_pos` (from the FM 2026 artifact, https://doi
 
 | Instance | `cost_min` | `time_min` | `multi_pos` |
 |---|---|---|---|
-| `wlan-mec.1-0` | 7625 | 1325 | (7625, 1325), exact |
-| `wlan-mec.2-0` | 7625 (certified) | 1325 (certified) | (0, 0), exact; the FM 2026 artifact (sound) gave (7625, 1325) |
+| `wlan-mec.1-0` | 7625 (certified) | 1325 (certified) | (7625, 1325), exact |
+| `wlan-mec.2-0` | none yet (7625 when checked by hand, see below) | none yet | (0, 0), exact |
 | `wlan-mec.3-0` | 7625 | 1325 | (0, 0), exact and sound |
 | `wlan-mec.4-0` | 7625 | 1325 | (0, 0), exact and sound |
 
-A point of the Pareto front cannot lie below the single-objective minima if both use the same semantics, so (0, 0) contradicts the exact (and for 2-0 certified) values 7625 and 1325. The cause is the semantic difference of Sect. 3.1 of the FM 2026 paper (see "Semantics of expected rewards and multi-objective queries" below), together with the dummy module that gives the model its name. The files for MAX_BACKOFF 2 to 6 contain
+A point of the Pareto front cannot lie below the single-objective minima if both use the same semantics, so (0, 0) contradicts the exact values 7625 and 1325. The cause is the semantic difference of Sect. 3.1 of the FM 2026 paper (see "Semantics of expected rewards and multi-objective queries" below), together with the dummy module that gives the model its name. The files for MAX_BACKOFF 2 to 6 contain
 
 ```
 module mecs  // dummy module to introduce mecs
@@ -128,10 +128,13 @@ Its unlabelled action is enabled in every state and earns neither `cost` nor `ti
 - Under the *infinite* semantics, which Storm uses for single-objective reachability rewards, that strategy gets ∞, so the minimum is taken over strategies that reach the goal: 7625 and 1325.
 - Under the *cumulative* semantics, which Storm uses in multi-objective properties, it gets 0 for both objectives, so (0, 0) is achievable and dominates every other point.
 
-Checked with Storm 2.0.0 (`--exact`, COL=0) on `wlan-mec.2.prism` on 2026-12-07: `Pmin=? [F s1=12 & s2=12]` is 0, `R{"cost"}min=? [F s1=12 & s2=12]` is 7625, and the multi-objective query gives (0, 0). With the `mecs` module removed, `Pmin` is 1 and the multi-objective query gives (7625, 1325). `wlan-mec.1.prism` has no `mecs` module, which is why `wlan-mec.1-0` gets (7625, 1325). The paper itself does not discuss `wlan-mec`. For 2-0, the FM 2026 artifact's sound result and Storm 2.0.0's exact result also disagree with each other.
+Checked with Storm 2.0.0 (`--exact`, COL=0) on `wlan-mec.2.prism` on 2026-12-07: `Pmin=? [F s1=12 & s2=12]` is 0, `R{"cost"}min=? [F s1=12 & s2=12]` is 7625, and the multi-objective query gives (0, 0). With the `mecs` module removed, `Pmin` is 1 and the multi-objective query gives (7625, 1325). `wlan-mec.1.prism` has no `mecs` module, which is why `wlan-mec.1-0` gets (7625, 1325). The paper itself does not discuss `wlan-mec`.
+
+This is a difference between the two kinds of query within one tool, not between tools: every result for this model comes from Storm, and no other tool has checked it. The FM 2026 artifact (Storm 1.11.1 (dev), sound) also gives (0, 0) for 3-0 and 4-0. The artifact's (7625, 1325) that was earlier listed for 2-0 was computed on `wlan-mec.1.jani` (see "Resolved" below).
 
 - Found when merging the `--multi-objective` server run on 2026-12-06 (`reports/references-report.md`, "Disagreements").
 - To decide: which semantics the property means. Under the infinite semantics (the one of `cost_min` and `time_min`) the front is (7625, 1325), and mcsta would reject the property, because the goal might not be reached; under the cumulative semantics it is (0, 0). Also open: whether `wlan-mec.1` should get the `mecs` module like the other files.
+- `wlan-mec.2-0` has no stored reference result for `cost_min` and `time_min` yet: `python qvbs/scripts/compute_references.py --instances wlan-mec.2-0 --properties cost_min,time_min` computes them (exact).
 - Status: not resolved; the exact results are kept as reference results for now. Part of the broader question in "Semantics of expected rewards and multi-objective queries" below.
 
 ## Open questions
@@ -177,6 +180,10 @@ These are not errors in the models, but the instances could not be converted on 
 - PTAs (37 instances): Storm cannot build them.
 
 ## Resolved
+
+### `wlan-mec`: results of `wlan-mec.1` filed under instance 2-0 (Import, fixed 2026-12-08)
+
+`wlan-mec.1.prism` says `// this means that MAX_BACKOFF IS 2` (the same comment as in `wlan-mec.2.prism`), but sets `MAX_BACKOFF = 1` and has no `mecs` module. The sources named this file's instance "2-0", and the imports filed their results under `wlan-mec.2-0`: the certified `cost_min` and `time_min` of the reachcert artifact (computed with `storm --prism wlan-mec.1.prism`), and the FM 2026 artifact's `multi_pos` front (7625, 1325) (computed with `wlan-mec.1.jani`; replaced on 2026-12-06). This made it look as if the FM 2026 artifact and Storm 2.0.0 disagreed on 2-0. The Practitioner's Guide artifact also listed `wlan-mec.1.jani` with MAX_BACKOFF 2 (`reports/import-pguide-report.md`), so its `cost_min` and `time_min` for 2-0 (replaced by the certified ones on 2-0 on 2026-12-03) probably came from file 1 as well. The certified results now belong to `wlan-mec.1-0` (they replace its Gold results of the same values, and the run `Storm.exact.1-0.2026-12-03.json` that computed them was removed), and `wlan-mec.2-0` has no `cost_min` and `time_min` results until they are computed on its own file. The other files' comments match their `MAX_BACKOFF`.
 
 ### `sms`: Boolean parameter written as "1false"/"1true" (QVBS 1, fixed 2026-12-01)
 
