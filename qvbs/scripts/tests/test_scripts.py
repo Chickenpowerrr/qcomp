@@ -430,6 +430,12 @@ class InstanceHelperTest(unittest.TestCase):
 		self.assertEqual(known_states({"characteristics": [{"states": "∞"}]}), float("inf"))
 		self.assertIsNone(known_states({}))
 
+	def test_size_means(self):
+		from qvbs_common import size_means
+		self.assertEqual(size_means({"states": 4, "choices": 6, "branches": 9}), {"mean-choices": 1.5, "mean-branching": 1.5})
+		self.assertEqual(size_means({"states": 3, "branches": 7}), {"mean-branching": 2.33333})  # a Markov chain
+		self.assertEqual(size_means({"states": "∞"}), {})  # QVBS 1 entries without counts
+
 	def test_characteristic_groups_cover_the_schema(self):
 		from qvbs_common import CHARACTERISTIC_GROUPS, load_schema
 		fields = [f for fs in CHARACTERISTIC_GROUPS.values() for f in fs]

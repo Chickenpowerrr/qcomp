@@ -128,8 +128,25 @@ def local_files(model, inst, formats=("jani", "umb"), prop=None):
 # the built model and is always computed; the others are only computed up to the graph limit, "convergence" only for
 # DTMCs and CTMCs and "mecs" only for nondeterministic models (CHARACTERISTIC_FORMALISMS). A field may also be left out
 # within its group, e.g. reward fields for a model without rewards or the mixing time of a periodic chain.
+def size_means(stats):
+	"""mean-choices (choices per state, nondeterministic models) and mean-branching (branches per choice) from the
+	counts of a characteristics entry; a Markov chain stores no 'choices' and has one choice per state."""
+	out = {}
+	states, branches = stats.get("states"), stats.get("branches")
+	if not isinstance(states, int) or not isinstance(branches, int) or states == 0:
+		return out
+	choices = stats.get("choices")
+	if isinstance(choices, int):
+		out["mean-choices"] = float("%.6g" % (choices / states))
+	else:
+		choices = states
+	if choices:
+		out["mean-branching"] = float("%.6g" % (branches / choices))
+	return out
+
+
 CHARACTERISTIC_GROUPS = {
-	"size": ("states", "choices", "branches", "initial-states", "markovian-states", "observations",
+	"size": ("states", "choices", "branches", "mean-choices", "mean-branching", "initial-states", "markovian-states", "observations",
 		"max-observation-size", "players", "parameters"),
 	"rewards": ("rewards", "reward-ranges", "min-nonzero-reward", "max-reward", "reward-ratio"),
 	"branches": ("max-branching", "max-choices", "nondeterministic-states", "parametric-branches",

@@ -35,7 +35,7 @@ import scipy.sparse.linalg as sla
 from scipy.sparse.csgraph import connected_components
 import stormpy
 
-from qvbs_common import CHARACTERISTIC_GROUPS  # beside this file (standard library only)
+from qvbs_common import CHARACTERISTIC_GROUPS, size_means  # beside this file (standard library only)
 
 GROUPS = tuple(g for g in CHARACTERISTIC_GROUPS if g != "size")  # what --only can select
 RESOLUTION = 1e-12  # closer to 1 than this cannot be told apart from 1 in floating point
@@ -188,6 +188,7 @@ def size_characteristics(model, mtype, nondet, parametric):
 	if nondet:
 		s["choices"] = model.nr_choices
 	s["branches"] = model.nr_transitions  # UMB's branches: non-zero entries of the matrix, over all choices
+	s.update(size_means(s))
 	s["initial-states"] = len(model.initial_states)
 	if mtype == "ma":
 		s["markovian-states"] = sum(1 for i in range(n) if model.markovian_states.get(i))
