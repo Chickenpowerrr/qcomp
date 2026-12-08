@@ -85,6 +85,17 @@ class FixtureTest(unittest.TestCase):
 		self.assertEqual(goal25["reference"]["medal"], "silver")
 		self.assertEqual(inst["explicit-toy"]["properties"][0]["reference"]["medal"], "gold")
 
+	def test_unclaimed_model(self):
+		self.assertNotIn("unclaimed", load_json(os.path.join(self.root, "catalogue.json"))["models"][0])
+		self.edit_model("toy", lambda m: m.update(submitter=None))
+		self.assertEqual(self.check(deep=False).errors, [])
+		models = {m["id"]: m for m in load_json(os.path.join(self.root, "catalogue.json"))["models"]}
+		self.assertIs(models["toy"]["unclaimed"], True)
+		self.assertNotIn("unclaimed", models["explicit-toy"])
+		# An empty submitter is not the same as none.
+		self.edit_model("toy", lambda m: m.update(submitter={"name": ""}))
+		self.assertError(self.check(deep=False), "submitter")
+
 	def test_values_agree(self):
 		self.assertTrue(values_agree({"num": "1", "den": "2", "approx": 0.5}, {"num": "2", "den": "4", "approx": 0.5}))
 		self.assertFalse(values_agree({"num": "1", "den": "3", "approx": 0.333}, {"num": "1", "den": "2", "approx": 0.5}))

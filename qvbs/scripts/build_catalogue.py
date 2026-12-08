@@ -78,6 +78,8 @@ def build(root):
 		for k in ("notes", "challenge"):
 			if k in m:
 				summary[k] = m[k]
+		if m["submitter"] is None:
+			summary["unclaimed"] = True
 		summary["parameters"] = m["parameters"]
 		# Each property with its shape (property_shapes.py), derived from its JANI expression.
 		shapes = model_shapes(os.path.join(root, "models", mid), m)

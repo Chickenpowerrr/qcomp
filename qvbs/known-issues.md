@@ -49,11 +49,11 @@ The QComp 2023 long-run average copy of `pacman` writes the ghost-move probabili
 
 ## Data inconsistencies
 
-### Submitters (and possibly authors) of the models added in the rework are not checked (Import)
+### Models added in the rework have no submitter, and their authors are not checked (Import)
 
-The 65 models that are not in QVBS 1 were added during the QVBS 2 rework, but their `submitter` field names someone from the source the model came from: an author of the model, the maintainer of the collection, or the organiser of the QComp 2023 category. Those people did not submit the models to QVBS. For example, `refuel-pomdp` lists Alexander Bork as submitter (and as its only author), but the model was imported from the QComp 2023 POMDP category (https://github.com/moves-rwth/pomdp-collection) during the rework. The `authors` fields were filled in from the same sources and may be wrong in the same way.
+The 65 models that are not in QVBS 1 were added during the QVBS 2 rework, but their `submitter` field named someone from the source the model came from: an author of the model, the maintainer of the collection, or the organiser of the QComp 2023 category. Those people did not submit the models to QVBS. For example, `refuel-pomdp` listed Alexander Bork as submitter (and as its only author), but the model was imported from the QComp 2023 POMDP category (https://github.com/moves-rwth/pomdp-collection) during the rework. The `authors` fields were filled in from the same sources and may be wrong in the same way.
 
-| Origin (first `version-history` entry) | Submitter now | Models |
+| Origin (first `version-history` entry) | Submitter until 2026-12-08 | Models |
 |---|---|---|
 | Imported from the QComp 2023 POMDP category | Alexander Bork | `grid-avoid-pomdp`, `grid-pomdp`, `refuel-pomdp` |
 | Imported from the QComp 2023 stochastic games category | Tobias Meggendorfer | `avoid-game`, `bigmec-game`, `dice-game`, `hallway-human-game`, `investors-game`, `manymecs-game`, `safe-nav-game` |
@@ -69,9 +69,9 @@ The 65 models that are not in QVBS 1 were added during the QVBS 2 rework, but th
 The 78 models from QVBS 1 keep the submitter and authors recorded in QVBS 1. Files added to them during the rework (for example `*.multi.jani` siblings and UMB files) do not record who added them.
 
 - Found by the maintainers on 2026-12-07.
-- To decide: whether `submitter` means the person who added the model to QVBS (then it is the person who did the import for all 65 models) or the person who first published the model in a collection or competition. In the second case the field needs another name or a description in the schema, and the person who added it should be recorded elsewhere, for example in the `version-history` entry.
-- Fix: go over the 65 models by hand, compare `authors` and `submitter` with the original source (the paper in `source`, the collection's README or the QComp 2023 repository), and correct them in a new model version.
-- Status: not fixed yet.
+- Done on 2026-12-08: the submitter of all 65 models is now `null` ("unclaimed"). The model page says "No one yet" and links to "Claiming a model" on the contributing page, where the person who made a model or maintains its collection can become its submitter. Searching the overview for "unclaimed" lists these models.
+- Still open: go over the 65 models by hand and compare `authors` with the original source (the paper in `source`, the collection's README or the QComp 2023 repository); correct them in a new model version. Also ask the people in the table above whether they want to claim their models.
+- Status: submitters removed; authors not checked yet.
 
 ### State counts of QVBS 1 that differ from Storm 2.0 (QVBS 1)
 

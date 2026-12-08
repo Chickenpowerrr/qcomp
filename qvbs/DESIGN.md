@@ -39,6 +39,8 @@ The one-time import scripts named in this document (`migrate_v1.py`, `import_*.p
 
 A **model** (`models/<id>/model.json`) is one benchmark: a system with metadata, parameters and properties. Its `formalism` is one of the JANI model types (`dtmc ctmc mdp ctmdp ma pta sta ha pha sha`) or `pomdp`, `tsg` (turn-based stochastic games), `imdp` (interval MDPs), `pdtmc` and `pmdp` (parametric DTMCs and MDPs). The names follow the UMB specification where it has one (`tsg`, `imdp`); parametric models, which UMB does not cover, get a `p` in front of the base type in the same way.
 
+Its `submitter` is the person who answers questions about the model and reviews updates to it. It is `null` for the 65 models added during the rework from other collections, competitions and artifacts: none of them was submitted by a person who maintains it. The model page shows "No one yet" with a link to "Claiming a model" in `contributing.html`, the catalogue marks these models with `"unclaimed": true`, and searching the overview for "unclaimed" lists them. New models always need a submitter (the submission helper requires one).
+
 Tools read only two formats: **JANI** for symbolic models and **UMB** for explicit-state models. Everything else (PRISM, PRISM-games, Modest, DRN, …) is a *source*: it is kept in the model folder and listed in the `original` of the JANI or UMB file made from it, with a `conversion` record. Formalisms that JANI cannot express (POMDPs, games) come as UMB files, one per instance. Parametric models are JANI files whose symbolic parameters are undefined constants.
 
 A **file** entry describes one file that realises (part of) the model:

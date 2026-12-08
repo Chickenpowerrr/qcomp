@@ -515,7 +515,7 @@ function prepare(cat) {
 			if (c["rate-ratio"] > 1e4) structure["stiff"] = true;
 			if (c["max-scc-size"] > 1e4) structure["large-scc"] = true;
 		}
-		const search = [m.id, m.name, m.notes, m.challenge, m.original, m.formalism, ...m.groups.map(groupName)].filter(Boolean).join(" ").toLowerCase();
+		const search = [m.id, m.name, m.notes, m.challenge, m.original, m.formalism, m.unclaimed && "unclaimed", ...m.groups.map(groupName)].filter(Boolean).join(" ").toLowerCase();
 		return Object.assign({}, m, { _insts: insts, _min: min, _max: max, _inf: inf, _medals: medals, _refs: refs, _props: props, _ptypes: ptypes, _shapes: shapes, _shapeTokens: new Set(shapes.flatMap(s => shapeTokens(s))), _structure: structure, _search: search });
 	});
 	for (const m of S.models) {
@@ -1387,7 +1387,7 @@ function modelHtml(m, full) {
 
 	const facts = [];
 	facts.push(["Authors", full.authors.map(person).join(", ")]);
-	facts.push(["Submitted by", person(full.submitter)]);
+	facts.push(["Submitted by", full.submitter ? person(full.submitter) : `<span class="muted">No one yet.</span> <a href="contributing.html#claim">Claim this model</a> if you know it well and can answer questions about it.`]);
 	if (full.source) facts.push(["First presented in", `[0] ${linkify(full.source)}`]);
 	if ((full.references || []).length) facts.push(["References", `<ol class="refs">${full.references.map((r, i) => `<li>[${i + 1}] ${linkify(r)}</li>`).join("")}</ol>`]);
 	if (full.notes) facts.push(["Notes", esc(full.notes)]);
