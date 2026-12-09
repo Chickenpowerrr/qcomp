@@ -520,9 +520,10 @@ function prepare(cat) {
 	});
 	for (const m of S.models) {
 		S.modelById[m.id] = m;
-		// The distinct requirement lists of the model's files, e.g. ["jani", "jani:derived-operators"].
+		// The distinct requirement lists of the model's files, e.g. ["jani", "jani:derived-operators"]. Translations into
+		// another formalism (a PTA's digital-clocks MDP) do not count: reading them is not support for the model's formalism.
 		const seen = new Map();
-		for (const i of m._insts) for (const f of i.files) seen.set(f.requires.join(" "), f.requires);
+		for (const i of m._insts) for (const f of i.files) if (!f.translation) seen.set(f.requires.join(" "), f.requires);
 		m._reqSets = [...seen.values()];
 	}
 	S.requirements = [...new Set(S.models.flatMap(m => m._reqSets.flat()))].sort((a, b) => reqOrder(a) - reqOrder(b) || a.localeCompare(b));
@@ -536,7 +537,7 @@ function prepare(cat) {
 			else if (known.length) stats.states = Math.max(...known);
 		}
 		i._stats = stats;
-		i._reqSets = i.files.map(f => f.requires);
+		i._reqSets = i.files.filter(f => !f.translation).map(f => f.requires);
 		i._medals = {};
 		for (const p of i.properties) { const medal = isReference(p) ? p.reference.medal : "none"; i._medals[medal] = (i._medals[medal] || 0) + 1; }
 	}
@@ -837,7 +838,7 @@ function charsHelpHtml() {
 	const typesOf = f => f.types ? "Only " + [...new Set(f.types.map(typeName))].join(", ") : "All model types";
 	return `<section class="panel chars-help" id="chars-help"${S.charsHelp ? "" : " hidden"} aria-label="What the characteristics mean">
 		<div class="chars-help-head"><h2>Characteristics</h2><button type="button" class="linkbutton" id="chars-help-close">Close</button></div>
-		<p class="sub">Structural properties of each instance's built model. They are computed with Storm 2.0.0 (through stormpy) and help to find instances that are large, have many end components, are stiff or converge slowly.
+		<p class="sub">Structural properties of each instance's built model. They are computed with Storm 2.0.0 (through stormpy); for PTAs, which have no finite state space, they are those of the digital-clocks MDP (translated with the Modest Toolset's moconv), and PTAs with open clock constraints, for which digital clocks are not correct, have none. They help to find instances that are large, have many end components, are stiff or converge slowly.
 		<span class="muted">—</span> means not computed (the instance was too large or has not been analysed yet) and <span class="na">n/a</span> means the characteristic does not apply to the model type.
 		Show or hide columns with <em>Columns</em>; filter on value ranges in the filter panel.</p>
 		<p class="sub">Several characteristics follow studies of what makes convergence slow: in random graphs and small Markov chains, the number of states hardly mattered, while distances (diameter, radius, average distance) and the second-largest eigenvalue (here: the relaxation time) did
@@ -882,7 +883,7 @@ function renderRanges() {
 				<input type="text" inputmode="decimal" data-range="${f.key}" data-side="max" placeholder="max" value="${esc(r.maxText || "")}" aria-label="${esc(f.label)} at most"></div>`;
 		}).join("")}</div>` : "";
 		}).join("")}
-		<p class="sub">${S.filters.type.size ? "Only characteristics that apply to the selected model types are listed. " : "Select model types to see only the characteristics that apply to them. "}Instances without the characteristic are hidden when its range is set. Characteristics are computed with Storm 2.0.0; instances that were not analysed only have a state count.</p>
+		<p class="sub">${S.filters.type.size ? "Only characteristics that apply to the selected model types are listed. " : "Select model types to see only the characteristics that apply to them. "}Instances without the characteristic are hidden when its range is set. Characteristics are computed with Storm 2.0.0 (PTAs: of their digital-clocks MDP); instances that were not analysed only have a state count.</p>
 	</details>`;
 }
 
@@ -1337,10 +1338,16 @@ async function renderModel(id, params = new URLSearchParams()) {
 	wireInstanceSort(m, full);
 }
 
-/* Download links for an instance's UMB files (explicit-state models: one file per instance). */
+/* Download links for an instance's UMB files (explicit-state models: one file per instance). A translation into
+ * another formalism (a PTA's digital-clocks MDP) is labelled with that formalism, not as the instance's UMB file. */
 function umbLinks(cinst) {
 	return cinst.files.filter(f => f.format === "umb").map(f => {
 		const href = f.path || f.url;
+		if (f.translation) {
+			const what = translationLabel(f.translation.method, f.translation.formalism);
+			const title = `The ${what} of this instance as a UMB file${typeof f.size === "number" ? ", " + fmtBytes(f.size) : ""}: a translation, not the ${cinst.formalism.toUpperCase()} itself; the model only, without properties`;
+			return ` <a class="jb-open" href="${esc(href)}"${f.path ? " download" : ""} title="${esc(title)}">${esc(f.translation.formalism.toUpperCase())} ⤓</a>`;
+		}
 		const props = (f["property-files"] || []).map(pf => pf.path.split("/").pop()).join(", ");
 		const title = `Explicit-state UMB file of this instance${typeof f.size === "number" ? ", " + fmtBytes(f.size) : ""}${props ? `; the properties are in ${props}` : f.properties.length ? "" : "; the model only, without properties"}`;
 		return ` <a class="jb-open" href="${esc(href)}"${f.path ? " download" : ""} title="${esc(title)}">UMB ⤓${f.url ? " ↗" : ""}</a>`;
@@ -1353,9 +1360,10 @@ function sharedFilesHtml(m, full) {
 	const n = full.instances.length;
 	const jani = full.files.filter(f => f.file && f.format === "jani" && full.instances.every(i => i.files.includes(f.file)))
 		.sort((a, b) => a.requires.length - b.requires.length || a.file.localeCompare(b.file));
-	const umb = full.files.filter(f => f.format === "umb");
+	const umb = full.files.filter(f => f.format === "umb" && !f.translation);
+	const translations = full.files.filter(f => f.format === "umb" && f.translation);
 	const propFiles = [...new Map(umb.flatMap(f => f["property-files"] || []).map(pf => [pf.file, pf])).values()];
-	if (!jani.length && !umb.length) return "";
+	if (!jani.length && !umb.length && !translations.length) return "";
 	const open = full.parameters.filter(p => p.kind === "open").map(p => `<code>${esc(p.name)}</code>`);
 	const rows = [];
 	if (jani.length) {
@@ -1366,6 +1374,10 @@ function sharedFilesHtml(m, full) {
 		for (const f of jani.slice(1)) rows.push(`<div class="mf-row sub">also ${dlLink(m, f.file)}, which adds properties${extra(f).length ? " that need " + extra(f).map(r => esc(reqLabel(r))).join(", ") : ""}</div>`);
 	}
 	if (umb.length) rows.push(`<div class="mf-row sub">UMB: one explicit-state file per instance (<span class="jb-open-sample">UMB ⤓</span> under Instances)${propFiles.length ? `; properties in ${propFiles.map(pf => `${dlLink(m, pf.file)} <span class="sub">(${esc(pf.language === "prism" ? "PRISM" : pf.language === "modest" ? "Modest" : pf.language)})</span>`).join(", ")}` : ""}</div>`);
+	if (translations.length) {
+		const t = translations[0].translation, what = translationLabel(t.method, t.formalism);
+		rows.push(`<div class="mf-row sub">${what.charAt(0).toUpperCase() + what.slice(1)}s: UMB files of the translation of ${translations.length === n ? "each instance" : `${translations.length} of the ${n} instances`} (<span class="jb-open-sample">${esc(t.formalism.toUpperCase())} ⤓</span> under Instances), the model only; not the ${esc(full.formalism.toUpperCase())} itself, which needs the JANI file</div>`);
+	}
 	return `<div class="model-files">${rows.join("")}</div>`;
 }
 
@@ -1456,8 +1468,14 @@ function structureHtml(m) {
 	const tool = rows[0];
 	const missing = m._insts.length - rows.length;
 	return `<section class="panel"><h2>Structure</h2>
-		<p class="sub">Computed with ${esc(tool.tool)} (${esc(tool.version || "")}, ${esc(tool.date || "")}).${missing ? ` ${missing} instance${missing > 1 ? "s were" : " was"} too large or not supported.` : ""} A dash means the analysis was skipped because the state space is too large.</p>
+		<p class="sub">${tool.translation ? `Of the ${translationLabel(tool.translation)}s of the instances, not of the ${esc(m.formalism.toUpperCase())}s themselves, computed from their UMB files with` : "Computed with"} ${esc(tool.tool)} (${esc(tool.version || "")}, ${esc(tool.date || "")}).${missing ? ` ${missing} instance${missing > 1 ? "s were" : " was"} too large or not supported.` : ""} A dash means the analysis was skipped because the state space is too large.</p>
 		${table}</section>`;
+}
+
+/* A file's or characteristics entry's translation, e.g. "digital-clocks MDP" (a digital-clocks translation is an MDP). */
+function translationLabel(method, formalism) {
+	formalism = formalism || (method === "digital-clocks" ? "mdp" : "");
+	return `${esc(method)}${formalism ? " " + esc(formalism.toUpperCase()) : ""}`;
 }
 
 function fileHref(m, f) { return `${m.path}/${encodeURIComponent(f)}`; }
@@ -1476,6 +1494,7 @@ function fileRow(m, f, index) {
 	const req = f.requires.map(r => `<span class="ptype">${esc(r)}</span>`).join("");
 	const fixed = f["file-parameter-values"] ? fmtParams(f["file-parameter-values"]) : `<span class="muted">—</span>`;
 	const origin = [];
+	if (f.translation) origin.push(`<strong title="A translation into another formalism, not the ${esc(m.formalism.toUpperCase())} itself: tools that support ${esc(m.formalism.toUpperCase())}s should use the original file">${translationLabel(f.translation.method, f.translation.formalism)}</strong> of the ${esc(m.formalism.toUpperCase())}`);
 	if (f.original) origin.push(`from ${f.original.files.map(o => dlLink(m, o)).join(", ")}`);
 	if (f.conversion) origin.push(`<span title="${esc(f.conversion.command || "")}">via ${esc(f.conversion.tool)}${f.conversion.version ? " " + esc(f.conversion.version) : ""}</span>`);
 	if (f["derived-from"]) origin.push(`derived from <span class="mono">${esc(f["derived-from"])}</span>`);
@@ -1589,7 +1608,8 @@ function instanceDetailHtml(m, inst, cinst, full) {
 	const files = cinst.files.map(f => {
 		const label = (f.path ? `<a href="${esc(f.path)}" download class="mono">${esc(f.path.split("/").pop())}</a>` : `<a href="${esc(f.url)}" class="mono">${esc(f.url)}</a>`) + sizeTag(f.size);
 		const open = cinst["open-parameters"] && f.format === "jani" ? ` <span class="sub">set ${fmtParams(cinst["open-parameters"])}</span>` : "";
-		return `<li>${label} <span class="sub">${esc(f.format)} · requires ${f.requires.map(esc).join(", ")}</span>${open}</li>`;
+		const tr = f.translation ? ` · <strong>${translationLabel(f.translation.method, f.translation.formalism)}</strong> of the ${esc(m.formalism.toUpperCase())}` : "";
+		return `<li>${label} <span class="sub">${esc(f.format)} · requires ${f.requires.map(esc).join(", ")}${tr}</span>${open}</li>`;
 	}).join("");
 	const results = (inst["reference-results"] || []).map(r => {
 		const medal = medalOfResult(r);
@@ -1620,7 +1640,7 @@ function instanceDetailHtml(m, inst, cinst, full) {
 	return `<h3>Stored files</h3>
 		<p class="sub">As kept in the benchmark set.${hasJani ? ` <button type="button" class="jb-open" data-build="${esc(inst.id)}">Build JANI</button> makes one ready-to-run file for this instance instead.` : ""}</p>
 		<ul>${files}</ul>
-		${statsGridHtml(inst)}
+		${statsGridHtml(inst, m)}
 		<h3>Reference results</h3>${results || `<p class="muted">No reference results yet.</p>`}`;
 }
 
@@ -1633,7 +1653,7 @@ function rewardRangesHtml(list) {
 }
 
 /* Characteristics of one instance as labelled cards per group, with where they came from. */
-function statsGridHtml(inst) {
+function statsGridHtml(inst, m) {
 	const all = inst.characteristics || [];
 	if (!all.length) return "";
 	const comp = all.find(s => s.note === COMPUTED);
@@ -1647,7 +1667,7 @@ function statsGridHtml(inst) {
 				`<div title="${esc(f.desc)}"><dt>${esc(f.label)}</dt><dd>${fmtStat(f, comp[f.key])}</dd></div>`).join("")}</dl></div>`;
 		}).join("")}</div>
 		${rewardRangesHtml(comp["reward-ranges"])}
-		<p class="sub">Computed with ${esc(comp.tool)} (${esc(comp.version || "")}) on ${esc(comp.date || "")}.${comp.sccs === undefined ? " Component and graph analyses were skipped because the state space is too large." : ""}</p>`;
+		<p class="sub">${comp.translation ? `Of the ${translationLabel(comp.translation)}, not of the ${esc(m.formalism.toUpperCase())} itself: computed from its UMB file (see Files) with` : "Computed with"} ${esc(comp.tool)} (${esc(comp.version || "")}) on ${esc(comp.date || "")}.${comp.sccs === undefined ? " Component and graph analyses were skipped because the state space is too large." : ""}</p>`;
 	} else {
 		html += `<p class="sub">Not analysed yet.</p>`;
 	}

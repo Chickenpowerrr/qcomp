@@ -2272,10 +2272,11 @@
 				"brp-pta.64-12-32-256"
 			],
 			"file-sizes": {
+				"brp-pta.16-2-1-64.dc.umb": 8044,
 				"brp-pta.jani": 29707,
 				"brp-pta.modest": 6515,
 				"brp-pta.multi.jani": 32641,
-				"model.json": 44764
+				"model.json": 47413
 			}
 		},
 		{
@@ -6906,11 +6907,21 @@
 				"firewire_abst-pta.360-15000"
 			],
 			"file-sizes": {
+				"firewire_abst-pta.30-10000.dc.umb": 11620,
+				"firewire_abst-pta.30-15000.dc.umb": 11620,
+				"firewire_abst-pta.30-50.dc.umb": 11620,
+				"firewire_abst-pta.30-500.dc.umb": 11620,
+				"firewire_abst-pta.30-5000.dc.umb": 11540,
+				"firewire_abst-pta.360-10000.dc.umb": 20548,
+				"firewire_abst-pta.360-15000.dc.umb": 20548,
+				"firewire_abst-pta.360-50.dc.umb": 20548,
+				"firewire_abst-pta.360-500.dc.umb": 20548,
+				"firewire_abst-pta.360-5000.dc.umb": 20548,
 				"firewire_abst-pta.jani": 32475,
 				"firewire_abst-pta.multi.jani": 15581,
 				"firewire_abst-pta.prism": 1836,
 				"firewire_abst-pta.props": 801,
-				"model.json": 7719
+				"model.json": 34676
 			}
 		},
 		{
@@ -15261,7 +15272,10 @@
 				"zeroconf-pta.200"
 			],
 			"file-sizes": {
-				"model.json": 8780,
+				"model.json": 16484,
+				"zeroconf-pta.100.dc.umb": 2276,
+				"zeroconf-pta.150.dc.umb": 2276,
+				"zeroconf-pta.200.dc.umb": 2276,
 				"zeroconf-pta.jani": 24957,
 				"zeroconf-pta.multi.jani": 13363,
 				"zeroconf-pta.prism": 1287,
@@ -28411,6 +28425,19 @@
 						"Emin",
 						"Multi"
 					]
+				},
+				{
+					"path": "models/brp-pta/brp-pta.16-2-1-64.dc.umb",
+					"size": 8044,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [],
+					"translation": {
+						"method": "digital-clocks",
+						"formalism": "mdp"
+					}
 				}
 			],
 			"characteristics": [
@@ -28422,6 +28449,60 @@
 				{
 					"tool": "Storm",
 					"states": 3987
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-09",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 3987,
+					"choices": 4272,
+					"branches": 4621,
+					"mean-choices": 1.07148,
+					"mean-branching": 1.08169,
+					"initial-states": 1,
+					"rewards": 2,
+					"reward-ranges": [
+						{
+							"name": "Emax_rate_reward",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "global_time_reward",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
+					"max-branching": 2,
+					"max-choices": 2,
+					"nondeterministic-states": 285,
+					"min-nonzero-probability": 0.01,
+					"distinct-probabilities": 5,
+					"mean-branching-entropy": 0.00928351,
+					"max-branching-entropy": 0.141441,
+					"max-self-loop-probability": 0.0,
+					"sccs": 3987,
+					"max-scc-size": 1,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
+					"mecs": 19,
+					"max-mec-size": 1,
+					"states-in-mecs": 19,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 143,
+					"mean-distance": 70.6373
 				}
 			],
 			"properties": [
@@ -68339,12 +68420,79 @@
 						"eventually",
 						"multi"
 					]
+				},
+				{
+					"path": "models/firewire_abst-pta/firewire_abst-pta.30-50.dc.umb",
+					"size": 11620,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [],
+					"translation": {
+						"method": "digital-clocks",
+						"formalism": "mdp"
+					}
 				}
 			],
 			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 6020
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-09",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 7691,
+					"choices": 10166,
+					"branches": 10352,
+					"mean-choices": 1.3218,
+					"mean-branching": 1.0183,
+					"initial-states": 1,
+					"rewards": 2,
+					"reward-ranges": [
+						{
+							"name": "global_time_reward",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "time",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
+					"max-branching": 2,
+					"max-choices": 3,
+					"nondeterministic-states": 2275,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.0182963,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 5015,
+					"max-scc-size": 2677,
+					"cyclic-sccs": 1672,
+					"states-in-cyclic-sccs": 4348,
+					"mecs": 1672,
+					"max-mec-size": 1,
+					"states-in-mecs": 1672,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 1671,
+					"states-in-exitable-mecs": 1671,
+					"bfs-depth": 2404,
+					"mean-distance": 934.11
 				}
 			],
 			"properties": [
@@ -68417,12 +68565,79 @@
 						"eventually",
 						"multi"
 					]
+				},
+				{
+					"path": "models/firewire_abst-pta/firewire_abst-pta.30-500.dc.umb",
+					"size": 11620,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [],
+					"translation": {
+						"method": "digital-clocks",
+						"formalism": "mdp"
+					}
 				}
 			],
 			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 6020
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-09",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 7691,
+					"choices": 10166,
+					"branches": 10352,
+					"mean-choices": 1.3218,
+					"mean-branching": 1.0183,
+					"initial-states": 1,
+					"rewards": 2,
+					"reward-ranges": [
+						{
+							"name": "global_time_reward",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "time",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
+					"max-branching": 2,
+					"max-choices": 3,
+					"nondeterministic-states": 2275,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.0182963,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 5015,
+					"max-scc-size": 2677,
+					"cyclic-sccs": 1672,
+					"states-in-cyclic-sccs": 4348,
+					"mecs": 1672,
+					"max-mec-size": 1,
+					"states-in-mecs": 1672,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 1671,
+					"states-in-exitable-mecs": 1671,
+					"bfs-depth": 2404,
+					"mean-distance": 934.11
 				}
 			],
 			"properties": [
@@ -68495,12 +68710,79 @@
 						"eventually",
 						"multi"
 					]
+				},
+				{
+					"path": "models/firewire_abst-pta/firewire_abst-pta.30-5000.dc.umb",
+					"size": 11540,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [],
+					"translation": {
+						"method": "digital-clocks",
+						"formalism": "mdp"
+					}
 				}
 			],
 			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 6020
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-09",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 7691,
+					"choices": 10166,
+					"branches": 10352,
+					"mean-choices": 1.3218,
+					"mean-branching": 1.0183,
+					"initial-states": 1,
+					"rewards": 2,
+					"reward-ranges": [
+						{
+							"name": "global_time_reward",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "time",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
+					"max-branching": 2,
+					"max-choices": 3,
+					"nondeterministic-states": 2275,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.0182963,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 5015,
+					"max-scc-size": 2677,
+					"cyclic-sccs": 1672,
+					"states-in-cyclic-sccs": 4348,
+					"mecs": 1672,
+					"max-mec-size": 1,
+					"states-in-mecs": 1672,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 1671,
+					"states-in-exitable-mecs": 1671,
+					"bfs-depth": 2404,
+					"mean-distance": 934.11
 				}
 			],
 			"properties": [
@@ -68573,12 +68855,79 @@
 						"eventually",
 						"multi"
 					]
+				},
+				{
+					"path": "models/firewire_abst-pta/firewire_abst-pta.30-10000.dc.umb",
+					"size": 11620,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [],
+					"translation": {
+						"method": "digital-clocks",
+						"formalism": "mdp"
+					}
 				}
 			],
 			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 6020
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-09",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 7691,
+					"choices": 10166,
+					"branches": 10352,
+					"mean-choices": 1.3218,
+					"mean-branching": 1.0183,
+					"initial-states": 1,
+					"rewards": 2,
+					"reward-ranges": [
+						{
+							"name": "global_time_reward",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "time",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
+					"max-branching": 2,
+					"max-choices": 3,
+					"nondeterministic-states": 2275,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.0182963,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 5015,
+					"max-scc-size": 2677,
+					"cyclic-sccs": 1672,
+					"states-in-cyclic-sccs": 4348,
+					"mecs": 1672,
+					"max-mec-size": 1,
+					"states-in-mecs": 1672,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 1671,
+					"states-in-exitable-mecs": 1671,
+					"bfs-depth": 2404,
+					"mean-distance": 934.11
 				}
 			],
 			"properties": [
@@ -68651,12 +69000,79 @@
 						"eventually",
 						"multi"
 					]
+				},
+				{
+					"path": "models/firewire_abst-pta/firewire_abst-pta.30-15000.dc.umb",
+					"size": 11620,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [],
+					"translation": {
+						"method": "digital-clocks",
+						"formalism": "mdp"
+					}
 				}
 			],
 			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 6020
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-09",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 7691,
+					"choices": 10166,
+					"branches": 10352,
+					"mean-choices": 1.3218,
+					"mean-branching": 1.0183,
+					"initial-states": 1,
+					"rewards": 2,
+					"reward-ranges": [
+						{
+							"name": "global_time_reward",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "time",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
+					"max-branching": 2,
+					"max-choices": 3,
+					"nondeterministic-states": 2275,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.0182963,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 5015,
+					"max-scc-size": 2677,
+					"cyclic-sccs": 1672,
+					"states-in-cyclic-sccs": 4348,
+					"mecs": 1672,
+					"max-mec-size": 1,
+					"states-in-mecs": 1672,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 1671,
+					"states-in-exitable-mecs": 1671,
+					"bfs-depth": 2404,
+					"mean-distance": 934.11
 				}
 			],
 			"properties": [
@@ -68729,12 +69145,79 @@
 						"eventually",
 						"multi"
 					]
+				},
+				{
+					"path": "models/firewire_abst-pta/firewire_abst-pta.360-50.dc.umb",
+					"size": 20548,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [],
+					"translation": {
+						"method": "digital-clocks",
+						"formalism": "mdp"
+					}
 				}
 			],
 			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 7670
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-09",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 9341,
+					"choices": 15116,
+					"branches": 17282,
+					"mean-choices": 1.61824,
+					"mean-branching": 1.14329,
+					"initial-states": 1,
+					"rewards": 2,
+					"reward-ranges": [
+						{
+							"name": "global_time_reward",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "time",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
+					"max-branching": 2,
+					"max-choices": 3,
+					"nondeterministic-states": 5245,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.143292,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 5015,
+					"max-scc-size": 4327,
+					"cyclic-sccs": 1672,
+					"states-in-cyclic-sccs": 5998,
+					"mecs": 1672,
+					"max-mec-size": 1,
+					"states-in-mecs": 1672,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 1671,
+					"states-in-exitable-mecs": 1671,
+					"bfs-depth": 2074,
+					"mean-distance": 744.714
 				}
 			],
 			"properties": [
@@ -68807,12 +69290,79 @@
 						"eventually",
 						"multi"
 					]
+				},
+				{
+					"path": "models/firewire_abst-pta/firewire_abst-pta.360-500.dc.umb",
+					"size": 20548,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [],
+					"translation": {
+						"method": "digital-clocks",
+						"formalism": "mdp"
+					}
 				}
 			],
 			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 7670
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-09",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 9341,
+					"choices": 15116,
+					"branches": 17282,
+					"mean-choices": 1.61824,
+					"mean-branching": 1.14329,
+					"initial-states": 1,
+					"rewards": 2,
+					"reward-ranges": [
+						{
+							"name": "global_time_reward",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "time",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
+					"max-branching": 2,
+					"max-choices": 3,
+					"nondeterministic-states": 5245,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.143292,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 5015,
+					"max-scc-size": 4327,
+					"cyclic-sccs": 1672,
+					"states-in-cyclic-sccs": 5998,
+					"mecs": 1672,
+					"max-mec-size": 1,
+					"states-in-mecs": 1672,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 1671,
+					"states-in-exitable-mecs": 1671,
+					"bfs-depth": 2074,
+					"mean-distance": 744.714
 				}
 			],
 			"properties": [
@@ -68885,12 +69435,79 @@
 						"eventually",
 						"multi"
 					]
+				},
+				{
+					"path": "models/firewire_abst-pta/firewire_abst-pta.360-5000.dc.umb",
+					"size": 20548,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [],
+					"translation": {
+						"method": "digital-clocks",
+						"formalism": "mdp"
+					}
 				}
 			],
 			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 7670
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-09",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 9341,
+					"choices": 15116,
+					"branches": 17282,
+					"mean-choices": 1.61824,
+					"mean-branching": 1.14329,
+					"initial-states": 1,
+					"rewards": 2,
+					"reward-ranges": [
+						{
+							"name": "global_time_reward",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "time",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
+					"max-branching": 2,
+					"max-choices": 3,
+					"nondeterministic-states": 5245,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.143292,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 5015,
+					"max-scc-size": 4327,
+					"cyclic-sccs": 1672,
+					"states-in-cyclic-sccs": 5998,
+					"mecs": 1672,
+					"max-mec-size": 1,
+					"states-in-mecs": 1672,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 1671,
+					"states-in-exitable-mecs": 1671,
+					"bfs-depth": 2074,
+					"mean-distance": 744.714
 				}
 			],
 			"properties": [
@@ -68963,12 +69580,79 @@
 						"eventually",
 						"multi"
 					]
+				},
+				{
+					"path": "models/firewire_abst-pta/firewire_abst-pta.360-10000.dc.umb",
+					"size": 20548,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [],
+					"translation": {
+						"method": "digital-clocks",
+						"formalism": "mdp"
+					}
 				}
 			],
 			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 7670
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-09",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 9341,
+					"choices": 15116,
+					"branches": 17282,
+					"mean-choices": 1.61824,
+					"mean-branching": 1.14329,
+					"initial-states": 1,
+					"rewards": 2,
+					"reward-ranges": [
+						{
+							"name": "global_time_reward",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "time",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
+					"max-branching": 2,
+					"max-choices": 3,
+					"nondeterministic-states": 5245,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.143292,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 5015,
+					"max-scc-size": 4327,
+					"cyclic-sccs": 1672,
+					"states-in-cyclic-sccs": 5998,
+					"mecs": 1672,
+					"max-mec-size": 1,
+					"states-in-mecs": 1672,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 1671,
+					"states-in-exitable-mecs": 1671,
+					"bfs-depth": 2074,
+					"mean-distance": 744.714
 				}
 			],
 			"properties": [
@@ -69041,12 +69725,79 @@
 						"eventually",
 						"multi"
 					]
+				},
+				{
+					"path": "models/firewire_abst-pta/firewire_abst-pta.360-15000.dc.umb",
+					"size": 20548,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [],
+					"translation": {
+						"method": "digital-clocks",
+						"formalism": "mdp"
+					}
 				}
 			],
 			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 7670
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-09",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 9341,
+					"choices": 15116,
+					"branches": 17282,
+					"mean-choices": 1.61824,
+					"mean-branching": 1.14329,
+					"initial-states": 1,
+					"rewards": 2,
+					"reward-ranges": [
+						{
+							"name": "global_time_reward",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "time",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
+					"max-branching": 2,
+					"max-choices": 3,
+					"nondeterministic-states": 5245,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.143292,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 5015,
+					"max-scc-size": 4327,
+					"cyclic-sccs": 1672,
+					"states-in-cyclic-sccs": 5998,
+					"mecs": 1672,
+					"max-mec-size": 1,
+					"states-in-mecs": 1672,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 1671,
+					"states-in-exitable-mecs": 1671,
+					"bfs-depth": 2074,
+					"mean-distance": 744.714
 				}
 			],
 			"properties": [
@@ -155750,12 +156501,79 @@
 						"incorrect",
 						"multi"
 					]
+				},
+				{
+					"path": "models/zeroconf-pta/zeroconf-pta.100.dc.umb",
+					"size": 2276,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [],
+					"translation": {
+						"method": "digital-clocks",
+						"formalism": "mdp"
+					}
 				}
 			],
 			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 498
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-09",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 519,
+					"choices": 659,
+					"branches": 684,
+					"mean-choices": 1.26975,
+					"mean-branching": 1.03794,
+					"initial-states": 1,
+					"rewards": 2,
+					"reward-ranges": [
+						{
+							"name": "global_time_reward",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "time",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
+					"max-branching": 2,
+					"max-choices": 2,
+					"nondeterministic-states": 140,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 4,
+					"mean-branching-entropy": 0.0185977,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 201,
+					"max-scc-size": 319,
+					"cyclic-sccs": 43,
+					"states-in-cyclic-sccs": 361,
+					"mecs": 44,
+					"max-mec-size": 1,
+					"states-in-mecs": 44,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 42,
+					"states-in-exitable-mecs": 42,
+					"bfs-depth": 127,
+					"mean-distance": 61.657
 				}
 			],
 			"properties": [
@@ -155833,12 +156651,79 @@
 						"incorrect",
 						"multi"
 					]
+				},
+				{
+					"path": "models/zeroconf-pta/zeroconf-pta.150.dc.umb",
+					"size": 2276,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [],
+					"translation": {
+						"method": "digital-clocks",
+						"formalism": "mdp"
+					}
 				}
 			],
 			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 498
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-09",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 519,
+					"choices": 659,
+					"branches": 684,
+					"mean-choices": 1.26975,
+					"mean-branching": 1.03794,
+					"initial-states": 1,
+					"rewards": 2,
+					"reward-ranges": [
+						{
+							"name": "global_time_reward",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "time",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
+					"max-branching": 2,
+					"max-choices": 2,
+					"nondeterministic-states": 140,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 4,
+					"mean-branching-entropy": 0.0185977,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 201,
+					"max-scc-size": 319,
+					"cyclic-sccs": 43,
+					"states-in-cyclic-sccs": 361,
+					"mecs": 44,
+					"max-mec-size": 1,
+					"states-in-mecs": 44,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 42,
+					"states-in-exitable-mecs": 42,
+					"bfs-depth": 127,
+					"mean-distance": 61.657
 				}
 			],
 			"properties": [
@@ -155916,12 +156801,79 @@
 						"incorrect",
 						"multi"
 					]
+				},
+				{
+					"path": "models/zeroconf-pta/zeroconf-pta.200.dc.umb",
+					"size": 2276,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [],
+					"translation": {
+						"method": "digital-clocks",
+						"formalism": "mdp"
+					}
 				}
 			],
 			"characteristics": [
 				{
 					"tool": "mcsta",
 					"states": 498
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-09",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 519,
+					"choices": 659,
+					"branches": 684,
+					"mean-choices": 1.26975,
+					"mean-branching": 1.03794,
+					"initial-states": 1,
+					"rewards": 2,
+					"reward-ranges": [
+						{
+							"name": "global_time_reward",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "time",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
+					"max-branching": 2,
+					"max-choices": 2,
+					"nondeterministic-states": 140,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 4,
+					"mean-branching-entropy": 0.0185977,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 201,
+					"max-scc-size": 319,
+					"cyclic-sccs": 43,
+					"states-in-cyclic-sccs": 361,
+					"mecs": 44,
+					"max-mec-size": 1,
+					"states-in-mecs": 44,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 42,
+					"states-in-exitable-mecs": 42,
+					"bfs-depth": 127,
+					"mean-distance": 61.657
 				}
 			],
 			"properties": [

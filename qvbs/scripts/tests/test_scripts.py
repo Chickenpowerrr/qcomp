@@ -96,6 +96,26 @@ class FixtureTest(unittest.TestCase):
 		self.edit_model("toy", lambda m: m.update(submitter={"name": ""}))
 		self.assertError(self.check(deep=False), "submitter")
 
+	def test_translated_file(self):
+		umb = lambda m: next(f for f in m["files"] if f["file"] == "toy.0.5.umb")
+		# A UMB file of a PTA must be marked as a translation (UMB cannot represent clocks).
+		self.edit_model("toy", lambda m: m.update(formalism="pta"))
+		self.assertError(self.check(deep=False), "must be marked as a translation")
+		# Marked as the digital-clocks MDP, with characteristics of the translation: valid, and in the catalogue.
+		def translate(m):
+			umb(m)["translation"] = {"method": "digital-clocks", "formalism": "mdp"}
+			m["instances"][0]["characteristics"].append({"tool": "Storm", "translation": "digital-clocks", "states": 4})
+		self.edit_model("toy", translate)
+		self.assertEqual(self.check(deep=False).errors, [])
+		inst = {i["id"]: i for i in load_json(os.path.join(self.root, "catalogue.json"))["instances"]}
+		self.assertEqual(inst["toy.0.5"]["files"][2]["translation"], {"method": "digital-clocks", "formalism": "mdp"})
+		self.assertNotIn("translation", inst["toy.0.5"]["files"][0])
+		# A translation into the model's own formalism, or without the file it was made from, is an error.
+		self.edit_model("toy", lambda m: m.update(formalism="mdp"))
+		self.assertError(self.check(deep=False), "translation into the model's own formalism")
+		self.edit_model("toy", lambda m: (m.update(formalism="pta"), umb(m).pop("derived-from")))
+		self.assertError(self.check(deep=False), "names no file it is derived from")
+
 	def test_values_agree(self):
 		self.assertTrue(values_agree({"num": "1", "den": "2", "approx": 0.5}, {"num": "2", "den": "4", "approx": 0.5}))
 		self.assertFalse(values_agree({"num": "1", "den": "3", "approx": 0.333}, {"num": "1", "den": "2", "approx": 0.5}))
@@ -442,7 +462,7 @@ class InstanceHelperTest(unittest.TestCase):
 		self.assertEqual(len(fields), len(set(fields)), "a field in two groups")
 		schema = set(load_schema("model")["$defs"]["characteristics"]["properties"])
 		# provenance only
-		self.assertEqual(schema - set(fields), {"tool", "version", "date", "note"})
+		self.assertEqual(schema - set(fields), {"tool", "version", "date", "note", "translation"})
 		self.assertEqual(set(fields) - schema, set())
 
 	def test_groups_to_compute(self):

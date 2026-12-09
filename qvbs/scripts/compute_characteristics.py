@@ -6,7 +6,7 @@ Usage: python qvbs/scripts/compute_characteristics.py [--models a,b] [--instance
                                                  [--only groups] [--missing fields] [--umb] [--dry-run]
 
 For each selected instance with a local JANI or UMB file and a formalism Storm can build (dtmc, ctmc, mdp, ma,
-pdtmc, pmdp, pomdp, tsg), runs scripts/characteristics_worker.py inside the Docker image and adds one entry to the instance's
+pdtmc, pmdp, pomdp, tsg) or translate (pta, see below), runs scripts/characteristics_worker.py inside the Docker image and adds one entry to the instance's
 'characteristics' in model.json, marked with note "compute_characteristics.py". Existing entries from other
 sources (e.g. the QVBS 1 state counts) are kept. Each result is saved as soon as it is computed, so
 the script can be interrupted and simply run again: instances that already have statistics are
@@ -28,9 +28,15 @@ UMB file yet is also
 exported with exact values as an xz-compressed UMB file, <instance id>.umb in the model folder: only the model, since
 Storm cannot check JANI properties on it. It is read back, and kept and added to model.json (derived from the JANI
 file) only if it has the same numbers of states and branches and is smaller than --umb-max-size (default 100m).
+PTAs have no finite state space of their own: each PTA instance is translated into its digital-clocks MDP with moconv
+of the Modest Toolset, which Storm exports as an exact, xz-compressed UMB file <instance id>.dc.umb (read back like
+the --umb exports). The characteristics are computed from that file and marked with "translation": "digital-clocks";
+the file is kept in the model folder and listed in model.json, marked as a translation, if it is smaller than
+--umb-max-size. An instance whose translation is already stored is analysed from the stored file.
 With --benchexec, BenchExec runs each instance on physical cores of its own (--cores per run), with --timeout as a
 CPU-time limit and --memory as a limit without swap, and measures the CPU time, wall time and peak memory.
-Requires Docker and the image qvbs-characteristics:2: the pinned stormpy image plus numpy, scipy and BenchExec. Build it
+Requires Docker and the image qvbs-characteristics:2: the pinned stormpy image plus numpy, scipy, BenchExec and the
+Modest Toolset (downloaded while the image is built, as it may not be redistributed). Build it
 once with
   docker build -t qvbs-characteristics:2 -f qvbs/scripts/Dockerfile.characteristics qvbs/scripts
 """
@@ -56,7 +62,10 @@ import build_catalogue
 # movesrwth/stormpy:2.0.0 + numpy/scipy/BenchExec, see Dockerfile.characteristics; QVBS_IMAGE: see compute_references.py
 IMAGE = os.environ.get("QVBS_IMAGE", "qvbs-characteristics:2")
 MARKER = "compute_characteristics.py"
-SUPPORTED = {"dtmc", "ctmc", "mdp", "ma", "pdtmc", "pmdp", "pomdp", "tsg"}
+SUPPORTED = {"dtmc", "ctmc", "mdp", "ma", "pdtmc", "pmdp", "pomdp", "tsg", "pta"}
+# Formalisms whose instances are analysed through a translation: (method, formalism of the translation, file suffix).
+TRANSLATED = {"pta": ("digital-clocks", "mdp", ".dc.umb")}
+MODEST_VERSION = "v3.1.315-g5c27830737"  # the version pinned in Dockerfile.characteristics
 
 
 def wants_umb(model, inst, jani):
@@ -64,7 +73,7 @@ def wants_umb(model, inst, jani):
 	a Markov automaton (the Storm command line exports Markov automata only after reducing them, e.g. cabinets.2-2-false
 	has 198660 states but its UMB file 35723)."""
 	has_umb = any(f.get("file") in inst["files"] and f["format"] == "umb" for f in model["files"])
-	return jani.endswith(".jani") and model["formalism"] not in ("pdtmc", "pmdp", "ma") and not has_umb
+	return jani.endswith(".jani") and model["formalism"] not in ("pdtmc", "pmdp", "ma") + tuple(TRANSLATED) and not has_umb
 
 
 def export_umb(args, mid, jani, consts, iid, stats):
@@ -101,6 +110,90 @@ def export_umb(args, mid, jani, consts, iid, stats):
 			"they refer to model variables. Checked by reading it back: same numbers of states and branches as the "
 			"characteristics."}
 	return conversion, "UMB " + size_text(size)
+
+
+def stored_translation(model, inst):
+	"""The file entry of the instance's stored translation, or None."""
+	return next((f for f in model["files"] if f.get("file") in inst["files"] and "translation" in f), None)
+
+
+def translate(args, mid, jani, consts, iid, tmp):
+	"""Translate the instance into the formalism of TRANSLATED (PTA: its digital-clocks MDP, with moconv) and export
+	that with Storm as an exact, xz-compressed UMB file into the folder 'tmp' inside the model folder, then read it back.
+	Returns (conversion record, None) if the file read back has the numbers of states and branches that Storm built,
+	else (None, error)."""
+	name = iid + TRANSLATED["pta"][2]
+	mdir = os.path.join(QVBS_ROOT, "models", mid)
+
+	def commands(out):  # translate, export and read back, run in the model's folder, writing to folder 'out'
+		mdp = out + iid + ".dc.jani"
+		conv = ["modest", "moconv", jani] + (["-E", consts] if consts else []) + ["--digital-clocks", "-O", mdp, "-Y"]
+		export = ["storm", "--jani", mdp, "--exact", "--buildfull", "--exportbuild", out + name, "--compression", "xz"]
+		check = ["storm", "--explicit-umb", out + name, "--exact"]
+		return [" ".join(map(shlex.quote, c)) for c in (conv, export, check)]
+
+	conv, export, check = commands("/out/")
+	# moconv exits with 0 even when it reports an error (e.g. "Open clock constraints are not allowed": digital clocks
+	# need a closed PTA) and then writes no file.
+	script = "cd /model && %s && test -s /out/%s.dc.jani && %s && %s" % (conv, iid, export, check)
+	p, failure = run_in_docker(IMAGE, ["sh", "-c", script], {mdir: "/model:ro", tmp: "/out"}, args.memory, args.timeout, args.pool)
+	if failure or p is None:
+		return None, "translation failed: %s" % (failure[1] if failure else "no result")
+	if p.returncode != 0:
+		output = p.stdout + (p.stderr or "")
+		if re.search(r"modest: (?:\d+: )?(?:not found|No such file)", output):
+			return None, ("translation failed: the Modest Toolset is not installed. It is only in the image "
+				"qvbs-characteristics:2: as it may not be redistributed, the submission helper's image cannot include it, "
+				"so the maintainers compute the characteristics of PTAs")
+		moconv = re.search(r": error: (.*)", output)
+		return None, "translation failed: %s" % ("moconv: " + moconv.group(1).strip() if moconv else error_line(output))
+	counts = [int(x) for x in re.findall(r"^(?:States|Transitions):\s*(\d+)", p.stdout, re.M)]
+	if len(counts) != 4 or counts[:2] != counts[2:]:
+		return None, "translation not kept: Storm built %s states and branches but read back %s" % (counts[:2], counts[2:])
+	conv, export, check = commands("")
+	method, formalism, _ = TRANSLATED["pta"]
+	conversion = {"tool": "moconv", "version": "Modest Toolset " + MODEST_VERSION, "url": "https://www.modestchecker.net",
+		"command": conv + " && " + export, "inputs": [jani], "environment": "Docker image %s" % IMAGE, "check": check,
+		"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, %s.dc.jani, not kept), exported by "
+			"Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation "
+			"are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from "
+			"the translation." % iid}
+	return conversion, None
+
+
+def analyse_translated(args, mid, model, inst, jani, consts, groups):
+	"""Characteristics of an instance analysed through its translation (PTA: digital-clocks MDP): from the stored
+	translation if there is one, else from a new one, which is returned for storing if it is small enough.
+	Returns (worker result, (conversion record or None, message) or None)."""
+	stored = stored_translation(model, inst)
+	if stored is not None:
+		return run_worker(args, mid, stored["file"], None, groups=groups), None
+	mdir = os.path.join(QVBS_ROOT, "models", mid)
+	name = inst["id"] + TRANSLATED[model["formalism"]][2]
+	with tempfile.TemporaryDirectory(prefix=".dc-", dir=mdir) as tmp:
+		conversion, error = translate(args, mid, jani, consts, inst["id"], tmp)
+		if conversion is None:
+			return {"ok": False, "error": error}, None
+		res = run_worker(args, mid, os.path.basename(tmp) + "/" + name, None, groups=groups)
+		if not res.get("ok"):
+			return res, None
+		size = os.path.getsize(os.path.join(tmp, name))
+		if size >= memory_bytes(args.umb_max_size):
+			return res, (None, "translation not kept: %s (limit %s)" % (size_text(size), args.umb_max_size))
+		shutil.copyfile(os.path.join(tmp, name), os.path.join(mdir, name))  # a copy belongs to the user, not to Docker
+	return res, (conversion, "translation %s" % size_text(size))
+
+
+def add_translated_file(model, inst, jani, conversion):
+	"""List the stored translation in model.json: a UMB file derived from the JANI file, marked as a translation."""
+	method, formalism, suffix = TRANSLATED[model["formalism"]]
+	name = inst["id"] + suffix
+	entry = {"file": name, "format": "umb", "requires": ["umb"], "properties": [],
+		"file-parameter-values": dict(inst["parameters"]), "derived-from": jani,
+		"translation": {"method": method, "formalism": formalism}, "conversion": conversion}
+	model["files"] = [f for f in model["files"] if f.get("file") != name] + [entry]
+	if name not in inst["files"]:
+		inst["files"].append(name)
 
 
 def size_text(size):
@@ -267,15 +360,21 @@ def main(argv=None):
 	def work(job):
 		"""Run one instance and save its result immediately, so an interrupted run loses at most the running instances."""
 		mid, inst, jani, consts, parametric, groups = job
-		res = run_worker(args, mid, jani, consts, parametric, groups)
+		translated = models[mid]["formalism"] in TRANSLATED
 		umb = None
-		if args.umb and res.get("ok") and wants_umb(models[mid], inst, jani):
+		if translated:
+			res, umb = analyse_translated(args, mid, models[mid], inst, jani, consts, groups)
+		else:
+			res = run_worker(args, mid, jani, consts, parametric, groups)
+		if not translated and args.umb and res.get("ok") and wants_umb(models[mid], inst, jani):
 			umb = export_umb(args, mid, jani, consts, inst["id"], res["characteristics"])
 		with lock:
 			done[0] += 1
 			if res.get("ok"):
 				stats = res["characteristics"]
 				provenance = {"tool": "Storm", "version": "stormpy " + res.get("stormpy", "?"), "date": today, "note": MARKER}
+				if translated:
+					provenance["translation"] = TRANSLATED[models[mid]["formalism"]][0]
 				old = computed_entry(inst)
 				if groups is not None and old.get("states") != stats["states"]:
 					print("  %s: WARNING: %s states instead of %s; the fields that were not recomputed belong to the "
@@ -285,7 +384,9 @@ def main(argv=None):
 					if key in stats:
 						print("  %s: %s %s" % (inst["id"], key.replace("-", " "), stats[key]), flush=True)
 				inst["characteristics"] = [s for s in inst.get("characteristics", []) if s.get("note") != MARKER] + [entry]
-				if umb and umb[0]:
+				if umb and umb[0] and translated:
+					add_translated_file(models[mid], inst, jani, umb[0])
+				elif umb and umb[0]:
 					add_umb_file(models[mid], inst, jani, umb[0])
 				elif umb:
 					umb_notes.append("`%s`: %s" % (inst["id"], umb[1]))
@@ -321,7 +422,7 @@ def save_failures(failures):
 
 def skip_reason(m, inst, args):
 	if m["formalism"] not in SUPPORTED:
-		return "formalism %s is not supported by the Storm builder" % m["formalism"]
+		return "formalism %s is not supported by the Storm builder (nor translated)" % m["formalism"]
 	if not pick_file(m, inst):
 		return "no local JANI file"
 	ks = known_states(inst)
@@ -335,6 +436,7 @@ def summarise(args, failures, umb_notes=()):
 	were not kept."""
 	sections = collections.OrderedDict((k, []) for k in [
 		"Failed (retry with more memory or time, e.g. --jobs 1 --memory 12g --timeout 3600 --retry-failed)",
+		"Not translated (moconv refused the translation, e.g. digital clocks need a PTA without strict clock comparisons)",
 		"Not analysed",
 		"State counts that differ from earlier Storm entries",
 		"Graph analyses skipped (too large)",
@@ -351,7 +453,8 @@ def summarise(args, failures, umb_notes=()):
 				reason = skip_reason(m, inst, args)
 				if inst["id"] in failures:
 					f = failures[inst["id"]]
-					sections[list(sections)[0]].append("`%s`: %s (timeout %s s, memory %s, %s)" % (inst["id"], f["error"], f["timeout"], f["memory"], f["date"]))
+					refused = f["error"].startswith("translation failed: moconv: ")
+					sections[list(sections)[1 if refused else 0]].append("`%s`: %s (timeout %s s, memory %s, %s)" % (inst["id"], f["error"], f["timeout"], f["memory"], f["date"]))
 				else:
 					sections["Not analysed"].append("`%s`: %s" % (inst["id"], reason or "not run yet"))
 				continue

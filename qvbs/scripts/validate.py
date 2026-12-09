@@ -58,6 +58,8 @@ def drop_added_transients(base, derived):
 # JANI has no parametric model types: parametric models are JANI DTMCs/MDPs with undefined (symbolic) constants.
 JANI_TYPE_OF = {"pdtmc": "dtmc", "pmdp": "mdp"}
 JANI_MORE_GENERAL = {("pta", "sta"), ("dtmc", "mdp"), ("ctmc", "ma"), ("mdp", "ma"), ("ctmc", "ctmdp")}
+# Formalisms with real-valued clocks or variables: UMB cannot represent them, so a UMB file of such a model is a translation.
+TIMED_FORMALISMS = {"pta", "sta", "ha", "pha", "sha"}
 
 
 class Checker:
@@ -179,6 +181,13 @@ class Checker:
 			if "link" in f and self.check_links:
 				self.check_link(where, f["link"]["url"])
 		for key, f in files.items():
+			tr = f.get("translation")
+			if tr is not None and tr["formalism"] == m["formalism"]:
+				self.error(where, "file %s is a translation into the model's own formalism %s" % (key, tr["formalism"]))
+			if tr is not None and "derived-from" not in f:
+				self.error(where, "file %s is a translation but names no file it is derived from" % key)
+			if tr is None and f["format"] == "umb" and m["formalism"] in TIMED_FORMALISMS:
+				self.error(where, "UMB file %s of a %s must be marked as a translation" % (key, m["formalism"].upper()))
 			src = f.get("derived-from")
 			if src is None:
 				continue

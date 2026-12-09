@@ -111,6 +111,7 @@ for inst in cat["instances"]:
 		</table></div>
 		<ul>
 			<li>An instance can have several files, e.g. <code>csma.2-2.jani</code> and <code>csma.2-2.multi.jani</code>, which adds multi-objective properties. Choose by <code>requires</code> and by <code>properties</code>: each file lists the properties it contains.</li>
+			<li>A file with a <code>translation</code> is not the model itself but its translation into another formalism, e.g. <code>{"method": "digital-clocks", "formalism": "mdp"}</code>: the digital-clocks MDP of a PTA as a UMB file. It contains no properties, and a tool that reads it solves the translation, not the PTA; skip it if you want to benchmark PTA support.</li>
 			<li>A file with <code>"compression": "gzip"</code> must be unpacked first. Large files may be hosted elsewhere: they have a <code>url</code> (and possibly a <code>sha256</code>) instead of a <code>path</code>.</li>
 			<li>On the website, the overview's <em>Presets</em> select what a tool supports in the Model type, Property types and Formats &amp; extensions filters (in <em>Only these</em> mode), to show what it can check: a model of a supported type with a file the tool can read and a property of only supported kinds. Any selection of these filters can be saved as a custom preset with <em>Save as a preset…</em>, e.g. what your tool supports, or what several tools you compare have in common; it is kept in your browser, and the page's link carries the selection. To add a preset for everyone, see <a href="contributing.html#presets">Contributing</a>.</li>
 		</ul>

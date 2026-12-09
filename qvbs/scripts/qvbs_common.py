@@ -158,7 +158,7 @@ CHARACTERISTIC_GROUPS = {
 		"states-in-exitable-mecs"),
 	"distances": ("bfs-depth", "mean-distance"),
 }
-CHARACTERISTIC_FORMALISMS = {"convergence": {"dtmc", "ctmc"}, "mecs": {"mdp", "ma", "pomdp", "tsg"}}
+CHARACTERISTIC_FORMALISMS = {"convergence": {"dtmc", "ctmc"}, "mecs": {"mdp", "ma", "pomdp", "tsg", "pta"}}  # pta: of its digital-clocks MDP
 
 
 def characteristic_group(field):

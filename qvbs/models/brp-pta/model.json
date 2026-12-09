@@ -240,6 +240,37 @@
 				"Multi"
 			],
 			"note": "The FM 2026 artifact's version of brp-pta.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from brp-pta.jani."
+		},
+		{
+			"file": "brp-pta.16-2-1-64.dc.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 16,
+				"MAX": 2,
+				"TD": 1,
+				"TIME_BOUND": 64
+			},
+			"derived-from": "brp-pta.jani",
+			"translation": {
+				"method": "digital-clocks",
+				"formalism": "mdp"
+			},
+			"conversion": {
+				"tool": "moconv",
+				"version": "Modest Toolset v3.1.315-g5c27830737",
+				"url": "https://www.modestchecker.net",
+				"command": "modest moconv brp-pta.jani -E N=16,MAX=2,TD=1,TIME_BOUND=64 --digital-clocks -O brp-pta.16-2-1-64.dc.jani -Y && storm --jani brp-pta.16-2-1-64.dc.jani --exact --buildfull --exportbuild brp-pta.16-2-1-64.dc.umb --compression xz",
+				"inputs": [
+					"brp-pta.jani"
+				],
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb brp-pta.16-2-1-64.dc.umb --exact",
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, brp-pta.16-2-1-64.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+			}
 		}
 	],
 	"instances": [
@@ -253,7 +284,8 @@
 			},
 			"files": [
 				"brp-pta.jani",
-				"brp-pta.multi.jani"
+				"brp-pta.multi.jani",
+				"brp-pta.16-2-1-64.dc.umb"
 			],
 			"characteristics": [
 				{
@@ -264,6 +296,60 @@
 				{
 					"tool": "Storm",
 					"states": 3987
+				},
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-09",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 3987,
+					"choices": 4272,
+					"branches": 4621,
+					"mean-choices": 1.07148,
+					"mean-branching": 1.08169,
+					"initial-states": 1,
+					"rewards": 2,
+					"reward-ranges": [
+						{
+							"name": "Emax_rate_reward",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						},
+						{
+							"name": "global_time_reward",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
+					"max-branching": 2,
+					"max-choices": 2,
+					"nondeterministic-states": 285,
+					"min-nonzero-probability": 0.01,
+					"distinct-probabilities": 5,
+					"mean-branching-entropy": 0.00928351,
+					"max-branching-entropy": 0.141441,
+					"max-self-loop-probability": 0.0,
+					"sccs": 3987,
+					"max-scc-size": 1,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
+					"mecs": 19,
+					"max-mec-size": 1,
+					"states-in-mecs": 19,
+					"nontrivial-mecs": 0,
+					"states-in-nontrivial-mecs": 0,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"bfs-depth": 143,
+					"mean-distance": 70.6373
 				}
 			],
 			"reference-results": [

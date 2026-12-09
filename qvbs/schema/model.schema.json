@@ -210,6 +210,16 @@
 				},
 				"file-parameter-values": { "$ref": "#/$defs/parameter-valuation" },
 				"derived-from": { "type": "string", "description": "The file this one was generated from (e.g. foo.multi.jani from foo.jani, or a UMB export from a JANI file)." },
+				"translation": {
+					"type": "object",
+					"required": ["method", "formalism"],
+					"additionalProperties": false,
+					"description": "The file is not the model itself but a translation into another formalism, e.g. the digital-clocks MDP of a PTA (which UMB cannot represent). Its properties and characteristics are those of the translation; tools that support the model's formalism should use the original file.",
+					"properties": {
+						"method": { "enum": ["digital-clocks"], "description": "digital-clocks: the digital-clocks semantics of a PTA, a finite MDP in which the clocks take integer values up to their largest constant (correct for closed, diagonal-free PTAs)." },
+						"formalism": { "$ref": "#/$defs/formalism", "description": "The formalism of the translation." }
+					}
+				},
 				"original": {
 					"type": "object",
 					"required": ["language", "files"],
@@ -245,6 +255,7 @@
 				"version": { "type": "string" },
 				"date": { "$ref": "#/$defs/date" },
 				"note": { "type": "string" },
+				"translation": { "enum": ["digital-clocks"], "description": "The characteristics are those of a translation of the model, not of the model itself (see the file's 'translation'), e.g. of a PTA's digital-clocks MDP." },
 				"states": { "$ref": "#/$defs/count" },
 				"choices": { "$ref": "#/$defs/count" },
 				"branches": { "$ref": "#/$defs/count" },

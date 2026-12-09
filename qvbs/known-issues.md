@@ -91,6 +91,20 @@ The others are in `blocksworld`, `cdrive`, `crowds`, `dpm`, `elevators`, `explod
 - The cause has not been investigated. Possible causes: QVBS 1 counted states of a model built for a specific property (Storm then cuts the state space), built from the original PRISM file instead of the JANI file, or used an older Storm with different semantics. An instance with a 100× difference (`hecs.false-1-1`) may also have wrong parameter values in QVBS 1.
 - Both counts are kept as separate `characteristics` entries of the instance: the QVBS 1 entry (tool "Storm", no version) and the computed entry (stormpy 2.0.0).
 
+### PTA state counts depend on the digital-clocks translation (QVBS 1)
+
+Since 2026-12-09 the characteristics of a PTA are those of its digital-clocks MDP, made by `moconv` (Modest Toolset v3.1.315) and built by Storm 2.0.0 (DESIGN.md, "Characteristics"). Its state counts differ from the ones QVBS 1 recorded for mcsta, which explored the digital-clocks semantics itself:
+
+| Instance | `moconv` + Storm 2.0.0 | QVBS 1, mcsta | QVBS 1, Storm |
+|---|---|---|---|
+| `zeroconf-pta.*` (3) | 519 | 498 | |
+| `firewire_abst-pta.30-*` (5) | 7,691 | 6,020 | |
+| `firewire_abst-pta.360-*` (5) | 9,341 | 7,670 | |
+| `brp-pta.16-2-1-64` | 3,987 | 3,959 | 3,987 |
+
+- The cause has not been investigated. Possible causes: the translation adds variables (`moconv` adds `global_time_reward` and `time`), or mcsta reduces the state space while exploring (e.g. by merging states or leaving out ones with only urgent steps).
+- All counts are kept as separate `characteristics` entries, so neither is lost; the computed entry says which translation it describes.
+
 ### `wlan-large`: JANI type differs from the model type (QVBS 1)
 
 `wlan-large.jani` (and its sibling `wlan-large.multi.jani`) declare the JANI type `sta`, while QVBS 1 lists the model as a `pta`. The model has formalism `pta` in QVBS 2. Either the JANI type should be `pta`, or the model uses something that a PTA does not allow.
@@ -178,6 +192,10 @@ These are not errors in the models, but the instances could not be converted on 
 - `polling-system` and `reentrant-queues`: Storm does not support their `nondet-selection` feature.
 - `rectangle-tireworld.30`: its JANI file is gzip-compressed, which Storm cannot read directly.
 - PTAs (37 instances): Storm cannot build them.
+
+Characteristics of PTAs (2026-12-09) come from their digital-clocks MDPs. Not covered:
+- `csma-pta`, `csma_abst-pta`, `repudiation_honest` and `repudiation_malicious` (15 instances): they have strict clock comparisons ("open clock constraints"), for which digital clocks are not correct, so `moconv` does not translate them.
+- `firewire-pta` (6 instances, 4.4 million states and more), `wlan-large.2` (3.3 million) and `brp-pta.64-12-32-256` (57 million): not run yet, for the server. `wlan-large.jani` declares the JANI type `sta` (above), which `moconv` may not translate.
 
 ## Resolved
 

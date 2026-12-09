@@ -1,7 +1,20 @@
 # Image for compute_characteristics.py (worker: characteristics_worker.py) and check_bounds.py: the pinned stormpy image
-# plus numpy and scipy (strongly connected components, relaxation and mixing time) and BenchExec (--benchexec: limits
-# and measurements per run, see measure.py).
+# plus numpy and scipy (strongly connected components, relaxation and mixing time), BenchExec (--benchexec: limits
+# and measurements per run, see measure.py) and the pinned Modest Toolset (moconv: digital-clocks translation of PTAs).
 # Build once:  docker build -t qvbs-characteristics:2 -f qvbs/scripts/Dockerfile.characteristics qvbs/scripts
 FROM movesrwth/stormpy:2.0.0
 RUN python3 -m pip install --no-cache-dir numpy==2.3.4 scipy==1.16.3
 RUN python3 -m pip install --no-cache-dir benchexec==3.37
+# The Modest Toolset may not be redistributed (https://www.modestchecker.net/license.html: free for non-commercial use in
+# academia), so the image downloads it from its website while it is built and must not be published. The download is
+# pinned by version and checksum; when the website no longer offers this version, pin a newer one here and in
+# MODEST_VERSION in compute_characteristics.py. It is a self-contained .NET program; invariant globalization avoids needing ICU.
+ARG MODEST=Modest-Toolset-v3.1.315-g5c27830737-linux-x64.zip
+ARG MODEST_SHA256=c419fb005795cc04aee7b61917f7ec44f1f22e3b22ea19c69302fdd89e6ddf19
+RUN python3 -c "import urllib.request; urllib.request.urlretrieve('https://www.modestchecker.net/downloads/$MODEST', '/tmp/modest.zip')" \
+	&& echo "$MODEST_SHA256  /tmp/modest.zip" | sha256sum -c - \
+	&& python3 -m zipfile -e /tmp/modest.zip /opt/modest-unpacked && rm /tmp/modest.zip \
+	&& mv "$(dirname "$(find /opt/modest-unpacked -name modest -type f | head -1)")" /opt/modest && rm -rf /opt/modest-unpacked \
+	&& chmod -R a+rX /opt/modest && find /opt/modest -maxdepth 1 -type f -exec chmod a+x {} + \
+	&& ln -s /opt/modest/modest /usr/local/bin/modest
+ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
