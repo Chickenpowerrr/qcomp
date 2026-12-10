@@ -19,7 +19,8 @@ sys.path.insert(0, os.path.dirname(HERE))
 import build_catalogue  # noqa: E402
 import property_shapes  # noqa: E402
 import validate  # noqa: E402
-from qvbs_common import QVBS_ROOT, load_json, write_json, values_agree, best_result, medal_of  # noqa: E402
+import qvbs_common  # noqa: E402
+from qvbs_common import QVBS_ROOT, load_json, write_json, values_agree, best_result, medal_of, model_ids  # noqa: E402
 
 FIXTURES = os.path.join(HERE, "fixtures")
 
@@ -115,6 +116,80 @@ class FixtureTest(unittest.TestCase):
 		self.assertError(self.check(deep=False), "translation into the model's own formalism")
 		self.edit_model("toy", lambda m: (m.update(formalism="pta"), umb(m).pop("derived-from")))
 		self.assertError(self.check(deep=False), "names no file it is derived from")
+
+	def test_regression_tests(self):
+		# explicit-toy becomes a model of the regression tests; a test may also point to a benchmark instance (toy.0.5).
+		shutil.move(os.path.join(self.root, "models", "explicit-toy"), os.path.join(self.root, "regression", "models", "explicit-toy"))
+		build_catalogue.main(["--root", self.root])
+		self.assertError(self.check(deep=False), "missing, but there are models in regression/models")
+		groups = load_json(os.path.join(self.root, "groups.json"))  # a test is about challenges, as a model can be
+		groups["kinds"].append({"id": "challenge", "name": "Challenge", "description": "..."})
+		groups["groups"].append({"id": "challenge:x", "kind": "challenge", "name": "X"})
+		write_json(os.path.join(self.root, "groups.json"), groups)
+		path = os.path.join(self.root, "regression", "tests.json")
+		test = lambda tid, inst, **kw: dict({"id": tid, "name": tid, "challenges": ["challenge:x"], "instance": inst, "property": "goal",
+			"checks": "...", "submitter": {"name": "Ann Tester"}, "added": "2026-12-10"}, **kw)
+		doc = {"qvbs-schema": "regression/1", "tests": [
+			test("a", "toy.0.5", pitfalls=[{"value": {"num": "1", "den": "4"}, "cause": "..."}]),
+			test("b", "explicit-toy")]}
+		write_json(path, doc)
+		build_catalogue.main(["--root", self.root])
+		self.assertEqual(self.check(deep=False).errors, [])
+		self.assertEqual(model_ids(self.root), ["toy"])
+		self.assertEqual(model_ids(self.root, "regression"), ["explicit-toy"])
+		cat = load_json(os.path.join(self.root, "catalogue.json"))
+		self.assertEqual([m["id"] for m in cat["models"]], ["toy"])  # the benchmark set has no regression models
+		reg = load_json(os.path.join(self.root, "regression.json"))
+		self.assertEqual([m["id"] for m in reg["models"]], ["explicit-toy"])
+		tests = {t["id"]: t for t in reg["tests"]}
+		self.assertEqual((tests["a"]["collection"], tests["b"]["collection"]), ("benchmark", "regression"))
+		self.assertEqual(tests["a"]["expected"]["value"], {"num": "1", "den": "2", "approx": 0.5})
+		# Only the files that contain the property (the fixture's UMB file has none).
+		self.assertEqual([f["path"] for f in tests["a"]["files"]], ["models/toy/toy.jani", "models/toy/toy.multi.jani"])
+		self.assertEqual(tests["a"]["property"]["type"], "prob-reach")
+		self.assertEqual((tests["a"]["challenges"], [g["id"] for g in reg["groups"]]), (["challenge:x"], ["challenge:x"]))
+		# Who made the test, and who made its model (here a benchmark model).
+		self.assertEqual(tests["a"]["submitter"], {"name": "Ann Tester"})
+		toy = load_json(os.path.join(self.root, "models", "toy", "model.json"))
+		self.assertEqual((tests["a"]["model-authors"], tests["a"]["model-submitter"]), (toy["authors"], toy["submitter"]))
+
+		def broken(change, text):
+			bad = load_json(path)
+			change(bad)
+			write_json(path, bad)
+			build_catalogue.main(["--root", self.root])
+			self.assertError(self.check(deep=False), text)
+			write_json(path, doc)
+		broken(lambda d: d["tests"].append(test("c", "toy.0.25")), "is not exact (method interval-float)")
+		broken(lambda d: d["tests"][0]["pitfalls"].append({"value": 0.5, "cause": "..."}), "agrees with the expected value")
+		broken(lambda d: d["tests"].append(test("c", "toy.9")), "unknown instance toy.9")
+		broken(lambda d: d["tests"].append(test("c", "toy.0.5", property="nope")), "has no property nope")
+		broken(lambda d: d["tests"].append(test("c", "toy.0.5", challenges=["challenge:u"])), "unknown challenge group challenge:u")
+		broken(lambda d: d["tests"][0].update(challenges=["suite:fixtures"]), "does not match '^challenge:'")
+		broken(lambda d: d["tests"].append(test("a", "toy.0.5")), "duplicate test id a")
+		broken(lambda d: d["tests"][0].pop("submitter"), "'submitter' is a required property")
+		broken(lambda d: d["tests"][0].update({"drawing-parameters": {"nope": 1}}), "nope is not an open parameter of toy")
+		# Model ids are unique over both collections.
+		shutil.copytree(os.path.join(self.root, "models", "toy"), os.path.join(self.root, "regression", "models", "toy"))
+		self.assertError(self.check(deep=False), "a benchmark model has the same id")
+
+	def test_pitfalls_compare_exactly(self):
+		tiny = {"num": "1", "den": str(2 ** 1100), "approx": 0.0}
+		self.assertFalse(validate.same_value(tiny, 0))  # 2^-1100 is not 0, although values_agree's tolerance says so
+		self.assertTrue(values_agree(tiny, 0))
+		self.assertTrue(validate.same_value({"num": "1", "den": "2", "approx": 0.5}, 0.5))
+		self.assertTrue(validate.same_value(1, {"num": "2", "den": "2"}))
+		self.assertFalse(validate.same_value("∞", 1))
+
+	def test_collections(self):
+		try:
+			self.assertEqual(os.path.relpath(qvbs_common.report_path("x.md"), qvbs_common.REPORTS_DIR), "x.md")
+			qvbs_common.use_collection("regression")
+			self.assertEqual(os.path.relpath(qvbs_common.report_path("x.md"), qvbs_common.REPORTS_DIR), "regression-x.md")
+			self.assertEqual(qvbs_common.model_dir("m", "/q"), os.path.join("/q", "regression", "models", "m"))
+			self.assertRaises(ValueError, qvbs_common.use_collection, "other")
+		finally:
+			qvbs_common.use_collection("benchmark")
 
 	def test_values_agree(self):
 		self.assertTrue(values_agree({"num": "1", "den": "2", "approx": 0.5}, {"num": "2", "den": "4", "approx": 0.5}))
@@ -450,6 +525,29 @@ class InstanceHelperTest(unittest.TestCase):
 		self.assertEqual(known_states({"characteristics": [{"states": "∞"}]}), float("inf"))
 		self.assertIsNone(known_states({}))
 
+	def test_clock_characteristics(self):
+		from compute_characteristics import jani_clock_characteristics
+		jani = {"constants": [{"name": "D", "type": "int"}, {"name": "MAX", "type": "int", "value": {"op": "-", "left": 1670, "right": "D"}}],
+			"variables": [{"name": "x", "type": "clock"}, {"name": "cd", "type": {"kind": "bounded", "base": "int", "lower-bound": 0, "upper-bound": 4}}],
+			"automata": [{"name": "A", "variables": [{"name": "c", "type": "clock"}],
+				"locations": [{"name": "l", "time-progress": {"exp": {"op": "≤", "left": "c", "right": "MAX"}}}],
+				"edges": [{"location": "l", "guard": {"exp": {"op": "∧", "left": {"op": "≥", "left": 5, "right": "x"},
+					"right": {"op": "<", "left": "cd", "right": 99}}}, "destinations": []}]}]}
+		with tempfile.TemporaryDirectory() as d:
+			path = os.path.join(d, "m.jani")
+			write_json(path, jani)
+			# Constants and parameters are evaluated; cd < 99 compares no clock.
+			self.assertEqual(jani_clock_characteristics(path, {"D": 30}), {"clocks": 2, "max-clock-constant": 1640})
+			# A clock compared with an expression over a state variable (as csma-pta's 52 * 2^cd) has no constant.
+			jani["automata"][0]["locations"][0]["time-progress"]["exp"]["right"] = {"op": "*", "left": 52,
+				"right": {"op": "trc", "exp": {"op": "pow", "left": 2, "right": "cd"}}}
+			write_json(path, jani)
+			self.assertEqual(jani_clock_characteristics(path, {"D": 30}), {"clocks": 2})
+			# So has a comparison of two clocks.
+			jani["automata"][0]["locations"][0]["time-progress"]["exp"]["right"] = "x"
+			write_json(path, jani)
+			self.assertEqual(jani_clock_characteristics(path, {"D": 30}), {"clocks": 2})
+
 	def test_size_means(self):
 		from qvbs_common import size_means
 		self.assertEqual(size_means({"states": 4, "choices": 6, "branches": 9}), {"mean-choices": 1.5, "mean-branching": 1.5})
@@ -603,6 +701,60 @@ ERROR (SparseNondeterministicInfiniteHorizonHelper.cpp:111): Scheduler generatio
 ERROR (model-handling-main-cli.h:230): Property is unsupported by selected engine/settings.
 """
 
+
+class GraphExportTest(unittest.TestCase):
+	DRN = """// Exported by storm
+@type: MDP
+@value_type: rational
+@reward_models
+cost
+@nr_states
+3
+@model
+state 0 [0] init
+//[_loc_m=0	& s=0	& !goal	& cost=0]
+	action loop [0]
+		1 : 1
+	action try [1]
+		1 : 1/4
+		2 : 3/4
+state 1 !3 [2]
+//[_loc_m=0	& s=1	& !goal	& cost=0]
+	action __NOLABEL__ [0]
+		0 : 1
+state 2 [0] goal
+//[_loc_m=0	& s=2	& 	& cost=0]
+	action done [0]
+		2 : 1
+"""
+
+	def test_parse_drn(self):
+		import export_graphs
+		g = export_graphs.parse_drn(self.DRN)
+		self.assertEqual((g["type"], g["rewards"], len(g["states"])), ("mdp", ["cost"], 3))
+		s0, s1, s2 = g["states"]
+		self.assertEqual((s0["labels"], s0["valuation"]["s"], s0["valuation"]["goal"]), (["init"], "0", "false"))
+		self.assertEqual([(c["action"], c["rewards"], c["branches"]) for c in s0["choices"]],
+			[("loop", ["0"], [(1, "1")]), ("try", ["1"], [(1, "1/4"), (2, "3/4")])])
+		self.assertEqual((s1["exit-rate"], s1["rewards"], s1["choices"][0]["action"]), ("3", ["2"], None))
+		# Storm writes a true transient Boolean as an empty item; the drawing shows only non-transient variables anyway.
+		self.assertEqual((s2["labels"], s2["valuation"]), (["goal"], {"_loc_m": "0", "s": "2", "cost": "0"}))
+
+	def test_dot_source_and_labels(self):
+		import export_graphs
+		g = export_graphs.parse_drn(self.DRN)
+		jani = {"variables": [{"name": "goal", "type": "bool", "transient": True}],
+			"automata": [{"name": "m", "locations": [{"name": "l"}], "variables": [{"name": "s", "type": "int"}]}],
+			"properties": [{"name": "p", "expression": {"op": "filter", "values": {"op": "Pmax", "exp": {"op": "F", "exp": "goal"}}, "states": {"op": "initial"}}}]}
+		names, locations = export_graphs.jani_variables(jani)
+		self.assertEqual((names, locations), (["s"], {}))  # transient variables and single locations are left out
+		dot = export_graphs.dot_source(g, "mdp", names, locations)
+		self.assertIn('s0 [label="s=0"]', dot)
+		self.assertIn('s1 [label="s=1\\ncost 2"]', dot)  # a state reward
+		self.assertIn('s0 -> c0_1 [label="try (cost 1)" arrowhead=none]', dot)  # an action with two successors: a point
+		self.assertIn('c0_1 -> s2 [label="3/4"]', dot)
+		self.assertIn('s0 -> s1 [label="loop"]', dot)  # with one successor: an edge
+		self.assertEqual(export_graphs.property_labels(jani, ["p"], {"goal", "init"}), {"p": ["goal"]})
 
 class ReferencesTest(unittest.TestCase):
 	"""compute_references.py: reading Storm's output, naming runs and adding results."""

@@ -258,6 +258,8 @@
 				"translation": { "enum": ["digital-clocks"], "description": "The characteristics are those of a translation of the model, not of the model itself (see the file's 'translation'), e.g. of a PTA's digital-clocks MDP." },
 				"states": { "$ref": "#/$defs/count" },
 				"choices": { "$ref": "#/$defs/count" },
+				"clocks": { "type": "integer", "minimum": 0, "description": "Timed models: the number of clock variables of the model itself (not of its translation), read from its JANI file." },
+				"max-clock-constant": { "type": "integer", "minimum": 0, "description": "Timed models: the largest constant a clock is compared with in the instance (guards and invariants of the JANI file, with the parameter values), which bounds the clock values of the digital-clocks translation (0 to this + 1). Left out if a clock is compared with an expression over state variables or with another clock." },
 				"branches": { "$ref": "#/$defs/count" },
 				"initial-states": { "$ref": "#/$defs/count" },
 				"markovian-states": { "$ref": "#/$defs/count" },

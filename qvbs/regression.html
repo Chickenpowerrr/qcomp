@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Regression tests – QVBS</title>
+	<meta name="description" content="Small regression tests of the Quantitative Verification Benchmark Set: models with exact expected values that check whether a model checker gets end components, infinite rewards, numerics and semantics right.">
+	<link rel="stylesheet" href="site/style.css">
+	<script src="site/theme.js"></script>
+	<script src="site/characteristics.js" defer></script>
+	<script src="site/presets.js" defer></script>
+	<script src="site/app.js" defer></script>
+	<script src="site/regression.js" defer></script>
+</head>
+<body>
+	<header class="site-header">
+		<div class="wrap header-inner">
+			<a class="brand" href="./">
+				<span class="brand-mark">QVBS</span>
+				<span class="brand-name">Quantitative Verification Benchmark Set</span>
+			</a>
+			<nav class="site-nav" aria-label="Site">
+				<a href="./">Models</a>
+				<a href="regression.html" aria-current="page">Regression tests</a>
+				<a href="tools.html">For tool authors</a>
+				<a href="contributing.html">Contributing</a>
+				<a href="../benchmarks/index.html">QVBS 1 archive</a>
+			</nav>
+		</div>
+	</header>
+
+	<main class="wrap">
+		<div id="regression"><p class="status">Loading regression.json …</p></div>
+
+		<div class="prose reg-about" id="reg-about">
+			<h2 id="run">How to run them</h2>
+			<p>
+				<code>regression.json</code> lists every test with what a tool needs: the files that contain the property (paths relative to
+				<code>qvbs/</code>, as in <a href="tools.html"><code>catalogue.json</code></a>), the parameter values a tool must set
+				(<code>open-parameters</code>), the property and the <code>expected</code> value. The zip file has the same paths.
+			</p>
+<pre><code>import json
+reg = json.load(open("qvbs/regression.json", encoding="utf-8"))
+for t in reg["tests"]:
+    f = next((f for f in t["files"] if set(f["requires"]) &lt;= {"jani", "jani:derived-operators"}), None)   # what my tool reads
+    if f:
+        # run on f["path"] with t.get("open-parameters", {}), property t["property"]["name"],
+        # and compare with t["expected"]["value"]
+        ...</code></pre>
+			<p>
+				Expected values are exact: a number, a fraction <code>{"num": …, "den": …}</code> (with a decimal <code>approx</code>), or
+				<code>"∞"</code>. Compare exact results exactly, and floating-point results up to the precision your tool promises, relative to the
+				expected value: <code>underflow-1100</code> expects 2<sup>−1100</sup>, which no absolute precision tells apart from 0.
+				Where tools follow different conventions, a test says which one its value assumes.
+			</p>
+			<h2 id="contribute">Contributing a test</h2>
+			<p>
+				The best tests come from real bugs: a wrong answer a tool once gave, a disagreement between tools in QComp, a corner case of the
+				semantics. A test needs a small model (or an instance of the benchmark set that shows the problem), a property, and an exact
+				expected value, preferably derived by hand. Tests never name the tools that fail them. See <a href="contributing.html">Contributing</a>.
+			</p>
+		</div>
+	</main>
+
+	<footer class="site-footer">
+		<div class="wrap">
+			<p>All models and results are provided under the <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY 4.0</a> license.</p>
+		</div>
+	</footer>
+</body>
+</html>

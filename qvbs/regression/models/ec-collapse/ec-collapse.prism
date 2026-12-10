@@ -1,0 +1,14 @@
+// Two states that can move back and forth, or try to reach the goal: from state 0 with probability 1/2, from state 1 with 1/4.
+mdp
+
+module m
+	s : [0..3] init 0; // 2: goal, 3: failure
+
+	[stay] s=0 -> (s'=1);
+	[try]  s=0 -> 1/2:(s'=2) + 1/2:(s'=3);
+	[stay] s=1 -> (s'=0);
+	[try]  s=1 -> 1/4:(s'=2) + 3/4:(s'=3);
+	[done] s>=2 -> true;
+endmodule
+
+label "goal" = s=2;

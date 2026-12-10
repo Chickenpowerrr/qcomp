@@ -28,11 +28,15 @@ UMB file yet is also
 exported with exact values as an xz-compressed UMB file, <instance id>.umb in the model folder: only the model, since
 Storm cannot check JANI properties on it. It is read back, and kept and added to model.json (derived from the JANI
 file) only if it has the same numbers of states and branches and is smaller than --umb-max-size (default 100m).
+With --umb-properties as well, the PRISM property file among the JANI file's originals (e.g. model.props) is checked on
+the UMB file, which keeps the labels and reward structures: the properties whose exact values equal the instance's
+reference results are listed for the UMB file, with the PRISM file as its property file (used for the regression tests).
 PTAs have no finite state space of their own: each PTA instance is translated into its digital-clocks MDP with moconv
 of the Modest Toolset, which Storm exports as an exact, xz-compressed UMB file <instance id>.dc.umb (read back like
-the --umb exports). The characteristics are computed from that file and marked with "translation": "digital-clocks";
-the file is kept in the model folder and listed in model.json, marked as a translation, if it is smaller than
---umb-max-size. An instance whose translation is already stored is analysed from the stored file.
+the --umb exports). The characteristics are computed from that file and marked with "translation": "digital-clocks",
+plus the PTA's clocks and the largest clock constant (from its JANI file, for every PTA instance); the file is kept in the model folder
+and listed in model.json, marked as a translation, if it is smaller than --umb-max-size. The translation is made anew
+on every run and replaces the stored one.
 With --benchexec, BenchExec runs each instance on physical cores of its own (--cores per run), with --timeout as a
 CPU-time limit and --memory as a limit without swap, and measures the CPU time, wall time and peak memory.
 Requires Docker and the image qvbs-characteristics:2: the pinned stormpy image plus numpy, scipy, BenchExec and the
@@ -45,19 +49,23 @@ import argparse
 import collections
 import concurrent.futures
 import datetime
+import fractions
 import json
+import math
 import os
 import re
 import shlex
 import shutil
 import sys
+import tarfile
 import tempfile
 import threading
 
-from qvbs_common import (QVBS_ROOT, REPORTS_DIR, load_json, write_json, write_report, model_ids, constant_string, known_states,
+from qvbs_common import (QVBS_ROOT, REPORTS_DIR, model_dir, collection_path, report_path, add_collection_option, use_collection, load_json, write_json, write_report, model_ids, constant_string, known_states,
 	local_files, run_in_docker, add_resource_options, setup_resources, measured_text, memory_bytes, error_line, CHARACTERISTIC_GROUPS,
-	CHARACTERISTIC_FORMALISMS, characteristic_group)
+	CHARACTERISTIC_FORMALISMS, characteristic_group, values_agree)
 import build_catalogue
+import compute_references
 
 # movesrwth/stormpy:2.0.0 + numpy/scipy/BenchExec, see Dockerfile.characteristics; QVBS_IMAGE: see compute_references.py
 IMAGE = os.environ.get("QVBS_IMAGE", "qvbs-characteristics:2")
@@ -65,6 +73,7 @@ MARKER = "compute_characteristics.py"
 SUPPORTED = {"dtmc", "ctmc", "mdp", "ma", "pdtmc", "pmdp", "pomdp", "tsg", "pta"}
 # Formalisms whose instances are analysed through a translation: (method, formalism of the translation, file suffix).
 TRANSLATED = {"pta": ("digital-clocks", "mdp", ".dc.umb")}
+TIMED = {"pta"}  # formalisms whose clock characteristics are read from the JANI file
 MODEST_VERSION = "v3.1.315-g5c27830737"  # the version pinned in Dockerfile.characteristics
 
 
@@ -76,99 +85,198 @@ def wants_umb(model, inst, jani):
 	return jani.endswith(".jani") and model["formalism"] not in ("pdtmc", "pmdp", "ma") + tuple(TRANSLATED) and not has_umb
 
 
-def export_umb(args, mid, jani, consts, iid, stats):
+def prism_property_file(model, jani):
+	"""The PRISM property file among the originals of a JANI file (e.g. model.props), or None."""
+	entry = next((f for f in model["files"] if f.get("file") == jani), {})
+	original = entry.get("original", {})
+	if original.get("language") != "PRISM":
+		return None
+	return next((f for f in original.get("files", []) if re.search(r"\.(props|prctl|pctl|csl)$", f)), None)
+
+
+def export_umb(args, mid, jani, consts, iid, stats, check=None):
 	"""Export the instance with exact values as an xz-compressed UMB file and read it back. Keeps it in the model folder
-	if it has the same numbers of states and branches as 'stats' and is smaller than --umb-max-size.
-	Returns (conversion record or None, message)."""
+	if it has the same numbers of states and branches as 'stats' and is smaller than --umb-max-size. With check =
+	(PRISM property file, {property: reference value}), the property file is checked on the UMB file when reading it
+	back. Returns (conversion record or None, message, the properties whose values equal the reference values)."""
 	name = iid + ".umb"
+	props_file, expected = check or (None, {})
 
 	def commands(out):  # export and read back, run in the model's folder, writing to folder 'out'
 		export = ["storm", "--jani", jani] + (["--constants", consts] if consts else []) + [
 			"--exact", "--buildfull", "--exportbuild", out + name, "--compression", "xz"]
-		return " ".join(map(shlex.quote, export)), " ".join(map(shlex.quote, ["storm", "--explicit-umb", out + name, "--exact"]))
+		read = ["storm", "--explicit-umb", out + name, "--exact"] + (["--prop", props_file] if props_file else [])
+		return " ".join(map(shlex.quote, export)), " ".join(map(shlex.quote, read))
 
-	mdir = os.path.join(QVBS_ROOT, "models", mid)
+	mdir = model_dir(mid)
 	with tempfile.TemporaryDirectory(prefix=".umb-", dir=mdir) as out:
 		script = "cd /model && %s && %s" % commands("/out/")
 		p, failure = run_in_docker(IMAGE, ["sh", "-c", script], {mdir: "/model:ro", out: "/out"}, args.memory, args.timeout, args.pool)
 		if failure or p is None:
-			return None, "UMB not exported: %s" % (failure[1] if failure else "no result")
+			return None, "UMB not exported: %s" % (failure[1] if failure else "no result"), []
 		if p.returncode != 0:
-			return None, "UMB not exported: %s" % (p.stderr or p.stdout).strip()[-200:]
+			return None, "UMB not exported: %s" % (p.stderr or p.stdout).strip()[-200:], []
 		read = tuple(int(x) for x in re.findall(r"^(?:States|Transitions):\s*(\d+)", p.stdout, re.M)[-2:])
 		if read != (stats["states"], stats["branches"]):  # Storm prints the branches as "Transitions"
 			return None, "UMB not kept: read back with %s states and branches instead of %s" % (
-				read, (stats["states"], stats["branches"]))
+				read, (stats["states"], stats["branches"])), []
 		size = os.path.getsize(os.path.join(out, name))
 		if size >= memory_bytes(args.umb_max_size):
-			return None, "UMB not kept: %s (limit %s)" % (size_text(size), args.umb_max_size)
+			return None, "UMB not kept: %s (limit %s)" % (size_text(size), args.umb_max_size), []
 		shutil.copyfile(os.path.join(out, name), os.path.join(mdir, name))  # a copy belongs to the user, not to Docker
-	export, check = commands("")
+	export, read_back = commands("")
+	matched = []
+	if props_file:
+		results = compute_references.parse_storm(p.stdout, True)["results"]
+		matched = sorted(q for q, v in expected.items() if "value" in results.get(q, {}) and values_agree(results[q]["value"], v))
 	conversion = {"tool": "Storm", "version": "2.0.0", "url": "https://www.stormchecker.org", "command": export,
-		"environment": "Docker image %s" % IMAGE, "check": check,
-		"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as "
-			"they refer to model variables. Checked by reading it back: same numbers of states and branches as the "
-			"characteristics."}
-	return conversion, "UMB " + size_text(size)
+		"environment": "Docker image %s" % IMAGE, "check": read_back}
+	if matched:
+		conversion["inputs"] = [jani, props_file]
+		conversion["note"] = ("Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading "
+			"it back with the PRISM property file %s: same numbers of states and branches as the characteristics, and "
+			"the same exact values as the reference results for %s." % (props_file, ", ".join(matched)))
+	else:
+		conversion["note"] = ("Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties "
+			"on it, as they refer to model variables. Checked by reading it back: same numbers of states and branches as "
+			"the characteristics.")
+	missed = sorted(set(expected) - set(matched))
+	return conversion, "UMB " + size_text(size) + ("; property file differs for " + ", ".join(missed) if missed else ""), matched
 
 
-def stored_translation(model, inst):
-	"""The file entry of the instance's stored translation, or None."""
-	return next((f for f in model["files"] if f.get("file") in inst["files"] and "translation" in f), None)
+class NotANumber(Exception):
+	"""An expression whose value is not a number known from the constants and parameters (e.g. it uses a variable)."""
 
 
-def translate(args, mid, jani, consts, iid, tmp):
-	"""Translate the instance into the formalism of TRANSLATED (PTA: its digital-clocks MDP, with moconv) and export
-	that with Storm as an exact, xz-compressed UMB file into the folder 'tmp' inside the model folder, then read it back.
-	Returns (conversion record, None) if the file read back has the numbers of states and branches that Storm built,
-	else (None, error)."""
-	name = iid + TRANSLATED["pta"][2]
-	mdir = os.path.join(QVBS_ROOT, "models", mid)
+def evaluate(e, env, seen=()):
+	"""The value of a JANI expression over constants: numbers, constants and parameters (env: name -> value or
+	expression) and arithmetic. Fractions keep divisions exact. Raises NotANumber for anything else."""
+	if isinstance(e, bool):
+		raise NotANumber(e)
+	if isinstance(e, (int, float)):
+		return fractions.Fraction(e)
+	if isinstance(e, str):
+		if e not in env or e in seen or env[e] is None:
+			raise NotANumber(e)
+		return evaluate(env[e], env, seen + (e,))
+	if not isinstance(e, dict) or "op" not in e:
+		raise NotANumber(e)
+	op = e["op"]
+	if op in ("floor", "ceil", "trc", "abs"):
+		x = evaluate(e["exp"], env, seen)
+		return fractions.Fraction({"floor": math.floor, "ceil": math.ceil, "trc": math.trunc, "abs": abs}[op](x))
+	a, b = evaluate(e["left"], env, seen), evaluate(e["right"], env, seen)
+	if op == "+":
+		return a + b
+	if op == "-":
+		return a - b
+	if op == "*":
+		return a * b
+	if op == "/" and b != 0:
+		return a / b
+	if op == "%" and b != 0:
+		return a - b * math.floor(a / b)
+	if op == "pow" and b.denominator == 1 and abs(b) <= 64:
+		return a ** int(b)
+	if op in ("min", "max"):
+		return min(a, b) if op == "min" else max(a, b)
+	raise NotANumber(e)
 
-	def commands(out):  # translate, export and read back, run in the model's folder, writing to folder 'out'
-		mdp = out + iid + ".dc.jani"
-		conv = ["modest", "moconv", jani] + (["-E", consts] if consts else []) + ["--digital-clocks", "-O", mdp, "-Y"]
-		export = ["storm", "--jani", mdp, "--exact", "--buildfull", "--exportbuild", out + name, "--compression", "xz"]
-		check = ["storm", "--explicit-umb", out + name, "--exact"]
-		return [" ".join(map(shlex.quote, c)) for c in (conv, export, check)]
 
-	conv, export, check = commands("/out/")
-	# moconv exits with 0 even when it reports an error (e.g. "Open clock constraints are not allowed": digital clocks
-	# need a closed PTA) and then writes no file.
-	script = "cd /model && %s && test -s /out/%s.dc.jani && %s && %s" % (conv, iid, export, check)
-	p, failure = run_in_docker(IMAGE, ["sh", "-c", script], {mdir: "/model:ro", tmp: "/out"}, args.memory, args.timeout, args.pool)
-	if failure or p is None:
-		return None, "translation failed: %s" % (failure[1] if failure else "no result")
-	if p.returncode != 0:
-		output = p.stdout + (p.stderr or "")
-		if re.search(r"modest: (?:\d+: )?(?:not found|No such file)", output):
-			return None, ("translation failed: the Modest Toolset is not installed. It is only in the image "
-				"qvbs-characteristics:2: as it may not be redistributed, the submission helper's image cannot include it, "
-				"so the maintainers compute the characteristics of PTAs")
-		moconv = re.search(r": error: (.*)", output)
-		return None, "translation failed: %s" % ("moconv: " + moconv.group(1).strip() if moconv else error_line(output))
-	counts = [int(x) for x in re.findall(r"^(?:States|Transitions):\s*(\d+)", p.stdout, re.M)]
-	if len(counts) != 4 or counts[:2] != counts[2:]:
-		return None, "translation not kept: Storm built %s states and branches but read back %s" % (counts[:2], counts[2:])
-	conv, export, check = commands("")
-	method, formalism, _ = TRANSLATED["pta"]
-	conversion = {"tool": "moconv", "version": "Modest Toolset " + MODEST_VERSION, "url": "https://www.modestchecker.net",
-		"command": conv + " && " + export, "inputs": [jani], "environment": "Docker image %s" % IMAGE, "check": check,
-		"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, %s.dc.jani, not kept), exported by "
-			"Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation "
-			"are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from "
-			"the translation." % iid}
-	return conversion, None
+CLOCK_COMPARISONS = {"<", "≤", ">", "≥", "=", "≠"}
+
+
+def jani_clock_characteristics(jani_path, parameters):
+	"""clocks: the number of clock variables of a timed model's JANI file (global and local ones); max-clock-constant:
+	the largest constant a clock is compared with in its automata (guards and invariants), for these parameter
+	values. The constant is left out unless every comparison is between a clock and an expression whose value is a
+	whole number known from the constants and parameters: a comparison with an expression over state variables (e.g.
+	52 * 2^cd in csma-pta, with the backoff counter cd) or between two clocks has no single constant."""
+	doc = load_json(jani_path)
+	env = {c["name"]: c.get("value") for c in doc.get("constants", [])}
+	env.update((k, v) for k, v in parameters.items() if not isinstance(v, bool))
+	global_clocks = {v["name"] for v in doc.get("variables", []) if v["type"] == "clock"}
+	count, constants, known = len(global_clocks), [], True
+
+	def mentions(e, clocks):
+		if isinstance(e, str):
+			return e in clocks
+		if isinstance(e, dict):
+			return any(mentions(v, clocks) for v in e.values())
+		if isinstance(e, list):
+			return any(mentions(v, clocks) for v in e)
+		return False
+
+	def walk(e, clocks):
+		nonlocal known
+		if isinstance(e, list):
+			for v in e:
+				walk(v, clocks)
+		if not isinstance(e, dict):
+			return
+		if e.get("op") in CLOCK_COMPARISONS and (mentions(e.get("left"), clocks) or mentions(e.get("right"), clocks)):
+			left, right = e["left"], e["right"]
+			other = right if isinstance(left, str) and left in clocks else left if isinstance(right, str) and right in clocks else None
+			try:
+				if other is None or mentions(other, clocks):
+					raise NotANumber(e)  # e.g. a comparison of two clocks
+				value = evaluate(other, env)
+				if value.denominator != 1 or value < 0:
+					raise NotANumber(e)
+				constants.append(int(value))
+			except NotANumber:
+				known = False
+			return
+		for v in e.values():
+			walk(v, clocks)
+
+	for automaton in doc["automata"]:
+		local = {v["name"] for v in automaton.get("variables", []) if v["type"] == "clock"}
+		count += len(local)
+		walk([automaton.get("locations", []), automaton.get("edges", [])], global_clocks | local)
+	out = {"clocks": count}
+	if count and known:
+		out["max-clock-constant"] = max(constants, default=0)
+	return out
+
+
+def clock_fields(model, inst):
+	"""The clock characteristics of a timed model's instance, from its plain JANI file ({} if it has none)."""
+	files = local_files(model, inst, formats=("jani",))
+	if model["formalism"] not in TIMED or not files:
+		return {}
+	return jani_clock_characteristics(os.path.join(model_dir(model["id"]), files[0]["file"]), inst["parameters"])
+
+
+def store_clock_fields(model, inst, today):
+	"""Put the instance's clock characteristics into its computed entry; an instance whose state space is not analysed
+	(e.g. its PTA has no digital-clocks MDP) gets an entry with only these fields. Returns whether anything changed."""
+	fields = clock_fields(model, inst)
+	if not fields:
+		return False
+	entries = inst.setdefault("characteristics", [])
+	entry = next((s for s in entries if s.get("note") == MARKER), None)
+	if entry is None:
+		entry = {"tool": "JANI file", "date": today, "note": MARKER}
+		entries.append(entry)
+	elif all(entry.get(k) == v for k, v in fields.items()) and ("max-clock-constant" in entry) == ("max-clock-constant" in fields):
+		return False
+	entry.pop("max-clock-constant", None)
+	entry.update(fields)
+	order = [f for fs in CHARACTERISTIC_GROUPS.values() for f in fs]
+	keys = [k for k in entry if characteristic_group(k) is None] + sorted((k for k in entry if characteristic_group(k)), key=order.index)
+	entry_copy = {k: entry[k] for k in keys}
+	entry.clear()
+	entry.update(entry_copy)
+	return True
 
 
 def analyse_translated(args, mid, model, inst, jani, consts, groups):
-	"""Characteristics of an instance analysed through its translation (PTA: digital-clocks MDP): from the stored
-	translation if there is one, else from a new one, which is returned for storing if it is small enough.
-	Returns (worker result, (conversion record or None, message) or None)."""
-	stored = stored_translation(model, inst)
-	if stored is not None:
-		return run_worker(args, mid, stored["file"], None, groups=groups), None
-	mdir = os.path.join(QVBS_ROOT, "models", mid)
+	"""Characteristics of an instance analysed through its translation (PTA: digital-clocks MDP), made anew on every
+	run (it takes little time next to the analysis, and the clock characteristics are read from it). The translation
+	is returned for storing (replacing an earlier one) if it is small enough.
+	Returns (worker result with the clock characteristics, (conversion record or None, message) or None)."""
+	mdir = model_dir(mid)
 	name = inst["id"] + TRANSLATED[model["formalism"]][2]
 	with tempfile.TemporaryDirectory(prefix=".dc-", dir=mdir) as tmp:
 		conversion, error = translate(args, mid, jani, consts, inst["id"], tmp)
@@ -177,11 +285,44 @@ def analyse_translated(args, mid, model, inst, jani, consts, groups):
 		res = run_worker(args, mid, os.path.basename(tmp) + "/" + name, None, groups=groups)
 		if not res.get("ok"):
 			return res, None
+		res["characteristics"].update(clock_fields(model, inst))
 		size = os.path.getsize(os.path.join(tmp, name))
 		if size >= memory_bytes(args.umb_max_size):
 			return res, (None, "translation not kept: %s (limit %s)" % (size_text(size), args.umb_max_size))
+		if os.path.exists(os.path.join(mdir, name)) and same_umb(os.path.join(tmp, name), os.path.join(mdir, name)):
+			return res, (conversion, "translation unchanged")
 		shutil.copyfile(os.path.join(tmp, name), os.path.join(mdir, name))  # a copy belongs to the user, not to Docker
 	return res, (conversion, "translation %s" % size_text(size))
+
+
+def same_umb(a, b):
+	"""Whether two xz-compressed UMB files hold the same model: the same tar members with the same contents, apart
+	from the creation date in index.json, which Storm sets on every export."""
+	def contents(path):
+		out = {}
+		with tarfile.open(path, "r:xz") as t:
+			for member in t.getmembers():
+				data = t.extractfile(member).read() if member.isfile() else None
+				if member.name.endswith("index.json"):
+					data = json.loads(data)
+					drop_creation_date(data)
+				out[member.name] = data
+		return out
+	try:
+		return contents(a) == contents(b)
+	except (tarfile.TarError, OSError, ValueError):
+		return False
+
+
+def drop_creation_date(doc):
+	"""Remove every "creation-date" key from a JSON document."""
+	if isinstance(doc, dict):
+		doc.pop("creation-date", None)
+		for v in doc.values():
+			drop_creation_date(v)
+	elif isinstance(doc, list):
+		for v in doc:
+			drop_creation_date(v)
 
 
 def add_translated_file(model, inst, jani, conversion):
@@ -200,11 +341,14 @@ def size_text(size):
 	return "%.1f MB" % (size / 2 ** 20) if size >= 2 ** 20 else "%d kB" % max(1, round(size / 2 ** 10))
 
 
-def add_umb_file(model, inst, jani, conversion):
-	"""List the exported UMB file in model.json: derived from the JANI file, for this one instance."""
+def add_umb_file(model, inst, jani, conversion, properties=(), props_file=None):
+	"""List the exported UMB file in model.json: derived from the JANI file, for this one instance; with the properties
+	that its PRISM property file was checked for (--umb-properties)."""
 	name = inst["id"] + ".umb"
-	entry = {"file": name, "format": "umb", "requires": ["umb"], "properties": [],
-		"file-parameter-values": dict(inst["parameters"]), "derived-from": jani, "conversion": conversion}
+	entry = {"file": name, "format": "umb", "requires": ["umb"], "properties": list(properties)}
+	if properties:
+		entry["property-files"] = [{"file": props_file, "language": "prism"}]
+	entry.update({"file-parameter-values": dict(inst["parameters"]), "derived-from": jani, "conversion": conversion})
 	model["files"] = [f for f in model["files"] if f.get("file") != name] + [entry]
 	if name not in inst["files"]:
 		inst["files"].append(name)
@@ -224,8 +368,9 @@ def date_arg(text):
 
 
 def computed_entry(inst):
-	"""The instance's characteristics entry written by this script, or None."""
-	return next((s for s in inst.get("characteristics", []) if s.get("note") == MARKER), None)
+	"""The instance's characteristics entry written by this script with an analysed state space, or None. (An entry
+	with only the clock characteristics of a timed model, read from its JANI file, does not count.)"""
+	return next((s for s in inst.get("characteristics", []) if s.get("note") == MARKER and "states" in s), None)
 
 
 def group_applies(group, model, entry, graph_limit):
@@ -274,7 +419,7 @@ def merge_characteristics(old, stats, groups, provenance):
 
 
 def run_worker(args, mid, jani, consts, parametric=False, groups=None):
-	cmd = ["python3", "/qvbs/scripts/characteristics_worker.py", "--file", "/qvbs/models/%s/%s" % (mid, jani),
+	cmd = ["python3", "/qvbs/scripts/characteristics_worker.py", "--file", "/qvbs/%s/%s/%s" % (collection_path(), mid, jani),
 		"--graph-limit", str(args.graph_limit)]
 	if consts:
 		cmd += ["--constants", consts]
@@ -297,6 +442,7 @@ def main(argv=None):
 	ap.add_argument("--models", default="", help="comma-separated model ids (default: all)")
 	ap.add_argument("--instances", default="", help="comma-separated instance ids")
 	add_resource_options(ap, jobs=4, timeout=600, memory="12g", image=IMAGE)
+	add_collection_option(ap)
 	ap.add_argument("--max-states", type=float, default=5e7, help="skip instances known to be larger")
 	ap.add_argument("--graph-limit", type=int, default=2000000, help="skip graph analyses above this many states")
 	ap.add_argument("--recompute", action="store_true", help="also redo instances that already have computed statistics")
@@ -310,8 +456,11 @@ def main(argv=None):
 	ap.add_argument("--umb", action="store_true", help="also export each analysed JANI instance that has no UMB file yet "
 		"as an exact, xz-compressed UMB file (the model only, without properties) and add it to model.json")
 	ap.add_argument("--umb-max-size", default="100m", help="keep only UMB files smaller than this (default 100m)")
+	ap.add_argument("--umb-properties", action="store_true", help="with --umb: check the PRISM property file of the JANI "
+		"file's originals on the UMB file, and list the properties that give the reference results")
 	ap.add_argument("--dry-run", action="store_true")
 	args = ap.parse_args(argv)
+	use_collection(args.collection)
 	args.only = [g for g in args.only.split(",") if g]
 	args.missing = [f for f in args.missing.split(",") if f]
 	bad = [g for g in args.only if g not in CHARACTERISTIC_GROUPS or g == "size"]
@@ -328,11 +477,16 @@ def main(argv=None):
 	for mid in model_ids(QVBS_ROOT):
 		if want_models and mid not in want_models:
 			continue
-		m = load_json(os.path.join(QVBS_ROOT, "models", mid, "model.json"))
+		m = load_json(os.path.join(model_dir(mid), "model.json"))
 		models[mid] = m
+		clocks_changed = 0
 		for inst in m["instances"]:
 			if want_insts and inst["id"] not in want_insts:
 				continue
+			# Clock characteristics need only the JANI file, so every selected instance of a timed model gets them,
+			# even one whose state space is not analysed.
+			if not args.dry_run and store_clock_fields(m, inst, today):
+				clocks_changed += 1
 			if skip_reason(m, inst, args) is not None:
 				continue
 			selected, groups = groups_to_compute(m, computed_entry(inst), args)
@@ -344,6 +498,9 @@ def main(argv=None):
 				skipped_failed += 1
 				continue
 			jobs.append((mid, inst, pick_file(m, inst), constant_string(m, inst), m["formalism"] in ("pdtmc", "pmdp"), groups))
+		if clocks_changed:
+			write_json(os.path.join(model_dir(mid), "model.json"), m)
+			print("%s: clock characteristics of %d instances updated from the JANI file" % (mid, clocks_changed))
 
 	print("%d instances to analyse with %s (%d at a time, %d s each); %d earlier failures skipped (use --retry-failed)"
 		% (len(jobs), IMAGE, args.jobs, args.timeout, skipped_failed))
@@ -367,7 +524,9 @@ def main(argv=None):
 		else:
 			res = run_worker(args, mid, jani, consts, parametric, groups)
 		if not translated and args.umb and res.get("ok") and wants_umb(models[mid], inst, jani):
-			umb = export_umb(args, mid, jani, consts, inst["id"], res["characteristics"])
+			props_file = prism_property_file(models[mid], jani) if args.umb_properties else None
+			expected = {r["property"]: r["value"] for r in inst.get("reference-results", []) if r["method"] == "exact"}
+			umb = export_umb(args, mid, jani, consts, inst["id"], res["characteristics"], (props_file, expected) if props_file else None)
 		with lock:
 			done[0] += 1
 			if res.get("ok"):
@@ -387,10 +546,10 @@ def main(argv=None):
 				if umb and umb[0] and translated:
 					add_translated_file(models[mid], inst, jani, umb[0])
 				elif umb and umb[0]:
-					add_umb_file(models[mid], inst, jani, umb[0])
+					add_umb_file(models[mid], inst, jani, umb[0], umb[2], prism_property_file(models[mid], jani))
 				elif umb:
 					umb_notes.append("`%s`: %s" % (inst["id"], umb[1]))
-				write_json(os.path.join(QVBS_ROOT, "models", mid, "model.json"), models[mid])
+				write_json(os.path.join(model_dir(mid), "model.json"), models[mid])
 				failures.pop(inst["id"], None)
 				print("[%d/%d] %s: %s states, %s%s" % (done[0], len(jobs), inst["id"], stats["states"],
 					res["measured"] or "%.1f s" % res["total-time"], "; " + umb[1] if umb else ""), flush=True)
@@ -405,19 +564,21 @@ def main(argv=None):
 
 	summarise(args, failures, umb_notes)
 	build_catalogue.main([])
-	print("done; see reports/characteristics-report.md")
+	print("done; see %s" % os.path.relpath(report_path("characteristics-report.md"), QVBS_ROOT))
 	return 0
 
 
-FAILURES = os.path.join(REPORTS_DIR, "characteristics-failures.json")
+def failures_path():
+	"""reports/characteristics-failures.json (regression-characteristics-failures.json for the regression tests)."""
+	return report_path("characteristics-failures.json")
 
 
 def load_failures():
-	return load_json(FAILURES) if os.path.exists(FAILURES) else {}
+	return load_json(failures_path()) if os.path.exists(failures_path()) else {}
 
 
 def save_failures(failures):
-	write_json(FAILURES, dict(sorted(failures.items())))
+	write_json(failures_path(), dict(sorted(failures.items())))
 
 
 def skip_reason(m, inst, args):
@@ -445,10 +606,10 @@ def summarise(args, failures, umb_notes=()):
 	sections["UMB files of this run not exported or not kept"] = sorted(umb_notes)
 	done = total = 0
 	for mid in model_ids(QVBS_ROOT):
-		m = load_json(os.path.join(QVBS_ROOT, "models", mid, "model.json"))
+		m = load_json(os.path.join(model_dir(mid), "model.json"))
 		for inst in m["instances"]:
 			total += 1
-			comp = next((s for s in inst.get("characteristics", []) if s.get("note") == MARKER), None)
+			comp = computed_entry(inst)
 			if comp is None:
 				reason = skip_reason(m, inst, args)
 				if inst["id"] in failures:

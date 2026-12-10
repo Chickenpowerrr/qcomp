@@ -1,0 +1,159 @@
+{
+	"qvbs-schema": "regression/1",
+	"tests": [
+		{
+			"id": "zero-reward-ec-min",
+			"name": "Minimal expected cost with a zero-cost end component",
+			"challenges": ["challenge:end-component-fixed-points"],
+			"instance": "zero-reward-ec",
+			"property": "cost_min",
+			"checks": "The minimal expected cost to reach the goal is 1: the goal can only be reached by paying 1. Moving back and forth costs nothing, but a scheduler that does so forever never reaches the goal. Value iteration from 0 stays at 0 in this end component, which is the least fixed point.",
+			"pitfalls": [
+				{ "value": 0, "cause": "Value iteration from 0 without handling the end component of states 0 and 1, whose actions have cost 0." }
+			],
+			"semantics": "A scheduler that reaches the goal with probability less than 1 has expected reward ∞, as in PRISM and Storm.",
+			"submitter": { "name": "Claude Opus 5.5" },
+			"added": "2026-12-10"
+		},
+		{
+			"id": "zero-reward-ec-max",
+			"name": "Maximal expected cost when the goal can be avoided",
+			"challenges": ["challenge:infinite-expected-rewards"],
+			"instance": "zero-reward-ec",
+			"property": "cost_max",
+			"checks": "A scheduler can move back and forth forever and never reach the goal, so the maximal expected cost to reach it is ∞.",
+			"pitfalls": [
+				{ "value": 1, "cause": "Only schedulers that reach the goal almost surely are considered." }
+			],
+			"semantics": "A scheduler that reaches the goal with probability less than 1 has expected reward ∞, as in PRISM and Storm.",
+			"submitter": { "name": "Claude Opus 5.5" },
+			"added": "2026-12-10"
+		},
+		{
+			"id": "ec-collapse-max",
+			"name": "Maximal reachability probability with an end component",
+			"challenges": ["challenge:end-component-fixed-points"],
+			"instance": "ec-collapse",
+			"property": "goal_max",
+			"checks": "The maximal probability to reach the goal is 1/2: move to state 0 if needed, and try there. Value iteration from above, as in interval iteration, keeps the upper bound 1 in the end component of states 0 and 1, so the bounds never meet unless the end component is collapsed.",
+			"pitfalls": [
+				{ "value": 1, "cause": "The upper bound of interval iteration (value iteration from 1) in an end component that was not collapsed." }
+			],
+			"submitter": { "name": "Claude Opus 5.5" },
+			"added": "2026-12-10"
+		},
+		{
+			"id": "ec-collapse-min",
+			"name": "Minimal reachability probability with an end component",
+			"challenges": ["challenge:end-component-fixed-points"],
+			"instance": "ec-collapse",
+			"property": "goal_min",
+			"checks": "The minimal probability to reach the goal is 0: a scheduler can move back and forth forever.",
+			"pitfalls": [
+				{ "value": { "num": "1", "den": "4" }, "cause": "Only schedulers that eventually leave the end component are considered: the best of them tries in state 1." }
+			],
+			"submitter": { "name": "Claude Opus 5.5" },
+			"added": "2026-12-10"
+		},
+		{
+			"id": "step-bound-3",
+			"name": "Reachability within 3 steps",
+			"challenges": ["challenge:step-bounded"],
+			"instance": "step-bound",
+			"property": "goal_within_3",
+			"checks": "Each step reaches the goal with probability 1/2, so the probability to reach it within 3 steps is 1 - (1/2)^3 = 7/8.",
+			"pitfalls": [
+				{ "value": { "num": "3", "den": "4" }, "cause": "One step too few: the bound ≤ 3 treated as < 3." },
+				{ "value": { "num": "15", "den": "16" }, "cause": "One step too many." }
+			],
+			"submitter": { "name": "Claude Opus 5.5" },
+			"added": "2026-12-10"
+		},
+		{
+			"id": "infinite-reward",
+			"name": "Expected reward of a goal reached with probability 1/2",
+			"challenges": ["challenge:infinite-expected-rewards"],
+			"instance": "infinite-reward",
+			"property": "steps_to_goal",
+			"checks": "The goal is reached with probability 1/2 only, so the expected reward to reach it is ∞.",
+			"pitfalls": [
+				{ "value": 1, "cause": "The paths that never reach the goal are left out, or the expectation is conditioned on reaching the goal." }
+			],
+			"semantics": "The expected reward to reach a goal is ∞ if the goal is reached with probability less than 1, as in PRISM and Storm.",
+			"submitter": { "name": "Claude Opus 5.5" },
+			"added": "2026-12-10"
+		},
+		{
+			"id": "ctmc-steady-state",
+			"name": "Long-run probability of a CTMC",
+			"challenges": ["challenge:continuous-time"],
+			"instance": "ctmc-rates",
+			"property": "up_long_run",
+			"checks": "The component goes up with rate 3 and down with rate 1, so it is up 3/4 of the time. The embedded DTMC alternates between the two states and spends half of its steps in each.",
+			"pitfalls": [
+				{ "value": { "num": "1", "den": "2" }, "cause": "The long-run average of the embedded DTMC, which ignores the exit rates." }
+			],
+			"submitter": { "name": "Claude Opus 5.5" },
+			"added": "2026-12-10"
+		},
+		{
+			"id": "ctmc-expected-time",
+			"name": "Expected time of a CTMC",
+			"challenges": ["challenge:continuous-time"],
+			"instance": "ctmc-rates",
+			"property": "time_to_up",
+			"checks": "The component goes up with rate 3, so it takes 1/3 time units on average. The reward is a state reward of 1, which a CTMC earns per time unit.",
+			"pitfalls": [
+				{ "value": 1, "cause": "The state reward is earned per step of the embedded DTMC instead of per time unit." }
+			],
+			"submitter": { "name": "Claude Opus 5.5" },
+			"added": "2026-12-10"
+		},
+		{
+			"id": "several-bsccs",
+			"name": "Long-run average over two BSCCs, one periodic",
+			"challenges": ["challenge:long-run-averages"],
+			"instance": "several-bsccs",
+			"property": "b_long_run",
+			"checks": "The two alternating states are reached with probability 2/3 and each takes half of the time there, so the long-run fraction of time in the first is 2/3 · 1/2 = 1/3. The probability of being in that state after n steps alternates between 0 and 2/3 and does not converge, so iterating the transient distribution never stops.",
+			"pitfalls": [
+				{ "value": { "num": "1", "den": "2" }, "cause": "The long-run average within the BSCC, not weighted by the probability of reaching it." }
+			],
+			"semantics": "The long-run average fraction of time (the Cesàro limit, S in PRISM), which exists also for periodic chains.",
+			"submitter": { "name": "Claude Opus 5.5" },
+			"added": "2026-12-10"
+		},
+		{
+			"id": "underflow-1100",
+			"name": "Probability below the smallest double",
+			"challenges": ["challenge:numerical-precision"],
+			"instance": "underflow.1100",
+			"property": "goal",
+			"checks": "The goal is reached with probability 2^-1100, about 7.4e-332: positive, but below the smallest positive double.",
+			"pitfalls": [
+				{ "value": 0, "cause": "The probability is computed in double precision, where it underflows to 0." }
+			],
+			"drawing-parameters": { "N": 3 },
+			"submitter": { "name": "Claude Opus 5.5" },
+			"added": "2026-12-10"
+		},
+		{
+			"id": "haddad-monmege-vi",
+			"name": "Value iteration stops too early",
+			"challenges": ["challenge:adversarial-value-iteration"],
+			"instance": "haddad-monmege.20-0.7",
+			"property": "target",
+			"checks": "The probability to reach the target is 0.7, but value iteration from 0 converges so slowly that consecutive iterations differ by less than 1e-6 long before that value is reached.",
+			"pitfalls": [
+				{ "value": 0.5000007629, "cause": "Value iteration from 0 that stops when consecutive iterations differ by less than 1e-6 (relative or absolute)." }
+			],
+			"origin": {
+				"description": "The example of Haddad and Monmege that standard value iteration gets wrong.",
+				"url": "https://doi.org/10.1016/j.tcs.2016.12.003"
+			},
+			"drawing-parameters": { "N": 5, "p": 0.7 },
+			"submitter": { "name": "Claude Opus 5.5" },
+			"added": "2026-12-10"
+		}
+	]
+}

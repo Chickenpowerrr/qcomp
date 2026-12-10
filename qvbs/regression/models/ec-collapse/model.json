@@ -1,0 +1,203 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "ec-collapse",
+	"name": "End component of a maximal reachability probability",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-12-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-10",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Claude Opus 5.5"
+		}
+	],
+	"submitter": {
+		"name": "Claude Opus 5.5"
+	},
+	"description": "Two states that can move back and forth, or try to reach the goal: from state 0 with probability 1/2, from state 1 with probability 1/4. The two states form an end component.",
+	"notes": "Regression test model (regression/tests.json).",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [],
+	"properties": [
+		{
+			"name": "goal_max",
+			"type": "prob-reach",
+			"description": "The maximal probability to reach the goal."
+		},
+		{
+			"name": "goal_min",
+			"type": "prob-reach",
+			"description": "The minimal probability to reach the goal."
+		}
+	],
+	"files": [
+		{
+			"file": "ec-collapse.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal_max",
+				"goal_min"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"ec-collapse.prism",
+					"ec-collapse.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism ec-collapse.prism --prop ec-collapse.props --tojani ec-collapse.jani",
+				"inputs": [
+					"ec-collapse.prism",
+					"ec-collapse.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		},
+		{
+			"file": "ec-collapse.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"goal_max",
+				"goal_min"
+			],
+			"property-files": [
+				{
+					"file": "ec-collapse.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {},
+			"derived-from": "ec-collapse.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani ec-collapse.jani --exact --buildfull --exportbuild ec-collapse.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb ec-collapse.umb --exact --prop ec-collapse.props",
+				"inputs": [
+					"ec-collapse.jani",
+					"ec-collapse.props"
+				],
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back with the PRISM property file ec-collapse.props: same numbers of states and branches as the characteristics, and the same exact values as the reference results for goal_max, goal_min."
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "ec-collapse",
+			"parameters": {},
+			"files": [
+				"ec-collapse.jani",
+				"ec-collapse.umb"
+			],
+			"reference-results": [
+				{
+					"property": "goal_min",
+					"value": 0,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani ec-collapse.jani --janiproperty goal_min --exact --timemem"
+					},
+					"date": "2026-12-10",
+					"run": "results/Storm.exact.ec-collapse.goal_min.2026-12-10.json",
+					"note": "compute_references.py"
+				},
+				{
+					"property": "goal_max",
+					"value": {
+						"num": "1",
+						"den": "2",
+						"approx": 0.5
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani ec-collapse.jani --janiproperty goal_max --exact --timemem"
+					},
+					"date": "2026-12-10",
+					"run": "results/Storm.exact.ec-collapse.goal_max.2026-12-10.json",
+					"note": "compute_references.py"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-10",
+					"note": "compute_characteristics.py",
+					"states": 4,
+					"choices": 6,
+					"branches": 8,
+					"mean-choices": 1.5,
+					"mean-branching": 1.33333,
+					"initial-states": 1,
+					"rewards": 0,
+					"max-branching": 2,
+					"max-choices": 2,
+					"nondeterministic-states": 2,
+					"min-nonzero-probability": 0.25,
+					"distinct-probabilities": 4,
+					"mean-branching-entropy": 0.30188,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 3,
+					"max-scc-size": 2,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 2,
+					"mecs": 3,
+					"max-mec-size": 2,
+					"states-in-mecs": 4,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 2,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 2,
+					"bfs-depth": 1,
+					"mean-distance": 0.75
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.exact.ec-collapse.goal_min.2026-12-10.json",
+			"instance": "ec-collapse"
+		},
+		{
+			"file": "results/Storm.exact.ec-collapse.goal_max.2026-12-10.json",
+			"instance": "ec-collapse"
+		}
+	]
+}

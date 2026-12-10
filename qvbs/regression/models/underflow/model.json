@@ -1,0 +1,181 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "underflow",
+	"name": "Probability below the smallest double",
+	"formalism": "dtmc",
+	"version": 1,
+	"date": "2026-12-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-10",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Claude Opus 5.5"
+		}
+	],
+	"submitter": {
+		"name": "Claude Opus 5.5"
+	},
+	"description": "`N´ steps, each of which fails with probability 1/2: the goal is reached with probability 2^-`N´. For `N´ = 1100 this is about 7.4e-332, below the smallest positive double (about 4.9e-324).",
+	"notes": "Regression test model (regression/tests.json).",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Number of steps"
+		}
+	],
+	"properties": [
+		{
+			"name": "goal",
+			"type": "prob-reach",
+			"description": "The probability to reach the goal."
+		}
+	],
+	"files": [
+		{
+			"file": "underflow.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"goal"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"underflow.prism",
+					"underflow.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism underflow.prism --prop underflow.props --tojani underflow.jani",
+				"inputs": [
+					"underflow.prism",
+					"underflow.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		},
+		{
+			"file": "underflow.1100.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"goal"
+			],
+			"property-files": [
+				{
+					"file": "underflow.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {
+				"N": 1100
+			},
+			"derived-from": "underflow.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani underflow.jani --constants N=1100 --exact --buildfull --exportbuild underflow.1100.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb underflow.1100.umb --exact --prop underflow.props",
+				"inputs": [
+					"underflow.jani",
+					"underflow.props"
+				],
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back with the PRISM property file underflow.props: same numbers of states and branches as the characteristics, and the same exact values as the reference results for goal."
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "underflow.1100",
+			"parameters": {
+				"N": 1100
+			},
+			"files": [
+				"underflow.jani",
+				"underflow.1100.umb"
+			],
+			"reference-results": [
+				{
+					"property": "goal",
+					"value": {
+						"num": "1",
+						"den": "13582985290493858492773514283592667786034938469317445497485196697278130927542418487205392083207560592298578262953847383475038725543234929971155548342800628721885763499406390331782864144164680730766837160526223176512798435772129956553355286032203080380775759732320198985094884004069116123084147875437183658467465148948790552744165376",
+						"approx": 0.0
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani underflow.jani --janiproperty goal --constants N=1100 --exact --timemem"
+					},
+					"date": "2026-12-10",
+					"run": "results/Storm.exact.1100.goal.2026-12-10.json",
+					"note": "compute_references.py"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-10",
+					"note": "compute_characteristics.py",
+					"states": 1102,
+					"branches": 2202,
+					"mean-branching": 1.99819,
+					"initial-states": 1,
+					"rewards": 0,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"mean-branching-entropy": 0.998185,
+					"max-branching-entropy": 1.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 1102,
+					"max-scc-size": 1,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
+					"bsccs": 2,
+					"nontrivial-bsccs": 0,
+					"transient-spectral-radius": 0.0,
+					"relaxation-time": 1.0,
+					"mixing-time": 20,
+					"bfs-depth": 1100,
+					"mean-distance": 549.502
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.exact.1100.goal.2026-12-10.json",
+			"instance": "underflow.1100"
+		}
+	]
+}

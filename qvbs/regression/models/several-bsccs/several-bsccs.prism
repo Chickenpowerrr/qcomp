@@ -1,0 +1,13 @@
+// From state 0, a single absorbing state with probability 1/3 or two states that alternate with probability 2/3.
+dtmc
+
+module m
+	s : [0..3] init 0;
+
+	[] s=0 -> 1/3:(s'=1) + 2/3:(s'=2);
+	[] s=1 -> true;
+	[] s=2 -> (s'=3);
+	[] s=3 -> (s'=2);
+endmodule
+
+label "b" = s=2;

@@ -1,17 +1,20 @@
-"""Generate catalogue.json: one flat list of all QVBS instances for tools and the website.
+"""Generate catalogue.json, one flat list of all instances of the benchmark set for tools and the website, and
+regression.json, the regression tests.
 
 Usage: python qvbs/scripts/build_catalogue.py [--root DIR] [--check]
 
-The catalogue is derived entirely from groups.json and models/*/model.json; never edit it by hand.
-Re-run this script after every change to a model and commit the result.
-With --check, nothing is written; the exit code is 1 if catalogue.json is out of date.
+catalogue.json is derived entirely from groups.json and models/*/model.json, and regression.json from
+regression/tests.json, the models in regression/models/*/model.json and the benchmark instances the tests point to
+(DESIGN.md, "Regression tests"); never edit them by hand. Re-run this script after every change to a model or test and
+commit the result. With --check, nothing is written; the exit code is 1 if a file is out of date.
 """
 
 import argparse
 import os
 import sys
 
-from qvbs_common import (QVBS_ROOT, load_json, dump_json, read_version, model_ids, expand_groups, summarize_reference_results)
+from qvbs_common import (QVBS_ROOT, load_json, dump_json, read_version, model_ids, model_dir, collection_path, expand_groups,
+	summarize_reference_results)
 from property_shapes import model_shapes
 
 MODEL_SUMMARY_KEYS = ["id", "name", "formalism", "version", "date"]
@@ -59,18 +62,20 @@ def file_key(f):
 	return f["file"] if "file" in f else f["link"]["url"]
 
 
-def build(root):
+def build(root, collection="benchmark"):
+	"""The catalogue of a collection's models: catalogue.json for the benchmark set; for the regression tests, the
+	same structure is the basis of regression.json (build_regression)."""
 	groups_doc = load_json(os.path.join(root, "groups.json"))
 	groups_by_id = {g["id"]: g for g in groups_doc["groups"]}
 	models, instances = [], []
-	for mid in model_ids(root):
-		m = load_json(os.path.join(root, "models", mid, "model.json"))
-		path = "models/" + mid
+	for mid in model_ids(root, collection):
+		m = load_json(os.path.join(model_dir(mid, root, collection), "model.json"))
+		path = collection_path(collection) + "/" + mid
 		groups = expand_groups(m["groups"], groups_by_id)
 		open_params = [p["name"] for p in m["parameters"] if p["kind"] == "open"]
 		prop_types = {p["name"]: p["type"] for p in m["properties"]}
 		files_by_key = {file_key(f): f for f in m["files"]}
-		sizes = file_sizes(os.path.join(root, "models", mid))
+		sizes = file_sizes(model_dir(mid, root, collection))
 
 		summary = {k: m[k] for k in MODEL_SUMMARY_KEYS if k in m}
 		summary["path"] = path
@@ -84,7 +89,7 @@ def build(root):
 			summary["unclaimed"] = True
 		summary["parameters"] = m["parameters"]
 		# Each property with its shape (property_shapes.py), derived from its JANI expression.
-		shapes = model_shapes(os.path.join(root, "models", mid), m)
+		shapes = model_shapes(model_dir(mid, root, collection), m)
 		summary["properties"] = [dict(p, shape=shapes[p["name"]]) for p in m["properties"]]
 		summary["instances"] = [i["id"] for i in m["instances"]]
 		summary["file-sizes"] = sizes
@@ -128,25 +133,103 @@ def build(root):
 	}
 
 
+TESTS = "regression/tests.json"
+GRAPHS = "regression/graphs"  # drawings of the tests' models, by the test's instance id
+
+
+def build_regression(root, benchmark=None):
+	"""regression.json: the tests of regression/tests.json and their challenge groups, each with its instance's files that contain
+	the property, the property and its expected value (the instance's reference result), and the models of the regression
+	tests. A test's instance is one of a regression model or of the benchmark set ('collection'). None if there are no
+	regression tests. 'benchmark' is the benchmark set's catalogue, if already built."""
+	path = os.path.join(root, *TESTS.split("/"))
+	if not os.path.exists(path):
+		return None
+	doc = load_json(path)
+	regression = build(root, "regression")
+	benchmark = benchmark or build(root)
+	groups_by_id = {g["id"]: g for g in benchmark["groups"]}
+	instances = {}
+	for collection, cat in (("benchmark", benchmark), ("regression", regression)):
+		models = {m["id"]: m for m in cat["models"]}
+		for i in cat["instances"]:
+			instances[i["id"]] = (collection, i, models[i["model"]])
+	tests = []
+	for t in doc["tests"]:
+		if t["instance"] not in instances:
+			continue  # validate.py reports it
+		collection, inst, model = instances[t["instance"]]
+		prop = next((p for p in model["properties"] if p["name"] == t["property"]), None)
+		summary = next((p for p in inst["properties"] if p["name"] == t["property"]), None)
+		if prop is None or summary is None:
+			continue
+		e = {k: t[k] for k in ("id", "name", "checks", "submitter") if k in t}
+		e["challenges"] = expand_groups(t["challenges"], groups_by_id)
+		full = load_json(os.path.join(model_dir(model["id"], root, collection), "model.json"))
+		e.update({"collection": collection, "model": model["id"], "model-authors": full["authors"],
+			"model-submitter": full["submitter"], "instance": inst["id"], "formalism": inst["formalism"],
+			"parameters": inst["parameters"], "original": model.get("original"),
+			"states": next((c["states"] for c in inst.get("characteristics", []) if "states" in c), None)})
+		if "open-parameters" in inst:
+			e["open-parameters"] = inst["open-parameters"]
+		e["property"] = {k: prop[k] for k in ("name", "type", "description", "shape", "objectives") if k in prop}
+		if "reference" in summary:
+			e["expected"] = summary["reference"]
+		e["files"] = [f for f in inst["files"] if t["property"] in f["properties"] and "translation" not in f]
+		for k in ("pitfalls", "semantics", "origin", "added"):
+			if k in t:
+				e[k] = t[k]
+		graph = GRAPHS + "/" + inst["id"] + ".json"  # export_graphs.py
+		if os.path.exists(os.path.join(root, *graph.split("/"))):
+			g = load_json(os.path.join(root, *graph.split("/")))
+			e["graph"] = {"path": graph, "states": g["state-count"]}
+			if "drawing-parameters" in g:
+				e["graph"]["parameters"] = g["drawing-parameters"]
+		tests.append(e)
+	return {
+		"qvbs-schema": "regression-catalogue/1",
+		"qvbs-version": read_version(root),
+		"kinds": [k for k in benchmark["kinds"] if k["id"] == "challenge"],
+		"groups": [g for g in benchmark["groups"] if any(g["id"] in e["challenges"] for e in tests)],
+		"tests": tests,
+		"models": regression["models"],
+	}
+
+
+def outputs(root):
+	"""The generated files and their contents: catalogue.json and, if there are regression tests, regression.json."""
+	catalogue = build(root)
+	out = {"catalogue.json": catalogue}
+	regression = build_regression(root, catalogue)
+	if regression is not None:
+		out["regression.json"] = regression
+	return out
+
+
 def main(argv=None):
 	ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 	ap.add_argument("--root", default=QVBS_ROOT, help="QVBS root folder (default: the folder containing scripts/)")
 	ap.add_argument("--check", action="store_true", help="only check that catalogue.json is up to date")
 	args = ap.parse_args(argv)
-	catalogue = build(args.root)
-	text = dump_json(catalogue)
-	path = os.path.join(args.root, "catalogue.json")
-	if args.check:
-		current = open(path, encoding="utf-8").read() if os.path.exists(path) else None  # text mode: CRLF checkouts compare equal
-		if current != text:
-			print("catalogue.json is out of date; run scripts/build_catalogue.py")
-			return 1
-		print("catalogue.json is up to date")
-		return 0
-	with open(path, "w", encoding="utf-8", newline="\n") as f:
-		f.write(text)
-	print("wrote %s (%d models, %d instances)" % (path, len(catalogue["models"]), len(catalogue["instances"])))
-	return 0
+	stale = 0
+	for name, doc in outputs(args.root).items():
+		text = dump_json(doc)
+		path = os.path.join(args.root, name)
+		if args.check:
+			current = open(path, encoding="utf-8").read() if os.path.exists(path) else None  # text mode: CRLF checkouts compare equal
+			if current != text:
+				print("%s is out of date; run scripts/build_catalogue.py" % name)
+				stale += 1
+			else:
+				print("%s is up to date" % name)
+			continue
+		with open(path, "w", encoding="utf-8", newline="\n") as f:
+			f.write(text)
+		if name == "catalogue.json":
+			print("wrote %s (%d models, %d instances)" % (path, len(doc["models"]), len(doc["instances"])))
+		else:
+			print("wrote %s (%d tests, %d models)" % (path, len(doc["tests"]), len(doc["models"])))
+	return 1 if stale else 0
 
 
 if __name__ == "__main__":

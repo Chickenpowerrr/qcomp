@@ -20,7 +20,7 @@ import datetime
 import os
 import re
 
-from qvbs_common import (QVBS_ROOT, load_json, write_report, model_ids, constant_string, known_states, local_files,
+from qvbs_common import (QVBS_ROOT, model_dir, collection_path, add_collection_option, use_collection, load_json, write_report, model_ids, constant_string, known_states, local_files,
 	run_in_docker, add_resource_options, setup_resources)
 
 IMAGE = os.environ.get("QVBS_IMAGE", "qvbs-characteristics:2")  # QVBS_IMAGE: see compute_references.py
@@ -30,7 +30,7 @@ OUT_OF_BOUNDS = re.compile(r"The update (.*) leads to an out-of-bounds value \((
 
 def check(args, mid, jani, consts, parametric):
 	tool = ["storm-pars", "--mode", "solutionfunction"] if parametric else ["storm"]
-	cmd = tool + ["--jani", "/qvbs/models/%s/%s" % (mid, jani), "--explchecks", "--buildfull"]
+	cmd = tool + ["--jani", "/qvbs/%s/%s/%s" % (collection_path(), mid, jani), "--explchecks", "--buildfull"]
 	if consts:
 		cmd += ["--constants", consts]
 	p, failure = run_in_docker(IMAGE, cmd, {QVBS_ROOT: "/qvbs:ro"}, args.memory, args.timeout, args.pool)
@@ -51,12 +51,14 @@ def main(argv=None):
 	ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 	ap.add_argument("--models", default="")
 	add_resource_options(ap, jobs=4, timeout=300, memory="4g", image=IMAGE)
+	add_collection_option(ap)
 	ap.add_argument("--max-states", type=float, default=2e6)
 	args = ap.parse_args(argv)
+	use_collection(args.collection)
 	mids = [m for m in args.models.split(",") if m] or model_ids(QVBS_ROOT)
 	jobs, skipped = [], collections.Counter()
 	for mid in mids:
-		m = load_json(os.path.join(QVBS_ROOT, "models", mid, "model.json"))
+		m = load_json(os.path.join(model_dir(mid), "model.json"))
 		for inst in m["instances"]:
 			jani = local_files(m, inst, ("jani",))
 			if not jani:

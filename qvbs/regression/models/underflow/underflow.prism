@@ -1,0 +1,13 @@
+// N steps, each of which fails with probability 1/2: the goal is reached with probability 2^-N.
+dtmc
+
+const int N;
+
+module m
+	s : [0..N+1] init 0; // N: goal, N+1: failure
+
+	[] s<N -> 1/2:(s'=s+1) + 1/2:(s'=N+1);
+	[] s>=N -> true;
+endmodule
+
+label "goal" = s=N;

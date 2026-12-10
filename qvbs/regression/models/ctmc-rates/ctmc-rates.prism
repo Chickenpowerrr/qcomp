@@ -1,0 +1,15 @@
+// A component that goes up with rate 3 and down with rate 1.
+ctmc
+
+module m
+	s : [0..1] init 0; // 1: up
+
+	[] s=0 -> 3:(s'=1);
+	[] s=1 -> 1:(s'=0);
+endmodule
+
+label "up" = s=1;
+
+rewards "time"
+	true : 1;
+endrewards

@@ -1,0 +1,18 @@
+// Two states that can move back and forth for free, or pay 1 to reach the goal.
+mdp
+
+module m
+	s : [0..2] init 0; // 2: goal
+
+	[loop] s=0 -> (s'=1);
+	[pay]  s=0 -> (s'=2);
+	[loop] s=1 -> (s'=0);
+	[pay]  s=1 -> (s'=2);
+	[done] s=2 -> true;
+endmodule
+
+label "goal" = s=2;
+
+rewards "cost"
+	[pay] true : 1;
+endrewards

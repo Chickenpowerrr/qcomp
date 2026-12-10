@@ -71,7 +71,8 @@ The 78 models from QVBS 1 keep the submitter and authors recorded in QVBS 1. Fil
 - Found by the maintainers on 2026-12-07.
 - Done on 2026-12-08: the submitter of all 65 models is now `null` ("unclaimed"). The model page says "No one yet" and links to "Claiming a model" on the contributing page, where the person who made a model or maintains its collection can become its submitter. Searching the overview for "unclaimed" lists these models.
 - Still open: go over the 65 models by hand and compare `authors` with the original source (the paper in `source`, the collection's README or the QComp 2023 repository); correct them in a new model version. Also ask the people in the table above whether they want to claim their models.
-- Status: submitters removed; authors not checked yet.
+- Done on 2026-12-10: the 11 models from the multi-objective SMC artifact name Mark van Wijk as submitter again; the 28 imported from QComp 2023 (POMDP, stochastic games, LRA) and the parametric Markov model collection name Claude Opus 5.5, which imported them; the 18 from the Practitioner's Guide and the 8 "Initial version." models added to `benchmarks/` on master in November 2025 (`care-home`, `client-server`, `human-uav`, `mars-rover`, `network-virus`, `sensor-network`, `team-formation`, `wlan-mec`) stay unclaimed.
+- Status: submitters set or removed; authors not checked yet.
 
 ### State counts of QVBS 1 that differ from Storm 2.0 (QVBS 1)
 

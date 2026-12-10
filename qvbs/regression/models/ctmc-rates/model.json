@@ -1,0 +1,213 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "ctmc-rates",
+	"name": "Rates of a CTMC",
+	"formalism": "ctmc",
+	"version": 1,
+	"date": "2026-12-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-10",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Claude Opus 5.5"
+		}
+	],
+	"submitter": {
+		"name": "Claude Opus 5.5"
+	},
+	"description": "A component that goes up with rate 3 and down with rate 1.",
+	"notes": "Regression test model (regression/tests.json).",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [],
+	"properties": [
+		{
+			"name": "up_long_run",
+			"type": "steady-state-prob",
+			"description": "The long-run fraction of time that the component is up."
+		},
+		{
+			"name": "time_to_up",
+			"type": "exp-time",
+			"description": "The expected time until the component is up."
+		}
+	],
+	"files": [
+		{
+			"file": "ctmc-rates.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"up_long_run",
+				"time_to_up"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"ctmc-rates.prism",
+					"ctmc-rates.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism ctmc-rates.prism --prop ctmc-rates.props --tojani ctmc-rates.jani --prismcompat",
+				"inputs": [
+					"ctmc-rates.prism",
+					"ctmc-rates.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		},
+		{
+			"file": "ctmc-rates.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"time_to_up",
+				"up_long_run"
+			],
+			"property-files": [
+				{
+					"file": "ctmc-rates.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {},
+			"derived-from": "ctmc-rates.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani ctmc-rates.jani --exact --buildfull --exportbuild ctmc-rates.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb ctmc-rates.umb --exact --prop ctmc-rates.props",
+				"inputs": [
+					"ctmc-rates.jani",
+					"ctmc-rates.props"
+				],
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back with the PRISM property file ctmc-rates.props: same numbers of states and branches as the characteristics, and the same exact values as the reference results for time_to_up, up_long_run."
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "ctmc-rates",
+			"parameters": {},
+			"files": [
+				"ctmc-rates.jani",
+				"ctmc-rates.umb"
+			],
+			"reference-results": [
+				{
+					"property": "up_long_run",
+					"value": {
+						"num": "3",
+						"den": "4",
+						"approx": 0.75
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani ctmc-rates.jani --janiproperty up_long_run --exact --timemem"
+					},
+					"date": "2026-12-10",
+					"run": "results/Storm.exact.ctmc-rates.up_long_run.2026-12-10.json",
+					"note": "compute_references.py"
+				},
+				{
+					"property": "time_to_up",
+					"value": {
+						"num": "1",
+						"den": "3",
+						"approx": 0.3333333333333333
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani ctmc-rates.jani --janiproperty time_to_up --exact --timemem"
+					},
+					"date": "2026-12-10",
+					"run": "results/Storm.exact.ctmc-rates.time_to_up.2026-12-10.json",
+					"note": "compute_references.py"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-10",
+					"note": "compute_characteristics.py",
+					"states": 2,
+					"branches": 2,
+					"mean-branching": 1.0,
+					"initial-states": 1,
+					"rewards": 1,
+					"reward-ranges": [
+						{
+							"name": "time",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
+					"max-branching": 1,
+					"min-nonzero-probability": 1.0,
+					"distinct-probabilities": 1,
+					"mean-branching-entropy": 0.0,
+					"max-branching-entropy": 0.0,
+					"max-self-loop-probability": 0.0,
+					"rate-ratio": 3.0,
+					"sccs": 1,
+					"max-scc-size": 2,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
+					"bsccs": 1,
+					"nontrivial-bsccs": 1,
+					"relaxation-time": 1.5,
+					"mixing-time": 13,
+					"bfs-depth": 1,
+					"mean-distance": 0.5
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.exact.ctmc-rates.up_long_run.2026-12-10.json",
+			"instance": "ctmc-rates"
+		},
+		{
+			"file": "results/Storm.exact.ctmc-rates.time_to_up.2026-12-10.json",
+			"instance": "ctmc-rates"
+		}
+	]
+}

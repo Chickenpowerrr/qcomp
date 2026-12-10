@@ -24,6 +24,8 @@ const STAT_FIELDS = [
 	{ key: "observations", label: "Observations", group: "Size", types: ["pomdp"], desc: "Number of observations" },
 	{ key: "max-observation-size", label: "Largest observation", group: "Size", types: ["pomdp"], desc: "Largest number of states that share an observation" },
 	{ key: "players", label: "Players", group: "Size", types: ["tsg"], desc: "Number of players" },
+	{ key: "clocks", label: "Clocks", group: "Size", types: ["pta"], desc: "Clock variables of the PTA itself, read from its JANI file (the other characteristics are those of its digital-clocks MDP)" },
+	{ key: "max-clock-constant", label: "Max. clock constant", group: "Size", types: ["pta"], desc: "Largest constant a clock is compared with in this instance, read from the PTA's JANI file; not given when a clock is compared with an expression over state variables. In the digital-clocks MDP a clock takes the integer values from 0 to this + 1, so the state space grows with it" },
 	{ key: "parameters", label: "Parameters", group: "Size", types: ["pdtmc", "pmdp"], desc: "Parameters occurring in the built model" },
 	{ key: "parametric-branches", label: "Parametric branches", group: "Size", types: ["pdtmc", "pmdp"], desc: "Branches whose probability depends on a parameter" },
 	{ key: "sccs", label: "SCCs", group: "Components", desc: "Strongly connected components of the state graph" },

@@ -60,7 +60,7 @@ import sys
 import threading
 from fractions import Fraction
 
-from qvbs_common import (QVBS_ROOT, REPORTS_DIR, MEDALS, load_json, write_json, write_report, model_ids, constant_string,
+from qvbs_common import (QVBS_ROOT, REPORTS_DIR, MEDALS, model_dir, report_path, add_collection_option, use_collection, load_json, write_json, write_report, model_ids, constant_string,
 	known_states, local_files, medal_of, values_agree, best_result, run_in_docker, docker, add_resource_options, setup_resources,
 	measured_text, memory_bytes, error_line, sound_interval, is_probability)
 import build_catalogue
@@ -93,7 +93,9 @@ UNSUPPORTED = {
 UNSUPPORTED_REQUIRES = {"jani:nondet-selection"}  # JANI extensions Storm cannot read: files that need them are not used
 SYLVAN_SHARE = 0.75  # of --memory for Sylvan's tables; the rest is for Storm itself
 SOUND_PRECISION = {"absolute": 1e-6}
-FAILURES = os.path.join(REPORTS_DIR, "references-failures.json")
+def failures_path():
+	"""reports/references-failures.json (regression-references-failures.json for the regression tests)."""
+	return report_path("references-failures.json")
 
 
 # ---------------------------------------------------------------- Storm's output
@@ -244,7 +246,7 @@ def run_name(model, inst, jani, variant, props, date):
 		stem, base = jani[:-len(".jani")], entry["derived-from"][:-len(".jani")]
 		parts.append(stem[len(base) + 1:] if stem.startswith(base + ".") else stem)
 	base = ".".join(parts + [values, "-".join(re.sub(r"[^A-Za-z0-9_-]", "_", p) for p in props), date])
-	results = os.path.join(QVBS_ROOT, "models", model["id"], "results")
+	results = os.path.join(model_dir(model["id"]), "results")
 	name, i = base, 1
 	while os.path.exists(os.path.join(results, name + ".json")):
 		i += 1
@@ -397,6 +399,7 @@ def main(argv=None):
 		"Sylvan) instead of explicit state spaces: DTMCs and MDPs, no multi-objective queries, no state limit unless "
 		"--max-states is given")
 	add_resource_options(ap, jobs=4, timeout=3600, memory="16g", image=IMAGE)
+	add_collection_option(ap)
 	ap.add_argument("--max-states", type=float, help="skip instances known to be larger (default 1e8; none with --symbolic)")
 	ap.add_argument("--older-than", metavar="YYYY-MM-DD", type=date_arg, help="redo properties whose result of this "
 		"script or failure is dated before this day; rerun the same command to resume an interrupted run")
@@ -404,19 +407,20 @@ def main(argv=None):
 	ap.add_argument("--submitter", help='for the run files, e.g. "Name <email>" (default: user.name <user.email> from Git)')
 	ap.add_argument("--dry-run", action="store_true")
 	args = ap.parse_args(argv)
+	use_collection(args.collection)
 	args.variant = "sound" if args.sound else "exact-dd" if args.symbolic else "exact"
 	if args.max_states is None and not args.symbolic:
 		args.max_states = 1e8
 	args.instance_set = set(filter(None, args.instances.split(",")))
 	args.property_set = set(filter(None, args.properties.split(",")))
 	want_models = set(filter(None, args.models.split(",")))
-	failures = load_json(FAILURES) if os.path.exists(FAILURES) else {}
+	failures = load_json(failures_path()) if os.path.exists(failures_path()) else {}
 	today = datetime.date.today().isoformat()
 
 	models, jobs = {}, []
 	for mid in model_ids(QVBS_ROOT):
 		if not want_models or mid in want_models:
-			models[mid] = load_json(os.path.join(QVBS_ROOT, "models", mid, "model.json"))
+			models[mid] = load_json(os.path.join(model_dir(mid), "model.json"))
 			jobs += [(mid,) + job for job in jobs_of(models[mid], args, failures)]
 	jobs.sort(key=lambda j: known_states(j[1]) or float("inf"))  # small instances first
 	print("%d Storm runs (%d properties, %s) with %s, %d at a time, %d s each" % (len(jobs), sum(len(j[3]) for j in jobs),
@@ -437,7 +441,7 @@ def main(argv=None):
 
 	def work(job):
 		mid, inst, jani, props = job
-		mdir = os.path.join(QVBS_ROOT, "models", mid)
+		mdir = model_dir(mid)
 		consts = constant_string(models[mid], inst)
 		unpack, storm_file = "", jani
 		if jani.endswith(".gz"):  # Storm reads no compressed JANI: unpack it in the container first
@@ -480,7 +484,7 @@ def main(argv=None):
 			for q, error in errors.items():
 				bucket["%s:%s" % (inst["id"], q)] = {"error": error[:300], "file": jani, "timeout": args.timeout,
 					"memory": args.memory, "date": today}
-			write_json(FAILURES, {v: dict(sorted(b.items())) for v, b in sorted(failures.items())})
+			write_json(failures_path(), {v: dict(sorted(b.items())) for v, b in sorted(failures.items())})
 			outcome = "; ".join(["computed %s" % short(values[q]) if q in values else errors[q][:140] for q in props])
 			print("[%d/%d] %s %s (%s): %s%s" % (done[0], len(jobs), inst["id"], ", ".join(props), jani, outcome,
 				"; " + measured_text(p) if p is not None and measured_text(p) else ""), flush=True)
@@ -490,7 +494,7 @@ def main(argv=None):
 
 	report(args, failures, disagreements, computed[0], len(jobs))
 	build_catalogue.main([])
-	print("done; see reports/references-report.md")
+	print("done; see %s" % os.path.relpath(report_path("references-report.md"), QVBS_ROOT))
 	return 0
 
 

@@ -1,0 +1,1385 @@
+{
+	"qvbs-schema": "regression-catalogue/1",
+	"qvbs-version": "2.0.0-dev",
+	"kinds": [
+		{
+			"id": "challenge",
+			"name": "Challenge",
+			"description": "What makes the model interesting or hard for tools."
+		}
+	],
+	"groups": [
+		{
+			"id": "challenge:adversarial-value-iteration",
+			"kind": "challenge",
+			"name": "Adversarial for value iteration",
+			"parent": "challenge:hard-for-value-iteration"
+		},
+		{
+			"id": "challenge:hard-for-value-iteration",
+			"kind": "challenge",
+			"name": "Hard for value iteration",
+			"description": "Value iteration converges slowly or stops too early: chosen or noted as hard for (sound) value iteration."
+		},
+		{
+			"id": "challenge:end-component-fixed-points",
+			"kind": "challenge",
+			"name": "End components",
+			"description": "Sets of states of an MDP that a scheduler can stay in forever. Value iteration has several fixed points in them, and converges to the wrong one unless they are detected and handled, e.g. by collapsing them."
+		},
+		{
+			"id": "challenge:infinite-expected-rewards",
+			"kind": "challenge",
+			"name": "Infinite expected rewards",
+			"description": "The expected reward to reach a goal is ∞ when the goal is not reached almost surely."
+		},
+		{
+			"id": "challenge:numerical-precision",
+			"kind": "challenge",
+			"name": "Numerical precision",
+			"description": "Values that floating-point arithmetic or the stopping criterion of an iterative method get wrong."
+		},
+		{
+			"id": "challenge:step-bounded",
+			"kind": "challenge",
+			"name": "Step-bounded properties",
+			"description": "Properties with a bound on the number of steps."
+		},
+		{
+			"id": "challenge:continuous-time",
+			"kind": "challenge",
+			"name": "Continuous time",
+			"description": "CTMCs, whose exit rates determine how long each state is occupied."
+		},
+		{
+			"id": "challenge:long-run-averages",
+			"kind": "challenge",
+			"name": "Long-run averages",
+			"description": "The long-run fraction of time spent in some states."
+		}
+	],
+	"tests": [
+		{
+			"id": "zero-reward-ec-min",
+			"name": "Minimal expected cost with a zero-cost end component",
+			"checks": "The minimal expected cost to reach the goal is 1: the goal can only be reached by paying 1. Moving back and forth costs nothing, but a scheduler that does so forever never reaches the goal. Value iteration from 0 stays at 0 in this end component, which is the least fixed point.",
+			"submitter": {
+				"name": "Claude Opus 5.5"
+			},
+			"challenges": [
+				"challenge:end-component-fixed-points"
+			],
+			"collection": "regression",
+			"model": "zero-reward-ec",
+			"model-authors": [
+				{
+					"name": "Claude Opus 5.5"
+				}
+			],
+			"model-submitter": {
+				"name": "Claude Opus 5.5"
+			},
+			"instance": "zero-reward-ec",
+			"formalism": "mdp",
+			"parameters": {},
+			"original": "PRISM",
+			"states": 3,
+			"property": {
+				"name": "cost_min",
+				"type": "exp-reward",
+				"description": "The minimal expected cost to reach the goal.",
+				"shape": {
+					"measure": "expectation",
+					"horizon": "reach",
+					"opt": "min",
+					"query": "value",
+					"source": "jani"
+				}
+			},
+			"expected": {
+				"value": 1,
+				"medal": "gold",
+				"method": "exact",
+				"tool": "Storm"
+			},
+			"files": [
+				{
+					"path": "regression/models/zero-reward-ec/zero-reward-ec.jani",
+					"size": 8072,
+					"format": "jani",
+					"requires": [
+						"jani",
+						"jani:derived-operators"
+					],
+					"properties": [
+						"cost_min",
+						"cost_max",
+						"goal_min"
+					]
+				},
+				{
+					"path": "regression/models/zero-reward-ec/zero-reward-ec.umb",
+					"size": 812,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [
+						"cost_max",
+						"cost_min",
+						"goal_min"
+					],
+					"property-files": [
+						{
+							"path": "regression/models/zero-reward-ec/zero-reward-ec.props",
+							"language": "prism"
+						}
+					]
+				}
+			],
+			"pitfalls": [
+				{
+					"value": 0,
+					"cause": "Value iteration from 0 without handling the end component of states 0 and 1, whose actions have cost 0."
+				}
+			],
+			"semantics": "A scheduler that reaches the goal with probability less than 1 has expected reward ∞, as in PRISM and Storm.",
+			"added": "2026-12-10",
+			"graph": {
+				"path": "regression/graphs/zero-reward-ec.json",
+				"states": 3
+			}
+		},
+		{
+			"id": "zero-reward-ec-max",
+			"name": "Maximal expected cost when the goal can be avoided",
+			"checks": "A scheduler can move back and forth forever and never reach the goal, so the maximal expected cost to reach it is ∞.",
+			"submitter": {
+				"name": "Claude Opus 5.5"
+			},
+			"challenges": [
+				"challenge:infinite-expected-rewards"
+			],
+			"collection": "regression",
+			"model": "zero-reward-ec",
+			"model-authors": [
+				{
+					"name": "Claude Opus 5.5"
+				}
+			],
+			"model-submitter": {
+				"name": "Claude Opus 5.5"
+			},
+			"instance": "zero-reward-ec",
+			"formalism": "mdp",
+			"parameters": {},
+			"original": "PRISM",
+			"states": 3,
+			"property": {
+				"name": "cost_max",
+				"type": "exp-reward",
+				"description": "The maximal expected cost to reach the goal.",
+				"shape": {
+					"measure": "expectation",
+					"horizon": "reach",
+					"opt": "max",
+					"query": "value",
+					"source": "jani"
+				}
+			},
+			"expected": {
+				"value": "∞",
+				"medal": "gold",
+				"method": "exact",
+				"tool": "Storm"
+			},
+			"files": [
+				{
+					"path": "regression/models/zero-reward-ec/zero-reward-ec.jani",
+					"size": 8072,
+					"format": "jani",
+					"requires": [
+						"jani",
+						"jani:derived-operators"
+					],
+					"properties": [
+						"cost_min",
+						"cost_max",
+						"goal_min"
+					]
+				},
+				{
+					"path": "regression/models/zero-reward-ec/zero-reward-ec.umb",
+					"size": 812,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [
+						"cost_max",
+						"cost_min",
+						"goal_min"
+					],
+					"property-files": [
+						{
+							"path": "regression/models/zero-reward-ec/zero-reward-ec.props",
+							"language": "prism"
+						}
+					]
+				}
+			],
+			"pitfalls": [
+				{
+					"value": 1,
+					"cause": "Only schedulers that reach the goal almost surely are considered."
+				}
+			],
+			"semantics": "A scheduler that reaches the goal with probability less than 1 has expected reward ∞, as in PRISM and Storm.",
+			"added": "2026-12-10",
+			"graph": {
+				"path": "regression/graphs/zero-reward-ec.json",
+				"states": 3
+			}
+		},
+		{
+			"id": "ec-collapse-max",
+			"name": "Maximal reachability probability with an end component",
+			"checks": "The maximal probability to reach the goal is 1/2: move to state 0 if needed, and try there. Value iteration from above, as in interval iteration, keeps the upper bound 1 in the end component of states 0 and 1, so the bounds never meet unless the end component is collapsed.",
+			"submitter": {
+				"name": "Claude Opus 5.5"
+			},
+			"challenges": [
+				"challenge:end-component-fixed-points"
+			],
+			"collection": "regression",
+			"model": "ec-collapse",
+			"model-authors": [
+				{
+					"name": "Claude Opus 5.5"
+				}
+			],
+			"model-submitter": {
+				"name": "Claude Opus 5.5"
+			},
+			"instance": "ec-collapse",
+			"formalism": "mdp",
+			"parameters": {},
+			"original": "PRISM",
+			"states": 4,
+			"property": {
+				"name": "goal_max",
+				"type": "prob-reach",
+				"description": "The maximal probability to reach the goal.",
+				"shape": {
+					"measure": "probability",
+					"opt": "max",
+					"query": "value",
+					"source": "jani"
+				}
+			},
+			"expected": {
+				"value": {
+					"num": "1",
+					"den": "2",
+					"approx": 0.5
+				},
+				"medal": "gold",
+				"method": "exact",
+				"tool": "Storm"
+			},
+			"files": [
+				{
+					"path": "regression/models/ec-collapse/ec-collapse.jani",
+					"size": 9164,
+					"format": "jani",
+					"requires": [
+						"jani",
+						"jani:derived-operators"
+					],
+					"properties": [
+						"goal_max",
+						"goal_min"
+					]
+				},
+				{
+					"path": "regression/models/ec-collapse/ec-collapse.umb",
+					"size": 744,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [
+						"goal_max",
+						"goal_min"
+					],
+					"property-files": [
+						{
+							"path": "regression/models/ec-collapse/ec-collapse.props",
+							"language": "prism"
+						}
+					]
+				}
+			],
+			"pitfalls": [
+				{
+					"value": 1,
+					"cause": "The upper bound of interval iteration (value iteration from 1) in an end component that was not collapsed."
+				}
+			],
+			"added": "2026-12-10",
+			"graph": {
+				"path": "regression/graphs/ec-collapse.json",
+				"states": 4
+			}
+		},
+		{
+			"id": "ec-collapse-min",
+			"name": "Minimal reachability probability with an end component",
+			"checks": "The minimal probability to reach the goal is 0: a scheduler can move back and forth forever.",
+			"submitter": {
+				"name": "Claude Opus 5.5"
+			},
+			"challenges": [
+				"challenge:end-component-fixed-points"
+			],
+			"collection": "regression",
+			"model": "ec-collapse",
+			"model-authors": [
+				{
+					"name": "Claude Opus 5.5"
+				}
+			],
+			"model-submitter": {
+				"name": "Claude Opus 5.5"
+			},
+			"instance": "ec-collapse",
+			"formalism": "mdp",
+			"parameters": {},
+			"original": "PRISM",
+			"states": 4,
+			"property": {
+				"name": "goal_min",
+				"type": "prob-reach",
+				"description": "The minimal probability to reach the goal.",
+				"shape": {
+					"measure": "probability",
+					"opt": "min",
+					"query": "value",
+					"source": "jani"
+				}
+			},
+			"expected": {
+				"value": 0,
+				"medal": "gold",
+				"method": "exact",
+				"tool": "Storm"
+			},
+			"files": [
+				{
+					"path": "regression/models/ec-collapse/ec-collapse.jani",
+					"size": 9164,
+					"format": "jani",
+					"requires": [
+						"jani",
+						"jani:derived-operators"
+					],
+					"properties": [
+						"goal_max",
+						"goal_min"
+					]
+				},
+				{
+					"path": "regression/models/ec-collapse/ec-collapse.umb",
+					"size": 744,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [
+						"goal_max",
+						"goal_min"
+					],
+					"property-files": [
+						{
+							"path": "regression/models/ec-collapse/ec-collapse.props",
+							"language": "prism"
+						}
+					]
+				}
+			],
+			"pitfalls": [
+				{
+					"value": {
+						"num": "1",
+						"den": "4"
+					},
+					"cause": "Only schedulers that eventually leave the end component are considered: the best of them tries in state 1."
+				}
+			],
+			"added": "2026-12-10",
+			"graph": {
+				"path": "regression/graphs/ec-collapse.json",
+				"states": 4
+			}
+		},
+		{
+			"id": "step-bound-3",
+			"name": "Reachability within 3 steps",
+			"checks": "Each step reaches the goal with probability 1/2, so the probability to reach it within 3 steps is 1 - (1/2)^3 = 7/8.",
+			"submitter": {
+				"name": "Claude Opus 5.5"
+			},
+			"challenges": [
+				"challenge:step-bounded"
+			],
+			"collection": "regression",
+			"model": "step-bound",
+			"model-authors": [
+				{
+					"name": "Claude Opus 5.5"
+				}
+			],
+			"model-submitter": {
+				"name": "Claude Opus 5.5"
+			},
+			"instance": "step-bound",
+			"formalism": "dtmc",
+			"parameters": {},
+			"original": "PRISM",
+			"states": 2,
+			"property": {
+				"name": "goal_within_3",
+				"type": "prob-reach-step-bounded",
+				"description": "The probability to reach the goal within 3 steps.",
+				"shape": {
+					"measure": "probability",
+					"bounds": [
+						"step"
+					],
+					"query": "value",
+					"source": "jani"
+				}
+			},
+			"expected": {
+				"value": {
+					"num": "7",
+					"den": "8",
+					"approx": 0.875
+				},
+				"medal": "gold",
+				"method": "exact",
+				"tool": "Storm"
+			},
+			"files": [
+				{
+					"path": "regression/models/step-bound/step-bound.jani",
+					"size": 4558,
+					"format": "jani",
+					"requires": [
+						"jani",
+						"jani:derived-operators"
+					],
+					"properties": [
+						"goal_within_3"
+					]
+				},
+				{
+					"path": "regression/models/step-bound/step-bound.umb",
+					"size": 700,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [
+						"goal_within_3"
+					],
+					"property-files": [
+						{
+							"path": "regression/models/step-bound/step-bound.props",
+							"language": "prism"
+						}
+					]
+				}
+			],
+			"pitfalls": [
+				{
+					"value": {
+						"num": "3",
+						"den": "4"
+					},
+					"cause": "One step too few: the bound ≤ 3 treated as < 3."
+				},
+				{
+					"value": {
+						"num": "15",
+						"den": "16"
+					},
+					"cause": "One step too many."
+				}
+			],
+			"added": "2026-12-10",
+			"graph": {
+				"path": "regression/graphs/step-bound.json",
+				"states": 2
+			}
+		},
+		{
+			"id": "infinite-reward",
+			"name": "Expected reward of a goal reached with probability 1/2",
+			"checks": "The goal is reached with probability 1/2 only, so the expected reward to reach it is ∞.",
+			"submitter": {
+				"name": "Claude Opus 5.5"
+			},
+			"challenges": [
+				"challenge:infinite-expected-rewards"
+			],
+			"collection": "regression",
+			"model": "infinite-reward",
+			"model-authors": [
+				{
+					"name": "Claude Opus 5.5"
+				}
+			],
+			"model-submitter": {
+				"name": "Claude Opus 5.5"
+			},
+			"instance": "infinite-reward",
+			"formalism": "dtmc",
+			"parameters": {},
+			"original": "PRISM",
+			"states": 3,
+			"property": {
+				"name": "steps_to_goal",
+				"type": "exp-reward",
+				"description": "The expected reward until the goal is reached.",
+				"shape": {
+					"measure": "expectation",
+					"horizon": "reach",
+					"query": "value",
+					"source": "jani"
+				}
+			},
+			"expected": {
+				"value": "∞",
+				"medal": "gold",
+				"method": "exact",
+				"tool": "Storm"
+			},
+			"files": [
+				{
+					"path": "regression/models/infinite-reward/infinite-reward.jani",
+					"size": 5160,
+					"format": "jani",
+					"requires": [
+						"jani",
+						"jani:derived-operators",
+						"jani:state-exit-rewards"
+					],
+					"properties": [
+						"steps_to_goal"
+					]
+				},
+				{
+					"path": "regression/models/infinite-reward/infinite-reward.umb",
+					"size": 788,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [
+						"steps_to_goal"
+					],
+					"property-files": [
+						{
+							"path": "regression/models/infinite-reward/infinite-reward.props",
+							"language": "prism"
+						}
+					]
+				}
+			],
+			"pitfalls": [
+				{
+					"value": 1,
+					"cause": "The paths that never reach the goal are left out, or the expectation is conditioned on reaching the goal."
+				}
+			],
+			"semantics": "The expected reward to reach a goal is ∞ if the goal is reached with probability less than 1, as in PRISM and Storm.",
+			"added": "2026-12-10",
+			"graph": {
+				"path": "regression/graphs/infinite-reward.json",
+				"states": 3
+			}
+		},
+		{
+			"id": "ctmc-steady-state",
+			"name": "Long-run probability of a CTMC",
+			"checks": "The component goes up with rate 3 and down with rate 1, so it is up 3/4 of the time. The embedded DTMC alternates between the two states and spends half of its steps in each.",
+			"submitter": {
+				"name": "Claude Opus 5.5"
+			},
+			"challenges": [
+				"challenge:continuous-time"
+			],
+			"collection": "regression",
+			"model": "ctmc-rates",
+			"model-authors": [
+				{
+					"name": "Claude Opus 5.5"
+				}
+			],
+			"model-submitter": {
+				"name": "Claude Opus 5.5"
+			},
+			"instance": "ctmc-rates",
+			"formalism": "ctmc",
+			"parameters": {},
+			"original": "PRISM",
+			"states": 2,
+			"property": {
+				"name": "up_long_run",
+				"type": "steady-state-prob",
+				"description": "The long-run fraction of time that the component is up.",
+				"shape": {
+					"measure": "long-run",
+					"query": "value",
+					"source": "jani"
+				}
+			},
+			"expected": {
+				"value": {
+					"num": "3",
+					"den": "4",
+					"approx": 0.75
+				},
+				"medal": "gold",
+				"method": "exact",
+				"tool": "Storm"
+			},
+			"files": [
+				{
+					"path": "regression/models/ctmc-rates/ctmc-rates.jani",
+					"size": 4874,
+					"format": "jani",
+					"requires": [
+						"jani",
+						"jani:derived-operators"
+					],
+					"properties": [
+						"up_long_run",
+						"time_to_up"
+					]
+				},
+				{
+					"path": "regression/models/ctmc-rates/ctmc-rates.umb",
+					"size": 800,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [
+						"time_to_up",
+						"up_long_run"
+					],
+					"property-files": [
+						{
+							"path": "regression/models/ctmc-rates/ctmc-rates.props",
+							"language": "prism"
+						}
+					]
+				}
+			],
+			"pitfalls": [
+				{
+					"value": {
+						"num": "1",
+						"den": "2"
+					},
+					"cause": "The long-run average of the embedded DTMC, which ignores the exit rates."
+				}
+			],
+			"added": "2026-12-10",
+			"graph": {
+				"path": "regression/graphs/ctmc-rates.json",
+				"states": 2
+			}
+		},
+		{
+			"id": "ctmc-expected-time",
+			"name": "Expected time of a CTMC",
+			"checks": "The component goes up with rate 3, so it takes 1/3 time units on average. The reward is a state reward of 1, which a CTMC earns per time unit.",
+			"submitter": {
+				"name": "Claude Opus 5.5"
+			},
+			"challenges": [
+				"challenge:continuous-time"
+			],
+			"collection": "regression",
+			"model": "ctmc-rates",
+			"model-authors": [
+				{
+					"name": "Claude Opus 5.5"
+				}
+			],
+			"model-submitter": {
+				"name": "Claude Opus 5.5"
+			},
+			"instance": "ctmc-rates",
+			"formalism": "ctmc",
+			"parameters": {},
+			"original": "PRISM",
+			"states": 2,
+			"property": {
+				"name": "time_to_up",
+				"type": "exp-time",
+				"description": "The expected time until the component is up.",
+				"shape": {
+					"measure": "expectation",
+					"horizon": "reach",
+					"query": "value",
+					"source": "jani"
+				}
+			},
+			"expected": {
+				"value": {
+					"num": "1",
+					"den": "3",
+					"approx": 0.3333333333333333
+				},
+				"medal": "gold",
+				"method": "exact",
+				"tool": "Storm"
+			},
+			"files": [
+				{
+					"path": "regression/models/ctmc-rates/ctmc-rates.jani",
+					"size": 4874,
+					"format": "jani",
+					"requires": [
+						"jani",
+						"jani:derived-operators"
+					],
+					"properties": [
+						"up_long_run",
+						"time_to_up"
+					]
+				},
+				{
+					"path": "regression/models/ctmc-rates/ctmc-rates.umb",
+					"size": 800,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [
+						"time_to_up",
+						"up_long_run"
+					],
+					"property-files": [
+						{
+							"path": "regression/models/ctmc-rates/ctmc-rates.props",
+							"language": "prism"
+						}
+					]
+				}
+			],
+			"pitfalls": [
+				{
+					"value": 1,
+					"cause": "The state reward is earned per step of the embedded DTMC instead of per time unit."
+				}
+			],
+			"added": "2026-12-10",
+			"graph": {
+				"path": "regression/graphs/ctmc-rates.json",
+				"states": 2
+			}
+		},
+		{
+			"id": "several-bsccs",
+			"name": "Long-run average over two BSCCs, one periodic",
+			"checks": "The two alternating states are reached with probability 2/3 and each takes half of the time there, so the long-run fraction of time in the first is 2/3 · 1/2 = 1/3. The probability of being in that state after n steps alternates between 0 and 2/3 and does not converge, so iterating the transient distribution never stops.",
+			"submitter": {
+				"name": "Claude Opus 5.5"
+			},
+			"challenges": [
+				"challenge:long-run-averages"
+			],
+			"collection": "regression",
+			"model": "several-bsccs",
+			"model-authors": [
+				{
+					"name": "Claude Opus 5.5"
+				}
+			],
+			"model-submitter": {
+				"name": "Claude Opus 5.5"
+			},
+			"instance": "several-bsccs",
+			"formalism": "dtmc",
+			"parameters": {},
+			"original": "PRISM",
+			"states": 4,
+			"property": {
+				"name": "b_long_run",
+				"type": "steady-state-prob",
+				"description": "The long-run fraction of time in the first of the two alternating states.",
+				"shape": {
+					"measure": "long-run",
+					"query": "value",
+					"source": "jani"
+				}
+			},
+			"expected": {
+				"value": {
+					"num": "1",
+					"den": "3",
+					"approx": 0.3333333333333333
+				},
+				"medal": "gold",
+				"method": "exact",
+				"tool": "Storm"
+			},
+			"files": [
+				{
+					"path": "regression/models/several-bsccs/several-bsccs.jani",
+					"size": 5863,
+					"format": "jani",
+					"requires": [
+						"jani",
+						"jani:derived-operators"
+					],
+					"properties": [
+						"b_long_run"
+					]
+				},
+				{
+					"path": "regression/models/several-bsccs/several-bsccs.umb",
+					"size": 700,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [
+						"b_long_run"
+					],
+					"property-files": [
+						{
+							"path": "regression/models/several-bsccs/several-bsccs.props",
+							"language": "prism"
+						}
+					]
+				}
+			],
+			"pitfalls": [
+				{
+					"value": {
+						"num": "1",
+						"den": "2"
+					},
+					"cause": "The long-run average within the BSCC, not weighted by the probability of reaching it."
+				}
+			],
+			"semantics": "The long-run average fraction of time (the Cesàro limit, S in PRISM), which exists also for periodic chains.",
+			"added": "2026-12-10",
+			"graph": {
+				"path": "regression/graphs/several-bsccs.json",
+				"states": 4
+			}
+		},
+		{
+			"id": "underflow-1100",
+			"name": "Probability below the smallest double",
+			"checks": "The goal is reached with probability 2^-1100, about 7.4e-332: positive, but below the smallest positive double.",
+			"submitter": {
+				"name": "Claude Opus 5.5"
+			},
+			"challenges": [
+				"challenge:numerical-precision"
+			],
+			"collection": "regression",
+			"model": "underflow",
+			"model-authors": [
+				{
+					"name": "Claude Opus 5.5"
+				}
+			],
+			"model-submitter": {
+				"name": "Claude Opus 5.5"
+			},
+			"instance": "underflow.1100",
+			"formalism": "dtmc",
+			"parameters": {
+				"N": 1100
+			},
+			"original": "PRISM",
+			"states": 1102,
+			"open-parameters": {
+				"N": 1100
+			},
+			"property": {
+				"name": "goal",
+				"type": "prob-reach",
+				"description": "The probability to reach the goal.",
+				"shape": {
+					"measure": "probability",
+					"query": "value",
+					"source": "jani"
+				}
+			},
+			"expected": {
+				"value": {
+					"num": "1",
+					"den": "13582985290493858492773514283592667786034938469317445497485196697278130927542418487205392083207560592298578262953847383475038725543234929971155548342800628721885763499406390331782864144164680730766837160526223176512798435772129956553355286032203080380775759732320198985094884004069116123084147875437183658467465148948790552744165376",
+					"approx": 0.0
+				},
+				"medal": "gold",
+				"method": "exact",
+				"tool": "Storm"
+			},
+			"files": [
+				{
+					"path": "regression/models/underflow/underflow.jani",
+					"size": 4983,
+					"format": "jani",
+					"requires": [
+						"jani",
+						"jani:derived-operators"
+					],
+					"properties": [
+						"goal"
+					]
+				},
+				{
+					"path": "regression/models/underflow/underflow.1100.umb",
+					"size": 2256,
+					"format": "umb",
+					"requires": [
+						"umb"
+					],
+					"properties": [
+						"goal"
+					],
+					"property-files": [
+						{
+							"path": "regression/models/underflow/underflow.props",
+							"language": "prism"
+						}
+					]
+				}
+			],
+			"pitfalls": [
+				{
+					"value": 0,
+					"cause": "The probability is computed in double precision, where it underflows to 0."
+				}
+			],
+			"added": "2026-12-10",
+			"graph": {
+				"path": "regression/graphs/underflow.1100.json",
+				"states": 5,
+				"parameters": {
+					"N": 3
+				}
+			}
+		},
+		{
+			"id": "haddad-monmege-vi",
+			"name": "Value iteration stops too early",
+			"checks": "The probability to reach the target is 0.7, but value iteration from 0 converges so slowly that consecutive iterations differ by less than 1e-6 long before that value is reached.",
+			"submitter": {
+				"name": "Claude Opus 5.5"
+			},
+			"challenges": [
+				"challenge:adversarial-value-iteration",
+				"challenge:hard-for-value-iteration"
+			],
+			"collection": "benchmark",
+			"model": "haddad-monmege",
+			"model-authors": [
+				{
+					"name": "Tim Quatmann",
+					"email": "tim.quatmann@cs.rwth-aachen.de"
+				}
+			],
+			"model-submitter": {
+				"name": "Tim Quatmann",
+				"email": "tim.quatmann@cs.rwth-aachen.de"
+			},
+			"instance": "haddad-monmege.20-0.7",
+			"formalism": "dtmc",
+			"parameters": {
+				"N": 20,
+				"p": 0.7
+			},
+			"original": "PRISM",
+			"states": 41,
+			"open-parameters": {
+				"N": 20,
+				"p": 0.7
+			},
+			"property": {
+				"name": "target",
+				"type": "prob-reach",
+				"description": "The probability to reach the target state.",
+				"shape": {
+					"measure": "probability",
+					"query": "value",
+					"source": "jani"
+				}
+			},
+			"expected": {
+				"value": 0.7,
+				"medal": "gold",
+				"method": "exact",
+				"tool": "Storm"
+			},
+			"files": [
+				{
+					"path": "models/haddad-monmege/haddad-monmege.jani",
+					"size": 11393,
+					"format": "jani",
+					"requires": [
+						"jani",
+						"jani:derived-operators"
+					],
+					"properties": [
+						"target",
+						"exp_steps"
+					]
+				}
+			],
+			"pitfalls": [
+				{
+					"value": 0.5000007629,
+					"cause": "Value iteration from 0 that stops when consecutive iterations differ by less than 1e-6 (relative or absolute)."
+				}
+			],
+			"origin": {
+				"description": "The example of Haddad and Monmege that standard value iteration gets wrong.",
+				"url": "https://doi.org/10.1016/j.tcs.2016.12.003"
+			},
+			"added": "2026-12-10",
+			"graph": {
+				"path": "regression/graphs/haddad-monmege.20-0.7.json",
+				"states": 11,
+				"parameters": {
+					"N": 5,
+					"p": 0.7
+				}
+			}
+		}
+	],
+	"models": [
+		{
+			"id": "ctmc-rates",
+			"name": "Rates of a CTMC",
+			"formalism": "ctmc",
+			"version": 1,
+			"date": "2026-12-10",
+			"path": "regression/models/ctmc-rates",
+			"original": "PRISM",
+			"groups": [
+				"language:prism"
+			],
+			"notes": "Regression test model (regression/tests.json).",
+			"parameters": [],
+			"properties": [
+				{
+					"name": "up_long_run",
+					"type": "steady-state-prob",
+					"description": "The long-run fraction of time that the component is up.",
+					"shape": {
+						"measure": "long-run",
+						"query": "value",
+						"source": "jani"
+					}
+				},
+				{
+					"name": "time_to_up",
+					"type": "exp-time",
+					"description": "The expected time until the component is up.",
+					"shape": {
+						"measure": "expectation",
+						"horizon": "reach",
+						"query": "value",
+						"source": "jani"
+					}
+				}
+			],
+			"instances": [
+				"ctmc-rates"
+			],
+			"file-sizes": {
+				"ctmc-rates.jani": 4874,
+				"ctmc-rates.prism": 216,
+				"ctmc-rates.props": 67,
+				"ctmc-rates.umb": 800,
+				"model.json": 5029
+			}
+		},
+		{
+			"id": "ec-collapse",
+			"name": "End component of a maximal reachability probability",
+			"formalism": "mdp",
+			"version": 1,
+			"date": "2026-12-10",
+			"path": "regression/models/ec-collapse",
+			"original": "PRISM",
+			"groups": [
+				"language:prism"
+			],
+			"notes": "Regression test model (regression/tests.json).",
+			"parameters": [],
+			"properties": [
+				{
+					"name": "goal_max",
+					"type": "prob-reach",
+					"description": "The maximal probability to reach the goal.",
+					"shape": {
+						"measure": "probability",
+						"opt": "max",
+						"query": "value",
+						"source": "jani"
+					}
+				},
+				{
+					"name": "goal_min",
+					"type": "prob-reach",
+					"description": "The minimal probability to reach the goal.",
+					"shape": {
+						"measure": "probability",
+						"opt": "min",
+						"query": "value",
+						"source": "jani"
+					}
+				}
+			],
+			"instances": [
+				"ec-collapse"
+			],
+			"file-sizes": {
+				"ec-collapse.jani": 9164,
+				"ec-collapse.prism": 365,
+				"ec-collapse.props": 66,
+				"ec-collapse.umb": 744,
+				"model.json": 5001
+			}
+		},
+		{
+			"id": "infinite-reward",
+			"name": "Expected reward of a goal that is not reached almost surely",
+			"formalism": "dtmc",
+			"version": 1,
+			"date": "2026-12-10",
+			"path": "regression/models/infinite-reward",
+			"original": "PRISM",
+			"groups": [
+				"language:prism"
+			],
+			"notes": "Regression test model (regression/tests.json).",
+			"parameters": [],
+			"properties": [
+				{
+					"name": "steps_to_goal",
+					"type": "exp-reward",
+					"description": "The expected reward until the goal is reached.",
+					"shape": {
+						"measure": "expectation",
+						"horizon": "reach",
+						"query": "value",
+						"source": "jani"
+					}
+				}
+			],
+			"instances": [
+				"infinite-reward"
+			],
+			"file-sizes": {
+				"infinite-reward.jani": 5160,
+				"infinite-reward.prism": 252,
+				"infinite-reward.props": 44,
+				"infinite-reward.umb": 788,
+				"model.json": 4437
+			}
+		},
+		{
+			"id": "several-bsccs",
+			"name": "Long-run average over several BSCCs",
+			"formalism": "dtmc",
+			"version": 1,
+			"date": "2026-12-10",
+			"path": "regression/models/several-bsccs",
+			"original": "PRISM",
+			"groups": [
+				"language:prism"
+			],
+			"notes": "Regression test model (regression/tests.json).",
+			"parameters": [],
+			"properties": [
+				{
+					"name": "b_long_run",
+					"type": "steady-state-prob",
+					"description": "The long-run fraction of time in the first of the two alternating states.",
+					"shape": {
+						"measure": "long-run",
+						"query": "value",
+						"source": "jani"
+					}
+				}
+			],
+			"instances": [
+				"several-bsccs"
+			],
+			"file-sizes": {
+				"model.json": 4266,
+				"several-bsccs.jani": 5863,
+				"several-bsccs.prism": 269,
+				"several-bsccs.props": 27,
+				"several-bsccs.umb": 700
+			}
+		},
+		{
+			"id": "step-bound",
+			"name": "Step-bounded reachability",
+			"formalism": "dtmc",
+			"version": 1,
+			"date": "2026-12-10",
+			"path": "regression/models/step-bound",
+			"original": "PRISM",
+			"groups": [
+				"language:prism"
+			],
+			"notes": "Regression test model (regression/tests.json).",
+			"parameters": [],
+			"properties": [
+				{
+					"name": "goal_within_3",
+					"type": "prob-reach-step-bounded",
+					"description": "The probability to reach the goal within 3 steps.",
+					"shape": {
+						"measure": "probability",
+						"bounds": [
+							"step"
+						],
+						"query": "value",
+						"source": "jani"
+					}
+				}
+			],
+			"instances": [
+				"step-bound"
+			],
+			"file-sizes": {
+				"model.json": 4024,
+				"step-bound.jani": 4558,
+				"step-bound.prism": 183,
+				"step-bound.props": 38,
+				"step-bound.umb": 700
+			}
+		},
+		{
+			"id": "underflow",
+			"name": "Probability below the smallest double",
+			"formalism": "dtmc",
+			"version": 1,
+			"date": "2026-12-10",
+			"path": "regression/models/underflow",
+			"original": "PRISM",
+			"groups": [
+				"language:prism"
+			],
+			"notes": "Regression test model (regression/tests.json).",
+			"parameters": [
+				{
+					"name": "N",
+					"kind": "open",
+					"type": "positive integer",
+					"description": "Number of steps"
+				}
+			],
+			"properties": [
+				{
+					"name": "goal",
+					"type": "prob-reach",
+					"description": "The probability to reach the goal.",
+					"shape": {
+						"measure": "probability",
+						"query": "value",
+						"source": "jani"
+					}
+				}
+			],
+			"instances": [
+				"underflow.1100"
+			],
+			"file-sizes": {
+				"model.json": 4614,
+				"underflow.1100.umb": 2256,
+				"underflow.jani": 4983,
+				"underflow.prism": 263,
+				"underflow.props": 26
+			}
+		},
+		{
+			"id": "zero-reward-ec",
+			"name": "Zero-reward end component",
+			"formalism": "mdp",
+			"version": 1,
+			"date": "2026-12-10",
+			"path": "regression/models/zero-reward-ec",
+			"original": "PRISM",
+			"groups": [
+				"language:prism"
+			],
+			"notes": "Regression test model (regression/tests.json).",
+			"parameters": [],
+			"properties": [
+				{
+					"name": "cost_min",
+					"type": "exp-reward",
+					"description": "The minimal expected cost to reach the goal.",
+					"shape": {
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min",
+						"query": "value",
+						"source": "jani"
+					}
+				},
+				{
+					"name": "cost_max",
+					"type": "exp-reward",
+					"description": "The maximal expected cost to reach the goal.",
+					"shape": {
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "max",
+						"query": "value",
+						"source": "jani"
+					}
+				},
+				{
+					"name": "goal_min",
+					"type": "prob-reach",
+					"description": "The minimal probability to reach the goal.",
+					"shape": {
+						"measure": "probability",
+						"opt": "min",
+						"query": "value",
+						"source": "jani"
+					}
+				}
+			],
+			"instances": [
+				"zero-reward-ec"
+			],
+			"file-sizes": {
+				"model.json": 5959,
+				"zero-reward-ec.jani": 8072,
+				"zero-reward-ec.prism": 315,
+				"zero-reward-ec.props": 115,
+				"zero-reward-ec.umb": 812
+			}
+		}
+	]
+}

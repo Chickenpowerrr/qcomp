@@ -1,0 +1,238 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "zero-reward-ec",
+	"name": "Zero-reward end component",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-12-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-10",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Claude Opus 5.5"
+		}
+	],
+	"submitter": {
+		"name": "Claude Opus 5.5"
+	},
+	"description": "Two states that can move back and forth at no cost, or pay 1 to reach the goal. Moving back and forth forever never reaches the goal: an end component whose actions have reward 0.",
+	"notes": "Regression test model (regression/tests.json).",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [],
+	"properties": [
+		{
+			"name": "cost_min",
+			"type": "exp-reward",
+			"description": "The minimal expected cost to reach the goal."
+		},
+		{
+			"name": "cost_max",
+			"type": "exp-reward",
+			"description": "The maximal expected cost to reach the goal."
+		},
+		{
+			"name": "goal_min",
+			"type": "prob-reach",
+			"description": "The minimal probability to reach the goal."
+		}
+	],
+	"files": [
+		{
+			"file": "zero-reward-ec.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"cost_min",
+				"cost_max",
+				"goal_min"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"zero-reward-ec.prism",
+					"zero-reward-ec.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism zero-reward-ec.prism --prop zero-reward-ec.props --tojani zero-reward-ec.jani",
+				"inputs": [
+					"zero-reward-ec.prism",
+					"zero-reward-ec.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		},
+		{
+			"file": "zero-reward-ec.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"cost_max",
+				"cost_min",
+				"goal_min"
+			],
+			"property-files": [
+				{
+					"file": "zero-reward-ec.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {},
+			"derived-from": "zero-reward-ec.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani zero-reward-ec.jani --exact --buildfull --exportbuild zero-reward-ec.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb zero-reward-ec.umb --exact --prop zero-reward-ec.props",
+				"inputs": [
+					"zero-reward-ec.jani",
+					"zero-reward-ec.props"
+				],
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back with the PRISM property file zero-reward-ec.props: same numbers of states and branches as the characteristics, and the same exact values as the reference results for cost_max, cost_min, goal_min."
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "zero-reward-ec",
+			"parameters": {},
+			"files": [
+				"zero-reward-ec.jani",
+				"zero-reward-ec.umb"
+			],
+			"reference-results": [
+				{
+					"property": "cost_min",
+					"value": 1,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani zero-reward-ec.jani --janiproperty cost_min --exact --timemem"
+					},
+					"date": "2026-12-10",
+					"run": "results/Storm.exact.zero-reward-ec.cost_min.2026-12-10.json",
+					"note": "compute_references.py"
+				},
+				{
+					"property": "cost_max",
+					"value": "∞",
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani zero-reward-ec.jani --janiproperty cost_max --exact --timemem"
+					},
+					"date": "2026-12-10",
+					"run": "results/Storm.exact.zero-reward-ec.cost_max.2026-12-10.json",
+					"note": "compute_references.py"
+				},
+				{
+					"property": "goal_min",
+					"value": 0,
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani zero-reward-ec.jani --janiproperty goal_min --exact --timemem"
+					},
+					"date": "2026-12-10",
+					"run": "results/Storm.exact.zero-reward-ec.goal_min.2026-12-10.json",
+					"note": "compute_references.py"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-10",
+					"note": "compute_characteristics.py",
+					"states": 3,
+					"choices": 5,
+					"branches": 5,
+					"mean-choices": 1.66667,
+					"mean-branching": 1.0,
+					"initial-states": 1,
+					"rewards": 1,
+					"reward-ranges": [
+						{
+							"name": "cost",
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"min-nonzero-reward": 1.0,
+					"max-reward": 1.0,
+					"reward-ratio": 1.0,
+					"max-branching": 1,
+					"max-choices": 2,
+					"nondeterministic-states": 2,
+					"min-nonzero-probability": 1.0,
+					"distinct-probabilities": 1,
+					"mean-branching-entropy": 0.0,
+					"max-branching-entropy": 0.0,
+					"max-self-loop-probability": 0.0,
+					"sccs": 2,
+					"max-scc-size": 2,
+					"cyclic-sccs": 1,
+					"states-in-cyclic-sccs": 2,
+					"mecs": 2,
+					"max-mec-size": 2,
+					"states-in-mecs": 3,
+					"nontrivial-mecs": 1,
+					"states-in-nontrivial-mecs": 2,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 2,
+					"bfs-depth": 1,
+					"mean-distance": 0.666667
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.exact.zero-reward-ec.cost_min.2026-12-10.json",
+			"instance": "zero-reward-ec"
+		},
+		{
+			"file": "results/Storm.exact.zero-reward-ec.cost_max.2026-12-10.json",
+			"instance": "zero-reward-ec"
+		},
+		{
+			"file": "results/Storm.exact.zero-reward-ec.goal_min.2026-12-10.json",
+			"instance": "zero-reward-ec"
+		}
+	]
+}

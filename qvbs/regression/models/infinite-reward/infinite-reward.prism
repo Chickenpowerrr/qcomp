@@ -1,0 +1,15 @@
+// One step, which reaches the goal or a sink with probability 1/2 each.
+dtmc
+
+module m
+	s : [0..2] init 0; // 1: goal, 2: sink
+
+	[] s=0 -> 1/2:(s'=1) + 1/2:(s'=2);
+	[] s>=1 -> true;
+endmodule
+
+label "goal" = s=1;
+
+rewards "steps"
+	s=0 : 1;
+endrewards

@@ -1346,7 +1346,7 @@ function umbLinks(cinst) {
 		if (f.translation) {
 			const what = translationLabel(f.translation.method, f.translation.formalism);
 			const title = `The ${what} of this instance as a UMB file${typeof f.size === "number" ? ", " + fmtBytes(f.size) : ""}: a translation, not the ${cinst.formalism.toUpperCase()} itself; the model only, without properties`;
-			return ` <a class="jb-open" href="${esc(href)}"${f.path ? " download" : ""} title="${esc(title)}">${esc(f.translation.formalism.toUpperCase())} ⤓</a>`;
+			return ` <a class="jb-open" href="${esc(href)}"${f.path ? " download" : ""} title="${esc(title)}">${esc(f.translation.formalism.toUpperCase())} UMB ⤓</a>`;
 		}
 		const props = (f["property-files"] || []).map(pf => pf.path.split("/").pop()).join(", ");
 		const title = `Explicit-state UMB file of this instance${typeof f.size === "number" ? ", " + fmtBytes(f.size) : ""}${props ? `; the properties are in ${props}` : f.properties.length ? "" : "; the model only, without properties"}`;
@@ -1376,7 +1376,7 @@ function sharedFilesHtml(m, full) {
 	if (umb.length) rows.push(`<div class="mf-row sub">UMB: one explicit-state file per instance (<span class="jb-open-sample">UMB ⤓</span> under Instances)${propFiles.length ? `; properties in ${propFiles.map(pf => `${dlLink(m, pf.file)} <span class="sub">(${esc(pf.language === "prism" ? "PRISM" : pf.language === "modest" ? "Modest" : pf.language)})</span>`).join(", ")}` : ""}</div>`);
 	if (translations.length) {
 		const t = translations[0].translation, what = translationLabel(t.method, t.formalism);
-		rows.push(`<div class="mf-row sub">${what.charAt(0).toUpperCase() + what.slice(1)}s: UMB files of the translation of ${translations.length === n ? "each instance" : `${translations.length} of the ${n} instances`} (<span class="jb-open-sample">${esc(t.formalism.toUpperCase())} ⤓</span> under Instances), the model only; not the ${esc(full.formalism.toUpperCase())} itself, which needs the JANI file</div>`);
+		rows.push(`<div class="mf-row sub">${what.charAt(0).toUpperCase() + what.slice(1)}s: UMB files of the translation of ${translations.length === n ? "each instance" : `${translations.length} of the ${n} instances`} (<span class="jb-open-sample">${esc(t.formalism.toUpperCase())} UMB ⤓</span> under Instances), the model only; not the ${esc(full.formalism.toUpperCase())} itself, which needs the JANI file</div>`);
 	}
 	return `<div class="model-files">${rows.join("")}</div>`;
 }
@@ -1465,10 +1465,15 @@ function structureHtml(m) {
 	const table = characteristicsTableHtml(m._insts);
 	if (!table) return "";
 	const rows = m._insts.map(computedStats).filter(Boolean);
-	const tool = rows[0];
-	const missing = m._insts.length - rows.length;
+	// Entries with only the clocks (read from the JANI file of a timed model) do not say which tool built the state space.
+	const tool = rows.find(r => r.states !== undefined);
+	const missing = m._insts.length - rows.filter(r => r.states !== undefined).length;
+	const clocksOnly = rows.some(r => r.clocks !== undefined) ? " Clocks and the largest clock constant describe the PTA itself and are read from its JANI file; the constant is left out when a clock is compared with an expression over state variables." : "";
+	if (!tool) return `<section class="panel"><h2>Structure</h2>
+		<p class="sub">Only the clocks are known, read from the JANI file; the state space was not analysed. The largest clock constant is left out when a clock is compared with an expression over state variables.</p>
+		${table}</section>`;
 	return `<section class="panel"><h2>Structure</h2>
-		<p class="sub">${tool.translation ? `Of the ${translationLabel(tool.translation)}s of the instances, not of the ${esc(m.formalism.toUpperCase())}s themselves, computed from their UMB files with` : "Computed with"} ${esc(tool.tool)} (${esc(tool.version || "")}, ${esc(tool.date || "")}).${missing ? ` ${missing} instance${missing > 1 ? "s were" : " was"} too large or not supported.` : ""} A dash means the analysis was skipped because the state space is too large.</p>
+		<p class="sub">${tool.translation ? `Of the ${translationLabel(tool.translation)}s of the instances, not of the ${esc(m.formalism.toUpperCase())}s themselves, computed from their UMB files with` : "Computed with"} ${esc(tool.tool)} (${esc(tool.version || "")}, ${esc(tool.date || "")}).${missing ? ` ${missing} instance${missing > 1 ? "s were" : " was"} too large or not supported.` : ""} A dash means the analysis was skipped because the state space is too large.${clocksOnly}</p>
 		${table}</section>`;
 }
 
@@ -1659,7 +1664,11 @@ function statsGridHtml(inst, m) {
 	const comp = all.find(s => s.note === COMPUTED);
 	const others = all.filter(s => s !== comp);
 	let html = `<h3>Characteristics</h3>`;
-	if (comp) {
+	if (comp && comp.states === undefined) {
+		html += `<dl class="stat-group">${STAT_FIELDS.filter(f => comp[f.key] !== undefined).map(f =>
+			`<div title="${esc(f.desc)}"><dt>${esc(f.label)}</dt><dd>${fmtStat(f, comp[f.key])}</dd></div>`).join("")}</dl>
+		<p class="sub">Read from the JANI file. The state space has not been analysed${m.formalism === "pta" ? ": PTAs whose clocks are compared with strict bounds have no digital-clocks MDP, and large ones are still to be computed" : ""}.</p>`;
+	} else if (comp) {
 		html += `<div class="stat-groups">${STAT_GROUPS.map(g => {
 			const fields = STAT_FIELDS.filter(f => f.group === g && comp[f.key] !== undefined);
 			if (!fields.length) return "";
@@ -1747,4 +1756,4 @@ async function init() {
 	route();
 }
 
-init();
+if (!document.getElementById("regression")) init();  // regression.html uses these helpers with site/regression.js

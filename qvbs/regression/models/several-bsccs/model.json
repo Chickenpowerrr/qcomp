@@ -1,0 +1,169 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "several-bsccs",
+	"name": "Long-run average over several BSCCs",
+	"formalism": "dtmc",
+	"version": 1,
+	"date": "2026-12-10",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-10",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Claude Opus 5.5"
+		}
+	],
+	"submitter": {
+		"name": "Claude Opus 5.5"
+	},
+	"description": "From the initial state, a single absorbing state is reached with probability 1/3, and two states that alternate with probability 2/3: two bottom strongly connected components, one of them periodic.",
+	"notes": "Regression test model (regression/tests.json).",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [],
+	"properties": [
+		{
+			"name": "b_long_run",
+			"type": "steady-state-prob",
+			"description": "The long-run fraction of time in the first of the two alternating states."
+		}
+	],
+	"files": [
+		{
+			"file": "several-bsccs.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"b_long_run"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"several-bsccs.prism",
+					"several-bsccs.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism several-bsccs.prism --prop several-bsccs.props --tojani several-bsccs.jani",
+				"inputs": [
+					"several-bsccs.prism",
+					"several-bsccs.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		},
+		{
+			"file": "several-bsccs.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"b_long_run"
+			],
+			"property-files": [
+				{
+					"file": "several-bsccs.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {},
+			"derived-from": "several-bsccs.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani several-bsccs.jani --exact --buildfull --exportbuild several-bsccs.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb several-bsccs.umb --exact --prop several-bsccs.props",
+				"inputs": [
+					"several-bsccs.jani",
+					"several-bsccs.props"
+				],
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back with the PRISM property file several-bsccs.props: same numbers of states and branches as the characteristics, and the same exact values as the reference results for b_long_run."
+			}
+		}
+	],
+	"instances": [
+		{
+			"id": "several-bsccs",
+			"parameters": {},
+			"files": [
+				"several-bsccs.jani",
+				"several-bsccs.umb"
+			],
+			"reference-results": [
+				{
+					"property": "b_long_run",
+					"value": {
+						"num": "1",
+						"den": "3",
+						"approx": 0.3333333333333333
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "2.0.0",
+						"variant": [
+							"exact"
+						],
+						"command": "storm --jani several-bsccs.jani --janiproperty b_long_run --exact --timemem"
+					},
+					"date": "2026-12-10",
+					"run": "results/Storm.exact.several-bsccs.b_long_run.2026-12-10.json",
+					"note": "compute_references.py"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-10",
+					"note": "compute_characteristics.py",
+					"states": 4,
+					"branches": 5,
+					"mean-branching": 1.25,
+					"initial-states": 1,
+					"rewards": 0,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.333333333333,
+					"distinct-probabilities": 3,
+					"mean-branching-entropy": 0.229574,
+					"max-branching-entropy": 0.918296,
+					"max-self-loop-probability": 0.0,
+					"sccs": 3,
+					"max-scc-size": 2,
+					"cyclic-sccs": 0,
+					"states-in-cyclic-sccs": 0,
+					"bsccs": 2,
+					"nontrivial-bsccs": 1,
+					"transient-spectral-radius": 0.0,
+					"relaxation-time": 1.0,
+					"bfs-depth": 2,
+					"mean-distance": 1.0
+				}
+			]
+		}
+	],
+	"runs": [
+		{
+			"file": "results/Storm.exact.several-bsccs.b_long_run.2026-12-10.json",
+			"instance": "several-bsccs"
+		}
+	]
+}

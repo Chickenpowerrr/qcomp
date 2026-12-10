@@ -17,6 +17,7 @@
 			</a>
 			<nav class="site-nav" aria-label="Site">
 				<a href="./">Models</a>
+				<a href="regression.html">Regression tests</a>
 				<a href="tools.html" aria-current="page">For tool authors</a>
 				<a href="contributing.html">Contributing</a>
 				<a href="../benchmarks/index.html">QVBS 1 archive</a>
@@ -43,6 +44,7 @@
 			<a href="#values">Reference values and medals</a>
 			<a href="#ready">Ready-to-run files</a>
 			<a href="#ids">Stable ids, versions and links</a>
+			<a href="#regression">Regression tests</a>
 			<a href="#more">More</a>
 		</nav>
 
@@ -164,6 +166,16 @@ for inst in cat["instances"]:
 			<li>Each model has a <code>version</code> and a version history in its <code>model.json</code>; the catalogue has a <code>qvbs-version</code>. Cite both if your results depend on them.</li>
 			<li>Links: <code>#&lt;model&gt;</code> opens a model page (the same anchors as QVBS 1), <code>#&lt;model&gt;?inst=&lt;instance&gt;</code> opens an instance with its reference results, and <code>?…</code> on the overview keeps filters, e.g. <a href="./?g=suite:qcomp-2020"><code>?g=suite:qcomp-2020</code></a>.</li>
 		</ul>
+
+		<h2 id="regression">Regression tests</h2>
+		<p>
+			Besides the benchmarks, QVBS has small <a href="regression.html">regression tests</a> of correctness: each checks one thing that
+			model checkers are known to get wrong, such as end components, infinite expected rewards or numerical precision, and has an exact
+			expected value. They are in their own file, <a href="regression.json" download><code>regression.json</code></a>
+			(<a href="schema/regression-catalogue.schema.json">schema</a>), never in <code>catalogue.json</code>, so they do not count as
+			benchmarks. Each test lists its files (paths as in the catalogue), parameter values, property and expected value; the
+			<a href="regression.html#run">regression page</a> shows how to run them, and offers all tests with their files as one zip file.
+		</p>
 
 		<h2 id="more">More</h2>
 		<ul>

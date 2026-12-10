@@ -20,6 +20,49 @@ QVBS_ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file
 SCHEMA_DIR = os.path.join(QVBS_ROOT, "schema")
 REPORTS_DIR = os.path.join(QVBS_ROOT, "reports")  # generated reports and failure lists of the scripts
 
+# The collections of models, each in its own folder below the QVBS root (DESIGN.md, "Regression tests"): the benchmark
+# set, and the models of the regression tests, which are kept apart so that they never appear in the benchmark set's
+# catalogue. Model ids are unique over all collections. Scripts that work on one collection at a time (computing
+# characteristics and reference results) select it with use_collection; the others name it where they need it.
+COLLECTIONS = {"benchmark": "models", "regression": "regression/models"}
+_current_collection = ["benchmark"]
+
+
+def use_collection(name):
+	"""Select the collection that model_ids, model_dir and the reports of this script refer to by default."""
+	if name not in COLLECTIONS:
+		raise ValueError("unknown collection %s" % name)
+	_current_collection[0] = name
+
+
+def current_collection():
+	return _current_collection[0]
+
+
+def collection_path(collection=None):
+	"""The folder of a collection's models relative to the QVBS root, with '/', e.g. "regression/models"."""
+	return COLLECTIONS[collection or current_collection()]
+
+
+def models_dir(root=QVBS_ROOT, collection=None):
+	return os.path.join(root, *collection_path(collection).split("/"))
+
+
+def model_dir(mid, root=QVBS_ROOT, collection=None):
+	return os.path.join(models_dir(root, collection), mid)
+
+
+def report_path(name):
+	"""reports/<name> for the benchmark set, reports/regression-<name> for the regression tests."""
+	prefix = "" if current_collection() == "benchmark" else current_collection() + "-"
+	return os.path.join(REPORTS_DIR, prefix + name)
+
+
+def add_collection_option(ap):
+	"""--collection for the scripts that compute results; call use_collection(args.collection) after parsing."""
+	ap.add_argument("--collection", choices=sorted(COLLECTIONS), default="benchmark",
+		help="the models to work on: the benchmark set (default) or the models of the regression tests")
+
 MEDALS = ["platinum", "gold", "silver", "bronze", "none"]  # best first
 
 # Bronze is a modeller's claim (since 2026-12-01; it was a separate "claimed" badge before). Unsound methods get no
@@ -54,9 +97,9 @@ def write_json(path, obj):
 
 
 def write_report(name, lines):
-	"""Write a generated Markdown report to reports/<name>."""
+	"""Write a generated Markdown report to reports/<name> (reports/regression-<name> for the regression tests)."""
 	os.makedirs(REPORTS_DIR, exist_ok=True)
-	with open(os.path.join(REPORTS_DIR, name), "w", encoding="utf-8", newline="\n") as f:
+	with open(report_path(name), "w", encoding="utf-8", newline="\n") as f:
 		f.write("\n".join(lines) + "\n")
 
 
@@ -72,11 +115,12 @@ def read_version(root):
 	return "unversioned"
 
 
-def model_ids(root):
-	models_dir = os.path.join(root, "models")
-	if not os.path.isdir(models_dir):
+def model_ids(root, collection=None):
+	"""The ids of the models of a collection (default: the current one), sorted."""
+	folder = models_dir(root, collection)
+	if not os.path.isdir(folder):
 		return []
-	return sorted(d for d in os.listdir(models_dir) if os.path.isfile(os.path.join(models_dir, d, "model.json")))
+	return sorted(d for d in os.listdir(folder) if os.path.isfile(os.path.join(folder, d, "model.json")))
 
 
 # ---------------------------------------------------------------- instances and their files
@@ -147,7 +191,7 @@ def size_means(stats):
 
 CHARACTERISTIC_GROUPS = {
 	"size": ("states", "choices", "branches", "mean-choices", "mean-branching", "initial-states", "markovian-states", "observations",
-		"max-observation-size", "players", "parameters"),
+		"max-observation-size", "players", "parameters", "clocks", "max-clock-constant"),
 	"rewards": ("rewards", "reward-ranges", "min-nonzero-reward", "max-reward", "reward-ratio"),
 	"branches": ("max-branching", "max-choices", "nondeterministic-states", "parametric-branches",
 		"min-nonzero-probability", "distinct-probabilities", "mean-branching-entropy", "max-branching-entropy",

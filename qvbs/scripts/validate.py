@@ -12,7 +12,9 @@ Exit code 0 if there are no errors (warnings are allowed).
 """
 
 import argparse
+import json
 import os
+from fractions import Fraction
 import re
 import sys
 import urllib.request
@@ -22,7 +24,8 @@ try:
 except ImportError:
 	sys.exit("validate.py needs the 'jsonschema' package: pip install -r qvbs/scripts/requirements.txt")
 
-from qvbs_common import (QVBS_ROOT, load_json, load_schema, dump_json, model_ids, valuation_extends, expand_groups)
+from qvbs_common import (QVBS_ROOT, load_json, load_schema, dump_json, model_ids, model_dir, collection_path, valuation_extends,
+	expand_groups, best_result, medal_of, values_agree, value_as_fraction)
 import build_catalogue
 
 JANI_MODEL_PART_IGNORED = ("properties", "features", "metadata")
@@ -67,7 +70,9 @@ class Checker:
 		self.root, self.deep, self.check_links = root, deep, check_links
 		self.errors, self.warnings = [], []
 		self.requirements = set()  # of all files, for presets.json
-		self.validators = {n: jsonschema.Draft202012Validator(load_schema(n)) for n in ("model", "run", "groups", "catalogue", "presets")}
+		self.validators = {n: jsonschema.Draft202012Validator(load_schema(n)) for n in ("model", "run", "groups", "catalogue", "presets",
+			"regression", "regression-catalogue")}
+		self.models = {}  # id -> (collection, model.json), of both collections
 
 	def error(self, where, msg):
 		self.errors.append("%s: %s" % (where, msg))
@@ -119,12 +124,13 @@ class Checker:
 
 	# ------------------------------------------------------------ models
 
-	def check_model(self, mid, groups_by_id, members):
-		mdir = os.path.join(self.root, "models", mid)
-		where = "models/%s/model.json" % mid
+	def check_model(self, mid, groups_by_id, members, collection="benchmark"):
+		mdir = model_dir(mid, self.root, collection)
+		where = "%s/%s/model.json" % (collection_path(collection), mid)
 		m = load_json(os.path.join(mdir, "model.json"))
 		if not self.schema("model", m, where):
 			return
+		self.models[mid] = (collection, m)
 		if m["id"] != mid:
 			self.error(where, "id '%s' differs from folder name" % m["id"])
 		for g in m["groups"]:
@@ -273,7 +279,9 @@ class Checker:
 				self.error(where, "run %s does not exist" % run["file"])
 				continue
 			rdoc = load_json(path)
-			if self.schema("run", rdoc, "models/%s/%s" % (mid, run["file"])) and self.cpus is not None and rdoc["system"]["cpu"] not in self.cpus:
+			timed = where.startswith(collection_path("benchmark") + "/")  # run times of regression tests are not compared
+			if self.schema("run", rdoc, "%s/%s" % (os.path.dirname(where), run["file"])) and timed and self.cpus is not None \
+					and rdoc["system"]["cpu"] not in self.cpus:
 				self.warn(where, "run %s uses CPU '%s', which is not in cpu-data.json" % (run["file"], rdoc["system"]["cpu"]))
 			if run["instance"] not in ids:
 				self.error(where, "run %s refers to unknown instance %s" % (run["file"], run["instance"]))
@@ -371,22 +379,92 @@ class Checker:
 			self.error("models", "no models found")
 		for mid in mids:
 			self.check_model(mid, groups_by_id, members)
+		regression = model_ids(self.root, "regression")
+		for mid in regression:
+			if mid in mids:
+				self.error("%s/%s" % (collection_path("regression"), mid), "a benchmark model has the same id")
+			else:
+				self.check_model(mid, groups_by_id, members, "regression")
+		self.check_tests(groups_by_id, members)
 		self.check_presets(self.requirements)
 		for g in groups_by_id:
 			if g not in members:
 				self.warn("groups.json", "group %s has no members" % g)
 		if not self.errors:
-			cat_path = os.path.join(self.root, "catalogue.json")
-			if not os.path.exists(cat_path):
-				self.error("catalogue.json", "missing; run scripts/build_catalogue.py")
-			else:
-				cat = load_json(cat_path)
-				self.schema("catalogue", cat, "catalogue.json")
-				with open(cat_path, encoding="utf-8") as f:
-					if f.read() != dump_json(build_catalogue.build(self.root)):
-						self.error("catalogue.json", "out of date; run scripts/build_catalogue.py")
-					self.check_quick_start(cat)
-		return len(mids)
+			for name, doc in build_catalogue.outputs(self.root).items():
+				path = os.path.join(self.root, name)
+				if not os.path.exists(path):
+					self.error(name, "missing; run scripts/build_catalogue.py")
+					continue
+				current = load_json(path)
+				self.schema("catalogue" if name == "catalogue.json" else "regression-catalogue", current, name)
+				with open(path, encoding="utf-8") as f:
+					if f.read() != dump_json(doc):
+						self.error(name, "out of date; run scripts/build_catalogue.py")
+				if name == "catalogue.json":
+					self.check_quick_start(current)
+		return len(mids) + len(regression)
+
+	def check_tests(self, groups_by_id, members):
+		"""regression/tests.json: unique ids, challenges that are challenge groups of groups.json, and for each test an instance (of either collection) with a
+		file that contains the property and an exact reference result for it, which no pitfall agrees with. Also warns
+		about regression models that no test uses."""
+		where = build_catalogue.TESTS
+		path = os.path.join(self.root, *where.split("/"))
+		regression = [mid for mid, (c, _) in self.models.items() if c == "regression"]
+		if not os.path.exists(path):
+			if regression:
+				self.error(where, "missing, but there are models in %s" % collection_path("regression"))
+			return
+		doc = load_json(path)
+		if not self.schema("regression", doc, where):
+			return
+		ids = [t["id"] for t in doc["tests"]]
+		for n in sorted({n for n in ids if ids.count(n) > 1}):
+			self.error(where, "duplicate test id %s" % n)
+		instances = {i["id"]: (mid, i) for mid, (_, m) in self.models.items() for i in m["instances"]}
+		used_models, drawing = set(), {}
+		for t in doc["tests"]:
+			at = "%s: test %s" % (where, t["id"])
+			for g in t["challenges"]:
+				if g not in groups_by_id or groups_by_id[g]["kind"] != "challenge":
+					self.error(at, "unknown challenge group %s" % g)
+			members.update(expand_groups([g for g in t["challenges"] if g in groups_by_id], groups_by_id))
+			if t["instance"] not in instances:
+				self.error(at, "unknown instance %s" % t["instance"])
+				continue
+			mid, inst = instances[t["instance"]]
+			used_models.add(mid)
+			collection, m = self.models[mid]
+			files = {f.get("file") or f["link"]["url"]: f for f in m["files"]}
+			if t["property"] not in [p["name"] for p in m["properties"]]:
+				self.error(at, "model %s has no property %s" % (mid, t["property"]))
+				continue
+			if not any(t["property"] in files[k]["properties"] and "translation" not in files[k] for k in inst["files"] if k in files):
+				self.error(at, "no file of instance %s contains property %s" % (inst["id"], t["property"]))
+			results = [r for r in inst.get("reference-results", []) if r["property"] == t["property"]]
+			if not results:
+				self.error(at, "instance %s has no reference result for %s: the expected value" % (inst["id"], t["property"]))
+				continue
+			best = best_result(results)
+			if best["method"] != "exact" and medal_of(best) != "platinum":
+				self.error(at, "the reference result of %s for %s is not exact (method %s): a test needs an exact expected value"
+					% (inst["id"], t["property"], best["method"]))
+			for pitfall in t.get("pitfalls", []):
+				if same_value(best["value"], pitfall["value"]):
+					self.error(at, "pitfall %s agrees with the expected value" % json.dumps(pitfall["value"]))
+			if "drawing-parameters" in t:
+				open_params = {p["name"] for p in m["parameters"] if p["kind"] == "open"}
+				for k in t["drawing-parameters"]:
+					if k not in open_params:
+						self.error(at, "drawing-parameters: %s is not an open parameter of %s" % (k, mid))
+				other = drawing.setdefault(t["instance"], t["drawing-parameters"])
+				if other != t["drawing-parameters"]:
+					self.error(at, "drawing-parameters differ from those of another test of %s" % t["instance"])
+			if not os.path.exists(os.path.join(self.root, *build_catalogue.GRAPHS.split("/"), t["instance"] + ".json")):
+				self.warn(at, "no drawing of the model; run scripts/export_graphs.py")
+		for mid in sorted(set(regression) - used_models):
+			self.warn("%s/%s" % (collection_path("regression"), mid), "no regression test uses this model")
 
 	def check_quick_start(self, cat):
 		"""tools.html states how many property-instance pairs its quick-start snippet finds; that number must stay current."""
@@ -403,6 +481,22 @@ class Checker:
 			and any(set(f["requires"]) <= mine and p["name"] in f["properties"] for f in inst["files"]))
 		if n != int(m.group(1)):
 			self.warn("tools.html", "the quick start says it finds %s property-instance pairs, but it finds %d" % (m.group(1), n))
+
+
+def exact_value(v):
+	"""A value as a Fraction if it is exact (an integer or a fraction {num, den}), else None."""
+	if isinstance(v, int) and not isinstance(v, bool):
+		return Fraction(v)
+	return value_as_fraction(v)
+
+
+def same_value(expected, pitfall):
+	"""Whether a pitfall of a regression test is the expected value: exactly equal if both are exact (2^-1100 is not 0),
+	otherwise up to the usual tolerance of values_agree."""
+	a, b = exact_value(expected), exact_value(pitfall)
+	if a is not None and b is not None:
+		return a == b
+	return values_agree(expected, pitfall)
 
 
 def main(argv=None):
