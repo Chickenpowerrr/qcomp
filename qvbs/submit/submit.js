@@ -19,6 +19,9 @@ const S = {
 	addingGroup: null,  // the kind for which the "new group" form is open
 	janiTypes: {},      // the JANI types of the open constants, by name, from the last "Fill in from the files"
 	converting: false,  // storm-conv is running
+	analysis: null,     // what the files say (/api/analyse): the fields it determines are shown, not edited
+	tests: [],          // the regression tests of this workspace (/api/tests)
+	testModels: {},     // model id -> {instances, properties, benchmark}: the models tests may use
 };
 
 const STEPS = [
@@ -37,6 +40,10 @@ const mq = (sep = "?") => S.folder === null ? "" : `${sep}model=${encodeURICompo
 const folderLabel = f => f === "." ? "(this folder)" : f;
 const cloneMode = () => S.info && S.info.mode === "clone";  // started in the top folder of a clone (submit_server.Workspace)
 const stepLabel = (k, label) => k === "export" && cloneMode() ? "9. Submit" : label;
+const collectionOf = folder => (S.models.find(m => m.folder === folder) || {}).collection || "benchmark";
+const isRegression = () => collectionOf(S.folder) === "regression";
+const modelsPath = c => c === "regression" ? "qvbs/regression/models" : "qvbs/models";
+const showTests = () => cloneMode() || S.tests.length > 0 || S.models.some(m => m.collection === "regression");
 const fmtSize = n => n < 1024 ? `${n} B` : n < 2 ** 20 ? `${(n / 1024).toFixed(1)} kB` : `${(n / 2 ** 20).toFixed(1)} MB`;
 
 async function api(method, path, body, raw = false) {
@@ -92,7 +99,7 @@ function cleaned(model) {
 			if (!Object.keys(f.conversion).length) delete f.conversion;
 		}
 	}
-	const prune = o => { for (const [k, v] of Object.entries(o)) if (v === "" || v === undefined || (Array.isArray(v) && !v.length)) delete o[k]; };
+	const prune = o => { for (const [k, v] of Object.entries(o)) if (v === "" || v === undefined || v === null || (Array.isArray(v) && !v.length)) delete o[k]; };
 	for (const i of m.instances || []) {
 		i.parameters = i.parameters || {};
 		i.id = autoInstanceId(i, m);
@@ -106,7 +113,8 @@ function cleaned(model) {
 	return m;
 }
 
-const savedIn = () => `Saved in ${S.info.work}${S.folder === "." ? "" : "/" + S.folder}/model.json`;
+const savedIn = () => cloneMode() ? `Saved in ${modelsPath(collectionOf(S.folder))}/${S.folder}/model.json`
+	: `Saved in ${S.info.work}${S.folder === "." ? "" : "/" + S.folder}/model.json`;
 
 let saveTimer = null;
 function save() {
@@ -172,6 +180,24 @@ async function reload() {
 	S.model.original = S.model.original || { language: "" };
 }
 
+// ------------------------------------------------------------ what the JANI files determine
+
+const janiOk = () => (S.analysis ? S.analysis.jani : []).filter(j => !j.error);
+const janiOf = file => janiOk().find(j => j.file === file);
+const janiProp = name => { for (const j of janiOk()) { const p = j.properties.find(q => q.name === name); if (p) return Object.assign({ file: j.file }, p); } return null; };
+const janiConst = name => janiOk().find(j => j.constants.some(c => c.name === name));
+/* The model types all JANI files allow (e.g. dtmc or pdtmc for a JANI dtmc); empty without JANI files. */
+function allowedFormalisms() {
+	const lists = janiOk().map(j => j.formalisms).filter(l => l && l.length);
+	return lists.length ? lists.reduce((a, b) => a.filter(x => b.includes(x))) : [];
+}
+
+/* A value the files determine, shown instead of an input. */
+function shown(label, value, help) {
+	return `<div class="field"><span class="label">${esc(label)}</span><div class="derived">${value}</div>${help ? `<div class="help">${esc(help)}</div>` : ""}</div>`;
+}
+const codeList = list => list && list.length ? list.map(x => `<code>${esc(x)}</code>`).join(", ") : `<span class="muted">none</span>`;
+
 // ------------------------------------------------------------ form fields
 
 /* An input bound to a path of the model. opts: label, help, type (text|int|textarea|select|list), options, pattern, placeholder */
@@ -205,16 +231,17 @@ function markValidity(el) {
 // ------------------------------------------------------------ steps
 
 function renderNav() {
-	const models = S.models.map(m => `<button type="button" data-model="${esc(m.folder)}"${m.folder === S.folder && S.step !== "newmodel" ? ' aria-current="true"' : ""}>
-		<span class="mono">${esc(m.id || folderLabel(m.folder))}</span></button>`).join("");
+	const models = S.models.map(m => `<button type="button" data-model="${esc(m.folder)}"${m.folder === S.folder && !["newmodel", "tests"].includes(S.step) ? ' aria-current="true"' : ""}>
+		<span class="mono">${esc(m.id || folderLabel(m.folder))}</span>${m.collection === "regression" ? ` <span class="badge">regression</span>` : ""}</button>`).join("");
 	const steps = S.model ? `<div class="nav-title">Steps for <span class="mono">${esc(S.model.id || folderLabel(S.folder))}</span></div>` + STEPS.map(([k, label]) =>
 		`<button type="button" data-step="${k}"${k === S.step ? ' aria-current="step"' : ""}>${esc(stepLabel(k, label))}</button>`).join("") : "";
 	$("#steps").innerHTML = `<div class="nav-title">Models</div>${models}
-		<button type="button" class="add" data-step="newmodel"${S.step === "newmodel" ? ' aria-current="step"' : ""}>+ New model</button>${steps}`;
+		<button type="button" class="add" data-step="newmodel"${S.step === "newmodel" ? ' aria-current="step"' : ""}>+ New model</button>
+		${showTests() ? `<button type="button" data-step="tests"${S.step === "tests" ? ' aria-current="step"' : ""}>Regression tests${S.tests.length ? ` (${S.tests.length})` : ""}</button>` : ""}${steps}`;
 }
 
 function render() {
-	if (!S.model && S.step !== "newmodel") S.step = "newmodel";
+	if (!S.model && !["newmodel", "tests"].includes(S.step)) S.step = "newmodel";
 	renderNav();
 	const note = S.note ? `<p class="note">${S.note}</p>` : "";
 	$("#step").innerHTML = note + (VIEWS[S.step] || VIEWS.files)();
@@ -230,6 +257,7 @@ function go(step) {
 	render();
 	window.scrollTo(0, 0);
 	if (step === "files") refreshFiles();
+	if (step === "tests") loadTestModels().then(() => { if (S.step === "tests") render(); });
 }
 
 /* Re-list the model folder: files may have been copied into it outside the helper. */
@@ -250,18 +278,25 @@ VIEWS.newmodel = () => {
 	const copy = S.models.length ? `<div class="field"><label for="nm-copy">Start from</label><select id="nm-copy">
 		<option value="">an empty model</option>${S.models.map(m => `<option value="${esc(m.folder)}"${m.folder === S.folder ? " selected" : ""}>a copy of the details of ${esc(m.id || folderLabel(m.folder))}</option>`).join("")}</select>
 		<div class="help">Copies the people, licence, source, references and groups, which models of one contribution (e.g. from one suite) usually share. Files, parameters, properties and instances are not copied.</div></div>` : "";
+	const kind = S.newKind || "benchmark";
 	const where = cloneMode()
-		? `Each model gets the folder <code>qvbs/models/&lt;id&gt;</code> of your clone, and its id is added to <code>qvbs/models/index.json</code>; new groups go into <code>qvbs/groups.json</code>.`
+		? `Each model gets the folder <code>${modelsPath(kind)}/&lt;id&gt;</code> of your clone, and its id is added to <code>${modelsPath(kind)}/index.json</code>; new groups go into <code>qvbs/groups.json</code>.`
 		: `Each model gets a folder of its own in <code>${esc(S.info.work)}</code>, named after its id.`;
-	const sparse = S.info.index_missing ? `<p class="note warn">Your clone has no <code>qvbs/models/index.json</code>: it is a sparse clone without a model folder.
-		In the top folder of the clone, run <code>git sparse-checkout add qvbs/models/&lt;id&gt;</code> with the id of your model (this also gets the model list), then reload this page.</p>` : "";
+	const missing = kind === "regression" ? S.info.regression_index_missing : S.info.index_missing;
+	const sparse = missing ? `<p class="note warn">Your clone has no <code>${modelsPath(kind)}/index.json</code>: it is a sparse clone without a ${kind === "regression" ? "regression model" : "model"} folder.
+		In the top folder of the clone, run <code>git sparse-checkout add ${modelsPath(kind)}/&lt;id&gt;</code> with the id of your model (this also gets the model list${kind === "regression" ? " and the regression tests" : ""}), then reload this page.</p>` : "";
+	const kinds = `<fieldset class="choice"><legend>Kind of model</legend>
+		<label><input type="radio" name="nm-kind" value="benchmark"${kind === "benchmark" ? " checked" : ""}> A benchmark model: a model of a real system or protocol, for comparing tools on performance (<code>qvbs/models</code>).</label>
+		<label><input type="radio" name="nm-kind" value="regression"${kind === "regression" ? " checked" : ""}> A regression model: a small model made to test correctness, with regression tests on its instances (<code>qvbs/regression/models</code>).
+			A test of an instance of the benchmark set needs no new model: write it on the Regression tests page${cloneMode() ? "" : ", in a clone of the repository"}.</label></fieldset>`;
 	return `<h1>${S.models.length ? "New model" : "Add a model"}</h1>${warn}${sparse}
 		<p>${where} To submit several models at once, e.g. the models of one suite, add them here one by one and switch between them on the left:
 			new groups (a family, a suite, …) are shared between them, the checks see all of them, and the ${cloneMode() ? "pull request" : "export"} can contain all of them.</p>
 		<div class="row">${`<div class="field"><label for="nm-id">Model id *</label><input id="nm-id" data-pattern="${esc(defs().identifier.pattern)}" placeholder="e.g. my-protocol">
 			<div class="help">${esc(topProp("id").description)} Lower case, words separated by - or _. It is also the folder's name.</div></div>`}</div>
+		${kinds}
 		${copy}
-		<p><button type="button" class="primary" data-action="create-model"${S.info.index_missing ? " disabled" : ""}>Create the model</button></p>`;
+		<p><button type="button" class="primary" data-action="create-model"${missing ? " disabled" : ""}>Create the model</button></p>`;
 };
 
 VIEWS.files = () => {
@@ -275,7 +310,7 @@ VIEWS.files = () => {
 	const folderNote = S.info.folder_warning ? `<p class="note warn">${esc(S.info.folder_warning)}</p>` : "";
 	return `<h1>Files</h1>
 		${folderNote}
-		<p>Add the model files (JANI, or UMB for explicit-state models) and the original model (PRISM, Modest, …). They are stored in ${cloneMode() ? `<code>qvbs/models/${esc(S.folder)}</code> of your clone` : S.info.work === "/work" ? `${S.folder === "." ? "the folder" : `the subfolder <code>${esc(S.folder)}</code> of the folder`} in which you started the helper` : `<code>${esc(S.info.work + (S.folder === "." ? "" : "/" + S.folder))}</code>`}. ${cloneMode() ? "Submit only the files named in <code>model.json</code>: remove the others before you commit." : "Only the files named in <code>model.json</code> go into the export; other files in the folder are left out."} Name files after the model id; a file with hard-coded parameter values is named <code>&lt;id&gt;.&lt;value&gt;-&lt;value&gt;….jani</code>.</p>
+		<p>Add the model files (JANI, or UMB for explicit-state models) and the original model (PRISM, Modest, …). They are stored in ${cloneMode() ? `<code>${modelsPath(collectionOf(S.folder))}/${esc(S.folder)}</code> of your clone` : S.info.work === "/work" ? `${S.folder === "." ? "the folder" : `the subfolder <code>${esc(S.folder)}</code> of the folder`} in which you started the helper` : `<code>${esc(S.info.work + (S.folder === "." ? "" : "/" + S.folder))}</code>`}. ${cloneMode() ? "Submit only the files named in <code>model.json</code>: remove the others before you commit." : "Only the files named in <code>model.json</code> go into the export; other files in the folder are left out."} Name files after the model id; a file with hard-coded parameter values is named <code>&lt;id&gt;.&lt;value&gt;-&lt;value&gt;….jani</code>.</p>
 		<div class="dropzone" id="dropzone">
 			<input type="file" id="upload" multiple>
 			<label for="upload">Choose files</label> or drop them here.
@@ -284,7 +319,7 @@ VIEWS.files = () => {
 		${convertForm()}
 		${rows ? `<table class="submit-table"><thead><tr><th>File</th><th class="num">Size</th><th>Role</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="muted">No files yet.</p>`}
 		<p><button type="button" class="primary" data-action="analyse">Fill in from the files</button>
-		<span class="help">Reads the JANI files (model type, required JANI features, open constants as parameters, properties with their types) and adds the UMB files, with the JANI file they were exported from and the parameter values in their names. Only adds what is missing; nothing you entered is changed.</span></p>
+		<span class="help">Reads the JANI files (model type, required JANI features, open constants as parameters, properties with their types) and adds the UMB files, with the JANI file they were exported from and the parameter values in their names. What the files determine is kept up to date and shown, not edited; descriptions and everything else you entered are kept. It also runs by itself when the files change.</span></p>
 		${filesTable()}`;
 };
 
@@ -300,8 +335,11 @@ function filesTable() {
 		const sources = S.model.files.map(g => g.file).filter(n => n && n !== f.file);
 		return `<fieldset class="filecard"><legend><span class="mono">${esc(own)}</span> · ${esc(f.format)}</legend>
 			<div class="grid2">
-				${field(`files.${i}.requires`, { label: "Requires", type: "list", help: "What a tool must support to read the file." })}
-				${field(`files.${i}.properties`, { label: "Properties", type: "list", help: f.format === "umb" ? "Properties defined for this file (UMB files need property files); often none for an export of a JANI file." : "Names of the properties in this file." })}
+				${janiOf(f.file) ? shown("Requires", codeList(f.requires), "What a tool must support to read the file: from the JANI file's features.")
+					: f.format === "umb" ? shown("Requires", codeList(f.requires), "What a tool must support to read the file.")
+					: field(`files.${i}.requires`, { label: "Requires", type: "list", help: "What a tool must support to read the file." })}
+				${janiOf(f.file) ? shown("Properties", codeList(f.properties), "The properties in the JANI file.")
+					: field(`files.${i}.properties`, { label: "Properties", type: "list", help: f.format === "umb" ? "Properties defined for this file (UMB files need property files); often none for an export of a JANI file." : "Names of the properties in this file." })}
 				${field(`files.${i}.original.language`, { label: "Original language", placeholder: "e.g. PRISM", list: "lang-list", help: "The language of the files this file was made from; it also sets the model's original language (step 2)." })}
 				${field(`files.${i}.derived-from`, { label: "Derived from", type: "select", options: sources, help: "A file of this model it was generated from, e.g. the JANI file a UMB file was exported from." })}
 			</div>
@@ -421,10 +459,15 @@ VIEWS.model = () => {
 	return `<h1>Model</h1>
 		<div class="grid2">
 			${cloneMode()
-				? field("id", { label: "Id", required: true, readonly: true, help: `The name of the model's folder, qvbs/models/${S.folder}. To use another id, create a new model.` })
+				? field("id", { label: "Id", required: true, readonly: true, help: `The name of the model's folder, ${modelsPath(collectionOf(S.folder))}/${S.folder}. To use another id, create a new model.` })
 				: field("id", { label: "Id", required: true, pattern: defs().identifier.pattern, help: p("id").description + " Lower case, words separated by - or _.", placeholder: "e.g. my-protocol" })}
 			${field("name", { label: "Name", required: true, help: "Title case, e.g. Bounded Retransmission Protocol." })}
-			${field("formalism", { label: "Model type", required: true, type: "select", options: defs().formalism.enum, help: defs().formalism.description })}
+			${(() => {
+				const allowed = allowedFormalisms();
+				if (allowed.length === 1) return shown("Model type *", `<code>${esc(S.model.formalism)}</code>`, "From the JANI files.");
+				if (allowed.length > 1) return field("formalism", { label: "Model type", required: true, type: "select", options: allowed, help: `The JANI files allow these: ${allowed.join(" or ")} (a parametric or timed variant of the JANI model type).` });
+				return field("formalism", { label: "Model type", required: true, type: "select", options: defs().formalism.enum, help: defs().formalism.description });
+			})()}
 			${field("license", { label: "Licence", required: true, help: p("license").description + " The benchmark set is distributed under CC-BY 4.0." })}
 			${field("version", { label: "Version", type: "int", help: "1 for a new model." })}
 			${field("date", { label: "Date", pattern: defs().date.pattern, help: "YYYY-MM-DD" })}
@@ -486,11 +529,11 @@ function groupsHtml() {
 
 VIEWS.instances = () => {
 	const params = S.model.parameters;
-	const prow = (p, i) => `<tr><td>${field(`parameters.${i}.name`, { bare: true })}</td>
+	const prow = (p, i) => `<tr><td>${janiConst(p.name) ? `<span class="derived mono" title="An open constant of ${esc(janiConst(p.name).file)}">${esc(p.name)}</span>` : field(`parameters.${i}.name`, { bare: true })}</td>
 		<td>${field(`parameters.${i}.kind`, { type: "select", options: topProp("parameters").items.properties.kind.enum, bare: true })}</td>
 		<td>${field(`parameters.${i}.type`, { bare: true, placeholder: S.janiTypes[p.name] && S.janiTypes[p.name] !== "Boolean" ? `e.g. positive ${S.janiTypes[p.name]}` : "e.g. positive integer" })}</td>
 		<td>${field(`parameters.${i}.description`, { bare: true })}</td>
-		<td><button type="button" class="linkbutton" data-remove="parameters.${i}">Remove</button></td></tr>`;
+		<td>${janiConst(p.name) ? "" : `<button type="button" class="linkbutton" data-remove="parameters.${i}">Remove</button>`}</td></tr>`;
 	const vparams = valued();
 	const localFiles = S.model.files.filter(f => f.file);
 	const irow = (inst, i) => `<tr><td class="mono nowrap" id="inst-id-${i}">${esc(autoInstanceId(inst))}</td>
@@ -520,15 +563,18 @@ VIEWS.instances = () => {
 };
 
 VIEWS.properties = () => {
-	const types = ["prob-reach", "prob-reach-time-bounded", "prob-reach-step-bounded", "prob-reach-reward-bounded", "exp-reward", "exp-time", "exp-steps",
-		"exp-reward-time-bounded", "exp-reward-step-bounded", "exp-reward-time-instant", "steady-state-prob", "steady-state-reward", "multi-objective", "ltl"];
-	const rows = S.model.properties.map((p, i) => `<tr><td>${field(`properties.${i}.name`, { bare: true })}</td>
-		<td>${field(`properties.${i}.type`, { bare: true, list: "prop-types", pattern: defs()["property-type"].pattern })}</td>
+	const types = S.info.property_types;
+	const typeCell = (p, i, jp) => !jp || !jp.types.length ? field(`properties.${i}.type`, { bare: true, list: "prop-types", pattern: defs()["property-type"].pattern })
+		: jp.types.length === 1 ? `<code class="derived" title="From ${esc(jp.file)}">${esc(p.type)}</code>`
+		: field(`properties.${i}.type`, { bare: true, type: "select", options: jp.types });
+	const rows = S.model.properties.map((p, i) => { const jp = janiProp(p.name); return `<tr><td>${jp ? `<span class="derived mono" title="A property of ${esc(jp.file)}">${esc(p.name)}</span>` : field(`properties.${i}.name`, { bare: true })}</td>
+		<td>${typeCell(p, i, jp)}</td>
 		<td>${field(`properties.${i}.description`, { type: "textarea", rows: 2, bare: true })}
 			${p.objectives ? `<div class="help">Objectives: ${p.objectives.map(o => esc([o.direction, o.property || o.description, o.bound].filter(Boolean).join(" "))).join("; ")} (edit them in model.json)</div>` : ""}</td>
-		<td><button type="button" class="linkbutton" data-remove="properties.${i}">Remove</button></td></tr>`).join("");
+		<td>${jp ? "" : `<button type="button" class="linkbutton" data-remove="properties.${i}">Remove</button>`}</td></tr>`; }).join("");
 	return `<h1>Properties</h1>
-		<p class="help">List every property in the model files, by the name used there, with a one-sentence description. The type comes from the JANI property; check it: an expected reward that is really a time or a number of steps is <code>exp-time</code> or <code>exp-steps</code>. Parametric queries, game coalitions and the details of multi-objective objectives can be added in the model.json step.</p>
+		<p class="help">Every property in the model files, by the name used there, with a one-sentence description. Names and types come from the JANI files and are shown, not edited. Where the JANI property leaves the type open, choose it:
+			an expected reward that is really a time or a number of steps is <code>exp-time</code> or <code>exp-steps</code>, and a long-run average of a 0/1 reward (e.g. unavailability) is <code>steady-state-prob</code>. Parametric queries, game coalitions and the details of multi-objective objectives can be added in the model.json step.</p>
 		<datalist id="prop-types">${types.map(t => `<option value="${t}">`).join("")}</datalist>
 		<table class="submit-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th><th></th></tr></thead><tbody>${rows}</tbody></table>
 		<p><button type="button" class="linkbutton" data-add="properties">Add a property</button></p>`;
@@ -541,7 +587,8 @@ VIEWS.check = () => {
 		: `${c.errors.length ? `<p class="bad">${c.errors.length} error(s): these must be fixed before submitting.</p>` : `<p class="good">No errors.</p>`}
 		${list(c.errors, "errors")}
 		${c.warnings.length ? `<p class="note warn">${c.warnings.length} warning(s): not every warning needs a change, but read each one: most point to something missing or to a mistake.</p>` : c.errors.length ? "" : `<p class="good">No warnings.</p>`}
-		${list(c.warnings, "warnings")}`;
+		${list(c.warnings, "warnings")}
+		${(c.test_errors || []).length ? `<h2>Regression tests</h2><p class="bad">${c.test_errors.length} error(s) in the regression tests: fix them on the <a href="#tests" data-step="tests">Regression tests</a> page.</p>${list(c.test_errors, "errors")}` : ""}`;
 	const bounds = S.info.storm ? `<h2>Out-of-bounds updates</h2>
 		<p class="help">Builds each instance with Storm's strict checks (<code>check_bounds.py</code>), which find updates that leave a variable's range and probabilities that do not sum to 1.</p>
 		${jobForm("bounds", 300, "4g")}${jobLog("bounds")}` : "";
@@ -576,17 +623,27 @@ function jobLog(kind) {
 }
 
 VIEWS.characteristics = () => {
-	const nondet = NONDET_TYPES.includes(S.model.formalism);
-	const cols = [["states", "States"], ...(nondet ? [["choices", "Choices"]] : []), ["branches", "Branches"], ...(S.model.formalism === "ma" ? [["markovian-states", "Markovian states"]] : [])];
+	const applies = STAT_FIELDS.filter(f => statApplies(f, S.model.formalism));
 	const manual = S.model.instances.map((inst, i) => (inst.characteristics || []).map((c, j) => [inst, i, c, j]).filter(([, , c]) => c.note !== COMPUTED)).flat();
-	const rows = manual.map(([inst, i, c, j]) => {
+	const cards = manual.map(([inst, i, c, j]) => {
 		const base = `instances.${i}.characteristics.${j}`;
-		return `<tr><td class="mono nowrap">${esc(inst.id)}</td>
-			<td>${field(`${base}.tool`, { bare: true, placeholder: "e.g. PRISM" })}</td>
-			<td>${field(`${base}.version`, { bare: true, placeholder: "e.g. 4.8" })}</td>
-			<td>${field(`${base}.date`, { bare: true, pattern: defs().date.pattern, placeholder: "YYYY-MM-DD" })}</td>
-			${cols.map(([k]) => `<td><input data-path="${base}.${k}" data-kind="value" value="${esc(c[k] ?? "")}" size="8" inputmode="numeric"></td>`).join("")}
-			<td><button type="button" class="linkbutton" data-remove="${base}">Remove</button></td></tr>`;
+		const given = STAT_FIELDS.filter(f => f.key in c);
+		const rows = given.map(f => `<tr><td title="${esc(f.desc)}">${esc(f.label)}${statApplies(f, S.model.formalism) ? "" : ` <span class="muted">(not for this model type)</span>`}</td>
+			<td><input data-path="${base}.${f.key}" data-kind="value" value="${esc(c[f.key] ?? "")}" size="12" inputmode="${f.real ? "decimal" : "numeric"}" placeholder="${f.real ? "e.g. 0.25" : "e.g. 1024"}" aria-label="${esc(f.label)}"></td>
+			<td><button type="button" class="linkbutton" data-remove="${base}.${f.key}">Remove</button></td></tr>`).join("");
+		const left = applies.filter(f => !(f.key in c));
+		const groups = [...new Set(left.map(f => f.group))];
+		const add = left.length ? `<select data-add-stat="${base}" aria-label="Add a characteristic"><option value="">Add a characteristic…</option>
+			${groups.map(g => `<optgroup label="${esc(g)}">${left.filter(f => f.group === g).map(f => `<option value="${f.key}" title="${esc(f.desc)}">${esc(f.label)}</option>`).join("")}</optgroup>`).join("")}</select>` : "";
+		return `<fieldset class="filecard"><legend><span class="mono">${esc(inst.id)}</span></legend>
+			<div class="grid2">
+				${field(`${base}.tool`, { label: "Tool", required: true, placeholder: "e.g. PRISM" })}
+				${field(`${base}.version`, { label: "Version", placeholder: "e.g. 4.8" })}
+				${field(`${base}.date`, { label: "Date", pattern: defs().date.pattern, placeholder: "YYYY-MM-DD" })}
+			</div>
+			${rows ? `<table class="submit-table"><tbody>${rows}</tbody></table>` : `<p class="muted">No characteristics yet: add the ones you know.</p>`}
+			<p class="row">${add} <button type="button" class="linkbutton" data-remove="${base}">Remove this entry</button></p>
+		</fieldset>`;
 	}).join("");
 	const computed = characteristicsTableHtml(S.model.instances);
 	const tool = S.model.instances.map(computedStats).find(Boolean);
@@ -597,10 +654,11 @@ VIEWS.characteristics = () => {
 	${computed ? `<p class="help">Computed with ${esc(tool.tool)} (${esc(tool.version || "")}, ${esc(tool.date || "")}). Hover over a column for what it means; a dash means the analysis was skipped because the state space is too large.</p>${computed}`
 		: `<p class="muted">Nothing computed yet.</p>`}
 	<h2>Entered by hand</h2>
-	<p class="help">Sizes you know from another tool, e.g. the number of states PRISM reports, with the tool and version that computed them. The website shows them when Storm has not computed an instance. Other characteristics can be added on the model.json page.</p>
-	${rows ? `<div class="table-scroll"><table class="submit-table"><thead><tr><th>Instance</th><th>Tool *</th><th>Version</th><th>Date</th>${cols.map(([, l]) => `<th>${esc(l)}</th>`).join("")}<th></th></tr></thead><tbody>${rows}</tbody></table></div>` : ""}
+	<p class="help">Any characteristic you know from another tool, e.g. the number of states PRISM reports or the number of maximal end components, with the tool and version that computed them: one entry per instance and tool.
+		The list offers the characteristics of the website that apply to this model type (hover for what each means). The website shows them when Storm has not computed an instance.</p>
+	${cards}
 	${S.model.instances.length ? `<p class="row"><select id="add-char-inst" aria-label="Instance">${S.model.instances.map((inst, i) => `<option value="${i}">${esc(inst.id)}</option>`).join("")}</select>
-		<button type="button" class="linkbutton" data-action="add-char">Add sizes for this instance</button></p>` : `<p class="muted">Add instances first (step 3).</p>`}`;
+		<button type="button" class="linkbutton" data-action="add-char">Add characteristics for this instance</button></p>` : `<p class="muted">Add instances first (step 3).</p>`}`;
 };
 
 const MEDALS = { exact: "Gold", "interval-safe-rounding": "Gold", "interval-float": "Silver", analytical: "Bronze", claimed: "Bronze" };
@@ -674,6 +732,18 @@ VIEWS.references = () => {
 
 VIEWS.preview = () => {
 	const ok = S.check && S.check.staged && !S.check.errors.length;
+	if (isRegression()) {
+		const ids = new Set(S.model.instances.map(i => i.id));
+		const tests = S.tests.filter(t => ids.has(t.instance));
+		const page = `/preview/regression.html${tests.length ? "#" + encodeURIComponent(tests[0].id) : ""}`;
+		return `<h1>Preview</h1>
+		<p class="help">The regression tests page as it will appear on the website, built from the last check. Run the check again after changes. The drawing of the model is made by the maintainers.</p>
+		<p><button type="button" class="primary" data-action="preview">Check and refresh</button>
+		${ok ? tests.map(t => `<a href="/preview/regression.html#${encodeURIComponent(t.id)}" target="_blank" rel="noopener">${esc(t.id)}</a>`).join(" ") : ""}</p>
+		${!tests.length ? `<p class="note">No test uses this model yet: add one on the Regression tests page.</p>` : ""}
+		${ok ? `<iframe class="preview" src="${page}" title="Preview of the regression tests page"></iframe>`
+			: `<p class="note">The preview needs a model without errors (step 5).</p>`}`;
+	}
 	return `<h1>Preview</h1>
 		<p class="help">The model page as it will appear on the website, built from the last check. Run the check again after changes.</p>
 		<p><button type="button" class="primary" data-action="preview">Check and refresh</button>
@@ -687,19 +757,23 @@ VIEWS.export = () => cloneMode() ? submitView() : exportView();
 /* Clone mode: the model is already in the clone; the contributor commits it and opens a pull request. */
 function submitView() {
 	const ok = S.check && !S.check.errors.length;
-	const ids = S.models.filter(m => m.id).map(m => m.id);
-	const branch = ids.length === 1 ? `add-${ids[0]}` : "add-models";
-	const sparse = S.models.filter(m => m.outside_sparse).map(m => `qvbs/models/${m.folder}`);
-	const paths = ids.map(id => `qvbs/models/${id}`).concat(["qvbs/models/index.json"], S.newGroups.length ? ["qvbs/groups.json"] : []);
+	const named = S.models.filter(m => m.id), ids = named.map(m => m.id);
+	const branch = ids.length === 1 ? `add-${ids[0]}` : ids.length ? "add-models" : "add-tests";
+	const sparse = S.models.filter(m => m.outside_sparse).map(m => `${modelsPath(m.collection)}/${m.folder}`);
+	const used = [...new Set(named.map(m => m.collection || "benchmark"))];
+	const paths = named.map(m => `${modelsPath(m.collection)}/${m.id}`).concat(used.map(c => `${modelsPath(c)}/index.json`),
+		S.tests.length ? ["qvbs/regression/tests.json"] : [], S.newGroups.length ? ["qvbs/groups.json"] : []);
+	const what = [ids.length ? (ids.length === 1 ? `the model ${ids[0]}` : `the models ${ids.join(", ")}`) : "", S.tests.length ? `${S.tests.length === 1 ? "a regression test" : `${S.tests.length} regression tests`}` : ""].filter(Boolean).join(" and ");
 	const cmds = [
 		...(sparse.length ? [`git sparse-checkout add ${sparse.join(" ")}`] : []),
 		`git switch -c ${branch}`,
 		`git add ${paths.join(" ")}`,
-		`git commit -m "Add ${ids.length === 1 ? `the model ${ids[0]}` : `the models ${ids.join(", ")}`}"`,
+		`git commit -m "Add ${what}"`,
 		`git push -u origin ${branch}`,
 	];
 	return `<h1>Submit</h1>
-		<p>Your ${ids.length === 1 ? "model is" : `${ids.length} models are`} already in your clone: ${ids.map(id => `<code>qvbs/models/${esc(id)}/</code>`).join(", ")}, listed in <code>qvbs/models/index.json</code>${S.newGroups.length ? `, with the new groups in <code>qvbs/groups.json</code>` : ""}.</p>
+		<p>Your ${ids.length === 1 ? "model is" : `${ids.length} models are`} already in your clone: ${named.map(m => `<code>${modelsPath(m.collection)}/${esc(m.id)}/</code>`).join(", ")}, listed in ${used.map(c => `<code>${modelsPath(c)}/index.json</code>`).join(" and ")}${S.newGroups.length ? `, with the new groups in <code>qvbs/groups.json</code>` : ""}${S.tests.length ? `; your regression tests are at the end of <code>qvbs/regression/tests.json</code>` : ""}.</p>
+		${S.tests.length || used.includes("regression") ? `<p class="help">The maintainers add the UMB files and the drawing of each regression model (<code>scripts/export_graphs.py</code>); the check's warnings about them are fine.</p>` : ""}
 		${ok ? "" : `<p class="note">The last check found errors (or has not run yet): fix them first (step 5). Run the check last: it also fills in the property shapes and file sizes in <code>model.json</code>.</p>`}
 		${S.model.instances.some(i => (i["reference-results"] || []).length) ? "" : `<p class="note warn">The model has no reference result yet. A submission needs at least one: compute them in step 7, or add values you obtained otherwise.</p>`}
 		<h2>Open a pull request</h2>
@@ -718,7 +792,8 @@ function exportView() {
 	const used = S.newGroups.filter(g => S.model.groups.includes(g.id));
 	const named = S.models.filter(m => m.id);
 	return `<h1>Export</h1>
-		<p>The export is a .zip with <code>model.json</code> and every file it names, under <code>qvbs/models/${esc(S.model.id || "…")}/</code>${used.length ? `, and <code>qvbs/groups.json</code> with the new groups the model uses (${used.map(g => `<code>${esc(g.id)}</code>`).join(", ")})` : ""}. Files in the folder that <code>model.json</code> does not name are left out.</p>
+		<p>The export is a .zip with <code>model.json</code> and every file it names, under <code>${modelsPath(collectionOf(S.folder))}/${esc(S.model.id || "…")}/</code>${used.length ? `, and <code>qvbs/groups.json</code> with the new groups the model uses (${used.map(g => `<code>${esc(g.id)}</code>`).join(", ")})` : ""}. Files in the folder that <code>model.json</code> does not name are left out.
+			${S.tests.length && isRegression() ? `Your regression tests are in <code>qvbs/regression/new-tests.json</code>, for adding to <code>qvbs/regression/tests.json</code>.` : ""}</p>
 		${ok ? "" : `<p class="note">The last check found errors (or has not run yet): fix them first (step 5).</p>`}
 		${S.model.instances.some(i => (i["reference-results"] || []).length) ? "" : `<p class="note warn">The model has no reference result yet. A submission needs at least one: compute them in step 7, or add values you obtained otherwise.</p>`}
 		<p><a class="button primary" href="/api/export.zip${mq()}" download>Download this model</a>
@@ -726,7 +801,7 @@ function exportView() {
 		<h2>Submitting</h2>
 		<p>Nothing has been sent anywhere: submitting is your step, as described in the contributing guide.</p>
 		<ul>
-			<li>Open a pull request on GitHub: unpack the .zip in the root of your clone of the repository, add the model id${named.length > 1 ? "s" : ""} to the sorted list in <code>qvbs/models/index.json</code>, commit in your full name and push
+			<li>Open a pull request on GitHub: unpack the .zip in the root of your clone of the repository, add the model id${named.length > 1 ? "s" : ""} to the sorted list in <code>${modelsPath(collectionOf(S.folder))}/index.json</code>${S.tests.length ? ", move the tests of <code>new-tests.json</code> to the end of <code>qvbs/regression/tests.json</code>" : ""}, commit in your full name and push
 				(started in the top folder of a clone instead of an empty folder, the helper does the unpacking and the list for you); or</li>
 			<li>email the .zip to the maintainers, with your full name and the email address of your GitHub account.</li>
 		</ul>
@@ -734,6 +809,196 @@ function exportView() {
 			If your clone's <code>groups.json</code> changed since the helper was built, add the new groups to it by hand instead of replacing it.</p>
 		<p>Everything in the benchmark set is redistributed under CC-BY 4.0: confirm in your email to the maintainers that you have the right to release the models under this licence.</p>`;
 };
+
+/* ------------------------------------------------------------ regression tests (regression/tests.json) */
+
+/* The model of an instance id: the longest model id that is the instance id or its prefix up to a dot. */
+function instanceModel(iid, ids) {
+	const found = ids.filter(m => iid === m || iid.startsWith(m + "."));
+	return found.length ? found.reduce((a, b) => b.length > a.length ? b : a) : null;
+}
+
+/* The instances and properties of the workspace's models, and of the benchmark models the tests name (clone mode). */
+async function loadTestModels() {
+	await flushSave();
+	const out = {};
+	for (const m of S.models.filter(m => m.id)) {
+		try {
+			const d = m.folder === S.folder ? { model: cleaned(S.model) } : await api("GET", `/api/draft?model=${encodeURIComponent(m.folder)}`);
+			out[d.model.id] = { instances: d.model.instances || [], properties: d.model.properties || [], collection: m.collection };
+		} catch (e) { /* a draft that does not load is left out */ }
+	}
+	for (const t of S.tests) {
+		const mid = instanceModel(t.instance || "", S.info.benchmark_ids || []);
+		if (!mid || out[mid] || instanceModel(t.instance || "", Object.keys(out))) continue;
+		try {
+			const b = await api("GET", `/api/benchmark-model?id=${encodeURIComponent(mid)}`);
+			out[mid] = { instances: b.instances, properties: b.properties, collection: "benchmark", benchmark: true };
+		} catch (e) {
+			out[mid] = { instances: [], properties: [], collection: "benchmark", benchmark: true, missing: e.message };
+		}
+	}
+	S.testModels = out;
+}
+
+function testField(i, key, opts = {}) {
+	const t = S.tests[i], v = key.split(".").reduce((o, k) => o == null ? o : o[k], t);
+	const id = `t-${i}-${key.replace(/\./g, "-")}`;
+	const attrs = `id="${id}" data-tpath="${i}.${key}"${opts.pattern ? ` data-pattern="${esc(opts.pattern)}"` : ""}${opts.list ? ` list="${opts.list}"` : ""}`;
+	const input = opts.type === "textarea" ? `<textarea ${attrs} rows="${opts.rows || 3}">${esc(v)}</textarea>`
+		: opts.type === "select" ? `<select ${attrs}><option value="">—</option>${opts.options.map(o => `<option value="${esc(o)}"${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`
+		: `<input ${attrs} value="${esc(v ?? "")}" placeholder="${esc(opts.placeholder || "")}">`;
+	return `<div class="field"><label for="${id}">${esc(opts.label)}${opts.required ? " *" : ""}</label>${input}${opts.help ? `<div class="help">${opts.help}</div>` : ""}</div>`;
+}
+
+/* The expected value of a test: the exact reference result of its instance for its property, if there is one. */
+function expectedOf(t) {
+	const mid = instanceModel(t.instance || "", Object.keys(S.testModels));
+	const m = mid && S.testModels[mid];
+	const inst = m && m.instances.find(i => i.id === t.instance);
+	if (!inst) return null;
+	const results = (inst["reference-results"] || []).filter(r => r.property === t.property);
+	return { results, exact: results.find(r => r.method === "exact") };
+}
+
+VIEWS.tests = () => {
+	const challenges = S.info.groups.groups.filter(g => g.kind === "challenge");
+	const instances = Object.entries(S.testModels).filter(([, m]) => !m.benchmark).flatMap(([, m]) => m.instances.map(i => i.id));
+	const problems = S.check ? [...(S.check.test_errors || []).map(e => [e, "bad"]), ...(S.check.test_warnings || []).map(w => [w.includes("no drawing") ? w + " (fine: the maintainers make it)" : w, "warn"])] : [];
+	const cards = S.tests.map((t, i) => {
+		const mid = instanceModel(t.instance || "", Object.keys(S.testModels));
+		const m = mid && S.testModels[mid];
+		const props = m ? m.properties.map(p => p.name) : [];
+		const exp = expectedOf(t);
+		const expected = !t.instance ? "" : !m ? `<p class="note warn">No model of <code>${esc(t.instance)}</code> here${cloneMode() ? `: name an instance of your models, or of a benchmark model whose folder is in your clone (<code>git sparse-checkout add qvbs/models/&lt;model&gt;</code>, then reload this page)` : ": a test of an instance of the benchmark set needs the helper started in the top folder of a clone of the repository"}.</p>`
+			: m.missing ? `<p class="note warn">${esc(m.missing)}: run <code>git sparse-checkout add qvbs/models/${esc(mid)}</code> in the top folder of your clone, then reload this page.</p>`
+			: !m.instances.some(x => x.id === t.instance) ? `<p class="note warn">The model <code>${esc(mid)}</code> has no instance <code>${esc(t.instance)}</code>.</p>`
+			: !t.property ? "" : exp && exp.exact ? `<p class="help">Expected value: <strong>${esc(resultValueText(exp.exact.value))}</strong>, the exact reference result of <code>${esc(t.instance)}</code> for <code>${esc(t.property)}</code>.</p>`
+			: `<p class="note warn">The expected value is the exact reference result of <code>${esc(t.instance)}</code> for <code>${esc(t.property)}</code>, and it has ${exp && exp.results.length ? "none that is exact" : "none yet"}.${m.benchmark ? "" : " Compute it in step 7 of the model with Storm's exact engine."}</p>`;
+		const pitfalls = (t.pitfalls || []).map((p, j) => `<tr><td><input data-tpath="${i}.pitfalls.${j}.value" data-tkind="value" value="${esc(resultValueText(p.value))}" size="12" placeholder="e.g. 0 or 1/4" aria-label="Wrong value"></td>
+			<td><input data-tpath="${i}.pitfalls.${j}.cause" value="${esc(p.cause || "")}" placeholder="what makes a tool give this value" aria-label="Cause"></td>
+			<td><button type="button" class="linkbutton" data-tremove="${i}.pitfalls.${j}">Remove</button></td></tr>`).join("");
+		return `<fieldset class="filecard"><legend><span class="mono">${esc(t.id || "(no id)")}</span></legend>
+			<div class="grid2">
+				${testField(i, "id", { label: "Test id", required: true, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$", help: "Lower case, words separated by -. Stable once published." })}
+				${testField(i, "name", { label: "Name", required: true, placeholder: "e.g. Zero-reward end component", help: "A short title." })}
+				${testField(i, "instance", { label: "Instance", required: true, list: "test-instances", placeholder: "e.g. my-model.3", help: `An instance of your models${cloneMode() ? ", or of the benchmark set (e.g. <code>haddad-monmege.20-0.7</code>; its model's folder must be in your clone)" : ""}.` })}
+				${props.length ? testField(i, "property", { label: "Property", required: true, type: "select", options: props }) : testField(i, "property", { label: "Property", required: true, help: "A property of the instance's model." })}
+			</div>
+			${expected}
+			<div class="field"><span class="label">Challenges *</span><div class="checks">${challenges.map(g => `<label title="${esc(g.description || "")}"><input type="checkbox" data-tchallenge="${i}" value="${esc(g.id)}"${(t.challenges || []).includes(g.id) ? " checked" : ""}> ${esc(g.name)}</label>`).join("")}</div>
+				<div class="help">What the test is about. A new challenge can be proposed in step 2 of a model (Groups).</div></div>
+			${testField(i, "checks", { label: "What it checks", required: true, type: "textarea", help: "What the test checks, and why a tool might get it wrong." })}
+			<div class="field"><span class="label">Pitfalls</span>
+				${pitfalls ? `<table class="submit-table"><thead><tr><th>Wrong value</th><th>Cause</th><th></th></tr></thead><tbody>${pitfalls}</tbody></table>` : ""}
+				<button type="button" class="linkbutton" data-taddpitfall="${i}">Add a typical wrong answer</button>
+				<div class="help">Typical wrong answers, so that a tool author who gets one knows the likely cause. Tools that give them are not named.</div></div>
+			${testField(i, "semantics", { label: "Semantics", type: "textarea", rows: 2, help: "The convention the expected value assumes, where tools differ (optional)." })}
+			<div class="grid2">
+				${testField(i, "origin.description", { label: "Origin", placeholder: "e.g. a bug report", help: "Where the test comes from (optional)." })}
+				${testField(i, "origin.url", { label: "Origin link", placeholder: "https://…" })}
+				${testField(i, "submitter.name", { label: "Submitter", required: true })}
+				${testField(i, "submitter.email", { label: "Submitter's email" })}
+				${testField(i, "added", { label: "Added", required: true, pattern: "^\\d{4}-\\d{2}-\\d{2}$", placeholder: "YYYY-MM-DD" })}
+			</div>
+			<p><button type="button" class="linkbutton" data-tremove="${i}">Remove this test</button></p>
+		</fieldset>`;
+	}).join("");
+	const missing = cloneMode() && S.info.tests_missing ? `<p class="note warn">Your clone has no <code>qvbs/regression/tests.json</code>. In the top folder of the clone, run
+		<code>git sparse-checkout add qvbs/regression/models/&lt;id&gt;</code> with the id of your regression model (this also gets the tests), then reload this page.</p>` : "";
+	return `<h1>Regression tests</h1>${missing}
+		<p>A regression test names an instance and a property; the expected value is the instance's exact reference result for the property.
+			Write what the test checks and the typical wrong answers. ${cloneMode() ? "Your tests are added at the end of <code>qvbs/regression/tests.json</code> in your clone; the other tests stay as they are." : "Your tests are exported with the models, for the maintainers to add to <code>regression/tests.json</code>."}</p>
+		${problems.length ? `<h2>From the last check</h2>${problems.map(([p, c]) => `<ul class="${c === "bad" ? "errors" : "warnings"}"><li>${esc(p)}</li></ul>`).join("")}` : ""}
+		<datalist id="test-instances">${instances.map(x => `<option value="${esc(x)}">`).join("")}</datalist>
+		${cards || `<p class="muted">No tests yet.</p>`}
+		<p><button type="button" class="linkbutton" data-action="add-test">Add a test</button>
+			${S.tests.length && S.model ? ` <button type="button" class="primary" data-action="check-tests"${S.checking ? " disabled" : ""}>${S.checking ? "Checking…" : "Check"}</button> <span class="help">Checks the tests with the model selected on the left.</span>` : ""}</p>`;
+};
+
+/* An edit on the tests page; full: also re-render (a select or a changed instance changes what the page offers). */
+function testInput(el, full) {
+	const [i, ...rest] = el.dataset.tpath.split(".");
+	const t = S.tests[Number(i)], key = rest.join(".");
+	let v = el.value;
+	if (el.dataset.tkind === "value") {
+		const r = parseResultValue(v);
+		el.classList.toggle("invalid", !!r.error);
+		if (r.error) return;
+		v = r.value && typeof r.value === "object" && "approx" in r.value ? { num: r.value.num, den: r.value.den } : r.value;
+	} else markValidity(el);
+	const auto = new RegExp(`^${defaultTestId(t)}(-\\d+)?$`).test(t.id);  // an id the contributor did not write follows the instance and property
+	const keys = key.split(".");
+	let o = t;
+	for (const k of keys.slice(0, -1)) o = o[k] = o[k] || (/^\d+$/.test(k) ? [] : {});
+	o[keys[keys.length - 1]] = v;
+	if (auto && (key === "instance" || key === "property")) uniqueTestId(t);
+	saveTests();
+	if (full && (key === "instance" || el.tagName === "SELECT")) {
+		const known = instanceModel(t.instance || "", Object.keys(S.testModels));
+		(known ? Promise.resolve() : loadTestModels()).then(() => {
+			const mid = instanceModel(t.instance || "", Object.keys(S.testModels));
+			const props = mid ? S.testModels[mid].properties.map(p => p.name) : [];
+			if (key === "instance" && props.length && !props.includes(t.property)) {  // a property of the model before
+				t.property = "";
+				if (auto) uniqueTestId(t);
+				saveTests();
+			}
+			render();
+		});
+	}
+}
+
+/* The id a new test gets: <instance>-<property>, in lower case with -. */
+const defaultTestId = (t, n = 1) => ([t.instance, t.property].filter(Boolean).join("-").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "test") + (n > 1 ? `-${n}` : "");
+function uniqueTestId(t) {
+	let n = 1;
+	while (S.tests.some(x => x !== t && x.id === defaultTestId(t, n))) n++;
+	t.id = defaultTestId(t, n);
+	return t.id;
+}
+
+/* Optional fields that are empty are left out of the saved tests, and the fields follow the order of the schema. */
+const TEST_KEYS = ["id", "name", "challenges", "instance", "property", "checks", "pitfalls", "semantics", "origin", "drawing-parameters", "submitter", "added"];
+function cleanedTests() {
+	return S.tests.map(t => {
+		const c = Object.fromEntries([...TEST_KEYS.filter(k => k in t), ...Object.keys(t).filter(k => !TEST_KEYS.includes(k))].map(k => [k, JSON.parse(JSON.stringify(t[k] ?? null))]));
+		for (const k of ["semantics"]) if (!c[k]) delete c[k];
+		if (c.origin) { if (!c.origin.url) delete c.origin.url; if (!c.origin.description && !c.origin.url) delete c.origin; }
+		if (c.submitter && !c.submitter.email) delete c.submitter.email;
+		if (c.pitfalls) { c.pitfalls = c.pitfalls.filter(p => p.value !== undefined || p.cause); if (!c.pitfalls.length) delete c.pitfalls; }
+		return c;
+	});
+}
+
+let testsTimer = null;
+function saveTests() {
+	$("#save-state").textContent = "Saving…";
+	clearTimeout(testsTimer);
+	testsTimer = setTimeout(async () => {
+		testsTimer = null;
+		try {
+			await api("PUT", "/api/tests", cleanedTests());
+			$("#save-state").textContent = cloneMode() ? "Saved in qvbs/regression/tests.json" : "Saved";
+			renderNav();
+		} catch (e) {
+			$("#save-state").textContent = `Not saved: ${e.message}`;
+		}
+	}, 400);
+}
+
+function addTest() {
+	const own = Object.entries(S.testModels).filter(([, m]) => !m.benchmark);
+	const [, m] = own.find(([id]) => id === (S.model || {}).id) || own.find(([, x]) => x.collection === "regression") || own[0] || [null, null];
+	const inst = m && m.instances[0], prop = m && m.properties.find(p => !S.tests.some(t => t.instance === inst.id && t.property === p.name));
+	const submitter = (S.model && S.model.submitter && S.model.submitter.name) ? { name: S.model.submitter.name, email: S.model.submitter.email || "" } : { name: "", email: "" };
+	const t = { id: "", name: "", challenges: [], instance: inst ? inst.id : "", property: prop ? prop.name : "", checks: "", pitfalls: [], semantics: "",
+		origin: { description: "", url: "" }, submitter, added: S.info.today };
+	uniqueTestId(t);
+	S.tests.push(t);
+	saveTests();
+	render();
+}
 
 VIEWS.json = () => `<h1>model.json</h1>
 	<p class="help">The whole file, for what the form does not cover (conversion details, property files, parametric queries, objectives, links to large files, …). The fields are documented in <code>schema/model.schema.json</code>.</p>
@@ -743,14 +1008,34 @@ VIEWS.json = () => `<h1>model.json</h1>
 // ------------------------------------------------------------ actions
 
 /* Merge what the JANI files say into the draft, adding only what is missing. */
-async function analyse(show = true) {
+/* Read the files (/api/analyse): add what is new, and bring what the JANI files determine up to date (requires and
+ * properties of a JANI file, the model type, property types outside the choice the JANI property leaves). quiet: on
+ * load and after file changes, with a note only if something changed. */
+async function analyse(show = true, quiet = false) {
+	if (S.folder === null || !S.model) return;
 	const a = await api("POST", `/api/analyse${mq()}`);
+	S.analysis = a;
 	if (a.files) S.files = a.files;
-	const m = S.model, added = [];
+	const m = S.model, added = [], updated = [];
 	const errors = a.jani.filter(j => j.error).map(j => `${j.file}: ${j.error}`);
+	const allowed = allowedFormalisms();
+	if (allowed.length && !allowed.includes(m.formalism)) {
+		const old = m.formalism;
+		m.formalism = allowed[0];
+		(old ? updated : added).push(`model type ${m.formalism}`);
+	}
 	for (const j of a.jani.filter(j => !j.error)) {
-		if (!m.formalism && j.formalism) { m.formalism = j.formalism; added.push(`model type ${j.formalism}`); }
-		if (!m.files.some(f => f.file === j.file)) {
+		const listed = m.files.find(f => f.file === j.file);
+		if (listed) {
+			const props = j.properties.map(p => p.name);
+			if (JSON.stringify(listed.requires) !== JSON.stringify(j.requires)) { listed.requires = j.requires; updated.push(`requires of ${j.file}`); }
+			if (JSON.stringify(listed.properties) !== JSON.stringify(props)) { listed.properties = props; updated.push(`properties of ${j.file}`); }
+		}
+		for (const p of j.properties) {
+			const q = m.properties.find(x => x.name === p.name);
+			if (q && p.types.length && !p.types.includes(q.type)) { q.type = p.type; updated.push(`type of ${p.name}`); }
+		}
+		if (!listed) {
 			const origs = a.others.filter(o => o["original-of"] === j.file);
 			const f = { file: j.file, format: "jani", requires: j.requires, properties: j.properties.map(p => p.name) };
 			if (origs.length) f.original = { language: origs.find(o => o.language)?.language || "", files: origs.map(o => o.file) };
@@ -778,9 +1063,11 @@ async function analyse(show = true) {
 		m.files.push(f);
 		added.push(`file ${u.file}`);
 	}
-	save();
-	S.note = (added.length ? `Added: ${esc(added.join(", "))}.` : "Nothing new found in the files.") + (errors.length ? ` <span class="bad">${esc(errors.join("; "))}</span>` : "") +
-		(added.some(a => a.startsWith("parameter") || a.startsWith("property")) ? " Describe the parameters and their types (step 3) and the properties (step 4)." : "");
+	if (added.length || updated.length) save();
+	if (!quiet || added.length || updated.length || errors.length)
+		S.note = (added.length ? `Added: ${esc(added.join(", "))}.` : quiet ? "" : "Nothing new found in the files.") +
+			(updated.length ? ` Updated from the files: ${esc(updated.join(", "))}.` : "") + (errors.length ? ` <span class="bad">${esc(errors.join("; "))}</span>` : "") +
+			(added.some(a => a.startsWith("parameter") || a.startsWith("property")) ? " Describe the parameters and their types (step 3) and the properties (step 4)." : "");
 	if (show) render();
 }
 
@@ -844,6 +1131,7 @@ async function upload(files) {
 			S.note = `<span class="bad">${esc(f.name)}: ${esc(e.message)}</span>`;
 		}
 	}
+	await analyse(false, true).catch(() => {});
 	render();
 }
 
@@ -915,6 +1203,8 @@ async function selectModel(folder, step) {
 	S.addingGroup = null;
 	$("#save-state").textContent = "";
 	await reload();
+	S.analysis = null;
+	await analyse(false, true).catch(() => {});
 	if (step || S.step === "newmodel") S.step = step || "files";
 	history.replaceState(null, "", "#" + S.step);
 	render();
@@ -923,7 +1213,7 @@ async function selectModel(folder, step) {
 async function createModel() {
 	const name = $("#nm-id").value.trim();
 	try {
-		const d = await api("POST", "/api/models", { name, copy_from: ($("#nm-copy") || {}).value || "" });
+		const d = await api("POST", "/api/models", { name, copy_from: ($("#nm-copy") || {}).value || "", collection: S.newKind || "benchmark" });
 		S.models = d.models;
 		await selectModel(d.folder, "files");
 		S.note = `Created the model ${esc(name)} in the folder ${esc(d.folder)}. Add its files.`;
@@ -986,6 +1276,7 @@ document.addEventListener("input", e => {
 		if (shown) Object.assign(shown, { [key]: el.value });
 		return saveGroups();
 	}
+	if (el.dataset.tpath) return testInput(el, false);
 	if (!el.dataset.path) return;
 	if (el.dataset.kind === "result") {
 		const r = parseResultValue(el.value);
@@ -1010,6 +1301,15 @@ document.addEventListener("input", e => {
 document.addEventListener("change", e => {
 	const el = e.target;
 	if (el.id === "upload") return upload([...el.files]);
+	if (el.name === "nm-kind") { S.newKind = el.value; const id = ($("#nm-id") || {}).value; render(); if (id) $("#nm-id").value = id; return; }
+	if (el.dataset.tpath) return testInput(el, true);
+	if (el.dataset.tchallenge) {
+		const t = S.tests[Number(el.dataset.tchallenge)];
+		const set = new Set(t.challenges || []);
+		el.checked ? set.add(el.value) : set.delete(el.value);
+		t.challenges = [...set];
+		return saveTests();
+	}
 	if (el.dataset.original !== undefined) {
 		const f = S.model.files[Number(el.dataset.original)];
 		f.original = f.original || { language: "", files: [] };
@@ -1035,6 +1335,13 @@ document.addEventListener("change", e => {
 		save();
 	}
 	if (/^files\.\d+\.original\.language$/.test(el.dataset.path || "")) { syncLanguage(true); save(); }
+	if (el.dataset.addStat && el.value) {  // a characteristic entered by hand: an empty row to fill in
+		setPath(S.model, `${el.dataset.addStat}.${el.value}`, null);
+		render();
+		const input = document.querySelector(`[data-path="${el.dataset.addStat}.${el.value}"]`);
+		if (input) input.focus();
+		return;
+	}
 	if (el.tagName === "SELECT" && el.dataset.path) render();
 });
 
@@ -1042,6 +1349,18 @@ document.addEventListener("click", async e => {
 	const t = e.target.closest("button, a");
 	if (!t) return;
 	if (t.dataset.step) return go(t.dataset.step);
+	if (t.dataset.taddpitfall !== undefined) {
+		const test = S.tests[Number(t.dataset.taddpitfall)];
+		(test.pitfalls = test.pitfalls || []).push({ value: undefined, cause: "" });
+		return render();
+	}
+	if (t.dataset.tremove !== undefined) {
+		const [i, ...rest] = t.dataset.tremove.split(".");
+		if (!rest.length) S.tests.splice(Number(i), 1);
+		else S.tests[Number(i)].pitfalls.splice(Number(rest[1]), 1);
+		saveTests();
+		return render();
+	}
 	if (t.dataset.model !== undefined) return selectModel(t.dataset.model);
 	if (t.dataset.addResult !== undefined) {
 		const inst = S.model.instances[Number(t.dataset.addResult)];
@@ -1088,6 +1407,7 @@ document.addEventListener("click", async e => {
 		if (!confirm(`Remove ${t.dataset.deleteFile} from the model folder?`)) return;
 		const d = await api("DELETE", `/api/file?name=${encodeURIComponent(t.dataset.deleteFile)}${mq("&")}`);
 		S.files = d.files;
+		await analyse(false, true).catch(() => {});
 		return render();
 	}
 	if (t.dataset.job) return startJob(t.dataset.job);
@@ -1100,6 +1420,14 @@ document.addEventListener("click", async e => {
 	}
 	const action = t.dataset.action;
 	if (action === "create-model") return createModel();
+	if (action === "add-test") return addTest();
+	if (action === "check-tests") {
+		if (testsTimer) { clearTimeout(testsTimer); testsTimer = null; await api("PUT", "/api/tests", cleanedTests()); }
+		const run = runCheck();
+		render();
+		await run;
+		return render();
+	}
 	if (action === "add-char") {
 		const inst = S.model.instances[Number($("#add-char-inst").value)];
 		(inst.characteristics = inst.characteristics || []).push({ tool: "", version: "", date: S.info.today });
@@ -1143,15 +1471,18 @@ async function init() {
 		S.info = await api("GET", "/api/info");
 		S.models = S.info.models;
 		S.newGroups = S.info.groups.groups.filter(g => g.new).map(({ new: _, ...g }) => g);
+		S.tests = S.info.tests || [];
 		const remembered = sessionStorage.getItem("qvbs.submit.model");
 		S.folder = S.models.some(m => m.folder === remembered) ? remembered : S.models.length ? S.models[0].folder : null;
 		await reload();
+		await analyse(false, true).catch(() => {});
 	} catch (e) {
 		$("#step").innerHTML = `<p class="status">Could not reach the helper's server: ${esc(e.message)}</p>`;
 		return;
 	}
 	const fromHash = location.hash.slice(1);
-	if (STEPS.some(([k]) => k === fromHash) || fromHash === "newmodel") S.step = fromHash;
+	if (STEPS.some(([k]) => k === fromHash) || ["newmodel", "tests"].includes(fromHash)) S.step = fromHash;
+	if (S.step === "tests") await loadTestModels().catch(() => {});
 	S.job = await api("GET", "/api/job");
 	render();
 	if (S.job.running) pollJob();

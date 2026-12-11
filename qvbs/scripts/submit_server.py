@@ -43,20 +43,28 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import update_derived  # noqa: E402
 import validate  # noqa: E402
 from property_shapes import _quantifier, jani_shape  # noqa: E402
-from qvbs_common import QVBS_ROOT, STORM_DIRECT, dump_json, load_json, load_schema, value_as_float, write_json  # noqa: E402
+from qvbs_common import COLLECTIONS, QVBS_ROOT, STORM_DIRECT, dump_json, load_json, load_schema, value_as_float, write_json  # noqa: E402
 
 UI_DIR = os.path.join(QVBS_ROOT, "submit")
 # What the staging root needs besides the model: code and shared data, copied from this QVBS root.
-STAGE_COPY = ["schema", "scripts", "site", "index.html", "groups.json", "cpu-data.json", "presets.json", "VERSION"]
+STAGE_COPY = ["schema", "scripts", "site", "index.html", "regression.html", "groups.json", "cpu-data.json", "presets.json", "VERSION"]
 FILE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.+-]*$")
 JANI_TYPES = {"dtmc", "ctmc", "mdp", "ctmdp", "ma", "pta", "sta", "ha", "pha", "sha"}
 ORIGINAL_LANGUAGES = {".prism": "PRISM", ".pm": "PRISM", ".nm": "PRISM", ".sm": "PRISM", ".props": "PRISM", ".pctl": "PRISM",
 	".prctl": "PRISM", ".csl": "PRISM", ".modest": "Modest", ".drn": "DRN", ".ppddl": "PPDDL", ".dft": "Galileo"}
+# The property types the form offers (schema: $defs/property-type), and the model types a JANI model type allows.
+PROPERTY_TYPES = ["prob-reach", "prob-reach-time-bounded", "prob-reach-step-bounded", "prob-reach-reward-bounded", "exp-reward", "exp-time",
+	"exp-steps", "exp-reward-time-bounded", "exp-reward-step-bounded", "exp-reward-time-instant", "steady-state-prob", "steady-state-reward",
+	"multi-objective", "ltl"]
+JANI_FORMALISMS = {"dtmc": ["dtmc", "pdtmc"], "mdp": ["mdp", "pmdp"], "sta": ["sta", "pta"]}
 LOGICAL = {"∧", "∨", "¬", "⇒", "=", "≠", "<", "≤", ">", "≥"}
 NEW_GROUPS = "new-groups.json"
-STATE = ".submit-helper.json"  # clone mode: qvbs/<STATE> lists the helper's models and new groups (git-ignored)
+STATE = ".submit-helper.json"  # clone mode: qvbs/<STATE> lists the helper's models, groups and tests (git-ignored)
+REGRESSION = "regression.json"  # folder mode: the regression models (folders) and the new regression tests
+TESTS = "regression/tests.json"
+MODEL_LINE = re.compile(r"^(?:regression/)?models/([^/]+)/")  # a validate.py message about one model
 DATA_FILES = {"cpu-data.json", "presets.json", "VERSION"}  # shared data: taken from the clone in clone mode
-HIDDEN = {"model.json", NEW_GROUPS}
+HIDDEN = {"model.json", NEW_GROUPS, REGRESSION}
 ROOT_MODEL = "."  # the workspace folder itself as a model folder
 
 
@@ -124,6 +132,55 @@ def new_draft():
 		"references": [], "groups": [], "license": "CC-BY-4.0", "parameters": [], "properties": [], "files": [], "instances": []}
 
 
+# ---------------------------------------------------------------- regression/tests.json, edited as text
+
+def inline_json(v):
+	"""A value on one line, objects as { "a": 1 }."""
+	if isinstance(v, dict):
+		return "{ " + ", ".join("%s: %s" % (json.dumps(k, ensure_ascii=False), inline_json(x)) for k, x in v.items()) + " }" if v else "{}"
+	if isinstance(v, list):
+		return "[" + ", ".join(inline_json(x) for x in v) + "]"
+	return json.dumps(v, ensure_ascii=False)
+
+
+def format_json_value(v, depth, in_list=False):
+	"""A value in the style of regression/tests.json: lists of strings and objects in a list (pitfalls) on one line,
+	other objects on one line if short, else one key per line."""
+	if isinstance(v, dict) and v:
+		one = inline_json(v)
+		if depth > 2 and (in_list or len(one) <= 100) and not any(isinstance(x, list) for x in v.values()):
+			return one
+		tab = "\t" * (depth + 1)
+		return "{\n" + ",\n".join("%s%s: %s" % (tab, json.dumps(k, ensure_ascii=False), format_json_value(x, depth + 1)) for k, x in v.items()) + "\n" + "\t" * depth + "}"
+	if isinstance(v, list) and any(isinstance(x, (dict, list)) for x in v):
+		tab = "\t" * (depth + 1)
+		return "[\n" + ",\n".join(tab + format_json_value(x, depth + 1, True) for x in v) + "\n" + "\t" * depth + "]"
+	return inline_json(v)
+
+
+def splice_tests(text, drop_ids, tests):
+	"""regression/tests.json with the tests whose id is in drop_ids taken out and tests appended; every other test keeps its
+	text exactly, so that a contribution changes only its own lines."""
+	json.loads(text)  # a valid file
+	nl = "\r\n" if "\r\n" in text else "\n"
+	m = re.search(r'"tests"\s*:\s*\[', text)
+	if not m:
+		raise ValueError("%s has no list of tests" % TESTS)
+	dec, pos, kept = json.JSONDecoder(), m.end(), []
+	while True:
+		while text[pos] in " \t\r\n,":
+			pos += 1
+		if text[pos] == "]":
+			break
+		obj, end = dec.raw_decode(text, pos)
+		if not (isinstance(obj, dict) and obj.get("id") in drop_ids):
+			kept.append(text[pos:end])
+		pos = end
+	items = kept + [format_json_value(t, 2).replace("\n", nl) for t in tests]
+	body = ("," + nl).join("\t\t" + x for x in items)
+	return text[:m.end()] + (nl + body + nl + "\t" if items else "") + text[pos:]
+
+
 class Workspace:
 	"""The contributor's workspace: the model folders and the proposed new groups.
 
@@ -148,13 +205,38 @@ class Workspace:
 	def state(self):
 		p = self.state_path()
 		doc = load_json(p) if os.path.exists(p) else {}
-		return {"models": doc.get("models", []), "new-groups": doc.get("new-groups", [])}
+		return {"models": doc.get("models", []), "regression-models": doc.get("regression-models", []),
+			"new-groups": doc.get("new-groups", []), "tests": doc.get("tests", [])}
 
 	def save_state(self, state):
 		write_json(self.state_path(), state)
 
-	def index_path(self):
-		return os.path.join(self.models_dir, "index.json")
+	def regression_doc(self):
+		"""Folder mode: regression.json, the folders of the regression models and the new tests."""
+		p = os.path.join(self.path, REGRESSION)
+		doc = load_json(p) if os.path.exists(p) else {}
+		return {"models": doc.get("models", []), "tests": doc.get("tests", [])}
+
+	def save_regression_doc(self, doc):
+		p = os.path.join(self.path, REGRESSION)
+		if doc["models"] or doc["tests"]:
+			write_json(p, doc)
+		elif os.path.exists(p):
+			os.remove(p)
+
+	def collection(self, folder):
+		"""benchmark or regression: where the model goes in the repository."""
+		regression = self.state()["regression-models"] if self.clone else self.regression_doc()["models"]
+		return "regression" if folder in regression else "benchmark"
+
+	def collection_dir(self, collection):
+		return os.path.join(self.qvbs, *COLLECTIONS[collection].split("/")) if self.clone else self.path
+
+	def index_path(self, collection="benchmark"):
+		return os.path.join(self.collection_dir(collection), "index.json")
+
+	def tests_path(self):
+		return os.path.join(self.qvbs, *TESTS.split("/"))
 
 	def sparse_patterns(self):
 		"""The cone patterns of a sparse clone (.git/info/sparse-checkout), or None for a full clone."""
@@ -164,14 +246,15 @@ class Workspace:
 		with open(p, encoding="utf-8") as f:
 			return {line.strip() for line in f if line.strip()}
 
-	def outside_sparse(self, mid):
-		"""Whether git would refuse to add qvbs/models/<mid> because it is outside the sparse checkout."""
+	def outside_sparse(self, mid, collection="benchmark"):
+		"""Whether git would refuse to add qvbs/models/<mid> (or qvbs/regression/models/<mid>) because it is outside the
+		sparse checkout."""
 		patterns = self.sparse_patterns()
 		if patterns is None or ("/*" in patterns and "!/*/" not in patterns):
 			return False
 		# Cone mode: a folder is checked out with everything in it if it, or a folder above it, is listed as "/<folder>/"
 		# without the "!/<folder>/*/" that limits a parent folder to its files.
-		parts = ["qvbs", "models", mid]
+		parts = ["qvbs"] + COLLECTIONS[collection].split("/") + [mid]
 		return not any("/%s/" % d in patterns and "!/%s/*/" % d not in patterns
 			for d in ("/".join(parts[:k]) for k in range(1, len(parts) + 1)))
 
@@ -195,10 +278,12 @@ class Workspace:
 		return ("This folder looks like part of a clone of a repository, not its top folder. Stop the helper (Ctrl+C) and start "
 			"it again in the top folder of your clone of the QVBS repository, or in a new, empty folder.")
 
-	def sparse_message(self, mid="<id>"):
-		return ("Your clone has no qvbs/models/index.json: it is a sparse clone without a model folder. Run "
-			"git sparse-checkout add qvbs/models/%s in the top folder of the clone (this also gets the model list), "
-			"then reload this page." % mid)
+	def sparse_message(self, mid="<id>", collection="benchmark"):
+		where = "qvbs/" + COLLECTIONS[collection]
+		return ("Your clone has no %s/index.json: it is a sparse clone without a %s folder. Run "
+			"git sparse-checkout add %s/%s in the top folder of the clone (this also gets the model list%s), "
+			"then reload this page." % (where, "regression model" if collection == "regression" else "model", where, mid,
+			" and the regression tests" if collection == "regression" else ""))
 
 	# --- the model folders
 
@@ -206,11 +291,13 @@ class Workspace:
 		"""The model folders: in clone mode the models the helper created; in folder mode every subfolder, and the
 		workspace itself if it holds files (a single model)."""
 		if self.clone:
-			return [m for m in self.state()["models"] if os.path.isdir(os.path.join(self.models_dir, m))]
+			st = self.state()
+			return [m for m in st["models"] if os.path.isdir(os.path.join(self.collection_dir("benchmark"), m))] + \
+				[m for m in st["regression-models"] if os.path.isdir(os.path.join(self.collection_dir("regression"), m))]
 		if self.is_clone():
 			return []
 		entries = sorted(os.listdir(self.path))
-		out = [ROOT_MODEL] if any(os.path.isfile(os.path.join(self.path, e)) and not e.startswith(".") and e != NEW_GROUPS
+		out = [ROOT_MODEL] if any(os.path.isfile(os.path.join(self.path, e)) and not e.startswith(".") and e not in (NEW_GROUPS, REGRESSION)
 			for e in entries) else []
 		return out + [e for e in entries if os.path.isdir(os.path.join(self.path, e)) and not e.startswith(".")
 			and e != "results" and FILE_NAME.match(e)]
@@ -226,32 +313,36 @@ class Workspace:
 
 	def work(self, folder):
 		folder = self.resolve(folder)
-		return Work(self.path if folder == ROOT_MODEL else os.path.join(self.models_dir, folder))
+		return Work(self.path if folder == ROOT_MODEL else os.path.join(self.collection_dir(self.collection(folder)), folder))
 
 	def models(self):
 		out = []
 		for folder in self.folders():
 			m = self.work(folder).draft()
-			e = {"folder": folder, "id": m.get("id", ""), "name": m.get("name", "")}
+			e = {"folder": folder, "id": m.get("id", ""), "name": m.get("name", ""), "collection": self.collection(folder)}
 			if self.clone:
-				e["outside_sparse"] = self.outside_sparse(folder)
+				e["outside_sparse"] = self.outside_sparse(folder, e["collection"])
 			out.append(e)
 		return out
 
-	def new_model(self, name, copy_from=None):
+	def new_model(self, name, copy_from=None, collection="benchmark"):
 		"""A new model folder <name> with a draft whose id is <name>; with copy_from, the details models of one
-		contribution usually share (people, licence, source, references, groups) are copied from that model. In clone
-		mode the folder is qvbs/models/<name>, and the id goes into qvbs/models/index.json."""
+		contribution usually share (people, licence, source, references, groups) are copied from that model. A
+		regression model (collection "regression") is a model for regression tests. In clone mode the folder is
+		qvbs/models/<name> (qvbs/regression/models/<name>), and the id goes into that folder's index.json."""
+		if collection not in COLLECTIONS:
+			raise ValueError("unknown kind of model %r" % collection)
 		if not FILE_NAME.match(name or "") or name == "results" or not re.match(load_schema("model")["$defs"]["identifier"]["pattern"], name):
 			raise ValueError("not an allowed model id: %r (letters, digits and _ . + - only)" % name)
-		if os.path.exists(os.path.join(self.models_dir, name)) or any(m["id"] == name for m in self.models()):
+		if any(os.path.exists(os.path.join(self.collection_dir(c), name)) for c in COLLECTIONS) or any(m["id"] == name for m in self.models()):
 			raise ValueError("there is already a model %r" % name)
 		if self.clone:
-			if not os.path.isfile(self.index_path()):
-				raise ValueError(self.sparse_message(name))
-			ids = load_json(self.index_path())
-			if name in ids:
-				raise ValueError("there is already a model %r in the benchmark set" % name)
+			if not os.path.isfile(self.index_path(collection)):
+				raise ValueError(self.sparse_message(name, collection))
+			ids = load_json(self.index_path(collection))
+			for c in COLLECTIONS:  # model ids are unique over both collections
+				if os.path.isfile(self.index_path(c)) and name in load_json(self.index_path(c)):
+					raise ValueError("there is already a model %r in %s" % (name, "the regression tests" if c == "regression" else "the benchmark set"))
 		draft = new_draft()
 		draft["id"] = name
 		if copy_from:
@@ -259,14 +350,62 @@ class Workspace:
 			for k in ("authors", "submitter", "license", "source", "references", "groups", "original"):
 				if src.get(k):
 					draft[k] = json.loads(json.dumps(src[k]))
-		os.makedirs(os.path.join(self.models_dir, name))
-		Work(os.path.join(self.models_dir, name)).save_draft(draft)
+		folder = os.path.join(self.collection_dir(collection), name)
+		os.makedirs(folder)
+		Work(folder).save_draft(draft)
 		if self.clone:
-			write_json(self.index_path(), sorted(ids + [name]))
+			write_json(self.index_path(collection), sorted(ids + [name]))
 			state = self.state()
-			state["models"] = state["models"] + [name]
+			key = "regression-models" if collection == "regression" else "models"
+			state[key] = state[key] + [name]
 			self.save_state(state)
+		elif collection == "regression":
+			doc = self.regression_doc()
+			doc["models"] = doc["models"] + [name]
+			self.save_regression_doc(doc)
 		return name
+
+	# --- regression tests
+
+	def tests(self):
+		"""The regression tests of this workspace: in clone mode those the helper added to regression/tests.json."""
+		if not self.clone:
+			return self.regression_doc()["tests"]
+		own = set(self.state()["tests"])
+		if not own or not os.path.isfile(self.tests_path()):
+			return []
+		return [t for t in load_json(self.tests_path()).get("tests", []) if t.get("id") in own]
+
+	def save_tests(self, tests):
+		"""Replace this workspace's tests. In clone mode they go at the end of regression/tests.json, whose other tests
+		keep their text exactly."""
+		if not isinstance(tests, list) or not all(isinstance(t, dict) and isinstance(t.get("id"), str) and t["id"] for t in tests):
+			raise ValueError("each test needs an id")
+		ids = [t["id"] for t in tests]
+		if len(set(ids)) != len(ids):
+			raise ValueError("two tests have the same id")
+		if not self.clone:
+			doc = self.regression_doc()
+			doc["tests"] = tests
+			self.save_regression_doc(doc)
+			return
+		state = self.state()
+		if not os.path.isfile(self.tests_path()):
+			if not tests and not state["tests"]:
+				return
+			raise ValueError("Your clone has no qvbs/%s: run git sparse-checkout add qvbs/regression/models/<id> with the id of your "
+				"regression model in the top folder of the clone (this also gets the tests), then reload this page." % TESTS)
+		with open(self.tests_path(), encoding="utf-8", newline="") as f:
+			text = f.read()
+		taken = {t.get("id") for t in json.loads(text).get("tests", [])} - set(state["tests"])
+		clash = sorted(taken.intersection(ids))
+		if clash:
+			raise ValueError("there is already a test %s in %s; choose another id" % (clash[0], TESTS))
+		text = splice_tests(text, set(state["tests"]), tests)
+		with open(self.tests_path(), "w", encoding="utf-8", newline="") as f:
+			f.write(text)
+		state["tests"] = ids
+		self.save_state(state)
 
 	def check_id(self, folder, model):
 		"""In clone mode the id is the name of the model's folder."""
@@ -375,6 +514,17 @@ def property_type(expression, shape):
 	return "exp-reward"
 
 
+def fitting_types(expression, shape):
+	"""The property types a JANI property can have: the one its expression determines (property_type), except where the
+	expression does not say: an expected reward until a goal may be a reward, a time or a number of steps, and a long-run
+	average may be a probability written as the average of a 0/1 reward (e.g. unavailability)."""
+	derived = property_type(expression, shape)
+	for group in (["exp-reward", "exp-time", "exp-steps"], ["steady-state-prob", "steady-state-reward"]):
+		if derived in group:
+			return group
+	return [derived] if derived else []
+
+
 def constant_type(c):
 	t = c.get("type")
 	if isinstance(t, dict):  # bounded type
@@ -396,9 +546,9 @@ def analyse_jani(path, formalism_hint=None):
 			for o, s in zip(p["expression"].get("values", p["expression"]).get("properties", []), shape["objectives"]):
 				objectives.append({k: v for k, v in (("direction", s.get("opt")), ("bound", s.get("bound"))) if v})
 		props.append({"name": p["name"], "type": property_type(p.get("expression"), shape), "objectives": objectives,
-			"description": p.get("comment", "")})
-	return {"formalism": formalism, "requires": ["jani"] + ["jani:" + f for f in features], "constants": consts,
-		"properties": props}
+			"types": fitting_types(p.get("expression"), shape), "description": p.get("comment", "")})
+	return {"formalism": formalism, "formalisms": JANI_FORMALISMS.get(formalism, [formalism] if formalism else []),
+		"requires": ["jani"] + ["jani:" + f for f in features], "constants": consts, "properties": props}
 
 
 def analyse(work):
@@ -490,18 +640,27 @@ def convert_prism(work, model, props="", constants="", output=""):
 
 # ---------------------------------------------------------------- staging and checks
 
+def instance_model(iid, ids):
+	"""The model of an instance id: the longest model id that is the instance id or its prefix up to a dot."""
+	found = [m for m in ids if iid == m or iid.startswith(m + ".")]
+	return max(found, key=len) if found else None
+
+
 class Stage:
-	"""A private QVBS root with only the new models, on which the scripts run."""
+	"""A private QVBS root with only the new models (and, in clone mode, the benchmark models that tests use), on which
+	the scripts run."""
 
 	def __init__(self):
 		self.dir = tempfile.mkdtemp(prefix="qvbs-submit-")
 		self.root = os.path.join(self.dir, "qvbs")
 		self.lock = threading.RLock()  # one build (and check) at a time
 		self.skipped = []  # model folders left out: no valid id, the id of another model, or not valid against the schema
+		self.collections = {}  # model id -> collection of the staged models
+		self.test_problems = {}  # test id -> why it is not staged (its model is not in the clone)
 
 	def build(self, space):
-		"""Copy the shared files (groups.json with the new groups) and every model folder (as models/<id>) into a fresh
-		staging root."""
+		"""Copy the shared files (groups.json with the new groups) and every model folder (as models/<id> or
+		regression/models/<id>) into a fresh staging root, with the model lists and the workspace's regression tests."""
 		if os.path.exists(self.root):
 			shutil.rmtree(self.root)
 		os.makedirs(os.path.join(self.root, "models"))
@@ -513,32 +672,70 @@ class Stage:
 				shutil.copyfile(src, os.path.join(self.root, name))
 		write_json(os.path.join(self.root, "groups.json"), space.groups())
 		schema = validate.jsonschema.Draft202012Validator(load_schema("model"))
-		self.skipped, staged = [], set()
+		self.skipped, self.collections, self.test_problems = [], {}, {}
 		for folder in space.folders():
 			work = space.work(folder)
 			model = work.draft()
 			mid = model.get("id")
-			if not mid or not FILE_NAME.match(mid) or mid in staged or next(schema.iter_errors(model), None) is not None:
+			collection = space.collection(folder)
+			if not mid or not FILE_NAME.match(mid) or mid in self.collections or next(schema.iter_errors(model), None) is not None:
 				self.skipped.append(folder)
 				continue
-			staged.add(mid)
+			self.collections[mid] = collection
 			top = work.path
 
 			def ignore(d, names, top=top):
-				return [n for n in names if n.startswith(".") or (d == top and (n == NEW_GROUPS
+				return [n for n in names if n.startswith(".") or (d == top and (n in (NEW_GROUPS, REGRESSION)
 					or (os.path.isdir(os.path.join(d, n)) and n != "results")))]
 
-			shutil.copytree(work.path, self.model_dir(mid), ignore=ignore)
-			write_json(os.path.join(self.model_dir(mid), "model.json"), model)
+			shutil.copytree(work.path, self.model_dir(mid, collection), ignore=ignore)
+			write_json(os.path.join(self.model_dir(mid, collection), "model.json"), model)
 			try:
-				update_derived.update(mid, self.root, "benchmark")  # property shapes and file sizes, as in the repository
+				update_derived.update(mid, self.root, collection)  # property shapes and file sizes, as in the repository
 			except Exception:  # noqa: BLE001 -- e.g. a JANI file that does not parse: validate.py reports it
 				pass
-		# The model list the website reads (models/index.json in the repository).
-		write_json(os.path.join(self.root, "models", "index.json"), sorted(staged))
+		tests = self.stage_tests(space)
+		# The model lists the website reads (models/index.json and regression/models/index.json in the repository).
+		for collection in COLLECTIONS:
+			ids = sorted(m for m, c in self.collections.items() if c == collection)
+			if ids or collection == "benchmark":
+				write_json(os.path.join(self.root, *COLLECTIONS[collection].split("/"), "index.json"), ids)
+		if tests or any(c == "regression" for c in self.collections.values()):
+			write_json(os.path.join(self.root, *TESTS.split("/")), {"qvbs-schema": "regression/1", "tests": tests})
 
-	def model_dir(self, mid):
-		return os.path.join(self.root, "models", mid)
+	def stage_tests(self, space):
+		"""The workspace's tests that can be checked here. A test of a benchmark instance needs that model: in clone mode
+		it is linked (or copied) from the clone into the staging root, read-only; otherwise the test is left out, with the
+		reason in test_problems."""
+		tests = []
+		bench_ids = load_json(space.index_path("benchmark")) if space.clone and os.path.isfile(space.index_path("benchmark")) else []
+		for t in space.tests():
+			iid = str(t.get("instance", ""))
+			if instance_model(iid, self.collections):
+				tests.append(t)
+				continue
+			mid = instance_model(iid, bench_ids)
+			src = os.path.join(space.collection_dir("benchmark"), mid) if mid else None
+			if not space.clone:
+				self.test_problems[t.get("id")] = ("the instance %s is not one of this workspace's models: a test of a benchmark instance "
+					"needs the helper started in a clone of the repository" % iid)
+			elif not mid:
+				self.test_problems[t.get("id")] = "there is no model of the instance %s, here or in the benchmark set" % iid
+			elif not os.path.isfile(os.path.join(src, "model.json")):
+				self.test_problems[t.get("id")] = ("the model %s is not in your clone: run git sparse-checkout add qvbs/models/%s "
+					"in the top folder of the clone" % (mid, mid))
+			else:
+				if mid not in self.collections:
+					try:
+						os.symlink(src, self.model_dir(mid), target_is_directory=True)
+					except OSError:  # e.g. Windows without the right to make links
+						shutil.copytree(src, self.model_dir(mid))
+					self.collections[mid] = "benchmark"
+				tests.append(t)
+		return tests
+
+	def model_dir(self, mid, collection="benchmark"):
+		return os.path.join(self.root, *COLLECTIONS[collection].split("/"), mid)
 
 
 def check(space, stage, folder):
@@ -574,25 +771,38 @@ def _check(space, stage, folder):
 		c.run()
 	except Exception as e:  # noqa: BLE001 -- a script failing on an unusual model is reported, not fatal
 		return {"errors": ["the checks stopped: %s: %s" % (type(e).__name__, e)], "warnings": warnings, "staged": True}
-	mine = "models/%s/" % model["id"]
+	collection = space.collection(folder)
+	mine = "%s/%s/" % (COLLECTIONS[collection], model["id"])
+	workspace_ids = {m["id"] for m in space.models()}
 	new_ids = {g.get("id") for g in space.new_groups()}
-	others = {}
+	others, test_errors, test_warnings = {}, [], []
 	for e in c.errors:
-		if e.startswith(mine) or not e.startswith("models/"):
+		other = MODEL_LINE.match(e)
+		if e == "models: no models found" and stage.collections:  # only regression models: fine for the staging copy
+			continue
+		if e.startswith(TESTS):
+			test_errors.append(e)
+		elif e.startswith(mine):
 			errors.append(e.replace(mine, ""))
-		else:
-			others[e.split("/")[1]] = others.get(e.split("/")[1], 0) + 1
+		elif not other:
+			errors.append(e)
+		elif other.group(1) in workspace_ids:  # not the benchmark models that tests use, which are not the contributor's
+			others[other.group(1)] = others.get(other.group(1), 0) + 1
 	for w in c.warnings:
 		if "has no members" in w and w.split()[-4] not in new_ids:
 			continue
 		if "not in cpu-data.json" in w:  # the maintainers add the contributor's CPU, with its benchmark scores
 			w += " (fine: the maintainers add your CPU to it)"
-		if w.startswith(mine) or not w.startswith("models/"):
+		if w.startswith(TESTS):
+			test_warnings.append(w)
+		elif w.startswith(mine) or not MODEL_LINE.match(w):
 			warnings.append(w.replace(mine, ""))
+	for tid, why in sorted(stage.test_problems.items(), key=lambda x: str(x[0])):
+		test_errors.append("%s: test %s: %s" % (TESTS, tid, why))
 	warnings = draft_warnings(model) + warnings + front_warnings(model)
 	if space.clone:  # the property shapes and file sizes, in the clone's model.json, ready to commit
 		try:
-			update_derived.update(model["id"], space.qvbs, "benchmark")
+			update_derived.update(model["id"], space.qvbs, collection)
 		except Exception:  # noqa: BLE001 -- e.g. a JANI file that does not parse: validate.py reported it
 			pass
 	listed = referenced_files(model)
@@ -605,7 +815,7 @@ def _check(space, stage, folder):
 	for f in stage.skipped:
 		if f != folder:
 			warnings.append("the model in folder %s is not checked yet: it has no valid id, the id of another model, or does not match the schema" % f)
-	return {"errors": errors, "warnings": warnings, "staged": True}
+	return {"errors": errors, "warnings": warnings, "staged": True, "test_errors": test_errors, "test_warnings": test_warnings}
 
 
 def draft_warnings(model):
@@ -665,8 +875,9 @@ class Job:
 			model = work.draft()
 			script = {"characteristics": "compute_characteristics.py", "references": "compute_references.py",
 				"bounds": "check_bounds.py"}[kind]
+			collection = space.collection(folder)
 			cmd = [sys.executable, os.path.join(stage.root, "scripts", script), "--models", model["id"], "--jobs", "1",
-				"--timeout", str(int(timeout)), "--memory", memory]
+				"--timeout", str(int(timeout)), "--memory", memory, "--collection", collection]
 			if kind == "references":
 				sub = model.get("submitter") or {}
 				cmd += ["--submitter", "%s <%s>" % (sub.get("name", ""), sub.get("email", "")) if sub.get("email") else sub.get("name", "")]
@@ -674,15 +885,15 @@ class Job:
 					cmd.append("--sound")
 			self.state = {"kind": kind, "model": model["id"], "running": True, "log": "$ " + " ".join(cmd[1:]) + "\n",
 				"returncode": None, "merged": None}
-		threading.Thread(target=self.run, args=(work, stage, kind, cmd, model["id"]), daemon=True).start()
+		threading.Thread(target=self.run, args=(work, stage, kind, cmd, model["id"], collection), daemon=True).start()
 
-	def run(self, work, stage, kind, cmd, mid):
+	def run(self, work, stage, kind, cmd, mid, collection="benchmark"):
 		p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=stage.root)
 		for line in p.stdout:
 			with self.lock:
 				self.state["log"] = (self.state["log"] + line)[-200000:]
 		p.wait()
-		merged = merge_results(work, stage, mid) if kind in ("characteristics", "references") and p.returncode == 0 else None
+		merged = merge_results(work, stage, mid, collection) if kind in ("characteristics", "references") and p.returncode == 0 else None
 		with self.lock:
 			self.state.update(running=False, returncode=p.returncode, merged=merged)
 
@@ -691,10 +902,10 @@ class Job:
 			return dict(self.state)
 
 
-def merge_results(work, stage, mid):
+def merge_results(work, stage, mid, collection="benchmark"):
 	"""Copy what the scripts added on the staging copy (characteristics, reference results, reference runs and their
 	files) into the draft, per instance id, so that edits made in the meantime are kept."""
-	staged = load_json(os.path.join(stage.model_dir(mid), "model.json"))
+	staged = load_json(os.path.join(stage.model_dir(mid, collection), "model.json"))
 	model = work.draft()
 	by_id = {i["id"]: i for i in staged.get("instances", [])}
 	counts = {"characteristics": 0, "reference-results": 0}
@@ -708,7 +919,7 @@ def merge_results(work, stage, mid):
 				inst[key] = s[key]
 	if staged.get("runs"):
 		model["runs"] = staged["runs"]
-	results = os.path.join(stage.model_dir(mid), "results")
+	results = os.path.join(stage.model_dir(mid, collection), "results")
 	if os.path.isdir(results):
 		os.makedirs(os.path.join(work.path, "results"), exist_ok=True)
 		for name in os.listdir(results):
@@ -721,8 +932,9 @@ def merge_results(work, stage, mid):
 
 def export_zip(space, folder=None):
 	"""The submission: per model (only the one in folder, if given) model.json and the files it names, as
-	qvbs/models/<id>/..., and qvbs/groups.json with the new groups the exported models use (unpack in the repository
-	root)."""
+	qvbs/models/<id>/... (a regression model as qvbs/regression/models/<id>/...), qvbs/groups.json with the new groups
+	the exported models use, and the regression tests: the clone's qvbs/regression/tests.json, or in folder mode
+	qvbs/regression/new-tests.json for the maintainers to merge (unpack in the repository root)."""
 	folders = [folder] if folder else [m["folder"] for m in space.models() if m["id"]]
 	used = set()
 	buf = io.BytesIO()
@@ -731,7 +943,7 @@ def export_zip(space, folder=None):
 			work = space.work(f)
 			model = work.draft()
 			used.update(model.get("groups", []))
-			base = "qvbs/models/%s/" % (model.get("id") or "unnamed")
+			base = "qvbs/%s/%s/" % (COLLECTIONS[space.collection(f)], model.get("id") or "unnamed")
 			names = [n for n in sorted(referenced_files(model)) if os.path.isfile(os.path.join(work.path, *n.split("/")))]
 			with tempfile.TemporaryDirectory() as tmp:  # the exported folder, for its derived fields (update_derived.py)
 				for name in names:
@@ -744,6 +956,14 @@ def export_zip(space, folder=None):
 			z.writestr(base + "model.json", dump_json(model))
 			for name in names:
 				z.write(os.path.join(work.path, *name.split("/")), base + name)
+		tests = space.tests()
+		if tests and not folder or any(space.collection(f) == "regression" for f in folders):
+			if space.clone and os.path.isfile(space.tests_path()):
+				z.write(space.tests_path(), "qvbs/" + TESTS)
+			elif tests:
+				z.writestr("qvbs/regression/new-tests.json", dump_json({"qvbs-schema": "regression/1", "tests": tests}))
+			for t in tests:
+				used.update(t.get("challenges", []))
 		new = [g for g in space.new_groups() if g.get("id") in used]
 		if new:
 			z.writestr("qvbs/groups.json", dump_json(space.with_new_groups(space.base_groups(), new)))
@@ -838,14 +1058,27 @@ class Handler(http.server.BaseHTTPRequestHandler):
 		if path == "/api/info":
 			return self.reply(200, {"schema": load_schema("model"), "groups": self.space.groups(mark=True),
 				"storm": tools_available(), "convert": converter() is not None, "work": self.space.path, "folder_warning": self.space.folder_warning(),
-				"mode": self.space.mode(), "index_missing": self.space.clone and not os.path.isfile(self.space.index_path()),
-				"sparse": self.space.clone and self.space.sparse_patterns() is not None,
+				"mode": self.space.mode(), "property_types": PROPERTY_TYPES, "index_missing": self.space.clone and not os.path.isfile(self.space.index_path()),
+				"regression_index_missing": self.space.clone and not os.path.isfile(self.space.index_path("regression")),
+				"tests_missing": self.space.clone and not os.path.isfile(self.space.tests_path()),
+				"benchmark_ids": load_json(self.space.index_path()) if self.space.clone and os.path.isfile(self.space.index_path()) else [],
+				"sparse": self.space.clone and self.space.sparse_patterns() is not None, "tests": self.space.tests(),
 				"models": self.space.models(), "today": datetime.date.today().isoformat()})
 		if path == "/api/draft":
 			work = self.work(query)
 			return self.reply(200, {"model": work.draft(), "files": work.files()})
 		if path == "/api/job":
 			return self.reply(200, self.job.status())
+		if path == "/api/tests":
+			return self.reply(200, {"tests": self.space.tests()})
+		if path == "/api/benchmark-model":  # clone mode: a benchmark model a test may use (its instances and properties)
+			mid = (query.get("id") or [""])[0]
+			p = os.path.join(self.space.collection_dir("benchmark"), mid, "model.json")
+			if not self.space.clone or not FILE_NAME.match(mid) or not os.path.isfile(p):
+				return self.reply(404, {"error": "the model %s is not in your clone" % mid})
+			m = load_json(p)
+			return self.reply(200, {"id": m["id"], "instances": [{"id": i["id"], "reference-results": i.get("reference-results", [])} for i in m["instances"]],
+				"properties": [{"name": q["name"], "type": q["type"]} for q in m["properties"]]})
 		if path == "/api/export.zip":
 			folder = self.folder(query) or None
 			name = "%s.zip" % ((self.space.work(folder).draft().get("id") or "model") if folder else "qvbs-models")
@@ -868,13 +1101,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
 		if path == "/api/groups":
 			self.space.save_new_groups(self.json_body())
 			return self.reply(200, {"groups": self.space.groups(mark=True)})
+		if path == "/api/tests":
+			self.space.save_tests(self.json_body())
+			return self.reply(200, {"tests": self.space.tests()})
 		return self.reply(404, {"error": "not found"})
 
 	def post(self):
 		path, query = self.route()
 		if path == "/api/models":
 			b = self.json_body()
-			folder = self.space.new_model(b.get("name"), b.get("copy_from") or None)
+			folder = self.space.new_model(b.get("name"), b.get("copy_from") or None, b.get("collection") or "benchmark")
 			return self.reply(200, {"folder": folder, "models": self.space.models()})
 		if path == "/api/upload":
 			work = self.work(query)

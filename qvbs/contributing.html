@@ -190,8 +190,15 @@ python qvbs/scripts/compute_references.py --models &lt;id&gt;        <span class
 			<a href="regression.html">Regression tests</a> check correctness. The best come from real bugs; tool authors who fixed one are especially welcome to add a test for it.
 			A test is an entry in <code>regression/tests.json</code> (<a href="schema/regression.schema.json">schema</a>), with you as its <code>submitter</code>.
 		</p>
+		<p>
+			<strong>With the <a href="#helper">helper</a></strong>, check out the folder of your new regression model instead of a benchmark model in step 2:
+			<code>git sparse-checkout set qvbs/regression/models/&lt;id&gt;</code> (this also gets <code>regression/tests.json</code>).
+			For a test of an instance of the benchmark set, also check out that model's folder: <code>git sparse-checkout add qvbs/models/&lt;model&gt;</code>.
+			In the helper, choose <em>A regression model</em> when you create the model, compute its exact reference result (step 7), and write the test on the <em>Regression tests</em> page.
+			The helper adds your tests at the end of <code>regression/tests.json</code>; the maintainers add the UMB files and the drawing.
+		</p>
 		<details class="fold">
-			<summary>What a test needs</summary>
+			<summary>What a test needs, and adding one by hand</summary>
 			<ul>
 				<li>An instance and a property: a small model in <code>regression/models/&lt;id&gt;/</code> (as <a href="#add">above</a>, with an id not used in the benchmark set, listed in <code>regression/models/index.json</code>), or an instance of the benchmark set.</li>
 				<li>Its <code>challenges</code> (challenge groups of <code>groups.json</code>), and in <code>checks</code> what it checks and why a tool might get it wrong. Optionally typical wrong answers (<code>pitfalls</code>, naming causes, never tools), the convention the value assumes (<code>semantics</code>) and its <code>origin</code>.</li>

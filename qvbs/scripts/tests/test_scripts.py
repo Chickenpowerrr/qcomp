@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -1460,6 +1461,114 @@ class SubmitCloneTest(unittest.TestCase):
 		c = validate.Checker(self.qvbs, deep=True, check_links=False)  # the clone as the maintainers check it
 		c.run()
 		self.assertEqual(c.errors, [])
+
+	def regression_setup(self):
+		"""The clone with a challenge group, an empty regression model list and a test of the benchmark instance toy.0.5,
+		written by hand (lists on one line)."""
+		groups = load_json(os.path.join(self.qvbs, "groups.json"))
+		groups["kinds"].append({"id": "challenge", "name": "Challenge", "description": "..."})
+		groups["groups"].append({"id": "challenge:x", "kind": "challenge", "name": "X"})
+		write_json(os.path.join(self.qvbs, "groups.json"), groups)
+		os.makedirs(os.path.join(self.qvbs, "regression", "models"))
+		write_json(os.path.join(self.qvbs, "regression", "models", "index.json"), [])
+		text = ('{\n\t"qvbs-schema": "regression/1",\n\t"tests": [\n\t\t{\n\t\t\t"id": "existing",\n\t\t\t"name": "Existing",\n'
+			'\t\t\t"challenges": ["challenge:x"],\n\t\t\t"instance": "toy.0.5",\n\t\t\t"property": "goal",\n\t\t\t"checks": "...",\n'
+			'\t\t\t"submitter": { "name": "Ann Tester" },\n\t\t\t"added": "2026-12-10"\n\t\t}\n\t]\n}\n')
+		self.tests_path = os.path.join(self.qvbs, "regression", "tests.json")
+		with open(self.tests_path, "w", encoding="utf-8", newline="") as f:
+			f.write(text)
+		return text
+
+	def add_regression_model(self, mid="tiny", method="exact"):
+		self.space.new_model(mid, collection="regression")
+		folder = os.path.join(self.qvbs, "regression", "models", mid)
+		shutil.copyfile(os.path.join(FIXTURES, "models", "toy", "toy.jani"), os.path.join(folder, "toy.jani"))
+		d = self.draft(mid)
+		d["groups"] = ["challenge:x"]
+		d["instances"][0]["reference-results"] = [{"property": "goal", "value": {"num": "1", "den": "2", "approx": 0.5}, "method": method, "tool": {"name": "Storm"}}]
+		self.space.work(mid).save_draft(d)
+		return folder
+
+	@staticmethod
+	def new_test(tid, instance, **kw):
+		return dict({"id": tid, "name": tid, "challenges": ["challenge:x"], "instance": instance, "property": "goal", "checks": "...",
+			"submitter": {"name": "A. Author"}, "added": "2026-12-11"}, **kw)
+
+	def test_regression_model_and_tests(self):
+		before = self.regression_setup()
+		folder = self.add_regression_model()
+		self.assertTrue(os.path.isfile(os.path.join(folder, "model.json")))
+		self.assertEqual(load_json(os.path.join(self.qvbs, "regression", "models", "index.json")), ["tiny"])
+		self.assertEqual(load_json(os.path.join(self.qvbs, "models", "index.json")), ["explicit-toy", "toy"])
+		self.assertEqual([(m["folder"], m["collection"]) for m in self.space.models()], [("tiny", "regression")])
+		with self.assertRaises(ValueError):
+			self.space.new_model("toy", collection="regression")  # model ids are unique over both collections
+		tests = [self.new_test("tiny-goal", "tiny.0.5", pitfalls=[{"value": 0, "cause": "..."}]), self.new_test("toy-goal", "toy.0.5")]
+		self.space.save_tests(tests)
+		with open(self.tests_path, encoding="utf-8", newline="") as f:
+			after = f.read()
+		self.assertTrue(after.startswith(before[:before.index("\n\t\t}") + 4]))  # the other tests keep their text
+		self.assertEqual([t["id"] for t in load_json(self.tests_path)["tests"]], ["existing", "tiny-goal", "toy-goal"])
+		self.assertEqual(self.space.tests(), tests)
+		self.assertIn('\t\t\t"challenges": ["challenge:x"],\n', after[len(before) - 10:])  # in the style of the file
+		with self.assertRaises(ValueError):
+			self.space.save_tests([self.new_test("existing", "tiny.0.5")])  # the id of a test that is not the helper's
+		result = self.s.check(self.space, self.s.Stage(), "tiny")
+		self.assertEqual((result["errors"], result["test_errors"]), ([], []))
+		self.assertIn("shape", load_json(os.path.join(folder, "model.json"))["properties"][0])  # derived, in the clone
+		c = validate.Checker(self.qvbs, deep=True, check_links=False)  # the clone as the maintainers check it
+		c.run()
+		self.assertEqual(c.errors, [])
+		# The export has the regression model and the clone's tests.
+		with zipfile.ZipFile(io.BytesIO(self.s.export_zip(self.space))) as z:
+			self.assertIn("qvbs/regression/models/tiny/model.json", z.namelist())
+			self.assertEqual([t["id"] for t in json.loads(z.read("qvbs/regression/tests.json"))["tests"]], ["existing", "tiny-goal", "toy-goal"])
+		self.space.save_tests([])
+		with open(self.tests_path, encoding="utf-8", newline="") as f:
+			self.assertEqual(f.read(), before)
+
+	def test_regression_test_problems(self):
+		self.regression_setup()
+		self.add_regression_model(method="claimed")
+		self.space.save_tests([self.new_test("tiny-goal", "tiny.0.5"), self.new_test("toy-goal", "toy.0.5")])
+		shutil.rmtree(os.path.join(self.qvbs, "models", "toy"))  # a sparse clone without the benchmark model
+		result = self.s.check(self.space, self.s.Stage(), "tiny")
+		self.assertTrue(any("tiny-goal" in e and "not exact" in e for e in result["test_errors"]), result["test_errors"])
+		self.assertTrue(any("toy-goal" in e and "git sparse-checkout add qvbs/models/toy" in e for e in result["test_errors"]), result["test_errors"])
+		self.assertFalse(any("tests.json" in e for e in result["errors"]))
+
+	def test_regression_in_folder_mode(self):
+		work = os.path.join(self.tmp, "work")
+		os.makedirs(work)
+		space = self.s.Workspace(work)
+		space.new_model("tiny", collection="regression")
+		shutil.copyfile(os.path.join(FIXTURES, "models", "toy", "toy.jani"), os.path.join(work, "tiny", "toy.jani"))
+		d = self.draft("tiny")
+		d["groups"] = ["challenge:end-components"]  # folder mode: the groups of the repository
+		d["instances"][0]["reference-results"] = [{"property": "goal", "value": {"num": "1", "den": "2", "approx": 0.5}, "method": "exact", "tool": {"name": "Storm"}}]
+		space.work("tiny").save_draft(d)
+		tests = [self.new_test("tiny-goal", "tiny.0.5"), self.new_test("toy-goal", "toy.0.5")]
+		space.save_tests(tests)
+		self.assertEqual(load_json(os.path.join(work, "regression.json")), {"models": ["tiny"], "tests": tests})
+		self.assertEqual([(m["folder"], m["collection"]) for m in space.models()], [("tiny", "regression")])
+		stage = self.s.Stage()
+		result = self.s.check(space, stage, "tiny")
+		self.assertEqual(result["errors"], [])  # no benchmark model is staged, and that is fine
+		self.assertTrue(any("toy-goal" in e and "clone" in e for e in result["test_errors"]), result["test_errors"])
+		self.assertTrue(os.path.isfile(os.path.join(stage.root, "regression", "models", "tiny", "model.json")))
+		with zipfile.ZipFile(io.BytesIO(self.s.export_zip(space))) as z:
+			names = z.namelist()
+			self.assertIn("qvbs/regression/models/tiny/model.json", names)
+			self.assertNotIn("qvbs/regression/models/tiny/regression.json", names)
+			self.assertEqual(json.loads(z.read("qvbs/regression/new-tests.json"))["tests"], tests)
+
+	def test_jani_fields(self):
+		a = self.s.analyse_jani(os.path.join(FIXTURES, "models", "toy", "toy.jani"))
+		self.assertEqual(a["formalisms"], ["mdp", "pmdp"])
+		self.assertEqual({p["name"]: p["types"] for p in a["properties"]}["goal"], ["prob-reach"])
+		reward = {"op": "filter", "fun": "values", "states": {"op": "initial"}, "values": {"op": "Emin", "exp": "r", "reach": "goal"}}
+		shape = self.s.jani_shape(reward, "mdp")
+		self.assertEqual(self.s.fitting_types(reward, shape), ["exp-reward", "exp-time", "exp-steps"])
 
 	def test_new_groups_go_into_groups_json(self):
 		path = os.path.join(self.qvbs, "groups.json")

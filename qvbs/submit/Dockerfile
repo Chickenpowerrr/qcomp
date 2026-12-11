@@ -15,7 +15,7 @@ COPY schema /opt/qvbs/schema
 COPY scripts /opt/qvbs/scripts
 COPY site /opt/qvbs/site
 COPY submit /opt/qvbs/submit
-COPY index.html groups.json cpu-data.json presets.json VERSION /opt/qvbs/
+COPY index.html regression.html groups.json cpu-data.json presets.json VERSION /opt/qvbs/
 # The scripts run Storm directly instead of in a container, and record this image in run files and conversions.
 ENV QVBS_STORM_DIRECT=1 QVBS_IMAGE="${IMAGE_NAME} (based on movesrwth/stormpy:2.0.0)"
 EXPOSE 8080
