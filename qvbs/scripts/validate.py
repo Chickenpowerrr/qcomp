@@ -4,12 +4,14 @@ Usage: python qvbs/scripts/validate.py [--root DIR] [--deep] [--check-links] [--
 
 Checks groups.json, every models/*/model.json and results/*.json against the schemas in schema/,
 plus cross-references the schemas cannot express (files, instances, properties, groups, runs),
-that files marked 'derived-from' another JANI file have the same model part, and that
-catalogue.json is up to date.
+that files marked 'derived-from' another JANI file have the same model part, that the model lists models/index.json
+and regression/models/index.json name exactly the model folders, and that the derived fields of each model.json
+(property shapes, file sizes) are up to date (update_derived.py). It also checks that the combined catalogue
+(build_catalogue.py) matches its schema.
   --deep         also open every JANI file and check its property names, model type and features
   --check-links  also check that external links respond (needs network access; nothing is uploaded)
   --models a,b   report only the errors and warnings of these models (and those of no model, e.g. of groups.json or
-                 catalogue.json); all models are still checked
+                 a model list); all models are still checked
 Exit code 0 if there are no errors (warnings are allowed); with --models, if there are none of those reported.
 """
 
@@ -25,9 +27,10 @@ try:
 except ImportError:
 	sys.exit("validate.py needs the 'jsonschema' package: pip install -r qvbs/scripts/requirements.txt")
 
-from qvbs_common import (QVBS_ROOT, load_json, load_schema, dump_json, model_ids, model_dir, collection_path, valuation_extends,
+from qvbs_common import (QVBS_ROOT, load_json, load_schema, model_ids, model_dir, collection_path, valuation_extends,
 	expand_groups, best_result, medal_of, values_agree, value_as_fraction)
 import build_catalogue
+import update_derived
 
 JANI_MODEL_PART_IGNORED = ("properties", "features", "metadata")
 
@@ -66,13 +69,21 @@ JANI_MORE_GENERAL = {("pta", "sta"), ("dtmc", "mdp"), ("ctmc", "ma"), ("mdp", "m
 TIMED_FORMALISMS = {"pta", "sta", "ha", "pha", "sha"}
 
 
+
+def schema_validators(names):
+	"""A validator per schema name. The schemas refer to each other by their $id (catalogue.schema.json uses the shape
+	of model.schema.json), so all of them are registered."""
+	from referencing import Registry, Resource
+	schemas = [load_schema(n) for n in ("model", "run", "groups", "catalogue", "presets", "regression", "regression-catalogue")]
+	registry = Registry().with_resources([(s["$id"], Resource.from_contents(s)) for s in schemas])
+	return {n: jsonschema.Draft202012Validator(load_schema(n), registry=registry) for n in names}
+
 class Checker:
 	def __init__(self, root, deep, check_links):
 		self.root, self.deep, self.check_links = root, deep, check_links
 		self.errors, self.warnings = [], []
 		self.requirements = set()  # of all files, for presets.json
-		self.validators = {n: jsonschema.Draft202012Validator(load_schema(n)) for n in ("model", "run", "groups", "catalogue", "presets",
-			"regression", "regression-catalogue")}
+		self.validators = schema_validators(("model", "run", "groups", "catalogue", "presets", "regression", "regression-catalogue"))
 		self.models = {}  # id -> (collection, model.json), of both collections
 
 	def error(self, where, msg):
@@ -132,6 +143,13 @@ class Checker:
 		if not self.schema("model", m, where):
 			return
 		self.models[mid] = (collection, m)
+		try:
+			stale = update_derived.update(mid, self.root, collection, check=True)
+		except (OSError, ValueError, KeyError) as e:  # e.g. a missing JANI file, reported below
+			stale = False
+		if stale:
+			self.error(where, "property shapes or file sizes are out of date; run scripts/update_derived.py --models %s%s" % (
+				mid, " --collection regression" if collection == "regression" else ""))
 		if m["id"] != mid:
 			self.error(where, "id '%s' differs from folder name" % m["id"])
 		for g in m["groups"]:
@@ -386,23 +404,42 @@ class Checker:
 				self.error("%s/%s" % (collection_path("regression"), mid), "a benchmark model has the same id")
 			else:
 				self.check_model(mid, groups_by_id, members, "regression")
+		for collection in ("benchmark", "regression"):
+			self.check_model_list(collection)
 		self.check_tests(groups_by_id, members)
 		self.check_presets(self.requirements)
 		for g in groups_by_id:
 			if g not in members:
 				self.warn("groups.json", "group %s has no members" % g)
-		if not self.errors:
+		if not self.errors:  # the combined catalogue, as build_catalogue.py exports it and the website builds it
 			for name, doc in build_catalogue.outputs(self.root).items():
-				path = os.path.join(self.root, name)
-				if not os.path.exists(path):
-					self.error(name, "missing; run scripts/build_catalogue.py")
-					continue
-				current = load_json(path)
-				self.schema("catalogue" if name == "catalogue.json" else "regression-catalogue", current, name)
-				with open(path, encoding="utf-8") as f:
-					if f.read() != dump_json(doc):
-						self.error(name, "out of date; run scripts/build_catalogue.py")
+				self.schema("catalogue" if name == "catalogue.json" else "regression-catalogue", doc, name + " (as built from the models)")
 		return len(mids) + len(regression)
+
+	def check_model_list(self, collection):
+		"""models/index.json (regression/models/index.json): the sorted list of the collection's model ids, which the
+		website reads. It must name exactly the model folders, each once."""
+		folder = collection_path(collection)
+		where = folder + "/index.json"
+		mids = model_ids(self.root, collection)
+		path = os.path.join(self.root, *where.split("/"))
+		if not os.path.exists(path):
+			if mids:
+				self.error(where, "missing: it lists the ids of the models in %s" % folder)
+			return
+		listed = load_json(path)
+		if not isinstance(listed, list) or not all(isinstance(x, str) for x in listed):
+			self.error(where, "must be a JSON array of model ids")
+			return
+		for mid in sorted({x for x in listed if listed.count(x) > 1}):
+			self.error(where, "lists %s more than once" % mid)
+		if listed != sorted(listed):
+			self.error(where, "is not sorted")
+		for mid in mids:
+			if mid not in listed:
+				self.error("%s/%s" % (folder, mid), "not listed in %s; add its id there" % where)
+		for mid in sorted(set(listed) - set(mids)):
+			self.error("%s/%s" % (folder, mid), "listed in %s, but there is no model folder with a model.json" % where)
 
 	def check_tests(self, groups_by_id, members):
 		"""regression/tests.json: unique ids, challenges that are challenge groups of groups.json, and for each test an instance (of either collection) with a
@@ -483,11 +520,12 @@ def same_value(expected, pitfall):
 
 
 def about_models(message, mids):
-	"""Whether a message of the checker concerns one of the models mids, or no model at all (groups.json, catalogue.json, ...)."""
+	"""Whether a message of the checker concerns one of the models mids, or no model at all (groups.json, a model list, ...)."""
 	for collection in ("benchmark", "regression"):
 		prefix = collection_path(collection) + "/"
 		if message.startswith(prefix):
-			return message[len(prefix):].split("/", 1)[0].split(":", 1)[0] in mids
+			name = message[len(prefix):].split("/", 1)[0].split(":", 1)[0]
+			return name == "index.json" or name in mids
 	return True
 
 

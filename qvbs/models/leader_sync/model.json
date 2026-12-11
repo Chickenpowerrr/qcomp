@@ -61,12 +61,24 @@
 		{
 			"name": "eventually_elected",
 			"description": "A leader is eventually elected with probability 1.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"query": "threshold",
+				"bound": "≥ 1",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "time",
 			"description": "The expected time (num. rounds) to elect a leader.",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -530,6 +542,36 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"leader_sync.3-2.jani": 59703,
+		"leader_sync.3-2.prism": 2115,
+		"leader_sync.3-2.umb": 860,
+		"leader_sync.3-3.jani": 64190,
+		"leader_sync.3-3.prism": 2178,
+		"leader_sync.3-3.umb": 968,
+		"leader_sync.3-4.jani": 68677,
+		"leader_sync.3-4.prism": 2241,
+		"leader_sync.3-4.umb": 1124,
+		"leader_sync.4-2.jani": 76975,
+		"leader_sync.4-2.prism": 2197,
+		"leader_sync.4-2.umb": 932,
+		"leader_sync.4-3.jani": 82878,
+		"leader_sync.4-3.prism": 2260,
+		"leader_sync.4-3.umb": 1324,
+		"leader_sync.4-4.jani": 88781,
+		"leader_sync.4-4.prism": 2323,
+		"leader_sync.4-4.umb": 1760,
+		"leader_sync.5-2.jani": 94311,
+		"leader_sync.5-2.prism": 2279,
+		"leader_sync.5-2.umb": 1072,
+		"leader_sync.5-3.jani": 101630,
+		"leader_sync.5-3.prism": 2342,
+		"leader_sync.5-3.umb": 2012,
+		"leader_sync.5-4.jani": 108949,
+		"leader_sync.5-4.prism": 2405,
+		"leader_sync.5-4.umb": 4396,
+		"leader_sync.props": 205
+	},
 	"instances": [
 		{
 			"id": "leader_sync.3-2",

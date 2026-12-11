@@ -1,12 +1,15 @@
-"""Generate catalogue.json, one flat list of all instances of the benchmark set for tools and the website, and
-regression.json, the regression tests.
+"""Export the benchmark set as one file, catalogue.json (one flat list of all instances), and the regression tests as
+regression.json, for tools that prefer a single file.
 
 Usage: python qvbs/scripts/build_catalogue.py [--root DIR] [--check]
 
-catalogue.json is derived entirely from groups.json and models/*/model.json, and regression.json from
-regression/tests.json, the models in regression/models/*/model.json and the benchmark instances the tests point to
-(DESIGN.md, "Regression tests"); never edit them by hand. Re-run this script after every change to a model or test and
-commit the result. With --check, nothing is written; the exit code is 1 if a file is out of date.
+The data itself lives in the model folders: models/index.json lists the models, each models/<id>/model.json describes
+one (its derived fields written by update_derived.py), and regression/tests.json the regression tests. The website
+reads those files directly. This script combines them, as the website does in the browser: catalogue.json from
+groups.json and models/*/model.json, regression.json from regression/tests.json, the models in
+regression/models/*/model.json and the benchmark instances the tests point to (DESIGN.md, "Regression tests").
+Both files are local exports: they are not in Git (.gitignore) and not on the website. validate.py checks the
+in-memory result against their schemas. With --check, nothing is written; the exit code is 1 if a file is out of date.
 """
 
 import argparse
@@ -15,24 +18,8 @@ import sys
 
 from qvbs_common import (QVBS_ROOT, load_json, dump_json, read_version, model_ids, model_dir, collection_path, expand_groups,
 	summarize_reference_results)
-from property_shapes import model_shapes
 
 MODEL_SUMMARY_KEYS = ["id", "name", "formalism", "version", "date"]
-
-
-def published_size(path):
-	"""Size of a file as stored in the repository. Git keeps text files with LF line endings but may check them out with
-	CRLF (core.autocrlf, .gitattributes 'text=auto'), so CRLF is counted as LF in text files. Like Git, a file with a
-	zero byte in its first 8000 bytes counts as binary and keeps its size."""
-	with open(path, "rb") as f:
-		data = f.read()
-	return len(data) if b"\0" in data[:8000] else len(data) - data.count(b"\r\n")
-
-
-def file_sizes(model_dir):
-	"""Published sizes of the files directly in a model folder (model files, originals, property files)."""
-	return {name: published_size(os.path.join(model_dir, name)) for name in sorted(os.listdir(model_dir))
-		if os.path.isfile(os.path.join(model_dir, name))}
 
 
 def file_entry(model_path, f, sizes):
@@ -75,7 +62,7 @@ def build(root, collection="benchmark"):
 		open_params = [p["name"] for p in m["parameters"] if p["kind"] == "open"]
 		prop_types = {p["name"]: p["type"] for p in m["properties"]}
 		files_by_key = {file_key(f): f for f in m["files"]}
-		sizes = file_sizes(model_dir(mid, root, collection))
+		sizes = m.get("file-sizes", {})  # update_derived.py
 
 		summary = {k: m[k] for k in MODEL_SUMMARY_KEYS if k in m}
 		summary["path"] = path
@@ -88,9 +75,7 @@ def build(root, collection="benchmark"):
 		if m["submitter"] is None:
 			summary["unclaimed"] = True
 		summary["parameters"] = m["parameters"]
-		# Each property with its shape (property_shapes.py), derived from its JANI expression.
-		shapes = model_shapes(model_dir(mid, root, collection), m)
-		summary["properties"] = [dict(p, shape=shapes[p["name"]]) for p in m["properties"]]
+		summary["properties"] = m["properties"]  # each with its shape (update_derived.py)
 		summary["instances"] = [i["id"] for i in m["instances"]]
 		summary["file-sizes"] = sizes
 		models.append(summary)

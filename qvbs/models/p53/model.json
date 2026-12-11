@@ -46,22 +46,51 @@
 		{
 			"name": "RareEvent1",
 			"description": "The probability to reach a concentration of p53 greater than 120 within time 5.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "RareEvent2",
 			"description": "The probability to reach a concentration of 0 for Mdm2 within time 100.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "RareEvent3",
 			"description": "The probability to reach concentrations of p53, pMdm2 and Mdm2 all greater than 150 within time 100.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "Steady1",
 			"description": "Long-run probability to reach a concentration of 0 for p53",
-			"type": "steady-state-prob"
+			"type": "steady-state-prob",
+			"shape": {
+				"measure": "long-run",
+				"query": "value",
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -94,6 +123,11 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"p53.jani": 18543,
+		"p53.prism": 637,
+		"p53.props": 160
+	},
 	"instances": [
 		{
 			"id": "p53",

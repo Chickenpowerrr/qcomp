@@ -67,72 +67,162 @@
 		{
 			"name": "actuators",
 			"description": "The probability of actuator failure.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "actuators_T",
 			"description": "The probability of actuator failure within `T´ hours.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "danger_T",
 			"description": "The expected time spent in \"danger\" by time `T´ (hours).",
-			"type": "exp-reward-time-bounded"
+			"type": "exp-reward-time-bounded",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "cumulative",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "danger_time",
 			"description": "The expected time spent in \"danger\" before \"down\".",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "down_T",
 			"description": "The expected time spent in \"down\" by time `T´ (hours).",
-			"type": "exp-reward-time-bounded"
+			"type": "exp-reward-time-bounded",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "cumulative",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "failure_T",
 			"description": "The probability of any failure occurring within `T´ hours.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "io",
 			"description": "The probability of IO failure.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "io_T",
 			"description": "The probability of I/O failure within `T´ hours.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "main",
 			"description": "The probability of main failure.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "main_T",
 			"description": "The probability of main system failure within `T´ hours.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "sensors",
 			"description": "The probability of sensor failure.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "sensors_T",
 			"description": "The probability of sensor failure within `T´ hours.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "up_T",
 			"description": "The expected time spent in \"up\" by time `T´ (hours).",
-			"type": "exp-reward-time-bounded"
+			"type": "exp-reward-time-bounded",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "cumulative",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "up_time",
 			"description": "The expected time spent in \"up\" before \"down\".",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -329,6 +419,18 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"embedded.2-12.umb": 30372,
+		"embedded.3-12.umb": 36340,
+		"embedded.4-12.umb": 42096,
+		"embedded.5-12.umb": 47216,
+		"embedded.6-12.umb": 52244,
+		"embedded.7-12.umb": 57292,
+		"embedded.8-12.umb": 62528,
+		"embedded.jani": 74762,
+		"embedded.prism": 4641,
+		"embedded.props": 1275
+	},
 	"instances": [
 		{
 			"id": "embedded.2-12",

@@ -71,27 +71,62 @@
 		{
 			"name": "customers",
 			"description": "Long-run expected number of customers in the network.",
-			"type": "steady-state-reward"
+			"type": "steady-state-reward",
+			"shape": {
+				"measure": "long-run",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "customers_T",
 			"description": "The expected number of customers in the network at time t.",
-			"type": "exp-reward-time-instant"
+			"type": "exp-reward-time-instant",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "instant",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "first_queue",
 			"description": "The probability first queue becomes full in t time units.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "network",
 			"description": "The probability network becomes full in T time units.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "second_queue",
 			"description": "The probability of leaving a situation where the second queue is entirely populated within t time units.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"query": "value",
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -331,6 +366,20 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"tandem.1023-1000-0.2.umb": 5450496,
+		"tandem.127-1000-0.2.umb": 111884,
+		"tandem.15-1000-0.2.umb": 3216,
+		"tandem.2047-1000-0.2.umb": 18387288,
+		"tandem.31-1000-0.2.umb": 8720,
+		"tandem.5-1000-0.2.umb": 1232,
+		"tandem.511-1000-0.2.umb": 1321052,
+		"tandem.63-1000-0.2.umb": 31224,
+		"tandem.7-1000-0.2.umb": 1504,
+		"tandem.jani": 18111,
+		"tandem.prism": 665,
+		"tandem.props": 544
+	},
 	"instances": [
 		{
 			"id": "tandem.5-1000-0.2",

@@ -66,27 +66,60 @@
 		{
 			"name": "c1",
 			"description": "With probability 1, all processes finish the protocol.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"opt": "min",
+				"query": "threshold",
+				"bound": "≥ 1",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "c2",
 			"description": "Minimum probability that the protocol finishes with all coins equal to v=1.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "disagree",
 			"description": "The max probability of finishing protocol with coins not all equal.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "steps_max",
 			"description": "The maximum expected steps to finish.",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "steps_min",
 			"description": "Minimum expected steps to finish.",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "multi_pos",
@@ -101,7 +134,23 @@
 					"property": "steps_min",
 					"direction": "min"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "probability",
+						"opt": "max"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					}
+				],
+				"source": "jani"
+			}
 		},
 		{
 			"name": "multi_neg",
@@ -116,12 +165,34 @@
 					"property": "steps_max",
 					"direction": "max"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "probability",
+						"opt": "max"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "max"
+					}
+				],
+				"source": "jani"
+			}
 		},
 		{
 			"name": "lra_steps_max",
 			"type": "steady-state-reward",
-			"description": "Maximal long-run average of reward 'steps'. From the QComp 2023 LRA category."
+			"description": "Maximal long-run average of reward 'steps'. From the QComp 2023 LRA category.",
+			"shape": {
+				"measure": "long-run",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -606,6 +677,33 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"consensus.10.jani": 170962,
+		"consensus.10.multi.jani": 79005,
+		"consensus.10.prism": 2284,
+		"consensus.2-16.umb": 7256,
+		"consensus.2-2.umb": 2108,
+		"consensus.2-4.umb": 2992,
+		"consensus.2-5.umb": 3320,
+		"consensus.2-8.umb": 4540,
+		"consensus.2.jani": 18685,
+		"consensus.2.multi.jani": 19822,
+		"consensus.2.prism": 1476,
+		"consensus.4-10.umb": 512276,
+		"consensus.4-2.umb": 116180,
+		"consensus.4-4.umb": 213568,
+		"consensus.4.jani": 33363,
+		"consensus.4.multi.jani": 34500,
+		"consensus.4.prism": 1676,
+		"consensus.6-2.umb": 9197908,
+		"consensus.6.jani": 104647,
+		"consensus.6.multi.jani": 49242,
+		"consensus.6.prism": 1876,
+		"consensus.8.jani": 137589,
+		"consensus.8.multi.jani": 63992,
+		"consensus.8.prism": 2076,
+		"consensus.props": 501
+	},
 	"instances": [
 		{
 			"id": "consensus.2-2",

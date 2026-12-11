@@ -70,37 +70,85 @@
 		{
 			"name": "collisions",
 			"description": "The maximum probability of `COL´ collisions.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "cost_max",
 			"description": "The maximum expected cost for both stations to send correctly.",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "cost_min",
 			"description": "Minimum expected cost for both stations to send correctly.",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "num_collisions",
 			"description": "The maximum expected collisions before both stations to send correctly.",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "sent",
 			"description": "With probability 1, eventually both stations have sent their packet correctly.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"opt": "min",
+				"query": "threshold",
+				"bound": "≥ 1",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "time_max",
 			"description": "The maximum expected time for both stations to send correctly.",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "time_min",
 			"description": "Minimum expected time for both stations to send correctly.",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "multi_pos",
@@ -115,7 +163,24 @@
 					"property": "time_min",
 					"direction": "min"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					}
+				],
+				"source": "jani"
+			}
 		},
 		{
 			"name": "multi_neg",
@@ -134,12 +199,40 @@
 					"property": "time_max",
 					"direction": "max"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "max"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "max"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "max"
+					}
+				],
+				"source": "jani"
+			}
 		},
 		{
 			"name": "lra_collisions_min",
 			"type": "steady-state-reward",
-			"description": "Minimal long-run average of reward 'collisions'. From the QComp 2023 LRA category."
+			"description": "Minimal long-run average of reward 'collisions'. From the QComp 2023 LRA category.",
+			"shape": {
+				"measure": "long-run",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -734,6 +827,38 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"wlan.0-0.umb": 9364,
+		"wlan.0.jani": 437258,
+		"wlan.0.multi.jani": 180198,
+		"wlan.0.prism": 8343,
+		"wlan.1-0.umb": 21124,
+		"wlan.1.jani": 447668,
+		"wlan.1.multi.jani": 184692,
+		"wlan.1.prism": 8601,
+		"wlan.2-0.umb": 54720,
+		"wlan.2.jani": 465438,
+		"wlan.2.multi.jani": 192322,
+		"wlan.2.prism": 9076,
+		"wlan.3-0.umb": 136360,
+		"wlan.3-6.umb": 346588,
+		"wlan.3.jani": 203812,
+		"wlan.3.multi.jani": 206224,
+		"wlan.3.prism": 10004,
+		"wlan.4-0.umb": 403992,
+		"wlan.4.jani": 559948,
+		"wlan.4.multi.jani": 232760,
+		"wlan.4.prism": 11868,
+		"wlan.5-0.umb": 1583564,
+		"wlan.5.jani": 680974,
+		"wlan.5.multi.jani": 284510,
+		"wlan.5.prism": 15594,
+		"wlan.6-0.umb": 5749532,
+		"wlan.6.jani": 920016,
+		"wlan.6.multi.jani": 386692,
+		"wlan.6.prism": 22978,
+		"wlan.props": 758
+	},
 	"instances": [
 		{
 			"id": "wlan.0-0",

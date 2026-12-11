@@ -78,7 +78,29 @@
 					"description": "expected accumulated rest",
 					"direction": "max"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "max"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "max"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -146,6 +168,12 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"breakable-bottles.10-100.umb": 768668,
+		"breakable-bottles.5-10.umb": 4240,
+		"breakable-bottles.jani": 11435,
+		"breakable-bottles.modest": 1589
+	},
 	"instances": [
 		{
 			"id": "breakable-bottles.5-10",

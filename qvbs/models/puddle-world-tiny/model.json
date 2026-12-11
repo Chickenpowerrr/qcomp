@@ -70,7 +70,24 @@
 					"description": "expected accumulated puddleScore / Fuel",
 					"direction": "min"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -158,6 +175,13 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"puddle-world-tiny.10.umb": 33548,
+		"puddle-world-tiny.100.umb": 1137944,
+		"puddle-world-tiny.5.umb": 8320,
+		"puddle-world-tiny.jani": 18324,
+		"puddle-world-tiny.modest": 1900
+	},
 	"instances": [
 		{
 			"id": "puddle-world-tiny.5",

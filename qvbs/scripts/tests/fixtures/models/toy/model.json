@@ -5,66 +5,194 @@
 	"formalism": "mdp",
 	"version": 1,
 	"date": "2026-11-08",
-	"authors": [{ "name": "QVBS maintainers" }],
-	"submitter": { "name": "QVBS maintainers" },
+	"authors": [
+		{
+			"name": "QVBS maintainers"
+		}
+	],
+	"submitter": {
+		"name": "QVBS maintainers"
+	},
 	"description": "A three-state MDP used to test the QVBS scripts. It has a JANI file, a multi-objective sibling derived from it, and a UMB export for one instance.",
-	"groups": ["family:toy", "suite:fixtures"],
+	"groups": [
+		"family:toy",
+		"suite:fixtures"
+	],
 	"license": "CC-BY-4.0",
 	"parameters": [
-		{ "name": "p", "kind": "open", "type": "probability", "description": "Success probability of action a" }
+		{
+			"name": "p",
+			"kind": "open",
+			"type": "probability",
+			"description": "Success probability of action a"
+		}
 	],
 	"properties": [
-		{ "name": "goal", "type": "prob-reach", "description": "Maximal probability to reach s = 2." },
-		{ "name": "steps", "type": "exp-steps", "description": "Minimal expected number of steps to leave s = 0." },
+		{
+			"name": "goal",
+			"type": "prob-reach",
+			"description": "Maximal probability to reach s = 2.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "steps",
+			"type": "exp-steps",
+			"description": "Minimal expected number of steps to leave s = 0.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		},
 		{
 			"name": "goal_vs_steps",
 			"type": "multi-objective",
 			"description": "Trade-off between goal and steps.",
-			"objectives": [{ "property": "goal" }, { "property": "steps" }]
+			"objectives": [
+				{
+					"property": "goal"
+				},
+				{
+					"property": "steps"
+				}
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "probability",
+						"opt": "max"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
 		{
 			"file": "toy.jani",
 			"format": "jani",
-			"requires": ["jani"],
-			"properties": ["goal", "steps"]
+			"requires": [
+				"jani"
+			],
+			"properties": [
+				"goal",
+				"steps"
+			]
 		},
 		{
 			"file": "toy.multi.jani",
 			"format": "jani",
-			"requires": ["jani", "jani:multi-objective-properties"],
-			"properties": ["goal", "steps", "goal_vs_steps"],
+			"requires": [
+				"jani",
+				"jani:multi-objective-properties"
+			],
+			"properties": [
+				"goal",
+				"steps",
+				"goal_vs_steps"
+			],
 			"derived-from": "toy.jani"
 		},
 		{
 			"file": "toy.0.5.umb",
 			"format": "umb",
-			"requires": ["umb"],
+			"requires": [
+				"umb"
+			],
 			"properties": [],
-			"file-parameter-values": { "p": 0.5 },
+			"file-parameter-values": {
+				"p": 0.5
+			},
 			"derived-from": "toy.jani",
-			"conversion": { "tool": "Storm", "version": "x.y", "command": "storm --jani toy.jani --constants p=0.5 --exportumb toy.0.5.umb" },
+			"conversion": {
+				"tool": "Storm",
+				"version": "x.y",
+				"command": "storm --jani toy.jani --constants p=0.5 --exportumb toy.0.5.umb"
+			},
 			"note": "Test fixture: placeholder file, not real UMB."
 		}
 	],
+	"file-sizes": {
+		"toy.0.5.umb": 122,
+		"toy.jani": 1668,
+		"toy.multi.jani": 2291
+	},
 	"instances": [
 		{
 			"id": "toy.0.5",
-			"parameters": { "p": 0.5 },
-			"files": ["toy.jani", "toy.multi.jani", "toy.0.5.umb"],
-			"characteristics": [{ "tool": "hand count", "states": 3, "choices": 2, "min-nonzero-probability": 0.5, "mecs": 2 }],
+			"parameters": {
+				"p": 0.5
+			},
+			"files": [
+				"toy.jani",
+				"toy.multi.jani",
+				"toy.0.5.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "hand count",
+					"states": 3,
+					"choices": 2,
+					"min-nonzero-probability": 0.5,
+					"mecs": 2
+				}
+			],
 			"reference-results": [
-				{ "property": "goal", "value": { "num": "1", "den": "2", "approx": 0.5 }, "method": "exact", "tool": { "name": "ToolA" } },
-				{ "property": "steps", "value": 1, "method": "analytical", "note": "Obvious from the model structure." }
+				{
+					"property": "goal",
+					"value": {
+						"num": "1",
+						"den": "2",
+						"approx": 0.5
+					},
+					"method": "exact",
+					"tool": {
+						"name": "ToolA"
+					}
+				},
+				{
+					"property": "steps",
+					"value": 1,
+					"method": "analytical",
+					"note": "Obvious from the model structure."
+				}
 			]
 		},
 		{
 			"id": "toy.0.25",
-			"parameters": { "p": 0.25 },
-			"files": ["toy.jani", "toy.multi.jani"],
+			"parameters": {
+				"p": 0.25
+			},
+			"files": [
+				"toy.jani",
+				"toy.multi.jani"
+			],
 			"reference-results": [
-				{ "property": "goal", "value": { "lower": 0.2499999, "upper": 0.2500001 }, "method": "interval-float", "tool": { "name": "ToolA" } }
+				{
+					"property": "goal",
+					"value": {
+						"lower": 0.2499999,
+						"upper": 0.2500001
+					},
+					"method": "interval-float",
+					"tool": {
+						"name": "ToolA"
+					}
+				}
 			]
 		}
 	]

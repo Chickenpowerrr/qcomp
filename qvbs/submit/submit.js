@@ -537,7 +537,7 @@ VIEWS.check = () => {
 		<p class="help">Builds each instance with Storm's strict checks (<code>check_bounds.py</code>), which find updates that leave a variable's range and probabilities that do not sum to 1.</p>
 		${jobForm("bounds", 300, "4g")}${jobLog("bounds")}` : "";
 	return `<h1>Check</h1>
-		<p class="help">The catalogue is rebuilt and <code>validate.py --deep</code> checks the model, exactly as the maintainers do.</p>
+		<p class="help">The property shapes and file sizes are derived (<code>update_derived.py</code>) and <code>validate.py --deep</code> checks the model, exactly as the maintainers do.</p>
 		<p><button type="button" class="primary" data-action="check">Check again</button></p>
 		${body}${bounds}`;
 };
@@ -686,7 +686,7 @@ VIEWS.export = () => {
 		<h2>Submitting</h2>
 		<p>Nothing has been sent anywhere: submitting is your step, as described in the contributing guide.</p>
 		<ul>
-			<li>Open a pull request on GitHub: unpack the .zip in the root of your clone of the repository, commit in your full name and push; or</li>
+			<li>Open a pull request on GitHub: unpack the .zip in the root of your clone of the repository, add the model id${named.length > 1 ? "s" : ""} to the sorted list in <code>qvbs/models/index.json</code>, commit in your full name and push; or</li>
 			<li>email the .zip to the maintainers, with your full name and the email address of your GitHub account.</li>
 		</ul>
 		<p>Several models from one source (e.g. a suite) may go into one submission; otherwise submit one model at a time.

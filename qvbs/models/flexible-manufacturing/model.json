@@ -58,32 +58,76 @@
 		{
 			"name": "M2Fail_S",
 			"description": "The average probability that machine 2 fails.",
-			"type": "steady-state-prob"
+			"type": "steady-state-prob",
+			"shape": {
+				"measure": "long-run",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "M3Fail_S",
 			"description": "The average probability that machine 3 fails.",
-			"type": "steady-state-prob"
+			"type": "steady-state-prob",
+			"shape": {
+				"measure": "long-run",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "M2Fail_E",
 			"description": "The expected time until machine 2 fails.",
-			"type": "exp-time"
+			"type": "exp-time",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "M3Fail_E",
 			"description": "The expected time until machine 3 fails.",
-			"type": "exp-time"
+			"type": "exp-time",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "M2Fail_Pb",
 			"description": "The probability that machine 2 fails within `T´ time units.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "M3Fail_Pb",
 			"description": "The probability that machine 3 fails within `T´ time units.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -187,6 +231,14 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"flexible-manufacturing.21.jani": 102683,
+		"flexible-manufacturing.3.jani": 102675,
+		"flexible-manufacturing.9.jani": 102675,
+		"flexible-manufacturing.PNPRO": 13328,
+		"flexible-manufacturing.capacities": 192,
+		"flexible-manufacturing.props": 623
+	},
 	"instances": [
 		{
 			"id": "flexible-manufacturing.3-1",

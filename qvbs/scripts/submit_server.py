@@ -10,7 +10,7 @@ one model (the folder ".", as in the first version of the helper). Nothing is se
 writes DIR, runs the QVBS scripts on a private staging copy, and offers the result as a .zip.
 
 Steps (one page each in qvbs/submit/): 1 files (with storm-conv for PRISM models, in the image), 2 metadata, 3 parameters and instances, 4 properties (filled in from the
-JANI files), 5 checks (build_catalogue.py and validate.py --deep on the staging copy), 6 characteristics and 7 reference
+JANI files), 5 checks (update_derived.py and validate.py --deep on the staging copy), 6 characteristics and 7 reference
 results (compute_characteristics.py and compute_references.py; need Storm, i.e. the image), 8 preview (the website over the
 staging copy) and 9 export.
 
@@ -35,7 +35,7 @@ import urllib.parse
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import build_catalogue  # noqa: E402
+import update_derived  # noqa: E402
 import validate  # noqa: E402
 from property_shapes import _quantifier, jani_shape  # noqa: E402
 from qvbs_common import QVBS_ROOT, STORM_DIRECT, dump_json, load_json, load_schema, value_as_float, write_json  # noqa: E402
@@ -390,13 +390,19 @@ class Stage:
 
 			shutil.copytree(work.path, self.model_dir(mid), ignore=ignore)
 			write_json(os.path.join(self.model_dir(mid), "model.json"), model)
+			try:
+				update_derived.update(mid, self.root, "benchmark")  # property shapes and file sizes, as in the repository
+			except Exception:  # noqa: BLE001 -- e.g. a JANI file that does not parse: validate.py reports it
+				pass
+		# The model list the website reads (models/index.json in the repository).
+		write_json(os.path.join(self.root, "models", "index.json"), sorted(staged))
 
 	def model_dir(self, mid):
 		return os.path.join(self.root, "models", mid)
 
 
 def check(space, stage, folder):
-	"""Stage all models, rebuild the catalogue and run validate.py --deep: errors and warnings about the model in folder
+	"""Stage all models (with their derived fields and a model list) and run validate.py --deep: errors and warnings about the model in folder
 	(and the new groups), and how many errors the other models have."""
 	with stage.lock:
 		return _check(space, stage, folder)
@@ -420,11 +426,10 @@ def _check(space, stage, folder):
 	jsonschema_errors = []
 	for e in sorted(validate.jsonschema.Draft202012Validator(load_schema("model")).iter_errors(model), key=lambda e: list(e.path)):
 		jsonschema_errors.append("model.json: schema: %s%s" % ("at %s: " % "/".join(map(str, e.path)) if e.path else "", e.message[:300]))
-	if jsonschema_errors:  # the catalogue cannot be built from a model that does not match the schema
+	if jsonschema_errors:  # a model that does not match the schema cannot be staged
 		return {"errors": jsonschema_errors, "warnings": warnings, "staged": False}
 	stage.build(space)
 	try:
-		write_json(os.path.join(stage.root, "catalogue.json"), build_catalogue.build(stage.root))
 		c = validate.Checker(stage.root, deep=True, check_links=False)
 		c.run()
 	except Exception as e:  # noqa: BLE001 -- a script failing on an unusual model is reported, not fatal
@@ -581,11 +586,18 @@ def export_zip(space, folder=None):
 			model = work.draft()
 			used.update(model.get("groups", []))
 			base = "qvbs/models/%s/" % (model.get("id") or "unnamed")
+			names = [n for n in sorted(referenced_files(model)) if os.path.isfile(os.path.join(work.path, *n.split("/")))]
+			with tempfile.TemporaryDirectory() as tmp:  # the exported folder, for its derived fields (update_derived.py)
+				for name in names:
+					os.makedirs(os.path.dirname(os.path.join(tmp, *name.split("/"))), exist_ok=True)
+					shutil.copyfile(os.path.join(work.path, *name.split("/")), os.path.join(tmp, *name.split("/")))
+				try:
+					model = update_derived.derived(tmp, model)
+				except Exception:  # noqa: BLE001 -- the check step reports why; export the model as it is
+					pass
 			z.writestr(base + "model.json", dump_json(model))
-			for name in sorted(referenced_files(model)):
-				p = os.path.join(work.path, *name.split("/"))
-				if os.path.isfile(p):
-					z.write(p, base + name)
+			for name in names:
+				z.write(os.path.join(work.path, *name.split("/")), base + name)
 		new = [g for g in space.new_groups() if g.get("id") in used]
 		if new:
 			doc = load_json(os.path.join(QVBS_ROOT, "groups.json"))

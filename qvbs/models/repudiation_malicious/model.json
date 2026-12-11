@@ -59,12 +59,27 @@
 		{
 			"name": "deadline",
 			"description": "The maximum probability that the malicious recipient gains information before time `T´.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "eventually",
 			"description": "The maximum probability that the malicious recipient eventually gains information.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "multi",
@@ -79,7 +94,25 @@
 					"property": "eventually",
 					"direction": "max"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "probability",
+						"bounds": [
+							"time"
+						],
+						"opt": "max"
+					},
+					{
+						"measure": "probability",
+						"opt": "max"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -124,6 +157,12 @@
 			"note": "The FM 2026 artifact's version of repudiation_malicious.jani (https://doi.org/10.5281/zenodo.18604532), re-converted with the reward structures its multi-objective properties use. Its model part differs from repudiation_malicious.jani."
 		}
 	],
+	"file-sizes": {
+		"repudiation_malicious.jani": 56489,
+		"repudiation_malicious.multi.jani": 27192,
+		"repudiation_malicious.prism": 2252,
+		"repudiation_malicious.props": 371
+	},
 	"instances": [
 		{
 			"id": "repudiation_malicious.5",

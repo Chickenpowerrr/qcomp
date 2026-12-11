@@ -1,5 +1,6 @@
 /* QVBS 2 website: an overview of all models (filterable) and a page per model.
- * Reads catalogue.json once; a model page additionally reads models/<id>/model.json.
+ * Reads models/index.json and the model.json of every model listed there, and combines them as
+ * scripts/build_catalogue.py does (site/catalogue.js); a model page uses the model.json already loaded.
  * Routing: index.html?<filters> shows the overview, index.html#<model id> a model
  * (the same anchors QVBS 1 used). No libraries, no build step. */
 "use strict";
@@ -255,7 +256,7 @@ function sizeTag(n) {
 	return typeof n === "number" ? ` <span class="fsize" title="${n.toLocaleString("en-US")} bytes">${fmtBytes(n)}</span>` : "";
 }
 
-/* Download link to a file of the model folder, followed by its size (from catalogue.json). */
+/* Download link to a file of the model folder, followed by its size (file-sizes in model.json). */
 function dlLink(m, name, label, cls = "mono") {
 	return `<a href="${fileHref(m, name)}" download${cls ? ` class="${cls}"` : ""}>${esc(label === undefined ? name : label)}</a>${sizeTag((m["file-sizes"] || {})[name])}`;
 }
@@ -1741,11 +1742,15 @@ function route() {
 
 async function init() {
 	try {
-		const [cat, presets] = await Promise.all([fetchJson("catalogue.json"), fetchJson("presets.json").catch(() => null)]);
-		prepare(cat);
+		const status = app().querySelector(".status");
+		const progress = (done, total) => { if (status) status.textContent = `Loading ${total} models … ${done}`; };
+		const [groupsDoc, version, models, presets] = await Promise.all([fetchJson("groups.json"), loadVersion(),
+			loadCollection("benchmark", progress), fetchJson("presets.json").catch(() => null)]);
+		for (const m of models) S.modelCache[m.id] = m;  // model pages need no further request
+		prepare(buildCatalogue(groupsDoc, version, models));
 		initPresets(presets);
 	} catch (err) {
-		app().innerHTML = `<p class="status">Could not load catalogue.json (${esc(err.message)}). If you opened this file directly from disk, serve the folder over HTTP instead, e.g. <code>python -m http.server</code> in the repository root.</p>`;
+		app().innerHTML = `<p class="status">Could not load the models (${esc(err.message)}). If you opened this file directly from disk, serve the folder over HTTP instead, e.g. <code>python -m http.server</code> in the repository root.</p>`;
 		return;
 	}
 	readFilters();

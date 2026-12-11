@@ -69,37 +69,83 @@
 		{
 			"name": "PminQueuesFull",
 			"type": "prob-reach",
-			"description": "The minimum probability for all queues to become full."
+			"description": "The minimum probability for all queues to become full.",
+			"shape": {
+				"measure": "probability",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "PmaxQueuesFull",
 			"type": "prob-reach",
-			"description": "The maximum probability for all queues to become full."
+			"description": "The maximum probability for all queues to become full.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "PminQueue1Full",
 			"type": "prob-reach",
-			"description": "The minimum probability for the queue of task type 1 to become full."
+			"description": "The minimum probability for the queue of task type 1 to become full.",
+			"shape": {
+				"measure": "probability",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "PmaxQueue1Full",
 			"type": "prob-reach",
-			"description": "The maximum probability for the queue of task type 1 to become full."
+			"description": "The maximum probability for the queue of task type 1 to become full.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "TminQueuesFull",
 			"type": "exp-time",
-			"description": "The minimum expected time until all queues are full."
+			"description": "The minimum expected time until all queues are full.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "PmaxQueuesFullBound",
 			"type": "prob-reach-time-bounded",
-			"description": "The maximum probability for all queues to become full within the TIME-BOUND."
+			"description": "The maximum probability for all queues to become full within the TIME-BOUND.",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "SmaxQueuesFull",
 			"description": "Long-run probability that all queues are full.",
-			"type": "steady-state-prob"
+			"type": "steady-state-prob",
+			"shape": {
+				"measure": "long-run",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "Multi",
@@ -122,7 +168,34 @@
 					"description": "Smax objective",
 					"direction": "max"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "probability",
+						"opt": "max"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					},
+					{
+						"measure": "probability",
+						"bounds": [
+							"time"
+						],
+						"opt": "max"
+					},
+					{
+						"measure": "long-run",
+						"opt": "max"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -177,6 +250,11 @@
 			"note": "dpm.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
 		}
 	],
+	"file-sizes": {
+		"dpm.jani": 58251,
+		"dpm.modest": 4454,
+		"dpm.multi.jani": 76611
+	},
 	"instances": [
 		{
 			"id": "dpm.4-4-5",

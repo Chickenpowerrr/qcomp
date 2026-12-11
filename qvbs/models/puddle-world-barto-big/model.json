@@ -71,7 +71,24 @@
 					"description": "expected accumulated puddleScore / Fuel",
 					"direction": "min"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -117,6 +134,11 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"puddle-world-barto-big.30.umb": 3473592,
+		"puddle-world-barto-big.jani": 37650,
+		"puddle-world-barto-big.modest": 9645
+	},
 	"instances": [
 		{
 			"id": "puddle-world-barto-big.30",

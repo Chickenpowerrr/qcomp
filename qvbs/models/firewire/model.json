@@ -78,27 +78,64 @@
 		{
 			"name": "elected",
 			"description": "A leader is always eventually elected with probability 1.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"opt": "min",
+				"query": "threshold",
+				"bound": "≥ 1",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "time_max",
 			"description": "The maximum expected time to elect a leader.",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "time_min",
 			"description": "Minimum expected time to elect a leader.",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "time_sending",
 			"description": "The maximum expected time spent sending before electing a leader.",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "deadline",
 			"description": "Minimum probability of completing within `deadline´. If `explicit_timer´ is true, this is an unbounded probabilistic reachability property.",
-			"type": "prob-reach-reward-bounded"
+			"type": "prob-reach-reward-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"reward"
+				],
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "multi_pos",
@@ -113,7 +150,24 @@
 					"property": "time_min",
 					"direction": "min"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "numerical",
+				"objectives": [
+					{
+						"measure": "probability",
+						"opt": "max",
+						"bound": "≥ 1"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					}
+				],
+				"source": "jani"
+			}
 		},
 		{
 			"name": "multi_neg",
@@ -132,12 +186,42 @@
 					"property": "time_sending",
 					"direction": "max"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "max"
+					},
+					{
+						"measure": "probability",
+						"bounds": [
+							"reward"
+						],
+						"opt": "min"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "max"
+					}
+				],
+				"source": "jani"
+			}
 		},
 		{
 			"name": "lra_time_sending_max",
 			"type": "steady-state-reward",
-			"description": "Maximal long-run average of reward 'time_sending'. From the QComp 2023 LRA category."
+			"description": "Maximal long-run average of reward 'time_sending'. From the QComp 2023 LRA category.",
+			"shape": {
+				"measure": "long-run",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -571,6 +655,30 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"firewire.false-2-20.umb": 6084,
+		"firewire.false-3-200.umb": 8068,
+		"firewire.false-3-400.umb": 8068,
+		"firewire.false-3-600.umb": 8068,
+		"firewire.false-3-800.umb": 8068,
+		"firewire.false-36-200.umb": 461236,
+		"firewire.false-36-400.umb": 461236,
+		"firewire.false-36-600.umb": 461236,
+		"firewire.false-36-800.umb": 461236,
+		"firewire.false.jani": 86635,
+		"firewire.false.multi.jani": 88842,
+		"firewire.false.prism": 5392,
+		"firewire.false.props": 515,
+		"firewire.true-3-200.umb": 127160,
+		"firewire.true-3-400.umb": 624008,
+		"firewire.true-3-600.umb": 1851072,
+		"firewire.true-3-800.umb": 3243640,
+		"firewire.true-36-200.umb": 14916988,
+		"firewire.true.jani": 193301,
+		"firewire.true.multi.jani": 90361,
+		"firewire.true.prism": 5812,
+		"firewire.true.props": 509
+	},
 	"instances": [
 		{
 			"id": "firewire.false-3-200",

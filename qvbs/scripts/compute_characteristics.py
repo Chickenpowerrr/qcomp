@@ -13,7 +13,7 @@ the script can be interrupted and simply run again: instances that already have 
 skipped (unless --recompute), and so are earlier failures recorded in reports/characteristics-failures.json
 (unless --retry-failed). To redo everything in a way that can be resumed, use --older-than with the day the run
 starts instead of --recompute --retry-failed: it redoes the instances whose statistics or failure are older, and the
-same command, run again after an interruption, skips what is already done. At the end catalogue.json is rebuilt, and reports/characteristics-report.md summarises
+same command, run again after an interruption, skips what is already done. At the end update_derived.py brings file sizes and property shapes in model.json up to date, and reports/characteristics-report.md summarises
 failures, skipped instances and state counts that differ from earlier entries.
 The characteristics come in groups (CHARACTERISTIC_GROUPS in qvbs_common.py: size, rewards, branches, components,
 convergence, mecs, distances). On instances that already have computed statistics,
@@ -64,7 +64,7 @@ import threading
 from qvbs_common import (QVBS_ROOT, REPORTS_DIR, model_dir, collection_path, report_path, add_collection_option, use_collection, load_json, write_json, write_report, model_ids, constant_string, known_states,
 	local_files, run_in_docker, add_resource_options, setup_resources, measured_text, memory_bytes, error_line, CHARACTERISTIC_GROUPS,
 	CHARACTERISTIC_FORMALISMS, characteristic_group, values_agree)
-import build_catalogue
+import update_derived
 import compute_references
 
 # movesrwth/stormpy:2.0.0 + numpy/scipy/BenchExec, see Dockerfile.characteristics; QVBS_IMAGE: see compute_references.py
@@ -563,7 +563,7 @@ def main(argv=None):
 		list(ex.map(work, jobs))
 
 	summarise(args, failures, umb_notes)
-	build_catalogue.main([])
+	update_derived.update_models()  # file sizes of new files (e.g. UMB exports) and property shapes
 	print("done; see %s" % os.path.relpath(report_path("characteristics-report.md"), QVBS_ROOT))
 	return 0
 

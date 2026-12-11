@@ -60,47 +60,114 @@
 		{
 			"name": "P_1",
 			"type": "prob-reach",
-			"description": "Verifies that eventually both stations have sent their packet correctly with probability 1."
+			"description": "Verifies that eventually both stations have sent their packet correctly with probability 1.",
+			"shape": {
+				"measure": "probability",
+				"opt": "min",
+				"query": "threshold",
+				"bound": "≥ 1",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "P_min",
 			"type": "prob-reach",
-			"description": "The minimum probability that either station's backoff counter reaches `K´."
+			"description": "The minimum probability that either station's backoff counter reaches `K´.",
+			"shape": {
+				"measure": "probability",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "P_max",
 			"type": "prob-reach",
-			"description": "The maximum probability that either station's backoff counter reaches `K´."
+			"description": "The maximum probability that either station's backoff counter reaches `K´.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "D_and",
 			"type": "prob-reach-time-bounded",
-			"description": "The minimum probability of both stations correctly delivering their packets within a time bound."
+			"description": "The minimum probability of both stations correctly delivering their packets within a time bound.",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "D_or",
 			"type": "prob-reach-time-bounded",
-			"description": "The minimum probability of either station correctly delivering its packet within a time bound."
+			"description": "The minimum probability of either station correctly delivering its packet within a time bound.",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "D_1",
 			"type": "prob-reach-time-bounded",
-			"description": "The minimum probability of station 1 correctly delivering its packet within a time bound."
+			"description": "The minimum probability of station 1 correctly delivering its packet within a time bound.",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "E_and",
 			"type": "exp-time",
-			"description": "The maximum expected time until both stations correctly deliver their packets."
+			"description": "The maximum expected time until both stations correctly deliver their packets.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "E_or",
 			"type": "exp-time",
-			"description": "The maximum expected time until either station correctly delivers its packet."
+			"description": "The maximum expected time until either station correctly delivers its packet.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "E_1",
 			"type": "exp-reward",
-			"description": "The maximum expected time until station 1 correctly delivers its packet."
+			"description": "The maximum expected time until station 1 correctly delivers its packet.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "MultiPos",
@@ -115,7 +182,23 @@
 					"property": "P_max",
 					"direction": "max"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "numerical",
+				"objectives": [
+					{
+						"measure": "probability",
+						"opt": "max",
+						"bound": "≥ 1"
+					},
+					{
+						"measure": "probability",
+						"opt": "max"
+					}
+				],
+				"source": "jani"
+			}
 		},
 		{
 			"name": "MultiNeg",
@@ -150,7 +233,54 @@
 					"property": "E_1",
 					"direction": "max"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "probability",
+						"opt": "min"
+					},
+					{
+						"measure": "probability",
+						"bounds": [
+							"time"
+						],
+						"opt": "min"
+					},
+					{
+						"measure": "probability",
+						"bounds": [
+							"time"
+						],
+						"opt": "min"
+					},
+					{
+						"measure": "probability",
+						"bounds": [
+							"time"
+						],
+						"opt": "min"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "max"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "max"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "max"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -210,6 +340,11 @@
 			"note": "wlan-large.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
 		}
 	],
+	"file-sizes": {
+		"wlan-large.jani": 34986,
+		"wlan-large.modest": 7715,
+		"wlan-large.multi.jani": 39873
+	},
 	"instances": [
 		{
 			"id": "wlan-large.2",

@@ -58,22 +58,50 @@
 		{
 			"name": "elected",
 			"description": "A leader is always eventually elected with probability 1.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"opt": "min",
+				"query": "threshold",
+				"bound": "≥ 1",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "rounds",
 			"description": "The minimum expected rounds to elect a leader.",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "time_max",
 			"description": "The maximum expected time to elect a leader.",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "time_min",
 			"description": "Minimum expected time to elect a leader.",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "multi",
@@ -88,7 +116,24 @@
 					"property": "time_min",
 					"direction": "min"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -179,6 +224,14 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"firewire_abst.3.umb": 1864,
+		"firewire_abst.36.umb": 3536,
+		"firewire_abst.jani": 43221,
+		"firewire_abst.multi.jani": 20487,
+		"firewire_abst.prism": 1873,
+		"firewire_abst.props": 344
+	},
 	"instances": [
 		{
 			"id": "firewire_abst.3",

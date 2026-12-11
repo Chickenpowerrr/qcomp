@@ -50,22 +50,50 @@
 		{
 			"name": "pr_many_requests",
 			"description": "The maximal probability that at some point more than 80% of the processes request either the resource or the network.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "exp_time_many_requests",
 			"description": "The minimal expected time until more than 80% of the processes request either the resource or the network.",
-			"type": "exp-time"
+			"type": "exp-time",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "pr_network",
 			"description": "The maximal probability that more processes request the network than the resource when first reaching a state where more than 80% of the processes are requesting.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "prtb_many_requests",
 			"description": "The maximal probability that within 5 time units more than 80% of the processes request either the resource or the network.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -194,6 +222,15 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"readers-writers.20.jani": 34449,
+		"readers-writers.35.jani": 34449,
+		"readers-writers.40.jani": 34449,
+		"readers-writers.5.jani": 34432,
+		"readers-writers.capacities": 132,
+		"readers-writers.csl": 922,
+		"readers-writers.pnpro": 4420
+	},
 	"instances": [
 		{
 			"id": "readers-writers.5",

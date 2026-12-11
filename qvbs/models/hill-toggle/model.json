@@ -56,12 +56,30 @@
 		{
 			"name": "Switching",
 			"description": "Whether the probability that the concentration of protein 2 exceeds 10 within time 10 is greater than 5·10⁻⁸.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"query": "threshold",
+				"bound": "> 5e-08",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "RareEvent",
 			"description": "Whether the probability that the concentrations of proteins 1 and 2 both exceed 5 within time 10 is greater than 10⁻³³.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"query": "threshold",
+				"bound": "> 1e-33",
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -92,6 +110,11 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"hill-toggle.jani": 13894,
+		"hill-toggle.prism": 531,
+		"hill-toggle.props": 242
+	},
 	"instances": [
 		{
 			"id": "hill-toggle",

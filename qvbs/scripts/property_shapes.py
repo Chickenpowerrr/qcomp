@@ -16,7 +16,7 @@ multi-objective, ...). Its shape describes the same property along separate dime
   objectives  for multi-objective properties: the shape of each objective; one with a 'bound' is a constraint
   source      jani (derived from the JANI property) or type (from the type string, for properties without a JANI file)
 
-build_catalogue.py puts the shape of every property into catalogue.json; the website's Property types filter uses it.
+update_derived.py writes the shape of every property into its model.json; the website's Property types filter uses it.
 Run this script to write reports/property-shapes-report.md, which lists where the shape and the type (or the reference
 results) disagree.
 """

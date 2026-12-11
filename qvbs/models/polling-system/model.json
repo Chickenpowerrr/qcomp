@@ -76,27 +76,63 @@
 		{
 			"name": "PminBothFullIsOne",
 			"type": "prob-reach",
-			"description": "The minimum probability that both queues are full is one."
+			"description": "The minimum probability that both queues are full is one.",
+			"shape": {
+				"measure": "probability",
+				"opt": "min",
+				"query": "threshold",
+				"bound": "= 1",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "TminBothFull",
 			"type": "exp-time",
-			"description": "The minimum expected time until both queues are full."
+			"description": "The minimum expected time until both queues are full.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "TmaxBothFull",
 			"type": "exp-time",
-			"description": "The maximum expected time until both queues are full."
+			"description": "The maximum expected time until both queues are full.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "PmaxBothFullBound",
 			"type": "prob-reach-time-bounded",
-			"description": "The maximum probability that both queues are full within the TIME-BOUND."
+			"description": "The maximum probability that both queues are full within the TIME-BOUND.",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "SmaxBothFull",
 			"description": "Long-run probability that both queues are full.",
-			"type": "steady-state-prob"
+			"type": "steady-state-prob",
+			"shape": {
+				"measure": "long-run",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "Multi",
@@ -115,7 +151,30 @@
 					"description": "Smax objective",
 					"direction": "max"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					},
+					{
+						"measure": "probability",
+						"bounds": [
+							"time"
+						],
+						"opt": "max"
+					},
+					{
+						"measure": "long-run",
+						"opt": "max"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -170,6 +229,11 @@
 			"note": "polling-system.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
 		}
 	],
+	"file-sizes": {
+		"polling-system.jani": 16613,
+		"polling-system.modest": 1141,
+		"polling-system.multi.jani": 19389
+	},
 	"instances": [
 		{
 			"id": "polling-system.3-3-5",

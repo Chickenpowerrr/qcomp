@@ -63,12 +63,27 @@
 		{
 			"name": "deadline",
 			"description": "The maximum probability of configuring IP address incorrectly by time `T´.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "incorrect",
 			"description": "The maximum probability of configuring IP address incorrectly.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "multi",
@@ -83,7 +98,25 @@
 					"property": "incorrect",
 					"direction": "max"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "probability",
+						"bounds": [
+							"time"
+						],
+						"opt": "max"
+					},
+					{
+						"measure": "probability",
+						"opt": "max"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -212,6 +245,15 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"zeroconf-pta.100.dc.umb": 2276,
+		"zeroconf-pta.150.dc.umb": 2276,
+		"zeroconf-pta.200.dc.umb": 2276,
+		"zeroconf-pta.jani": 24957,
+		"zeroconf-pta.multi.jani": 13363,
+		"zeroconf-pta.prism": 1287,
+		"zeroconf-pta.props": 338
+	},
 	"instances": [
 		{
 			"id": "zeroconf-pta.100",

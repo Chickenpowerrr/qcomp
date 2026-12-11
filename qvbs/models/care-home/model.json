@@ -70,12 +70,38 @@
 					"description": "Emax of reward interaction",
 					"direction": "max"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "expectation",
+						"horizon": "total",
+						"opt": "min"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "total",
+						"opt": "max"
+					}
+				],
+				"source": "jani"
+			}
 		},
 		{
 			"name": "performant",
 			"description": "The maximum probability of finishing the task, while staying in time bounds.",
-			"type": "prob-reach-reward-bounded"
+			"type": "prob-reach-reward-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"reward"
+				],
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "efficient_bounded",
@@ -90,12 +116,37 @@
 					"description": "Emax of reward interaction",
 					"direction": "max"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "probability",
+						"bounds": [
+							"reward"
+						],
+						"opt": "max"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "cumulative",
+						"opt": "max"
+					}
+				],
+				"source": "jani"
+			}
 		},
 		{
 			"name": "effective",
 			"description": "The maximum probability of finishing the task, without exceeding time.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "efficient",
@@ -110,7 +161,23 @@
 					"description": "Emax of reward interaction",
 					"direction": "max"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "probability",
+						"opt": "max"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "max"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -204,6 +271,14 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"care-home.0-0.umb": 189960,
+		"care-home.1-160.umb": 13871228,
+		"care-home.jani": 57845,
+		"care-home.multi.jani": 64838,
+		"care-home.prism": 4866,
+		"care-home.props": 361
+	},
 	"instances": [
 		{
 			"id": "care-home.0-0",

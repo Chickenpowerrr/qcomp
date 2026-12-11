@@ -59,12 +59,25 @@
 		{
 			"name": "prob_max",
 			"description": "",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "time_min",
 			"description": "",
-			"type": "exp-steps"
+			"type": "exp-steps",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "multi",
@@ -79,7 +92,23 @@
 					"property": "time_min",
 					"direction": "min"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "probability",
+						"opt": "max"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -240,6 +269,17 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"random-grid.140-0.3-0.3.umb": 38778640,
+		"random-grid.180-0.3-0.3.umb": 82043384,
+		"random-grid.200-0.3-0.3.umb": 92303268,
+		"random-grid.40-0.3-0.3.umb": 1014192,
+		"random-grid.80-0.3-0.3.umb": 7463136,
+		"random-grid.jani": 24156,
+		"random-grid.multi.jani": 12786,
+		"random-grid.prism": 348,
+		"random-grid.props": 92
+	},
 	"instances": [
 		{
 			"id": "random-grid.40-0.3-0.3",

@@ -9,6 +9,7 @@
 	<script src="site/theme.js"></script>
 	<script src="site/characteristics.js" defer></script>
 	<script src="site/presets.js" defer></script>
+	<script src="site/catalogue.js" defer></script>
 	<script src="site/app.js" defer></script>
 	<script src="site/regression.js" defer></script>
 </head>
@@ -30,23 +31,35 @@
 	</header>
 
 	<main class="wrap">
-		<div id="regression"><p class="status">Loading regression.json …</p></div>
+		<div id="regression"><p class="status">Loading the regression tests …</p></div>
 
 		<div class="prose reg-about" id="reg-about">
 			<h2 id="run">How to run them</h2>
 			<p>
-				<code>regression.json</code> lists every test with what a tool needs: the files that contain the property (paths relative to
-				<code>qvbs/</code>, as in <a href="tools.html"><code>catalogue.json</code></a>), the parameter values a tool must set
-				(<code>open-parameters</code>), the property and the <code>expected</code> value. The zip file has the same paths.
+				<a href="regression/tests.json"><code>regression/tests.json</code></a> names for every test an instance and a property. The instance
+				belongs to a model of <code>regression/models/</code> or of the benchmark set (<code>models/</code>); each folder's
+				<code>index.json</code> lists its models, and the model's <code>model.json</code> has the files, the parameter values and the
+				expected value (the instance's reference result). Paths are relative to <code>qvbs/</code>; the zip file has the same paths.
 			</p>
 <pre><code>import json
-reg = json.load(open("qvbs/regression.json", encoding="utf-8"))
-for t in reg["tests"]:
-    f = next((f for f in t["files"] if set(f["requires"]) &lt;= {"jani", "jani:derived-operators"}), None)   # what my tool reads
+def load(path): return json.load(open("qvbs/" + path, encoding="utf-8"))
+models = {mid: (folder, load(f"{folder}/{mid}/model.json"))
+          for folder in ("models", "regression/models") for mid in load(folder + "/index.json")}
+for t in load("regression/tests.json")["tests"]:
+    mid = max((m for m in models if t["instance"] == m or t["instance"].startswith(m + ".")), key=len)
+    folder, m = models[mid]
+    inst = next(i for i in m["instances"] if i["id"] == t["instance"])
+    expected = next(r["value"] for r in inst["reference-results"] if r["property"] == t["property"])
+    files = [f for f in m["files"] if f.get("file") in inst["files"] and t["property"] in f["properties"]]
+    f = next((f for f in files if set(f["requires"]) &lt;= {"jani", "jani:derived-operators"}), None)   # what my tool reads
     if f:
-        # run on f["path"] with t.get("open-parameters", {}), property t["property"]["name"],
-        # and compare with t["expected"]["value"]
+        # run on f"qvbs/{folder}/{mid}/{f['file']}" with the open parameters of inst["parameters"],
+        # property t["property"], and compare with expected
         ...</code></pre>
+			<p>
+				In a clone of the repository, <code>python qvbs/scripts/build_catalogue.py</code> also writes <code>qvbs/regression.json</code>, which has
+				all of this per test in one file (<a href="schema/regression-catalogue.schema.json">schema</a>).
+			</p>
 			<p>
 				Expected values are exact: a number, a fraction <code>{"num": …, "den": …}</code> (with a decimal <code>approx</code>), or
 				<code>"∞"</code>. Compare exact results exactly, and floating-point results up to the precision your tool promises, relative to the

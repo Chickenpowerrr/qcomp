@@ -61,17 +61,39 @@
 		{
 			"name": "MaxPrReachFailed",
 			"description": "Maximal probability that the systems fails eventually.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "MaxPrReachFailedTB",
 			"description": "Maximal probability that the systems fails within the given timebound.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "MinExpTimeFailed",
 			"description": "Mean-time-to-failure (MTTF)",
-			"type": "exp-time"
+			"type": "exp-time",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -132,6 +154,12 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"vgs.4.dft": 3796,
+		"vgs.4.jani": 14745583,
+		"vgs.5.dft": 3928,
+		"vgs.5.jani": 3667864
+	},
 	"instances": [
 		{
 			"id": "vgs.4-10000",

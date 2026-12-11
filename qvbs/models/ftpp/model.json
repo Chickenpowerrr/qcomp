@@ -73,12 +73,27 @@
 		{
 			"name": "Unreliability",
 			"type": "prob-reach-time-bounded",
-			"description": "Probability that a system failure occurs before time 1."
+			"description": "Probability that a system failure occurs before time 1.",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "Unavailability",
 			"type": "steady-state-prob",
-			"description": "Steady state probability of being in a failed state (only useful for repairable instances)."
+			"description": "Steady state probability of being in a failed state (only useful for repairable instances).",
+			"shape": {
+				"measure": "long-run",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -531,6 +546,40 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"ftpp.1-1-false.dft": 620,
+		"ftpp.1-1-false.jani": 364844,
+		"ftpp.1-1-true.dft": 699,
+		"ftpp.1-1-true.jani": 385791,
+		"ftpp.1-2-false.dft": 620,
+		"ftpp.1-2-false.jani": 385846,
+		"ftpp.1-2-true.dft": 699,
+		"ftpp.1-2-true.jani": 406793,
+		"ftpp.2-1-false.dft": 1007,
+		"ftpp.2-1-false.jani": 381826,
+		"ftpp.2-1-true.dft": 1092,
+		"ftpp.2-1-true.jani": 407454,
+		"ftpp.2-2-false.dft": 1007,
+		"ftpp.2-2-false.jani": 402828,
+		"ftpp.2-2-true.dft": 1092,
+		"ftpp.2-2-true.jani": 428456,
+		"ftpp.3-1-false.dft": 1394,
+		"ftpp.3-1-false.jani": 416444,
+		"ftpp.3-1-true.dft": 1503,
+		"ftpp.3-1-true.jani": 458376,
+		"ftpp.3-2-false.dft": 1394,
+		"ftpp.3-2-false.jani": 437446,
+		"ftpp.3-2-true.dft": 1503,
+		"ftpp.3-2-true.jani": 479378,
+		"ftpp.4-1-false.dft": 1781,
+		"ftpp.4-1-false.jani": 464084,
+		"ftpp.4-1-true.dft": 1914,
+		"ftpp.4-1-true.jani": 526224,
+		"ftpp.4-2-false.dft": 1781,
+		"ftpp.4-2-false.jani": 485086,
+		"ftpp.4-2-true.dft": 1914,
+		"ftpp.4-2-true.jani": 547226
+	},
 	"instances": [
 		{
 			"id": "ftpp.1-1-false",

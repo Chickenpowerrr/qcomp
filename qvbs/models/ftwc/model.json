@@ -76,27 +76,63 @@
 		{
 			"name": "ReachMinIsOne",
 			"type": "prob-reach",
-			"description": "The minimum probability that all left workstations or the left switch are down and similar for the right side is one."
+			"description": "The minimum probability that all left workstations or the left switch are down and similar for the right side is one.",
+			"shape": {
+				"measure": "probability",
+				"opt": "min",
+				"query": "threshold",
+				"bound": "= 1",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "TimeMin",
 			"type": "exp-time",
-			"description": "The minimum time until all left workstations or the left switch are down and similar for the right side."
+			"description": "The minimum time until all left workstations or the left switch are down and similar for the right side.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "TimeMax",
 			"type": "exp-time",
-			"description": "The maximum time until all left workstations or the left switch are down and similar for the right side."
+			"description": "The maximum time until all left workstations or the left switch are down and similar for the right side.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "PmaxReachBound",
 			"type": "prob-reach-time-bounded",
-			"description": "The maximum probability that all left workstations or the left switch are down and similar for the right side within the TIME-BOUND."
+			"description": "The maximum probability that all left workstations or the left switch are down and similar for the right side within the TIME-BOUND.",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "SmaxReach",
 			"description": "Long-run probability that all left workstations or the left switch are down and similar for the right side.",
-			"type": "steady-state-prob"
+			"type": "steady-state-prob",
+			"shape": {
+				"measure": "long-run",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "Multi",
@@ -115,7 +151,30 @@
 					"property": "PmaxReachBound",
 					"direction": "max"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "max"
+					},
+					{
+						"measure": "long-run",
+						"opt": "max"
+					},
+					{
+						"measure": "probability",
+						"bounds": [
+							"time"
+						],
+						"opt": "max"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -168,6 +227,11 @@
 			"note": "ftwc.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
 		}
 	],
+	"file-sizes": {
+		"ftwc.jani": 25019,
+		"ftwc.modest": 3891,
+		"ftwc.multi.jani": 29500
+	},
 	"instances": [
 		{
 			"id": "ftwc.4-5",

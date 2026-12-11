@@ -44,7 +44,7 @@ per variant (exact, sound, exact-dd), and skipped next time unless --retry-faile
 retried by a run with a larger --timeout or --memory than they had. Every result is saved when its run ends, so
 an interrupted run can simply be started again. --older-than D redoes the properties whose result of this script or
 failure is dated before D, also those with a reference result from elsewhere: started with the day a run begins, the
-same command resumes it. At the end catalogue.json is rebuilt and reports/references-report.md written.
+same command resumes it. At the end update_derived.py brings model.json's derived fields up to date and reports/references-report.md is written.
 Requires Docker and the image qvbs-characteristics:2 (see compute_characteristics.py).
 """
 
@@ -63,7 +63,7 @@ from fractions import Fraction
 from qvbs_common import (QVBS_ROOT, REPORTS_DIR, MEDALS, model_dir, report_path, add_collection_option, use_collection, load_json, write_json, write_report, model_ids, constant_string,
 	known_states, local_files, medal_of, values_agree, best_result, run_in_docker, docker, add_resource_options, setup_resources,
 	measured_text, memory_bytes, error_line, sound_interval, is_probability)
-import build_catalogue
+import update_derived
 
 # movesrwth/stormpy:2.0.0 (with the Storm command line) + BenchExec; QVBS_IMAGE names the submission helper's image
 IMAGE = os.environ.get("QVBS_IMAGE", "qvbs-characteristics:2")
@@ -523,7 +523,7 @@ def main(argv=None):
 		list(ex.map(work, jobs))
 
 	report(args, failures, disagreements, computed[0], len(jobs))
-	build_catalogue.main([])
+	update_derived.update_models()  # file sizes of new files (e.g. UMB exports) and property shapes
 	print("done; see %s" % os.path.relpath(report_path("references-report.md"), QVBS_ROOT))
 	return 0
 

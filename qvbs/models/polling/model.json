@@ -63,27 +63,57 @@
 		{
 			"name": "s1",
 			"description": "The probability that in the long run station 1 is awaiting service.",
-			"type": "steady-state-prob"
+			"type": "steady-state-prob",
+			"shape": {
+				"measure": "long-run",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "s1_before_s2",
 			"description": "The probability that station 1 is served before station 2.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "served",
 			"description": "The expected number of times station1 is served.",
-			"type": "exp-reward-time-bounded"
+			"type": "exp-reward-time-bounded",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "cumulative",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "station1_polled",
 			"description": "The probability that station 1 will be polled within T time units.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "waiting",
 			"description": "The expected time station 1 is waiting to be served.",
-			"type": "exp-reward-time-bounded"
+			"type": "exp-reward-time-bounded",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "cumulative",
+				"query": "value",
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -976,6 +1006,60 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"polling.10-16.umb": 88056,
+		"polling.10.jani": 142292,
+		"polling.10.prism": 2920,
+		"polling.11-16.umb": 191580,
+		"polling.11.jani": 156567,
+		"polling.11.prism": 3157,
+		"polling.12-16.umb": 423680,
+		"polling.12.jani": 170998,
+		"polling.12.prism": 3394,
+		"polling.13.jani": 185585,
+		"polling.13.prism": 3631,
+		"polling.14-16.umb": 2083376,
+		"polling.14.jani": 200328,
+		"polling.14.prism": 3868,
+		"polling.15-16.umb": 4625548,
+		"polling.15.jani": 215227,
+		"polling.15.prism": 4105,
+		"polling.16-16.umb": 10305808,
+		"polling.16.jani": 230282,
+		"polling.16.prism": 4342,
+		"polling.17-16.umb": 22579988,
+		"polling.17.jani": 245493,
+		"polling.17.prism": 4579,
+		"polling.18-16.umb": 49640952,
+		"polling.18.jani": 260860,
+		"polling.18.prism": 4816,
+		"polling.19.jani": 276383,
+		"polling.19.prism": 5053,
+		"polling.20.jani": 292062,
+		"polling.20.prism": 5290,
+		"polling.3-16.umb": 1116,
+		"polling.3.jani": 46971,
+		"polling.3.prism": 1325,
+		"polling.4-16.umb": 1480,
+		"polling.4.jani": 60105,
+		"polling.4.prism": 1551,
+		"polling.5-16.umb": 2188,
+		"polling.5.jani": 73395,
+		"polling.5.prism": 1777,
+		"polling.6-16.umb": 4028,
+		"polling.6.jani": 86841,
+		"polling.6.prism": 2003,
+		"polling.7-16.umb": 8164,
+		"polling.7.jani": 100443,
+		"polling.7.prism": 2229,
+		"polling.8-16.umb": 17988,
+		"polling.8.jani": 114201,
+		"polling.8.prism": 2455,
+		"polling.9-16.umb": 39560,
+		"polling.9.jani": 128115,
+		"polling.9.prism": 2681,
+		"polling.props": 511
+	},
 	"instances": [
 		{
 			"id": "polling.3-16",

@@ -78,72 +78,170 @@
 		{
 			"name": "T_1",
 			"type": "prob-reach",
-			"description": "The maximum probability that there is more than one message in transit for each channel. Should be zero."
+			"description": "The maximum probability that there is more than one message in transit for each channel. Should be zero.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "threshold",
+				"bound": "= 0",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "T_2",
 			"type": "prob-reach",
-			"description": "The maximum probability that there is more than one message in transit in total. Should be zero."
+			"description": "The maximum probability that there is more than one message in transit in total. Should be zero.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "threshold",
+				"bound": "= 0",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "T_A1",
 			"type": "prob-reach",
-			"description": "The maximum probability of premature timeout. Should be zero."
+			"description": "The maximum probability of premature timeout. Should be zero.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "threshold",
+				"bound": "= 0",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "T_A2",
 			"type": "prob-reach",
-			"description": "The maximum probability that the sender starts a new file before the receiver reacted to failure. Should be zero."
+			"description": "The maximum probability that the sender starts a new file before the receiver reacted to failure. Should be zero.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "threshold",
+				"bound": "= 0",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "P_A",
 			"type": "prob-reach",
-			"description": "The maximum probability that eventually the sender reports a certain unsuccessful transmission but the receiver got the complete file. Should be zero."
+			"description": "The maximum probability that eventually the sender reports a certain unsuccessful transmission but the receiver got the complete file. Should be zero.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "threshold",
+				"bound": "= 0",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "P_B",
 			"type": "prob-reach",
-			"description": "The maximum probability that eventually the sender reports a certain successful transmission but the receiver did not get the complete file. Should be zero."
+			"description": "The maximum probability that eventually the sender reports a certain successful transmission but the receiver did not get the complete file. Should be zero.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "threshold",
+				"bound": "= 0",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "P_1",
 			"type": "prob-reach",
-			"description": "The maximum probability that eventually the sender does not report a successful transmission."
+			"description": "The maximum probability that eventually the sender does not report a successful transmission.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "P_2",
 			"type": "prob-reach",
-			"description": "The maximum probability that eventually the sender reports an uncertainty on the success of the transmission."
+			"description": "The maximum probability that eventually the sender reports an uncertainty on the success of the transmission.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "P_3",
 			"type": "prob-reach",
-			"description": "The maximum probability that eventually the sender reports an unsuccessful transmission after more than 8 chunks have been sent successfully."
+			"description": "The maximum probability that eventually the sender reports an unsuccessful transmission after more than 8 chunks have been sent successfully.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "P_4",
 			"type": "prob-reach",
-			"description": "The maximum probability that eventually the receiver does not receive any chunk and the sender tried to send a chunk."
+			"description": "The maximum probability that eventually the receiver does not receive any chunk and the sender tried to send a chunk.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "Dmax",
 			"type": "prob-reach-time-bounded",
-			"description": "The maximum probability that the sender reports a successful transmission within `TIME_BOUND´ time units."
+			"description": "The maximum probability that the sender reports a successful transmission within `TIME_BOUND´ time units.",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "Dmin",
 			"type": "prob-reach-time-bounded",
-			"description": "The minimum probability that the sender reports a successful transmission within `TIME_BOUND´ time units."
+			"description": "The minimum probability that the sender reports a successful transmission within `TIME_BOUND´ time units.",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "Emax",
 			"type": "exp-time",
-			"description": "The maximum expected time until the transfer of the first file is finished (successfully or unsuccessfully)."
+			"description": "The maximum expected time until the transfer of the first file is finished (successfully or unsuccessfully).",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "Emin",
 			"type": "exp-time",
-			"description": "The minimum expected time until the transfer of the first file is finished (successfully or unsuccessfully)."
+			"description": "The minimum expected time until the transfer of the first file is finished (successfully or unsuccessfully).",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "Multi",
@@ -174,7 +272,42 @@
 					"property": "Emax",
 					"direction": "max"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "probability",
+						"opt": "max"
+					},
+					{
+						"measure": "probability",
+						"opt": "max"
+					},
+					{
+						"measure": "probability",
+						"opt": "max"
+					},
+					{
+						"measure": "probability",
+						"opt": "max"
+					},
+					{
+						"measure": "probability",
+						"bounds": [
+							"time"
+						],
+						"opt": "min"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "max"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -273,6 +406,12 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"brp-pta.16-2-1-64.dc.umb": 8044,
+		"brp-pta.jani": 29707,
+		"brp-pta.modest": 6515,
+		"brp-pta.multi.jani": 32641
+	},
 	"instances": [
 		{
 			"id": "brp-pta.16-2-1-64",

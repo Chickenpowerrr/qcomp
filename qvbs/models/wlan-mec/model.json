@@ -65,12 +65,26 @@
 		{
 			"name": "cost_min",
 			"description": "Minimum expected cost for both stations to send correctly.",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "time_min",
 			"description": "Minimum expected time for both stations to send correctly.",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "multi_pos",
@@ -85,7 +99,24 @@
 					"property": "time_min",
 					"direction": "min"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -445,6 +476,31 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"wlan-mec.1-0.umb": 21364,
+		"wlan-mec.1.jani": 443806,
+		"wlan-mec.1.multi.jani": 181032,
+		"wlan-mec.1.prism": 8601,
+		"wlan-mec.2-0.umb": 977852,
+		"wlan-mec.2.jani": 465712,
+		"wlan-mec.2.multi.jani": 190539,
+		"wlan-mec.2.prism": 9277,
+		"wlan-mec.3-0.umb": 2865504,
+		"wlan-mec.3.jani": 498202,
+		"wlan-mec.3.multi.jani": 204441,
+		"wlan-mec.3.prism": 10205,
+		"wlan-mec.4-0.umb": 8839564,
+		"wlan-mec.4.jani": 560222,
+		"wlan-mec.4.multi.jani": 230977,
+		"wlan-mec.4.prism": 12069,
+		"wlan-mec.5-0.umb": 30733928,
+		"wlan-mec.5.jani": 681248,
+		"wlan-mec.5.multi.jani": 282727,
+		"wlan-mec.5.prism": 15795,
+		"wlan-mec.6.jani": 920290,
+		"wlan-mec.6.prism": 23179,
+		"wlan-mec.props": 218
+	},
 	"instances": [
 		{
 			"id": "wlan-mec.1-0",

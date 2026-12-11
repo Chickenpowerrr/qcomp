@@ -14,8 +14,8 @@ image) lays the graph out; the file keeps the positions, so the page only draws:
   actions with one successor are a single edge; for Markov chains, edges carry probabilities or rates;
 - property-labels: the labels each property of the tests uses (e.g. "goal"), whose states the page highlights.
 
-Values are exact (fractions as Storm writes them). Rebuild regression.json afterwards (build_catalogue.py; this script
-does it). Writes qvbs/reports/regression-graphs-report.md.
+Values are exact (fractions as Storm writes them). The regression page reads regression/graphs/<instance>.json
+directly. Writes qvbs/reports/regression-graphs-report.md.
 """
 
 import argparse
@@ -338,7 +338,6 @@ def main(argv=None):
 			lines.append("- `%s`: %d states%s" % (iid, doc["state-count"], other))
 		print(lines[-1][2:], flush=True)
 	write_report("graphs-report.md", lines)
-	build_catalogue.main([])
 	return 0
 
 

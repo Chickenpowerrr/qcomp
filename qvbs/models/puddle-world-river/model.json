@@ -70,7 +70,24 @@
 					"description": "expected accumulated puddleScore / Fuel",
 					"direction": "min"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -95,6 +112,10 @@
 			"note": "JANI file from the artifact (converted from the Modest model by the authors); the Pareto property was added from the Modest model's property 'Pareto0'."
 		}
 	],
+	"file-sizes": {
+		"puddle-world-river.jani": 63194,
+		"puddle-world-river.modest": 20069
+	},
 	"instances": [
 		{
 			"id": "puddle-world-river.30",

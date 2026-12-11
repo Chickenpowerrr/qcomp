@@ -65,7 +65,23 @@
 					"description": "Emax of reward w_1_total",
 					"direction": "max"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "probability",
+						"opt": "max"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "total",
+						"opt": "max"
+					}
+				],
+				"source": "jani"
+			}
 		},
 		{
 			"name": "tradeoff_finish1_finish_teamsize",
@@ -84,7 +100,27 @@
 					"description": "Pmax objective",
 					"direction": "max"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "probability",
+						"opt": "max"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "total",
+						"opt": "max"
+					},
+					{
+						"measure": "probability",
+						"opt": "max"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -293,6 +329,21 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"team-formation.2.jani": 495050,
+		"team-formation.2.prism": 10027,
+		"team-formation.2.umb": 3804,
+		"team-formation.3.jani": 756499,
+		"team-formation.3.prism": 11956,
+		"team-formation.3.umb": 15300,
+		"team-formation.4.jani": 1258041,
+		"team-formation.4.prism": 15306,
+		"team-formation.4.umb": 95844,
+		"team-formation.5.jani": 3093551,
+		"team-formation.5.prism": 26864,
+		"team-formation.5.umb": 1110944,
+		"team-formation.props": 432
+	},
 	"instances": [
 		{
 			"id": "team-formation.2",

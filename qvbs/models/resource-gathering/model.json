@@ -72,17 +72,40 @@
 		{
 			"name": "expgold",
 			"description": "The maximal expected amount of gold that can be collected in `B´ steps.",
-			"type": "exp-reward-step-bounded"
+			"type": "exp-reward-step-bounded",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "cumulative",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "expsteps",
 			"description": "The minimal expected number of steps to collect at least `GOLD_TO_COLLECT´ gold and at least `GEM_TO_COLLECT´ gem.",
-			"type": "exp-steps"
+			"type": "exp-steps",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "prgoldgem",
 			"description": "The maximal probability that at least `GOLD_TO_COLLECT´ gold and at least `GEM_TO_COLLECT´ gem is collected within at most `B´ steps.",
-			"type": "prob-reach-step-bounded"
+			"type": "prob-reach-step-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"step"
+				],
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -206,6 +229,15 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"resource-gathering.1000000-0-0.umb": 1740,
+		"resource-gathering.1300-100-100.umb": 4307952,
+		"resource-gathering.200-15-15.umb": 120368,
+		"resource-gathering.400-30-30.umb": 429492,
+		"resource-gathering.jani": 97962,
+		"resource-gathering.pm": 4063,
+		"resource-gathering.prctl": 397
+	},
 	"instances": [
 		{
 			"id": "resource-gathering.200-15-15",

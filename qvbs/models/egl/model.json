@@ -68,22 +68,44 @@
 		{
 			"name": "messagesA",
 			"description": "The expected number of messages from B that A needs to knows a pair once B knows a pair.",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "messagesB",
 			"description": "The expected number of messages from A that B needs to knows a pair once A knows a pair.",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "unfairA",
 			"description": "The probability that party A is unfairly disadvantaged.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "unfairB",
 			"description": "The probability that party B is unfairly disadvantaged.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -204,6 +226,15 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"egl.5-2.umb": 12872,
+		"egl.5-4.umb": 23756,
+		"egl.5-6.umb": 34748,
+		"egl.5-8.umb": 45912,
+		"egl.jani": 353051,
+		"egl.prism": 8978,
+		"egl.props": 733
+	},
 	"instances": [
 		{
 			"id": "egl.5-2",

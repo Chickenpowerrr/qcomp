@@ -88,15 +88,17 @@ docker build -t qvbs-submit -f qvbs/submit/Dockerfile qvbs</code></pre>
 		</details>
 
 		<h2 id="check">Checking your model</h2>
-		<p>Unpack the helper's <code>.zip</code> in the root of a clone of the repository (or add your files by hand, <a href="#add">see below</a>). With Python 3 (<code>python -m pip install -r qvbs/scripts/requirements.txt</code>), from the repository root:</p>
-<pre><code>python qvbs/scripts/build_catalogue.py      <span class="c"># regenerate catalogue.json and regression.json</span>
-python qvbs/scripts/validate.py --deep      <span class="c"># must report 0 errors</span>
+		<p>
+			Unpack the helper's <code>.zip</code> in the root of a clone of the repository (or add your files by hand, <a href="#add">see below</a>),
+			and add your model's id to the sorted list in <code>qvbs/models/index.json</code>. With Python 3 (<code>python -m pip install -r qvbs/scripts/requirements.txt</code>), from the repository root:
+		</p>
+<pre><code>python qvbs/scripts/validate.py --deep      <span class="c"># must report 0 errors</span>
 python -m http.server 8731                  <span class="c"># then open http://localhost:8731/qvbs/#&lt;id&gt;</span></code></pre>
 		<p>Check that your model's page shows everything correctly and that its links work. If the page does not know your model, another program may be using the port: choose another number.</p>
 
 		<h2 id="submit">Submitting</h2>
 		<ul>
-			<li>Open a pull request on <a href="https://github.com/ahartmanns/qcomp">GitHub</a> with your model folder, <code>catalogue.json</code> and <code>regression.json</code>, committed in your full name.
+			<li>Open a pull request on <a href="https://github.com/ahartmanns/qcomp">GitHub</a> with your model folder and the line in <code>models/index.json</code>, committed in your full name.
 				Or email the <code>.zip</code> to <a class="mail" data-m="n.etnewtu@snnamtrah.a:otliaml" data-t="" href="#">the maintainers</a> with your full name and the email address of your GitHub account; it is committed in your name.</li>
 			<li>One contribution per submission: one new model (or the models of one source, e.g. a suite), an update to one model, or new results for one model.</li>
 			<li><strong>Licence.</strong> Everything here is redistributed under <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY 4.0</a>. Confirm by email to the maintainers that you have the right to release your contribution under it (in the email with your <code>.zip</code>, or before you open the pull request).</li>
@@ -107,7 +109,8 @@ python -m http.server 8731                  <span class="c"># then open http://l
 			Put the model files in <code>qvbs/models/&lt;id&gt;/</code>, named after the id (lower case, words separated by <code>-</code> or <code>_</code>);
 			a file with hard-coded parameter values is named <code>&lt;id&gt;.&lt;value&gt;-&lt;value&gt;….&lt;ext&gt;</code>.
 			Then write <code>model.json</code>: copy it from a similar model, such as <a href="models/brp/model.json">brp</a>.
-			Every field is documented in <a href="schema/model.schema.json">schema/model.schema.json</a>; what most often needs care:
+			Every field is documented in <a href="schema/model.schema.json">schema/model.schema.json</a>. The property shapes and file sizes are derived:
+			<code>python qvbs/scripts/update_derived.py --models &lt;id&gt;</code> writes them, after every change to the model's files or properties. What most often needs care:
 		</p>
 		<ul>
 			<li><strong>Description.</strong> Explain every parameter, written as <code>`N´</code>. Cite each entry of <code>references</code> as <code>[1]</code>, <code>[2]</code>, …, and the <code>source</code> (where the model was first presented; prefer a DOI) as <code>[0]</code>.</li>
@@ -173,7 +176,7 @@ python qvbs/scripts/compute_references.py --models &lt;id&gt;        <span class
 		<details class="fold">
 			<summary>What a test needs</summary>
 			<ul>
-				<li>An instance and a property: a small model in <code>regression/models/&lt;id&gt;/</code> (as <a href="#add">above</a>, with an id not used in the benchmark set), or an instance of the benchmark set.</li>
+				<li>An instance and a property: a small model in <code>regression/models/&lt;id&gt;/</code> (as <a href="#add">above</a>, with an id not used in the benchmark set, listed in <code>regression/models/index.json</code>), or an instance of the benchmark set.</li>
 				<li>Its <code>challenges</code> (challenge groups of <code>groups.json</code>), and in <code>checks</code> what it checks and why a tool might get it wrong. Optionally typical wrong answers (<code>pitfalls</code>, naming causes, never tools), the convention the value assumes (<code>semantics</code>) and its <code>origin</code>.</li>
 				<li>An exact expected value (Gold from exact arithmetic, or Platinum), preferably derived by hand: <code>python qvbs/scripts/compute_references.py --collection regression --models &lt;id&gt;</code>.</li>
 				<li>UMB files and characteristics: <code>python qvbs/scripts/compute_characteristics.py --collection regression --models &lt;id&gt; --umb --umb-properties</code>.</li>

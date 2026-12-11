@@ -53,12 +53,25 @@
 		{
 			"name": "goal_max",
 			"description": "",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "time_min",
 			"description": "",
-			"type": "exp-steps"
+			"type": "exp-steps",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "multi",
@@ -73,7 +86,23 @@
 					"property": "time_min",
 					"direction": "min"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "probability",
+						"opt": "max"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -275,6 +304,19 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"avoid-mdp.15-0.2.umb": 1909304,
+		"avoid-mdp.20-0.2.umb": 5632160,
+		"avoid-mdp.25-0.2.umb": 13032900,
+		"avoid-mdp.35-0.2.umb": 46018124,
+		"avoid-mdp.35-0.umb": 34976696,
+		"avoid-mdp.40-0.2.umb": 74222964,
+		"avoid-mdp.40-0.umb": 57458720,
+		"avoid-mdp.jani": 68572,
+		"avoid-mdp.multi.jani": 33070,
+		"avoid-mdp.prism": 2857,
+		"avoid-mdp.props": 70
+	},
 	"instances": [
 		{
 			"id": "avoid-mdp.15-0.2",

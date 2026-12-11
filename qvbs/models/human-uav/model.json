@@ -65,12 +65,27 @@
 		{
 			"name": "performant_bounded",
 			"description": "The maximum probability of success while staying in time bounds.",
-			"type": "prob-reach-reward-bounded"
+			"type": "prob-reach-reward-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"reward"
+				],
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "performant",
 			"description": "The maximum probability of success without exceeding time.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "performant_safe_bounded",
@@ -85,7 +100,26 @@
 					"description": "Emin of reward ROZ",
 					"direction": "min"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "probability",
+						"bounds": [
+							"reward"
+						],
+						"opt": "max"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "cumulative",
+						"opt": "min"
+					}
+				],
+				"source": "jani"
+			}
 		},
 		{
 			"name": "performant_safe",
@@ -100,7 +134,23 @@
 					"description": "Emin of reward ROZ",
 					"direction": "min"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "probability",
+						"opt": "max"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "total",
+						"opt": "min"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -241,6 +291,16 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"human-uav.1-1000-0.umb": 1391064,
+		"human-uav.1-1500-0.umb": 3290296,
+		"human-uav.1-500-0.umb": 79072,
+		"human-uav.1-750-0.umb": 516484,
+		"human-uav.jani": 189579,
+		"human-uav.multi.jani": 191349,
+		"human-uav.prism": 12663,
+		"human-uav.props": 302
+	},
 	"instances": [
 		{
 			"id": "human-uav.1-500-0",

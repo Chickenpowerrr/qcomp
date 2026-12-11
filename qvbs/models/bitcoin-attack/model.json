@@ -56,12 +56,28 @@
 		{
 			"name": "T_MWinMin",
 			"type": "exp-time",
-			"description": "The minimum expected time until the malicious pool wins."
+			"description": "The minimum expected time until the malicious pool wins.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "P_MWinMax",
 			"type": "prob-reach-time-bounded",
-			"description": "The maximum probability that the malicious pool wins within 2 days."
+			"description": "The maximum probability that the malicious pool wins within 2 days.",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "Multi",
@@ -76,7 +92,26 @@
 					"property": "T_MWinMin",
 					"direction": "min"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "probability",
+						"bounds": [
+							"time"
+						],
+						"opt": "max"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -121,6 +156,11 @@
 			"note": "bitcoin-attack.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
 		}
 	],
+	"file-sizes": {
+		"bitcoin-attack.jani": 4778,
+		"bitcoin-attack.modest": 2146,
+		"bitcoin-attack.multi.jani": 6101
+	},
 	"instances": [
 		{
 			"id": "bitcoin-attack.20-6",

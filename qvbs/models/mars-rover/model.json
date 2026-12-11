@@ -73,12 +73,38 @@
 					"description": "Emin of reward energy",
 					"direction": "min"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "expectation",
+						"horizon": "total",
+						"opt": "min"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "total",
+						"opt": "min"
+					}
+				],
+				"source": "jani"
+			}
 		},
 		{
 			"name": "max_value_bounded",
 			"description": "The maximum probability of obtaining at least a given scientific value, while staying in the time and energy constraints.",
-			"type": "prob-reach-reward-bounded"
+			"type": "prob-reach-reward-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"reward"
+				],
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "bounded_tradeoff",
@@ -93,12 +119,39 @@
 					"description": "Pmax objective",
 					"direction": "max"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "probability",
+						"bounds": [
+							"reward"
+						],
+						"opt": "max"
+					},
+					{
+						"measure": "probability",
+						"bounds": [
+							"reward"
+						],
+						"opt": "max"
+					}
+				],
+				"source": "jani"
+			}
 		},
 		{
 			"name": "safe_collection",
 			"description": "The maximum probability of obtaining at least a given scientific value, while staying in the time and energy constraints.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "safe_collection_tradeoff",
@@ -113,7 +166,22 @@
 					"description": "Pmax objective",
 					"direction": "max"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "probability",
+						"opt": "max"
+					},
+					{
+						"measure": "probability",
+						"opt": "max"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -361,6 +429,21 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"mars-rover.1-10.umb": 2212,
+		"mars-rover.1-100.umb": 7780,
+		"mars-rover.1-1000.umb": 42504,
+		"mars-rover.1-20.umb": 3096,
+		"mars-rover.1-30.umb": 3736,
+		"mars-rover.1-500.umb": 24144,
+		"mars-rover.2-10.umb": 229464,
+		"mars-rover.2-20.umb": 1945876,
+		"mars-rover.2-30.umb": 7151016,
+		"mars-rover.jani": 38223,
+		"mars-rover.multi.jani": 41296,
+		"mars-rover.prism": 5643,
+		"mars-rover.props": 459
+	},
 	"instances": [
 		{
 			"id": "mars-rover.1-10",

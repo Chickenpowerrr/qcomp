@@ -63,17 +63,35 @@
 		{
 			"name": "activated_T",
 			"description": "The expected amount of activated MAPK at time T.",
-			"type": "exp-reward-time-instant"
+			"type": "exp-reward-time-instant",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "instant",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "activated_time",
 			"description": "The expected time until all MAPK are activated at the same time instant.",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "reactions",
 			"description": "The expected number of reactions between MAPK and MAKK by time T.",
-			"type": "exp-reward-time-bounded"
+			"type": "exp-reward-time-bounded",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "cumulative",
+				"query": "value",
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -236,6 +254,17 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"mapk_cascade.1-30.umb": 2060,
+		"mapk_cascade.2-30.umb": 25336,
+		"mapk_cascade.3-30.umb": 229124,
+		"mapk_cascade.5-30.umb": 5632376,
+		"mapk_cascade.6-30.umb": 20765412,
+		"mapk_cascade.7-30.umb": 63554312,
+		"mapk_cascade.jani": 145590,
+		"mapk_cascade.prism": 7496,
+		"mapk_cascade.props": 328
+	},
 	"instances": [
 		{
 			"id": "mapk_cascade.1-30",

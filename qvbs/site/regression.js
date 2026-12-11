@@ -1,11 +1,12 @@
-/* QVBS 2: the regression tests page (regression.html), drawn from regression.json (DESIGN.md, "Regression tests").
+/* QVBS 2: the regression tests page (regression.html), drawn from regression/tests.json and the models' model.json,
+ * combined by buildRegression (site/catalogue.js) as scripts/build_catalogue.py does (DESIGN.md, "Regression tests").
  *
  * Laid out like the benchmark overview and its model pages (app.js): a list of the tests with the overview's filters
  * (search, Presets, Model type, Property types, Formats & extensions, Challenge; see testsAsModels), kept in the
  * address with the overview's parameters (e.g. ?type=mdp&prop=E&req=umb&g=challenge:step-bounded), and a page per test
  * (#<test id>) with its description and expected value, its model and property, and a visualisation of the model. A
  * tool preset selects the chips of Model type, Property types and Formats & extensions, as on the overview. Tools
- * that fail a test are never named. "one zip file" packs regression.json and every file the tests use into one zip
+ * that fail a test are never named. "one zip file" packs tests.json, the models' model.json and every file the tests use into one zip
  * file (stored, not compressed), built in the browser. The visualisation comes from regression/graphs/<instance>.json
  * (scripts/export_graphs.py, which has Graphviz lay it out), highlighting the states with the labels the property uses.
  *
@@ -202,7 +203,7 @@ function renderList() {
 			<p>Small tests of correctness. Each one checks a single thing that model checkers are known to get wrong, such as end components,
 			infinite expected rewards or numerical precision, and has an exact expected value: the reference result of its instance. They are kept
 			apart from the benchmark set and do not count as benchmarks: they run in a moment, so a tool can run all of them after every change.
-			Tools can read all tests from <a href="regression.json" download>regression.json</a>, or get them with their files as
+			Tools can read all tests from <a href="regression/tests.json">regression/tests.json</a> and the models' <code>model.json</code>, or get them with their files as
 			<button type="button" class="linkbutton" id="reg-zip">one zip file</button>; see <a href="#run">How to run them</a>.</p>
 			<div class="stats">
 				<div class="stat"><div class="stat-value">${doc.tests.length}</div><div class="stat-label">tests</div></div>
@@ -343,7 +344,7 @@ function renderTest(t) {
 				<span title="${esc(FORMALISMS[t.formalism] || "")}">${esc(typeName(t.formalism))} · ${esc(FORMALISMS[t.formalism] || "")}</span>
 				${t.original ? `<span>Originally in ${esc(t.original)}</span>` : ""}
 				<span>Added ${esc(t.added || "")}</span>
-				<span><a href="regression.json">regression.json</a></span>
+				<span><a href="regression/tests.json">regression/tests.json</a></span>
 			</div>
 			<div class="tags"><span class="tag-kind sub">${esc(S.kinds.find(k => k.id === "challenge").name)}:</span> ${t.challenges.map(g => `<a class="tag" href="regression.html?g=${encodeURIComponent(g)}" title="${esc((S.groupById[g] || {}).description || "Show all tests in this group")}">${esc(groupName(g))}</a>`).join("")}</div>
 		</div>
@@ -356,8 +357,8 @@ function renderTest(t) {
 			<section class="panel"><h2>Property</h2>${dl([["Property", propertyHtml(t)], ["Files", fileLinks(t) || `<span class="muted">none</span>`],
 				...(Object.keys(t["open-parameters"] || {}).length ? [["Set by your tool", Object.entries(t["open-parameters"]).map(([k, v]) => `<code>${esc(k)}</code>=${esc(v)}`).join(", ")]] : [])])}</section>
 		</div>
-		${t.graph ? `<section class="panel"><h2>Visualisation (${t.graph.states} ${t.graph.states === 1 ? "state" : "states"})</h2><div class="reg-graph"><p class="status">Loading the visualisation …</p></div></section>` : ""}`;
-	if (t.graph) drawGraph(t, regEl().querySelector(".reg-graph"));
+		<section class="panel reg-graph-panel"><h2>Visualisation</h2><div class="reg-graph"><p class="status">Loading the visualisation …</p></div></section>`;
+	drawGraph(t, regEl().querySelector(".reg-graph-panel"));
 }
 
 /* The texts below the list (How to run them, Contributing a test) belong to the list, not to the page of a test. */
@@ -425,9 +426,21 @@ function graphNote(t, g) {
 	return { marked, html: `<p class="sub muted reg-graph-note">${bits.join(" ")}</p>` };
 }
 
-async function drawGraph(t, box) {
+/* The drawing of a test's model, regression/graphs/<instance>.json (export_graphs.py). Models it could not draw
+ * have no such file: then the panel goes. */
+async function drawGraph(t, panel) {
+	const box = panel.querySelector(".reg-graph"), path = `regression/graphs/${t.instance}.json`;
 	try {
-		const g = GRAPH_CACHE[t.graph.path] || (GRAPH_CACHE[t.graph.path] = await fetchJson(t.graph.path));
+		if (!(path in GRAPH_CACHE)) {
+			const r = await fetch(path, { cache: "no-cache" });
+			if (r.status === 404) GRAPH_CACHE[path] = null;
+			else if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
+			else GRAPH_CACHE[path] = await r.json();
+		}
+		const g = GRAPH_CACHE[path];
+		if (!g) { panel.remove(); return; }
+		const n = g["state-count"];
+		panel.querySelector("h2").textContent = `Visualisation (${n} ${n === 1 ? "state" : "states"})`;
 		const note = graphNote(t, g);
 		box.innerHTML = `<div class="reg-graph-scroll">${graphSvg(g, note.marked, t.id)}</div>${note.html}`;
 	} catch (err) {
@@ -472,7 +485,10 @@ async function downloadAll(button) {
 	const label = button, text = label.textContent;
 	label.textContent = "Collecting the files …";
 	try {
-		const paths = ["regression.json", ...new Set(R.doc.tests.flatMap(t => t.files.flatMap(f => [f.path, ...(f["property-files"] || []).map(x => x.path)]).filter(Boolean)))];
+		// tests.json, the model.json of every model a test uses, and the files that contain the tests' properties.
+		const modelFiles = R.doc.tests.map(t => `${COLLECTION_PATHS[t.collection]}/${t.model}/model.json`);
+		const paths = [...new Set(["regression/tests.json", ...modelFiles,
+			...R.doc.tests.flatMap(t => t.files.flatMap(f => [f.path, ...(f["property-files"] || []).map(x => x.path)])).filter(Boolean)])];
 		const files = await Promise.all(paths.map(async p => {
 			const r = await fetch(p.split("/").map(encodeURIComponent).join("/"), { cache: "no-cache" });
 			if (!r.ok) throw new Error(`${p}: HTTP ${r.status}`);
@@ -511,16 +527,24 @@ function routeRegression() {
 
 async function initRegression() {
 	try {
-		const [doc, presets] = await Promise.all([fetchJson("regression.json"), fetchJson("presets.json").catch(() => null)]);
+		const [testsDoc, groupsDoc, version, benchmarkIds, regressionModels, presets] = await Promise.all([
+			fetchJson("regression/tests.json"), fetchJson("groups.json"), loadVersion(), fetchJson("models/index.json"),
+			loadCollection("regression"), fetchJson("presets.json").catch(() => null)]);
+		// The benchmark models whose instances tests use (the others are not needed here).
+		const own = regressionModels.map(m => m.id);
+		const used = [...new Set(testsDoc.tests.filter(t => !modelOfInstance(t.instance, own))
+			.map(t => modelOfInstance(t.instance, benchmarkIds)).filter(Boolean))];
+		const benchmarkModels = await Promise.all(used.map(id => fetchJson(`models/${encodeURIComponent(id)}/model.json`)));
+		const doc = buildRegression(testsDoc, groupsDoc, version, regressionModels, benchmarkModels);
 		R.doc = doc;
 		for (const m of doc.models) R.models[m.id] = m;
-		// The groups and their kinds, for groupName and facetHtml of app.js (catalogue.json is not loaded here).
+		// The groups and their kinds, for groupName and facetHtml of app.js (the benchmark set is not loaded here).
 		S.kinds = doc.kinds;
 		for (const g of doc.groups) S.groupById[g.id] = g;
 		testsAsModels(doc);
 		initPresets(presets);
 	} catch (err) {
-		regEl().innerHTML = `<p class="status">Could not load regression.json (${esc(err.message)}). If you opened this file directly from disk, serve the folder over HTTP instead, e.g. <code>python -m http.server</code> in the repository root.</p>`;
+		regEl().innerHTML = `<p class="status">Could not load the regression tests (${esc(err.message)}). If you opened this file directly from disk, serve the folder over HTTP instead, e.g. <code>python -m http.server</code> in the repository root.</p>`;
 		return;
 	}
 	refresh = refreshRegression;  // app.js: what applyPreset, toggleFilter and the preset dialog call after a change

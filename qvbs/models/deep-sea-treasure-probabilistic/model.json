@@ -75,7 +75,24 @@
 					"description": "expected accumulated treasure",
 					"direction": "max"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "min"
+					},
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "max"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -144,6 +161,12 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"deep-sea-treasure-probabilistic.30-1000.umb": 3150020,
+		"deep-sea-treasure-probabilistic.5-100.umb": 10100,
+		"deep-sea-treasure-probabilistic.jani": 12810,
+		"deep-sea-treasure-probabilistic.modest": 1982
+	},
 	"instances": [
 		{
 			"id": "deep-sea-treasure-probabilistic.5-100",

@@ -71,12 +71,28 @@
 		{
 			"name": "ExpUtil",
 			"description": "The maximal expected utility obtained until the battery becomes empty.",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "ProbUtil",
 			"description": "The maximal probability that a utility value of at least `B´ is achieved until the battery becomes empty.",
-			"type": "prob-reach-reward-bounded"
+			"type": "prob-reach-reward-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"reward"
+				],
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "Multi",
@@ -91,12 +107,37 @@
 					"property": "ProbUtil",
 					"direction": "max"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "expectation",
+						"horizon": "reach",
+						"opt": "max"
+					},
+					{
+						"measure": "probability",
+						"bounds": [
+							"reward"
+						],
+						"opt": "max"
+					}
+				],
+				"source": "jani"
+			}
 		},
 		{
 			"name": "lra_energyLocal_max",
 			"type": "steady-state-reward",
-			"description": "Maximal long-run average of reward 'energyLocal'."
+			"description": "Maximal long-run average of reward 'energyLocal'.",
+			"shape": {
+				"measure": "long-run",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -504,6 +545,32 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"eajs.2-100-5.umb": 36920,
+		"eajs.2-1000-5.umb": 455856,
+		"eajs.2-500-5.umb": 237456,
+		"eajs.2.jani": 133876,
+		"eajs.2.lra.props": 52,
+		"eajs.2.multi.jani": 59542,
+		"eajs.2.prism": 3861,
+		"eajs.3-150-7.umb": 392096,
+		"eajs.3.jani": 142770,
+		"eajs.3.multi.jani": 65635,
+		"eajs.3.prism": 5622,
+		"eajs.4-200-9.umb": 2181656,
+		"eajs.4.jani": 192128,
+		"eajs.4.multi.jani": 88146,
+		"eajs.4.prism": 7799,
+		"eajs.5-250-11.umb": 6763552,
+		"eajs.5.jani": 251028,
+		"eajs.5.multi.jani": 114955,
+		"eajs.5.prism": 10392,
+		"eajs.6-300-13.umb": 17087320,
+		"eajs.6.jani": 319662,
+		"eajs.6.multi.jani": 146110,
+		"eajs.6.prism": 13401,
+		"eajs.props": 132
+	},
 	"instances": [
 		{
 			"id": "eajs.2-100-5",

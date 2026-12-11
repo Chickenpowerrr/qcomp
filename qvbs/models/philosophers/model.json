@@ -59,17 +59,36 @@
 		{
 			"name": "MaxPrReachDeadlock",
 			"description": "The maximum probability for reaching a deadlock eventually.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "MaxPrReachDeadlockTB",
 			"description": "The maximum probability for reaching a deadlock within `TIME_BOUND´ time units.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "MinExpTimeDeadlock",
 			"description": "The minimum expected time to reach a deadlock.",
-			"type": "exp-time"
+			"type": "exp-time",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -314,6 +333,24 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"philosophers.12.PNPRO": 14414,
+		"philosophers.12.jani": 196082,
+		"philosophers.16-1.umb": 13144988,
+		"philosophers.16.PNPRO": 19138,
+		"philosophers.16.jani": 263862,
+		"philosophers.20.PNPRO": 23862,
+		"philosophers.20.jani": 331194,
+		"philosophers.24.PNPRO": 28586,
+		"philosophers.24.jani": 399806,
+		"philosophers.28.PNPRO": 33310,
+		"philosophers.28.jani": 468930,
+		"philosophers.32.PNPRO": 38034,
+		"philosophers.32.jani": 538566,
+		"philosophers.4-1.umb": 924,
+		"philosophers.4.PNPRO": 5551,
+		"philosophers.4.jani": 64649
+	},
 	"instances": [
 		{
 			"id": "philosophers.4-1",

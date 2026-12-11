@@ -69,17 +69,36 @@
 		{
 			"name": "collect_all",
 			"description": "The probability to eventually collect all coupons.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "exp_draws",
 			"description": "The expected number of draws until all coupons are collected.",
-			"type": "exp-reward"
+			"type": "exp-reward",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "collect_all_bounded",
 			"description": "The probability to collect all coupons with at most `B´ draws.",
-			"type": "prob-reach-reward-bounded"
+			"type": "prob-reach-reward-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"reward"
+				],
+				"query": "value",
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -277,6 +296,20 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"coupon.15-4.jani": 122936,
+		"coupon.15-4.pgcl": 2160,
+		"coupon.5-2-5.umb": 7000,
+		"coupon.5-2.jani": 29044,
+		"coupon.5-2.pgcl": 839,
+		"coupon.7-3-5.umb": 233820,
+		"coupon.7-3.jani": 49572,
+		"coupon.7-3.pgcl": 1132,
+		"coupon.9-4-5.umb": 17627448,
+		"coupon.9-4.jani": 76246,
+		"coupon.9-4.pgcl": 1473,
+		"coupon.props": 350
+	},
 	"instances": [
 		{
 			"id": "coupon.5-2-5",

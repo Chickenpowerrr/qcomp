@@ -4,7 +4,7 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>For tool authors – QVBS</title>
-	<meta name="description" content="How to run a model checker on the Quantitative Verification Benchmark Set: catalogue.json, file formats and requirements, reference values and medals, ready-to-run files and stable ids.">
+	<meta name="description" content="How to run a model checker on the Quantitative Verification Benchmark Set: the model list and model.json, file formats and requirements, reference values and medals, ready-to-run files and stable ids.">
 	<link rel="stylesheet" href="site/style.css">
 	<script src="site/theme.js"></script>
 </head>
@@ -28,18 +28,18 @@
 	<main class="wrap prose">
 		<h1>For tool authors</h1>
 		<p>
-			Everything a tool needs to run the benchmark set is in one JSON file, <a href="catalogue.json" download><code>catalogue.json</code></a> (about 3 MB):
-			every instance, the files that realise it and what a tool must support to read them, the parameter values, structural characteristics,
-			and the best reference result of every property with how much it can be trusted. This page explains how to use it.
+			The benchmark set is a folder per model, as in QVBS 1: <a href="models/index.json"><code>models/index.json</code></a> lists the model ids,
+			and <code>models/&lt;id&gt;/model.json</code> describes a model: its parameters and properties, its files and what a tool must support to read
+			them, its instances with their structural characteristics, and the reference results with how they were obtained. This page explains how to use them.
 		</p>
 		<div class="api-cards">
-			<a class="api-card" href="catalogue.json" download><strong>⤓ catalogue.json</strong><span>All instances, files and reference results</span></a>
-			<a class="api-card" href="schema/catalogue.schema.json"><strong>JSON Schemas</strong><span>catalogue, model, groups and run files</span></a>
+			<a class="api-card" href="models/index.json"><strong>models/index.json</strong><span>The list of all models</span></a>
+			<a class="api-card" href="schema/model.schema.json"><strong>JSON Schemas</strong><span>model, groups, run and catalogue files</span></a>
 			<a class="api-card" href="#ready"><strong>Build JANI</strong><span>One ready-to-run file per instance</span></a>
 		</div>
 		<nav class="toc" aria-label="On this page">
 			<a href="#quick">Quick start</a>
-			<a href="#catalogue">What is in the catalogue</a>
+			<a href="#model">What is in model.json</a>
 			<a href="#files">Files and requirements</a>
 			<a href="#values">Reference values and medals</a>
 			<a href="#ready">Ready-to-run files</a>
@@ -51,49 +51,57 @@
 		<h2 id="quick">Quick start</h2>
 		<p>For each property of each instance, pick a file your tool can read that contains the property, run your tool on it, and compare with the reference value:</p>
 <pre><code>import json
-from fractions import Fraction
-cat = json.load(open("qvbs/catalogue.json", encoding="utf-8"))
+def load(path): return json.load(open("qvbs/" + path, encoding="utf-8"))
 mine = {"jani", "jani:derived-operators", "umb"}            <span class="c"># what my tool reads</span>
-for inst in cat["instances"]:
-	for p in inst["properties"]:
-		f = next((f for f in inst["files"]
-		          if set(f["requires"]) &lt;= mine and p["name"] in f["properties"]), None)
-		ref = p.get("reference")
-		if f is None or ref is None or ref["medal"] == "none":
-			continue                                        <span class="c"># no readable file, or no reference result</span>
-		<span class="c"># run on f["path"] (relative to qvbs/; or f["url"]) for property p["name"],</span>
-		<span class="c"># setting the constants inst.get("open-parameters", {}); UMB files take their</span>
-		<span class="c"># properties from f["property-files"]</span>
-		expected = ref["value"]                             <span class="c"># see "Reference values" below</span></code></pre>
-		<p>Paths are relative to the <code>qvbs/</code> folder of the repository (or of the website). With the tool support above, this visits every property–instance pair with a reference result that has a file such a tool reads.</p>
+TRUSTED = {"exact", "interval-safe-rounding", "interval-float", "analytical", "claimed"}   <span class="c"># see the medals below</span>
+for mid in load("models/index.json"):
+	m = load(f"models/{mid}/model.json")
+	files = {f["file"]: f for f in m["files"] if "file" in f}
+	open_params = {p["name"] for p in m["parameters"] if p["kind"] == "open"}
+	for inst in m["instances"]:
+		for ref in inst.get("reference-results", []):
+			f = next((files[n] for n in inst["files"] if n in files
+			          and set(files[n]["requires"]) &lt;= mine and ref["property"] in files[n]["properties"]), None)
+			if f is None or ref["method"] not in TRUSTED:
+				continue                                    <span class="c"># no readable file, or no reference result</span>
+			<span class="c"># run on qvbs/models/{mid}/{f["file"]} for property ref["property"], setting the constants</span>
+			<span class="c"># {k: v for k, v in inst["parameters"].items() if k in open_params};</span>
+			<span class="c"># UMB files take their properties from f["property-files"]</span>
+			expected = ref["value"]                         <span class="c"># see "Reference values" below</span></code></pre>
+		<p>
+			Paths are relative to the <code>qvbs/</code> folder of the repository (or of the website). With the tool support above, this visits every
+			property–instance pair with a reference result that has a file such a tool reads. Prefer one file? In a clone of the repository,
+			<code>python qvbs/scripts/build_catalogue.py</code> writes <code>qvbs/catalogue.json</code>, which flattens all models into one list of
+			instances, each with its files (with paths and sizes), open parameters and the medal of every reference result
+			(<a href="schema/catalogue.schema.json">schema</a>); the website builds the same structure in the browser.
+		</p>
 
-		<h2 id="catalogue">What is in the catalogue</h2>
-		<p>The top level has <code>qvbs-schema</code> (the format version, currently <code>catalogue/2</code>), <code>qvbs-version</code>, the group <code>kinds</code> and <code>groups</code>, the <code>models</code> and the <code>instances</code>. An instance looks like this (shortened):</p>
+		<h2 id="model">What is in model.json</h2>
+		<p>Besides the description, authors and version history, a <code>model.json</code> has the model's <code>formalism</code>, <code>parameters</code>, <code>properties</code>, <code>files</code> and <code>instances</code> (<a href="schema/model.schema.json">schema</a>). Shortened:</p>
 <pre><code>{
-	"id": "brp.16-2",
-	"model": "brp",
-	"formalism": "dtmc",
-	"groups": ["domain:protocol", "family:brp", "suite:prism-benchmark-suite", …],
-	"parameters": { "N": 16, "MAX": 2 },
-	"open-parameters": { "N": 16, "MAX": 2 },           <span class="c"># constants the tool must set</span>
-	"files": [{
-		"path": "models/brp/brp.jani", "size": 53156, "format": "jani",
-		"requires": ["jani", "jani:derived-operators"],
-		"properties": ["p1", "p2", "p4"]
-	}],
-	"characteristics": [{ "tool": "Storm", "states": 677, "branches": 867, … }],
-	"properties": [{
-		"name": "p1", "type": "prob-reach",
-		"reference": { "value": { "num": "…", "den": "…", "approx": 0.000423 },
-		               "medal": "gold", "method": "exact", "tool": "Storm" }
+	"id": "brp", "formalism": "dtmc", "version": 1,
+	"groups": ["family:brp", "suite:prism-benchmark-suite", "domain:protocol", …],
+	"parameters": [{ "name": "N", "kind": "open", "type": "positive integer", … }, …],
+	"properties": [{ "name": "p1", "type": "prob-reach", "description": "…",
+	                 "shape": { "measure": "probability", "query": "value", "source": "jani" } }, …],
+	"files": [{ "file": "brp.jani", "format": "jani", "requires": ["jani", "jani:derived-operators"],
+	            "properties": ["p1", "p2", "p4"], … }, …],
+	"file-sizes": { "brp.jani": 53156, … },
+	"instances": [{
+		"id": "brp.16-2",
+		"parameters": { "N": 16, "MAX": 2 },
+		"files": ["brp.jani", "brp.16-2.umb"],
+		"characteristics": [{ "tool": "Storm", "states": 677, … }],
+		"reference-results": [{ "property": "p1", "value": { "num": "…", "den": "…", "approx": 0.000423 },
+		                        "method": "exact", "tool": { "name": "Storm", … }, … }]
 	}, …]
 }</code></pre>
 		<ul>
-			<li><code>parameters</code> are all parameter values of the instance; <code>open-parameters</code> are those the file leaves open (JANI constants without a value), which the tool must set. Values fixed in the file are not repeated there.</li>
+			<li><code>parameters</code> of an instance are all its parameter values. Those of <code>"kind": "open"</code> parameters are left open in the file (JANI constants without a value) and must be set by the tool; <code>file</code> parameters are fixed in the file.</li>
 			<li><code>formalism</code> is one of <code>dtmc</code>, <code>ctmc</code>, <code>mdp</code>, <code>ma</code>, <code>pta</code>, <code>pomdp</code>, <code>tsg</code> (turn-based stochastic games), <code>pdtmc</code> and <code>pmdp</code> (parametric), and the other JANI model types.</li>
-			<li><code>type</code> of a property is e.g. <code>prob-reach</code>, <code>prob-reach-time-bounded</code>, <code>exp-reward</code>, <code>steady-state-prob</code> or <code>multi-objective</code>. In <code>models[].properties</code> each property also has a <code>shape</code>, derived from its JANI expression: the measure, <code>min</code>/<code>max</code>, bounds, what an expectation accumulates, whether it is compared to a bound, what a multi-objective property asks for (Pareto front, numerical, achievability) and the shape of each objective (<code>schema/catalogue.schema.json</code>, <code>$defs/shape</code>). The full description of each property, and of the model and its parameters, is in the model's <code>model.json</code> (path in <code>models[].path</code>).</li>
+			<li><code>type</code> of a property is e.g. <code>prob-reach</code>, <code>prob-reach-time-bounded</code>, <code>exp-reward</code>, <code>steady-state-prob</code> or <code>multi-objective</code>. Its <code>shape</code>, derived from its JANI expression, gives the measure, <code>min</code>/<code>max</code>, bounds, what an expectation accumulates, whether it is compared to a bound, what a multi-objective property asks for (Pareto front, numerical, achievability) and the shape of each objective (<code>$defs/shape</code> in the schema).</li>
 			<li><code>characteristics</code> lists structural numbers per tool; the entry with <code>"note": "compute_characteristics.py"</code> comes from one pinned Storm version. The <a href="./?view=instances">Instances view</a> explains every field ("What do the characteristics mean?").</li>
-			<li><code>groups</code> include the families, suites, application domains and challenges of the model, with their parents (e.g. <code>suite:qcomp-2020</code>), so you can select e.g. all QComp 2020 benchmarks.</li>
+			<li><code>groups</code> are the families, suites, application domains and challenges of the model; <a href="groups.json"><code>groups.json</code></a> defines them and their parents (e.g. <code>suite:qcomp-2020</code> is part of <code>suite:qcomp</code>), so you can select e.g. all QComp 2020 benchmarks.</li>
 		</ul>
 
 		<h2 id="files">Files and requirements</h2>
@@ -114,12 +122,12 @@ for inst in cat["instances"]:
 		<ul>
 			<li>An instance can have several files, e.g. <code>csma.2-2.jani</code> and <code>csma.2-2.multi.jani</code>, which adds multi-objective properties. Choose by <code>requires</code> and by <code>properties</code>: each file lists the properties it contains.</li>
 			<li>A file with a <code>translation</code> is not the model itself but its translation into another formalism, e.g. <code>{"method": "digital-clocks", "formalism": "mdp"}</code>: the digital-clocks MDP of a PTA as a UMB file. It contains no properties, and a tool that reads it solves the translation, not the PTA; skip it if you want to benchmark PTA support.</li>
-			<li>A file with <code>"compression": "gzip"</code> must be unpacked first. Large files may be hosted elsewhere: they have a <code>url</code> (and possibly a <code>sha256</code>) instead of a <code>path</code>.</li>
+			<li>A file with <code>"compression": "gzip"</code> must be unpacked first. Large files may be hosted elsewhere: they have a <code>link</code> with a <code>url</code> (and possibly a <code>sha256</code>) instead of a <code>file</code>.</li>
 			<li>On the website, the overview's <em>Presets</em> select what a tool supports in the Model type, Property types and Formats &amp; extensions filters (in <em>Only these</em> mode), to show what it can check: a model of a supported type with a file the tool can read and a property of only supported kinds. Any selection of these filters can be saved as a custom preset with <em>Save as a preset…</em>, e.g. what your tool supports, or what several tools you compare have in common; it is kept in your browser, and the page's link carries the selection. To add a preset for everyone, see <a href="contributing.html#presets">Contributing</a>.</li>
 		</ul>
 
 		<h2 id="values">Reference values and medals</h2>
-		<p>Each property of an instance carries its best reference result in <code>reference</code> (absent if there is none; about half of all properties of instances have none yet). Values come in these shapes (<code>schema/model.schema.json</code>, <code>$defs/value</code>):</p>
+		<p>Each property of an instance has at most one reference result in the instance's <code>reference-results</code> (about half of all properties of instances have none yet). Values come in these shapes (<code>schema/model.schema.json</code>, <code>$defs/value</code>):</p>
 		<div class="table-scroll"><table>
 			<thead><tr><th>Shape</th><th>Example</th><th>How to compare</th></tr></thead>
 			<tbody>
@@ -132,18 +140,18 @@ for inst in cat["instances"]:
 				<tr><td>solution function</td><td><code>{"function": "(p*q)/(1-p)"}</code></td><td>parametric models</td></tr>
 			</tbody>
 		</table></div>
-		<p>The <code>medal</code> says how much the value can be trusted:</p>
+		<p>The medal says how much the value can be trusted. It follows from the result's <code>method</code> (and, for Platinum, its <code>certificate</code>):</p>
 		<div class="table-scroll"><table>
 			<thead><tr><th>Medal</th><th>Meaning</th></tr></thead>
 			<tbody>
-				<tr><td><span class="medal medal-platinum">Platinum</span></td><td>Certified: a formally verified checker accepted a certificate for the value. This proves the value for the explicit model that the model checker built; building that model from the model file is still done by unverified code</td></tr>
-				<tr><td><span class="medal medal-gold">Gold</span></td><td>No numerical error: exact arithmetic, or a sound method with safe rounding</td></tr>
-				<tr><td><span class="medal medal-silver">Silver</span></td><td>Sound method (e.g. interval iteration) in floating point</td></tr>
-				<tr><td><span class="medal medal-bronze">Bronze</span></td><td>The modeller's claim, based on how the model was constructed</td></tr>
-				<tr><td><span class="medal medal-none">Missing</span> <code>none</code></td><td>Only a value from an unsound method (e.g. value iteration with a convergence criterion): treat it as a hint</td></tr>
+				<tr><td><span class="medal medal-platinum">Platinum</span></td><td>Any method, with a <code>certificate</code> whose checker is <code>"verified": true</code>. Certified: a formally verified checker accepted a certificate for the value. This proves the value for the explicit model that the model checker built; building that model from the model file is still done by unverified code</td></tr>
+				<tr><td><span class="medal medal-gold">Gold</span></td><td><code>exact</code> or <code>interval-safe-rounding</code>. No numerical error: exact arithmetic, or a sound method with safe rounding</td></tr>
+				<tr><td><span class="medal medal-silver">Silver</span></td><td><code>interval-float</code>. Sound method (e.g. interval iteration) in floating point</td></tr>
+				<tr><td><span class="medal medal-bronze">Bronze</span></td><td><code>analytical</code> or <code>claimed</code>. The modeller's claim, based on how the model was constructed</td></tr>
+				<tr><td><span class="medal medal-none">Missing</span></td><td><code>iterative-unsound</code> or <code>simulation</code>. Only a value from an unsound method (e.g. value iteration with a convergence criterion): treat it as a hint</td></tr>
 			</tbody>
 		</table></div>
-		<p><code>method</code> and <code>tool</code> say how the value was obtained. Each property of an instance has at most one reference result. The reference results of an instance, with tool versions and commands, are in the model's <code>model.json</code> (<code>instances[].reference-results</code>).</p>
+		<p><code>method</code>, <code>tool</code> and the reference <code>run</code> (in the model's <code>results/</code> folder, with the tool version and command) say how the value was obtained.</p>
 
 		<h2 id="ready">Ready-to-run files</h2>
 		<p>
@@ -163,7 +171,7 @@ for inst in cat["instances"]:
 		<h2 id="ids">Stable ids, versions and links</h2>
 		<ul>
 			<li>Instance ids such as <code>brp.16-2</code> are <code>&lt;model&gt;.&lt;parameter values&gt;</code> in the order the parameters are declared. They are stable and can be cited in papers.</li>
-			<li>Each model has a <code>version</code> and a version history in its <code>model.json</code>; the catalogue has a <code>qvbs-version</code>. Cite both if your results depend on them.</li>
+			<li>Each model has a <code>version</code> and a version history in its <code>model.json</code>; the benchmark set has a version in <a href="VERSION"><code>VERSION</code></a>. Cite both if your results depend on them.</li>
 			<li>Links: <code>#&lt;model&gt;</code> opens a model page (the same anchors as QVBS 1), <code>#&lt;model&gt;?inst=&lt;instance&gt;</code> opens an instance with its reference results, and <code>?…</code> on the overview keeps filters, e.g. <a href="./?g=suite:qcomp-2020"><code>?g=suite:qcomp-2020</code></a>.</li>
 		</ul>
 
@@ -171,15 +179,15 @@ for inst in cat["instances"]:
 		<p>
 			Besides the benchmarks, QVBS has small <a href="regression.html">regression tests</a> of correctness: each checks one thing that
 			model checkers are known to get wrong, such as end components, infinite expected rewards or numerical precision, and has an exact
-			expected value. They are in their own file, <a href="regression.json" download><code>regression.json</code></a>
-			(<a href="schema/regression-catalogue.schema.json">schema</a>), never in <code>catalogue.json</code>, so they do not count as
-			benchmarks. Each test lists its files (paths as in the catalogue), parameter values, property and expected value; the
+			expected value. They are listed in their own file, <a href="regression/tests.json"><code>regression/tests.json</code></a>
+			(<a href="schema/regression.schema.json">schema</a>), with their models in <code>regression/models/</code>, never in <code>models/</code>,
+			so they do not count as benchmarks. Each test names an instance and a property; the expected value is that instance's reference result. The
 			<a href="regression.html#run">regression page</a> shows how to run them, and offers all tests with their files as one zip file.
 		</p>
 
 		<h2 id="more">More</h2>
 		<ul>
-			<li><a href="schema/catalogue.schema.json">catalogue.schema.json</a>, <a href="schema/model.schema.json">model.schema.json</a>, <a href="schema/groups.schema.json">groups.schema.json</a>, <a href="schema/run.schema.json">run.schema.json</a>: the exact formats (JSON Schema 2020-12).</li>
+			<li><a href="schema/model.schema.json">model.schema.json</a>, <a href="schema/groups.schema.json">groups.schema.json</a>, <a href="schema/run.schema.json">run.schema.json</a>, <a href="schema/regression.schema.json">regression.schema.json</a>, and <a href="schema/catalogue.schema.json">catalogue.schema.json</a> for the export of <code>build_catalogue.py</code>: the exact formats (JSON Schema 2020-12).</li>
 			<li>The <a href="DESIGN.md">design notes</a> explain the data model, the medals and how the characteristics are computed.</li>
 			<li><a href="known-issues.md">Known issues</a> lists problems found in models that are not fixed yet.</li>
 			<li>Found a problem, or want to add results of your tool? See <a href="contributing.html">Contributing</a>.</li>

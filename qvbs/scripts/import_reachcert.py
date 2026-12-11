@@ -31,7 +31,7 @@ from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from qvbs_common import QVBS_ROOT, load_json, write_json, write_report, model_ids, value_as_fraction, value_as_float, best_result, medal_of  # noqa: E402
-import build_catalogue  # noqa: E402
+import update_derived  # noqa: E402
 
 sys.set_int_max_str_digits(0)
 
@@ -293,7 +293,7 @@ def main(argv=None):
 	print("\n".join(lines[4:10]))
 	if not args.dry_run:
 		write_report("import-reachcert-report.md", lines)
-		build_catalogue.main([])
+		update_derived.update_models()  # file sizes of the certificates' files
 	return 0
 
 

@@ -7,6 +7,7 @@ and scipy, as in the Docker image qvbs-characteristics, and are skipped without 
 
 import contextlib
 import io
+import json
 import os
 import shutil
 import subprocess
@@ -18,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
 import build_catalogue  # noqa: E402
+import update_derived  # noqa: E402
 import property_shapes  # noqa: E402
 import validate  # noqa: E402
 import qvbs_common  # noqa: E402
@@ -26,14 +28,26 @@ from qvbs_common import QVBS_ROOT, load_json, write_json, values_agree, best_res
 FIXTURES = os.path.join(HERE, "fixtures")
 
 
+def refresh(root):
+	"""What a contributor runs after a change: the derived fields of every model.json (update_derived.py), and the local
+	export catalogue.json / regression.json (build_catalogue.py), which some tests read."""
+	for c in ("benchmark", "regression"):
+		update_derived.update_models(root=root, collection=c)
+	build_catalogue.main(["--root", root])
+
+
+def write_model_list(root, collection, ids):
+	write_json(os.path.join(root, *qvbs_common.collection_path(collection).split("/"), "index.json"), sorted(ids))
+
+
 class FixtureTest(unittest.TestCase):
-	"""Each test works on a fresh copy of the fixture root with a freshly built catalogue."""
+	"""Each test works on a fresh copy of the fixture root, with its derived fields and local catalogue up to date."""
 
 	def setUp(self):
 		self.tmp = tempfile.mkdtemp()
 		self.root = os.path.join(self.tmp, "qvbs")
 		shutil.copytree(FIXTURES, self.root)
-		build_catalogue.main(["--root", self.root])
+		refresh(self.root)
 
 	def tearDown(self):
 		shutil.rmtree(self.tmp)
@@ -48,7 +62,7 @@ class FixtureTest(unittest.TestCase):
 		m = load_json(path)
 		fn(m)
 		write_json(path, m)
-		build_catalogue.main(["--root", self.root])
+		refresh(self.root)
 
 	def assertError(self, c, text):
 		self.assertTrue(any(text in e for e in c.errors), "expected an error containing %r, got %r" % (text, c.errors))
@@ -121,7 +135,11 @@ class FixtureTest(unittest.TestCase):
 	def test_regression_tests(self):
 		# explicit-toy becomes a model of the regression tests; a test may also point to a benchmark instance (toy.0.5).
 		shutil.move(os.path.join(self.root, "models", "explicit-toy"), os.path.join(self.root, "regression", "models", "explicit-toy"))
-		build_catalogue.main(["--root", self.root])
+		refresh(self.root)
+		self.assertError(self.check(deep=False), "models/explicit-toy: listed in models/index.json, but there is no model folder")
+		self.assertError(self.check(deep=False), "regression/models/index.json: missing")
+		write_model_list(self.root, "benchmark", ["toy"])
+		write_model_list(self.root, "regression", ["explicit-toy"])
 		self.assertError(self.check(deep=False), "missing, but there are models in regression/models")
 		groups = load_json(os.path.join(self.root, "groups.json"))  # a test is about challenges, as a model can be
 		groups["kinds"].append({"id": "challenge", "name": "Challenge", "description": "..."})
@@ -224,12 +242,32 @@ class FixtureTest(unittest.TestCase):
 		write_json(path, j)
 		self.assertError(self.check(), "model part differs")
 
-	def test_stale_catalogue(self):
+	def test_stale_derived_fields(self):
 		path = os.path.join(self.root, "models", "toy", "model.json")
 		m = load_json(path)
-		m["name"] = "Renamed"
+		m["file-sizes"]["toy.jani"] += 1
 		write_json(path, m)
-		self.assertError(self.check(), "out of date")
+		self.assertError(self.check(), "models/toy/model.json: property shapes or file sizes are out of date")
+		self.assertEqual(update_derived.main(["--root", self.root, "--check"]), 1)
+		self.assertEqual(update_derived.main(["--root", self.root]), 0)
+		self.assertEqual(update_derived.main(["--root", self.root, "--check"]), 0)
+		self.assertEqual(self.check().errors, [])
+		m = load_json(path)
+		self.assertNotIn("model.json", m["file-sizes"])
+		self.assertTrue(all("shape" in p for p in m["properties"]))
+		self.assertEqual(list(m).index("file-sizes"), list(m).index("files") + 1)
+
+	def test_model_list(self):
+		write_model_list(self.root, "benchmark", ["toy"])
+		self.assertError(self.check(deep=False), "models/explicit-toy: not listed in models/index.json")
+		write_model_list(self.root, "benchmark", ["explicit-toy", "toy", "zzz"])
+		self.assertError(self.check(deep=False), "models/zzz: listed in models/index.json, but there is no model folder")
+		write_json(os.path.join(self.root, "models", "index.json"), ["toy", "explicit-toy"])
+		self.assertError(self.check(deep=False), "models/index.json: is not sorted")
+		write_json(os.path.join(self.root, "models", "index.json"), ["explicit-toy", "toy", "toy"])
+		self.assertError(self.check(deep=False), "lists toy more than once")
+		# Reported also when only another model's messages are asked for (validate.py --models).
+		self.assertTrue(validate.about_models("models/index.json: lists toy more than once", {"other"}))
 
 	def test_one_reference_result_per_property(self):
 		self.edit_model("toy", lambda m: m["instances"][0]["reference-results"].append(
@@ -355,8 +393,8 @@ class FixtureTest(unittest.TestCase):
 		self.edit_model("explicit-toy", as_original)
 		self.assertError(self.check(deep=False), "file explicit-toy.drn.gz does not exist")
 		open(os.path.join(self.root, "models", "explicit-toy", "explicit-toy.drn.gz"), "wb").close()
-		self.assertError(self.check(deep=False), "catalogue.json: out of date")  # it lists the sizes of the model's files
-		build_catalogue.main(["--root", self.root])
+		self.assertError(self.check(deep=False), "property shapes or file sizes are out of date")  # model.json lists the sizes of the model's files
+		refresh(self.root)
 		self.assertEqual(self.check(deep=False).errors, [])
 		self.edit_model("explicit-toy", lambda m: m["files"][0].update(format="drn"))
 		self.assertTrue(self.check(deep=False).errors)
@@ -386,7 +424,8 @@ class FileSizeTest(unittest.TestCase):
 			for name, data in cases.items():
 				with open(os.path.join(tmp, name), "wb") as f:
 					f.write(data)
-			self.assertEqual(build_catalogue.file_sizes(tmp), {"bin.umb": 7, "crlf.txt": 4, "lf.txt": 4})
+			open(os.path.join(tmp, "model.json"), "w").close()
+			self.assertEqual(update_derived.file_sizes(tmp), {"bin.umb": 7, "crlf.txt": 4, "lf.txt": 4})
 		finally:
 			shutil.rmtree(tmp)
 
@@ -1074,7 +1113,7 @@ class PropertyShapeTest(unittest.TestCase):
 		root = os.path.join(tempfile.mkdtemp(), "qvbs")
 		shutil.copytree(FIXTURES, root)
 		try:
-			for m in build_catalogue.build(root)["models"]:
+			for m in build_catalogue.build(root)["models"]:  # from model.json, where update_derived.py wrote them
 				for p in m["properties"]:
 					self.assertIn(p["shape"]["source"], ("jani", "type"))
 		finally:
@@ -1130,12 +1169,17 @@ class SubmitHelperTest(unittest.TestCase):
 			self.assertEqual(result["errors"], [])
 			# toy.multi.jani and toy.prism are not named in model.json
 			self.assertEqual(len([w for w in result["warnings"] if "not named in model.json" in w]), 2)
-			self.assertTrue(os.path.exists(os.path.join(stage.root, "catalogue.json")))
+			self.assertEqual(load_json(os.path.join(stage.root, "models", "index.json")), ["toy-submit"])
+			staged = load_json(os.path.join(stage.root, "models", "toy-submit", "model.json"))
+			self.assertIn("toy.jani", staged["file-sizes"])
+			self.assertTrue(all("shape" in p for p in staged["properties"]))
 		finally:
 			shutil.rmtree(stage.dir)
 		import zipfile
 		with zipfile.ZipFile(io.BytesIO(self.s.export_zip(self.space))) as z:
 			self.assertEqual(sorted(z.namelist()), ["qvbs/models/toy-submit/model.json", "qvbs/models/toy-submit/toy.jani"])
+			exported = json.loads(z.read("qvbs/models/toy-submit/model.json"))
+			self.assertEqual(list(exported["file-sizes"]), ["toy.jani"])  # only the exported files, not toy.prism
 
 	def test_check_reports_errors(self):
 		m = self.draft()
@@ -1341,7 +1385,7 @@ class SubmitHelperTest(unittest.TestCase):
 			self.assertEqual(e.exception.code, 400)
 			groups = _json.loads(call("PUT", "/api/groups", b'[{"id": "family:toys", "kind": "family", "name": "Toys"}]'))["groups"]
 			self.assertIn({"id": "family:toys", "kind": "family", "name": "Toys", "new": True}, groups["groups"])
-			self.assertIn(b"toy-submit", call("GET", "/preview/catalogue.json"))
+			self.assertIn(b"toy-submit", call("GET", "/preview/models/index.json"))
 			call("POST", "/api/check?model=.")
 			with self.assertRaises(urllib.error.HTTPError) as e:  # no Storm outside the image
 				call("POST", "/api/job", b'{"kind": "references", "memory": "4g"}')

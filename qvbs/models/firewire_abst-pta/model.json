@@ -63,17 +63,41 @@
 		{
 			"name": "deadline_max",
 			"description": "The maximum probability that a leader has been elected by time `T´.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "deadline_min",
 			"description": "The minimum probability that a leader has been elected by time `T´.",
-			"type": "prob-reach-time-bounded"
+			"type": "prob-reach-time-bounded",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "eventually",
 			"description": "The minimum probability that a leader is eventually elected.",
-			"type": "prob-reach"
+			"type": "prob-reach",
+			"shape": {
+				"measure": "probability",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "multi",
@@ -88,7 +112,25 @@
 					"property": "eventually",
 					"direction": "min"
 				}
-			]
+			],
+			"shape": {
+				"measure": "multi-objective",
+				"query": "pareto",
+				"objectives": [
+					{
+						"measure": "probability",
+						"bounds": [
+							"time"
+						],
+						"opt": "min"
+					},
+					{
+						"measure": "probability",
+						"opt": "min"
+					}
+				],
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -425,6 +467,22 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"firewire_abst-pta.30-10000.dc.umb": 11620,
+		"firewire_abst-pta.30-15000.dc.umb": 11620,
+		"firewire_abst-pta.30-50.dc.umb": 11620,
+		"firewire_abst-pta.30-500.dc.umb": 11620,
+		"firewire_abst-pta.30-5000.dc.umb": 11540,
+		"firewire_abst-pta.360-10000.dc.umb": 20548,
+		"firewire_abst-pta.360-15000.dc.umb": 20548,
+		"firewire_abst-pta.360-50.dc.umb": 20548,
+		"firewire_abst-pta.360-500.dc.umb": 20548,
+		"firewire_abst-pta.360-5000.dc.umb": 20548,
+		"firewire_abst-pta.jani": 32475,
+		"firewire_abst-pta.multi.jani": 15581,
+		"firewire_abst-pta.prism": 1836,
+		"firewire_abst-pta.props": 801
+	},
 	"instances": [
 		{
 			"id": "firewire_abst-pta.30-50",

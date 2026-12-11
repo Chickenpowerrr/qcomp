@@ -34,17 +34,37 @@
 		{
 			"name": "cost_min",
 			"type": "exp-reward",
-			"description": "The minimal expected cost to reach the goal."
+			"description": "The minimal expected cost to reach the goal.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "cost_max",
 			"type": "exp-reward",
-			"description": "The maximal expected cost to reach the goal."
+			"description": "The maximal expected cost to reach the goal.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
 		},
 		{
 			"name": "goal_min",
 			"type": "prob-reach",
-			"description": "The minimal probability to reach the goal."
+			"description": "The minimal probability to reach the goal.",
+			"shape": {
+				"measure": "probability",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
 		}
 	],
 	"files": [
@@ -113,6 +133,12 @@
 			}
 		}
 	],
+	"file-sizes": {
+		"zero-reward-ec.jani": 8072,
+		"zero-reward-ec.prism": 315,
+		"zero-reward-ec.props": 115,
+		"zero-reward-ec.umb": 812
+	},
 	"instances": [
 		{
 			"id": "zero-reward-ec",
