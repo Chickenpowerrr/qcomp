@@ -308,17 +308,18 @@ VIEWS.files = () => {
 		<td>${f.name.startsWith("results/") ? "" : `<button type="button" class="linkbutton" data-delete-file="${esc(f.name)}">Remove</button>`}</td></tr>`).join("");
 	const janiNote = S.files.some(f => f.name.endsWith(".jani")) || prismFiles().length ? "" :
 		`<p class="note">Tools read JANI or UMB files. If you have a PRISM model, add it with its property file: the helper converts it to JANI.
-			UMB files (explicit state spaces) you can add here, or let the helper make them from the JANI file when it computes the characteristics (step 6).</p>`;
+			UMB files (explicit state spaces) you can add here, or let the helper make them from the JANI file.</p>`;
 	const folderNote = S.info.folder_warning ? `<p class="note warn">${esc(S.info.folder_warning)}</p>` : "";
 	return `<h1>Files</h1>
 		${folderNote}
-		<p>Add the model files (JANI, or UMB for explicit-state models) and the original model (PRISM, Modest, …). The helper can make the JANI file from a PRISM model (below) and UMB files from the JANI file (step 6). They are stored in ${cloneMode() ? `<code>${modelsPath(collectionOf(S.folder))}/${esc(S.folder)}</code> of your clone` : S.info.work === "/work" ? `${S.folder === "." ? "the folder" : `the subfolder <code>${esc(S.folder)}</code> of the folder`} in which you started the helper` : `<code>${esc(S.info.work + (S.folder === "." ? "" : "/" + S.folder))}</code>`}. ${cloneMode() ? "Submit only the files named in <code>model.json</code>: remove the others before you commit." : "Only the files named in <code>model.json</code> go into the export; other files in the folder are left out."} Name files after the model id; a file with hard-coded parameter values is named <code>&lt;id&gt;.&lt;value&gt;-&lt;value&gt;….jani</code>.</p>
+		<p>Add the model files (JANI, or UMB for explicit-state models) and the original model (PRISM, Modest, …). The helper can make the JANI file from a PRISM model and UMB files from the JANI file (below). They are stored in ${cloneMode() ? `<code>${modelsPath(collectionOf(S.folder))}/${esc(S.folder)}</code> of your clone` : S.info.work === "/work" ? `${S.folder === "." ? "the folder" : `the subfolder <code>${esc(S.folder)}</code> of the folder`} in which you started the helper` : `<code>${esc(S.info.work + (S.folder === "." ? "" : "/" + S.folder))}</code>`}. ${cloneMode() ? "Submit only the files named in <code>model.json</code>: remove the others before you commit." : "Only the files named in <code>model.json</code> go into the export; other files in the folder are left out."} Name files after the model id; a file with hard-coded parameter values is named <code>&lt;id&gt;.&lt;value&gt;-&lt;value&gt;….jani</code>.</p>
 		<div class="dropzone" id="dropzone">
 			<input type="file" id="upload" multiple>
 			<label for="upload">Choose files</label> or drop them here.
 		</div>
 		${janiNote}
 		${convertForm()}
+		${umbForm()}
 		${rows ? `<table class="submit-table"><thead><tr><th>File</th><th class="num">Size</th><th>Role</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="muted">No files yet.</p>`}
 		<p><button type="button" class="primary" data-action="analyse">Fill in from the files</button>
 		<span class="help">Reads the JANI files (model type, required JANI features, open constants as parameters, properties with their types) and adds the UMB files, with the JANI file they were exported from and the parameter values in their names. What the files determine is kept up to date and shown, not edited; descriptions and everything else you entered are kept. It also runs by itself when the files change.</span></p>
@@ -473,6 +474,102 @@ async function convert(body) {
 function reconvert(f) {
 	const c = f.conversion, m = /--constants (\S+)/.exec(c.command || "");
 	return convert({ model: c.inputs.find(n => PRISM_MODEL.test(n)), props: propsFiles()[0], constants: m ? m[1] : "", output: f.file });
+}
+
+/* The "Make UMB files" form: Storm exports an instance of a JANI file as an exact UMB file (only in the helper's image). */
+const NO_UMB = { pdtmc: "parametric models", pmdp: "parametric models", ma: "Markov automata", pta: "PTAs (the characteristics step makes their digital-clocks translation)" };
+const umbSources = () => S.model.files.filter(f => janiOf(f.file) && f.format === "jani");
+const withoutUmb = () => S.model.instances.filter(inst => umbSources().some(f => (inst.files || []).includes(f.file))
+	&& !(inst.files || []).some(n => (S.model.files.find(f => f.file === n) || {}).format === "umb"));
+
+function umbForm() {
+	const sources = umbSources();
+	if (!sources.length || !S.info.storm) return "";
+	const why = NO_UMB[S.model.formalism];
+	const legend = `<legend>Make UMB files</legend>`;
+	if (why) return `<fieldset class="filecard">${legend}<p class="help">UMB files are not made for ${esc(why)}.</p></fieldset>`;
+	const src = S.model.files.find(f => f.file === S.umbJani) || sources[0];
+	const props = propsFiles(), own = props.filter(n => ((src.original || {}).files || []).includes(n));
+	const opens = (janiOf(src.file) || {}).constants || [];
+	const sel = (id, list, chosen, empty) => `<select id="${id}">${empty ? `<option value="">${empty}</option>` : ""}${list.map(n => `<option value="${esc(n)}"${n === chosen ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
+	const todo = withoutUmb();
+	const busy = S.makingUmb ? " disabled" : "";
+	return `<fieldset class="filecard">${legend}
+		<p class="help">A UMB file is an explicit state space: one instance, with all values fixed. This runs Storm (<code>storm --jani … --exact --buildfull --exportbuild ….umb</code>) in the model folder, reads the file back to check that it has the same numbers of states and transitions,
+			and records how it was made. With a PRISM property file, the properties whose exact values on the UMB file equal those of the JANI file are listed for it (UMB files keep labels and reward structures, not variables).</p>
+		<div class="grid2">
+			<div class="field"><label for="umb-jani">JANI file</label>${sel("umb-jani", sources.map(f => f.file), src.file)}</div>
+			<div class="field"><label for="umb-props">Property file</label>${sel("umb-props", props, own[0] || "", "none")}</div>
+			${opens.length ? `<div class="field"><label for="umb-consts">Values</label><input id="umb-consts" placeholder="${esc(opens.map(c => `${c.name}=…`).join(","))}">
+				<div class="help">A value for each open constant of the JANI file: ${opens.map(c => `<code>${esc(c.name)}</code>`).join(", ")}.</div></div>` : ""}
+			<div class="field"><label for="umb-out">UMB file</label><input id="umb-out" placeholder="${esc(opens.length ? `${S.model.id}.<value>….umb` : umbName(src, {}))}" data-pattern="^[A-Za-z0-9][A-Za-z0-9_.+-]*\\.umb$">
+				<div class="help">Leave empty for the instance id: <code>&lt;id&gt;.&lt;value&gt;-&lt;value&gt;….umb</code>.</div></div>
+		</div>
+		<p><button type="button" class="primary" data-action="make-umb"${busy}>${S.makingUmb ? "Making UMB files…" : "Make the UMB file"}</button>
+			${todo.length ? `<button type="button" data-action="make-umbs"${busy}>Make one for each instance without one (${todo.length})</button>` : ""}</p>
+	</fieldset>`;
+}
+
+const parseConstants = text => Object.fromEntries((text || "").split(",").filter(Boolean).map(kv => kv.split("=")).map(([k, v]) => [k.trim(), parseValue(v || "")]));
+const constantString = vals => Object.entries(vals).map(([k, v]) => `${k}=${v}`).join(",");
+
+/* The UMB file of the instance with these values of the JANI file's open constants: named after its instance id. */
+function umbName(src, open) {
+	return autoInstanceId({ parameters: Object.assign({}, src["file-parameter-values"] || {}, open) }) + ".umb";
+}
+
+/* Export one UMB file, then list it: derived from the JANI file, with all parameter values, how it was made, the
+ * properties checked on it, and in the instances it fits. */
+async function makeUmb(src, open, output, props) {
+	const d = await api("POST", `/api/umb${mq()}`, { jani: src.file, constants: constantString(open), output, props });
+	S.files = d.files;
+	await analyse(false, true);
+	const f = S.model.files.find(g => g.file === output);
+	if (!f) return;
+	const vals = Object.assign({}, src["file-parameter-values"] || {}, open);
+	f["derived-from"] = src.file;
+	if (Object.keys(vals).length) f["file-parameter-values"] = vals; else delete f["file-parameter-values"];
+	f.conversion = d.conversion;
+	f.properties = d.properties;
+	if (d["property-file"]) f["property-files"] = [{ file: d["property-file"], language: "prism" }]; else delete f["property-files"];
+	for (const inst of S.model.instances)
+		if (valued().every(p => vals[p.name] === undefined || inst.parameters[p.name] === vals[p.name]) && !(inst.files || []).includes(output))
+			inst.files = (inst.files || []).concat(output);
+	save();
+	return d;
+}
+
+async function makeUmbs(all) {
+	const form = { jani: $("#umb-jani").value, consts: ($("#umb-consts") || {}).value, out: $("#umb-out").value.trim(), props: $("#umb-props").value };
+	S.makingUmb = true;
+	render();
+	const made = [];
+	try {
+		await flushSave();
+		const jobs = all ? withoutUmb().map(inst => {
+			const src = umbSources().find(f => (inst.files || []).includes(f.file));
+			const fixed = src["file-parameter-values"] || {};
+			const open = Object.fromEntries(valued().filter(p => !(p.name in fixed)).map(p => [p.name, inst.parameters[p.name]]));
+			return [src, open, autoInstanceId(inst) + ".umb"];
+		}) : (() => {
+			const src = S.model.files.find(f => f.file === form.jani);
+			const open = parseConstants(form.consts);
+			return [[src, open, form.out || umbName(src, open)]];
+		})();
+		const props = form.props;
+		for (const [src, open, output] of jobs) {
+			S.note = `Making ${esc(output)}…`;
+			render();
+			const d = await makeUmb(src, open, output, props);
+			made.push(`${output} (${d.states} states${d.properties.length ? `; checked: ${d.properties.join(", ")}` : ""})`);
+		}
+		S.note = `Made ${esc(made.join(", "))}.`;
+	} catch (e) {
+		S.note = (made.length ? `Made ${esc(made.join(", "))}. ` : "") + `<span class="bad">${esc(e.message)}</span>`;
+	} finally {
+		S.makingUmb = false;
+	}
+	render();
 }
 
 /* A conversion record for a file, from its original files or the file it was derived from. Only fills empty fields. */
@@ -678,17 +775,9 @@ function jobForm(kind, timeout, memory, extra = "") {
 function jobLog(kind) {
 	const j = S.job;
 	if (!j || j.kind !== kind) return "";
-	const done = !j.running ? (j.returncode === 0 ? `<p class="good">Done.${j.merged ? ` Added to model.json: characteristics of ${j.merged.characteristics} instance(s), reference results of ${j.merged["reference-results"]} instance(s)${j.merged.files ? `, ${j.merged.files} file(s) (see step 1)` : ""}.` : ""}</p>`
+	const done = !j.running ? (j.returncode === 0 ? `<p class="good">Done.${j.merged ? ` Added to model.json: characteristics of ${j.merged.characteristics} instance(s), reference results of ${j.merged["reference-results"]} instance(s)${j.merged.files ? `, ${j.merged.files} file(s) (step 1)` : ""}.` : ""}</p>`
 		: `<p class="bad">The script ended with exit code ${j.returncode}.</p>`) : "";
 	return `${done}<pre class="job-log" id="job-log">${esc(j.log)}</pre>`;
-}
-
-/* UMB files: exported per instance from its JANI file while computing the characteristics, where UMB applies. */
-function umbOption() {
-	const why = ["pdtmc", "pmdp"].includes(S.model.formalism) ? "parametric models" : S.model.formalism === "ma" ? "Markov automata" : null;
-	if (why) return `<span class="help">No UMB files for ${why}.</span>`;
-	const on = S.umb ?? isRegression();
-	return `<label class="check" title="Exports each instance from its JANI file with exact values, reads it back to check the numbers of states and transitions (and the PRISM property file, if any), and adds it to model.json with how it was made."><input type="checkbox" id="umb"${on ? " checked" : ""}> Also make UMB files${isRegression() ? "" : " (optional for benchmark models)"}</label>`;
 }
 
 VIEWS.characteristics = () => {
@@ -719,7 +808,7 @@ VIEWS.characteristics = () => {
 	return `<h1>Characteristics</h1>
 	<h2>Computed with Storm</h2>
 	<p class="help">Storm builds each instance and computes its states, transitions, end components and the other characteristics shown on the website (<code>compute_characteristics.py</code>). Instances that do not finish within the limits are skipped; the maintainers can compute them later on a larger machine.</p>
-	${S.info.storm ? jobForm("characteristics", 600, "8g", umbOption()) + jobLog("characteristics") : stormMissing()}
+	${S.info.storm ? jobForm("characteristics", 600, "8g") + jobLog("characteristics") : stormMissing()}
 	${computed ? `<p class="help">Computed with ${esc(tool.tool)} (${esc(tool.version || "")}, ${esc(tool.date || "")}). Hover over a column for what it means; a dash means the analysis was skipped because the state space is too large.</p>${computed}`
 		: `<p class="muted">Nothing computed yet.</p>`}
 	<h2>Entered by hand</h2>
@@ -1185,7 +1274,7 @@ async function flushSave() {
 
 async function startJob(kind) {
 	await flushSave();
-	const body = { kind, timeout: Number($(`#t-${kind}`).value), memory: $(`#m-${kind}`).value.trim(), sound: !!($("#sound") || {}).checked, umb: !!($("#umb") || {}).checked };
+	const body = { kind, timeout: Number($(`#t-${kind}`).value), memory: $(`#m-${kind}`).value.trim(), sound: !!($("#sound") || {}).checked };
 	try {
 		S.job = await api("POST", `/api/job${mq()}`, body);
 	} catch (e) {
@@ -1387,7 +1476,7 @@ document.addEventListener("input", e => {
 document.addEventListener("change", e => {
 	const el = e.target;
 	if (el.id === "upload") return upload([...el.files]);
-	if (el.id === "umb") { S.umb = el.checked; return; }
+	if (el.id === "umb-jani") { S.umbJani = el.value; return render(); }
 	if (el.dataset.lang !== undefined) {  // the original language of a file: a language group, none, or another one
 		const i = Number(el.dataset.lang), f = S.model.files[i];
 		if (el.value === "__other") S.otherLanguage.add(i); else S.otherLanguage.delete(i);
@@ -1536,6 +1625,8 @@ document.addEventListener("click", async e => {
 	}
 	if (action === "add-group") return addGroup();
 	if (action === "cancel-group") { S.addingGroup = null; return render(); }
+	if (action === "make-umb") return makeUmbs(false);
+	if (action === "make-umbs") return makeUmbs(true);
 	if (action === "convert") return convert().catch(err => { S.converting = false; S.note = `<span class="bad">${esc(err.message)}</span>`; render(); });
 	if (action === "analyse") return analyse().catch(err => { S.note = `<span class="bad">${esc(err.message)}</span>`; render(); });
 	if (action === "check") return runCheck();

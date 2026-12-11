@@ -31,6 +31,7 @@ import json
 import mimetypes
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -43,7 +44,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import update_derived  # noqa: E402
 import validate  # noqa: E402
 from property_shapes import _quantifier, jani_shape  # noqa: E402
-from qvbs_common import COLLECTIONS, QVBS_ROOT, STORM_DIRECT, dump_json, load_json, load_schema, value_as_float, write_json  # noqa: E402
+from qvbs_common import COLLECTIONS, QVBS_ROOT, STORM_DIRECT, dump_json, load_json, load_schema, value_as_float, values_agree, write_json  # noqa: E402
 
 UI_DIR = os.path.join(QVBS_ROOT, "submit")
 # What the staging root needs besides the model: code and shared data, copied from this QVBS root.
@@ -640,6 +641,76 @@ def convert_prism(work, model, props="", constants="", output=""):
 	return {"conversion": record, "log": log[-4000:], "files": work.files()}
 
 
+def umb_commands(jani, constants, output, props=""):
+	"""Storm's command lines (lists) that export a JANI instance as an exact, xz-compressed UMB file and read it back."""
+	export = ["storm", "--jani", jani] + (["--constants", constants] if constants else []) + [
+		"--exact", "--buildfull", "--exportbuild", output, "--compression", "xz"]
+	read = ["storm", "--explicit-umb", output, "--exact"] + (["--prop", props] if props else [])
+	return export, read
+
+
+def make_umb(work, jani, constants="", output="", props=""):
+	"""Export an instance of the JANI file jani (open constants set by constants, e.g. "N=3,K=2") with Storm as the UMB
+	file output in the model folder, and read it back: kept only if it has the same numbers of states and transitions.
+	With the PRISM property file props, the properties are checked on the UMB file too (it keeps the labels and reward
+	structures, not the variables): those with the same exact value as the JANI property of that name are listed for
+	the UMB file. Returns the conversion record, those properties and the folder's files."""
+	import compute_references
+	for name in [jani, output] + ([props] if props else []):
+		work.file_path(name)  # ValueError for names that are not plain file names
+	if not output.endswith(".umb"):
+		raise ValueError("the UMB file's name must end with .umb")
+	if not jani.endswith(".jani") or not os.path.isfile(work.file_path(jani)):
+		raise ValueError("there is no JANI file %s in the model folder" % jani)
+	if props and not os.path.isfile(work.file_path(props)):
+		raise ValueError("there is no file %s in the model folder" % props)
+	constants = (constants or "").replace(" ", "")
+	if constants and not CONSTANTS.match(constants):
+		raise ValueError("constants must look like N=3,K=2")
+	exe = shutil.which("storm")
+	if not STORM_DIRECT or exe is None:
+		raise ValueError("Storm is not available here: start the helper with its Docker image (qvbs/submit/Dockerfile)")
+
+	def run(cmd):
+		try:
+			p = subprocess.run([exe] + cmd[1:], cwd=work.path, capture_output=True, text=True, timeout=CONVERT_TIMEOUT)
+		except subprocess.TimeoutExpired:
+			raise ValueError("Storm did not finish within %d s" % CONVERT_TIMEOUT)
+		return p, compute_references.parse_storm(p.stdout, True)
+
+	export, read = umb_commands(jani, constants, output)
+	target = work.file_path(output)
+	p, built = run(export)
+	if p.returncode != 0 or not os.path.isfile(target):
+		raise ValueError("Storm could not export the UMB file: %s" % ((p.stderr or p.stdout).strip().splitlines() or ["exit code %d" % p.returncode])[-1][:500])
+	matched = []
+	if props:
+		p, back = run(umb_commands(jani, constants, output, props)[1])
+		if p.returncode == 0:
+			_, ref = run(export[:-6] + ["--exact", "--janiproperty"])  # the JANI file's own properties, for comparison
+			matched = sorted(q for q, r in back["results"].items() if "value" in r and "value" in ref["results"].get(q, {})
+				and values_agree(r["value"], ref["results"][q]["value"]))
+	if not matched:
+		p, back = run(read)
+	size = (built["states"], built["transitions"])
+	if p.returncode != 0 or (back["states"], back["transitions"]) != size or None in size:
+		os.remove(target)
+		raise ValueError("the UMB file was not kept: read back with %s states and transitions instead of %s" % (
+			(back["states"], back["transitions"]), size))
+	check = umb_commands(jani, constants, output, props if matched else "")[1]
+	record = {"tool": "Storm", "url": "https://www.stormchecker.org", "command": " ".join(map(shlex.quote, export)),
+		"inputs": [jani] + ([props] if matched else []), "check": " ".join(map(shlex.quote, check))}
+	if built["version"]:
+		record["version"] = built["version"]
+	if os.environ.get("QVBS_IMAGE"):
+		record["environment"] = "Docker image " + os.environ["QVBS_IMAGE"]
+	record["note"] = ("Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it "
+		"back: %d states and %d transitions, as built from the JANI file%s." % (size[0], size[1],
+		"; with the PRISM property file %s, the same exact values as the JANI file for %s" % (props, ", ".join(matched)) if matched else ""))
+	return {"conversion": record, "properties": matched, "property-file": props if matched else None,
+		"states": size[0], "transitions": size[1], "files": work.files()}
+
+
 # ---------------------------------------------------------------- staging and checks
 
 def instance_model(iid, ids):
@@ -866,7 +937,7 @@ class Job:
 		self.lock = threading.Lock()
 		self.state = {"kind": None, "running": False, "log": "", "returncode": None, "merged": None}
 
-	def start(self, space, stage, folder, kind, timeout, memory, sound=False, umb=False):
+	def start(self, space, stage, folder, kind, timeout, memory, sound=False):
 		with self.lock:
 			if self.state["running"]:
 				raise ValueError("another computation is still running")
@@ -885,8 +956,6 @@ class Job:
 				cmd += ["--submitter", "%s <%s>" % (sub.get("name", ""), sub.get("email", "")) if sub.get("email") else sub.get("name", "")]
 				if sound:
 					cmd.append("--sound")
-			if kind == "characteristics" and umb:  # UMB files exported from the JANI file, read back and listed in model.json
-				cmd += ["--umb", "--umb-properties"]
 			self.state = {"kind": kind, "model": model["id"], "running": True, "log": "$ " + " ".join(cmd[1:]) + "\n",
 				"returncode": None, "merged": None}
 		threading.Thread(target=self.run, args=(work, stage, kind, cmd, model["id"], collection), daemon=True).start()
@@ -908,7 +977,7 @@ class Job:
 
 def merge_results(work, stage, mid, collection="benchmark"):
 	"""Copy what the scripts added on the staging copy (characteristics, reference results, reference runs and their
-	files, and model files the scripts made: UMB exports and digital-clocks translations) into the draft, per instance
+	files, and model files the scripts made, e.g. the digital-clocks translations of PTAs) into the draft, per instance
 	id, so that edits made in the meantime are kept."""
 	sdir = stage.model_dir(mid, collection)
 	staged = load_json(os.path.join(sdir, "model.json"))
@@ -1141,6 +1210,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
 			b = self.json_body()
 			return self.reply(200, convert_prism(self.work(query), str(b.get("model") or ""), str(b.get("props") or ""),
 				str(b.get("constants") or ""), str(b.get("output") or "")))
+		if path == "/api/umb":
+			b = self.json_body()
+			return self.reply(200, make_umb(self.work(query), str(b.get("jani") or ""), str(b.get("constants") or ""),
+				str(b.get("output") or ""), str(b.get("props") or "")))
 		if path == "/api/check":
 			return self.reply(200, check(self.space, self.stage, self.space.resolve(self.folder(query))))
 		if path == "/api/job":
@@ -1152,7 +1225,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 			if not re.match(r"^\d+(\.\d+)?[kmg]$", str(b.get("memory", "")).lower()):
 				raise ValueError("memory must look like 4g or 500m")
 			self.job.start(self.space, self.stage, self.space.resolve(self.folder(query)), b["kind"], max(10, min(int(b.get("timeout", 600)), 86400)),
-				str(b["memory"]).lower(), bool(b.get("sound")), bool(b.get("umb")))
+				str(b["memory"]).lower(), bool(b.get("sound")))
 			return self.reply(200, self.job.status())
 		return self.reply(404, {"error": "not found"})
 

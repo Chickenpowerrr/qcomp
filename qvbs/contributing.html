@@ -86,7 +86,7 @@ docker run --rm -p 127.0.0.1:8080:8080 -v "${PWD}:/work" --user "$(id -u):$(id -
 				In the Windows Command Prompt, write <code>%cd%</code> for <code>${PWD}</code>. To limit Storm's memory, add e.g. <code>--memory 8g</code> before the image name.
 				Then open <a href="http://localhost:8080">http://localhost:8080</a>.</li>
 			<li><strong>Fill in the form</strong>: add the model with its id, then its files, and follow the steps; each field explains itself.
-				A PRISM model with its property file is converted to JANI by the helper's <em>Convert PRISM to JANI</em> button, which also records the conversion; UMB files of the instances it makes from the JANI file in step 6 (<em>Also make UMB files</em>). For POMDPs, games and explicit-state models, see <a href="#extensions">special model types</a>.
+				A PRISM model with its property file is converted to JANI by the helper's <em>Convert PRISM to JANI</em> button, which also records the conversion; <em>Make UMB files</em>, next to it, exports instances of the JANI file as UMB files. For POMDPs, games and explicit-state models, see <a href="#extensions">special model types</a>.
 				The helper writes the model into <code>qvbs/models/&lt;id&gt;/</code>, adds its id to <code>qvbs/models/index.json</code> and new groups to <code>qvbs/groups.json</code>; it never changes other models.
 				Your work is saved as you go, so you can stop the helper (<kbd>Ctrl</kbd>+<kbd>C</kbd>) and continue later.
 				Its last step, <em>Submit</em>, gives the git commands for your <a href="#submit">pull request</a>.</li>
@@ -192,7 +192,7 @@ python qvbs/scripts/compute_references.py --models &lt;id&gt;        <span class
 			<strong>With the <a href="#helper">helper</a></strong>, clone as in step 1, which also gets <code>regression/tests.json</code>.
 			For a test of an instance of the benchmark set, also check out that model's folder, e.g. <code>git sparse-checkout add qvbs/models/haddad-monmege</code>.
 			In the helper, choose <em>A regression model</em> when you create the model, compute its exact reference result (step 7), and write the test on the <em>Regression tests</em> page.
-			The helper adds your tests at the end of <code>regression/tests.json</code> and makes the UMB files (step 6); the maintainers add the drawing.
+			The helper adds your tests at the end of <code>regression/tests.json</code> and makes the UMB files (step 1, <em>Make UMB files</em>); the maintainers add the drawing.
 		</p>
 		<details class="fold">
 			<summary>What a test needs, and adding one by hand</summary>

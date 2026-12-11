@@ -1176,6 +1176,17 @@ class SubmitHelperTest(unittest.TestCase):
 		self.assertTrue(os.path.isfile(os.path.join(self.dir, umb["file"])))
 		self.assertEqual(self.s.merge_results(self.work, stage, "toy-submit")["files"], 0)  # listed already
 
+	def test_make_umb(self):
+		export, read = self.s.umb_commands("toy.jani", "p=0.5", "toy.0.5.umb", "toy.props")
+		self.assertEqual(export, ["storm", "--jani", "toy.jani", "--constants", "p=0.5", "--exact", "--buildfull", "--exportbuild",
+			"toy.0.5.umb", "--compression", "xz"])
+		self.assertEqual(read, ["storm", "--explicit-umb", "toy.0.5.umb", "--exact", "--prop", "toy.props"])
+		for args, message in [(("toy.jani", "", "toy.jani"), "must end with .umb"), (("toy.prism", "", "t.umb"), "no JANI file"),
+				(("toy.jani", "p=0.5", "t.umb", "missing.props"), "no file missing.props"), (("toy.jani", "p 0.5", "t.umb"), "constants"),
+				(("toy.jani", "", "../t.umb"), "")]:
+			with self.assertRaisesRegex(ValueError, message):
+				self.s.make_umb(self.work, *args)
+
 	def test_analyse(self):
 		a = self.s.analyse(self.work)
 		toy = next(j for j in a["jani"] if j["file"] == "toy.jani")
