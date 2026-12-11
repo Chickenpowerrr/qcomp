@@ -329,7 +329,7 @@ function renderTest(t) {
 		["Model", t.collection === "benchmark" ? `<a class="mono" href="./#${encodeURIComponent(t.model)}">${esc(t.model)}</a> <span class="sub">of the benchmark set</span>`
 			: `<span class="mono">${esc(t.model)}</span>${m && m.name && m.name.toLowerCase() !== m.id ? ` <span class="sub">${esc(m.name)}</span>` : ""}`],
 		["Authors", (t["model-authors"] || []).map(person).join(", ")],
-		["Submitted by", t["model-submitter"] ? person(t["model-submitter"]) : `<span class="muted">No one yet.</span> <a href="contributing.html#claim">Claim this model</a> if you know it well and can answer questions about it.`],
+		["Submitted by", t["model-submitter"] ? person(t["model-submitter"]) : `<span class="muted">No one yet</span>`],
 		["Instance", `<span class="mono">${esc(t.instance)}</span>${params ? ` with ${params}` : ""}`]];
 	const originals = originalLinks(t);
 	if (originals) modelFacts.push(["Original", originals]);

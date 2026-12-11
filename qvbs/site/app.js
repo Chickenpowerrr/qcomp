@@ -1399,7 +1399,7 @@ function modelHtml(m, full) {
 
 	const facts = [];
 	facts.push(["Authors", full.authors.map(person).join(", ")]);
-	facts.push(["Submitted by", full.submitter ? person(full.submitter) : `<span class="muted">No one yet.</span> <a href="contributing.html#claim">Claim this model</a> if you know it well and can answer questions about it.`]);
+	facts.push(["Submitted by", full.submitter ? person(full.submitter) : `<span class="muted">No one yet</span>`]);
 	if (full.source) facts.push(["First presented in", `[0] ${linkify(full.source)}`]);
 	if ((full.references || []).length) facts.push(["References", `<ol class="refs">${full.references.map((r, i) => `<li>[${i + 1}] ${linkify(r)}</li>`).join("")}</ol>`]);
 	if (full.notes) facts.push(["Notes", esc(full.notes)]);
