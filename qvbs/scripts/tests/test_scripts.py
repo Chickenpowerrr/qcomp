@@ -1148,6 +1148,34 @@ class SubmitHelperTest(unittest.TestCase):
 			"files": [{"file": "toy.jani", "format": "jani", "requires": ["jani"], "properties": ["goal", "steps"]}],
 			"instances": [{"id": "toy-submit.0.5", "parameters": {"p": 0.5}, "files": ["toy.jani"]}]}
 
+	def test_merge_new_files(self):
+		"""Files the scripts made on the staging copy (here a UMB export) come back into the folder and model.json,
+		linked to their instance; the edits made in the meantime are kept."""
+		self.work.save_draft(self.draft())
+		sdir = tempfile.mkdtemp()
+		self.addCleanup(shutil.rmtree, sdir)
+		staged = self.draft()
+		umb = {"file": "toy-submit.0.5.umb", "format": "umb", "requires": ["umb"], "properties": [], "derived-from": "toy.jani",
+			"conversion": {"tool": "Storm", "command": "storm --jani toy.jani --exportbuild toy-submit.0.5.umb"}}
+		staged["files"].append(umb)
+		staged["instances"][0]["files"].append(umb["file"])
+		staged["instances"][0]["characteristics"] = [{"tool": "Storm", "states": 3}]
+		write_json(os.path.join(sdir, "model.json"), staged)
+		with open(os.path.join(sdir, umb["file"]), "wb") as f:
+			f.write(b"umb")
+		edited = self.draft()
+		edited["name"] = "Toy, edited"
+		self.work.save_draft(edited)
+		stage = type("Stage", (), {"model_dir": lambda _, mid, collection="benchmark": sdir})()
+		counts = self.s.merge_results(self.work, stage, "toy-submit")
+		self.assertEqual(counts, {"characteristics": 1, "reference-results": 0, "files": 1})
+		model = self.work.draft()
+		self.assertEqual(model["name"], "Toy, edited")
+		self.assertEqual(model["files"][-1]["file"], umb["file"])
+		self.assertEqual(model["instances"][0]["files"], ["toy.jani", umb["file"]])
+		self.assertTrue(os.path.isfile(os.path.join(self.dir, umb["file"])))
+		self.assertEqual(self.s.merge_results(self.work, stage, "toy-submit")["files"], 0)  # listed already
+
 	def test_analyse(self):
 		a = self.s.analyse(self.work)
 		toy = next(j for j in a["jani"] if j["file"] == "toy.jani")

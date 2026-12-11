@@ -31,6 +31,9 @@ file) only if it has the same numbers of states and branches and is smaller than
 With --umb-properties as well, the PRISM property file among the JANI file's originals (e.g. model.props) is checked on
 the UMB file, which keeps the labels and reward structures: the properties whose exact values equal the instance's
 reference results are listed for the UMB file, with the PRISM file as its property file (used for the regression tests).
+An instance that already has computed statistics but no UMB file is selected too, and only its size group is
+recomputed. If Storm cannot read the property file on the UMB file (e.g. a property names a model variable), the UMB file is kept
+with only the model, as without --umb-properties.
 PTAs have no finite state space of their own: each PTA instance is translated into its digital-clocks MDP with moconv
 of the Modest Toolset, which Storm exports as an exact, xz-compressed UMB file <instance id>.dc.umb (read back like
 the --umb exports). The characteristics are computed from that file and marked with "translation": "digital-clocks",
@@ -114,6 +117,9 @@ def export_umb(args, mid, jani, consts, iid, stats, check=None):
 		p, failure = run_in_docker(IMAGE, ["sh", "-c", script], {mdir: "/model:ro", out: "/out"}, args.memory, args.timeout, args.pool)
 		if failure or p is None:
 			return None, "UMB not exported: %s" % (failure[1] if failure else "no result"), []
+		if p.returncode != 0 and props_file:  # e.g. a property over model variables, which UMB files do not keep
+			conversion, message, matched = export_umb(args, mid, jani, consts, iid, stats)
+			return conversion, message + "; property file %s not readable on it" % props_file, matched
 		if p.returncode != 0:
 			return None, "UMB not exported: %s" % (p.stderr or p.stdout).strip()[-200:], []
 		read = tuple(int(x) for x in re.findall(r"^(?:States|Transitions):\s*(\d+)", p.stdout, re.M)[-2:])
@@ -490,6 +496,9 @@ def main(argv=None):
 			if skip_reason(m, inst, args) is not None:
 				continue
 			selected, groups = groups_to_compute(m, computed_entry(inst), args)
+			if not selected and args.umb and computed_entry(inst) and not (args.only or args.missing or args.older_than) \
+					and wants_umb(m, inst, pick_file(m, inst)):
+				selected, groups = True, []  # only the size group, which the export is checked against
 			if not selected:
 				continue
 			failed = failures.get(inst["id"])

@@ -866,7 +866,7 @@ class Job:
 		self.lock = threading.Lock()
 		self.state = {"kind": None, "running": False, "log": "", "returncode": None, "merged": None}
 
-	def start(self, space, stage, folder, kind, timeout, memory, sound=False):
+	def start(self, space, stage, folder, kind, timeout, memory, sound=False, umb=False):
 		with self.lock:
 			if self.state["running"]:
 				raise ValueError("another computation is still running")
@@ -885,6 +885,8 @@ class Job:
 				cmd += ["--submitter", "%s <%s>" % (sub.get("name", ""), sub.get("email", "")) if sub.get("email") else sub.get("name", "")]
 				if sound:
 					cmd.append("--sound")
+			if kind == "characteristics" and umb:  # UMB files exported from the JANI file, read back and listed in model.json
+				cmd += ["--umb", "--umb-properties"]
 			self.state = {"kind": kind, "model": model["id"], "running": True, "log": "$ " + " ".join(cmd[1:]) + "\n",
 				"returncode": None, "merged": None}
 		threading.Thread(target=self.run, args=(work, stage, kind, cmd, model["id"], collection), daemon=True).start()
@@ -906,19 +908,32 @@ class Job:
 
 def merge_results(work, stage, mid, collection="benchmark"):
 	"""Copy what the scripts added on the staging copy (characteristics, reference results, reference runs and their
-	files) into the draft, per instance id, so that edits made in the meantime are kept."""
-	staged = load_json(os.path.join(stage.model_dir(mid, collection), "model.json"))
+	files, and model files the scripts made: UMB exports and digital-clocks translations) into the draft, per instance
+	id, so that edits made in the meantime are kept."""
+	sdir = stage.model_dir(mid, collection)
+	staged = load_json(os.path.join(sdir, "model.json"))
 	model = work.draft()
 	by_id = {i["id"]: i for i in staged.get("instances", [])}
-	counts = {"characteristics": 0, "reference-results": 0}
+	counts = {"characteristics": 0, "reference-results": 0, "files": 0}
+	listed = {f.get("file") for f in model.get("files", [])}
+	new_files = [f for f in staged.get("files", []) if f.get("file") and f["file"] not in listed and FILE_NAME.match(f["file"])
+		and os.path.isfile(os.path.join(sdir, f["file"]))]
+	for f in new_files:
+		shutil.copyfile(os.path.join(sdir, f["file"]), work.file_path(f["file"]))
+		if STORM_DIRECT and os.environ.get("QVBS_IMAGE") and f.get("conversion"):  # Storm ran in the helper's image
+			f["conversion"]["environment"] = "Docker image " + os.environ["QVBS_IMAGE"]
+		model.setdefault("files", []).append(f)
+		counts["files"] += 1
+	added = {f["file"] for f in new_files}
 	for inst in model.get("instances", []):
 		s = by_id.get(inst["id"])
 		if not s:
 			continue
-		for key in counts:
+		for key in ("characteristics", "reference-results"):
 			if s.get(key) and s.get(key) != inst.get(key):
 				counts[key] += 1
 				inst[key] = s[key]
+		inst["files"] = inst.get("files", []) + [n for n in s.get("files", []) if n in added and n not in inst.get("files", [])]
 	if staged.get("runs"):
 		model["runs"] = staged["runs"]
 	results = os.path.join(stage.model_dir(mid, collection), "results")
@@ -1137,7 +1152,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 			if not re.match(r"^\d+(\.\d+)?[kmg]$", str(b.get("memory", "")).lower()):
 				raise ValueError("memory must look like 4g or 500m")
 			self.job.start(self.space, self.stage, self.space.resolve(self.folder(query)), b["kind"], max(10, min(int(b.get("timeout", 600)), 86400)),
-				str(b["memory"]).lower(), bool(b.get("sound")))
+				str(b["memory"]).lower(), bool(b.get("sound")), bool(b.get("umb")))
 			return self.reply(200, self.job.status())
 		return self.reply(404, {"error": "not found"})
 
