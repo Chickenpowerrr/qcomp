@@ -9,6 +9,7 @@ import contextlib
 import io
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -278,6 +279,19 @@ class FixtureTest(unittest.TestCase):
 		self.assertEqual(self.check(deep=False).errors, [])  # a known extension no file of the set requires
 		write_json(path, {"qvbs-schema": "presets/1", "presets": [dict(preset, **{"model-types": ["markov-chain"]})]})
 		self.assertError(self.check(deep=False), "schema")
+
+	def test_models_filter(self):
+		self.edit_model("toy", lambda m: m["groups"].append("family:nonexistent"))
+		mids = [m for m in model_ids(self.root) if m != "toy"]
+		self.assertTrue(validate.about_models("models/toy/model.json: unknown group", {"toy"}))
+		self.assertFalse(validate.about_models("models/toy/model.json: unknown group", set(mids)))
+		self.assertTrue(validate.about_models("groups.json: group x has no members", set(mids)))
+		self.assertFalse(validate.about_models("regression/models/r/model.json: x", {"toy"}))
+		out = io.StringIO()
+		with contextlib.redirect_stdout(out):
+			self.assertEqual(validate.main(["--root", self.root, "--models", ",".join(mids)]), 0)  # toy's error is not reported
+			self.assertEqual(validate.main(["--root", self.root, "--models", "toy"]), 1)
+		self.assertIn("1 errors, 0 warnings of toy", out.getvalue())
 
 	def test_unknown_group(self):
 		self.edit_model("toy", lambda m: m["groups"].append("family:nonexistent"))
@@ -771,6 +785,23 @@ class ReferencesTest(unittest.TestCase):
 		with self.assertRaises(ValueError):
 			cr.storm_value("[0.1, 0.2] (range)", False)  # several initial states
 
+	def test_short_values(self):
+		import compute_references as cr
+		self.assertEqual(cr.short({"num": "3", "den": "8", "approx": 0.375}), "0.375 (exact)")
+		self.assertEqual(cr.short({"num": "-1", "den": "40", "approx": -0.025}), "-0.025 (exact)")
+		# not a short decimal: the fraction and an approximation, not "12.34375 (exact)"
+		self.assertEqual(cr.short({"num": "43039994950", "den": "3486784401", "approx": 12.34375}), "43039994950/3486784401 ≈12.34375")
+		self.assertEqual(cr.short({"num": "1", "den": "3", "approx": 1 / 3}), "1/3 ≈0.3333333333")
+		self.assertEqual(cr.short({"num": "1", "den": str(3 ** 70), "approx": 3 ** -70}), "≈3.994957557e-34 (exact rational)")
+		self.assertEqual(cr.short(0.5), "0.5")
+
+	def test_cpu_name(self):
+		import compute_references as cr
+		self.assertEqual(cr.cpu_name(" 13th Gen Intel(R) Core(TM) i7-13700H"), "Intel Core i7-13700H")
+		self.assertEqual(cr.cpu_name(" Intel(R) Core(TM) i7-4790 CPU @ 3.60GHz"), "Intel Core i7-4790")
+		self.assertEqual(cr.cpu_name(" AMD Ryzen 9 7950X3D 16-Core Processor"), "AMD Ryzen 9 7950X3D")
+		self.assertEqual(cr.cpu_name(" 11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz"), "Intel Core i5-1135G7")
+
 	def test_parse_storm(self):
 		import compute_references as cr
 		out = cr.parse_storm(STORM_OUTPUT, True)
@@ -1194,6 +1225,60 @@ class SubmitHelperTest(unittest.TestCase):
 			with self.assertRaises(ValueError):
 				self.work.file_path(bad)
 		self.assertEqual(self.work.file_path("toy.2-3.jani"), os.path.join(self.dir, "toy.2-3.jani"))
+
+	def test_draft_warnings(self):
+		m = self.draft()
+		self.assertEqual(len(self.s.draft_warnings(m)), 1)  # no reference result
+		m["instances"][0]["reference-results"] = [{"property": "goal", "value": 0.5}]
+		m["parameters"][0]["type"] = " "
+		self.assertEqual(self.s.draft_warnings(m), ["model.json: parameter p has no type, e.g. positive integer (step 3)"])
+		self.work.save_draft(self.draft())
+		stage = self.s.Stage()
+		try:
+			warnings = self.s.check(self.space, stage, ".")["warnings"]
+		finally:
+			shutil.rmtree(stage.dir)
+		self.assertIn("model.json: no reference result yet: a submission needs at least one (step 7)", warnings)
+
+	def test_analyse_lists_files(self):
+		with open(os.path.join(self.dir, "copied.prism"), "w", encoding="utf-8") as f:  # copied in outside the helper
+			f.write("dtmc\n")
+		self.assertIn("copied.prism", [f["name"] for f in self.s.analyse(self.work)["files"]])
+
+	def test_convert_prism(self):
+		from unittest import mock
+		with open(os.path.join(self.dir, "toy.props"), "w", encoding="utf-8") as f:
+			f.write('"goal": Pmax=? [F s=1];\n')
+		self.assertEqual(self.s.conversion_command("toy.prism", "toy.props", "N=3", "toy.3.jani"),
+			["storm-conv", "--prism", "toy.prism", "--prop", "toy.props", "--constants", "N=3", "--tojani", "toy.3.jani"])
+		for bad in ({"output": "toy.json"}, {"output": "../x.jani"}, {"model": "missing.prism"}, {"constants": "N=3;rm"},
+				{"output": "toy.prism"}):
+			args = dict({"model": "toy.prism", "props": "toy.props", "constants": "", "output": "new.jani"}, **bad)
+			with self.assertRaises(ValueError):
+				self.s.convert_prism(self.work, **args)
+		with mock.patch.object(self.s, "converter", return_value=None), self.assertRaises(ValueError) as e:
+			self.s.convert_prism(self.work, "toy.prism", "toy.props", "", "new.jani")
+		self.assertIn("Docker image", str(e.exception))
+
+		def fake_run(cmd, cwd=None, **kw):
+			if "--version" in cmd:
+				return subprocess.CompletedProcess(cmd, 0, "Storm-conv 2.0.0\n", "")
+			shutil.copyfile(os.path.join(cwd, "toy.jani"), os.path.join(cwd, cmd[cmd.index("--tojani") + 1]))
+			return subprocess.CompletedProcess(cmd, 0, "", "")
+		with mock.patch.object(self.s, "converter", return_value="/usr/bin/storm-conv"), \
+				mock.patch.object(self.s.subprocess, "run", side_effect=fake_run):
+			r = self.s.convert_prism(self.work, "toy.prism", "toy.props", "N = 3", "new.jani")
+		self.assertEqual(r["conversion"], {"tool": "Storm-conv", "url": "https://www.stormchecker.org", "version": "2.0.0",
+			"command": "storm-conv --prism toy.prism --prop toy.props --constants N=3 --tojani new.jani",
+			"inputs": ["toy.prism", "toy.props"]})
+		self.assertIn("new.jani", [f["name"] for f in r["files"]])
+
+		def failing_run(cmd, cwd=None, **kw):
+			return subprocess.CompletedProcess(cmd, 1, "", "ERROR (PrismParser.cpp:42): Parsing error in line 1.\n")
+		with mock.patch.object(self.s, "converter", return_value="/usr/bin/storm-conv"), \
+				mock.patch.object(self.s.subprocess, "run", side_effect=failing_run), self.assertRaises(ValueError) as e:
+			self.s.convert_prism(self.work, "toy.prism", "", "", "other.jani")
+		self.assertIn("Parsing error", str(e.exception))
 
 	def test_front_warnings(self):
 		m = self.draft()

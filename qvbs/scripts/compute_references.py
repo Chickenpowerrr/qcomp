@@ -342,11 +342,35 @@ def agree(entry, other, objective_directions=None):
 
 
 def short(value):
+	"""A value for the log and the report. An exact rational is shown as a decimal only if that is exact and short,
+	else as the fraction (if short) and an approximation: 43039994950/3486784401 is not '12.34375 (exact)'."""
 	if isinstance(value, dict) and "points" in value:
 		return "a front of %d points" % len(value["points"])
-	if isinstance(value, dict) and "approx" in value:
-		return "%.10g (exact)" % value["approx"]
+	if isinstance(value, dict) and "num" in value:
+		f = Fraction(int(value["num"]), int(value["den"]))
+		decimal = exact_decimal(f)
+		if decimal is not None:
+			return "%s (exact)" % decimal
+		approx = "≈%.10g" % float(f)
+		return "%s/%s %s" % (f.numerator, f.denominator, approx) if len(value["num"]) + len(value["den"]) <= 30 else "%s (exact rational)" % approx
 	return str(value)
+
+
+def exact_decimal(f, digits=12):
+	"""The fraction as a decimal with at most 'digits' significant digits if that is exact, else None."""
+	d, twos, fives = f.denominator, 0, 0
+	while d % 2 == 0:
+		d, twos = d // 2, twos + 1
+	while d % 5 == 0:
+		d, fives = d // 5, fives + 1
+	if d != 1:
+		return None
+	places = max(twos, fives)
+	text = str(abs(f.numerator) * 10 ** places // f.denominator).rjust(places + 1, "0")
+	if len(text.lstrip("0")) > digits:
+		return None
+	text = (text[:-places] + "." + text[-places:]).rstrip("0").rstrip(".") if places else text
+	return ("-" if f < 0 else "") + text
 
 
 def storm_options(args, multi):
@@ -367,12 +391,18 @@ def system_info():
 	if p is None or p.returncode != 0:
 		raise RuntimeError("cannot read the system in %s: %s" % (IMAGE, p and p.stderr.strip()))
 	cpu, sockets, mem, os_name, kernel = p.stdout.strip().split("\n")[:5]
-	cpu = re.sub(r"\((R|TM)\)|\bCPU\b|@.*|\d+-Core Processor|\bProcessor\b", "", cpu.split(":", 1)[1])
-	cpu = " ".join(cpu.split())
+	cpu = cpu_name(cpu.split(":", 1)[1])
 	if int(sockets or 0) > 1:
 		cpu = "%sx %s" % (sockets, cpu)
 	return {"cpu": cpu, "ram": round(int(mem.split()[1]) / 2 ** 20), "os": "%s (Docker image %s) on Linux %s" % (
 		os_name, IMAGE, kernel)}
+
+
+def cpu_name(raw):
+	"""A CPU's name in /proc/cpuinfo as cpu-data.json names it: without trademark signs, frequency, "CPU", "Processor",
+	the number of cores and Intel's generation ("13th Gen Intel(R) Core(TM) i7-13700H" is "Intel Core i7-13700H")."""
+	cpu = re.sub(r"\((R|TM)\)|\bCPU\b|@.*|\d+-Core Processor|\bProcessor\b|\b\d+(st|nd|rd|th) Gen\b", "", raw)
+	return " ".join(cpu.split())
 
 
 def default_submitter():

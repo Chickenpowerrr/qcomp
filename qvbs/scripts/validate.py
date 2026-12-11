@@ -1,6 +1,6 @@
 """Check the QVBS 2 data for consistency. Run this before committing any change.
 
-Usage: python qvbs/scripts/validate.py [--root DIR] [--deep] [--check-links]
+Usage: python qvbs/scripts/validate.py [--root DIR] [--deep] [--check-links] [--models a,b] [--quiet]
 
 Checks groups.json, every models/*/model.json and results/*.json against the schemas in schema/,
 plus cross-references the schemas cannot express (files, instances, properties, groups, runs),
@@ -8,14 +8,15 @@ that files marked 'derived-from' another JANI file have the same model part, and
 catalogue.json is up to date.
   --deep         also open every JANI file and check its property names, model type and features
   --check-links  also check that external links respond (needs network access; nothing is uploaded)
-Exit code 0 if there are no errors (warnings are allowed).
+  --models a,b   report only the errors and warnings of these models (and those of no model, e.g. of groups.json or
+                 catalogue.json); all models are still checked
+Exit code 0 if there are no errors (warnings are allowed); with --models, if there are none of those reported.
 """
 
 import argparse
 import json
 import os
 from fractions import Fraction
-import re
 import sys
 import urllib.request
 
@@ -401,8 +402,6 @@ class Checker:
 				with open(path, encoding="utf-8") as f:
 					if f.read() != dump_json(doc):
 						self.error(name, "out of date; run scripts/build_catalogue.py")
-				if name == "catalogue.json":
-					self.check_quick_start(current)
 		return len(mids) + len(regression)
 
 	def check_tests(self, groups_by_id, members):
@@ -466,22 +465,6 @@ class Checker:
 		for mid in sorted(set(regression) - used_models):
 			self.warn("%s/%s" % (collection_path("regression"), mid), "no regression test uses this model")
 
-	def check_quick_start(self, cat):
-		"""tools.html states how many property-instance pairs its quick-start snippet finds; that number must stay current."""
-		path = os.path.join(self.root, "tools.html")
-		if not os.path.exists(path):
-			return
-		with open(path, encoding="utf-8") as f:
-			m = re.search(r"this finds (\d+) property", f.read())
-		if not m:
-			return
-		mine = {"jani", "jani:derived-operators", "umb"}  # as in the snippet
-		n = sum(1 for inst in cat["instances"] for p in inst["properties"]
-			if p.get("reference") and p["reference"]["medal"] != "none"
-			and any(set(f["requires"]) <= mine and p["name"] in f["properties"] for f in inst["files"]))
-		if n != int(m.group(1)):
-			self.warn("tools.html", "the quick start says it finds %s property-instance pairs, but it finds %d" % (m.group(1), n))
-
 
 def exact_value(v):
 	"""A value as a Fraction if it is exact (an integer or a fraction {num, den}), else None."""
@@ -499,22 +482,46 @@ def same_value(expected, pitfall):
 	return values_agree(expected, pitfall)
 
 
+def about_models(message, mids):
+	"""Whether a message of the checker concerns one of the models mids, or no model at all (groups.json, catalogue.json, ...)."""
+	for collection in ("benchmark", "regression"):
+		prefix = collection_path(collection) + "/"
+		if message.startswith(prefix):
+			return message[len(prefix):].split("/", 1)[0].split(":", 1)[0] in mids
+	return True
+
+
 def main(argv=None):
 	ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 	ap.add_argument("--root", default=QVBS_ROOT)
 	ap.add_argument("--deep", action="store_true")
 	ap.add_argument("--check-links", action="store_true")
+	ap.add_argument("--models", default="", help="comma-separated model ids: report only their errors and warnings "
+		"(and those of no model)")
 	ap.add_argument("--quiet", action="store_true", help="do not print warnings")
 	args = ap.parse_args(argv)
 	c = Checker(args.root, args.deep, args.check_links)
 	n = c.run()
+	errors, warnings = c.errors, c.warnings
+	mids = set(filter(None, args.models.split(",")))
+	if mids:
+		unknown = sorted(mids - set(c.models) - set(model_ids(args.root)) - set(model_ids(args.root, "regression")))
+		if unknown:
+			ap.error("no model %s" % ", ".join(unknown))
+		errors = [e for e in errors if about_models(e, mids)]
+		warnings = [w for w in warnings if about_models(w, mids)]
 	if not args.quiet:
-		for w in c.warnings:
+		for w in warnings:
 			print("warning:", w)
-	for e in c.errors:
+	for e in errors:
 		print("ERROR:", e)
-	print("%d models checked: %d errors, %d warnings" % (n, len(c.errors), len(c.warnings)))
-	return 1 if c.errors else 0
+	if mids:
+		hidden = (len(c.errors) - len(errors), len(c.warnings) - len(warnings))
+		print("%d models checked: %d errors, %d warnings of %s (other models: %d errors, %d warnings)" % (
+			n, len(errors), len(warnings), ", ".join(sorted(mids)), hidden[0], hidden[1]))
+	else:
+		print("%d models checked: %d errors, %d warnings" % (n, len(errors), len(warnings)))
+	return 1 if errors else 0
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@ new-groups.json with the groups the contributor proposes (families, suites, ...)
 one model (the folder ".", as in the first version of the helper). Nothing is sent anywhere: the helper only reads and
 writes DIR, runs the QVBS scripts on a private staging copy, and offers the result as a .zip.
 
-Steps (one page each in qvbs/submit/): 1 files, 2 metadata, 3 parameters and instances, 4 properties (filled in from the
+Steps (one page each in qvbs/submit/): 1 files (with storm-conv for PRISM models, in the image), 2 metadata, 3 parameters and instances, 4 properties (filled in from the
 JANI files), 5 checks (build_catalogue.py and validate.py --deep on the staging copy), 6 characteristics and 7 reference
 results (compute_characteristics.py and compute_references.py; need Storm, i.e. the image), 8 preview (the website over the
 staging copy) and 9 export.
@@ -285,7 +285,67 @@ def analyse(work):
 		stem, ext = os.path.splitext(name)
 		out["others"].append({"file": name, "language": ORIGINAL_LANGUAGES.get(ext.lower()),
 			"original-of": stems.get(stem) or (next(iter(stems.values())) if len(stems) == 1 else None)})
+	out["files"] = work.files()  # the folder as it is now, also with files copied into it outside the helper
 	return out
+
+
+# ---------------------------------------------------------------- converting PRISM to JANI
+
+CONSTANTS = re.compile(r"^[A-Za-z_]\w*=[^,=\s]+(,[A-Za-z_]\w*=[^,=\s]+)*$")
+CONVERT_TIMEOUT = 600
+
+
+def converter():
+	"""The path of storm-conv, or None (it is in the helper's image)."""
+	return shutil.which("storm-conv")
+
+
+def conversion_command(model, props, constants, output):
+	"""storm-conv's command line (a list) for a PRISM model, an optional property file and constants, writing output."""
+	cmd = ["storm-conv", "--prism", model]
+	if props:
+		cmd += ["--prop", props]
+	if constants:
+		cmd += ["--constants", constants]
+	return cmd + ["--tojani", output]
+
+
+def convert_prism(work, model, props="", constants="", output=""):
+	"""Run storm-conv in the model folder: the PRISM file model (with the property file props and the constants, e.g.
+	"N=3,K=2") becomes the JANI file output. Returns the conversion record for model.json and the folder's files."""
+	for name in [model, output] + ([props] if props else []):
+		work.file_path(name)  # ValueError for names that are not plain file names
+	if not output.endswith(".jani"):
+		raise ValueError("the JANI file's name must end with .jani")
+	if output in (model, props):
+		raise ValueError("the JANI file must not overwrite the PRISM files")
+	for name in [model] + ([props] if props else []):
+		if not os.path.isfile(work.file_path(name)):
+			raise ValueError("there is no file %s in the model folder" % name)
+	constants = (constants or "").replace(" ", "")
+	if constants and not CONSTANTS.match(constants):
+		raise ValueError("constants must look like N=3,K=2")
+	exe = converter()
+	if exe is None:
+		raise ValueError("storm-conv is not available here: start the helper with its Docker image (qvbs/submit/Dockerfile)")
+	cmd = conversion_command(model, props, constants, output)
+	try:
+		p = subprocess.run([exe] + cmd[1:], cwd=work.path, capture_output=True, text=True, timeout=CONVERT_TIMEOUT)
+	except subprocess.TimeoutExpired:
+		raise ValueError("storm-conv did not finish within %d s" % CONVERT_TIMEOUT)
+	log = (p.stdout + p.stderr).strip()
+	fatal = [line for line in log.splitlines() if "ERROR" in line or "terminate" in line]
+	if p.returncode != 0 or fatal or not os.path.isfile(work.file_path(output)):
+		raise ValueError("storm-conv failed: %s" % ((fatal or log.splitlines() or ["exit code %d" % p.returncode])[-1].strip()[:500]))
+	v = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=60)
+	version = re.search(r"(\d+\.\d+\.\d+[^\s,]*(?: \(dev\))?)", v.stdout)
+	record = {"tool": "Storm-conv", "url": "https://www.stormchecker.org", "command": " ".join(cmd),
+		"inputs": [model] + ([props] if props else [])}
+	if version:
+		record["version"] = version.group(1)
+	if STORM_DIRECT and os.environ.get("QVBS_IMAGE"):
+		record["environment"] = "Docker image " + os.environ["QVBS_IMAGE"]
+	return {"conversion": record, "log": log[-4000:], "files": work.files()}
 
 
 # ---------------------------------------------------------------- staging and checks
@@ -378,11 +438,13 @@ def _check(space, stage, folder):
 		else:
 			others[e.split("/")[1]] = others.get(e.split("/")[1], 0) + 1
 	for w in c.warnings:
-		if "not in cpu-data.json" in w or ("has no members" in w and w.split()[-4] not in new_ids):
+		if "has no members" in w and w.split()[-4] not in new_ids:
 			continue
+		if "not in cpu-data.json" in w:  # the maintainers add the contributor's CPU, with its benchmark scores
+			w += " (fine: the maintainers add your CPU to it)"
 		if w.startswith(mine) or not w.startswith("models/"):
 			warnings.append(w.replace(mine, ""))
-	warnings += front_warnings(model)
+	warnings = draft_warnings(model) + warnings + front_warnings(model)
 	listed = referenced_files(model)
 	for f in work.files():
 		if f["name"] not in listed:
@@ -393,6 +455,18 @@ def _check(space, stage, folder):
 		if f != folder:
 			warnings.append("the model in folder %s is not checked yet: it has no valid id, the id of another model, or does not match the schema" % f)
 	return {"errors": errors, "warnings": warnings, "staged": True}
+
+
+def draft_warnings(model):
+	"""What the contributing guide asks for and the schema does not: at least one reference result (a submitted model
+	is tested), and a type for every parameter."""
+	out = []
+	if not any(i.get("reference-results") for i in model.get("instances", [])):
+		out.append("model.json: no reference result yet: a submission needs at least one (step 7)")
+	for p in model.get("parameters", []):
+		if not (p.get("type") or "").strip():
+			out.append("model.json: parameter %s has no type, e.g. positive integer (step 3)" % p.get("name", "?"))
+	return out
 
 
 def front_warnings(model, tol=1e-6):
@@ -609,7 +683,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 			return self.static(os.path.join(QVBS_ROOT, "site"), path[len("/site/"):])
 		if path == "/api/info":
 			return self.reply(200, {"schema": load_schema("model"), "groups": self.space.groups(mark=True),
-				"storm": tools_available(), "work": self.space.path, "folder_warning": self.space.folder_warning(),
+				"storm": tools_available(), "convert": converter() is not None, "work": self.space.path, "folder_warning": self.space.folder_warning(),
 				"models": self.space.models(), "today": datetime.date.today().isoformat()})
 		if path == "/api/draft":
 			work = self.work(query)
@@ -653,6 +727,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
 			return self.reply(200, {"files": work.files()})
 		if path == "/api/analyse":
 			return self.reply(200, analyse(self.work(query)))
+		if path == "/api/convert":
+			b = self.json_body()
+			return self.reply(200, convert_prism(self.work(query), str(b.get("model") or ""), str(b.get("props") or ""),
+				str(b.get("constants") or ""), str(b.get("output") or "")))
 		if path == "/api/check":
 			return self.reply(200, check(self.space, self.stage, self.space.resolve(self.folder(query))))
 		if path == "/api/job":

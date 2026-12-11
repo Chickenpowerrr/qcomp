@@ -17,6 +17,8 @@ const S = {
 	models: [],         // the workspace's models: {folder, id, name}
 	newGroups: [],      // the groups proposed in this workspace (new-groups.json)
 	addingGroup: null,  // the kind for which the "new group" form is open
+	janiTypes: {},      // the JANI types of the open constants, by name, from the last "Fill in from the files"
+	converting: false,  // storm-conv is running
 };
 
 const STEPS = [
@@ -221,9 +223,22 @@ function render() {
 function go(step) {
 	S.step = step;
 	S.note = "";
+	if (step === "check") S.check = null;  // the model may have changed since the last check: check again
 	history.replaceState(null, "", "#" + step);
 	render();
 	window.scrollTo(0, 0);
+	if (step === "files") refreshFiles();
+}
+
+/* Re-list the model folder: files may have been copied into it outside the helper. */
+async function refreshFiles() {
+	if (S.folder === null || !S.model) return;
+	try {
+		const d = await api("GET", `/api/draft${mq()}`);
+		if (JSON.stringify(d.files) === JSON.stringify(S.files)) return;
+		S.files = d.files;
+		if (S.step === "files") render();
+	} catch (e) { /* keep the old list */ }
 }
 
 const VIEWS = {};
@@ -248,8 +263,8 @@ VIEWS.files = () => {
 	const role = name => name.startsWith("results/") ? "reference run" : listed.has(name) ? "model file" : originals.has(name) ? "original" : "not used yet";
 	const rows = S.files.map(f => `<tr><td class="mono">${esc(f.name)}</td><td class="num">${fmtSize(f.size)}</td><td>${role(f.name)}</td>
 		<td>${f.name.startsWith("results/") ? "" : `<button type="button" class="linkbutton" data-delete-file="${esc(f.name)}">Remove</button>`}</td></tr>`).join("");
-	const janiNote = S.files.some(f => f.name.endsWith(".jani")) ? "" :
-		`<p class="note">Tools read JANI or UMB files. If you have a PRISM model, convert it first, e.g. <code>storm-conv --prism model.prism --prop model.props --tojani model.jani</code>, and add the original files as well.</p>`;
+	const janiNote = S.files.some(f => f.name.endsWith(".jani")) || prismFiles().length ? "" :
+		`<p class="note">Tools read JANI or UMB files. If you have a PRISM model, add it with its property file: the helper converts it to JANI.</p>`;
 	const folderNote = S.info.folder_warning ? `<p class="note warn">${esc(S.info.folder_warning)}</p>` : "";
 	return `<h1>Files</h1>
 		${folderNote}
@@ -259,6 +274,7 @@ VIEWS.files = () => {
 			<label for="upload">Choose files</label> or drop them here.
 		</div>
 		${janiNote}
+		${convertForm()}
 		${rows ? `<table class="submit-table"><thead><tr><th>File</th><th class="num">Size</th><th>Role</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="muted">No files yet.</p>`}
 		<p><button type="button" class="primary" data-action="analyse">Fill in from the files</button>
 		<span class="help">Reads the JANI files (model type, required JANI features, open constants as parameters, properties with their types) and adds the UMB files, with the JANI file they were exported from and the parameter values in their names. Only adds what is missing; nothing you entered is changed.</span></p>
@@ -303,6 +319,66 @@ function filesTable() {
 	}).join("");
 	const langs = S.info.groups.groups.filter(g => g.kind === "language").map(g => g.name);
 	return `<h2>Model files in model.json</h2><datalist id="lang-list">${langs.map(l => `<option value="${esc(l)}">`).join("")}</datalist>${cards}`;
+}
+
+const PRISM_MODEL = /\.(prism|pm|nm|sm)$/i, PRISM_PROPS = /\.(props|pctl|prctl|csl)$/i;
+const prismFiles = () => S.files.map(f => f.name).filter(n => PRISM_MODEL.test(n));
+
+/* The "Convert PRISM to JANI" form: storm-conv in the model folder (only in the helper's image). */
+function convertForm() {
+	const models = prismFiles();
+	if (!models.length) return "";
+	const props = S.files.map(f => f.name).filter(n => PRISM_PROPS.test(n));
+	const stem = models[0].replace(PRISM_MODEL, "");
+	const out = `${S.model.id || stem}.jani`;
+	const cmd = `storm-conv --prism ${models[0]}${props.length ? ` --prop ${props[0]}` : ""} --tojani ${out}`;
+	if (!S.info.convert) return `<p class="note">Tools read JANI or UMB files: convert the PRISM model with
+		<code>${esc(cmd)}</code> and add the JANI file here, or start the helper with its Docker image, which converts it for you.</p>`;
+	const sel = (id, list, empty) => `<select id="${id}">${empty ? `<option value="">${empty}</option>` : ""}${list.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("")}</select>`;
+	return `<fieldset class="filecard"><legend>Convert PRISM to JANI</legend>
+		<p class="help">Tools read JANI or UMB files. This runs Storm-conv (<code>storm-conv --prism … --prop … --tojani …</code>) in the model folder and records the PRISM files as the JANI file's originals, and the command as how it was made.</p>
+		<div class="grid2">
+			<div class="field"><label for="cv-model">PRISM model</label>${sel("cv-model", models)}</div>
+			<div class="field"><label for="cv-props">Property file</label>${sel("cv-props", props, props.length ? "" : "none")}</div>
+			<div class="field"><label for="cv-consts">Constants</label><input id="cv-consts" placeholder="e.g. N=3,K=2">
+				<div class="help">Only for values to hard-code in the JANI file (file parameters); leave the others open.</div></div>
+			<div class="field"><label for="cv-out">JANI file</label><input id="cv-out" value="${esc(out)}" data-pattern="^[A-Za-z0-9][A-Za-z0-9_.+-]*\\.jani$">
+				<div class="help">Named after the model id; with hard-coded values <code>&lt;id&gt;.&lt;value&gt;-&lt;value&gt;….jani</code>.</div></div>
+		</div>
+		<p><button type="button" class="primary" data-action="convert"${S.converting ? " disabled" : ""}>${S.converting ? "Converting…" : "Convert PRISM to JANI"}</button></p>
+	</fieldset>`;
+}
+
+/* Run storm-conv, then fill in from the files and record the originals and the conversion of the new JANI file. */
+async function convert() {
+	const body = { model: $("#cv-model").value, props: $("#cv-props").value, constants: $("#cv-consts").value.trim(), output: $("#cv-out").value.trim() };
+	S.converting = true;
+	render();
+	let d;
+	try {
+		await flushSave();
+		d = await api("POST", `/api/convert${mq()}`, body);
+	} catch (e) {
+		S.converting = false;
+		S.note = `<span class="bad">${esc(e.message)}</span>`;
+		return render();
+	}
+	S.converting = false;
+	S.files = d.files;
+	await analyse(false);
+	const f = S.model.files.find(g => g.file === body.output);
+	if (f) {
+		f.original = { language: "PRISM", files: d.conversion.inputs.slice() };
+		f.conversion = d.conversion;
+		if (body.constants) {
+			const vals = Object.fromEntries(body.constants.split(",").map(kv => kv.split("=")).map(([k, v]) => [k, parseValue(v)]));
+			const known = Object.fromEntries(Object.entries(vals).filter(([k]) => S.model.parameters.some(p => p.name === k)));
+			if (Object.keys(known).length) f["file-parameter-values"] = known;
+		}
+		save();
+	}
+	S.note = `Converted ${esc(body.model)} to ${esc(body.output)} and filled in from the files. ${S.note}`;
+	render();
 }
 
 /* A conversion record for a file, from its original files or the file it was derived from. Only fills empty fields. */
@@ -403,7 +479,7 @@ VIEWS.instances = () => {
 	const params = S.model.parameters;
 	const prow = (p, i) => `<tr><td>${field(`parameters.${i}.name`, { bare: true })}</td>
 		<td>${field(`parameters.${i}.kind`, { type: "select", options: topProp("parameters").items.properties.kind.enum, bare: true })}</td>
-		<td>${field(`parameters.${i}.type`, { bare: true, placeholder: "e.g. positive integer" })}</td>
+		<td>${field(`parameters.${i}.type`, { bare: true, placeholder: S.janiTypes[p.name] && S.janiTypes[p.name] !== "Boolean" ? `e.g. positive ${S.janiTypes[p.name]}` : "e.g. positive integer" })}</td>
 		<td>${field(`parameters.${i}.description`, { bare: true })}</td>
 		<td><button type="button" class="linkbutton" data-remove="parameters.${i}">Remove</button></td></tr>`;
 	const vparams = valued();
@@ -422,7 +498,7 @@ VIEWS.instances = () => {
 		</tbody></table>` : "";
 	return `<h1>Parameters and instances</h1>
 		<h2>Parameters</h2>
-		<p class="help">${esc(topProp("parameters").items.properties.kind.description)}</p>
+		<p class="help">${esc(topProp("parameters").items.properties.kind.description)} The type says which values make sense, in words: e.g. <em>positive integer</em>, <em>non-negative integer</em>, <em>probability</em>, <em>Boolean</em> or <em>in {30, 360}</em>; not just the JANI type.</p>
 		<table class="submit-table"><thead><tr><th>Name</th><th>Kind</th><th>Type</th><th>Description</th><th></th></tr></thead><tbody>${params.map(prow).join("")}</tbody></table>
 		<p><button type="button" class="linkbutton" data-add="parameters">Add a parameter</button></p>
 		${fpTable}
@@ -453,8 +529,10 @@ VIEWS.check = () => {
 	const c = S.check;
 	const list = (items, cls) => items.length ? `<ul class="${cls}">${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
 	const body = !c ? `<p class="status">Checking…</p>`
-		: `${c.errors.length ? `<p class="bad">${c.errors.length} error(s): these must be fixed before submitting.</p>` : `<p class="good">No errors: the model is valid${c.warnings.length ? ", see the warnings below" : ""}.</p>`}
-		${list(c.errors, "errors")}${list(c.warnings, "warnings")}`;
+		: `${c.errors.length ? `<p class="bad">${c.errors.length} error(s): these must be fixed before submitting.</p>` : `<p class="good">No errors.</p>`}
+		${list(c.errors, "errors")}
+		${c.warnings.length ? `<p class="note warn">${c.warnings.length} warning(s): not every warning needs a change, but read each one: most point to something missing or to a mistake.</p>` : c.errors.length ? "" : `<p class="good">No warnings.</p>`}
+		${list(c.warnings, "warnings")}`;
 	const bounds = S.info.storm ? `<h2>Out-of-bounds updates</h2>
 		<p class="help">Builds each instance with Storm's strict checks (<code>check_bounds.py</code>), which find updates that leave a variable's range and probabilities that do not sum to 1.</p>
 		${jobForm("bounds", 300, "4g")}${jobLog("bounds")}` : "";
@@ -602,6 +680,7 @@ VIEWS.export = () => {
 	return `<h1>Export</h1>
 		<p>The export is a .zip with <code>model.json</code> and every file it names, under <code>qvbs/models/${esc(S.model.id || "…")}/</code>${used.length ? `, and <code>qvbs/groups.json</code> with the new groups the model uses (${used.map(g => `<code>${esc(g.id)}</code>`).join(", ")})` : ""}. Files in the folder that <code>model.json</code> does not name are left out.</p>
 		${ok ? "" : `<p class="note">The last check found errors (or has not run yet): fix them first (step 5).</p>`}
+		${S.model.instances.some(i => (i["reference-results"] || []).length) ? "" : `<p class="note warn">The model has no reference result yet. A submission needs at least one: compute them in step 7, or add values you obtained otherwise.</p>`}
 		<p><a class="button primary" href="/api/export.zip${mq()}" download>Download this model</a>
 		${named.length > 1 ? ` <a class="button" href="/api/export.zip" download>Download all ${named.length} models</a> <span class="help">Check each model first (select it on the left).</span>` : ""}</p>
 		<h2>Submitting</h2>
@@ -623,8 +702,9 @@ VIEWS.json = () => `<h1>model.json</h1>
 // ------------------------------------------------------------ actions
 
 /* Merge what the JANI files say into the draft, adding only what is missing. */
-async function analyse() {
+async function analyse(show = true) {
 	const a = await api("POST", `/api/analyse${mq()}`);
+	if (a.files) S.files = a.files;
 	const m = S.model, added = [];
 	const errors = a.jani.filter(j => j.error).map(j => `${j.file}: ${j.error}`);
 	for (const j of a.jani.filter(j => !j.error)) {
@@ -636,8 +716,10 @@ async function analyse() {
 			m.files.push(f);
 			added.push(`file ${j.file}`);
 		}
+		for (const c of j.constants) S.janiTypes[c.name] = c.type;
 		for (const c of j.constants) if (!m.parameters.some(p => p.name === c.name)) {
-			m.parameters.push({ name: c.name, kind: "open", type: c.type, description: "" });
+			// the type is left to the contributor (e.g. "positive integer", not the JANI type "integer"), except Boolean
+			m.parameters.push({ name: c.name, kind: "open", type: c.type === "Boolean" ? "Boolean" : "", description: "" });
 			added.push(`parameter ${c.name}`);
 		}
 		for (const p of j.properties) if (!m.properties.some(q => q.name === p.name)) {
@@ -657,8 +739,8 @@ async function analyse() {
 	}
 	save();
 	S.note = (added.length ? `Added: ${esc(added.join(", "))}.` : "Nothing new found in the files.") + (errors.length ? ` <span class="bad">${esc(errors.join("; "))}</span>` : "") +
-		(added.some(a => a.startsWith("parameter") || a.startsWith("property")) ? " Describe the parameters (step 3) and properties (step 4)." : "");
-	render();
+		(added.some(a => a.startsWith("parameter") || a.startsWith("property")) ? " Describe the parameters and their types (step 3) and the properties (step 4)." : "");
+	if (show) render();
 }
 
 async function runCheck() {
@@ -707,7 +789,7 @@ async function pollJob() {
 		log.scrollTop = log.scrollHeight;
 	}
 	if (S.job.running) return setTimeout(pollJob, 1000);
-	if (S.job.merged && S.model && S.job.model === S.model.id) await reload();
+	if (S.job.merged && S.model && S.job.model === S.model.id) { await reload(); S.check = null; }
 	render();
 }
 
@@ -984,6 +1066,7 @@ document.addEventListener("click", async e => {
 	}
 	if (action === "add-group") return addGroup();
 	if (action === "cancel-group") { S.addingGroup = null; return render(); }
+	if (action === "convert") return convert().catch(err => { S.converting = false; S.note = `<span class="bad">${esc(err.message)}</span>`; render(); });
 	if (action === "analyse") return analyse().catch(err => { S.note = `<span class="bad">${esc(err.message)}</span>`; render(); });
 	if (action === "check") return runCheck();
 	if (action === "instances-from-files") { S.note = instancesFromFiles(); save(); return render(); }
@@ -1009,6 +1092,9 @@ document.addEventListener("drop", e => {
 	z.classList.remove("over");
 	upload([...e.dataTransfer.files]);
 });
+
+// files copied into the model folder while the page was in the background
+window.addEventListener("focus", () => { if (S.step === "files") refreshFiles(); });
 
 async function init() {
 	try {
