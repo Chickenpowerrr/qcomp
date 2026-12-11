@@ -1397,6 +1397,108 @@ class SubmitHelperTest(unittest.TestCase):
 
 
 @unittest.skipUnless(os.path.isdir(os.path.join(QVBS_ROOT, "models")), "no migrated data")
+class SubmitCloneTest(unittest.TestCase):
+	"""submit_server.py started in the top folder of a clone (clone mode): models go into qvbs/models/<id>, the model list
+	and groups.json of the clone, and nothing else is touched."""
+
+	def setUp(self):
+		import submit_server
+		self.s = submit_server
+		self.tmp = tempfile.mkdtemp()
+		self.clone = os.path.join(self.tmp, "qcomp")
+		self.qvbs = os.path.join(self.clone, "qvbs")
+		shutil.copytree(FIXTURES, self.qvbs)
+		refresh(self.qvbs)
+		write_json(os.path.join(self.qvbs, "groups.json"), load_json(os.path.join(self.qvbs, "groups.json")))  # as in the repository
+		os.makedirs(os.path.join(self.clone, ".git", "info"))
+		self.space = submit_server.Workspace(self.clone)
+
+	def tearDown(self):
+		shutil.rmtree(self.tmp)
+
+	def draft(self, mid="toy-submit"):
+		return {"qvbs-schema": "model/2", "id": mid, "name": "Toy", "formalism": "mdp", "version": 1, "date": "2026-12-11",
+			"authors": [{"name": "A. Author"}], "submitter": {"name": "A. Author"}, "description": "A toy with parameter `p´.",
+			"groups": ["family:toy"], "license": "CC-BY-4.0",
+			"parameters": [{"name": "p", "kind": "open", "type": "probability", "description": "Success probability"}],
+			"properties": [{"name": "goal", "type": "prob-reach", "description": "Goal."}],
+			"files": [{"file": "toy.jani", "format": "jani", "requires": ["jani"], "properties": ["goal"]}],
+			"instances": [{"id": mid + ".0.5", "parameters": {"p": 0.5}, "files": ["toy.jani"],
+				"reference-results": [{"property": "goal", "value": 0.5, "method": "claimed"}]}]}
+
+	def add_model(self, mid="toy-submit"):
+		self.space.new_model(mid)
+		folder = os.path.join(self.qvbs, "models", mid)
+		shutil.copyfile(os.path.join(FIXTURES, "models", "toy", "toy.jani"), os.path.join(folder, "toy.jani"))
+		self.space.work(mid).save_draft(self.draft(mid))
+		return folder
+
+	def test_mode_and_new_model(self):
+		self.assertEqual((self.space.mode(), self.space.folder_warning()), ("clone", ""))
+		self.assertEqual(self.space.folders(), [])  # the models already in the clone are not the helper's
+		folder = self.add_model()
+		self.assertTrue(os.path.isfile(os.path.join(folder, "model.json")))
+		self.assertEqual(load_json(os.path.join(self.qvbs, "models", "index.json")), ["explicit-toy", "toy", "toy-submit"])
+		self.assertEqual(load_json(os.path.join(self.qvbs, ".submit-helper.json"))["models"], ["toy-submit"])
+		self.assertEqual([m["folder"] for m in self.space.models()], ["toy-submit"])
+		with self.assertRaises(ValueError):
+			self.space.new_model("toy")  # a model of the benchmark set
+		with self.assertRaises(ValueError):  # the id is the folder's name
+			self.space.check_id("toy-submit", self.draft("renamed"))
+
+	def test_check_writes_a_model_ready_to_commit(self):
+		folder = self.add_model()
+		result = self.s.check(self.space, self.s.Stage(), "toy-submit")
+		self.assertEqual(result["errors"], [])
+		m = load_json(os.path.join(folder, "model.json"))
+		self.assertEqual(m["file-sizes"], {"toy.jani": update_derived.published_size(os.path.join(folder, "toy.jani"))})
+		self.assertIn("shape", m["properties"][0])
+		# The form's next autosave, without the derived fields or with old ones, keeps those of the check.
+		self.space.work("toy-submit").save_draft(dict(self.draft(), **{"file-sizes": {"toy.jani": 1}}))
+		self.assertEqual(load_json(os.path.join(folder, "model.json"))["file-sizes"], m["file-sizes"])
+		self.assertEqual(load_json(os.path.join(folder, "model.json"))["properties"][0]["shape"], m["properties"][0]["shape"])
+		c = validate.Checker(self.qvbs, deep=True, check_links=False)  # the clone as the maintainers check it
+		c.run()
+		self.assertEqual(c.errors, [])
+
+	def test_new_groups_go_into_groups_json(self):
+		path = os.path.join(self.qvbs, "groups.json")
+		with open(path, "rb") as f:
+			before = f.read()
+		self.space.save_new_groups([{"id": "family:toys", "kind": "family", "name": "Toys"}])
+		ids = [g["id"] for g in load_json(path)["groups"]]
+		self.assertEqual(ids, ["family:toy", "family:toys", "suite:fixtures", "suite:fixtures-explicit"])
+		self.assertEqual(self.space.new_groups(), [{"id": "family:toys", "kind": "family", "name": "Toys"}])
+		self.assertEqual([g["id"] for g in self.space.groups()["groups"]], ids)
+		self.space.save_new_groups([])
+		with open(path, "rb") as f:
+			self.assertEqual(f.read(), before)
+
+	def test_sparse_clone(self):
+		os.remove(os.path.join(self.qvbs, "models", "index.json"))  # a sparse clone without any model folder
+		with self.assertRaises(ValueError) as e:
+			self.space.new_model("toy-submit")
+		self.assertIn("git sparse-checkout add qvbs/models/toy-submit", str(e.exception))
+		write_json(os.path.join(self.qvbs, "models", "index.json"), ["explicit-toy", "toy"])
+		with open(os.path.join(self.clone, ".git", "info", "sparse-checkout"), "w") as f:
+			f.write("/*\n!/*/\n/qvbs/\n!/qvbs/*/\n/qvbs/models/\n!/qvbs/models/*/\n/qvbs/models/other/\n")
+		self.add_model()
+		self.assertTrue(self.space.models()[0]["outside_sparse"])
+		with open(os.path.join(self.clone, ".git", "info", "sparse-checkout"), "a") as f:
+			f.write("/qvbs/models/toy-submit/\n")
+		self.assertFalse(self.space.models()[0]["outside_sparse"])
+
+	def test_wrong_folders(self):
+		self.assertIn("one folder up", self.s.Workspace(self.qvbs).folder_warning())
+		self.assertEqual(self.s.Workspace(self.qvbs).folders(), [])
+		other = os.path.join(self.tmp, "other-repo")
+		os.makedirs(os.path.join(other, ".git"))
+		self.assertIn("top folder", self.s.Workspace(other).folder_warning())  # another repository
+		self.assertEqual(self.s.Workspace(other).folders(), [])
+		empty = os.path.join(self.tmp, "empty")
+		self.assertEqual((self.s.Workspace(empty).mode(), self.s.Workspace(empty).folder_warning()), ("folder", ""))
+
+
 class RealDataTest(unittest.TestCase):
 	def test_benchmark_set_is_valid(self):
 		c = validate.Checker(QVBS_ROOT, deep=False, check_links=False)

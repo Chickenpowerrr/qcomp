@@ -35,6 +35,8 @@ const defs = () => S.info.schema.$defs;
 const topProp = name => S.info.schema.properties[name] || {};
 const mq = (sep = "?") => S.folder === null ? "" : `${sep}model=${encodeURIComponent(S.folder)}`;
 const folderLabel = f => f === "." ? "(this folder)" : f;
+const cloneMode = () => S.info && S.info.mode === "clone";  // started in the top folder of a clone (submit_server.Workspace)
+const stepLabel = (k, label) => k === "export" && cloneMode() ? "9. Submit" : label;
 const fmtSize = n => n < 1024 ? `${n} B` : n < 2 ** 20 ? `${(n / 1024).toFixed(1)} kB` : `${(n / 2 ** 20).toFixed(1)} MB`;
 
 async function api(method, path, body, raw = false) {
@@ -181,7 +183,7 @@ function field(path, opts = {}) {
 	if (opts.type === "textarea") input = `<textarea ${attrs} rows="${opts.rows || 4}">${esc(v)}</textarea>`;
 	else if (opts.type === "select") input = `<select ${attrs}><option value="">—</option>${opts.options.map(o => `<option value="${esc(o)}"${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
 	else if (opts.type === "list") input = `<input ${attrs} value="${esc((v || []).join(", "))}" placeholder="${esc(opts.placeholder || "")}">`;
-	else input = `<input ${attrs} value="${esc(v)}" placeholder="${esc(opts.placeholder || "")}"${opts.type === "int" ? ' inputmode="numeric"' : ""}${opts.list ? ` list="${opts.list}"` : ""}>`;
+	else input = `<input ${attrs} value="${esc(v)}" placeholder="${esc(opts.placeholder || "")}"${opts.type === "int" ? ' inputmode="numeric"' : ""}${opts.list ? ` list="${opts.list}"` : ""}${opts.readonly ? " readonly" : ""}>`;
 	const label = opts.label ? `<label for="${id}">${esc(opts.label)}${opts.required ? " *" : ""}</label>` : "";
 	const help = opts.help ? `<div class="help">${esc(opts.help)}</div>` : "";
 	return opts.bare ? input : `<div class="field">${label}${input}${help}</div>`;
@@ -206,7 +208,7 @@ function renderNav() {
 	const models = S.models.map(m => `<button type="button" data-model="${esc(m.folder)}"${m.folder === S.folder && S.step !== "newmodel" ? ' aria-current="true"' : ""}>
 		<span class="mono">${esc(m.id || folderLabel(m.folder))}</span></button>`).join("");
 	const steps = S.model ? `<div class="nav-title">Steps for <span class="mono">${esc(S.model.id || folderLabel(S.folder))}</span></div>` + STEPS.map(([k, label]) =>
-		`<button type="button" data-step="${k}"${k === S.step ? ' aria-current="step"' : ""}>${esc(label)}</button>`).join("") : "";
+		`<button type="button" data-step="${k}"${k === S.step ? ' aria-current="step"' : ""}>${esc(stepLabel(k, label))}</button>`).join("") : "";
 	$("#steps").innerHTML = `<div class="nav-title">Models</div>${models}
 		<button type="button" class="add" data-step="newmodel"${S.step === "newmodel" ? ' aria-current="step"' : ""}>+ New model</button>${steps}`;
 }
@@ -248,13 +250,18 @@ VIEWS.newmodel = () => {
 	const copy = S.models.length ? `<div class="field"><label for="nm-copy">Start from</label><select id="nm-copy">
 		<option value="">an empty model</option>${S.models.map(m => `<option value="${esc(m.folder)}"${m.folder === S.folder ? " selected" : ""}>a copy of the details of ${esc(m.id || folderLabel(m.folder))}</option>`).join("")}</select>
 		<div class="help">Copies the people, licence, source, references and groups, which models of one contribution (e.g. from one suite) usually share. Files, parameters, properties and instances are not copied.</div></div>` : "";
-	return `<h1>${S.models.length ? "New model" : "Add a model"}</h1>${warn}
-		<p>Each model gets a folder of its own in <code>${esc(S.info.work)}</code>, named after its id. To submit several models at once, e.g. the models of one suite, add them here one by one and switch between them on the left:
-			new groups (a family, a suite, …) are shared between them, the checks see all of them, and the export can contain all of them.</p>
+	const where = cloneMode()
+		? `Each model gets the folder <code>qvbs/models/&lt;id&gt;</code> of your clone, and its id is added to <code>qvbs/models/index.json</code>; new groups go into <code>qvbs/groups.json</code>.`
+		: `Each model gets a folder of its own in <code>${esc(S.info.work)}</code>, named after its id.`;
+	const sparse = S.info.index_missing ? `<p class="note warn">Your clone has no <code>qvbs/models/index.json</code>: it is a sparse clone without a model folder.
+		In the top folder of the clone, run <code>git sparse-checkout add qvbs/models/&lt;id&gt;</code> with the id of your model (this also gets the model list), then reload this page.</p>` : "";
+	return `<h1>${S.models.length ? "New model" : "Add a model"}</h1>${warn}${sparse}
+		<p>${where} To submit several models at once, e.g. the models of one suite, add them here one by one and switch between them on the left:
+			new groups (a family, a suite, …) are shared between them, the checks see all of them, and the ${cloneMode() ? "pull request" : "export"} can contain all of them.</p>
 		<div class="row">${`<div class="field"><label for="nm-id">Model id *</label><input id="nm-id" data-pattern="${esc(defs().identifier.pattern)}" placeholder="e.g. my-protocol">
 			<div class="help">${esc(topProp("id").description)} Lower case, words separated by - or _. It is also the folder's name.</div></div>`}</div>
 		${copy}
-		<p><button type="button" class="primary" data-action="create-model">Create the model</button></p>`;
+		<p><button type="button" class="primary" data-action="create-model"${S.info.index_missing ? " disabled" : ""}>Create the model</button></p>`;
 };
 
 VIEWS.files = () => {
@@ -268,7 +275,7 @@ VIEWS.files = () => {
 	const folderNote = S.info.folder_warning ? `<p class="note warn">${esc(S.info.folder_warning)}</p>` : "";
 	return `<h1>Files</h1>
 		${folderNote}
-		<p>Add the model files (JANI, or UMB for explicit-state models) and the original model (PRISM, Modest, …). They are stored in ${S.info.work === "/work" ? `${S.folder === "." ? "the folder" : `the subfolder <code>${esc(S.folder)}</code> of the folder`} in which you started the helper` : `<code>${esc(S.info.work + (S.folder === "." ? "" : "/" + S.folder))}</code>`}. Only the files named in <code>model.json</code> go into the export; other files in the folder are left out. Name files after the model id; a file with hard-coded parameter values is named <code>&lt;id&gt;.&lt;value&gt;-&lt;value&gt;….jani</code>.</p>
+		<p>Add the model files (JANI, or UMB for explicit-state models) and the original model (PRISM, Modest, …). They are stored in ${cloneMode() ? `<code>qvbs/models/${esc(S.folder)}</code> of your clone` : S.info.work === "/work" ? `${S.folder === "." ? "the folder" : `the subfolder <code>${esc(S.folder)}</code> of the folder`} in which you started the helper` : `<code>${esc(S.info.work + (S.folder === "." ? "" : "/" + S.folder))}</code>`}. ${cloneMode() ? "Submit only the files named in <code>model.json</code>: remove the others before you commit." : "Only the files named in <code>model.json</code> go into the export; other files in the folder are left out."} Name files after the model id; a file with hard-coded parameter values is named <code>&lt;id&gt;.&lt;value&gt;-&lt;value&gt;….jani</code>.</p>
 		<div class="dropzone" id="dropzone">
 			<input type="file" id="upload" multiple>
 			<label for="upload">Choose files</label> or drop them here.
@@ -413,7 +420,9 @@ VIEWS.model = () => {
 	const p = topProp;
 	return `<h1>Model</h1>
 		<div class="grid2">
-			${field("id", { label: "Id", required: true, pattern: defs().identifier.pattern, help: p("id").description + " Lower case, words separated by - or _.", placeholder: "e.g. my-protocol" })}
+			${cloneMode()
+				? field("id", { label: "Id", required: true, readonly: true, help: `The name of the model's folder, qvbs/models/${S.folder}. To use another id, create a new model.` })
+				: field("id", { label: "Id", required: true, pattern: defs().identifier.pattern, help: p("id").description + " Lower case, words separated by - or _.", placeholder: "e.g. my-protocol" })}
 			${field("name", { label: "Name", required: true, help: "Title case, e.g. Bounded Retransmission Protocol." })}
 			${field("formalism", { label: "Model type", required: true, type: "select", options: defs().formalism.enum, help: defs().formalism.description })}
 			${field("license", { label: "Licence", required: true, help: p("license").description + " The benchmark set is distributed under CC-BY 4.0." })}
@@ -673,7 +682,38 @@ VIEWS.preview = () => {
 			: `<p class="note">The preview needs a model without errors (step 5).</p>`}`;
 };
 
-VIEWS.export = () => {
+VIEWS.export = () => cloneMode() ? submitView() : exportView();
+
+/* Clone mode: the model is already in the clone; the contributor commits it and opens a pull request. */
+function submitView() {
+	const ok = S.check && !S.check.errors.length;
+	const ids = S.models.filter(m => m.id).map(m => m.id);
+	const branch = ids.length === 1 ? `add-${ids[0]}` : "add-models";
+	const sparse = S.models.filter(m => m.outside_sparse).map(m => `qvbs/models/${m.folder}`);
+	const paths = ids.map(id => `qvbs/models/${id}`).concat(["qvbs/models/index.json"], S.newGroups.length ? ["qvbs/groups.json"] : []);
+	const cmds = [
+		...(sparse.length ? [`git sparse-checkout add ${sparse.join(" ")}`] : []),
+		`git switch -c ${branch}`,
+		`git add ${paths.join(" ")}`,
+		`git commit -m "Add ${ids.length === 1 ? `the model ${ids[0]}` : `the models ${ids.join(", ")}`}"`,
+		`git push -u origin ${branch}`,
+	];
+	return `<h1>Submit</h1>
+		<p>Your ${ids.length === 1 ? "model is" : `${ids.length} models are`} already in your clone: ${ids.map(id => `<code>qvbs/models/${esc(id)}/</code>`).join(", ")}, listed in <code>qvbs/models/index.json</code>${S.newGroups.length ? `, with the new groups in <code>qvbs/groups.json</code>` : ""}.</p>
+		${ok ? "" : `<p class="note">The last check found errors (or has not run yet): fix them first (step 5). Run the check last: it also fills in the property shapes and file sizes in <code>model.json</code>.</p>`}
+		${S.model.instances.some(i => (i["reference-results"] || []).length) ? "" : `<p class="note warn">The model has no reference result yet. A submission needs at least one: compute them in step 7, or add values you obtained otherwise.</p>`}
+		<h2>Open a pull request</h2>
+		<p>Nothing has been sent anywhere. In the top folder of your clone (in your own terminal, not in the helper), commit in your full name and push to your fork:</p>
+		<pre class="commands">${esc(cmds.join("\n"))}</pre>
+		<p>Then open the pull request on GitHub from the branch <code>${esc(branch)}</code> of your fork. Several models from one source (e.g. a suite) may go into one pull request; otherwise submit one model at a time.</p>
+		<p>Everything in the benchmark set is redistributed under CC-BY 4.0: confirm by email to the maintainers that you have the right to release the models under this licence.</p>
+		<h2>Or email it</h2>
+		<p>Without a pull request, email the .zip to the maintainers, with your full name and the email address of your GitHub account.</p>
+		<p><a class="button" href="/api/export.zip${mq()}" download>Download this model</a></p>`;
+}
+
+/* Folder mode: the model leaves the helper as a .zip. */
+function exportView() {
 	const ok = S.check && !S.check.errors.length;
 	const used = S.newGroups.filter(g => S.model.groups.includes(g.id));
 	const named = S.models.filter(m => m.id);
@@ -686,7 +726,8 @@ VIEWS.export = () => {
 		<h2>Submitting</h2>
 		<p>Nothing has been sent anywhere: submitting is your step, as described in the contributing guide.</p>
 		<ul>
-			<li>Open a pull request on GitHub: unpack the .zip in the root of your clone of the repository, add the model id${named.length > 1 ? "s" : ""} to the sorted list in <code>qvbs/models/index.json</code>, commit in your full name and push; or</li>
+			<li>Open a pull request on GitHub: unpack the .zip in the root of your clone of the repository, add the model id${named.length > 1 ? "s" : ""} to the sorted list in <code>qvbs/models/index.json</code>, commit in your full name and push
+				(started in the top folder of a clone instead of an empty folder, the helper does the unpacking and the list for you); or</li>
 			<li>email the .zip to the maintainers, with your full name and the email address of your GitHub account.</li>
 		</ul>
 		<p>Several models from one source (e.g. a suite) may go into one submission; otherwise submit one model at a time.
@@ -751,6 +792,7 @@ async function runCheck() {
 	try {
 		await flushSave();
 		S.check = await api("POST", `/api/check${mq()}`);
+		if (cloneMode()) await reload();  // the check wrote the property shapes and file sizes into model.json
 	} catch (e) {
 		S.check = { errors: [e.message], warnings: [], staged: false };
 	} finally {

@@ -2,7 +2,8 @@
 # other QVBS scripts plus the scripts, schemas and website, so that the helper runs Storm itself (QVBS_STORM_DIRECT).
 # Build from the repository root (the build context is the qvbs/ folder; qvbs/.dockerignore leaves out the models):
 #   docker build -t qvbs-submit -f qvbs/submit/Dockerfile qvbs
-# Run it in the folder of the new model and open http://localhost:8080 (see submit/README.md):
+# Run it in the top folder of a clone of the repository (or in an empty folder, for an email) and open
+# http://localhost:8080 (see submit/README.md):
 #   docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/work" qvbs-submit
 # The maintainers publish it as ghcr.io/ahartmanns/qvbs-submit with scripts/publish_submit_image.py.
 FROM movesrwth/stormpy:2.0.0

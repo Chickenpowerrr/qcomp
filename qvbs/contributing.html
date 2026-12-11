@@ -61,12 +61,19 @@
 		<p>
 			The helper is a web form that runs on your machine and sends nothing anywhere. You add your model files and fill in the form;
 			it writes <code>model.json</code>, runs the maintainers' checks, computes characteristics and exact reference results with Storm,
-			shows the model page as it will appear here, and exports a <code>.zip</code>. It handles several models at once (e.g. a suite) and lets you propose new groups.
+			and shows the model page as it will appear here. Started in a clone of the repository, it puts the model where it belongs, ready for a pull request.
+			It handles several models at once (e.g. a suite) and lets you propose new groups.
 		</p>
 		<ol>
 			<li><strong>Get it</strong> with <a href="https://docs.docker.com/get-docker/">Docker</a>: <code>docker pull ghcr.io/ahartmanns/qvbs-submit</code> (about 5 GB; run it again to update).
 				Or <a href="#build-helper">build it yourself</a>.</li>
-			<li><strong>Start it</strong> in a new, empty folder, which will hold your work:
+			<li><strong>Clone the repository.</strong> <a href="https://github.com/ahartmanns/qcomp/fork">Fork it</a> on GitHub and make a small clone of your fork, with only your model's folder instead of all models (2.5 GB). Use your model's id for <code>&lt;id&gt;</code>:
+<pre><code>git clone --filter=blob:none --sparse https://github.com/&lt;you&gt;/qcomp.git
+cd qcomp
+git sparse-checkout set qvbs/models/&lt;id&gt;</code></pre>
+				For several models, list all their folders.</li>
+			<li><strong>Start it</strong> from that top folder of the clone (<code>${PWD}</code> is the current folder). These commands start the image you pulled in step 1;
+				if you <a href="#build-helper">built it yourself</a>, write <code>qvbs-submit</code> instead of <code>ghcr.io/ahartmanns/qvbs-submit</code>.
 <pre><code><span class="c"># macOS, Windows PowerShell</span>
 docker run --rm -p 127.0.0.1:8080:8080 -v "${PWD}:/work" ghcr.io/ahartmanns/qvbs-submit
 <span class="c"># Linux (--user makes the files the helper writes yours)</span>
@@ -75,31 +82,41 @@ docker run --rm -p 127.0.0.1:8080:8080 -v "${PWD}:/work" --user "$(id -u):$(id -
 				Then open <a href="http://localhost:8080">http://localhost:8080</a>.</li>
 			<li><strong>Fill in the form</strong>: add the model with its id, then its files, and follow the steps; each field explains itself.
 				A PRISM model with its property file is converted to JANI by the helper's <em>Convert PRISM to JANI</em> button, which also records the conversion; for POMDPs, games and explicit-state models, see <a href="#extensions">special model types</a>.
-				Each model gets a subfolder named after its id. Your work is saved as you go, so you can stop the helper (<kbd>Ctrl</kbd>+<kbd>C</kbd>) and continue later in the same folder.</li>
+				The helper writes the model into <code>qvbs/models/&lt;id&gt;/</code>, adds its id to <code>qvbs/models/index.json</code> and new groups to <code>qvbs/groups.json</code>; it never changes other models.
+				Your work is saved as you go, so you can stop the helper (<kbd>Ctrl</kbd>+<kbd>C</kbd>) and continue later.
+				Its last step, <em>Submit</em>, gives the git commands for your <a href="#submit">pull request</a>.</li>
 		</ol>
 		<details class="fold" id="build-helper">
-			<summary>Building the helper yourself</summary>
-			<p>This gets the newest version and downloads only the scripts and the website (a few MB). Start it as above with <code>qvbs-submit</code> as the image name, in a folder outside the clone so that your work does not end up in it.</p>
-<pre><code>git clone --depth 1 --filter=blob:none --sparse https://github.com/ahartmanns/qcomp.git
-cd qcomp
-git sparse-checkout set qvbs/schema qvbs/scripts qvbs/site qvbs/submit
-docker build -t qvbs-submit -f qvbs/submit/Dockerfile qvbs</code></pre>
-			<p>Without Docker, everything but the Storm computations works with Python 3 in such a clone: <code>python -m pip install -r qvbs/scripts/requirements.txt</code>, then <code>python qvbs/scripts/submit_server.py --work &lt;your folder&gt;</code>. Convert PRISM models with a local Storm (<code>storm-conv --prism model.prism --prop model.props --tojani model.jani</code>); the maintainers then compute characteristics and reference results.</p>
+			<summary>Building the helper yourself, or using it without Git</summary>
+			<p>
+				<strong>Building it</strong> gets the newest version. In the clone of step 2, also check out the scripts and the website (a few MB) and build the image, which is then called <code>qvbs-submit</code>:
+			</p>
+<pre><code>git sparse-checkout set qvbs/models/&lt;id&gt; qvbs/schema qvbs/scripts qvbs/site qvbs/submit
+docker build -t qvbs-submit -f qvbs/submit/Dockerfile qvbs
+docker run --rm -p 127.0.0.1:8080:8080 -v "${PWD}:/work" qvbs-submit</code></pre>
+			<p>On Linux, add <code>--user "$(id -u):$(id -g)"</code> before the image name, as in step 3. To update, pull the newest version (<code>git pull</code>) and build again.</p>
+			<p>
+				<strong>Without Git</strong>, start the helper in a new, empty folder instead of a clone (<code>mkdir my-model</code>, <code>cd my-model</code>, then <code>docker run</code> as above).
+				It then keeps your models in that folder, and its last step exports a <code>.zip</code> to email to the maintainers.
+			</p>
+			<p>Without Docker, everything but the Storm computations works with Python 3 in a clone with the scripts: <code>python -m pip install -r qvbs/scripts/requirements.txt</code>, then <code>python qvbs/scripts/submit_server.py --work .</code> in its top folder. Convert PRISM models with a local Storm (<code>storm-conv --prism model.prism --prop model.props --tojani model.jani</code>); the maintainers then compute characteristics and reference results.</p>
 		</details>
 
 		<h2 id="check">Checking your model</h2>
 		<p>
-			Unpack the helper's <code>.zip</code> in the root of a clone of the repository (or add your files by hand, <a href="#add">see below</a>),
-			and add your model's id to the sorted list in <code>qvbs/models/index.json</code>. With Python 3 (<code>python -m pip install -r qvbs/scripts/requirements.txt</code>), from the repository root:
+			The helper checks your model exactly as the maintainers do (step 5, which also fills in the property shapes and file sizes) and shows its page (step 8): run the check last, after your final change.
+			If you <a href="#add">add a model by hand</a>, check it in a full clone of the repository (a sparse one lacks the other models the checks expect).
+			Add your model's id to the sorted list in <code>qvbs/models/index.json</code>; then, with Python 3 (<code>python -m pip install -r qvbs/scripts/requirements.txt</code>), from the top folder:
 		</p>
-<pre><code>python qvbs/scripts/validate.py --deep      <span class="c"># must report 0 errors</span>
-python -m http.server 8731                  <span class="c"># then open http://localhost:8731/qvbs/#&lt;id&gt;</span></code></pre>
+<pre><code>python qvbs/scripts/update_derived.py --models &lt;id&gt;   <span class="c"># property shapes and file sizes</span>
+python qvbs/scripts/validate.py --deep                 <span class="c"># must report 0 errors</span>
+python -m http.server 8731                             <span class="c"># then open http://localhost:8731/qvbs/#&lt;id&gt;</span></code></pre>
 		<p>Check that your model's page shows everything correctly and that its links work. If the page does not know your model, another program may be using the port: choose another number.</p>
 
 		<h2 id="submit">Submitting</h2>
 		<ul>
-			<li>Open a pull request on <a href="https://github.com/ahartmanns/qcomp">GitHub</a> with your model folder and the line in <code>models/index.json</code>, committed in your full name.
-				Or email the <code>.zip</code> to <a class="mail" data-m="n.etnewtu@snnamtrah.a:otliaml" data-t="" href="#">the maintainers</a> with your full name and the email address of your GitHub account; it is committed in your name.</li>
+			<li>Open a pull request on <a href="https://github.com/ahartmanns/qcomp">GitHub</a> with your model folder, the line in <code>models/index.json</code> and any new groups in <code>groups.json</code>, committed in your full name: the helper's last step gives the commands.
+				Or email the helper's <code>.zip</code> to <a class="mail" data-m="n.etnewtu@snnamtrah.a:otliaml" data-t="" href="#">the maintainers</a> with your full name and the email address of your GitHub account; it is committed in your name.</li>
 			<li>One contribution per submission: one new model (or the models of one source, e.g. a suite), an update to one model, or new results for one model.</li>
 			<li><strong>Licence.</strong> Everything here is redistributed under <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY 4.0</a>. Confirm by email to the maintainers that you have the right to release your contribution under it (in the email with your <code>.zip</code>, or before you open the pull request).</li>
 		</ul>

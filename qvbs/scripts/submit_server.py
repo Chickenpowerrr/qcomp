@@ -4,10 +4,15 @@
 Usage (normally inside the qvbs-submit image, see qvbs/submit/Dockerfile):
   python qvbs/scripts/submit_server.py --work DIR [--host 127.0.0.1] [--port 8080]
 
-DIR is the contributor's workspace: one folder per new model (its files and the model.json the form writes), and
-new-groups.json with the groups the contributor proposes (families, suites, ...). A DIR that holds model files itself is
-one model (the folder ".", as in the first version of the helper). Nothing is sent anywhere: the helper only reads and
-writes DIR, runs the QVBS scripts on a private staging copy, and offers the result as a .zip.
+DIR is the contributor's workspace, in one of two modes (class Workspace):
+- clone mode, for a pull request: DIR is the top folder of a (possibly sparse) clone of the repository. Each new model
+  is qvbs/models/<id> (its files and the model.json the form writes), its id is added to qvbs/models/index.json, and
+  proposed groups go into qvbs/groups.json; the git-ignored qvbs/.submit-helper.json lists the models the helper created
+  and the groups it added, so that it never touches the other models. The last step shows the git commands.
+- folder mode, for an email: DIR is a folder of its own, with one folder per new model and new-groups.json with the
+  proposed groups; a DIR that holds model files itself is one model (the folder "."). The last step exports a .zip.
+Nothing is sent anywhere: the helper only reads and writes DIR, runs the QVBS scripts on a private staging copy, and
+offers the result as a .zip in both modes.
 
 Steps (one page each in qvbs/submit/): 1 files (with storm-conv for PRISM models, in the image), 2 metadata, 3 parameters and instances, 4 properties (filled in from the
 JANI files), 5 checks (update_derived.py and validate.py --deep on the staging copy), 6 characteristics and 7 reference
@@ -49,6 +54,8 @@ ORIGINAL_LANGUAGES = {".prism": "PRISM", ".pm": "PRISM", ".nm": "PRISM", ".sm": 
 	".prctl": "PRISM", ".csl": "PRISM", ".modest": "Modest", ".drn": "DRN", ".ppddl": "PPDDL", ".dft": "Galileo"}
 LOGICAL = {"∧", "∨", "¬", "⇒", "=", "≠", "<", "≤", ">", "≥"}
 NEW_GROUPS = "new-groups.json"
+STATE = ".submit-helper.json"  # clone mode: qvbs/<STATE> lists the helper's models and new groups (git-ignored)
+DATA_FILES = {"cpu-data.json", "presets.json", "VERSION"}  # shared data: taken from the clone in clone mode
 HIDDEN = {"model.json", NEW_GROUPS}
 ROOT_MODEL = "."  # the workspace folder itself as a model folder
 
@@ -69,6 +76,23 @@ class Work:
 		return load_json(self.draft_path()) if os.path.exists(self.draft_path()) else new_draft()
 
 	def save_draft(self, model):
+		"""Save the form's draft. The derived fields (update_derived.py) belong to the checks of step 5, which bring
+		them up to date: those already in the file are kept, whatever the form sends."""
+		if os.path.exists(self.draft_path()) and isinstance(model, dict):
+			old = load_json(self.draft_path())
+			if "file-sizes" in old:
+				kept = {}
+				for k, v in model.items():
+					if k != "file-sizes":
+						kept[k] = v
+					if k == "files":  # where update_derived.py puts it
+						kept["file-sizes"] = old["file-sizes"]
+				kept.setdefault("file-sizes", old["file-sizes"])
+				model = kept
+			shapes = {p.get("name"): p["shape"] for p in old.get("properties", []) if isinstance(p, dict) and "shape" in p}
+			if isinstance(model.get("properties"), list):
+				model["properties"] = [dict({k: v for k, v in p.items() if k != "shape"}, shape=shapes[p.get("name")])
+					if isinstance(p, dict) and p.get("name") in shapes else p for p in model["properties"]]
 		write_json(self.draft_path(), model)
 
 	def files(self):
@@ -101,24 +125,88 @@ def new_draft():
 
 
 class Workspace:
-	"""The contributor's workspace (DIR): model folders and the proposed new groups."""
+	"""The contributor's workspace: the model folders and the proposed new groups.
+
+	Folder mode (an empty folder, for an email): DIR holds one folder per model and new-groups.json; a DIR that holds
+	model files itself is one model (the folder ".").
+	Clone mode (the top folder of a clone of the repository, for a pull request): the models are qvbs/models/<id> of the
+	clone, listed in qvbs/models/index.json, and new groups go into qvbs/groups.json. The helper works only on the models it
+	created, which it lists with the new groups in the git-ignored qvbs/.submit-helper.json."""
 
 	def __init__(self, path):
 		self.path = os.path.abspath(path)
 		os.makedirs(self.path, exist_ok=True)
+		self.qvbs = os.path.join(self.path, "qvbs")
+		self.clone = os.path.isfile(os.path.join(self.qvbs, "groups.json"))
+		self.models_dir = os.path.join(self.qvbs, "models") if self.clone else self.path
+
+	# --- clone mode: the state file, the model list and the sparse checkout
+
+	def state_path(self):
+		return os.path.join(self.qvbs, STATE)
+
+	def state(self):
+		p = self.state_path()
+		doc = load_json(p) if os.path.exists(p) else {}
+		return {"models": doc.get("models", []), "new-groups": doc.get("new-groups", [])}
+
+	def save_state(self, state):
+		write_json(self.state_path(), state)
+
+	def index_path(self):
+		return os.path.join(self.models_dir, "index.json")
+
+	def sparse_patterns(self):
+		"""The cone patterns of a sparse clone (.git/info/sparse-checkout), or None for a full clone."""
+		p = os.path.join(self.path, ".git", "info", "sparse-checkout")
+		if not os.path.isfile(p):
+			return None
+		with open(p, encoding="utf-8") as f:
+			return {line.strip() for line in f if line.strip()}
+
+	def outside_sparse(self, mid):
+		"""Whether git would refuse to add qvbs/models/<mid> because it is outside the sparse checkout."""
+		patterns = self.sparse_patterns()
+		if patterns is None or ("/*" in patterns and "!/*/" not in patterns):
+			return False
+		# Cone mode: a folder is checked out with everything in it if it, or a folder above it, is listed as "/<folder>/"
+		# without the "!/<folder>/*/" that limits a parent folder to its files.
+		parts = ["qvbs", "models", mid]
+		return not any("/%s/" % d in patterns and "!/%s/*/" % d not in patterns
+			for d in ("/".join(parts[:k]) for k in range(1, len(parts) + 1)))
+
+	def mode(self):
+		return "clone" if self.clone else "folder"
 
 	def is_clone(self):
+		"""Started in some other part of a clone, or another repository: not a place for models."""
+		if self.clone:
+			return False
 		entries = os.listdir(self.path)
-		return ".git" in entries or "qvbs" in entries or os.path.isfile(os.path.join(self.path, "model.schema.json"))
+		return ".git" in entries or "qvbs" in entries or os.path.isfile(os.path.join(self.path, "model.schema.json")) \
+			or (os.path.isfile(os.path.join(self.path, "groups.json")) and os.path.isdir(os.path.join(self.path, "models")))
 
 	def folder_warning(self):
-		if self.is_clone():
-			return ("This folder looks like a clone of the QVBS repository, not a folder for your models. Stop the helper "
-				"(Ctrl+C) and start it again in a new, empty folder outside the clone.")
-		return ""
+		if self.clone or not self.is_clone():
+			return ""
+		if os.path.isfile(os.path.join(self.path, "groups.json")):
+			return ("This is the qvbs folder of a clone. Stop the helper (Ctrl+C) and start it again one folder up, in the top "
+				"folder of the clone, so that it can add your model to qvbs/models.")
+		return ("This folder looks like part of a clone of a repository, not its top folder. Stop the helper (Ctrl+C) and start "
+			"it again in the top folder of your clone of the QVBS repository, or in a new, empty folder.")
+
+	def sparse_message(self, mid="<id>"):
+		return ("Your clone has no qvbs/models/index.json: it is a sparse clone without a model folder. Run "
+			"git sparse-checkout add qvbs/models/%s in the top folder of the clone (this also gets the model list), "
+			"then reload this page." % mid)
+
+	# --- the model folders
 
 	def folders(self):
-		"""The model folders: every subfolder, and the workspace itself if it holds files (a single model)."""
+		"""The model folders: in clone mode the models the helper created; in folder mode every subfolder, and the
+		workspace itself if it holds files (a single model)."""
+		if self.clone:
+			return [m for m in self.state()["models"] if os.path.isdir(os.path.join(self.models_dir, m))]
 		if self.is_clone():
 			return []
 		entries = sorted(os.listdir(self.path))
@@ -138,22 +226,32 @@ class Workspace:
 
 	def work(self, folder):
 		folder = self.resolve(folder)
-		return Work(self.path if folder == ROOT_MODEL else os.path.join(self.path, folder))
+		return Work(self.path if folder == ROOT_MODEL else os.path.join(self.models_dir, folder))
 
 	def models(self):
 		out = []
 		for folder in self.folders():
 			m = self.work(folder).draft()
-			out.append({"folder": folder, "id": m.get("id", ""), "name": m.get("name", "")})
+			e = {"folder": folder, "id": m.get("id", ""), "name": m.get("name", "")}
+			if self.clone:
+				e["outside_sparse"] = self.outside_sparse(folder)
+			out.append(e)
 		return out
 
 	def new_model(self, name, copy_from=None):
 		"""A new model folder <name> with a draft whose id is <name>; with copy_from, the details models of one
-		contribution usually share (people, licence, source, references, groups) are copied from that model."""
+		contribution usually share (people, licence, source, references, groups) are copied from that model. In clone
+		mode the folder is qvbs/models/<name>, and the id goes into qvbs/models/index.json."""
 		if not FILE_NAME.match(name or "") or name == "results" or not re.match(load_schema("model")["$defs"]["identifier"]["pattern"], name):
 			raise ValueError("not an allowed model id: %r (letters, digits and _ . + - only)" % name)
-		if os.path.exists(os.path.join(self.path, name)) or any(m["id"] == name for m in self.models()):
+		if os.path.exists(os.path.join(self.models_dir, name)) or any(m["id"] == name for m in self.models()):
 			raise ValueError("there is already a model %r" % name)
+		if self.clone:
+			if not os.path.isfile(self.index_path()):
+				raise ValueError(self.sparse_message(name))
+			ids = load_json(self.index_path())
+			if name in ids:
+				raise ValueError("there is already a model %r in the benchmark set" % name)
 		draft = new_draft()
 		draft["id"] = name
 		if copy_from:
@@ -161,34 +259,76 @@ class Workspace:
 			for k in ("authors", "submitter", "license", "source", "references", "groups", "original"):
 				if src.get(k):
 					draft[k] = json.loads(json.dumps(src[k]))
-		os.makedirs(os.path.join(self.path, name))
-		Work(os.path.join(self.path, name)).save_draft(draft)
+		os.makedirs(os.path.join(self.models_dir, name))
+		Work(os.path.join(self.models_dir, name)).save_draft(draft)
+		if self.clone:
+			write_json(self.index_path(), sorted(ids + [name]))
+			state = self.state()
+			state["models"] = state["models"] + [name]
+			self.save_state(state)
 		return name
 
+	def check_id(self, folder, model):
+		"""In clone mode the id is the name of the model's folder."""
+		if self.clone and isinstance(model, dict) and model.get("id") != self.resolve(folder):
+			raise ValueError("the model id is the name of its folder qvbs/models/%s and cannot be changed here; to use "
+				"another id, create a new model" % self.resolve(folder))
+
+	# --- groups
+
 	def new_groups(self):
+		if self.clone:
+			return self.state()["new-groups"]
 		p = os.path.join(self.path, NEW_GROUPS)
 		return load_json(p) if os.path.exists(p) else []
 
 	def save_new_groups(self, groups):
 		if not isinstance(groups, list) or not all(isinstance(g, dict) for g in groups):
 			raise ValueError("the new groups must be a list of objects")
+		if self.clone:
+			base = self.base_groups()
+			state = self.state()
+			state["new-groups"] = groups
+			self.save_state(state)
+			write_json(os.path.join(self.qvbs, "groups.json"), self.with_new_groups(base, groups))
+			return
 		p = os.path.join(self.path, NEW_GROUPS)
 		if groups:
 			write_json(p, groups)
 		elif os.path.exists(p):
 			os.remove(p)
 
-	def groups(self, mark=False):
-		"""groups.json with the new groups added after the last group of their kind (marked "new": true with mark)."""
-		doc = load_json(os.path.join(QVBS_ROOT, "groups.json"))
+	def base_groups(self):
+		"""groups.json without the new groups: the image's file, or the clone's without the groups the helper added."""
+		if not self.clone:
+			return load_json(os.path.join(QVBS_ROOT, "groups.json"))
+		doc = load_json(os.path.join(self.qvbs, "groups.json"))
+		added = {g.get("id") for g in self.state()["new-groups"]}
+		doc["groups"] = [g for g in doc["groups"] if g["id"] not in added]
+		return doc
+
+	@staticmethod
+	def with_new_groups(doc, groups, mark=False):
+		"""doc with the groups added after the last group of their kind (marked "new": true with mark)."""
+		doc = json.loads(json.dumps(doc))
 		known = {g["id"] for g in doc["groups"]}
-		for g in self.new_groups():
+		for g in groups:
 			if g.get("id") in known:
 				continue
 			g = dict(g, new=True) if mark else dict(g)
 			same = [k for k, x in enumerate(doc["groups"]) if x["kind"] == g.get("kind")]
 			doc["groups"].insert(same[-1] + 1 if same else len(doc["groups"]), g)
 		return doc
+
+	def groups(self, mark=False):
+		"""groups.json with the new groups added after the last group of their kind (marked "new": true with mark)."""
+		return self.with_new_groups(self.base_groups(), self.new_groups(), mark)
+
+	def data_path(self, name):
+		"""A shared data file (groups.json, cpu-data.json, ...): the clone's, if it has one, else the image's."""
+		if self.clone and os.path.exists(os.path.join(self.qvbs, name)):
+			return os.path.join(self.qvbs, name)
+		return os.path.join(QVBS_ROOT, name)
 
 
 def referenced_files(model):
@@ -366,7 +506,7 @@ class Stage:
 			shutil.rmtree(self.root)
 		os.makedirs(os.path.join(self.root, "models"))
 		for name in STAGE_COPY:
-			src = os.path.join(QVBS_ROOT, name)
+			src = space.data_path(name) if name in DATA_FILES else os.path.join(QVBS_ROOT, name)
 			if os.path.isdir(src):
 				shutil.copytree(src, os.path.join(self.root, name), ignore=shutil.ignore_patterns("__pycache__", "tests"))
 			elif os.path.exists(src):
@@ -450,10 +590,16 @@ def _check(space, stage, folder):
 		if w.startswith(mine) or not w.startswith("models/"):
 			warnings.append(w.replace(mine, ""))
 	warnings = draft_warnings(model) + warnings + front_warnings(model)
+	if space.clone:  # the property shapes and file sizes, in the clone's model.json, ready to commit
+		try:
+			update_derived.update(model["id"], space.qvbs, "benchmark")
+		except Exception:  # noqa: BLE001 -- e.g. a JANI file that does not parse: validate.py reported it
+			pass
 	listed = referenced_files(model)
 	for f in work.files():
 		if f["name"] not in listed:
-			warnings.append("%s: in the folder but not named in model.json, so it is left out of the export" % f["name"])
+			warnings.append(("%s: in the folder but not named in model.json; remove it, or name it in model.json, before you commit"
+				if space.clone else "%s: in the folder but not named in model.json, so it is left out of the export") % f["name"])
 	for mid, n in sorted(others.items()):
 		warnings.append("the model %s in this workspace has %d error(s); select it to see them" % (mid, n))
 	for f in stage.skipped:
@@ -600,11 +746,7 @@ def export_zip(space, folder=None):
 				z.write(os.path.join(work.path, *name.split("/")), base + name)
 		new = [g for g in space.new_groups() if g.get("id") in used]
 		if new:
-			doc = load_json(os.path.join(QVBS_ROOT, "groups.json"))
-			for g in new:
-				same = [k for k, x in enumerate(doc["groups"]) if x["kind"] == g.get("kind")]
-				doc["groups"].insert(same[-1] + 1 if same else len(doc["groups"]), g)
-			z.writestr("qvbs/groups.json", dump_json(doc))
+			z.writestr("qvbs/groups.json", dump_json(space.with_new_groups(space.base_groups(), new)))
 	return buf.getvalue()
 
 
@@ -696,6 +838,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
 		if path == "/api/info":
 			return self.reply(200, {"schema": load_schema("model"), "groups": self.space.groups(mark=True),
 				"storm": tools_available(), "convert": converter() is not None, "work": self.space.path, "folder_warning": self.space.folder_warning(),
+				"mode": self.space.mode(), "index_missing": self.space.clone and not os.path.isfile(self.space.index_path()),
+				"sparse": self.space.clone and self.space.sparse_patterns() is not None,
 				"models": self.space.models(), "today": datetime.date.today().isoformat()})
 		if path == "/api/draft":
 			work = self.work(query)
@@ -718,6 +862,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 			model = self.json_body()
 			if not isinstance(model, dict):
 				raise ValueError("model.json must be a JSON object")
+			self.space.check_id(self.folder(query), model)
 			self.work(query).save_draft(model)
 			return self.reply(200, {"ok": True})
 		if path == "/api/groups":
@@ -774,12 +919,15 @@ def make_server(work_dir, host="127.0.0.1", port=8080):
 
 def main(argv=None):
 	ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-	ap.add_argument("--work", required=True, help="the workspace: one folder per new model, and new-groups.json")
+	ap.add_argument("--work", required=True, help="the top folder of a clone of the repository (clone mode), or a folder for "
+		"the new models (folder mode)")
 	ap.add_argument("--host", default="127.0.0.1", help="address to listen on (0.0.0.0 inside the Docker image)")
 	ap.add_argument("--port", type=int, default=8080)
 	args = ap.parse_args(argv)
 	server = make_server(args.work, args.host, args.port)
-	print("QVBS submission helper for %s: open http://localhost:%d (Ctrl+C to stop)" % (os.path.abspath(args.work), args.port), flush=True)
+	mode = "a clone of the repository" if server.RequestHandlerClass.space.clone else "a folder for new models"
+	print("QVBS submission helper, working in %s (%s): open http://localhost:%d (Ctrl+C to stop)"
+		% (os.path.abspath(args.work), mode, args.port), flush=True)
 	try:
 		server.serve_forever()
 	except KeyboardInterrupt:

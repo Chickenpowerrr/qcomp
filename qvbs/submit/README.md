@@ -1,6 +1,6 @@
 # QVBS submission helper
 
-A local web form that guides you through adding models to the Quantitative Verification Benchmark Set: one, or several at once (e.g. the models of one suite). You fill in the form in your browser. The helper writes `model.json` and runs the same checks and computations as the maintainers. At the end it gives you a `.zip` to submit. It runs on your own machine and sends nothing anywhere.
+A local web form that guides you through adding models to the Quantitative Verification Benchmark Set: one, or several at once (e.g. the models of one suite). You fill in the form in your browser. The helper writes `model.json` and runs the same checks and computations as the maintainers. Started in a clone of the repository, it writes the model where it belongs, ready for a pull request; started in an empty folder, it gives you a `.zip` to email. It runs on your own machine and sends nothing anywhere.
 
 ## Start it
 
@@ -10,30 +10,33 @@ You need [Docker](https://docs.docker.com/get-docker/). Download the helper (run
 docker pull ghcr.io/ahartmanns/qvbs-submit
 ```
 
-Or build it yourself from the repository with Git. The clone below downloads only the scripts and the website, not the models (a few MB instead of several GB); then use `qvbs-submit` as the image name below:
+Fork the repository on GitHub and make a small clone of your fork: only your model's folder, not the 2.5 GB of models. Then start the helper from the top folder of the clone:
 
 ```
-git clone --depth 1 --filter=blob:none --sparse https://github.com/ahartmanns/qcomp.git
+git clone --filter=blob:none --sparse https://github.com/<you>/qcomp.git
 cd qcomp
-git sparse-checkout set qvbs/schema qvbs/scripts qvbs/site qvbs/submit
-docker build -t qvbs-submit -f qvbs/submit/Dockerfile qvbs
-```
-
-In a full clone, only the last command is needed. The same instructions are on the website's Contributing page.
-
-Make a new, empty folder for your submission, outside the clone of the repository, and start the helper in that folder:
-
-```
+git sparse-checkout set qvbs/models/<id>
 docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/work" ghcr.io/ahartmanns/qvbs-submit
 ```
 
-Then open http://localhost:8080.
+Then open http://localhost:8080. This starts the image you pulled; if you built it yourself (see below), write `qvbs-submit` instead of `ghcr.io/ahartmanns/qvbs-submit`.
 
 - On Linux, add `--user "$(id -u):$(id -g)"` so that the files the helper writes belong to you.
 - On Windows, write `-v "${PWD}:/work"` in PowerShell and `-v "%cd%:/work"` in the Command Prompt.
 - The memory limit of the computations is the container's own. To set one, add e.g. `--memory 8g`.
+- For several models, list all their folders after `git sparse-checkout set`, or add one later with `git sparse-checkout add qvbs/models/<id>`.
 
-Add a model (*+ New model*: its id), then its files: the JANI files and the original model, e.g. the PRISM files. Add further models the same way; a new model can start from a copy of the people, licence, source, references and groups of another one. The folder then looks like this:
+Add a model (*+ New model*: its id), then its files: the JANI files and the original model, e.g. the PRISM files. Add further models the same way; a new model can start from a copy of the people, licence, source, references and groups of another one. The helper writes each model into `qvbs/models/<id>/` of your clone, adds its id to `qvbs/models/index.json`, and adds the groups you propose to `qvbs/groups.json`. It lists what it added in `qvbs/.submit-helper.json` (ignored by Git) and never changes the other models. The work is saved as you go: stopping and restarting the helper in the same folder continues where you left off.
+
+**Building it yourself.** In the clone, also check out the scripts and the website, and build; the image is then called `qvbs-submit`:
+
+```
+git sparse-checkout set qvbs/models/<id> qvbs/schema qvbs/scripts qvbs/site qvbs/submit
+docker build -t qvbs-submit -f qvbs/submit/Dockerfile qvbs
+docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/work" qvbs-submit
+```
+
+**Without Git** (to email your model instead): start the helper in a new, empty folder. It then keeps one folder per model there, and its last step exports a `.zip`:
 
 ```
 my-submission/
@@ -42,15 +45,14 @@ my-submission/
     model.json            what the form writes
     my-model.jani, ...    the model's files
     results/              reference runs (step 7)
-  my-other-model/
 ```
 
-The work is saved as you go. Stopping and restarting the helper in the same folder continues where you left off. (A folder with the files of one model directly in it, as in the first version of the helper, still works: it is shown as the model "(this folder)".)
+(A folder with the files of one model directly in it, as in the first version of the helper, still works: it is shown as the model "(this folder)".)
 
 Without Docker, steps 1–5, 8 and 9 also work with Python 3 and `pip install -r qvbs/scripts/requirements.txt`:
 
 ```
-python qvbs/scripts/submit_server.py --work path/to/model-folder
+python qvbs/scripts/submit_server.py --work path/to/clone   # or a folder of its own
 ```
 
 Steps 6 and 7 need Storm and therefore the image. Without it, leave them to the maintainers.
@@ -65,18 +67,21 @@ Steps 6 and 7 need Storm and therefore the image. Without it, leave them to the 
 6. **Characteristics**: states, transitions, end components and more (`compute_characteristics.py`), shown as a table as on the model page. Sizes from another tool (e.g. the states PRISM reports) can be entered by hand.
 7. **Reference results**: exact (Gold) or sound (Silver) values with Storm (`compute_references.py`). They are proposals: the maintainers may recompute them on their server. Values obtained otherwise (another tool, analytically) can be entered by hand per instance: a number, `true`/`false`, `∞`, a rational `1/4` or an interval `[0.24, 0.26]`, with the method (which decides the medal) and the tool.
 8. **Preview**: the model page as it will appear on the website.
-9. **Export**: a `.zip` with `model.json` and the files it names, under `qvbs/models/<id>/`, for this model or for all models, and `qvbs/groups.json` with the new groups the models use. Its `model.json` has the derived fields (property shapes, file sizes) of exactly the exported files. The model list `qvbs/models/index.json` is not in it: add the id there yourself, as the list may have changed since the helper was built.
+9. **Submit** (in a clone): the git commands for your pull request, with your model's paths: a branch, `git add` of exactly the model folders, `qvbs/models/index.json` and (with new groups) `qvbs/groups.json`, commit and push. Run the check (step 5) last: it also writes the property shapes and file sizes into `model.json`.
+   **Export** (in a folder of its own): a `.zip` with `model.json` and the files it names, under `qvbs/models/<id>/`, for this model or for all models, and `qvbs/groups.json` with the new groups the models use. Its `model.json` has the derived fields (property shapes, file sizes) of exactly the exported files. The model list `qvbs/models/index.json` is not in it: add the id there yourself, as the list may have changed since the helper was built.
+   The `.zip` can also be downloaded in a clone, to email it instead.
 
 The **model.json** page edits the whole file, for what the form does not cover (property files, parametric queries, objectives, links to large files).
 
 ## Submitting
 
-The helper does not submit anything. Open a pull request with the unpacked `.zip`, or email the `.zip` to the maintainers, as described in `contributing.html`. In either case, confirm that you may release the model under CC-BY 4.0.
+The helper does not submit anything and runs no git command. Commit and push with the commands of step 9 and open a pull request, or email the `.zip` to the maintainers, as described in `contributing.html`. In either case, confirm that you may release the model under CC-BY 4.0.
 
 ## For maintainers
 
 - Server: `scripts/submit_server.py`. Page: `submit/index.html`, `submit.js`, `submit.css`, on top of the website's `site/style.css`.
 - The scripts run on a staging copy: a QVBS root of its own with only the new model, so they see the model exactly as they would in the repository.
+- Clone mode (`/work/qvbs/groups.json` exists) and folder mode: `Workspace` in `submit_server.py`, and DESIGN.md, "Submission helper".
 - In the image, `QVBS_STORM_DIRECT=1` makes the scripts run Storm directly instead of through `docker run` (`qvbs_common.direct_command`), and `QVBS_IMAGE` names the image in run files.
-- Tests: `SubmitHelperTest` in `scripts/tests/test_scripts.py`.
+- Tests: `SubmitHelperTest` and `SubmitCloneTest` in `scripts/tests/test_scripts.py`.
 - Publishing: `python qvbs/scripts/publish_submit_image.py` builds the image and tags it `ghcr.io/ahartmanns/qvbs-submit:<VERSION>` and `:latest`; with `--push` it builds for linux/amd64 (which Docker on Apple silicon also runs) and pushes both tags, after `docker login ghcr.io`. A native arm64 image is optional (`--platforms`, see the script). The image contains the scripts, schemas, website and `groups.json` of its commit, so publish it again with each version and when contributors need a change to those files. After the first push, make the package public on GitHub.
