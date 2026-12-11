@@ -283,8 +283,8 @@ VIEWS.newmodel = () => {
 		? `Each model gets the folder <code>${modelsPath(kind)}/&lt;id&gt;</code> of your clone, and its id is added to <code>${modelsPath(kind)}/index.json</code>; new groups go into <code>qvbs/groups.json</code>.`
 		: `Each model gets a folder of its own in <code>${esc(S.info.work)}</code>, named after its id.`;
 	const missing = kind === "regression" ? S.info.regression_index_missing : S.info.index_missing;
-	const sparse = missing ? `<p class="note warn">Your clone has no <code>${modelsPath(kind)}/index.json</code>: it is a sparse clone without a ${kind === "regression" ? "regression model" : "model"} folder.
-		In the top folder of the clone, run <code>git sparse-checkout add ${modelsPath(kind)}/&lt;id&gt;</code> with the id of your model (this also gets the model list${kind === "regression" ? " and the regression tests" : ""}), then reload this page.</p>` : "";
+	const sparse = missing ? `<p class="note warn">Your clone has no <code>${modelsPath(kind)}/index.json</code>: it is a sparse clone without the shared files.
+		In the top folder of the clone, run <code>${esc(S.info.sparse_add)}</code> (this gets the shared files and the model lists, not the models), then reload this page.</p>` : "";
 	const kinds = `<fieldset class="choice"><legend>Kind of model</legend>
 		<label><input type="radio" name="nm-kind" value="benchmark"${kind === "benchmark" ? " checked" : ""}> A benchmark model: a model of a real system or protocol, for comparing tools on performance (<code>qvbs/models</code>).</label>
 		<label><input type="radio" name="nm-kind" value="regression"${kind === "regression" ? " checked" : ""}> A regression model: a small model made to test correctness, with regression tests on its instances (<code>qvbs/regression/models</code>).
@@ -905,7 +905,7 @@ VIEWS.tests = () => {
 		</fieldset>`;
 	}).join("");
 	const missing = cloneMode() && S.info.tests_missing ? `<p class="note warn">Your clone has no <code>qvbs/regression/tests.json</code>. In the top folder of the clone, run
-		<code>git sparse-checkout add qvbs/regression/models/&lt;id&gt;</code> with the id of your regression model (this also gets the tests), then reload this page.</p>` : "";
+		<code>${esc(S.info.sparse_add)}</code> (this gets the shared files, the model lists and the tests, not the models), then reload this page.</p>` : "";
 	return `<h1>Regression tests</h1>${missing}
 		<p>A regression test names an instance and a property; the expected value is the instance's exact reference result for the property.
 			Write what the test checks and the typical wrong answers. ${cloneMode() ? "Your tests are added at the end of <code>qvbs/regression/tests.json</code> in your clone; the other tests stay as they are." : "Your tests are exported with the models, for the maintainers to add to <code>regression/tests.json</code>."}</p>

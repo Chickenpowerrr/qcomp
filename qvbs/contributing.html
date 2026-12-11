@@ -65,15 +65,20 @@
 			It handles several models at once (e.g. a suite) and lets you propose new groups.
 		</p>
 		<ol>
-			<li><strong>Get it</strong> with <a href="https://docs.docker.com/get-docker/">Docker</a>: <code>docker pull ghcr.io/ahartmanns/qvbs-submit</code> (about 5 GB; run it again to update).
-				Or <a href="#build-helper">build it yourself</a>.</li>
-			<li><strong>Clone the repository.</strong> <a href="https://github.com/ahartmanns/qcomp/fork">Fork it</a> on GitHub and make a small clone of your fork, with only your model's folder instead of all models (2.5 GB). Use your model's id for <code>&lt;id&gt;</code>:
+			<li><strong>Clone the repository.</strong> <a href="https://github.com/ahartmanns/qcomp/fork">Fork it</a> on GitHub and make a small clone of your fork with <a href="https://git-scm.com/downloads">Git</a>, without the models (2.5 GB):
 <pre><code>git clone --filter=blob:none --sparse https://github.com/&lt;you&gt;/qcomp.git
 cd qcomp
-git sparse-checkout set qvbs/models/&lt;id&gt;</code></pre>
-				For several models, list all their folders.</li>
-			<li><strong>Start it</strong> from that top folder of the clone (<code>${PWD}</code> is the current folder). These commands start the image you pulled in step 1;
-				if you <a href="#build-helper">built it yourself</a>, write <code>qvbs-submit</code> instead of <code>ghcr.io/ahartmanns/qvbs-submit</code>.
+git sparse-checkout set qvbs/models/new-model qvbs/regression/models/new-model</code></pre>
+				The last command gets the shared files and the model lists; <code>new-model</code> stands for the models you will add, whatever their ids.</li>
+			<li><strong>Get the helper</strong> with <a href="https://docs.docker.com/get-docker/">Docker</a>, in one of two ways:
+				<ul>
+					<li><strong>Download it</strong>: <code>docker pull ghcr.io/ahartmanns/qvbs-submit</code> (about 5 GB, from GitHub's container registry; run it again to update).</li>
+					<li><strong>Build it yourself</strong>, for the newest version: in the clone of step 1, also check out the scripts and the website (a few MB), and build the image, which is then called <code>qvbs-submit</code>:
+<pre><code>git sparse-checkout add qvbs/schema qvbs/scripts qvbs/site qvbs/submit
+docker build -t qvbs-submit -f qvbs/submit/Dockerfile qvbs</code></pre></li>
+				</ul></li>
+			<li><strong>Start it</strong> from the top folder of the clone (<code>${PWD}</code> is the current folder). These commands start the image you pulled in step 2;
+				if you built it yourself, write <code>qvbs-submit</code> instead of <code>ghcr.io/ahartmanns/qvbs-submit</code>.
 <pre><code><span class="c"># macOS, Windows PowerShell</span>
 docker run --rm -p 127.0.0.1:8080:8080 -v "${PWD}:/work" ghcr.io/ahartmanns/qvbs-submit
 <span class="c"># Linux (--user makes the files the helper writes yours)</span>
@@ -86,20 +91,13 @@ docker run --rm -p 127.0.0.1:8080:8080 -v "${PWD}:/work" --user "$(id -u):$(id -
 				Your work is saved as you go, so you can stop the helper (<kbd>Ctrl</kbd>+<kbd>C</kbd>) and continue later.
 				Its last step, <em>Submit</em>, gives the git commands for your <a href="#submit">pull request</a>.</li>
 		</ol>
-		<details class="fold" id="build-helper">
-			<summary>Building the helper yourself, or using it without Git</summary>
+		<details class="fold" id="helper-alternatives">
+			<summary>Using the helper without Git or without Docker</summary>
 			<p>
-				<strong>Building it</strong> gets the newest version. In the clone of step 2, also check out the scripts and the website (a few MB) and build the image, which is then called <code>qvbs-submit</code>:
-			</p>
-<pre><code>git sparse-checkout set qvbs/models/&lt;id&gt; qvbs/schema qvbs/scripts qvbs/site qvbs/submit
-docker build -t qvbs-submit -f qvbs/submit/Dockerfile qvbs
-docker run --rm -p 127.0.0.1:8080:8080 -v "${PWD}:/work" qvbs-submit</code></pre>
-			<p>On Linux, add <code>--user "$(id -u):$(id -g)"</code> before the image name, as in step 3. To update, pull the newest version (<code>git pull</code>) and build again.</p>
-			<p>
-				<strong>Without Git</strong>, start the helper in a new, empty folder instead of a clone (<code>mkdir my-model</code>, <code>cd my-model</code>, then <code>docker run</code> as above).
+				<strong>Without Git</strong>, pull the image (step 2) and start it in a new, empty folder instead of a clone (<code>mkdir my-model</code>, <code>cd my-model</code>, then <code>docker run</code> as in step 3).
 				It then keeps your models in that folder, and its last step exports a <code>.zip</code> to email to the maintainers.
 			</p>
-			<p>Without Docker, everything but the Storm computations works with Python 3 in a clone with the scripts: <code>python -m pip install -r qvbs/scripts/requirements.txt</code>, then <code>python qvbs/scripts/submit_server.py --work .</code> in its top folder. Convert PRISM models with a local Storm (<code>storm-conv --prism model.prism --prop model.props --tojani model.jani</code>); the maintainers then compute characteristics and reference results.</p>
+			<p><strong>Without Docker</strong>, everything but the Storm computations works with Python 3 in the clone, with the scripts checked out as in step 2 (<code>git sparse-checkout add …</code>): <code>python -m pip install -r qvbs/scripts/requirements.txt</code>, then <code>python qvbs/scripts/submit_server.py --work .</code> in its top folder. Convert PRISM models with a local Storm (<code>storm-conv --prism model.prism --prop model.props --tojani model.jani</code>); the maintainers then compute characteristics and reference results.</p>
 		</details>
 
 		<h2 id="check">Checking your model</h2>
@@ -191,9 +189,8 @@ python qvbs/scripts/compute_references.py --models &lt;id&gt;        <span class
 			A test is an entry in <code>regression/tests.json</code> (<a href="schema/regression.schema.json">schema</a>), with you as its <code>submitter</code>.
 		</p>
 		<p>
-			<strong>With the <a href="#helper">helper</a></strong>, check out the folder of your new regression model instead of a benchmark model in step 2:
-			<code>git sparse-checkout set qvbs/regression/models/&lt;id&gt;</code> (this also gets <code>regression/tests.json</code>).
-			For a test of an instance of the benchmark set, also check out that model's folder: <code>git sparse-checkout add qvbs/models/&lt;model&gt;</code>.
+			<strong>With the <a href="#helper">helper</a></strong>, clone as in step 1, which also gets <code>regression/tests.json</code>.
+			For a test of an instance of the benchmark set, also check out that model's folder, e.g. <code>git sparse-checkout add qvbs/models/haddad-monmege</code>.
 			In the helper, choose <em>A regression model</em> when you create the model, compute its exact reference result (step 7), and write the test on the <em>Regression tests</em> page.
 			The helper adds your tests at the end of <code>regression/tests.json</code>; the maintainers add the UMB files and the drawing.
 		</p>

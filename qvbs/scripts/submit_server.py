@@ -62,6 +62,9 @@ NEW_GROUPS = "new-groups.json"
 STATE = ".submit-helper.json"  # clone mode: qvbs/<STATE> lists the helper's models, groups and tests (git-ignored)
 REGRESSION = "regression.json"  # folder mode: the regression models (folders) and the new regression tests
 TESTS = "regression/tests.json"
+# The sparse checkout of the contributing guide: the shared files, both model lists and the tests, without any model
+# (new-model need not exist; see DESIGN.md, "Submission helper").
+SPARSE_ADD = "git sparse-checkout add qvbs/models/new-model qvbs/regression/models/new-model"
 MODEL_LINE = re.compile(r"^(?:regression/)?models/([^/]+)/")  # a validate.py message about one model
 DATA_FILES = {"cpu-data.json", "presets.json", "VERSION"}  # shared data: taken from the clone in clone mode
 HIDDEN = {"model.json", NEW_GROUPS, REGRESSION}
@@ -275,15 +278,15 @@ class Workspace:
 		if os.path.isfile(os.path.join(self.path, "groups.json")):
 			return ("This is the qvbs folder of a clone. Stop the helper (Ctrl+C) and start it again one folder up, in the top "
 				"folder of the clone, so that it can add your model to qvbs/models.")
+		if os.path.isfile(os.path.join(self.path, ".git", "info", "sparse-checkout")) and not os.path.exists(self.qvbs):
+			return ("This is a sparse clone without the qvbs folder. Stop the helper (Ctrl+C), run %s in this folder (this gets "
+				"the shared files and the model lists, not the models), and start the helper again." % SPARSE_ADD.replace(" add ", " set "))
 		return ("This folder looks like part of a clone of a repository, not its top folder. Stop the helper (Ctrl+C) and start "
 			"it again in the top folder of your clone of the QVBS repository, or in a new, empty folder.")
 
-	def sparse_message(self, mid="<id>", collection="benchmark"):
-		where = "qvbs/" + COLLECTIONS[collection]
-		return ("Your clone has no %s/index.json: it is a sparse clone without a %s folder. Run "
-			"git sparse-checkout add %s/%s in the top folder of the clone (this also gets the model list%s), "
-			"then reload this page." % (where, "regression model" if collection == "regression" else "model", where, mid,
-			" and the regression tests" if collection == "regression" else ""))
+	def sparse_message(self, missing):
+		return ("Your clone has no %s: it is a sparse clone without the shared files. Run %s in the top folder of the clone "
+			"(this gets the shared files and the model lists, not the models), then reload this page." % (missing, SPARSE_ADD))
 
 	# --- the model folders
 
@@ -338,7 +341,7 @@ class Workspace:
 			raise ValueError("there is already a model %r" % name)
 		if self.clone:
 			if not os.path.isfile(self.index_path(collection)):
-				raise ValueError(self.sparse_message(name, collection))
+				raise ValueError(self.sparse_message("qvbs/%s/index.json" % COLLECTIONS[collection]))
 			ids = load_json(self.index_path(collection))
 			for c in COLLECTIONS:  # model ids are unique over both collections
 				if os.path.isfile(self.index_path(c)) and name in load_json(self.index_path(c)):
@@ -393,8 +396,7 @@ class Workspace:
 		if not os.path.isfile(self.tests_path()):
 			if not tests and not state["tests"]:
 				return
-			raise ValueError("Your clone has no qvbs/%s: run git sparse-checkout add qvbs/regression/models/<id> with the id of your "
-				"regression model in the top folder of the clone (this also gets the tests), then reload this page." % TESTS)
+			raise ValueError(self.sparse_message("qvbs/" + TESTS))
 		with open(self.tests_path(), encoding="utf-8", newline="") as f:
 			text = f.read()
 		taken = {t.get("id") for t in json.loads(text).get("tests", [])} - set(state["tests"])
@@ -1058,7 +1060,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 		if path == "/api/info":
 			return self.reply(200, {"schema": load_schema("model"), "groups": self.space.groups(mark=True),
 				"storm": tools_available(), "convert": converter() is not None, "work": self.space.path, "folder_warning": self.space.folder_warning(),
-				"mode": self.space.mode(), "property_types": PROPERTY_TYPES, "index_missing": self.space.clone and not os.path.isfile(self.space.index_path()),
+				"mode": self.space.mode(), "property_types": PROPERTY_TYPES, "sparse_add": SPARSE_ADD, "index_missing": self.space.clone and not os.path.isfile(self.space.index_path()),
 				"regression_index_missing": self.space.clone and not os.path.isfile(self.space.index_path("regression")),
 				"tests_missing": self.space.clone and not os.path.isfile(self.space.tests_path()),
 				"benchmark_ids": load_json(self.space.index_path()) if self.space.clone and os.path.isfile(self.space.index_path()) else [],

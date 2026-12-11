@@ -1583,11 +1583,19 @@ class SubmitCloneTest(unittest.TestCase):
 		with open(path, "rb") as f:
 			self.assertEqual(f.read(), before)
 
+	def test_sparse_clone_without_qvbs(self):
+		top = os.path.join(self.tmp, "fresh")  # git clone --sparse, before git sparse-checkout set
+		os.makedirs(os.path.join(top, ".git", "info"))
+		with open(os.path.join(top, ".git", "info", "sparse-checkout"), "w") as f:
+			f.write("/*\n!/*/\n")
+		warning = self.s.Workspace(top).folder_warning()
+		self.assertIn("git sparse-checkout set qvbs/models/new-model qvbs/regression/models/new-model", warning)
+
 	def test_sparse_clone(self):
 		os.remove(os.path.join(self.qvbs, "models", "index.json"))  # a sparse clone without any model folder
 		with self.assertRaises(ValueError) as e:
 			self.space.new_model("toy-submit")
-		self.assertIn("git sparse-checkout add qvbs/models/toy-submit", str(e.exception))
+		self.assertIn("git sparse-checkout add qvbs/models/new-model qvbs/regression/models/new-model", str(e.exception))
 		write_json(os.path.join(self.qvbs, "models", "index.json"), ["explicit-toy", "toy"])
 		with open(os.path.join(self.clone, ".git", "info", "sparse-checkout"), "w") as f:
 			f.write("/*\n!/*/\n/qvbs/\n!/qvbs/*/\n/qvbs/models/\n!/qvbs/models/*/\n/qvbs/models/other/\n")

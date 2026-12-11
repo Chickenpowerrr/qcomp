@@ -4,39 +4,43 @@ A local web form that guides you through adding models to the Quantitative Verif
 
 ## Start it
 
-You need [Docker](https://docs.docker.com/get-docker/). Download the helper (run it again to update):
+You need [Git](https://git-scm.com/downloads) and [Docker](https://docs.docker.com/get-docker/).
 
-```
-docker pull ghcr.io/ahartmanns/qvbs-submit
-```
+1. Fork the repository on GitHub and make a small clone of your fork, without the 2.5 GB of models:
 
-Fork the repository on GitHub and make a small clone of your fork: only your model's folder, not the 2.5 GB of models. Then start the helper from the top folder of the clone:
+   ```
+   git clone --filter=blob:none --sparse https://github.com/<you>/qcomp.git
+   cd qcomp
+   git sparse-checkout set qvbs/models/new-model qvbs/regression/models/new-model
+   ```
 
-```
-git clone --filter=blob:none --sparse https://github.com/<you>/qcomp.git
-cd qcomp
-git sparse-checkout set qvbs/models/<id>
-docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/work" ghcr.io/ahartmanns/qvbs-submit
-```
+2. Download the helper (run it again to update):
 
-Then open http://localhost:8080. This starts the image you pulled; if you built it yourself (see below), write `qvbs-submit` instead of `ghcr.io/ahartmanns/qvbs-submit`.
+   ```
+   docker pull ghcr.io/ahartmanns/qvbs-submit
+   ```
+
+   Or build the newest version yourself in the clone; the image is then called `qvbs-submit`:
+
+   ```
+   git sparse-checkout add qvbs/schema qvbs/scripts qvbs/site qvbs/submit
+   docker build -t qvbs-submit -f qvbs/submit/Dockerfile qvbs
+   ```
+
+3. Start it from the top folder of the clone, and open http://localhost:8080. If you built it yourself, write `qvbs-submit` instead of `ghcr.io/ahartmanns/qvbs-submit`.
+
+   ```
+   docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/work" ghcr.io/ahartmanns/qvbs-submit
+   ```
 
 - On Linux, add `--user "$(id -u):$(id -g)"` so that the files the helper writes belong to you.
 - On Windows, write `-v "${PWD}:/work"` in PowerShell and `-v "%cd%:/work"` in the Command Prompt.
 - The memory limit of the computations is the container's own. To set one, add e.g. `--memory 8g`.
-- For several models, list all their folders after `git sparse-checkout set`, or add one later with `git sparse-checkout add qvbs/models/<id>`.
+- `git sparse-checkout set` gets the shared files (`groups.json`, …) and the model lists; `new-model` stands for the models you will add, whatever their ids. Their folders are outside the sparse checkout until you add them to it: the helper's last step gives that command (`git sparse-checkout add qvbs/models/<id> …`) with the others. For a regression test of an instance of the benchmark set, also check out that model's folder, e.g. `git sparse-checkout add qvbs/models/haddad-monmege`.
 
 Add a model (*+ New model*: its id), then its files: the JANI files and the original model, e.g. the PRISM files. Add further models the same way; a new model can start from a copy of the people, licence, source, references and groups of another one. The helper writes each model into `qvbs/models/<id>/` of your clone, adds its id to `qvbs/models/index.json`, and adds the groups you propose to `qvbs/groups.json`. It lists what it added in `qvbs/.submit-helper.json` (ignored by Git) and never changes the other models. The work is saved as you go: stopping and restarting the helper in the same folder continues where you left off.
 
-**Building it yourself.** In the clone, also check out the scripts and the website, and build; the image is then called `qvbs-submit`:
-
-```
-git sparse-checkout set qvbs/models/<id> qvbs/schema qvbs/scripts qvbs/site qvbs/submit
-docker build -t qvbs-submit -f qvbs/submit/Dockerfile qvbs
-docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/work" qvbs-submit
-```
-
-**Without Git** (to email your model instead): start the helper in a new, empty folder. It then keeps one folder per model there, and its last step exports a `.zip`:
+**Without Git** (to email your model instead): pull the image and start it in a new, empty folder. It then keeps one folder per model there, and its last step exports a `.zip`:
 
 ```
 my-submission/
