@@ -1,7 +1,8 @@
 /* The submission helper's page, on top of the website's style.css (same colours and themes). */
 
 .submit-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; padding-top: 20px; padding-bottom: 48px; }
-.submit-steps { display: flex; flex-direction: column; gap: 2px; position: sticky; top: 12px; align-self: start; }
+.submit-steps { display: flex; flex-direction: column; gap: 2px; position: sticky; top: 12px; align-self: start; max-height: calc(100vh - 24px); overflow-y: auto; }
+.nav-models { display: flex; flex-direction: column; gap: 2px; max-height: 30vh; overflow-y: auto; flex-shrink: 0; position: relative; }
 .submit-steps button { text-align: left; background: none; border: 0; border-radius: 6px; padding: 7px 10px; color: var(--text); font: inherit; cursor: pointer; }
 .submit-steps button:hover { background: var(--accent-soft); }
 .submit-steps button[aria-current="step"] { background: var(--accent); color: var(--accent-text); }
@@ -53,6 +54,12 @@ button.primary:disabled { opacity: .6; cursor: default; }
 
 .note { background: var(--accent-soft); border-radius: 6px; padding: 8px 12px; }
 .note.warn { background: var(--gold-bg); color: var(--text); }
+/* The message of the last action stays in view at the bottom of the window, until dismissed or the step changes. */
+.note.step-note { position: fixed; bottom: 16px; right: 16px; width: min(820px, calc(100vw - 290px)); max-height: 40vh; overflow: auto;  /* right of the steps */
+	z-index: 20; display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; margin: 0;
+	background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); box-shadow: 0 4px 16px rgba(0, 0, 0, .25); }
+.submit-step { padding-bottom: 120px; }  /* room to scroll the end of the step above the message */
+.note.step-note button { font-size: 1.2rem; line-height: 1; padding: 0 4px; }
 .good { color: var(--text); background: var(--silver-bg); border-left: 4px solid var(--accent); padding: 8px 12px; border-radius: 4px; }
 .bad { color: var(--missing); font-weight: 600; }
 ul.errors li { color: var(--missing); }
@@ -90,6 +97,11 @@ iframe.preview { width: 100%; height: 75vh; border: 1px solid var(--border); bor
 
 @media (max-width: 760px) {
 	.submit-layout { grid-template-columns: 1fr; }
-	.submit-steps { position: static; flex-direction: row; flex-wrap: wrap; }
+	.submit-steps { position: static; flex-direction: row; flex-wrap: wrap; max-height: none; }
+	.nav-models { flex-direction: row; flex-wrap: wrap; max-height: none; }
 	.grid2 { grid-template-columns: 1fr; }
+	.note.step-note { left: 16px; width: auto; }
 }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+button.danger { background: none; color: var(--missing); border: 1px solid var(--missing); border-radius: 6px; padding: 7px 13px; font: inherit; cursor: pointer; }
+button.danger:hover { background: var(--missing-bg); }

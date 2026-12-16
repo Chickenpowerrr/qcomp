@@ -1197,6 +1197,65 @@ class SubmitHelperTest(unittest.TestCase):
 		self.assertIn("null at position 2", a["problems"][1])
 		self.assertIn('"timer"', a["problems"][2])
 		self.assertEqual(self.s.analyse_jani(os.path.join(self.dir, "toy.jani"))["problems"], [])
+		for key in ("automata", "system"):  # a JANI file without the parts every tool needs
+			del jani[key]
+		write_json(os.path.join(self.dir, "odd.jani"), jani)
+		problems = self.s.analyse_jani(os.path.join(self.dir, "odd.jani"))["problems"]
+		self.assertIn('there is no automata ("automata")', problems)
+		self.assertIn('there is no system composition ("system")', problems)
+
+	def test_draft_safety(self):
+		"""What protects a draft from mistakes: the id stays the folder's name, the model.json editor refuses structural
+		errors (not what a draft still lacks), the checks a draft that does not match the schema still gets, and deleting a
+		model moves it to .trash/."""
+		self.space.new_model("mine")
+		with self.assertRaisesRegex(ValueError, "name of its folder"):
+			self.space.check_id("mine", {"id": "other"})
+		self.space.check_id("mine", {"id": "mine"})
+		d = self.draft()
+		self.assertEqual(self.s.structural_errors(dict(d, name="", instances=[], formalism="")), [])  # a draft being filled in
+		wrong = self.s.structural_errors(dict(d, files="x", formalism="banana", bogus=1))
+		self.assertEqual(len(wrong), 3, wrong)
+		work = self.space.work("mine")
+		d = dict(d, id="mine", name="", date="2026-02-30", parameters=d["parameters"] * 2,
+			instances=[{"id": "mine.x", "parameters": {"p": "x", "q": 1}, "files": []}, {"id": "mine", "parameters": {}, "files": []}])
+		problems = " | ".join(self.s.draft_problems(work, d))
+		for part in ("toy.jani, which is not in the model folder", "two parameter entries are called p", "q, which is not a parameter",
+				'p is a probability, but its value is "x"', "instance mine has no value for p", "2026-02-30 does not exist"):
+			self.assertIn(part, problems)
+		self.space.save_tests([{"id": "mine-goal", "instance": "mine.0.5", "property": "goal"}, {"id": "other", "instance": "mine2.1", "property": "goal"}])
+		trash, tests = self.space.delete_model("mine")
+		self.assertTrue(trash.startswith(".trash/mine."), trash)
+		self.assertEqual((tests, [t["id"] for t in self.space.tests()]), (["mine-goal"], ["other"]))  # the model's tests go with it
+		self.assertEqual(load_json(os.path.join(self.dir, trash, "regression-tests.json"))["tests"][0]["id"], "mine-goal")
+		self.assertTrue(os.path.isfile(os.path.join(self.dir, trash, "model.json")))
+		self.assertNotIn("mine", [m["folder"] for m in self.space.models()])
+		self.assertEqual(self.s.conversion_command("m.prism", "", "", "m.jani", compat=True), ["storm-conv", "--prism", "m.prism", "-pc", "--tojani", "m.jani"])
+
+	def test_test_by_id(self):
+		stage = self.s.Stage()
+		os.makedirs(os.path.join(stage.root, "regression"))
+		write_json(os.path.join(stage.root, "regression", "tests.json"), {"tests": [{"id": "a"}, {"id": "b-goal"}]})
+		self.assertEqual(self.s.test_by_id(stage, "regression/tests.json: schema: at tests/1/pitfalls/0: 'value' is a required property"),
+			"regression/tests.json: test b-goal: schema: at pitfalls/0: 'value' is a required property")
+		self.assertEqual(self.s.test_by_id(stage, "regression/tests.json: schema: at tests/0: 'name' is a required property"),
+			"regression/tests.json: test a: schema: 'name' is a required property")
+		self.assertEqual(self.s.test_by_id(stage, "regression/tests.json: test a: no model"), "regression/tests.json: test a: no model")
+
+	def test_storm_message(self):
+		"""Storm's errors without source locations and exception classes; nothing for a bare std::exception to act on."""
+		self.assertEqual(self.s.storm_message("x\nERROR (storm-cli.cpp:49): An exception caused Storm to terminate. The message of the exception "
+			"is: InvalidArgumentException: Program still contains these undefined constants: N (int)..", 1),
+			"Program still contains these undefined constants: N (int)")
+		self.assertTrue(self.s.storm_message("ERROR (storm-cli.cpp:52): An unexpected exception occurred. The message is: std::exception", 1).endswith("std::exception"))
+		self.assertEqual(self.s.storm_message("", 3), "exit code 3")
+
+	def test_property_comments(self):
+		"""The comments above the named properties of a PRISM property file, without RESULT lines, describe them."""
+		path = os.path.join(self.dir, "c.props")
+		with open(path, "w", encoding="utf-8") as f:
+			f.write('// Probability of success\n// (property 1)\n// RESULT (N=1): 0.5\n"p1": P=? [ F s=5 ];\n\n"p2": P=? [ F s=4 ];\n// trailing\n')
+		self.assertEqual(self.s.prism_property_comments(path), {"p1": "Probability of success (property 1)"})
 
 	def test_make_umb(self):
 		export, read = self.s.umb_commands("toy.jani", "p=0.5", "toy.0.5.umb", "toy.props")

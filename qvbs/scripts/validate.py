@@ -16,6 +16,7 @@ Exit code 0 if there are no errors (warnings are allowed); with --models, if the
 """
 
 import argparse
+import datetime
 import json
 import os
 from fractions import Fraction
@@ -152,6 +153,11 @@ class Checker:
 				mid, " --collection regression" if collection == "regression" else ""))
 		if m["id"] != mid:
 			self.error(where, "id '%s' differs from folder name" % m["id"])
+		for d in [m["date"]] + [v["date"] for v in m.get("version-history", []) if "date" in v]:
+			try:  # the schema checks only the form YYYY-MM-DD
+				datetime.date.fromisoformat(d)
+			except ValueError:
+				self.error(where, "the date %s does not exist" % d)
 		for g in m["groups"]:
 			if g not in groups_by_id:
 				self.error(where, "unknown group %s" % g)
@@ -262,7 +268,12 @@ class Checker:
 					self.error(iw, "unknown file %s" % key)
 					continue
 				available.update(files[key]["properties"])
-				if not valuation_extends(inst["parameters"], files[key].get("file-parameter-values", {})):
+				fixed = files[key].get("file-parameter-values", {})
+				unset_fixed = [k for k in fixed if k not in inst["parameters"]]
+				if unset_fixed:  # not a contradiction: the instance lacks the value the file has
+					self.error(iw, "no value for %s, which %s fixes (%s)" % (", ".join(unset_fixed), key,
+						", ".join("%s=%s" % (k, json.dumps(fixed[k])) for k in unset_fixed)))
+				elif not valuation_extends(inst["parameters"], fixed):
 					self.error(iw, "parameter values contradict the file-parameter-values of %s" % key)
 			seen = set()
 			for r in inst.get("reference-results", []):
@@ -482,7 +493,7 @@ class Checker:
 				self.error(at, "no file of instance %s contains property %s" % (inst["id"], t["property"]))
 			results = [r for r in inst.get("reference-results", []) if r["property"] == t["property"]]
 			if not results:
-				self.error(at, "instance %s has no reference result for %s: the expected value" % (inst["id"], t["property"]))
+				self.error(at, "instance %s has no reference result for %s, which would be the test's expected value" % (inst["id"], t["property"]))
 				continue
 			best = best_result(results)
 			if best["method"] != "exact" and medal_of(best) != "platinum":

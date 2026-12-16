@@ -33,10 +33,12 @@ import os
 import re
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 import urllib.parse
 import zipfile
 
@@ -369,6 +371,37 @@ class Workspace:
 			self.save_regression_doc(doc)
 		return name
 
+	def delete_model(self, folder):
+		"""Delete a model: its folder is moved to the hidden folder .trash/<folder>.<time> of the workspace (the qvbs folder
+		in clone mode), from where it can be moved back by hand, and it leaves the model lists. The regression tests on its
+		instances go with it, into regression-tests.json in that folder. Returns the trash path and the ids of those tests."""
+		if folder == ROOT_MODEL:
+			raise ValueError("the model in the folder itself cannot be deleted here: move its files away by hand")
+		collection = self.collection(folder)
+		src = os.path.join(self.collection_dir(collection), folder)
+		base = self.qvbs if self.clone else self.path
+		dest = os.path.join(base, ".trash", "%s.%s" % (folder, datetime.datetime.now().strftime("%Y%m%d-%H%M%S")))
+		os.makedirs(os.path.dirname(dest), exist_ok=True)
+		tests = self.tests()
+		gone = [t for t in tests if t.get("instance") == folder or str(t.get("instance", "")).startswith(folder + ".")]
+		shutil.move(src, dest)
+		if gone:
+			write_json(os.path.join(dest, "regression-tests.json"), {"tests": gone})
+			self.save_tests([t for t in tests if t not in gone])
+		if self.clone:
+			p = self.index_path(collection)
+			if os.path.isfile(p):
+				write_json(p, [m for m in load_json(p) if m != folder])
+			state = self.state()
+			key = "regression-models" if collection == "regression" else "models"
+			state[key] = [m for m in state[key] if m != folder]
+			self.save_state(state)
+		elif collection == "regression":
+			doc = self.regression_doc()
+			doc["models"] = [m for m in doc["models"] if m != folder]
+			self.save_regression_doc(doc)
+		return os.path.relpath(dest, self.path).replace(os.sep, "/"), [t["id"] for t in gone]
+
 	# --- regression tests
 
 	def tests(self):
@@ -411,10 +444,12 @@ class Workspace:
 		self.save_state(state)
 
 	def check_id(self, folder, model):
-		"""In clone mode the id is the name of the model's folder."""
-		if self.clone and isinstance(model, dict) and model.get("id") != self.resolve(folder):
-			raise ValueError("the model id is the name of its folder qvbs/models/%s and cannot be changed here; to use "
-				"another id, create a new model" % self.resolve(folder))
+		"""The id is the name of the model's folder (except for the model in the workspace folder itself)."""
+		folder = self.resolve(folder)
+		if folder != ROOT_MODEL and isinstance(model, dict) and model.get("id") != folder:
+			raise ValueError("the model id is the name of its folder %s and cannot be changed; to use another id, create a "
+				"new model (it can start from a copy of this one) and delete this one" % (
+				"qvbs/%s/%s" % (COLLECTIONS[self.collection(folder)], folder) if self.clone else folder))
 
 	# --- groups
 
@@ -544,6 +579,11 @@ def jani_problems(jani):
 	"""Where a JANI file departs from the JANI specification in what the helper reads: the model type, the features
 	(names) and the types of the variables and constants. A list of messages for the contributor."""
 	problems = []
+	for key, what in (("automata", "automata"), ("system", "system composition")):
+		if key not in jani:
+			problems.append("there is no %s (\"%s\")" % (what, key))
+	if isinstance(jani.get("automata"), list) and not jani["automata"]:
+		problems.append("the list of automata is empty")
 	if jani.get("type") not in JANI_MODEL_TYPES:
 		problems.append("the model type %s is not a JANI model type (%s)" % (json.dumps(jani.get("type")), ", ".join(JANI_MODEL_TYPES)))
 	features = jani.get("features", [])
@@ -576,6 +616,9 @@ def analyse_jani(path, formalism_hint=None):
 	features = jani.get("features", [])
 	features = [f for f in features if isinstance(f, str) and f] if isinstance(features, list) else []
 	consts = [{"name": c["name"], "type": constant_type(c)} for c in jani.get("constants", []) if "value" not in c]
+	# constants with a literal value: perhaps parameters hard-coded in this file (file parameters)
+	fixed = [{"name": c["name"], "value": c["value"]} for c in jani.get("constants", [])
+		if isinstance(c.get("value"), (int, float, bool)) and c.get("name")]
 	props = []
 	for p in jani.get("properties", []):
 		shape = jani_shape(p.get("expression"), formalism_hint or formalism)
@@ -586,8 +629,31 @@ def analyse_jani(path, formalism_hint=None):
 		props.append({"name": p["name"], "type": property_type(p.get("expression"), shape), "objectives": objectives,
 			"types": fitting_types(p.get("expression"), shape), "description": p.get("comment", "")})
 	return {"formalism": formalism, "formalisms": JANI_FORMALISMS.get(formalism, [formalism] if formalism in JANI_TYPES else []),
-		"requires": ["jani"] + ["jani:" + f for f in features], "constants": consts, "properties": props,
+		"requires": ["jani"] + ["jani:" + f for f in features], "constants": consts, "fixed": fixed, "properties": props,
 		"problems": jani_problems(jani)}
+
+
+PRISM_PROPERTY = re.compile(r'^\s*"([^"]+)"\s*:')
+
+
+def prism_property_comments(path):
+	"""The comment lines right above each named property ("name": ...) of a PRISM property file, without RESULT lines:
+	suggestions for the properties' descriptions."""
+	out, comment = {}, []
+	with open(path, encoding="utf-8", errors="replace") as f:
+		for line in f:
+			t = line.strip()
+			if t.startswith("//"):
+				text = t.lstrip("/").strip()
+				if text and not text.upper().startswith("RESULT"):
+					comment.append(text)
+				continue
+			m = PRISM_PROPERTY.match(t)
+			if m and comment:
+				out[m.group(1)] = " ".join(comment)
+			if t:
+				comment = []
+	return out
 
 
 def analyse(work):
@@ -612,8 +678,14 @@ def analyse(work):
 		if name.endswith(".jani") or name.endswith(".umb"):
 			continue
 		stem, ext = os.path.splitext(name)
-		out["others"].append({"file": name, "language": ORIGINAL_LANGUAGES.get(ext.lower()),
-			"original-of": stems.get(stem) or (next(iter(stems.values())) if len(stems) == 1 else None)})
+		other = {"file": name, "language": ORIGINAL_LANGUAGES.get(ext.lower()),
+			"original-of": stems.get(stem) or (next(iter(stems.values())) if len(stems) == 1 else None)}
+		if ext.lower() in (".props", ".pctl", ".prctl", ".csl"):
+			try:
+				other["descriptions"] = prism_property_comments(work.file_path(name))
+			except OSError:
+				pass
+		out["others"].append(other)
 	out["files"] = work.files()  # the folder as it is now, also with files copied into it outside the helper
 	return out
 
@@ -641,14 +713,15 @@ def converter():
 	return shutil.which("storm-conv")
 
 
-def conversion_command(model, props, constants, output):
-	"""storm-conv's command line (a list) for a PRISM model, an optional property file and constants, writing output."""
+def conversion_command(model, props, constants, output, compat=False):
+	"""storm-conv's command line (a list) for a PRISM model, an optional property file and constants, writing output;
+	with compat, in PRISM compatibility mode (-pc: e.g. a CTMC with probabilistic commands, as PRISM allows)."""
 	cmd = ["storm-conv", "--prism", model]
 	if props:
 		cmd += ["--prop", props]
 	if constants:
 		cmd += ["--constants", constants]
-	return cmd + ["--tojani", output]
+	return cmd + (["-pc"] if compat else []) + ["--tojani", output]
 
 
 def convert_prism(work, model, props="", constants="", output=""):
@@ -675,13 +748,16 @@ def convert_prism(work, model, props="", constants="", output=""):
 	exe = converter()
 	if exe is None:
 		raise ValueError("storm-conv is not available here: start the helper with its Docker image (qvbs/submit/Dockerfile)")
-	cmd = conversion_command(model, props, constants, output)
-	try:
-		p = subprocess.run([exe] + cmd[1:], cwd=work.path, capture_output=True, text=True, timeout=CONVERT_TIMEOUT)
-	except subprocess.TimeoutExpired:
-		raise ValueError("storm-conv did not finish within %d s" % CONVERT_TIMEOUT)
-	log = (p.stdout + p.stderr).strip()
-	fatal = [line for line in log.splitlines() if "ERROR" in line or "terminate" in line]
+	for compat in (False, True):  # PRISM compatibility mode only where Storm asks for it
+		cmd = conversion_command(model, props, constants, output, compat)
+		try:
+			p = subprocess.run([exe] + cmd[1:], cwd=work.path, capture_output=True, text=True, timeout=CONVERT_TIMEOUT)
+		except subprocess.TimeoutExpired:
+			raise ValueError("storm-conv did not finish within %d s" % CONVERT_TIMEOUT)
+		log = (p.stdout + p.stderr).strip()
+		fatal = [line for line in log.splitlines() if "ERROR" in line or "terminate" in line]
+		if not (fatal and "PRISM compatibility mode" in log):
+			break
 	if p.returncode != 0 or fatal or not os.path.isfile(work.file_path(output)):
 		raise ValueError("storm-conv failed: %s" % ((fatal or log.splitlines() or ["exit code %d" % p.returncode])[-1].strip()[:500]))
 	v = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=60)
@@ -692,7 +768,17 @@ def convert_prism(work, model, props="", constants="", output=""):
 		record["version"] = version.group(1)
 	if STORM_DIRECT and os.environ.get("QVBS_IMAGE"):
 		record["environment"] = "Docker image " + os.environ["QVBS_IMAGE"]
-	return {"conversion": record, "log": log[-4000:], "files": work.files()}
+	return {"conversion": record, "log": log[-4000:], "files": work.files(), "compat": compat}
+
+
+def storm_message(output, returncode):
+	"""The last error line of Storm's output, without its source location (ERROR (storm-cli.cpp:49): ...) and exception
+	class: what the contributor can act on."""
+	lines = [line.strip() for line in output.strip().splitlines() if line.strip()]
+	errors = [line for line in lines if "ERROR" in line] or lines or ["exit code %d" % returncode]
+	text = re.sub(r"^.*?ERROR \([^)]*\):\s*", "", errors[-1])
+	text = re.sub(r"^(\w+::)*\w+(Exception|Error):\s*", "", re.sub(r"^.*?(\w+(Exception|Error)):", r"\1:", text) if "Exception:" in text else text)
+	return text.strip().rstrip(".") or errors[-1]
 
 
 def umb_commands(jani, constants, output, props=""):
@@ -736,14 +822,28 @@ def make_umb(work, jani, constants="", output="", props=""):
 	target = work.file_path(output)
 	p, built = run(export)
 	if p.returncode != 0 or not os.path.isfile(target):
-		raise ValueError("Storm could not export the UMB file: %s" % ((p.stderr or p.stdout).strip().splitlines() or ["exit code %d" % p.returncode])[-1][:500])
-	matched = []
+		raise ValueError("Storm could not export the UMB file: %s" % storm_message(p.stderr or p.stdout, p.returncode))
+	matched, props_note = [], ""
 	if props:
 		p, back = run(umb_commands(jani, constants, output, props)[1])
 		if p.returncode == 0:
 			_, ref = run(export[:-6] + ["--exact", "--janiproperty"])  # the JANI file's own properties, for comparison
 			matched = sorted(q for q, r in back["results"].items() if "value" in r and "value" in ref["results"].get(q, {})
 				and values_agree(r["value"], ref["results"][q]["value"]))
+			differ = sorted(q for q in back["results"] if q not in matched)
+			props_note = "%s: %s" % (props, "; ".join(x for x in (
+				"the same exact values as the JANI file for %s" % ", ".join(matched) if matched else "",
+				"other values or none for %s" % ", ".join(differ) if differ else "") if x) or "no properties found")
+		else:
+			why = storm_message(p.stdout + p.stderr, p.returncode)
+			consts = re.search(r"undefined constants? ([\w, ]+)", why)
+			if consts:
+				props_note = ("Storm could not check %s on the UMB file, so it has no properties: they use the constant(s) %s, "
+					"which a UMB file cannot be given (only the JANI file can)" % (props, consts.group(1).strip()))
+			else:
+				props_note = ("Storm could not check %s on the UMB file, so it has no properties: UMB files keep the labels and "
+					"reward structures of the JANI file, not its variables, and these properties probably use variables%s" % (
+					props, "" if why.endswith("std::exception") or why.startswith("exit code") else " (Storm: %s)" % why[:300]))
 	if not matched:
 		p, back = run(read)
 	size = (built["states"], built["transitions"])
@@ -761,7 +861,7 @@ def make_umb(work, jani, constants="", output="", props=""):
 	record["note"] = ("Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it "
 		"back: %d states and %d transitions, as built from the JANI file%s." % (size[0], size[1],
 		"; with the PRISM property file %s, the same exact values as the JANI file for %s" % (props, ", ".join(matched)) if matched else ""))
-	return {"conversion": record, "properties": matched, "property-file": props if matched else None,
+	return {"conversion": record, "properties": matched, "property-file": props if matched else None, "props-note": props_note,
 		"states": size[0], "transitions": size[1], "files": work.files()}
 
 
@@ -865,6 +965,19 @@ class Stage:
 		return os.path.join(self.root, *COLLECTIONS[collection].split("/"), mid)
 
 
+def test_by_id(stage, message):
+	"""A schema error of regression/tests.json names the test by its position (at tests/3/pitfalls/0/value: …), which
+	the contributor does not see: name it by its id instead (test <id>: schema: at pitfalls/0/value: …)."""
+	m = re.match(r"%s: schema: at tests/(\d+)(?:/(\S+))?: (.*)$" % re.escape(TESTS), message, re.S)
+	if not m:
+		return message
+	try:
+		tid = load_json(os.path.join(stage.root, TESTS))["tests"][int(m.group(1))].get("id") or "#%d" % (int(m.group(1)) + 1)
+	except (OSError, ValueError, IndexError, KeyError):
+		return message
+	return "%s: test %s: schema: %s%s" % (TESTS, tid, "at %s: " % m.group(2) if m.group(2) else "", m.group(3))
+
+
 def check(space, stage, folder):
 	"""Stage all models (with their derived fields and a model list) and run validate.py --deep: errors and warnings about the model in folder
 	(and the new groups), and how many errors the other models have."""
@@ -890,8 +1003,8 @@ def _check(space, stage, folder):
 	jsonschema_errors = []
 	for e in sorted(validate.jsonschema.Draft202012Validator(load_schema("model")).iter_errors(model), key=lambda e: list(e.path)):
 		jsonschema_errors.append("model.json: schema: %s%s" % ("at %s: " % "/".join(map(str, e.path)) if e.path else "", e.message[:300]))
-	if jsonschema_errors:  # a model that does not match the schema cannot be staged
-		return {"errors": jsonschema_errors, "warnings": warnings, "staged": False}
+	if jsonschema_errors:  # a model that does not match the schema cannot be staged: the checks a draft allows, at least
+		return {"errors": jsonschema_errors + draft_problems(work, model), "warnings": warnings, "staged": False}
 	stage.build(space)
 	try:
 		c = validate.Checker(stage.root, deep=True, check_links=False)
@@ -908,7 +1021,7 @@ def _check(space, stage, folder):
 		if e == "models: no models found" and stage.collections:  # only regression models: fine for the staging copy
 			continue
 		if e.startswith(TESTS):
-			test_errors.append(e)
+			test_errors.append(test_by_id(stage, e))
 		elif e.startswith(mine):
 			errors.append(e.replace(mine, ""))
 		elif not other:
@@ -943,6 +1056,61 @@ def _check(space, stage, folder):
 		if f != folder:
 			warnings.append("the model in folder %s is not checked yet: it has no valid id, the id of another model, or does not match the schema" % f)
 	return {"errors": errors, "warnings": warnings, "staged": True, "test_errors": test_errors, "test_warnings": test_warnings}
+
+
+def structural_errors(model):
+	"""The schema's objections to a model.json, without those a draft has while it is being filled in (empty or missing
+	fields, an empty list, a value not chosen yet): wrong types, unknown fields, values outside the allowed ones."""
+	out = []
+	for e in validate.jsonschema.Draft202012Validator(load_schema("model")).iter_errors(model):
+		if e.validator in ("required", "minLength", "minItems") or e.instance in ("", [], None) and e.validator in ("enum", "pattern", "type", "anyOf", "oneOf"):
+			continue
+		if e.validator in ("anyOf", "oneOf") and any(c.validator in ("required", "minLength", "minItems") for c in e.context):
+			continue
+		out.append("%s: %s" % ("/".join(map(str, e.path)) or "the file", e.message[:200]))
+	return out
+
+
+def draft_problems(work, model):
+	"""Some of validate.py's checks, for a draft that does not match the schema yet (validate.py checks nothing more of
+	such a model): files that model.json names but the folder lacks, duplicate names, instance values that are missing,
+	unknown or not of the parameter's type, and impossible dates. Tolerant of any shape of model.json."""
+	out = []
+	as_list = lambda v: v if isinstance(v, list) else []  # noqa: E731
+	dicts = lambda v: [x for x in as_list(v) if isinstance(x, dict)]  # noqa: E731
+	names = set(f["name"] for f in work.files())
+	for f in dicts(model.get("files")):
+		for n in [f.get("file")] + as_list((f.get("original") or {}).get("files")) + as_list((f.get("conversion") or {}).get("inputs")):
+			if isinstance(n, str) and n and n not in names:
+				out.append("model.json: names the file %s, which is not in the model folder (step 1)" % n)
+	for kind, step, items in (("parameter", 3, model.get("parameters")), ("property", 4, model.get("properties"))):
+		seen = [x.get("name") for x in dicts(items) if x.get("name")]
+		for n in sorted(set(x for x in seen if seen.count(x) > 1)):
+			out.append("model.json: two %s entries are called %s (step %d)" % (kind, n, step))
+	params = {p.get("name"): (p.get("type") or "").lower() for p in dicts(model.get("parameters")) if p.get("name")}
+	symbolic = {p.get("name") for p in dicts(model.get("parameters")) if p.get("kind") == "symbolic"}
+	for inst in dicts(model.get("instances")):
+		values = inst.get("parameters") if isinstance(inst.get("parameters"), dict) else {}
+		iid = inst.get("id") or "(an instance without id)"
+		for k, v in values.items():
+			t = params.get(k)
+			if t is None:
+				out.append("model.json: instance %s has a value for %s, which is not a parameter (step 3)" % (iid, k))
+			elif ("integer" in t and (isinstance(v, bool) or not isinstance(v, int))) or (
+					("real" in t or t == "probability") and (isinstance(v, bool) or not isinstance(v, (int, float)))) or (
+					t == "boolean" and not isinstance(v, bool)):
+				out.append("model.json: instance %s: %s is a %s, but its value is %s (step 3)" % (iid, k, t, json.dumps(v)))
+		unset = [p for p in params if p not in values and p not in symbolic]
+		if unset:
+			out.append("model.json: instance %s has no value for %s (step 3)" % (iid, ", ".join(unset)))
+	for key in ("date",):
+		d = model.get(key)
+		if isinstance(d, str) and re.match(r"^\d{4}-\d{2}-\d{2}$", d):
+			try:
+				datetime.date.fromisoformat(d)
+			except ValueError:
+				out.append("model.json: the date %s does not exist (step 2)" % d)
+	return out
 
 
 def draft_warnings(model):
@@ -990,6 +1158,7 @@ class Job:
 	def __init__(self):
 		self.lock = threading.Lock()
 		self.state = {"kind": None, "running": False, "log": "", "returncode": None, "merged": None}
+		self.proc = None
 
 	def start(self, space, stage, folder, kind, timeout, memory, sound=False):
 		with self.lock:
@@ -1010,23 +1179,62 @@ class Job:
 				cmd += ["--submitter", "%s <%s>" % (sub.get("name", ""), sub.get("email", "")) if sub.get("email") else sub.get("name", "")]
 				if sound:
 					cmd.append("--sound")
-			self.state = {"kind": kind, "model": model["id"], "running": True, "log": "$ " + " ".join(cmd[1:]) + "\n",
+			self.state = {"kind": kind, "model": model["id"], "running": True, "started": time.time(), "cancelled": False, "log": "$ " + " ".join(cmd[1:]).replace(stage.root + os.sep, "") + "\n",
 				"returncode": None, "merged": None}
 		threading.Thread(target=self.run, args=(work, stage, kind, cmd, model["id"], collection), daemon=True).start()
 
 	def run(self, work, stage, kind, cmd, mid, collection="benchmark"):
-		p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=stage.root)
+		# in a session of its own, so that cancel() also stops the workers and Storm it started
+		p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=stage.root, start_new_session=True)
+		self.proc = p
 		for line in p.stdout:
 			with self.lock:
-				self.state["log"] = (self.state["log"] + line)[-200000:]
+				self.state["log"] = (self.state["log"] + line.replace(stage.root + os.sep, ""))[-200000:]
 		p.wait()
+		report = os.path.join(stage.root, "reports", ("regression-" if collection == "regression" else "") + "bounds-check-report.md")
+		if kind == "bounds" and os.path.isfile(report):  # the report is in the staging copy, out of the contributor's reach
+			with open(report, encoding="utf-8") as f, self.lock:
+				self.state["log"] += "\n" + f.read().replace(stage.root + os.sep, "")
+		self.proc = None
 		merged = merge_results(work, stage, mid, collection) if kind in ("characteristics", "references") and p.returncode == 0 else None
 		with self.lock:
 			self.state.update(running=False, returncode=p.returncode, merged=merged)
 
+	def cancel(self):
+		"""Stop the running script with everything it started; what it finished is not merged."""
+		with self.lock:
+			p = self.proc
+			if not self.state["running"] or p is None:
+				return
+			self.state["cancelled"] = True
+		if not hasattr(os, "getsid"):  # Windows
+			p.terminate()
+			return
+		# every process of the job's session: timeout(1) puts the workers in process groups of their own
+		pids = [int(n) for n in os.listdir("/proc") if n.isdigit()] if os.path.isdir("/proc") else [p.pid]
+		def kill(pid):
+			try:
+				os.kill(pid, signal.SIGTERM)
+			except OSError:
+				pass
+		members = []
+		for pid in pids:
+			try:
+				if os.getsid(pid) == p.pid and pid != p.pid:
+					members.append(pid)
+			except OSError:
+				pass
+		for pid in members:  # first the workers, which the script then reaps (no zombies left to the helper) ...
+			kill(pid)
+		time.sleep(0.5)
+		kill(p.pid)  # ... then the script
+
 	def status(self):
 		with self.lock:
-			return dict(self.state)
+			out = dict(self.state)
+		if out.get("running") and out.get("started"):
+			out["elapsed"] = round(time.time() - out["started"])
+		return out
 
 
 def merge_results(work, stage, mid, collection="benchmark"):
@@ -1119,6 +1327,21 @@ def tools_available():
 	return False
 
 
+def computable():
+	"""What the computations of steps 5 to 7 can do here, from the scripts' own tables: the model types each can handle,
+	and per model type the property types that exact (Gold) and sound (Silver) runs cannot check. PTAs are analysed
+	through their digital-clocks MDP, which needs moconv of the Modest Toolset (not in the helper's image)."""
+	import check_bounds
+	import compute_characteristics
+	import compute_references
+	chars = set(compute_characteristics.SUPPORTED)
+	if not shutil.which("moconv"):
+		chars -= set(compute_characteristics.TRANSLATED)
+	unsupported = {v: {f: sorted(t) for f, t in compute_references.UNSUPPORTED.get(v, {}).items()} for v in ("exact", "sound")}
+	return {"characteristics": sorted(chars), "references": sorted(compute_references.SUPPORTED), "bounds": sorted(check_bounds.SUPPORTED),
+		"unsupported": unsupported, "unsupported_requires": sorted(compute_references.UNSUPPORTED_REQUIRES)}
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
 	server_version = "qvbs-submit"
 	space, stage, job = None, None, None
@@ -1193,15 +1416,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
 			return self.static(UI_DIR, "index.html")
 		if path.startswith("/submit/"):
 			return self.static(UI_DIR, path[len("/submit/"):])
+		if path.startswith("/schema/"):  # model.schema.json, linked from the model.json step
+			return self.static(os.path.join(QVBS_ROOT, "schema"), path[len("/schema/"):])
 		if path.startswith("/site/"):  # the website's style sheet and theme switch, shared with the helper's page
 			return self.static(os.path.join(QVBS_ROOT, "site"), path[len("/site/"):])
 		if path == "/api/info":
 			return self.reply(200, {"schema": load_schema("model"), "groups": self.space.groups(mark=True),
-				"storm": tools_available(), "convert": converter() is not None, "work": self.space.path, "folder_warning": self.space.folder_warning(),
+				"storm": tools_available(), "computable": computable(), "convert": converter() is not None, "work": self.space.path, "folder_warning": self.space.folder_warning(),
 				"mode": self.space.mode(), "property_types": PROPERTY_TYPES, "sparse_add": SPARSE_ADD, "index_missing": self.space.clone and not os.path.isfile(self.space.index_path()),
 				"regression_index_missing": self.space.clone and not os.path.isfile(self.space.index_path("regression")),
 				"tests_missing": self.space.clone and not os.path.isfile(self.space.tests_path()),
-				"benchmark_ids": load_json(self.space.index_path()) if self.space.clone and os.path.isfile(self.space.index_path()) else [],
 				"sparse": self.space.clone and self.space.sparse_patterns() is not None, "tests": self.space.tests(),
 				"models": self.space.models(), "today": datetime.date.today().isoformat()})
 		if path == "/api/draft":
@@ -1211,14 +1435,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
 			return self.reply(200, self.job.status())
 		if path == "/api/tests":
 			return self.reply(200, {"tests": self.space.tests()})
-		if path == "/api/benchmark-model":  # clone mode: a benchmark model a test may use (its instances and properties)
-			mid = (query.get("id") or [""])[0]
-			p = os.path.join(self.space.collection_dir("benchmark"), mid, "model.json")
-			if not self.space.clone or not FILE_NAME.match(mid) or not os.path.isfile(p):
-				return self.reply(404, {"error": "the model %s is not in your clone" % mid})
-			m = load_json(p)
-			return self.reply(200, {"id": m["id"], "instances": [{"id": i["id"], "reference-results": i.get("reference-results", [])} for i in m["instances"]],
-				"properties": [{"name": q["name"], "type": q["type"]} for q in m["properties"]]})
 		if path == "/api/export.zip":
 			folder = self.folder(query) or None
 			name = "%s.zip" % ((self.space.work(folder).draft().get("id") or "model") if folder else "qvbs-models")
@@ -1236,6 +1452,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
 			if not isinstance(model, dict):
 				raise ValueError("model.json must be a JSON object")
 			self.space.check_id(self.folder(query), model)
+			if query.get("editor"):  # the whole file, typed by hand: only what a draft may still lack is allowed
+				wrong = structural_errors(model)
+				if wrong:
+					raise ValueError("not applied, the schema does not allow this: " + "; ".join(wrong[:8]))
 			self.work(query).save_draft(model)
 			return self.reply(200, {"ok": True})
 		if path == "/api/groups":
@@ -1270,6 +1490,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
 				str(b.get("output") or ""), str(b.get("props") or "")))
 		if path == "/api/check":
 			return self.reply(200, check(self.space, self.stage, self.space.resolve(self.folder(query))))
+		if path == "/api/job/cancel":
+			self.job.cancel()
+			return self.reply(200, self.job.status())
 		if path == "/api/job":
 			if not tools_available():
 				raise ValueError("Storm is not available here: start the helper with its Docker image (qvbs/submit/Dockerfile)")
@@ -1278,16 +1501,24 @@ class Handler(http.server.BaseHTTPRequestHandler):
 				raise ValueError("unknown computation %r" % b.get("kind"))
 			if not re.match(r"^\d+(\.\d+)?[kmg]$", str(b.get("memory", "")).lower()):
 				raise ValueError("memory must look like 4g or 500m")
-			self.job.start(self.space, self.stage, self.space.resolve(self.folder(query)), b["kind"], max(10, min(int(b.get("timeout", 600)), 86400)),
+			if not isinstance(b.get("timeout"), (int, float)) or isinstance(b.get("timeout"), bool) or b["timeout"] < 10:
+				raise ValueError("the time limit must be a whole number of seconds, at least 10")
+			self.job.start(self.space, self.stage, self.space.resolve(self.folder(query)), b["kind"], min(int(b["timeout"]), 86400),
 				str(b["memory"]).lower(), bool(b.get("sound")))
 			return self.reply(200, self.job.status())
 		return self.reply(404, {"error": "not found"})
 
 	def delete(self):
 		path, query = self.route()
+		if path == "/api/model":
+			trash, tests = self.space.delete_model(self.space.resolve(self.folder(query)))
+			return self.reply(200, {"models": self.space.models(), "trash": trash, "tests": self.space.tests(), "removed-tests": tests})
 		if path == "/api/file":
 			work = self.work(query)
-			os.remove(work.file_path((query.get("name") or [""])[0]))
+			path = work.file_path((query.get("name") or [""])[0])
+			if not os.path.isfile(path):
+				return self.reply(404, {"error": "%s is not in the model folder (deleted already?)" % os.path.basename(path)})
+			os.remove(path)
 			return self.reply(200, {"files": work.files()})
 		return self.reply(404, {"error": "not found"})
 
