@@ -261,16 +261,16 @@ function markValidity(el) {
 // ------------------------------------------------------------ steps
 
 function renderNav() {
-	const models = S.models.map(m => `<button type="button" data-model="${esc(m.folder)}" aria-label="Model ${esc(m.id || folderLabel(m.folder))}${m.collection === "regression" ? " (regression model)" : ""}"${m.folder === S.folder && S.step !== "newmodel" ? ' aria-current="true"' : ""}>
-		<span class="mono">${esc(m.id || folderLabel(m.folder))}</span>${m.collection === "regression" ? ` <span class="badge" title="A small model for regression tests, in qvbs/regression/models">regression model</span>` : ""}</button>`).join("");
+	const trash = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M6 1h4l1 1h3v2H2V2h3l1-1zM3 5h10l-1 10H4L3 5zm3 2v6h1V7H6zm3 0v6h1V7H9z"/></svg>`;
+	const models = S.models.map(m => `<div class="nav-model"><button type="button" data-model="${esc(m.folder)}" aria-label="Model ${esc(m.id || folderLabel(m.folder))}${m.collection === "regression" ? " (regression model)" : ""}"${m.folder === S.folder && S.step !== "newmodel" ? ' aria-current="true"' : ""}>
+		<span class="mono">${esc(m.id || folderLabel(m.folder))}</span>${m.collection === "regression" ? ` <span class="badge" title="A small model for regression tests, in qvbs/regression/models">regression model</span>` : ""}</button>${m.folder !== "." ? `<button type="button" class="nav-del" data-delete-model="${esc(m.folder)}" title="Delete the model ${esc(m.id || m.folder)}…" aria-label="Delete the model ${esc(m.id || m.folder)}">${trash}</button>` : ""}</div>`).join("");
 	const steps = S.model ? `<div class="nav-title">Steps for <span class="mono">${esc(S.model.id || folderLabel(S.folder))}</span></div>` + stepList().map(([k, label]) =>
-		`<button type="button" data-step="${k}"${k === S.step ? ' aria-current="step"' : ""}>${esc(stepLabel(k, label))}</button>`).join("")
-		+ (S.folder !== "." ? `<button type="button" class="nav-danger" data-action="delete-model" title="Moves the model's folder to .trash/, after you type its id">Delete this model…</button>` : "") : "";
+		`<button type="button" data-step="${k}"${k === S.step ? ' aria-current="step"' : ""}>${esc(stepLabel(k, label))}</button>`).join("") : "";
 	const list = $(".nav-models"), top = list ? list.scrollTop : 0;
 	// the model list scrolls on its own, so that the steps stay in view however many models there are
 	$("#steps").innerHTML = `<div class="nav-title">Models</div><div class="nav-models">${models}</div>
 		<button type="button" class="add" data-step="newmodel"${S.step === "newmodel" ? ' aria-current="step"' : ""}>+ New model</button>${steps}`;
-	const box = $(".nav-models"), cur = box.querySelector('[aria-current="true"]');
+	const box = $(".nav-models"), cur = (box.querySelector('[aria-current="true"]') || {}).parentElement;
 	box.scrollTop = top;
 	if (cur && (cur.offsetTop < box.scrollTop || cur.offsetTop + cur.offsetHeight > box.scrollTop + box.clientHeight))
 		box.scrollTop = cur.offsetTop - box.clientHeight / 2;  // the selected model in view
@@ -345,6 +345,11 @@ VIEWS.newmodel = () => {
 		<p><button type="button" class="primary" data-action="create-model"${missing ? " disabled" : ""}>Create the model</button></p>`;
 };
 
+/* The end of steps 1 and 2: deleting the model (its folder moves to .trash/). */
+const deleteSection = () => S.folder !== "." ? `<h2>Delete this model</h2>
+		<p class="help">Moves the folder of <code>${esc(S.model.id || S.folder)}</code> with all its files to <code>.trash/</code> in ${cloneMode() ? "the qvbs folder of your clone (ignored by Git)" : "the folder in which you started the helper"}, and removes it from the list on the left${cloneMode() ? " and from the model list" : ""}. Its regression tests go along, into <code>regression-tests.json</code> in that folder. To restore it, move its folder back by hand (and its tests: add them again in step 8, or ask the maintainers).</p>
+		<p><button type="button" class="danger" data-action="delete-model">Delete the model ${esc(S.model.id || S.folder)}…</button></p>` : "";
+
 VIEWS.files = () => {
 	const listed = new Set(S.model.files.map(f => f.file));
 	const originals = new Set(S.model.files.flatMap(f => (f.original || {}).files || []));
@@ -373,7 +378,8 @@ VIEWS.files = () => {
 		${rows ? `<table class="submit-table"><thead><tr><th>File</th><th class="num">Size</th><th>Role</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="muted">No files yet.</p>`}
 		<p><button type="button" class="primary" data-action="analyse">Fill in from the files</button>
 		<span class="help">Runs by itself when the files change: reads the JANI and UMB files into <code>model.json</code> (model type, parameters, properties, …). What the files determine is shown, not edited; what you entered is kept.</span></p>
-		${filesTable()}`;
+		${filesTable()}
+		${deleteSection()}`;
 };
 
 /* Where model.json uses a file of the folder: as a model file, an original, an input of a conversion, a property file, in instances. */
@@ -741,9 +747,7 @@ VIEWS.model = () => {
 		${field("notes", { label: "Notes", type: "textarea", rows: 3, help: "Optional remarks, e.g. what makes the model interesting or hard for tools (choose the matching challenges below)." })}
 		<h2>Groups</h2>
 		${groupsHtml()}
-		${S.folder !== "." ? `<h2>Delete this model</h2>
-		<p class="help">Moves the folder of <code>${esc(S.model.id || S.folder)}</code> with all its files to <code>.trash/</code> in ${cloneMode() ? "the qvbs folder of your clone (ignored by Git)" : "the folder in which you started the helper"}, and removes it from the list on the left${cloneMode() ? " and from the model list" : ""}. Its regression tests go along, into <code>regression-tests.json</code> in that folder. To restore it, move its folder back by hand (and its tests: add them again in step 8, or ask the maintainers).</p>
-		<p><button type="button" class="danger" data-action="delete-model">Delete the model ${esc(S.model.id || S.folder)}…</button></p>` : ""}`;
+		${deleteSection()}`;
 };
 
 function groupsHtml() {
@@ -1661,6 +1665,32 @@ function instancesFromFiles() {
 	return done.length ? `Added: ${esc(done.join(", "))}.` : "Nothing new found in the files: give the values of the files above, or add instances by hand.";
 }
 
+/* Delete a model (the selected one, or another from the model list), after the contributor types its id: its folder
+ * moves to .trash/, with its regression tests. */
+async function deleteModel(folder) {
+	const m = S.models.find(x => x.folder === folder);
+	if (!m || folder === ".") return;
+	const current = folder === S.folder, name = m.id || folder;
+	const tests = m.id ? S.tests.filter(t => testOwner(t) === m.id) : [];
+	const files = current ? `its ${S.files.length} file(s)` : "all its files";
+	const typed = prompt(`Delete the model ${name} with ${files}${tests.length ? ` and its ${tests.length} regression test(s)` : ""}? It is moved to .trash/, from where only you can restore it by hand.\n\nType the model's id to confirm:`);
+	if (typed === null) return;
+	if (typed.trim() !== name) { S.note = `<span class="bad">Not deleted: the id you typed is not ${esc(name)}.</span>`; return render(); }
+	try {
+		await flushSave();
+		const d = await api("DELETE", `/api/model?model=${encodeURIComponent(folder)}`);
+		S.models = d.models;
+		S.tests = d.tests;
+		const done = `Deleted the model ${esc(name)}: its folder is now ${esc(d.trash)}${d["removed-tests"].length ? `, with its regression test(s) ${esc(d["removed-tests"].join(", "))} in regression-tests.json there` : ""}.`;
+		if (current) {
+			sessionStorage.removeItem("qvbs.submit.model");
+			if (S.models.length) await selectModel(S.models[0].folder, "files"); else { S.folder = null; S.model = null; S.step = "newmodel"; }
+		}
+		S.note = done;
+	} catch (err) { S.note = `<span class="bad">${esc(err.message)}</span>`; }
+	render();
+}
+
 async function selectModel(folder, step) {
 	await flushSave();
 	S.folder = folder;
@@ -1876,6 +1906,7 @@ document.addEventListener("click", async e => {
 		saveTests();
 		return render();
 	}
+	if (t.dataset.deleteModel !== undefined) return deleteModel(t.dataset.deleteModel);
 	if (t.dataset.model !== undefined) return selectModel(t.dataset.model);
 	if (t.dataset.addResult !== undefined) {
 		const inst = S.model.instances[Number(t.dataset.addResult)];
@@ -1963,22 +1994,7 @@ document.addEventListener("click", async e => {
 	}
 	if (action === "add-group") return addGroup();
 	if (action === "dismiss-note") { S.note = ""; return render(); }
-	if (action === "delete-model") {
-		const name = S.model.id || S.folder, tests = S.tests.filter(t => testOwner(t) === S.model.id && S.model.id);
-		const typed = prompt(`Delete the model ${name} with its ${S.files.length} file(s)${tests.length ? ` and its ${tests.length} regression test(s)` : ""}? It is moved to .trash/, from where only you can restore it by hand.\n\nType the model's id to confirm:`);
-		if (typed === null) return;
-		if (typed.trim() !== name) { S.note = `<span class="bad">Not deleted: the id you typed is not ${esc(name)}.</span>`; return render(); }
-		try {
-			await flushSave();
-			const d = await api("DELETE", `/api/model${mq()}`);
-			S.models = d.models;
-			S.tests = d.tests;
-			sessionStorage.removeItem("qvbs.submit.model");
-			if (S.models.length) await selectModel(S.models[0].folder, "files"); else { S.folder = null; S.model = null; S.step = "newmodel"; }
-			S.note = `Deleted the model ${esc(name)}: its folder is now ${esc(d.trash)}${d["removed-tests"].length ? `, with its regression test(s) ${esc(d["removed-tests"].join(", "))} in regression-tests.json there` : ""}.`;
-		} catch (err) { S.note = `<span class="bad">${esc(err.message)}</span>`; }
-		return render();
-	}
+	if (action === "delete-model") return deleteModel(S.folder);
 	if (action === "cancel-job") { S.job = await api("POST", "/api/job/cancel"); return render(); }
 	if (action === "cancel-group") { S.addingGroup = null; return render(); }
 	if (action === "make-umb") return makeUmbs(false);

@@ -86,8 +86,14 @@ ul.warnings li { color: var(--muted); }
 .nav-title { font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 14px 10px 4px; }
 .nav-title:first-child { margin-top: 0; }
 .submit-steps button.add { color: var(--accent); }
-.submit-steps button.nav-danger { color: var(--missing); margin-top: 8px; border-top: 1px solid var(--border); border-radius: 0 0 6px 6px; }
-.submit-steps button.nav-danger:hover { background: var(--missing-bg); }
+/* A model in the list, with a delete button that shows on hover (and on keyboard focus). */
+.nav-model { position: relative; display: flex; }
+.nav-model > button[data-model] { flex: 1; min-width: 0; padding-right: 30px; overflow: hidden; text-overflow: ellipsis; }
+.submit-steps .nav-model > button.nav-del { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); padding: 4px; line-height: 0;
+	color: var(--muted); opacity: 0; border-radius: 4px; }
+.nav-model:hover > button.nav-del, .submit-steps .nav-model > button.nav-del:focus-visible { opacity: 1; }
+.submit-steps .nav-model > button.nav-del:hover { color: var(--missing); background: var(--missing-bg); }
+@media (hover: none) { .submit-steps .nav-model > button.nav-del { opacity: .6; } }
 .submit-steps button.add[aria-current="step"] { color: var(--accent-text); }
 .submit-steps button[aria-current="true"] { background: var(--accent-soft); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
 .group-kind-name { font-weight: 600; font-size: .9rem; margin-bottom: 4px; }
