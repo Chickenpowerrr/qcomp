@@ -27,7 +27,7 @@ import sys
 from qvbs_common import QVBS_ROOT
 
 DEFAULT_IMAGE = "chickenpowerrr/qvbs-submit"
-SOURCE = "https://github.com/ahartmanns/qcomp"
+SOURCE = "https://github.com/Chickenpowerrr/qcomp"
 PUSH_PLATFORMS = "linux/amd64"
 # What submit/Dockerfile copies into the image (qvbs/.dockerignore leaves out __pycache__ and the tests).
 IMAGE_PATHS = ["schema", "scripts", "site", "submit", "index.html", "groups.json", "cpu-data.json", "presets.json",
