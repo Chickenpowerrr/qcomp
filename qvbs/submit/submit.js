@@ -264,7 +264,8 @@ function renderNav() {
 	const models = S.models.map(m => `<button type="button" data-model="${esc(m.folder)}" aria-label="Model ${esc(m.id || folderLabel(m.folder))}${m.collection === "regression" ? " (regression model)" : ""}"${m.folder === S.folder && S.step !== "newmodel" ? ' aria-current="true"' : ""}>
 		<span class="mono">${esc(m.id || folderLabel(m.folder))}</span>${m.collection === "regression" ? ` <span class="badge" title="A small model for regression tests, in qvbs/regression/models">regression model</span>` : ""}</button>`).join("");
 	const steps = S.model ? `<div class="nav-title">Steps for <span class="mono">${esc(S.model.id || folderLabel(S.folder))}</span></div>` + stepList().map(([k, label]) =>
-		`<button type="button" data-step="${k}"${k === S.step ? ' aria-current="step"' : ""}>${esc(stepLabel(k, label))}</button>`).join("") : "";
+		`<button type="button" data-step="${k}"${k === S.step ? ' aria-current="step"' : ""}>${esc(stepLabel(k, label))}</button>`).join("")
+		+ (S.folder !== "." ? `<button type="button" class="nav-danger" data-action="delete-model" title="Moves the model's folder to .trash/, after you type its id">Delete this model…</button>` : "") : "";
 	const list = $(".nav-models"), top = list ? list.scrollTop : 0;
 	// the model list scrolls on its own, so that the steps stay in view however many models there are
 	$("#steps").innerHTML = `<div class="nav-title">Models</div><div class="nav-models">${models}</div>
