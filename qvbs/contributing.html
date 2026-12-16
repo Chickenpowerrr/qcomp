@@ -72,17 +72,17 @@ git sparse-checkout set qvbs/models/new-model qvbs/regression/models/new-model</
 				The last command gets the shared files and the model lists; <code>new-model</code> stands for the models you will add, whatever their ids.</li>
 			<li><strong>Get the helper</strong> with <a href="https://docs.docker.com/get-docker/">Docker</a>, in one of two ways:
 				<ul>
-					<li><strong>Download it</strong>: <code>docker pull ghcr.io/ahartmanns/qvbs-submit</code> (about 5 GB, from GitHub's container registry; run it again to update).</li>
+					<li><strong>Download it</strong>: <code>docker pull chickenpowerrr/qvbs-submit</code> (about 5 GB, from Docker Hub; run it again to update).</li>
 					<li><strong>Build it yourself</strong>, for the newest version: in the clone of step 1, also check out the scripts and the website (a few MB), and build the image, which is then called <code>qvbs-submit</code>:
 <pre><code>git sparse-checkout add qvbs/schema qvbs/scripts qvbs/site qvbs/submit
 docker build -t qvbs-submit -f qvbs/submit/Dockerfile qvbs</code></pre></li>
 				</ul></li>
 			<li><strong>Start it</strong> from the top folder of the clone (<code>${PWD}</code> is the current folder). These commands start the image you pulled in step 2;
-				if you built it yourself, write <code>qvbs-submit</code> instead of <code>ghcr.io/ahartmanns/qvbs-submit</code>.
+				if you built it yourself, write <code>qvbs-submit</code> instead of <code>chickenpowerrr/qvbs-submit</code>.
 <pre><code><span class="c"># macOS, Windows PowerShell</span>
-docker run --rm -p 127.0.0.1:8080:8080 -v "${PWD}:/work" ghcr.io/ahartmanns/qvbs-submit
+docker run --rm -p 127.0.0.1:8080:8080 -v "${PWD}:/work" chickenpowerrr/qvbs-submit
 <span class="c"># Linux (--user makes the files the helper writes yours)</span>
-docker run --rm -p 127.0.0.1:8080:8080 -v "${PWD}:/work" --user "$(id -u):$(id -g)" ghcr.io/ahartmanns/qvbs-submit</code></pre>
+docker run --rm -p 127.0.0.1:8080:8080 -v "${PWD}:/work" --user "$(id -u):$(id -g)" chickenpowerrr/qvbs-submit</code></pre>
 				In the Windows Command Prompt, write <code>%cd%</code> for <code>${PWD}</code>. To limit Storm's memory, add e.g. <code>--memory 8g</code> before the image name.
 				Then open <a href="http://localhost:8080">http://localhost:8080</a>.</li>
 			<li><strong>Fill in the form</strong>: add the model with its id, then its files, and follow the steps; each field explains itself.

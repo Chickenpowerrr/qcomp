@@ -1,9 +1,9 @@
 """Build the submission helper's Docker image and, with --push, publish it for contributors.
 
-Usage: python qvbs/scripts/publish_submit_image.py [--image ghcr.io/ahartmanns/qvbs-submit] [--platforms ...]
+Usage: python qvbs/scripts/publish_submit_image.py [--image chickenpowerrr/qvbs-submit] [--platforms ...]
                                                   [--push [--force]] [--allow-dirty]
 
-Contributors get the helper with `docker pull ghcr.io/ahartmanns/qvbs-submit` (contributing.html, "The submission
+Contributors get the helper with `docker pull chickenpowerrr/qvbs-submit` (contributing.html, "The submission
 helper"). The image contains the scripts, schemas, website and groups.json of the commit it was built from, so publish
 it again when the version changes or when contributors need a change to those files (e.g. a new group).
 
@@ -12,9 +12,8 @@ Without --push, the image is only built (for this machine's platform unless --pl
 under both tags; Docker on Apple silicon runs that image too (emulated). A native arm64 image needs
 --platforms linux/amd64,linux/arm64 and a builder that can build arm64 (Docker Desktop on macOS can; elsewhere install
 emulation with `docker run --privileged --rm tonistiigi/binfmt --install arm64`); the arm64 image is untested so far. Pushing needs a login first, which this script does not do:
-  docker login ghcr.io -u <GitHub user>     (password: a personal access token with the write:packages scope)
-After the first push, make the package public on GitHub (the package's settings, "Change visibility"), otherwise
-contributors cannot pull it.
+  docker login -u <Docker Hub user>     (password: a Docker Hub personal access token with Read & Write access)
+The Docker Hub repository must be public (its settings, "Visibility"), otherwise contributors cannot pull it.
 
 The image must match a commit: the script refuses files in the image that differ from HEAD, unless --allow-dirty
 (for a local test). It refuses to overwrite a version that is already published, unless --force.
@@ -27,7 +26,7 @@ import sys
 
 from qvbs_common import QVBS_ROOT
 
-DEFAULT_IMAGE = "ghcr.io/ahartmanns/qvbs-submit"
+DEFAULT_IMAGE = "chickenpowerrr/qvbs-submit"
 SOURCE = "https://github.com/ahartmanns/qcomp"
 PUSH_PLATFORMS = "linux/amd64"
 # What submit/Dockerfile copies into the image (qvbs/.dockerignore leaves out __pycache__ and the tests).
@@ -95,7 +94,7 @@ def main(argv=None):
 		return r.returncode
 	if args.push:
 		print("\nPublished %s:%s and %s:latest (commit %s)." % (args.image, version, args.image, revision[:7]))
-		print("If this was the first push, make the package public on GitHub (package settings, Change visibility).")
+		print("If this was the first push, check that the repository is public on Docker Hub (its settings, Visibility).")
 	else:
 		print("\nBuilt %s:%s and %s:latest locally. Test it in a model folder with:" % (args.image, version, args.image))
 		print('  docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/work" %s:%s' % (args.image, version))

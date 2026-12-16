@@ -17,7 +17,7 @@ You need [Git](https://git-scm.com/downloads) and [Docker](https://docs.docker.c
 2. Download the helper (run it again to update):
 
    ```
-   docker pull ghcr.io/ahartmanns/qvbs-submit
+   docker pull chickenpowerrr/qvbs-submit
    ```
 
    Or build the newest version yourself in the clone; the image is then called `qvbs-submit`:
@@ -27,10 +27,10 @@ You need [Git](https://git-scm.com/downloads) and [Docker](https://docs.docker.c
    docker build -t qvbs-submit -f qvbs/submit/Dockerfile qvbs
    ```
 
-3. Start it from the top folder of the clone, and open http://localhost:8080. If you built it yourself, write `qvbs-submit` instead of `ghcr.io/ahartmanns/qvbs-submit`.
+3. Start it from the top folder of the clone, and open http://localhost:8080. If you built it yourself, write `qvbs-submit` instead of `chickenpowerrr/qvbs-submit`.
 
    ```
-   docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/work" ghcr.io/ahartmanns/qvbs-submit
+   docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/work" chickenpowerrr/qvbs-submit
    ```
 
 - On Linux, add `--user "$(id -u):$(id -g)"` so that the files the helper writes belong to you.
@@ -93,4 +93,4 @@ The helper does not submit anything and runs no git command. Commit and push wit
 - Clone mode (`/work/qvbs/groups.json` exists) and folder mode: `Workspace` in `submit_server.py`, and DESIGN.md, "Submission helper".
 - In the image, `QVBS_STORM_DIRECT=1` makes the scripts run Storm directly instead of through `docker run` (`qvbs_common.direct_command`), and `QVBS_IMAGE` names the image in run files.
 - Tests: `SubmitHelperTest` and `SubmitCloneTest` in `scripts/tests/test_scripts.py`.
-- Publishing: `python qvbs/scripts/publish_submit_image.py` builds the image and tags it `ghcr.io/ahartmanns/qvbs-submit:<VERSION>` and `:latest`; with `--push` it builds for linux/amd64 (which Docker on Apple silicon also runs) and pushes both tags, after `docker login ghcr.io`. A native arm64 image is optional (`--platforms`, see the script). The image contains the scripts, schemas, website and `groups.json` of its commit, so publish it again with each version and when contributors need a change to those files. After the first push, make the package public on GitHub.
+- Publishing: `python qvbs/scripts/publish_submit_image.py` builds the image and tags it `chickenpowerrr/qvbs-submit:<VERSION>` and `:latest`; with `--push` it builds for linux/amd64 (which Docker on Apple silicon also runs) and pushes both tags, after `docker login` (Docker Hub). A native arm64 image is optional (`--platforms`, see the script). The image contains the scripts, schemas, website and `groups.json` of its commit, so publish it again with each version and when contributors need a change to those files. The Docker Hub repository must be public, otherwise contributors cannot pull it.

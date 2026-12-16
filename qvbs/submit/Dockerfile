@@ -5,7 +5,7 @@
 # Run it in the top folder of a clone of the repository (or in an empty folder, for an email) and open
 # http://localhost:8080 (see submit/README.md):
 #   docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/work" qvbs-submit
-# The maintainers publish it as ghcr.io/ahartmanns/qvbs-submit with scripts/publish_submit_image.py.
+# The maintainers publish it on Docker Hub as chickenpowerrr/qvbs-submit with scripts/publish_submit_image.py.
 FROM movesrwth/stormpy:2.0.0
 # The name under which the image is published, recorded in run files (QVBS_IMAGE below).
 ARG IMAGE_NAME=qvbs-submit

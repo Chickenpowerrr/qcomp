@@ -504,13 +504,13 @@ A local tool that guides a contributor through submitting a new model (proposed 
 git clone --filter=blob:none --sparse <fork>
 cd qcomp
 git sparse-checkout set qvbs/models/new-model qvbs/regression/models/new-model
-docker pull ghcr.io/ahartmanns/qvbs-submit        # or build it in the clone (contributing.html, step 2)
-docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/work" ghcr.io/ahartmanns/qvbs-submit
+docker pull chickenpowerrr/qvbs-submit        # or build it in the clone (contributing.html, step 2)
+docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/work" chickenpowerrr/qvbs-submit
 ```
 
 The `set` names a folder that need not exist (`new-model`, whatever the ids of the new models): in cone mode, git also checks out the files directly in its parent folders, i.e. `qvbs/groups.json`, `cpu-data.json`, `presets.json`, `VERSION` and both model lists (and `regression/tests.json`), which the helper reads and writes. Cone mode has no other way to get these without all models (`set qvbs` would). The new model folders stay outside the sparse checkout, and `git add` refuses them until `git sparse-checkout add qvbs/models/<id>`, which the last step shows first (it keeps the files). The helper itself runs no git command: git in the container would rewrite the host's `.git/index` with another git version and configuration (e.g. without the host's `core.autocrlf`), owned by root on Linux without `--user`. `git add --sparse` is not used either: a folder committed outside the sparse checkout disappears from disk after switching branches and back, so the helper would lose the model while the contributor answers review comments.
 
-The maintainers publish the image on the GitHub container registry with `scripts/publish_submit_image.py` (tags `<VERSION>` and `latest`, for linux/amd64, which Docker on Apple silicon runs emulated; a native arm64 image is optional and untested; the script only builds unless given `--push`, refuses uncommitted files and does not overwrite a published version). The image contains the scripts, schemas, website and `groups.json` of its commit, so it is published again with each version and whenever contributors need a change to those files, e.g. a new group. Contributors who want the newest state build the image from a sparse clone instead (`contributing.html`).
+The maintainers publish the image on Docker Hub as `chickenpowerrr/qvbs-submit` with `scripts/publish_submit_image.py` (tags `<VERSION>` and `latest`, for linux/amd64, which Docker on Apple silicon runs emulated; a native arm64 image is optional and untested; the script only builds unless given `--push`, refuses uncommitted files and does not overwrite a published version). The image contains the scripts, schemas, website and `groups.json` of its commit, so it is published again with each version and whenever contributors need a change to those files, e.g. a new group. Contributors who want the newest state build the image from a sparse clone instead (`contributing.html`).
 
 The contributor opens `http://localhost:8080`. Everything the helper writes goes to `/work`, so the work survives a restart and can be continued later. `/work` is a *workspace* (`submit_server.Workspace`) in one of two modes, chosen by what the folder holds:
 

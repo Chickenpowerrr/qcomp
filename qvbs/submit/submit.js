@@ -1016,7 +1016,7 @@ function notComputed(kind) {
 
 function stormMissing() {
 	return `<p class="note">This needs Storm, which is in the helper's Docker image. Start the helper with
-		<code>docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/work" ghcr.io/ahartmanns/qvbs-submit</code>
+		<code>docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/work" chickenpowerrr/qvbs-submit</code>
 		(see "The submission helper" on the Contributing page of the QVBS website).
 		You can also leave this step to the maintainers.</p>`;
 }
