@@ -1232,6 +1232,13 @@ class SubmitHelperTest(unittest.TestCase):
 		self.assertNotIn("mine", [m["folder"] for m in self.space.models()])
 		self.assertEqual(self.s.conversion_command("m.prism", "", "", "m.jani", compat=True), ["storm-conv", "--prism", "m.prism", "-pc", "--tojani", "m.jani"])
 
+	def test_draft_shapes(self):
+		"""Step 4 shows the shapes update_derived.py will write, also for an incomplete draft."""
+		d = self.draft()
+		self.assertEqual(self.s.draft_shapes(self.work, d)["goal"]["measure"], "probability")
+		self.assertEqual(self.s.draft_shapes(self.work, d)["goal"]["source"], "jani")
+		self.assertEqual(self.s.draft_shapes(self.work, {"properties": [{"name": "x"}, {}], "files": "x"}), {})  # no type yet: nothing to show
+
 	def test_test_by_id(self):
 		stage = self.s.Stage()
 		os.makedirs(os.path.join(stage.root, "regression"))

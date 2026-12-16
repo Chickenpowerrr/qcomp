@@ -43,9 +43,15 @@ table.record th { text-align: left; font-weight: 600; white-space: nowrap; width
 table.record code { word-break: break-all; }
 label.check { display: inline-flex; gap: 4px; align-items: center; margin-right: 10px; font-size: .88rem; white-space: nowrap; }
 
-a.button:not(.primary) { border: 1px solid var(--border); border-radius: 6px; padding: 7px 13px; text-decoration: none; display: inline-block; color: var(--text); }
-button.primary, a.button.primary { background: var(--accent); color: var(--accent-text); border: 0; border-radius: 6px; padding: 8px 14px; font: inherit; cursor: pointer; text-decoration: none; display: inline-block; }
-button.primary:disabled { opacity: .6; cursor: default; }
+/* Buttons: one size for all; primary (filled) for the main action of a step, secondary (outlined) for adding and other
+ * actions, danger for deleting. Small link-like buttons (.linkbutton) only for Remove in a row and links in a sentence. */
+button.primary, button.secondary, button.danger, a.button { font: inherit; font-size: .92rem; line-height: 1.3; padding: 6px 13px; border-radius: 6px;
+	border: 1px solid transparent; cursor: pointer; text-decoration: none; display: inline-block; vertical-align: middle; }
+button.primary, a.button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+button.secondary, a.button:not(.primary) { background: var(--surface); border-color: var(--border); color: var(--accent); }
+button.secondary:hover:not(:disabled), a.button:not(.primary):hover { border-color: var(--accent); }
+button.primary:disabled, button.secondary:disabled, button.danger:disabled { opacity: .55; cursor: default; }
+button.primary + button.secondary, button.secondary + button.secondary, button.primary + button.primary, a.button + a.button { margin-left: 4px; }
 
 .dropzone { border: 2px dashed var(--border); border-radius: var(--radius); padding: 18px; text-align: center; color: var(--muted); margin: 12px 0; }
 .dropzone.over { border-color: var(--accent); background: var(--accent-soft); }
@@ -103,5 +109,5 @@ iframe.preview { width: 100%; height: 75vh; border: 1px solid var(--border); bor
 	.note.step-note { left: 16px; width: auto; }
 }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-button.danger { background: none; color: var(--missing); border: 1px solid var(--missing); border-radius: 6px; padding: 7px 13px; font: inherit; cursor: pointer; }
+button.danger { background: none; color: var(--missing); border-color: var(--missing); }
 button.danger:hover { background: var(--missing-bg); }

@@ -45,7 +45,7 @@ import zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import update_derived  # noqa: E402
 import validate  # noqa: E402
-from property_shapes import _quantifier, jani_shape  # noqa: E402
+from property_shapes import _quantifier, jani_property_expressions, jani_shape, type_shape, with_query  # noqa: E402
 from qvbs_common import COLLECTIONS, QVBS_ROOT, STORM_DIRECT, dump_json, load_json, load_schema, value_as_float, values_agree, write_json  # noqa: E402
 
 UI_DIR = os.path.join(QVBS_ROOT, "submit")
@@ -654,6 +654,29 @@ def prism_property_comments(path):
 			if t:
 				comment = []
 	return out
+
+
+def draft_shapes(work, model):
+	"""The shape of each named property of a draft, as update_derived.py will derive it (property_shapes.model_shapes),
+	for showing in step 4: from the property's JANI expression, or else from its type. A draft may be incomplete, so a
+	property whose shape cannot be derived yet is left out."""
+	props = [p for p in model.get("properties", []) if isinstance(p, dict) and isinstance(p.get("name"), str) and p["name"]]
+	files = [f for f in model.get("files", []) if isinstance(f, dict) and f.get("format") == "jani" and isinstance(f.get("file"), str)
+		and isinstance(f.get("properties"), list)]
+	m = {"formalism": model.get("formalism") or "", "properties": props, "files": files}
+	try:
+		expressions = jani_property_expressions(work.path, m)
+	except Exception:  # noqa: BLE001 -- e.g. a JANI file that does not parse: step 1 reports it
+		expressions = {}
+	by_name, shapes = {p["name"]: p for p in props}, {}
+	for p in props:
+		try:
+			s = jani_shape(expressions[p["name"]], m["formalism"]) if p["name"] in expressions else None
+			s = dict(s, source="jani") if s is not None else dict(type_shape(p, m["formalism"], by_name), source="type")
+			shapes[p["name"]] = with_query(s, p)
+		except Exception:  # noqa: BLE001 -- no type yet, an unknown type, …
+			pass
+	return shapes
 
 
 def analyse(work):
@@ -1435,6 +1458,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
 			return self.reply(200, self.job.status())
 		if path == "/api/tests":
 			return self.reply(200, {"tests": self.space.tests()})
+		if path == "/api/shapes":
+			work = self.work(query)
+			return self.reply(200, {"shapes": draft_shapes(work, work.draft())})
 		if path == "/api/export.zip":
 			folder = self.folder(query) or None
 			name = "%s.zip" % ((self.space.work(folder).draft().get("id") or "model") if folder else "qvbs-models")
