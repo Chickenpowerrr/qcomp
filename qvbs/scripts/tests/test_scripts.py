@@ -1176,6 +1176,19 @@ class SubmitHelperTest(unittest.TestCase):
 		self.assertTrue(os.path.isfile(os.path.join(self.dir, umb["file"])))
 		self.assertEqual(self.s.merge_results(self.work, stage, "toy-submit")["files"], 0)  # listed already
 
+	def test_non_standard_jani(self):
+		"""A JANI file that departs from the specification (e.g. made by a tool of its own) is read, with its problems."""
+		jani = load_json(os.path.join(self.dir, "toy.jani"))
+		jani.update(type="sa", features=["derived-operators", None])
+		jani.setdefault("variables", []).append({"name": "t", "type": "timer", "initial-value": 0})
+		write_json(os.path.join(self.dir, "odd.jani"), jani)
+		a = self.s.analyse_jani(os.path.join(self.dir, "odd.jani"))
+		self.assertEqual((a["requires"], a["formalisms"]), (["jani", "jani:derived-operators"], []))
+		self.assertEqual(len(a["problems"]), 3)
+		self.assertIn("null at position 2", a["problems"][1])
+		self.assertIn('"timer"', a["problems"][2])
+		self.assertEqual(self.s.analyse_jani(os.path.join(self.dir, "toy.jani"))["problems"], [])
+
 	def test_make_umb(self):
 		export, read = self.s.umb_commands("toy.jani", "p=0.5", "toy.0.5.umb", "toy.props")
 		self.assertEqual(export, ["storm", "--jani", "toy.jani", "--constants", "p=0.5", "--exact", "--buildfull", "--exportbuild",

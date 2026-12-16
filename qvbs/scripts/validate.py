@@ -331,7 +331,9 @@ class Checker:
 		elif jtype != formalism:
 			self.error(where, "%s has JANI type %s, model formalism is %s" % (f["file"], jtype, formalism))
 		for feat in jani.get("features", []):
-			if "jani:" + feat not in f["requires"]:
+			if not isinstance(feat, str):
+				self.error(where, "%s: features has an entry that is not a feature name: %s" % (f["file"], json.dumps(feat)))
+			elif "jani:" + feat not in f["requires"]:
 				self.error(where, "%s uses JANI feature %s but 'requires' lacks jani:%s" % (f["file"], feat, feat))
 
 	def check_link(self, where, url):

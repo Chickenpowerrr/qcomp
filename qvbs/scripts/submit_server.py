@@ -535,11 +535,46 @@ def constant_type(c):
 	return {"int": "integer", "real": "real", "bool": "Boolean"}.get(t, str(t))
 
 
+# The model types and the basic variable types of the JANI specification (https://jani-spec.org).
+JANI_MODEL_TYPES = ("lts", "dtmc", "ctmc", "mdp", "ctmdp", "ma", "ta", "pta", "sta", "ha", "pha", "sha")
+JANI_BASIC_TYPES = ("bool", "int", "real", "clock", "continuous")
+
+
+def jani_problems(jani):
+	"""Where a JANI file departs from the JANI specification in what the helper reads: the model type, the features
+	(names) and the types of the variables and constants. A list of messages for the contributor."""
+	problems = []
+	if jani.get("type") not in JANI_MODEL_TYPES:
+		problems.append("the model type %s is not a JANI model type (%s)" % (json.dumps(jani.get("type")), ", ".join(JANI_MODEL_TYPES)))
+	features = jani.get("features", [])
+	if not isinstance(features, list):
+		problems.append("features must be a list of feature names")
+	else:
+		bad = [i for i, f in enumerate(features) if not isinstance(f, str) or not f]
+		if bad:
+			problems.append("features has entries that are not feature names: %s (left out of requires)" % ", ".join(
+				"%s at position %d" % (json.dumps(features[i]), i + 1) for i in bad))
+	declared = [("variable", v) for v in jani.get("variables", [])] + [("constant", c) for c in jani.get("constants", [])]
+	for a in jani.get("automata", []):
+		declared += [("variable", v) for v in a.get("variables", [])]
+	odd = {}
+	for kind, v in declared:
+		t = v.get("type")
+		if not isinstance(t, dict) and t not in JANI_BASIC_TYPES:  # a dict is a bounded type or an extension's type
+			odd.setdefault(json.dumps(t), []).append(v.get("name", "?"))
+	for t, names in odd.items():
+		problems.append("the type %s is not a JANI type (used by %s%s)" % (t, ", ".join(names[:5]), ", …" if len(names) > 5 else ""))
+	return problems
+
+
 def analyse_jani(path, formalism_hint=None):
-	"""What a JANI file tells about the model: type, requirements, open constants and properties (name, type)."""
+	"""What a JANI file tells about the model: type, requirements, open constants and properties (name, type), and
+	where it departs from the JANI specification (problems)."""
 	jani = load_json(path)
 	formalism = jani.get("type", "")
+	formalism = formalism if isinstance(formalism, str) else ""
 	features = jani.get("features", [])
+	features = [f for f in features if isinstance(f, str) and f] if isinstance(features, list) else []
 	consts = [{"name": c["name"], "type": constant_type(c)} for c in jani.get("constants", []) if "value" not in c]
 	props = []
 	for p in jani.get("properties", []):
@@ -550,8 +585,9 @@ def analyse_jani(path, formalism_hint=None):
 				objectives.append({k: v for k, v in (("direction", s.get("opt")), ("bound", s.get("bound"))) if v})
 		props.append({"name": p["name"], "type": property_type(p.get("expression"), shape), "objectives": objectives,
 			"types": fitting_types(p.get("expression"), shape), "description": p.get("comment", "")})
-	return {"formalism": formalism, "formalisms": JANI_FORMALISMS.get(formalism, [formalism] if formalism else []),
-		"requires": ["jani"] + ["jani:" + f for f in features], "constants": consts, "properties": props}
+	return {"formalism": formalism, "formalisms": JANI_FORMALISMS.get(formalism, [formalism] if formalism in JANI_TYPES else []),
+		"requires": ["jani"] + ["jani:" + f for f in features], "constants": consts, "properties": props,
+		"problems": jani_problems(jani)}
 
 
 def analyse(work):

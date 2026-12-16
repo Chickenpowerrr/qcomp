@@ -371,7 +371,9 @@ function filesTable() {
 		const sources = S.model.files.map(g => g.file).filter(n => n && n !== f.file);
 		const noProps = janiOf(f.file) && !(f.properties || []).length;
 		const reconvert = noProps && made && conv.tool === "Storm-conv" && !(conv.inputs || []).some(n => PRISM_PROPS.test(n)) ? propsFiles() : [];
+		const problems = (janiOf(f.file) || {}).problems || [];
 		return `<fieldset class="filecard"><legend><span class="mono">${esc(own)}</span> · ${esc(f.format)}</legend>
+			${problems.length ? `<div class="note warn">Not standard JANI, so tools may not read this file: <ul>${problems.map(p => `<li>${esc(p)}</li>`).join("")}</ul>Fix the file, or the tool that made it.</div>` : ""}
 			${noProps ? `<p class="note warn">This JANI file has no properties, so there is nothing to check on it.
 				${reconvert.length ? `It was converted without a property file. <button type="button" class="linkbutton" data-reconvert="${i}">Convert it again with ${esc(reconvert[0])}</button>`
 					: made && conv.tool === "Storm-conv" ? "It was converted without a property file: add the PRISM property file, then convert it again." : "Add the properties to the JANI file, or add the file they are in."}</p>` : ""}
@@ -477,17 +479,16 @@ function reconvert(f) {
 }
 
 /* The "Make UMB files" form: Storm exports an instance of a JANI file as an exact UMB file (only in the helper's image). */
-const NO_UMB = { pdtmc: "parametric models", pmdp: "parametric models", ma: "Markov automata", pta: "PTAs (the characteristics step makes their digital-clocks translation)" };
-const umbSources = () => S.model.files.filter(f => janiOf(f.file) && f.format === "jani");
+const UMB_TYPES = ["dtmc", "ctmc", "mdp"];
+const umbSources = () => S.model.files.filter(f => janiOf(f.file) && !janiOf(f.file).problems.length && f.format === "jani");
 const withoutUmb = () => S.model.instances.filter(inst => umbSources().some(f => (inst.files || []).includes(f.file))
 	&& !(inst.files || []).some(n => (S.model.files.find(f => f.file === n) || {}).format === "umb"));
 
 function umbForm() {
 	const sources = umbSources();
 	if (!sources.length || !S.info.storm) return "";
-	const why = NO_UMB[S.model.formalism];
 	const legend = `<legend>Make UMB files</legend>`;
-	if (why) return `<fieldset class="filecard">${legend}<p class="help">UMB files are not made for ${esc(why)}.</p></fieldset>`;
+	if (!UMB_TYPES.includes(S.model.formalism)) return `<fieldset class="filecard">${legend}<p class="help">The helper makes UMB files of DTMCs, CTMCs and MDPs${S.model.formalism === "pta" ? "; for a PTA, the characteristics step makes its digital-clocks translation" : ""}.</p></fieldset>`;
 	const src = S.model.files.find(f => f.file === S.umbJani) || sources[0];
 	const props = propsFiles(), own = props.filter(n => ((src.original || {}).files || []).includes(n));
 	const opens = (janiOf(src.file) || {}).constants || [];
