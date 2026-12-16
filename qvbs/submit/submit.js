@@ -175,6 +175,7 @@ async function reload() {
 	const d = await api("GET", `/api/draft${mq()}`);
 	S.model = d.model;
 	S.files = d.files;
+	S.knownFiles = null;  // the files seen by the last analyse(); null: none yet for this model
 	for (const k of ["authors", "references", "groups", "parameters", "properties", "files", "instances"]) S.model[k] = S.model[k] || [];
 	if (!S.model.authors.length) S.model.authors.push({ name: "", email: "" });
 	S.model.submitter = S.model.submitter || { name: "", email: "" };
@@ -339,7 +340,7 @@ function languageField(f, i) {
 			${langs.map(l => `<option value="${esc(l)}"${!other && l === lang ? " selected" : ""}>${esc(l)}</option>`).join("")}
 			<option value="__other"${other ? " selected" : ""}>another language…</option></select>
 		${other ? `<input data-path="files.${i}.original.language" data-kind="text" value="${esc(lang)}" placeholder="the language's name, e.g. Storm-pars" aria-label="Another language">` : ""}
-		<div class="help">The language of the files this file was made from; it also sets the model's original language (step 2).</div></div>`;
+		<div class="help">The language of the original files, e.g. Modest or PRISM; none if this file was written directly in its format. It also sets the model's original language (step 2).</div></div>`;
 }
 
 /* How a file the helper made was made: its conversion record, as the website shows it. */
@@ -384,12 +385,17 @@ function filesTable() {
 				${janiOf(f.file) ? shown("Properties", codeList(f.properties), "The properties in the JANI file.")
 					: made ? shown("Properties", codeList(f.properties), "The properties its property file was checked for on this file.")
 					: field(`files.${i}.properties`, { label: "Properties", type: "list", help: f.format === "umb" ? "Properties defined for this file (UMB files need property files); often none for an export of a JANI file." : "Names of the properties in this file." })}
-				${made ? shown("Original language", orig.language ? esc(orig.language) : `<span class="muted">none</span>`, "Recorded by the helper.") : languageField(f, i)}
-				${made ? shown("Derived from", f["derived-from"] ? `<code>${esc(f["derived-from"])}</code>` : `<span class="muted">none</span>`, "Recorded by the helper.")
-					: field(`files.${i}.derived-from`, { label: "Derived from", type: "select", options: sources, help: "A file of this model it was generated from, e.g. the JANI file a UMB file was exported from." })}
 			</div>
-			${made ? (orig.files || []).length ? shown("Original files", codeList(orig.files)) : ""
-				: `<div class="field"><span class="label">Original files</span><div>${boxes("data-original", others, orig.files)}</div></div>`}
+			<h3>Made from files in another language</h3>
+			<div class="grid2">
+				${made ? shown("Original language", orig.language ? esc(orig.language) : `<span class="muted">none</span>`, "Recorded by the helper.") : languageField(f, i)}
+				${made ? shown("Original files", (orig.files || []).length ? codeList(orig.files) : `<span class="muted">none</span>`, "Recorded by the helper.")
+					: `<div class="field"><span class="label">Original files</span><div>${boxes("data-original", others, orig.files)}</div>
+						<div class="help">The files in the original language that this file was made from, e.g. <code>model.modest</code>, or <code>model.prism</code> with its property file.</div></div>`}
+			</div>
+			${made ? f["derived-from"] ? shown("Made from another model file", `<code>${esc(f["derived-from"])}</code>`, "Recorded by the helper.") : ""
+				: sources.length || f["derived-from"] ? field(`files.${i}.derived-from`, { label: "Made from another model file", type: "select", options: sources,
+					help: "The JANI or UMB file of this model that this file was generated from, e.g. the JANI file a UMB file was exported from (derived-from). Leave it empty for a file made from the original files." }) : ""}
 			${made ? madeByHelper(f) : `<h3>How this file was made</h3>
 				<p class="help">${esc(defs().conversion.properties.command.description)} The website shows it next to the file, so that others can regenerate it.
 					<button type="button" class="linkbutton" data-suggest-conversion="${i}">Suggest from the other files</button></p>
@@ -1175,6 +1181,8 @@ async function analyse(show = true, quiet = false) {
 	const a = await api("POST", `/api/analyse${mq()}`);
 	S.analysis = a;
 	if (a.files) S.files = a.files;
+	const known = S.knownFiles, fresh = name => known && !known.has(name);
+	S.knownFiles = new Set(S.files.map(f => f.name));
 	const m = S.model, added = [], updated = [];
 	const errors = a.jani.filter(j => j.error).map(j => `${j.file}: ${j.error}`);
 	const allowed = allowedFormalisms();
@@ -1185,6 +1193,13 @@ async function analyse(show = true, quiet = false) {
 	}
 	for (const j of a.jani.filter(j => !j.error)) {
 		const listed = m.files.find(f => f.file === j.file);
+		if (listed && !((listed.original || {}).files || []).length && !helperMade(listed)) {  // e.g. the Modest file added after the JANI file
+			const origs = a.others.filter(o => o["original-of"] === j.file);
+			if (origs.length && origs.every(o => fresh(o.file))) {
+				listed.original = { language: (listed.original || {}).language || origs.find(o => o.language)?.language || "", files: origs.map(o => o.file) };
+				updated.push(`original files of ${j.file}`);
+			}
+		}
 		if (listed) {
 			const props = j.properties.map(p => p.name);
 			if (JSON.stringify(listed.requires) !== JSON.stringify(j.requires)) { listed.requires = j.requires; updated.push(`requires of ${j.file}`); }
@@ -1241,7 +1256,7 @@ async function analyse(show = true, quiet = false) {
 	if (added.length || updated.length) save();
 	if (!quiet || added.length || updated.length || errors.length)
 		S.note = (added.length ? `Added: ${esc(added.join(", "))}.` : quiet ? "" : "Nothing new found in the files.") +
-			(updated.length ? ` Updated from the files: ${esc(updated.join(", "))}.` : "") + (errors.length ? ` <span class="bad">${esc(errors.join("; "))}</span>` : "") +
+			(updated.length ? `${added.length || !quiet ? " " : ""}Updated from the files: ${esc(updated.join(", "))}.` : "") + (errors.length ? ` <span class="bad">${esc(errors.join("; "))}</span>` : "") +
 			(added.some(a => a.startsWith("parameter")) ? " Describe the parameters and their types (step 3)." : "") +
 			(added.some(a => a.startsWith("property")) ? " Describe the properties (step 4)." : "");
 	if (show) render();

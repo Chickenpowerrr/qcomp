@@ -622,6 +622,18 @@ def analyse(work):
 
 CONSTANTS = re.compile(r"^[A-Za-z_]\w*=[^,=\s]+(,[A-Za-z_]\w*=[^,=\s]+)*$")
 CONVERT_TIMEOUT = 600
+# The PRISM model types storm-conv reads (Storm 2.0.0; tried one by one): any other first word is a parsing error.
+STORM_PRISM_TYPES = ("dtmc", "ctmc", "mdp", "ma", "pomdp", "pta", "smg")
+
+
+def prism_model_type(path):
+	"""The first word of a PRISM file (its model type), after comments and blank lines; None for an empty file."""
+	with open(path, encoding="utf-8", errors="replace") as f:
+		for line in f:
+			words = line.split("//", 1)[0].split()
+			if words:
+				return words[0]
+	return None
 
 
 def converter():
@@ -654,6 +666,12 @@ def convert_prism(work, model, props="", constants="", output=""):
 	constants = (constants or "").replace(" ", "")
 	if constants and not CONSTANTS.match(constants):
 		raise ValueError("constants must look like N=3,K=2")
+	kind = prism_model_type(work.file_path(model))
+	if kind not in STORM_PRISM_TYPES:
+		raise ValueError("%s starts with %s, which is not a model type that Storm-conv reads: it converts PRISM models of "
+			"type %s. A model in a language that extends PRISM (e.g. sha, with continuous variables and invariants) needs a "
+			"converter for that language: add the JANI file it makes, with this file as its original." % (
+				model, "the model type %s" % kind if kind else "nothing", ", ".join(STORM_PRISM_TYPES[:-1]) + " and " + STORM_PRISM_TYPES[-1]))
 	exe = converter()
 	if exe is None:
 		raise ValueError("storm-conv is not available here: start the helper with its Docker image (qvbs/submit/Dockerfile)")

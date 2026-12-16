@@ -1176,6 +1176,15 @@ class SubmitHelperTest(unittest.TestCase):
 		self.assertTrue(os.path.isfile(os.path.join(self.dir, umb["file"])))
 		self.assertEqual(self.s.merge_results(self.work, stage, "toy-submit")["files"], 0)  # listed already
 
+	def test_convert_unknown_model_type(self):
+		"""A file that extends PRISM with a model type Storm-conv does not read gets an explanation, not Storm's parser error."""
+		with open(os.path.join(self.dir, "etcs.nm"), "w", encoding="utf-8") as f:
+			f.write("// a stochastic hybrid automaton\n\nsha\n\nmodule m\n  x : var init 0;\nendmodule\n")
+		self.assertEqual(self.s.prism_model_type(os.path.join(self.dir, "etcs.nm")), "sha")
+		self.assertEqual(self.s.prism_model_type(os.path.join(self.dir, "toy.prism")), "mdp")
+		with self.assertRaisesRegex(ValueError, "etcs.nm starts with the model type sha, which is not a model type that Storm-conv reads"):
+			self.s.convert_prism(self.work, "etcs.nm", "", "", "etcs.jani")
+
 	def test_non_standard_jani(self):
 		"""A JANI file that departs from the specification (e.g. made by a tool of its own) is read, with its problems."""
 		jani = load_json(os.path.join(self.dir, "toy.jani"))
