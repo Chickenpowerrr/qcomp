@@ -336,8 +336,8 @@ VIEWS.newmodel = () => {
 		<label><input type="radio" name="nm-kind" value="regression"${kind === "regression" ? " checked" : ""}> A regression model: a small model made to test correctness, with regression tests on its instances (<code>qvbs/regression/models</code>).
 			Its tests are its step 8. (A test of an instance of the benchmark set is added to <code>qvbs/regression/tests.json</code> by hand: see the contributing guide.)</label></fieldset>`;
 	return `<h1>${S.models.length ? "New model" : "Add a model"}</h1>${warn}${sparse}
-		<p>${where} To submit several models at once, e.g. the models of one suite, add them here one by one and switch between them on the left:
-			new groups (a family, a suite, …) are shared between them, the checks see all of them, and the ${cloneMode() ? "pull request" : "export"} can contain all of them.</p>
+		<p>${where} You can work on several models here, e.g. the models of one suite, and switch between them on the left: new groups (a family, a suite, …) are shared between them.
+			Each one is submitted on its own, though: one submission is one model${cloneMode() ? ", in a pull request of its own" : ""}.</p>
 		<div class="row">${`<div class="field"><label for="nm-id">Model id *</label><input id="nm-id" data-pattern="${esc(defs().identifier.pattern)}" placeholder="e.g. my-protocol">
 			<div class="help">${esc(topProp("id").description)} Use lower-case letters and digits, with words separated by - or _ (e.g. <code>bounded-retransmission</code>). It is also the folder's name.</div></div>`}</div>
 		${kinds}
@@ -1190,34 +1190,38 @@ VIEWS.preview = () => {
 
 VIEWS.export = () => cloneMode() ? submitView() : exportView();
 
-/* Clone mode: the model is already in the clone; the contributor commits it and opens a pull request. */
+/* Clone mode: the model is already in the clone; the contributor commits it on a branch of its own and opens a pull
+   request. One submission is one model: the shared files (the model list, regression/tests.json, groups.json) get this
+   model's entries only when the contributor asks for it here (/api/submit-files), so other models stay out. */
 function submitView() {
 	const ok = S.check && !S.check.errors.length;
-	const named = S.models.filter(m => m.id), ids = named.map(m => m.id);
-	const branch = ids.length === 1 ? `add-${ids[0]}` : ids.length ? "add-models" : "add-tests";
-	const sparse = S.models.filter(m => m.outside_sparse).map(m => `${modelsPath(m.collection)}/${m.folder}`);
-	const used = [...new Set(named.map(m => m.collection || "benchmark"))];
-	const paths = named.map(m => `${modelsPath(m.collection)}/${m.id}`).concat(used.map(c => `${modelsPath(c)}/index.json`),
-		S.tests.length ? ["qvbs/regression/tests.json"] : [], S.newGroups.length ? ["qvbs/groups.json"] : []);
-	const what = [ids.length ? (ids.length === 1 ? `the model ${ids[0]}` : `the models ${ids.join(", ")}`) : "", S.tests.length ? `${S.tests.length === 1 ? "a regression test" : `${S.tests.length} regression tests`}` : ""].filter(Boolean).join(" and ");
-	const cmds = [
-		...(sparse.length ? [`git sparse-checkout add ${sparse.join(" ")}`] : []),
-		`git switch -c ${branch}`,
-		`git add ${paths.join(" ")}`,
-		`git commit -m "Add ${what}"`,
-		`git push -u origin ${branch}`,
-	];
+	const m = S.models.find(x => x.folder === S.folder) || {}, id = S.model.id || S.folder, coll = collectionOf(S.folder);
+	const branch = `add-${id}`, done = (S.submitPaths || {})[S.folder];
+	const others = S.models.filter(x => x.id && x.folder !== S.folder).length;
+	const tests = isRegression() ? S.tests.filter(t => [S.model.id, null].includes(testOwner(t))) : [];
+	const groups = S.newGroups.filter(g => (S.model.groups || []).includes(g.id) || tests.some(t => (t.challenges || []).includes(g.id)));
+	const first = [...(m.outside_sparse ? [`git sparse-checkout add ${modelsPath(coll)}/${id}`] : []), `git switch -c ${branch} master`];
+	const last = done ? [`git add ${done.join(" ")}`, `git commit -m "Add the model ${id}${tests.length ? ` and ${tests.length === 1 ? "its regression test" : `its ${tests.length} regression tests`}` : ""}"`, `git push -u origin ${branch}`] : [];
 	return `<h1>Submit</h1>
-		<p>Your ${ids.length === 1 ? "model is" : `${ids.length} models are`} already in your clone: ${named.map(m => `<code>${modelsPath(m.collection)}/${esc(m.id)}/</code>`).join(", ")}, listed in ${used.map(c => `<code>${modelsPath(c)}/index.json</code>`).join(" and ")}${S.newGroups.length ? `, with the new groups in <code>qvbs/groups.json</code>` : ""}${S.tests.length ? `; your regression tests are at the end of <code>qvbs/regression/tests.json</code>` : ""}.</p>
-		${S.tests.length || used.includes("regression") ? `<p class="help">The maintainers add the UMB files and the drawing of each regression model (<code>scripts/export_graphs.py</code>); the check's warnings about them are fine.</p>` : ""}
+		<p>One submission is one model. This model is in your clone in <code>${modelsPath(coll)}/${esc(id)}/</code>; it goes into a pull request of its own.${others ? ` Your other model${others === 1 ? "" : "s"} stay${others === 1 ? "s" : ""} out of it: submit each one from its own Submit step, after this one.` : ""}</p>
+		${tests.length || coll === "regression" ? `<p class="help">The maintainers add the UMB files and the drawing of each regression model (<code>scripts/export_graphs.py</code>); the check's warnings about them are fine.</p>` : ""}
 		${testsBeforeSubmit()}
 		${ok ? "" : `<p class="note">The last check found errors (or has not run yet): fix them first (step 5). Run the check last: it also fills in the property shapes and file sizes in <code>model.json</code>.</p>`}
 		${S.model.instances.some(i => (i["reference-results"] || []).length) ? "" : `<p class="note warn">The model has no reference result yet. A submission needs at least one: compute them in step 7, or add values you obtained otherwise.</p>`}
 		<h2>Open a pull request</h2>
-		<p>Nothing has been sent anywhere. In the top folder of your clone (in your own terminal, not in the helper), commit in your full name and push to your fork:</p>
-		<pre class="commands">${esc(cmds.join("\n"))}</pre>
-		<p>Then open the pull request on GitHub from the branch <code>${esc(branch)}</code> of your fork. Several models from one source (e.g. a suite) may go into one pull request; otherwise submit one model at a time.</p>
-		<p>Everything in the benchmark set is redistributed under CC-BY 4.0: confirm by email to the maintainers that you have the right to release the models under this licence.</p>
+		<p>Nothing has been sent anywhere: the git commands are yours to run, in the top folder of your clone (in your own terminal, not in the helper), in your full name.</p>
+		<ol class="submit-flow">
+			<li><p>Start a branch for this model from <code>master</code>, so that it holds no other model:</p>
+				<pre class="commands">${esc(first.join("\n"))}</pre></li>
+			<li><p>Add the model to the shared files of your clone: its id to <code>${modelsPath(coll)}/index.json</code>${tests.length ? `, its regression tests to the end of <code>qvbs/regression/tests.json</code>` : ""}${groups.length ? `, and the new group${groups.length === 1 ? "" : "s"} ${groups.map(g => `<code>${esc(g.id)}</code>`).join(", ")} to <code>qvbs/groups.json</code>` : ""}. Do this after the branch is made; the helper adds nothing of your other models.</p>
+				<p><button type="button" class="${done ? "secondary" : "primary"}" data-action="submit-files">${done ? "Add it again" : "Add it to the shared files"}</button>
+				${done ? `<span class="good">Done: ${done.map(p => `<code>${esc(p)}</code>`).join(", ")}.</span>` : ""}</p></li>
+			<li><p>Commit and push to your fork:</p>
+				${done ? `<pre class="commands">${esc(last.join("\n"))}</pre>` : `<p class="muted">The commands appear here once the model is added to the shared files.</p>`}</li>
+			<li><p>Open the pull request on GitHub from the branch <code>${esc(branch)}</code> of your fork.</p></li>
+		</ol>
+		<p class="help">After a model is submitted, its folder is no longer in the working tree once you switch to another branch, so it leaves the list on the left; it is back when you switch to its branch, e.g. to answer review comments (then add it to the shared files again).</p>
+		<p>Everything in the benchmark set is redistributed under CC-BY 4.0: confirm by email to the maintainers that you have the right to release the model under this licence.</p>
 		<h2>Or email it</h2>
 		<p>Without a pull request, email the .zip to the maintainers, with your full name and the email address of your GitHub account.</p>
 		<p><a class="button" href="/api/export.zip${mq()}" download>Download this model</a></p>`;
@@ -1230,20 +1234,19 @@ function exportView() {
 	const named = S.models.filter(m => m.id);
 	return `<h1>Export</h1>
 		<p>The export is a .zip with <code>model.json</code> and every file it names, under <code>${modelsPath(collectionOf(S.folder))}/${esc(S.model.id || "…")}/</code>${used.length ? `, and <code>qvbs/groups.json</code> with the new groups the model uses (${used.map(g => `<code>${esc(g.id)}</code>`).join(", ")})` : ""}. Files in the folder that <code>model.json</code> does not name are left out.
-			${S.tests.length && isRegression() ? `Your regression tests are in <code>qvbs/regression/new-tests.json</code>, for adding to <code>qvbs/regression/tests.json</code>.` : ""}</p>
+			${S.tests.length && isRegression() ? `The regression tests of this model are in <code>qvbs/regression/new-tests.json</code>, for adding to <code>qvbs/regression/tests.json</code>.` : ""}</p>
 		${testsBeforeSubmit()}
 		${ok ? "" : `<p class="note">The last check found errors (or has not run yet): fix them first (step 5).</p>`}
 		${S.model.instances.some(i => (i["reference-results"] || []).length) ? "" : `<p class="note warn">The model has no reference result yet. A submission needs at least one: compute them in step 7, or add values you obtained otherwise.</p>`}
-		<p><a class="button primary" href="/api/export.zip${mq()}" download>Download this model</a>
-		${named.length > 1 ? ` <a class="button" href="/api/export.zip" download>Download all ${named.length} models of this folder</a> <span class="help">(${named.map(m => esc(m.id)).join(", ")}): check each one first (select it on the left).</span>` : ""}</p>
+		<p><a class="button primary" href="/api/export.zip${mq()}" download>Download this model</a></p>
 		<h2>Submitting</h2>
 		<p>Nothing has been sent anywhere: submitting is your step, as described in the contributing guide.</p>
 		<ul>
-			<li>Open a pull request on GitHub: unpack the .zip in the root of your clone of the repository, add the model id${named.length > 1 ? "s" : ""} to the sorted list in <code>${modelsPath(collectionOf(S.folder))}/index.json</code>${S.tests.length ? ", move the tests of <code>new-tests.json</code> to the end of <code>qvbs/regression/tests.json</code>" : ""}, commit in your full name and push
+			<li>Open a pull request on GitHub: unpack the .zip in the root of your clone of the repository, add the model id to the sorted list in <code>${modelsPath(collectionOf(S.folder))}/index.json</code>${S.tests.length ? ", move the tests of <code>new-tests.json</code> to the end of <code>qvbs/regression/tests.json</code>" : ""}, commit in your full name and push
 				(started in the top folder of a clone instead of an empty folder, the helper does the unpacking and the list for you); or</li>
 			<li>email the .zip to the maintainers, with your full name and the email address of your GitHub account.</li>
 		</ul>
-		<p>Several models from one source (e.g. a suite) may go into one submission; otherwise submit one model at a time.
+		<p>One submission is one model: ${named.length > 1 ? `submit your other models (${named.filter(m => m.folder !== S.folder).map(m => esc(m.id)).join(", ")}) each on their own, with a .zip of each from its own Export step.` : "submit further models each on their own."}
 			If your clone's <code>groups.json</code> changed since the helper was built, add the new groups to it by hand instead of replacing it.</p>
 		<p>Everything in the benchmark set is redistributed under CC-BY 4.0: confirm in your email to the maintainers that you have the right to release the models under this licence.</p>`;
 };
@@ -2004,6 +2007,13 @@ document.addEventListener("click", async e => {
 	if (action === "check") return runCheck();
 	if (action === "instances-from-files") { S.note = instancesFromFiles(); save(); return render(); }
 	if (action === "preview") { await runCheck(); return render(); }
+	if (action === "submit-files") {
+		try {
+			const r = await api("POST", `/api/submit-files${mq()}`);
+			S.submitPaths = Object.assign(S.submitPaths || {}, { [S.folder]: r.paths });
+		} catch (err) { S.note = `<span class="bad">Could not add the model to the shared files: ${esc(err.message)}</span>`; }
+		return render();
+	}
 	if (action === "apply-json") {
 		try {
 			const edited = JSON.parse($("#json-editor").value);

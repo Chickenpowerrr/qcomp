@@ -1566,7 +1566,7 @@ class SubmitCloneTest(unittest.TestCase):
 		self.assertEqual(self.space.folders(), [])  # the models already in the clone are not the helper's
 		folder = self.add_model()
 		self.assertTrue(os.path.isfile(os.path.join(folder, "model.json")))
-		self.assertEqual(load_json(os.path.join(self.qvbs, "models", "index.json")), ["explicit-toy", "toy", "toy-submit"])
+		self.assertEqual(load_json(os.path.join(self.qvbs, "models", "index.json")), ["explicit-toy", "toy"])  # until it is submitted
 		self.assertEqual(load_json(os.path.join(self.qvbs, ".submit-helper.json"))["models"], ["toy-submit"])
 		self.assertEqual([m["folder"] for m in self.space.models()], ["toy-submit"])
 		with self.assertRaises(ValueError):
@@ -1585,6 +1585,7 @@ class SubmitCloneTest(unittest.TestCase):
 		self.space.work("toy-submit").save_draft(dict(self.draft(), **{"file-sizes": {"toy.jani": 1}}))
 		self.assertEqual(load_json(os.path.join(folder, "model.json"))["file-sizes"], m["file-sizes"])
 		self.assertEqual(load_json(os.path.join(folder, "model.json"))["properties"][0]["shape"], m["properties"][0]["shape"])
+		self.assertEqual(self.space.submit_files("toy-submit"), ["qvbs/models/toy-submit", "qvbs/models/index.json"])
 		c = validate.Checker(self.qvbs, deep=True, check_links=False)  # the clone as the maintainers check it
 		c.run()
 		self.assertEqual(c.errors, [])
@@ -1625,7 +1626,7 @@ class SubmitCloneTest(unittest.TestCase):
 		before = self.regression_setup()
 		folder = self.add_regression_model()
 		self.assertTrue(os.path.isfile(os.path.join(folder, "model.json")))
-		self.assertEqual(load_json(os.path.join(self.qvbs, "regression", "models", "index.json")), ["tiny"])
+		self.assertEqual(load_json(os.path.join(self.qvbs, "regression", "models", "index.json")), [])  # until it is submitted
 		self.assertEqual(load_json(os.path.join(self.qvbs, "models", "index.json")), ["explicit-toy", "toy"])
 		self.assertEqual([(m["folder"], m["collection"]) for m in self.space.models()], [("tiny", "regression")])
 		with self.assertRaises(ValueError):
@@ -1633,26 +1634,49 @@ class SubmitCloneTest(unittest.TestCase):
 		tests = [self.new_test("tiny-goal", "tiny.0.5", pitfalls=[{"value": 0, "cause": "..."}]), self.new_test("toy-goal", "toy.0.5")]
 		self.space.save_tests(tests)
 		with open(self.tests_path, encoding="utf-8", newline="") as f:
-			after = f.read()
-		self.assertTrue(after.startswith(before[:before.index("\n\t\t}") + 4]))  # the other tests keep their text
-		self.assertEqual([t["id"] for t in load_json(self.tests_path)["tests"]], ["existing", "tiny-goal", "toy-goal"])
+			self.assertEqual(f.read(), before)  # kept in the state file until the model is submitted
 		self.assertEqual(self.space.tests(), tests)
-		self.assertIn('\t\t\t"challenges": ["challenge:x"],\n', after[len(before) - 10:])  # in the style of the file
 		with self.assertRaises(ValueError):
 			self.space.save_tests([self.new_test("existing", "tiny.0.5")])  # the id of a test that is not the helper's
 		result = self.s.check(self.space, self.s.Stage(), "tiny")
 		self.assertEqual((result["errors"], result["test_errors"]), ([], []))
 		self.assertIn("shape", load_json(os.path.join(folder, "model.json"))["properties"][0])  # derived, in the clone
+		# A second model, not submitted: the submission of tiny leaves it out of the shared files.
+		self.add_regression_model("small")
+		self.space.save_new_groups([{"id": "challenge:y", "kind": "challenge", "name": "Y"}, {"id": "challenge:z", "kind": "challenge", "name": "Z"}])
+		tests[0]["challenges"] = ["challenge:x", "challenge:y"]
+		self.space.save_tests(tests + [self.new_test("small-goal", "small.0.5", challenges=["challenge:z"])])
+		paths = self.space.submit_files("tiny")
+		self.assertEqual(paths, ["qvbs/regression/models/tiny", "qvbs/regression/models/index.json", "qvbs/regression/tests.json", "qvbs/groups.json"])
+		self.assertEqual(load_json(os.path.join(self.qvbs, "regression", "models", "index.json")), ["tiny"])
+		with open(self.tests_path, encoding="utf-8", newline="") as f:
+			after = f.read()
+		self.assertTrue(after.startswith(before[:before.index("\n\t\t}") + 4]))  # the other tests keep their text
+		self.assertEqual([t["id"] for t in load_json(self.tests_path)["tests"]], ["existing", "tiny-goal", "toy-goal"])  # not small-goal
+		self.assertIn('\t\t\t"challenges": ["challenge:x", "challenge:y"],\n', after[len(before) - 10:])  # in the style of the file
+		group_ids = [g["id"] for g in load_json(os.path.join(self.qvbs, "groups.json"))["groups"]]
+		self.assertIn("challenge:y", group_ids)
+		self.assertNotIn("challenge:z", group_ids)  # used only by the model not submitted
+		self.assertEqual(self.space.submit_files("tiny"), paths)  # again (e.g. after review comments): the same
+		self.assertEqual([t["id"] for t in load_json(self.tests_path)["tests"]], ["existing", "tiny-goal", "toy-goal"])
+		shutil.rmtree(os.path.join(self.qvbs, "regression", "models", "small"))
+		self.space.save_tests(tests)
 		c = validate.Checker(self.qvbs, deep=True, check_links=False)  # the clone as the maintainers check it
 		c.run()
 		self.assertEqual(c.errors, [])
-		# The export has the regression model and the clone's tests.
-		with zipfile.ZipFile(io.BytesIO(self.s.export_zip(self.space))) as z:
+		# The export has the regression model and its tests.
+		with zipfile.ZipFile(io.BytesIO(self.s.export_zip(self.space, "tiny"))) as z:
 			self.assertIn("qvbs/regression/models/tiny/model.json", z.namelist())
-			self.assertEqual([t["id"] for t in json.loads(z.read("qvbs/regression/tests.json"))["tests"]], ["existing", "tiny-goal", "toy-goal"])
-		self.space.save_tests([])
-		with open(self.tests_path, encoding="utf-8", newline="") as f:
-			self.assertEqual(f.read(), before)
+			self.assertEqual([t["id"] for t in json.loads(z.read("qvbs/regression/new-tests.json"))["tests"]], ["tiny-goal", "toy-goal"])
+
+	def test_old_state_with_test_ids(self):
+		"""A state file of before 2026-12-16 lists the ids of the helper's tests in regression/tests.json."""
+		self.regression_setup()
+		self.add_regression_model()
+		state = load_json(self.space.state_path())
+		write_json(self.space.state_path(), dict(state, tests=["existing"]))
+		self.assertEqual([t["id"] for t in self.space.tests()], ["existing"])
+		self.assertEqual(self.space.tests()[0]["instance"], "toy.0.5")
 
 	def test_regression_test_problems(self):
 		self.regression_setup()
@@ -1702,13 +1726,15 @@ class SubmitCloneTest(unittest.TestCase):
 		with open(path, "rb") as f:
 			before = f.read()
 		self.space.save_new_groups([{"id": "family:toys", "kind": "family", "name": "Toys"}])
-		ids = [g["id"] for g in load_json(path)["groups"]]
-		self.assertEqual(ids, ["family:toy", "family:toys", "suite:fixtures", "suite:fixtures-explicit"])
-		self.assertEqual(self.space.new_groups(), [{"id": "family:toys", "kind": "family", "name": "Toys"}])
-		self.assertEqual([g["id"] for g in self.space.groups()["groups"]], ids)
-		self.space.save_new_groups([])
 		with open(path, "rb") as f:
-			self.assertEqual(f.read(), before)
+			self.assertEqual(f.read(), before)  # until a model that uses it is submitted
+		self.assertEqual(self.space.new_groups(), [{"id": "family:toys", "kind": "family", "name": "Toys"}])
+		ids = ["family:toy", "family:toys", "suite:fixtures", "suite:fixtures-explicit"]
+		self.assertEqual([g["id"] for g in self.space.groups()["groups"]], ids)
+		folder = self.add_model()
+		self.space.work("toy-submit").save_draft(dict(self.draft(), groups=["family:toys"]))
+		self.assertIn("qvbs/groups.json", self.space.submit_files("toy-submit"))
+		self.assertEqual([g["id"] for g in load_json(path)["groups"]], ids)
 
 	def test_sparse_clone_without_qvbs(self):
 		top = os.path.join(self.tmp, "fresh")  # git clone --sparse, before git sparse-checkout set

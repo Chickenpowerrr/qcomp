@@ -193,8 +193,10 @@ class Workspace:
 	Folder mode (an empty folder, for an email): DIR holds one folder per model and new-groups.json; a DIR that holds
 	model files itself is one model (the folder ".").
 	Clone mode (the top folder of a clone of the repository, for a pull request): the models are qvbs/models/<id> of the
-	clone, listed in qvbs/models/index.json, and new groups go into qvbs/groups.json. The helper works only on the models it
-	created, which it lists with the new groups in the git-ignored qvbs/.submit-helper.json."""
+	clone (qvbs/regression/models/<id>). The helper works only on the models it created, which it lists with the new groups
+	and the regression tests in the git-ignored qvbs/.submit-helper.json. One submission is one model: the clone's shared
+	files (the model list index.json, regression/tests.json, groups.json) get a model's entries only when it is submitted
+	(submit_files), so that a pull request holds that model alone, however many models the helper has."""
 
 	def __init__(self, path):
 		self.path = os.path.abspath(path)
@@ -211,8 +213,12 @@ class Workspace:
 	def state(self):
 		p = self.state_path()
 		doc = load_json(p) if os.path.exists(p) else {}
+		tests = doc.get("tests", [])
+		if tests and all(isinstance(t, str) for t in tests):  # before 2026-12-16: the ids of its tests in regression/tests.json
+			ids = set(tests)
+			tests = [t for t in load_json(self.tests_path()).get("tests", []) if t.get("id") in ids] if os.path.isfile(self.tests_path()) else []
 		return {"models": doc.get("models", []), "regression-models": doc.get("regression-models", []),
-			"new-groups": doc.get("new-groups", []), "tests": doc.get("tests", [])}
+			"new-groups": doc.get("new-groups", []), "tests": tests}
 
 	def save_state(self, state):
 		write_json(self.state_path(), state)
@@ -335,7 +341,7 @@ class Workspace:
 		"""A new model folder <name> with a draft whose id is <name>; with copy_from, the details models of one
 		contribution usually share (people, licence, source, references, groups) are copied from that model. A
 		regression model (collection "regression") is a model for regression tests. In clone mode the folder is
-		qvbs/models/<name> (qvbs/regression/models/<name>), and the id goes into that folder's index.json."""
+		qvbs/models/<name> (qvbs/regression/models/<name>); its id goes into that folder's index.json when it is submitted."""
 		if collection not in COLLECTIONS:
 			raise ValueError("unknown kind of model %r" % collection)
 		if not FILE_NAME.match(name or "") or name == "results" or not re.match(load_schema("model")["$defs"]["identifier"]["pattern"], name):
@@ -345,7 +351,6 @@ class Workspace:
 		if self.clone:
 			if not os.path.isfile(self.index_path(collection)):
 				raise ValueError(self.sparse_message("qvbs/%s/index.json" % COLLECTIONS[collection]))
-			ids = load_json(self.index_path(collection))
 			for c in COLLECTIONS:  # model ids are unique over both collections
 				if os.path.isfile(self.index_path(c)) and name in load_json(self.index_path(c)):
 					raise ValueError("there is already a model %r in %s" % (name, "the regression tests" if c == "regression" else "the benchmark set"))
@@ -360,7 +365,6 @@ class Workspace:
 		os.makedirs(folder)
 		Work(folder).save_draft(draft)
 		if self.clone:
-			write_json(self.index_path(collection), sorted(ids + [name]))
 			state = self.state()
 			key = "regression-models" if collection == "regression" else "models"
 			state[key] = state[key] + [name]
@@ -390,8 +394,14 @@ class Workspace:
 			self.save_tests([t for t in tests if t not in gone])
 		if self.clone:
 			p = self.index_path(collection)
-			if os.path.isfile(p):
+			if os.path.isfile(p) and folder in load_json(p):  # submitted before
 				write_json(p, [m for m in load_json(p) if m != folder])
+			drop = {t["id"] for t in gone}
+			if drop and os.path.isfile(self.tests_path()) and drop & {t.get("id") for t in load_json(self.tests_path()).get("tests", [])}:
+				with open(self.tests_path(), encoding="utf-8", newline="") as f:
+					text = splice_tests(f.read(), drop, [])
+				with open(self.tests_path(), "w", encoding="utf-8", newline="") as f:
+					f.write(text)
 			state = self.state()
 			key = "regression-models" if collection == "regression" else "models"
 			state[key] = [m for m in state[key] if m != folder]
@@ -405,17 +415,12 @@ class Workspace:
 	# --- regression tests
 
 	def tests(self):
-		"""The regression tests of this workspace: in clone mode those the helper added to regression/tests.json."""
-		if not self.clone:
-			return self.regression_doc()["tests"]
-		own = set(self.state()["tests"])
-		if not own or not os.path.isfile(self.tests_path()):
-			return []
-		return [t for t in load_json(self.tests_path()).get("tests", []) if t.get("id") in own]
+		"""The regression tests of this workspace (in clone mode kept in the state file until their model is submitted)."""
+		return self.state()["tests"] if self.clone else self.regression_doc()["tests"]
 
 	def save_tests(self, tests):
-		"""Replace this workspace's tests. In clone mode they go at the end of regression/tests.json, whose other tests
-		keep their text exactly."""
+		"""Replace this workspace's tests. In clone mode they stay in the state file; submit_files writes a model's tests
+		into regression/tests.json."""
 		if not isinstance(tests, list) or not all(isinstance(t, dict) and isinstance(t.get("id"), str) and t["id"] for t in tests):
 			raise ValueError("each test needs an id")
 		ids = [t["id"] for t in tests]
@@ -427,21 +432,63 @@ class Workspace:
 			self.save_regression_doc(doc)
 			return
 		state = self.state()
-		if not os.path.isfile(self.tests_path()):
-			if not tests and not state["tests"]:
-				return
-			raise ValueError(self.sparse_message("qvbs/" + TESTS))
-		with open(self.tests_path(), encoding="utf-8", newline="") as f:
-			text = f.read()
-		taken = {t.get("id") for t in json.loads(text).get("tests", [])} - set(state["tests"])
-		clash = sorted(taken.intersection(ids))
-		if clash:
-			raise ValueError("there is already a test %s in %s; choose another id" % (clash[0], TESTS))
-		text = splice_tests(text, set(state["tests"]), tests)
-		with open(self.tests_path(), "w", encoding="utf-8", newline="") as f:
-			f.write(text)
-		state["tests"] = ids
+		if os.path.isfile(self.tests_path()):
+			taken = {t.get("id") for t in load_json(self.tests_path()).get("tests", [])} - {t.get("id") for t in state["tests"]}
+			clash = sorted(taken.intersection(ids))
+			if clash:
+				raise ValueError("there is already a test %s in %s; choose another id" % (clash[0], TESTS))
+		state["tests"] = tests
 		self.save_state(state)
+
+	def model_tests(self, folder):
+		"""The workspace's tests that go with the model in folder: those on its instances, and for a regression model also
+		those on instances of no regression model of the workspace (e.g. of a benchmark model), as step 8 shows them."""
+		if self.collection(folder) != "regression":
+			return []
+		ids = [f for f in self.folders() if f != ROOT_MODEL and self.collection(f) == "regression"]
+		return [t for t in self.tests() if instance_model(str(t.get("instance", "")), ids) in (folder, None)]
+
+	def model_new_groups(self, folder):
+		"""The proposed groups that the model in folder or its tests use."""
+		used = set(self.work(folder).draft().get("groups", []))
+		for t in self.model_tests(folder):
+			used.update(t.get("challenges", []))
+		return [g for g in self.new_groups() if g.get("id") in used]
+
+	def submit_files(self, folder):
+		"""Clone mode, for submitting one model: write its entries into the clone's shared files, i.e. its id into the
+		model list, its tests into regression/tests.json (the other tests keep their text exactly) and the new groups it
+		uses into groups.json. Entries of other models are not added. Returns the paths to commit, from the clone's top."""
+		if not self.clone:
+			raise ValueError("only in a clone of the repository")
+		folder = self.resolve(folder)
+		collection = self.collection(folder)
+		index = self.index_path(collection)
+		if not os.path.isfile(index):
+			raise ValueError(self.sparse_message("qvbs/%s/index.json" % COLLECTIONS[collection]))
+		ids = load_json(index)
+		if folder not in ids:
+			write_json(index, sorted(ids + [folder]))
+		paths = ["qvbs/%s/%s" % (COLLECTIONS[collection], folder), "qvbs/%s/index.json" % COLLECTIONS[collection]]
+		tests = self.model_tests(folder)
+		if tests:
+			if not os.path.isfile(self.tests_path()):
+				raise ValueError(self.sparse_message("qvbs/" + TESTS))
+			with open(self.tests_path(), encoding="utf-8", newline="") as f:
+				text = f.read()
+			text = splice_tests(text, {t["id"] for t in tests}, tests)
+			with open(self.tests_path(), "w", encoding="utf-8", newline="") as f:
+				f.write(text)
+			paths.append("qvbs/" + TESTS)
+		groups = self.model_new_groups(folder)
+		if groups:
+			p = os.path.join(self.qvbs, "groups.json")
+			doc = load_json(p)
+			ids_new = {g["id"] for g in groups}
+			doc["groups"] = [g for g in doc["groups"] if g["id"] not in ids_new]  # an earlier version of one of them
+			write_json(p, self.with_new_groups(doc, groups))
+			paths.append("qvbs/groups.json")
+		return paths
 
 	def check_id(self, folder, model):
 		"""The id is the name of the model's folder (except for the model in the workspace folder itself)."""
@@ -463,11 +510,9 @@ class Workspace:
 		if not isinstance(groups, list) or not all(isinstance(g, dict) for g in groups):
 			raise ValueError("the new groups must be a list of objects")
 		if self.clone:
-			base = self.base_groups()
 			state = self.state()
 			state["new-groups"] = groups
-			self.save_state(state)
-			write_json(os.path.join(self.qvbs, "groups.json"), self.with_new_groups(base, groups))
+			self.save_state(state)  # groups.json gets them when a model that uses them is submitted (submit_files)
 			return
 		p = os.path.join(self.path, NEW_GROUPS)
 		if groups:
@@ -1302,10 +1347,10 @@ def merge_results(work, stage, mid, collection="benchmark"):
 # ---------------------------------------------------------------- export
 
 def export_zip(space, folder=None):
-	"""The submission: per model (only the one in folder, if given) model.json and the files it names, as
-	qvbs/models/<id>/... (a regression model as qvbs/regression/models/<id>/...), qvbs/groups.json with the new groups
-	the exported models use, and the regression tests: the clone's qvbs/regression/tests.json, or in folder mode
-	qvbs/regression/new-tests.json for the maintainers to merge (unpack in the repository root)."""
+	"""The submission: per model (only the one in folder, if given: one submission is one model) model.json and the files
+	it names, as qvbs/models/<id>/... (a regression model as qvbs/regression/models/<id>/...), qvbs/groups.json with the
+	new groups the exported models and their tests use, and their regression tests in qvbs/regression/new-tests.json, for
+	the maintainers to merge (unpack in the repository root)."""
 	folders = [folder] if folder else [m["folder"] for m in space.models() if m["id"]]
 	used = set()
 	buf = io.BytesIO()
@@ -1327,12 +1372,9 @@ def export_zip(space, folder=None):
 			z.writestr(base + "model.json", dump_json(model))
 			for name in names:
 				z.write(os.path.join(work.path, *name.split("/")), base + name)
-		tests = space.tests()
-		if tests and not folder or any(space.collection(f) == "regression" for f in folders):
-			if space.clone and os.path.isfile(space.tests_path()):
-				z.write(space.tests_path(), "qvbs/" + TESTS)
-			elif tests:
-				z.writestr("qvbs/regression/new-tests.json", dump_json({"qvbs-schema": "regression/1", "tests": tests}))
+		tests = [t for f in folders if f != ROOT_MODEL for t in space.model_tests(f)] if folder else space.tests()
+		if tests:
+			z.writestr("qvbs/regression/new-tests.json", dump_json({"qvbs-schema": "regression/1", "tests": tests}))
 			for t in tests:
 				used.update(t.get("challenges", []))
 		new = [g for g in space.new_groups() if g.get("id") in used]
@@ -1504,6 +1546,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
 			with open(target, "wb") as f:
 				f.write(self.body())
 			return self.reply(200, {"files": work.files()})
+		if path == "/api/submit-files":
+			return self.reply(200, {"paths": self.space.submit_files(self.folder(query))})
 		if path == "/api/analyse":
 			return self.reply(200, analyse(self.work(query)))
 		if path == "/api/convert":
