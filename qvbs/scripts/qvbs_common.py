@@ -168,10 +168,6 @@ def local_files(model, inst, formats=("jani", "umb"), prop=None):
 	return sorted(found, key=lambda f: (formats.index(f["format"]), "derived-from" in f, len(f["requires"])))
 
 
-# The characteristics that characteristics_worker.py computes, by group, in the order they are stored. "size" needs only
-# the built model and is always computed; the others are only computed up to the graph limit, "convergence" only for
-# DTMCs and CTMCs and "mecs" only for nondeterministic models (CHARACTERISTIC_FORMALISMS). A field may also be left out
-# within its group, e.g. reward fields for a model without rewards or the mixing time of a periodic chain.
 def size_means(stats):
 	"""mean-choices (choices per state, nondeterministic models) and mean-branching (branches per choice) from the
 	counts of a characteristics entry; a Markov chain stores no 'choices' and has one choice per state."""
@@ -189,20 +185,26 @@ def size_means(stats):
 	return out
 
 
+# The characteristics that characteristics_worker.py computes, by group, in the order they are stored (the groups match
+# the sections of the website, site/characteristics.js, except that "size" holds the Size and Type-specific sections and
+# "branches" the Shape and Probabilities and rates sections). "size" needs only the built model and is always computed;
+# the others only up to the graph limit, "convergence" only for DTMCs and CTMCs, "symbolic" only for JANI files
+# (CHARACTERISTIC_FORMALISMS). A field may also be left out within its group, e.g. reward fields for a model without
+# rewards, the exitable end components of a Markov chain, or the mixing time of a periodic chain.
 CHARACTERISTIC_GROUPS = {
-	"size": ("states", "choices", "branches", "mean-choices", "mean-branching", "initial-states", "markovian-states", "observations",
-		"max-observation-size", "players", "parameters", "clocks", "max-clock-constant"),
-	"rewards": ("rewards", "reward-ranges", "min-nonzero-reward", "max-reward", "reward-ratio"),
-	"branches": ("max-branching", "max-choices", "nondeterministic-states", "parametric-branches",
-		"min-nonzero-probability", "distinct-probabilities", "mean-branching-entropy", "max-branching-entropy",
-		"max-self-loop-probability", "rate-ratio"),
-	"components": ("sccs", "max-scc-size", "cyclic-sccs", "states-in-cyclic-sccs", "bsccs", "nontrivial-bsccs"),
-	"convergence": ("transient-spectral-radius", "relaxation-time", "mixing-time"),
-	"mecs": ("mecs", "max-mec-size", "states-in-mecs", "nontrivial-mecs", "states-in-nontrivial-mecs", "exitable-mecs",
-		"states-in-exitable-mecs"),
-	"distances": ("bfs-depth", "mean-distance"),
+	"size": ("states", "choices", "branches", "markovian-states", "observations", "max-observation-size", "players",
+		"clocks", "max-clock-constant", "parameters", "initial-states", "mean-choices", "mean-branching"),
+	"branches": ("max-choices", "nondeterministic-states", "max-branching", "parametric-branches", "min-nonzero-probability",
+		"distinct-probabilities", "max-self-loop-probability", "max-exit-rate", "rate-ratio"),
+	"graph": ("max-scc-size", "transient-cycle-states", "bfs-depth"),
+	"end-components": ("nontrivial-mecs", "max-mec-size", "exitable-mecs", "states-in-exitable-mecs"),
+	"rewards": ("rewards", "reward-ratio", "zero-reward-ec-states", "reward-ranges"),
+	"convergence": ("transient-relaxation-time", "bscc-relaxation-time", "mixing-time"),
+	"symbolic": ("dd-variables", "mtbdd-nodes"),
 }
-CHARACTERISTIC_FORMALISMS = {"convergence": {"dtmc", "ctmc"}, "mecs": {"mdp", "ma", "pomdp", "tsg", "pta"}}  # pta: of its digital-clocks MDP
+# pta: of its digital-clocks MDP, which the worker reads as a UMB file (so no symbolic fields)
+CHARACTERISTIC_FORMALISMS = {"convergence": {"dtmc", "ctmc"},
+	"symbolic": {"dtmc", "ctmc", "mdp", "ma"}}
 
 
 def characteristic_group(field):

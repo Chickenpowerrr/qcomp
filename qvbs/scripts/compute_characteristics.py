@@ -15,10 +15,10 @@ skipped (unless --recompute), and so are earlier failures recorded in reports/ch
 starts instead of --recompute --retry-failed: it redoes the instances whose statistics or failure are older, and the
 same command, run again after an interruption, skips what is already done. At the end update_derived.py brings file sizes and property shapes in model.json up to date, and reports/characteristics-report.md summarises
 failures, skipped instances and state counts that differ from earlier entries.
-The characteristics come in groups (CHARACTERISTIC_GROUPS in qvbs_common.py: size, rewards, branches, components,
-convergence, mecs, distances). On instances that already have computed statistics,
-  --only convergence,distances      recomputes only these groups (where they apply) and keeps the other fields;
-  --missing mixing-time,mean-distance  selects only the instances that lack one of these fields where its group
+The characteristics come in groups (CHARACTERISTIC_GROUPS in qvbs_common.py: size, branches, graph, end-components,
+rewards, convergence, symbolic). On instances that already have computed statistics,
+  --only convergence,graph          recomputes only these groups (where they apply) and keeps the other fields;
+  --missing mixing-time,mtbdd-nodes  selects only the instances that lack one of these fields where its group
                                     applies, and recomputes those groups (or the --only groups).
 Instances without computed statistics are left to a plain run, which computes them in full. --missing also selects
 instances where the field is left out on purpose (e.g. reward fields of a model without rewards), so it is meant for a new characteristic, not
@@ -277,6 +277,50 @@ def store_clock_fields(model, inst, today):
 	return True
 
 
+def translate(args, mid, jani, consts, iid, tmp):
+	"""Translate the instance into the formalism of TRANSLATED (PTA: its digital-clocks MDP, with moconv) and export
+	that with Storm as an exact, xz-compressed UMB file into the folder 'tmp' inside the model folder, then read it back.
+	Returns (conversion record, None) if the file read back has the numbers of states and branches that Storm built,
+	else (None, error)."""
+	name = iid + TRANSLATED["pta"][2]
+	mdir = os.path.join(QVBS_ROOT, "models", mid)
+
+	def commands(out):  # translate, export and read back, run in the model's folder, writing to folder 'out'
+		mdp = out + iid + ".dc.jani"
+		conv = ["modest", "moconv", jani] + (["-E", consts] if consts else []) + ["--digital-clocks", "-O", mdp, "-Y"]
+		export = ["storm", "--jani", mdp, "--exact", "--buildfull", "--exportbuild", out + name, "--compression", "xz"]
+		check = ["storm", "--explicit-umb", out + name, "--exact"]
+		return [" ".join(map(shlex.quote, c)) for c in (conv, export, check)]
+
+	conv, export, check = commands("/out/")
+	# moconv exits with 0 even when it reports an error (e.g. "Open clock constraints are not allowed": digital clocks
+	# need a closed PTA) and then writes no file.
+	script = "cd /model && %s && test -s /out/%s.dc.jani && %s && %s" % (conv, iid, export, check)
+	p, failure = run_in_docker(IMAGE, ["sh", "-c", script], {mdir: "/model:ro", tmp: "/out"}, args.memory, args.timeout, args.pool)
+	if failure or p is None:
+		return None, "translation failed: %s" % (failure[1] if failure else "no result")
+	if p.returncode != 0:
+		output = p.stdout + (p.stderr or "")
+		if re.search(r"modest: (?:\d+: )?(?:not found|No such file)", output):
+			return None, ("translation failed: the Modest Toolset is not installed. It is only in the image "
+				"qvbs-characteristics:2: as it may not be redistributed, the submission helper's image cannot include it, "
+				"so the maintainers compute the characteristics of PTAs")
+		moconv = re.search(r": error: (.*)", output)
+		return None, "translation failed: %s" % ("moconv: " + moconv.group(1).strip() if moconv else error_line(output))
+	counts = [int(x) for x in re.findall(r"^(?:States|Transitions):\s*(\d+)", p.stdout, re.M)]
+	if len(counts) != 4 or counts[:2] != counts[2:]:
+		return None, "translation not kept: Storm built %s states and branches but read back %s" % (counts[:2], counts[2:])
+	conv, export, check = commands("")
+	method, formalism, _ = TRANSLATED["pta"]
+	conversion = {"tool": "moconv", "version": "Modest Toolset " + MODEST_VERSION, "url": "https://www.modestchecker.net",
+		"command": conv + " && " + export, "inputs": [jani], "environment": "Docker image %s" % IMAGE, "check": check,
+		"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, %s.dc.jani, not kept), exported by "
+			"Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation "
+			"are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from "
+			"the translation." % iid}
+	return conversion, None
+
+
 def analyse_translated(args, mid, model, inst, jani, consts, groups):
 	"""Characteristics of an instance analysed through its translation (PTA: digital-clocks MDP), made anew on every
 	run (it takes little time next to the analysis, and the clock characteristics are read from it). The translation
@@ -384,7 +428,7 @@ def group_applies(group, model, entry, graph_limit):
 	if model["formalism"] not in CHARACTERISTIC_FORMALISMS.get(group, {model["formalism"]}):
 		return False
 	states = entry.get("states") if entry else None
-	return group == "size" or not isinstance(states, int) or states <= graph_limit
+	return group in ("size", "symbolic") or not isinstance(states, int) or states <= graph_limit
 
 
 def groups_to_compute(model, entry, args):
@@ -416,7 +460,7 @@ def merge_characteristics(old, stats, groups, provenance):
 	fields = {}
 	if old is not None and groups is not None:
 		fields = {k: v for k, v in old.items() if characteristic_group(k) not in set(groups) | {"size", None}}
-	fields.update((k, v) for k, v in stats.items() if k not in ("graph-analysis", "spectral-analysis", "mixing-analysis"))
+	fields.update((k, v) for k, v in stats.items() if k not in ("graph-analysis", "spectral-analysis", "mixing-analysis", "symbolic-analysis"))
 	order = [f for fs in CHARACTERISTIC_GROUPS.values() for f in fs]
 	entry = dict(provenance)
 	for k in sorted(fields, key=lambda k: order.index(k) if k in order else len(order)):
@@ -633,7 +677,7 @@ def summarise(args, failures, umb_notes=()):
 				if old is not comp and old.get("tool", "").startswith("Storm") and isinstance(old.get("states"), int) and old["states"] != comp["states"]:
 					sections["State counts that differ from earlier Storm entries"].append(
 						"`%s`: now %d, before %d (%s)" % (inst["id"], comp["states"], old["states"], old.get("note", old["tool"])))
-			if "sccs" not in comp:
+			if "max-scc-size" not in comp:
 				sections["Graph analyses skipped (too large)"].append("`%s` (%s states)" % (inst["id"], comp["states"]))
 	lines = ["# Characteristics report", "",
 		"Generated by `scripts/compute_characteristics.py` (image `%s`). %d of %d instances have computed characteristics." % (IMAGE, done, total)]

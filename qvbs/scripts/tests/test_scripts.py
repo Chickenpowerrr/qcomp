@@ -458,23 +458,23 @@ class CharacteristicsWorkerTest(unittest.TestCase):
 		return P, comp, leaves, succ
 
 	def test_relaxation_and_mixing_time(self):
-		# Two states, 0 -> 1 with a = 0.2 and 1 -> 0 with b = 0.3: eigenvalues 1 and 1 - a - b = 0.5, so the relaxation
-		# time is 1 / (a + b) = 2. The limit is (b, a) / (a + b) = (0.6, 0.4); from state 0 the distance after t steps is
-		# 0.4 * 0.5^t, which is at most 1e-6 from t = 19 on.
+		# Two states, 0 -> 1 with a = 0.2 and 1 -> 0 with b = 0.3: eigenvalues 1 and 1 - a - b = 0.5, so the BSCC
+		# relaxation time is 1 / (a + b) = 2, and there are no transient states. The limit is (b, a) / (a + b) = (0.6, 0.4);
+		# from state 0 the distance after t steps is 0.4 * 0.5^t, which is at most 1e-6 from t = 19 on.
 		P, comp, leaves, succ = self.chain([[0.8, 0.2], [0.3, 0.7]])
-		self.assertEqual(self.w.spectral(P, comp, leaves, succ), {"relaxation-time": 2.0})
+		self.assertEqual(self.w.spectral(P, comp, leaves, succ), {"transient-relaxation-time": 1.0, "bscc-relaxation-time": 2.0})
 		self.assertEqual(self.w.mixing(P, comp, leaves, succ, [0], 1000, 10), ({"mixing-time": 19}, None))
 
 	def test_transient_states(self):
-		# 0 stays with 1/2 and moves to the absorbing state 1 otherwise: transient spectral radius 1/2, relaxation time 2,
-		# and the distance 0.5^t is at most 1e-6 from t = 20 on.
+		# 0 stays with 1/2 and moves to the absorbing state 1 otherwise: transient spectral radius 1/2, so a transient
+		# relaxation time of 2; the only bottom SCC is a single state. The distance 0.5^t is at most 1e-6 from t = 20 on.
 		P, comp, leaves, succ = self.chain([[0.5, 0.5], [0, 1]])
-		self.assertEqual(self.w.spectral(P, comp, leaves, succ), {"transient-spectral-radius": 0.5, "relaxation-time": 2.0})
+		self.assertEqual(self.w.spectral(P, comp, leaves, succ), {"transient-relaxation-time": 2.0, "bscc-relaxation-time": 1.0})
 		self.assertEqual(self.w.mixing(P, comp, leaves, succ, [0], 1000, 10), ({"mixing-time": 20}, None))
 
 	def test_periodic_chain_has_no_mixing_time(self):
 		P, comp, leaves, succ = self.chain([[0, 1], [1, 0]])
-		self.assertEqual(self.w.spectral(P, comp, leaves, succ), {"relaxation-time": 1.0})  # only roots of unity
+		self.assertEqual(self.w.spectral(P, comp, leaves, succ), {"transient-relaxation-time": 1.0, "bscc-relaxation-time": 1.0})  # only roots of unity
 		self.assertEqual(self.w.mixing(P, comp, leaves, succ, [0], 1000, 10), ({}, "no mixing time: a periodic bottom SCC is reached"))
 
 	def test_uniformised_ctmc(self):
@@ -484,7 +484,21 @@ class CharacteristicsWorkerTest(unittest.TestCase):
 		self.assertEqual(P.toarray().round(12).tolist(), [[round(1 / 3, 12), round(2 / 3, 12)], [1.0, 0.0]])
 		succ = self.w.matrix_successors(P)
 		self.assertEqual(self.w.bscc_period([0, 1], succ), 1)
-		self.assertEqual(self.w.spectral(P, [0, 0], [True], succ), {"relaxation-time": 3.0})
+		self.assertEqual(self.w.spectral(P, [0, 0], [True], succ), {"transient-relaxation-time": 1.0, "bscc-relaxation-time": 3.0})
+
+	def test_maximal_end_components(self):
+		# State 0: a -> 1, b -> 0 (self-loop); state 1: c -> 0, d -> 2; state 2: e -> 2. MECs: {0, 1} with a, b and c,
+		# which d leaves, and the absorbing {2}, which nothing leaves.
+		choices = ([0, 0, 1, 1, 2], [0, 1, 2, 3, 4, 5], [1, 0, 0, 2, 2])
+		mec, allowed = self.w.maximal_end_components(3, *choices, [True] * 5)
+		self.assertEqual(mec[0], mec[1])
+		self.assertNotEqual(mec[0], mec[2])
+		self.assertEqual(allowed.tolist(), [True, True, True, False, True])
+		self.assertEqual(sorted(self.w.end_component_summary(mec, allowed, choices[0], 3)), [(1, False), (2, True)])
+		# Only choices without reward (here all but c): {0} with its self-loop b, which a leaves, and {2}.
+		mec, allowed = self.w.maximal_end_components(3, *choices, [True, True, False, True, True])
+		self.assertEqual(sorted(self.w.end_component_summary(mec, allowed, choices[0], 3)), [(1, False), (1, True)])
+		self.assertEqual(mec[1], -1)
 
 	def test_decimal_text(self):
 		self.assertEqual(self.w.decimal_text("6.750183e-326"), "6.75018e-326")
@@ -499,13 +513,9 @@ class CharacteristicsWorkerTest(unittest.TestCase):
 		# {0}: transient, acyclic; {3}: bottom with self-loop; {4}: transient with self-loop; {1,2}: transient cycle; {5,6}: bottom
 		self.assertEqual(shape, [(1, False, False), (1, False, True), (1, True, True), (2, False, True), (2, True, True)])
 
-	def test_distances_and_entropy(self):
-		succ = [[1, 2], [3], [3], [3]]
-		depth, mean = self.w.bfs_distances(succ, [0])
-		self.assertEqual((depth, mean), (2, (0 + 1 + 1 + 2) / 4))
-		self.assertEqual(self.w.branching_entropy([1.0]), 0)
-		self.assertAlmostEqual(self.w.branching_entropy([0.25] * 4), 2.0)
-		self.assertAlmostEqual(self.w.branching_entropy([0.5, 0.5, 0.0]), 1.0)
+	def test_bfs_depth(self):
+		self.assertEqual(self.w.bfs_depth([[1, 2], [3], [3], [3]], [0]), 2)
+		self.assertEqual(self.w.bfs_depth([[0]], [0]), 0)
 
 	def test_reward_summary(self):
 		self.assertEqual(self.w.reward_summary([0, 50, 1000, 50]), {"max": 1000.0, "negative": False, "min": 50.0, "ratio": 20.0})
@@ -621,7 +631,7 @@ class InstanceHelperTest(unittest.TestCase):
 		import argparse
 		from compute_characteristics import groups_to_compute
 		mdp, dtmc = {"formalism": "mdp"}, {"formalism": "dtmc"}
-		entry = {"note": "compute_characteristics.py", "states": 100, "sccs": 3, "bfs-depth": 4, "mecs": 1}
+		entry = {"note": "compute_characteristics.py", "states": 100, "max-scc-size": 3, "bfs-depth": 4, "nontrivial-mecs": 1}
 
 		def run(model, entry, only="", missing="", recompute=False, graph_limit=1000, older_than=""):
 			args = argparse.Namespace(only=[g for g in only.split(",") if g], missing=[f for f in missing.split(",") if f],
@@ -632,20 +642,22 @@ class InstanceHelperTest(unittest.TestCase):
 		dated = dict(entry, date="2026-12-01")
 		self.assertEqual(run(mdp, dated, older_than="2026-12-02"), (True, None))
 		self.assertEqual(run(mdp, dated, older_than="2026-12-01"), (False, None))
-		self.assertEqual(run(mdp, dated, older_than="2026-12-02", only="distances"), (True, ["distances"]))
+		self.assertEqual(run(mdp, dated, older_than="2026-12-02", only="graph"), (True, ["graph"]))
 		self.assertEqual(run(mdp, None, older_than="2026-12-02"), (True, None))
 
 		self.assertEqual(run(mdp, None), (True, None))  # new instances: in full, by a plain run
-		self.assertEqual(run(mdp, None, only="distances"), (False, None))
-		self.assertEqual(run(mdp, None, missing="sccs"), (False, None))
+		self.assertEqual(run(mdp, None, only="graph"), (False, None))
+		self.assertEqual(run(mdp, None, missing="max-scc-size"), (False, None))
 		self.assertEqual(run(mdp, entry), (False, None))
 		self.assertEqual(run(mdp, entry, recompute=True), (True, None))
-		self.assertEqual(run(mdp, entry, only="distances,components"), (True, ["distances", "components"]))
+		self.assertEqual(run(mdp, entry, only="graph,end-components"), (True, ["graph", "end-components"]))
 		self.assertEqual(run(mdp, entry, only="convergence"), (False, []))  # MDPs have no convergence group
-		self.assertEqual(run(mdp, entry, only="distances", graph_limit=50), (False, []))
-		self.assertEqual(run(dtmc, entry, missing="mixing-time,mean-distance,sccs"), (True, ["convergence", "distances"]))
-		self.assertEqual(run(mdp, entry, missing="mixing-time,sccs"), (False, None))
-		self.assertEqual(run(mdp, entry, missing="mean-distance", only="components,distances"), (True, ["components", "distances"]))
+		self.assertEqual(run(mdp, entry, only="graph", graph_limit=50), (False, []))
+		self.assertEqual(run(dtmc, entry, missing="mixing-time,transient-cycle-states,max-scc-size"), (True, ["graph", "convergence"]))
+		self.assertEqual(run(mdp, entry, missing="mixing-time,max-scc-size"), (False, None))
+		self.assertEqual(run(mdp, entry, missing="transient-cycle-states", only="graph,end-components"), (True, ["graph", "end-components"]))
+		self.assertEqual(run(mdp, entry, missing="mtbdd-nodes"), (True, ["symbolic"]))
+		self.assertEqual(run({"formalism": "pomdp"}, entry, missing="mtbdd-nodes"), (False, None))  # only from JANI files
 
 	def test_umb_export_entry(self):
 		from compute_characteristics import wants_umb, add_umb_file
@@ -663,12 +675,13 @@ class InstanceHelperTest(unittest.TestCase):
 
 	def test_merge_characteristics(self):
 		from compute_characteristics import merge_characteristics
-		old = {"tool": "Storm", "version": "old", "date": "2026-01-01", "note": "x", "states": 10, "sccs": 3,
-			"bfs-depth": 2, "mean-distance": 1.5, "unknown": 1}
+		old = {"tool": "Storm", "version": "old", "date": "2026-01-01", "note": "x", "states": 10, "nontrivial-mecs": 3,
+			"bfs-depth": 2, "max-scc-size": 4, "unknown": 1}
 		prov = {"tool": "Storm", "version": "new", "date": "2026-12-02", "note": "x"}
-		new = merge_characteristics(old, {"states": 10, "bfs-depth": 5, "spectral-analysis": "note"}, ["distances"], prov)
-		# the mean distance of the old run is dropped, sccs kept, fields in the order of CHARACTERISTIC_GROUPS
-		self.assertEqual(list(new.items()), list(prov.items()) + [("states", 10), ("sccs", 3), ("bfs-depth", 5)])
+		new = merge_characteristics(old, {"states": 10, "bfs-depth": 5, "spectral-analysis": "note"}, ["graph"], prov)
+		# the largest SCC of the old run is dropped (its group is recomputed), the end components kept, unknown fields
+		# dropped, fields in the order of CHARACTERISTIC_GROUPS
+		self.assertEqual(list(new.items()), list(prov.items()) + [("states", 10), ("bfs-depth", 5), ("nontrivial-mecs", 3)])
 		self.assertEqual(merge_characteristics(old, {"states": 11, "bfs-depth": 5}, None, prov),
 			dict(prov, states=11, **{"bfs-depth": 5}))
 

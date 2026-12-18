@@ -31,7 +31,7 @@ const FORMALISMS = {
 };
 /* Structural features derived from computed characteristics, used as an overview filter. */
 const STRUCTURE = {
-	"nontrivial-ecs": ["Exitable end components", "Some instance has a maximal end component that a choice can leave (for instances analysed before this field existed: one with more than one state)",["mdp", "ma", "ctmdp", "pta", "sta", "pomdp", "tsg", "imdp", "pmdp"]],
+	"nontrivial-ecs": ["Exitable end components", "Some instance has a maximal end component that a choice can leave", NONDET_TYPES],
 	"small-probs": ["Small probabilities", "Some instance has a branch probability below 10⁻⁴"],
 	"stiff": ["Stiff", "Some instance has exit rates differing by a factor of more than 10⁴", ["ctmc", "ma", "ctmdp"]],
 	"large-scc": ["Large SCCs", "Some instance has a strongly connected component with more than 10⁴ states"],
@@ -511,7 +511,7 @@ function prepare(cat) {
 		for (const i of insts) {
 			const c = computedStats(i);
 			if (!c) continue;
-			if (c["exitable-mecs"] !== undefined ? c["exitable-mecs"] > 0 : c["max-mec-size"] > 1) structure["nontrivial-ecs"] = true;
+			if (c["exitable-mecs"] > 0) structure["nontrivial-ecs"] = true;
 			if (c["min-nonzero-probability"] < 1e-4) structure["small-probs"] = true;
 			if (c["rate-ratio"] > 1e4) structure["stiff"] = true;
 			if (c["max-scc-size"] > 1e4) structure["large-scc"] = true;
@@ -839,11 +839,11 @@ function charsHelpHtml() {
 	const typesOf = f => f.types ? "Only " + [...new Set(f.types.map(typeName))].join(", ") : "All model types";
 	return `<section class="panel chars-help" id="chars-help"${S.charsHelp ? "" : " hidden"} aria-label="What the characteristics mean">
 		<div class="chars-help-head"><h2>Characteristics</h2><button type="button" class="linkbutton" id="chars-help-close">Close</button></div>
-		<p class="sub">Structural properties of each instance's built model. They are computed with Storm 2.0.0 (through stormpy); for PTAs, which have no finite state space, they are those of the digital-clocks MDP (translated with the Modest Toolset's moconv), and PTAs with open clock constraints, for which digital clocks are not correct, have none. They help to find instances that are large, have many end components, are stiff or converge slowly.
+		<p class="sub">Structural properties of each instance's built model. They are computed with Storm 2.0.0 (through stormpy); for PTAs, which have no finite state space, they are those of the digital-clocks MDP (translated with the Modest Toolset's moconv), and PTAs with open clock constraints, for which digital clocks are not correct, have none. They help to find instances that are large, suit symbolic tools, have end components that need special treatment, are stiff or converge slowly.
 		<span class="muted">—</span> means not computed (the instance was too large or has not been analysed yet) and <span class="na">n/a</span> means the characteristic does not apply to the model type.
 		Show or hide columns with <em>Columns</em>; filter on value ranges in the filter panel.</p>
-		<p class="sub">Several characteristics follow studies of what makes convergence slow: in random graphs and small Markov chains, the number of states hardly mattered, while distances (diameter, radius, average distance) and the second-largest eigenvalue (here: the relaxation time) did
-		(<a href="https://purl.utwente.nl/essays/91521">Huynh 2022</a>, <a href="https://purl.utwente.nl/essays/94341">Doychev 2023</a>; see also <a href="https://purl.utwente.nl/essays/100962">Adam 2024</a> and <a href="https://purl.utwente.nl/essays/105141">van der Most 2025</a> on graph entropy and structural metrics).</p>
+		<p class="sub">Several characteristics follow studies of what makes convergence slow: in random graphs and small Markov chains, the number of states hardly mattered, while distances (here: the BFS depth) and the second-largest eigenvalue did
+		(<a href="https://purl.utwente.nl/essays/91521">Huynh 2022</a>, <a href="https://purl.utwente.nl/essays/94341">Doychev 2023</a>). The second-largest eigenvalue is given as two relaxation times: one for the states outside the bottom SCCs, which governs value iteration for reachability, and one for the bottom SCCs, which governs convergence to the steady state.</p>
 		<div class="chars-help-groups">${STAT_GROUPS.map(g => `<div class="chars-help-group"><h3>${esc(g)}</h3><dl>${STAT_FIELDS.filter(f => f.group === g).map(f =>
 			`<dt>${esc(f.label)}</dt><dd>${esc(f.desc)}.<span class="sub"> ${esc(typesOf(f))}.</span></dd>`).join("")}</dl></div>`).join("")}</div>
 	</section>`;
@@ -874,7 +874,7 @@ function renderRanges() {
 	if (!el) return;
 	if (S.view !== "instances") { el.innerHTML = ""; return; }
 	el.innerHTML = `<details class="facet" open><summary>Characteristics</summary>
-		<p class="sub">Show instances with values in a range, e.g. <code>1e4</code> to <code>10^6</code> states, or at least <code>2</code> for “Largest MEC”.</p>
+		<p class="sub">Show instances with values in a range, e.g. <code>1e4</code> to <code>10^6</code> states, or at least <code>2</code> for “Largest EC/BSCC”.</p>
 		${STAT_GROUPS.map(g => {
 			const fields = visibleStatFields().filter(f => f.group === g);
 			return fields.length ? `<div class="range-group"><div class="range-group-name">${g}</div>${fields.map(f => {
@@ -1654,8 +1654,10 @@ function instanceDetailHtml(m, inst, cinst, full) {
 function rewardRangesHtml(list) {
 	if (!list || !list.length) return "";
 	const num = v => v === undefined ? `<span class="muted">—</span>` : fmtSig(v);
-	return `<div class="table-scroll"><table class="reward-table"><thead><tr><th>Reward</th><th class="num">Min. non-zero</th><th class="num">Max.</th><th class="num">Ratio</th></tr></thead>
-		<tbody>${list.map(r => `<tr><td><code>${esc(r.name || "(unnamed)")}</code>${r.negative ? ` <span class="sub">has negative rewards</span>` : ""}${r.parametric ? ` <span class="sub">parametric rewards left out</span>` : ""}</td><td class="num">${num(r.min)}</td><td class="num">${num(r.max)}</td><td class="num">${num(r.ratio)}</td></tr>`).join("")}</tbody></table></div>`;
+	// Kinds and zero-reward end components exist since 2026-12-18; older entries lack them.
+	const kinds = list.some(r => r.kinds), zero = list.some(r => r["zero-reward-ec-states"] !== undefined);
+	return `<div class="table-scroll"><table class="reward-table"><thead><tr><th>Reward</th>${kinds ? `<th title="Kinds of non-zero rewards: on states, on choices, or on branches (transitions)">Kinds</th>` : ""}<th class="num">Min. non-zero</th><th class="num">Max.</th><th class="num">Ratio</th>${zero ? `<th class="num" title="${esc(STAT_BY_KEY["zero-reward-ec-states"].desc)}">Zero-reward EC states</th>` : ""}</tr></thead>
+		<tbody>${list.map(r => `<tr><td><code>${esc(r.name || "(unnamed)")}</code>${r.negative ? ` <span class="sub">has negative rewards</span>` : ""}${r.parametric ? ` <span class="sub">parametric rewards left out</span>` : ""}</td>${kinds ? `<td>${r.kinds ? (r.kinds.length ? esc(r.kinds.join(", ")) : `<span class="sub">all zero</span>`) : `<span class="muted">—</span>`}</td>` : ""}<td class="num">${num(r.min)}</td><td class="num">${num(r.max)}</td><td class="num">${num(r.ratio)}</td>${zero ? `<td class="num">${r["zero-reward-ec-states"] === undefined ? `<span class="muted">—</span>` : fmtCount(r["zero-reward-ec-states"])}</td>` : ""}</tr>`).join("")}</tbody></table></div>`;
 }
 
 /* Characteristics of one instance as labelled cards per group, with where they came from. */
@@ -1677,7 +1679,7 @@ function statsGridHtml(inst, m) {
 				`<div title="${esc(f.desc)}"><dt>${esc(f.label)}</dt><dd>${fmtStat(f, comp[f.key])}</dd></div>`).join("")}</dl></div>`;
 		}).join("")}</div>
 		${rewardRangesHtml(comp["reward-ranges"])}
-		<p class="sub">${comp.translation ? `Of the ${translationLabel(comp.translation)}, not of the ${esc(m.formalism.toUpperCase())} itself: computed from its UMB file (see Files) with` : "Computed with"} ${esc(comp.tool)} (${esc(comp.version || "")}) on ${esc(comp.date || "")}.${comp.sccs === undefined ? " Component and graph analyses were skipped because the state space is too large." : ""}</p>`;
+		<p class="sub">${comp.translation ? `Of the ${translationLabel(comp.translation)}, not of the ${esc(m.formalism.toUpperCase())} itself: computed from its UMB file (see Files) with` : "Computed with"} ${esc(comp.tool)} (${esc(comp.version || "")}) on ${esc(comp.date || "")}.${comp["max-scc-size"] === undefined ? " Component and graph analyses were skipped because the state space is too large." : ""}</p>`;
 	} else {
 		html += `<p class="sub">Not analysed yet.</p>`;
 	}
