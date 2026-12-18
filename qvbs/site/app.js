@@ -839,11 +839,7 @@ function charsHelpHtml() {
 	const typesOf = f => f.types ? "Only " + [...new Set(f.types.map(typeName))].join(", ") : "All model types";
 	return `<section class="panel chars-help" id="chars-help"${S.charsHelp ? "" : " hidden"} aria-label="What the characteristics mean">
 		<div class="chars-help-head"><h2>Characteristics</h2><button type="button" class="linkbutton" id="chars-help-close">Close</button></div>
-		<p class="sub">Structural properties of each instance's built model. They are computed with Storm 2.0.0 (through stormpy); for PTAs, which have no finite state space, they are those of the digital-clocks MDP (translated with the Modest Toolset's moconv), and PTAs with open clock constraints, for which digital clocks are not correct, have none. They help to find instances that are large, suit symbolic tools, have end components that need special treatment, are stiff or converge slowly.
-		<span class="muted">—</span> means not computed (the instance was too large or has not been analysed yet) and <span class="na">n/a</span> means the characteristic does not apply to the model type.
-		Show or hide columns with <em>Columns</em>; filter on value ranges in the filter panel.</p>
-		<p class="sub">Several characteristics follow studies of what makes convergence slow: in random graphs and small Markov chains, the number of states hardly mattered, while distances (here: the BFS depth) and the second-largest eigenvalue did
-		(<a href="https://purl.utwente.nl/essays/91521">Huynh 2022</a>, <a href="https://purl.utwente.nl/essays/94341">Doychev 2023</a>). The second-largest eigenvalue is given as two relaxation times: one for the states outside the bottom SCCs, which governs value iteration for reachability, and one for the bottom SCCs, which governs convergence to the steady state.</p>
+		<p class="sub"><span class="muted">—</span> not computed · <span class="na">n/a</span> does not apply to the model type · PTAs: of their digital-clocks MDP</p>
 		<div class="chars-help-groups">${STAT_GROUPS.map(g => `<div class="chars-help-group"><h3>${esc(g)}</h3><dl>${STAT_FIELDS.filter(f => f.group === g).map(f =>
 			`<dt>${esc(f.label)}</dt><dd>${esc(f.desc)}.<span class="sub"> ${esc(typesOf(f))}.</span></dd>`).join("")}</dl></div>`).join("")}</div>
 	</section>`;
@@ -855,7 +851,7 @@ function columnsMenuHtml() {
 		const fields = visible.filter(f => f.group === g);
 		return fields.length ? `<fieldset><legend>${g}</legend><div class="menu-cols">${fields.map(f =>
 			`<label title="${esc(f.desc + appliesNote(f))}"><input type="checkbox" data-col="${f.key}"${S.cols.includes(f.key) ? " checked" : ""}> ${esc(f.label)}</label>`).join("")}</div></fieldset>` : "";
-	}).join("") + `<p class="sub">${S.filters.type.size ? "Only characteristics that apply to the selected model types are listed." : "Select model types to see only the characteristics that apply to them."}</p>`;
+	}).join("");
 }
 
 /* After the model-type selection changes: drop range filters on statistics that no longer apply
@@ -874,7 +870,6 @@ function renderRanges() {
 	if (!el) return;
 	if (S.view !== "instances") { el.innerHTML = ""; return; }
 	el.innerHTML = `<details class="facet" open><summary>Characteristics</summary>
-		<p class="sub">Show instances with values in a range, e.g. <code>1e4</code> to <code>10^6</code> states, or at least <code>2</code> for “Largest EC/BSCC”.</p>
 		${STAT_GROUPS.map(g => {
 			const fields = visibleStatFields().filter(f => f.group === g);
 			return fields.length ? `<div class="range-group"><div class="range-group-name">${g}</div>${fields.map(f => {
@@ -884,7 +879,6 @@ function renderRanges() {
 				<input type="text" inputmode="decimal" data-range="${f.key}" data-side="max" placeholder="max" value="${esc(r.maxText || "")}" aria-label="${esc(f.label)} at most"></div>`;
 		}).join("")}</div>` : "";
 		}).join("")}
-		<p class="sub">${S.filters.type.size ? "Only characteristics that apply to the selected model types are listed. " : "Select model types to see only the characteristics that apply to them. "}Instances without the characteristic are hidden when its range is set. Characteristics are computed with Storm 2.0.0 (PTAs: of their digital-clocks MDP); instances that were not analysed only have a state count.</p>
 	</details>`;
 }
 
@@ -1068,7 +1062,7 @@ function medalFacetHtml(unit) {
 	}).join("");
 	const what = S.view === "models" ? "a property of one of its instances" : "a property";
 	return `<details class="facet" data-facet-id="medal" open><summary>Reference results</summary>
-		<p class="sub facet-help">By the medal of the best result per property of each instance. Click a medal, then another to select the range between them.</p>
+		<p class="sub facet-help">Click two medals to select a range.</p>
 		${modeHtml("medal", "Some property", `${unit} where ${what} has a best result in the range`,
 			`${unit} where every property${S.view === "models" ? " of every instance" : ""} has a best result in the range, e.g. Platinum to Gold for reliable benchmarks`, "Every property")}
 		<div class="chips medal-chips">${chips}</div>
@@ -1450,12 +1444,10 @@ function modelHtml(m, full) {
 		</div>
 		<section class="panel"><h2>Instances (${m._insts.length})</h2>
 			${janiInstances(full).length ? `<p class="jb-callout">Need one ready-to-run JANI file for one instance? Use <span class="jb-open-sample">Build JANI</span> next to it: choose the properties, fill in the parameter values, and download.</p>` : ""}
-			<p class="sub">Click an instance for its files, characteristics and how the reference values were obtained.</p>
 			<div class="table-scroll">${instancesTable(m, full)}</div>
 		</section>
 		${structureHtml(m)}
 		<section class="panel"><details class="fold stored-files"><summary>Stored files (${full.files.length})</summary>
-			<p class="sub">The files as kept in the benchmark set. A JANI file can serve several instances: your tool sets their open parameters.${janiInstances(full).length ? ` For one ready-to-run file for one instance, use <span class="jb-open-sample">Build JANI</span> next to it under Instances.` : ""}</p>
 			${files}</details></section>
 		${runCount ? `<section class="panel"><details class="fold runs"><summary>Reference runs (${runCount})</summary><div class="runs-body"><p class="status">Loading reference runs…</p></div></details></section>` : ""}
 		${history ? `<section class="panel"><h2>Version history</h2><ul>${history}</ul></section>` : ""}`;
@@ -1465,16 +1457,9 @@ function modelHtml(m, full) {
 function structureHtml(m) {
 	const table = characteristicsTableHtml(m._insts);
 	if (!table) return "";
-	const rows = m._insts.map(computedStats).filter(Boolean);
-	// Entries with only the clocks (read from the JANI file of a timed model) do not say which tool built the state space.
-	const tool = rows.find(r => r.states !== undefined);
-	const missing = m._insts.length - rows.filter(r => r.states !== undefined).length;
-	const clocksOnly = rows.some(r => r.clocks !== undefined) ? " Clocks and the largest clock constant describe the PTA itself and are read from its JANI file; the constant is left out when a clock is compared with an expression over state variables." : "";
-	if (!tool) return `<section class="panel"><h2>Structure</h2>
-		<p class="sub">Only the clocks are known, read from the JANI file; the state space was not analysed. The largest clock constant is left out when a clock is compared with an expression over state variables.</p>
-		${table}</section>`;
+	const translated = m._insts.map(computedStats).find(r => r && r.translation);
 	return `<section class="panel"><h2>Structure</h2>
-		<p class="sub">${tool.translation ? `Of the ${translationLabel(tool.translation)}s of the instances, not of the ${esc(m.formalism.toUpperCase())}s themselves, computed from their UMB files with` : "Computed with"} ${esc(tool.tool)} (${esc(tool.version || "")}, ${esc(tool.date || "")}).${missing ? ` ${missing} instance${missing > 1 ? "s were" : " was"} too large or not supported.` : ""} A dash means the analysis was skipped because the state space is too large.${clocksOnly}</p>
+		${translated ? `<p class="sub">Of the ${translationLabel(translated.translation)}s of the instances.</p>` : ""}
 		${table}</section>`;
 }
 
@@ -1642,9 +1627,7 @@ function instanceDetailHtml(m, inst, cinst, full) {
 		}
 		return `<div class="result-line">${parts.join(" · ")}${extra}${r.note ? ` <span class="sub">(${esc(r.note)})</span>` : ""}</div>`;
 	}).join("");
-	const hasJani = janiFilesOf(inst, full).length > 0;
 	return `<h3>Stored files</h3>
-		<p class="sub">As kept in the benchmark set.${hasJani ? ` <button type="button" class="jb-open" data-build="${esc(inst.id)}">Build JANI</button> makes one ready-to-run file for this instance instead.` : ""}</p>
 		<ul>${files}</ul>
 		${statsGridHtml(inst, m)}
 		<h3>Reference results</h3>${results || `<p class="muted">No reference results yet.</p>`}`;
@@ -1670,7 +1653,7 @@ function statsGridHtml(inst, m) {
 	if (comp && comp.states === undefined) {
 		html += `<dl class="stat-group">${STAT_FIELDS.filter(f => comp[f.key] !== undefined).map(f =>
 			`<div title="${esc(f.desc)}"><dt>${esc(f.label)}</dt><dd>${fmtStat(f, comp[f.key])}</dd></div>`).join("")}</dl>
-		<p class="sub">Read from the JANI file. The state space has not been analysed${m.formalism === "pta" ? ": PTAs whose clocks are compared with strict bounds have no digital-clocks MDP, and large ones are still to be computed" : ""}.</p>`;
+		<p class="sub">State space not analysed.</p>`;
 	} else if (comp) {
 		html += `<div class="stat-groups">${STAT_GROUPS.map(g => {
 			const fields = STAT_FIELDS.filter(f => f.group === g && comp[f.key] !== undefined);
@@ -1679,7 +1662,7 @@ function statsGridHtml(inst, m) {
 				`<div title="${esc(f.desc)}"><dt>${esc(f.label)}</dt><dd>${fmtStat(f, comp[f.key])}</dd></div>`).join("")}</dl></div>`;
 		}).join("")}</div>
 		${rewardRangesHtml(comp["reward-ranges"])}
-		<p class="sub">${comp.translation ? `Of the ${translationLabel(comp.translation)}, not of the ${esc(m.formalism.toUpperCase())} itself: computed from its UMB file (see Files) with` : "Computed with"} ${esc(comp.tool)} (${esc(comp.version || "")}) on ${esc(comp.date || "")}.${comp["max-scc-size"] === undefined ? " Component and graph analyses were skipped because the state space is too large." : ""}</p>`;
+		${comp.translation || comp["max-scc-size"] === undefined ? `<p class="sub">${comp.translation ? `Of the ${translationLabel(comp.translation)}.` : ""}${comp["max-scc-size"] === undefined ? " Graph analyses skipped: too many states." : ""}</p>` : ""}`;
 	} else {
 		html += `<p class="sub">Not analysed yet.</p>`;
 	}
@@ -1710,7 +1693,7 @@ async function loadRuns(details, m, full) {
 	// The properties whose reference values each run computed.
 	const computed = {};
 	for (const inst of full.instances) for (const ref of inst["reference-results"] || []) if (ref.run) (computed[ref.run] = computed[ref.run] || new Set()).add(ref.property);
-	body.innerHTML = `<p class="sub">The tool runs that computed this model's reference results, with their logs. Only these runs are stored.</p><div class="table-scroll"><table>
+	body.innerHTML = `<div class="table-scroll"><table>
 		<thead><tr><th>Instance</th><th>Reference results</th><th>Tool</th><th>Date</th><th class="num">Time (s)</th><th class="num">Memory (MB)</th><th>System</th><th>Files</th></tr></thead>
 		<tbody>${runs.map(({ r, d }) => {
 			if (!d) return `<tr><td>${esc(r.instance || "—")}</td><td colspan="7" class="muted">Could not load ${esc(r.file)}</td></tr>`;
