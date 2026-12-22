@@ -5,6 +5,7 @@ Problems found in the models of the benchmark set that are not fixed yet. This f
 Each entry says where the problem comes from:
 - **QVBS 1**: the problem was already in the benchmark set before the QVBS 2 rework (`benchmarks/`), and was carried over unchanged.
 - **Import**: the problem is in a source that was imported during the rework.
+- **AI-generated**: the problem is in one of the models written by Claude that are being added since 2026-12-22.
 
 The generated reports have the raw output of the checks: `reports/migration-report.md`, `reports/characteristics-report.md`, `reports/bounds-check-report.md`, `reports/convert-prism-report.md` and the `reports/import-*-report.md` files.
 
@@ -160,6 +161,63 @@ This is a difference between the two kinds of query within one tool, not between
 - `wlan-mec.2-0` has no stored reference result for `cost_min` and `time_min` yet: `python qvbs/scripts/compute_references.py --instances wlan-mec.2-0 --properties cost_min,time_min` computes them (exact).
 - Status: not resolved; the exact results are kept as reference results for now. Part of the broader question in "Semantics of expected rewards and multi-objective queries" below.
 
+## AI-generated models (being added)
+
+53 models (377 instances) written by Claude, which Mark van Wijk adds one at a time with the submission helper from 2026-12-22 on. These issues come from `MERGING.md`, the handover document of their own repository. Remove an entry when it is solved, or when its model is not added.
+
+### Issues of the whole set (AI-generated)
+
+- **No person has checked the models yet.** Claude wrote them and other Claude agents reviewed them; corrections after a review were mostly not reviewed again. Check each model before publishing it under CC-BY 4.0, starting with those marked "Reviewed only once" below.
+- **No reference results.** They were left out on purpose, to be computed on the server; a submission needs at least one. Values in the notes are not reference results.
+- `compute_references.py` covers 28 of the 53 models. It skips the 6 PTAs, 8 POMDPs, 6 games and 5 parametric models, which need other tools (PET for games, Storm or PRISM for PTAs and POMDP bounds, storm-pars for parametric models). PRISM-games gives no error bounds, so its values are not reference results.
+- **69 instances were never built**, so they have no `characteristics`, and the sizes in their notes are estimates. The other instances only have sizes: `compute_characteristics.py` was not run.
+- **The UMB files have double values**, not exact ones. Export those of the 14 POMDPs and games again with `--exact` before computing results.
+- The `conversion` commands were not run literally: the files were made with the equivalent calls of stormpy 2.0.0, as each `note` says.
+- The 6 games, the 5 parametric models, `kofn-maintenance` and `rock-sample` were checked with one tool only; in the other 40 models, at least one property agrees between two tools.
+- **`authors` names Claude as the author** (for `task-graph-game` next to the original authors), and `ai-assistance` is not set: the models were made before that field existed. The models already in the set name a person as author and the AI model in `ai-assistance` (`authoring`). To decide.
+
+### Issues per model (AI-generated)
+
+"Differs from the paper" is the reading of Claude, explained in the `notes` of the model; the model was kept as it is on purpose, so do not correct it before reading them. For the 18 models that are not listed, only the issues above are known.
+
+| Model | Issues |
+|---|---|
+| `admission-control` | The main source could not be read in full; the model relies partly on abstracts, restatements or a second source. mcsta ignores the rewards of `revenue`, and its interval for `income_until_loss` may be wrong (below). |
+| `airline-revenue` | Reviewed only once. The fares and the network size are our own, so no value can be compared with a published one. |
+| `ambulance-dispatch-priority` | Differs from the paper: its Tables 4(a) and 4(b) do not seem consistent with each other. mcsta ignores the rewards of `utility_rate`. |
+| `blackjack` | Reviewed only once. |
+| `ble-discovery` | Related to `bluetooth`, but a different model. |
+| `boarding-school-flu` | N = 763 has about 3·10¹¹ states: meant to be out of reach of explicit methods. |
+| `bold-play` | The main source could not be read in full; the model relies partly on abstracts, restatements or a second source. |
+| `call-blending` | The main source could not be read in full; the model relies partly on abstracts, restatements or a second source. |
+| `can-bus-faults` | Reviewed only once. Differs from the paper: it reports 0.0416, an upper bound; the model gives 0.0174. |
+| `checkpointing` | The main source could not be read in full; the model relies partly on abstracts, restatements or a second source. Do not use mcsta for `deadline` (reward-bounded). |
+| `circadian-clock` | The bounds use `ceil` of a decimal product, which floating-point and exact tools can round differently (OMEGA = 0.07 gave 211 or 210 and was removed). Check this for every new instance. |
+| `dns-amplification-game` | Differs from the paper: the defences in its Table I do not seem to follow from its equations. |
+| `double-spend` | Related to `bitcoin-attack`, but a different model. |
+| `dtn-routing` | Reviewed only once. Do not use mcsta for `maxfrugal` (reward-bounded). |
+| `energy-server-farm` | The notes make a claim about Theorem 5 of the paper that a person has to check before the model is published. |
+| `fishery-pomdp` | Reviewed only once. Differs from the paper: equation 4 is printed without the remaining stock, which the model includes. PRISM ran out of memory on the UMB file, but solves the PRISM source. |
+| `futile-cycle` | Only has time-bounded properties: compute its results with `--sound`, not `--exact`. |
+| `group-testing` | mcsta returned 1 for `budget` (reward-bounded), which is wrong. |
+| `honeybee-defence` | Differs from the paper: its supporting text seems to swap two numbers. |
+| `kofn-maintenance` | Checked with one tool only. Storm's bounds for N = 4 are far apart; the notes compare them with the published bounds. |
+| `lorawan-class-a` | The path-loss source was chosen because it reproduces a published figure, and only a restatement of it was read. |
+| `lost-sales` | The main source could not be read in full; the model relies partly on abstracts, restatements or a second source. |
+| `pest-network` | The paper's parameter table was not accessible: the probabilities are estimates from a plot. PRISM ran out of memory on the UMB file, but solves the PRISM source. |
+| `prostate-surveillance` | Reviewed only once. Differs from the paper: the model fits its Fig. 2 but not its Fig. 4, which seem to contradict each other. |
+| `raft-election` | mcsta returned 1 for `within` (reward-bounded), which is wrong. |
+| `raid-reliability` | The main source could not be read in full; the model relies partly on abstracts, restatements or a second source. |
+| `reed-frost` | Differs from the paper: it states 0.98 for R0 = 3, but its own equation gives 0.940. |
+| `rock-sample` | Checked with one tool only. The bounds are wide: for 5-5, `collectall`, the gap is over 90 % of the upper bound. |
+| `selfish-mining` | Related to `bitcoin-attack`, but a different model. |
+| `task-graph-game` | A port from the PRISM Benchmark Suite (CC-BY 4.0): keep the attribution in the header, the notes and the authors. |
+| `tiger-survey` | The main source could not be read in full; the model relies partly on abstracts, restatements or a second source. The bounds are wide: for 2-100, `lastseen`, the gap is over 90 % of the upper bound. |
+| `trust-user-centric-game` | Differs from the paper: its Figs. 1a and 1c do not seem to agree for alpha = 0.5. |
+| `urban-driving-game` | Reviewed only once. The street map is invented, because the paper does not publish its maps. |
+| `wolf-culling` | Reviewed only once. Differs from the paper: its policy does not seem to follow from equation 9 taken literally, which the model does. |
+| `zigbee-pta` | The main source could not be read in full; the model relies partly on abstracts, restatements or a second source. |
+
 ## Open questions
 
 ### Semantics of expected rewards and multi-objective queries (to discuss)
@@ -185,6 +243,20 @@ Storm with `--exact` (as run by `scripts/compute_references.py --multi-objective
 - Found in the `--multi-objective` server run of 2026-12-04 (`reports/references-failures.json`, variant `exact`).
 - The cause has not been investigated (no smaller reproduction yet); it may be worth reporting to the Storm developers.
 - Status: the two properties keep only their claimed (Bronze) front; they have no exact result.
+
+### mcsta: rewards and reward bounds (AI-generated)
+
+Found while checking the AI-generated models with mcsta v3.1.316:
+- It ignores the transition rewards in Storm's JANI files. Do not use it for the reward properties of those DTMCs, CTMCs and MDPs, nor for MAs with rewards on actions.
+- It returned 1 for reward-bounded properties (`group-testing` `budget`, `raft-election` `within`).
+- Possible bug: for `admission-control.2-10-0.9`, `income_until_loss`, interval iteration returns [337.321, 337.388], but the exact value is 337.398. Not reported yet.
+
+### Other pitfalls (AI-generated)
+
+- PRISM rejects a whole property file if it does not support one of its properties: give it only the property you need.
+- PRISM and PRISM-games can run out of memory on UMB files of POMDPs whose PRISM source they solve. Use the PRISM source, or Storm.
+- stormpy 2.0.0 crashed (SIGFPE) on some exact builds of models with rates equal to 0.
+- For time-bounded properties of MAs, mcsta is much faster than Storm. Long-run averages were solved with Storm only.
 
 ## Instances left out during import
 
