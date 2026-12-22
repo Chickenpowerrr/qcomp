@@ -736,6 +736,7 @@ function symbolicOffer(msg) {
 /* The parts of the page that show the checks, without the form (a field may have the focus). */
 function renderChecks() {
 	renderNav();
+	if ($("#unusable")) $("#unusable").innerHTML = unusableHtml();
 	const el = $("#todo"), html = S.model && S.step !== "newmodel" ? todoHtml() : "";
 	if (!el || pointerDown && el.innerHTML !== html) { if (el) document.addEventListener("pointerup", () => setTimeout(renderChecks, 0), { once: true, capture: true }); return; }
 	const focused = el.contains(document.activeElement) && document.activeElement.dataset.step;
@@ -817,7 +818,8 @@ function checkItem(msg) {
 			: path[0] === "files" && S.files.length ? `No JANI or UMB file yet${umbPrism().length ? ": make the UMB file of each instance" : ""}` : `No ${where.toLowerCase()} yet: add at least one`;
 		if (/^instances\/\d+\/files$/.test(path.join("/")) && what === "is empty: add at least one") text = `No file fits the values of the instance ${(S.model.instances[Number(path[1])] || {}).id}`;
 	}
-	if (/^model\.json: no description yet$/.test(msg)) { path = ["description"]; text = "Description is empty"; }
+	if (UNUSABLE.test(msg)) text = `${UNUSABLE.exec(msg)[1]} cannot be used: see Files above`;
+	else if (/^model\.json: no description yet$/.test(msg)) { path = ["description"]; text = "Description is empty"; }
 	else if (!m) text = msg.replace(/^model\.json(?: (instance \S+))?: /, (x, inst) => inst ? `${inst}: ` : "").replace("parameters not set:", "no value for");
 	return path.length && fieldAt(path.join(".")) ? `<button type="button" class="linkbutton" data-focus="${esc(path.join("."))}">${esc(text)}</button>` : `<span${m ? ` title="${esc(msg)}"` : ""}>${esc(text)}</span>`;
 }

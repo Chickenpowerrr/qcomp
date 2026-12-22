@@ -43,8 +43,10 @@ import threading
 import time
 import urllib.parse
 import zipfile
+from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import exact_numbers  # noqa: E402
 import update_derived  # noqa: E402
 import validate  # noqa: E402
 from property_shapes import _quantifier, jani_property_expressions, jani_shape, type_shape, with_query  # noqa: E402
@@ -1049,6 +1051,10 @@ def storm_message(output, returncode):
 	lines = [line.strip() for line in output.strip().splitlines() if line.strip()]
 	errors = [line for line in lines if "ERROR" in line] or lines or ["exit code %d" % returncode]
 	text = re.sub(r"^.*?ERROR \([^)]*\):\s*", "", errors[-1])
+	if "bad_any_cast" in text:  # Storm 2.0.0 evaluating a mod in exact arithmetic
+		return ("Storm cannot compute exactly with this file. The usual cause is mod(a, b) in a probability, rate or reward: write a-b*floor(a/b), which is the same number")
+	if "Exponent of power operator must be an integer" in text:
+		return "a power in the file has an exponent that is not a whole number, so it has no exact value; QVBS stores exact numbers, and rounding would change the model"
 	text = re.sub(r"^(\w+::)*\w+(Exception|Error):\s*", "", re.sub(r"^.*?(\w+(Exception|Error)):", r"\1:", text) if "Exception:" in text else text)
 	return text.strip().rstrip(".") or errors[-1]
 
@@ -1071,6 +1077,15 @@ def readable_properties(output):
 		known.update(x.strip() for x in line.split(","))
 	return sorted(name for name, text in re.findall(r'^Model checking property "([^"]+)": (.*?) \.\.\.\s*$', output, re.M)
 		if set(re.findall(r'"([^"]+)"', text)) <= known)
+
+
+def constant_values(text):
+	"""The values in "N=3,P=0.5,B=true" by name."""
+	out = {}
+	for part in filter(None, text.split(",")):
+		name, v = part.split("=", 1)
+		out[name] = v == "true" if v in ("true", "false") else Fraction(v)
+	return out
 
 
 def make_umb(work, source, constants="", output="", props=""):
@@ -1098,6 +1113,9 @@ def make_umb(work, source, constants="", output="", props=""):
 	constants = (constants or "").replace(" ", "")
 	if constants and not CONSTANTS.match(constants):
 		raise ValueError("constants must look like N=3,K=2")
+	inexact = exact_numbers.in_file(work.file_path(source), [constant_values(constants)])
+	if inexact:
+		raise ValueError(exact_numbers.rejection(source, inexact))
 	exe = shutil.which("storm")
 	if not STORM_DIRECT or exe is None:
 		raise ValueError("Storm is not available here: start the helper with its Docker image (qvbs/submit/Dockerfile)")
@@ -1402,7 +1420,7 @@ def _check(space, stage, folder):
 			schema.append("model.json: instance %s: the characteristics entered by hand need the tool that computed them" % i.get("id"))
 	target = (completed(model) if schema or errors else model) if usable else None
 	whole = target is model
-	drafted = [] if whole else draft_problems(work, model)
+	drafted = inexact_sources(work, model) + ([] if whole else draft_problems(work, model))
 	errors += schema
 	if target is None:
 		return {"errors": errors + drafted, "warnings": warnings, "staged": False, "test_errors": [], "test_warnings": []}
@@ -1448,8 +1466,9 @@ def _check(space, stage, folder):
 	if whole:
 		errors += found
 		warnings += front_warnings(model)
+		errors += [e for e in drafted if e not in found]
 	else:  # of the filled-in copy, only what is about steps 1 and 2; on the files, validate.py says more than draft_problems()
-		errors += [e for e in found if place(e) in ("files", "model")] + [e for e in drafted if place(e) != "files"]
+		errors += [e for e in found if place(e) in ("files", "model")] + [e for e in drafted if e not in found and (place(e) != "files" or "has no exact value" in e)]
 		test_errors, test_warnings = [], []
 	if space.clone and whole:  # the property shapes and file sizes, in the clone's model.json, ready to commit
 		try:
@@ -1463,6 +1482,23 @@ def _check(space, stage, folder):
 			warnings.append(("%s: in the folder but not named in model.json; remove it, or name it in model.json, before you commit"
 				if space.clone else "%s: in the folder but not named in model.json, so it is left out of the export") % f["name"])
 	return {"errors": errors, "warnings": warnings, "staged": whole, "test_errors": test_errors, "test_warnings": test_warnings}
+
+
+@functools.lru_cache(maxsize=256)
+def _inexact(path, mtime, size):
+	return exact_numbers.in_file(path)
+
+
+def inexact_sources(work, model):
+	"""Errors for the PRISM models of the folder with numbers that have no exact value and no JANI file yet, or none for
+	their model type: as validate.py reports them once a JANI or UMB file is made from them."""
+	files = model.get("files") if isinstance(model.get("files"), list) else []
+	converted = {n for f in files if isinstance(f, dict) and f.get("format") == "jani" for n in (f.get("conversion") or {}).get("inputs", [])
+		+ (f.get("original") or {}).get("files", [])}
+	names = [f["name"] for f in work.files() if f["name"].endswith((".prism", ".pm", ".nm", ".sm")) and f["name"] not in converted]
+	stats = [(n, os.stat(work.file_path(n))) for n in names]
+	found = [(n, _inexact(work.file_path(n), st.st_mtime_ns, st.st_size)) for n, st in stats]
+	return ["model.json: " + exact_numbers.rejection(n, x) for n, x in found if x]
 
 
 def structural_errors(model):

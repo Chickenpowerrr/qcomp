@@ -687,6 +687,14 @@ function renderSoon() {
 	document.addEventListener("pointerup", () => setTimeout(renderSoon, 0), { once: true, capture: true });
 }
 
+/* Files that QVBS cannot take (numbers without an exact value, exact_numbers.py), right below the files: nothing on the
+ * rest of the page can mend it. */
+const UNUSABLE = /^model\.json: the file (\S+) cannot be used: (.*)$/s;
+function unusableHtml() {
+	const found = problemsOf("files").map(e => UNUSABLE.exec(e)).filter(Boolean);
+	return found.map(m => `<p class="note warn"><strong class="bad">${esc(m[1])} cannot be used.</strong> ${esc(m[2])}.</p>`).join("");
+}
+
 function filesView() {
 	const warn = S.info.folder_warning ? `<p class="note warn">${esc(S.info.folder_warning)}</p>` : "";
 	return `<h1>Files and instances</h1>${warn}
@@ -694,6 +702,7 @@ function filesView() {
 		<p class="help">A PRISM model with its property file is enough. You can also add JANI or UMB files, with the files they were made from.</p>
 		<div class="dropzone" id="dropzone"><input type="file" id="upload" multiple><label for="upload">Choose files</label> or drop them here.</div>
 		${S.files.length ? fileTable() : ""}
+		<div id="unusable">${unusableHtml()}</div>
 		${S.files.length ? parametersHtml() + instancesHtml() + propertiesHtml() : ""}`;
 }
 

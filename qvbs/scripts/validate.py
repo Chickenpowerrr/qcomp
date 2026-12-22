@@ -31,8 +31,11 @@ except ImportError:
 from qvbs_common import (QVBS_ROOT, load_json, load_schema, model_ids, model_dir, collection_path, valuation_extends,
 	expand_groups, best_result, medal_of, values_agree, value_as_fraction)
 import build_catalogue
+import exact_numbers
 import update_derived
 
+# in QVBS since before the rule that every number has an exact value (check_exact); its rewards have square roots
+INEXACT_MODELS = {"fruit-tree-6"}
 JANI_MODEL_PART_IGNORED = ("properties", "features", "metadata")
 
 
@@ -231,7 +234,29 @@ class Checker:
 			for f in m["files"]:
 				if f["format"] == "jani" and "file" in f:
 					self.check_jani(where, mdir, f, m["formalism"], symbolic)
+			self.check_exact(where, mdir, m)
 		return files
+
+	def check_exact(self, where, mdir, m):
+		"""Every number of the model has an exact value: in its JANI files, and in the PRISM files that UMB files were made
+		from. The message quotes the PRISM file that a JANI file was converted from, if it is that file's doing."""
+		said = set()
+		for f in m["files"]:
+			values = [i["parameters"] for i in m["instances"] if (f.get("file") or f.get("link", {}).get("url")) in i["files"]]
+			sources = [n for n in f.get("conversion", {}).get("inputs", []) if n.endswith((".prism", ".pm", ".nm", ".sm")) and os.path.isfile(os.path.join(mdir, n))]
+			own = f["format"] == "jani" and "file" in f
+			found = exact_numbers.in_file(os.path.join(mdir, f["file"]), values) if own else []
+			if own and not found:
+				continue
+			for n in sources:
+				quoted = exact_numbers.in_file(os.path.join(mdir, n), values)
+				if quoted:
+					said.add(exact_numbers.rejection(n, quoted))
+					found = []
+			if found:
+				said.add(exact_numbers.rejection(f["file"], found))
+		for message in sorted(said):
+			(self.warn if m["id"] in INEXACT_MODELS else self.error)(where, message)
 
 	def check_instances(self, where, mdir, m, files, params, props):
 		"""Instance ids, parameter values (known, set, of the declared type, consistent with the files) and reference

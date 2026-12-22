@@ -1317,6 +1317,48 @@ class SubmitHelperTest(unittest.TestCase):
 			with self.assertRaisesRegex(ValueError, message):
 				self.s.make_umb(self.work, *args)
 
+	def test_numbers_without_exact_value(self):
+		"""A model that uses irrational numbers is refused, with the reason; whole exponents and rounded values are fine."""
+		import exact_numbers as x
+		head = "dtmc\nconst int N; const double p; const int K=3; const double H=K/2;\nformula d = pow(s+1, 0.5); // pow(2, 0.5)\nmodule m\n s:[0..3] init 0;\n [] %s -> %s : (s'=1) + 1-1/4 : (s'=s);\nendmodule\n%s"
+		def found(probability, guard="s=0", rest="", values=()):
+			return [q for q, _ in x.in_prism(head % (guard, probability, rest), values)]
+		for fine in ("pow(2, -s)", "pow(0.5, K-1)", "1/pow(3, 2*H)", "pow(2, N+4)", "pow(2, p)", "pow(2, floor(s/2))", "floor(pow(5, 0.5))/4", "1/log(8, 2)", "1/4"):
+			self.assertEqual(found(fine), [], fine)
+		self.assertEqual(found("1/4", "s<d & pow(s, 0.5)>1", 'label "x" = d>1;'), [])  # only compared; an unused formula
+		self.assertEqual(found("1/d"), ["d = pow(s+1, 0.5)"])
+		self.assertEqual(found("1/4", rest='rewards "r"\n true : 2*pow(2, s/2);\nendrewards'), ["pow(2, s/2)"])
+		for bad in ("pow(2, -H)", "pow(3, 0.5*s)", "log(s+2, 2)", "pow(2, pow(s, 0.5))", "func(pow, 2, 0.5)"):
+			self.assertEqual(found(bad), [bad], bad)
+		self.assertEqual((found("pow(2, p)", values=[{"p": 1}, {"p": 0.5}]), found("pow(2, p)", values=[{"p": 1}])), (["pow(2, p)"], []))
+		text = x.rejection("m.prism", x.in_prism(head % ("s=0", "1/d", "")))
+		self.assertEqual(text, "the file m.prism cannot be used: d = pow(s+1, 0.5) has no exact value, as its exponent is not a whole number. "
+			"QVBS stores exact numbers, so it would have to be rounded, and that changes the model")
+		self.assertEqual(self.s.place("model.json: " + text), "files")
+
+		half = {"op": "pow", "left": 2, "right": {"op": "/", "left": "s", "right": 2}}
+		jani = {"type": "dtmc", "constants": [{"name": "c", "type": "real", "value": half}], "variables": [{"name": "s", "type": {"kind": "bounded", "base": "int"}}],
+			"automata": [{"edges": [{"destinations": [{"probability": {"exp": 0.5}}]}]}]}
+		self.assertEqual(x.in_jani(jani), [])  # the constant is not used
+		jani["automata"][0]["edges"][0]["destinations"][0]["probability"]["exp"] = {"op": "*", "left": "c", "right": {"constant": "e"}}
+		self.assertEqual({q for q, _ in x.in_jani(jani)}, {"c = pow(2, s/2)", "e"})
+		self.assertEqual(x.in_jani(dict(jani, type="sta")), [])
+		jani = {"type": "dtmc", "functions": [{"name": "f", "parameters": [], "body": {"op": "sqrt", "exp": 2}}], "automata": []}
+		self.assertEqual(x.in_jani(jani), [])  # a function that only a property may use
+		call = {"op": "call", "function": "f", "args": []}
+		self.assertEqual(x.in_jani(dict(jani, automata=[{"rate": call}])), [("f: sqrt(2)", "it uses sqrt")])
+
+		with open(os.path.join(self.dir, "g.prism"), "w", encoding="utf-8") as f:  # no JANI or UMB file is made from it
+			f.write((head % ("s=0", "1/d", "")).replace("dtmc", "smg"))
+		with self.assertRaisesRegex(ValueError, "g.prism cannot be used: d = pow"):
+			self.s.make_umb(self.work, "g.prism", "N=1,p=0.5", "g.umb")
+		errors = self.s.inexact_sources(self.work, self.draft())
+		self.assertEqual(len(errors), 1)
+		self.assertIn("that changes the model", errors[0])
+		self.assertEqual(self.s.inexact_sources(self.work, {"files": [{"format": "jani", "conversion": {"inputs": ["g.prism"]}}]}), [])
+		self.assertIn("a-b*floor(a/b)", self.s.storm_message("ERROR (storm-cli.cpp:52): An unexpected exception occurred. The message of this exception is: boost::bad_any_cast: failed", 1))
+		self.assertIn("no exact value", self.s.storm_message("ERROR (storm-cli.cpp:49): InvalidArgumentException: Exponent of power operator must be an integer.", 1))
+
 	def test_make_umb_slow_property(self):
 		"""A property whose exact value takes too long does not hold up the UMB file: it is listed without a comparison."""
 		from unittest import mock
