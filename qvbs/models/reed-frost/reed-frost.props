@@ -1,0 +1,11 @@
+// Probability of a major outbreak (at least a quarter of the unvaccinated individuals is infected), as a function of R0
+"major_outbreak": P=? [ F "major" ];
+
+// Expected final size (number of infected individuals), as a function of R0
+"final_size": R{"cases"}=? [ F "done" ];
+
+// Is the probability of a major outbreak at most Bmajor for all R0 in the region (see model.json)?
+"contained": P<=Bmajor [ F "major" ];
+
+// Is the expected number of generations at most Bgen for all R0 in the region (see model.json)?
+"short_outbreak": R{"generations"}<=Bgen [ F "done" ];

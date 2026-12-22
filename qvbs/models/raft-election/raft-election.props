@@ -1,0 +1,10 @@
+// Maximal and minimal expected time (ms) from the last heartbeat until a new leader is elected
+"time_max": R{"time"}max=? [ F "leader" ];
+"time_min": R{"time"}min=? [ F "leader" ];
+
+// Maximal and minimal probability of a split vote
+"split_max": Pmax=? [ F "split" ];
+"split_min": Pmin=? [ F "split" ];
+
+// Minimal probability that a leader is elected within TB ms after the last heartbeat
+"within": Pmin=? [ F{"time"}<=TB "leader" ];

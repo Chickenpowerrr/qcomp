@@ -1,0 +1,8 @@
+// Minimal long-run average holding cost
+"cost": R{"cost"}min=? [ LRA ];
+
+// Minimal expected holding cost until the system is empty for the first time, starting with the backlog
+"clear_cost": R{"cost"}min=? [ F "empty" ];
+
+// Minimal probability that some buffer becomes full within 10 time units, starting with the backlog
+"overflow": Pmin=? [ F<=10 "buffer_full" ];

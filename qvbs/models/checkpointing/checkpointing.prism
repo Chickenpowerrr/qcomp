@@ -1,0 +1,49 @@
+// When to checkpoint a long computation that is hit by random failures (MDP)
+//
+// Large parallel computations fail often (Schroeder and Gibson [IEEE TDSC 2010] report 20 to more than 1000
+// failures per year and system, a mean time between failures of about 9 hours to 18 days) and are protected by writing checkpoints: after a failure the computation restarts from the last checkpoint,
+// losing the work done since. Checkpoints cost time, so they should be neither too frequent nor too rare. Young
+// [CACM 1974] approximated the optimal interval between checkpoints by sqrt(2*delta*M), with checkpoint duration
+// delta and mean time between failures M; Daly [FGCS 2006] gave a higher-order estimate that includes restarts
+// and failures during checkpoints and restarts. Here the scheduler decides after each tick of computation whether
+// to write a checkpoint, which may lead to non-periodic strategies (e.g. no checkpoint shortly before the end).
+// Time is discrete (1 tick = 5 minutes in the instances); in every tick a failure happens with probability 1/MTBF
+// (geometric failure times with mean MTBF; this memoryless assumption simplifies the Weibull times with
+// decreasing hazard rate that Schroeder and Gibson observe), also while checkpointing or restarting; a failure during a checkpoint
+// invalidates it. The job needs WORK ticks of computation; no checkpoint is needed at the end.
+//
+// Written for the Quantitative Verification Benchmark Set by Claude Opus 5.5, from the descriptions
+// in the papers above; no code of other models was used.
+
+mdp
+
+const int WORK;    // work of the job (ticks); 1 day to 90 days: our assumption
+const int D;       // duration of a checkpoint (ticks), D >= 1; 5 or 10 minutes: our assumption
+const int RESTART; // duration of a restart after a failure (ticks), >= 1; 10 or 20 minutes: our assumption
+const int MTBF;    // mean time between failures (ticks); 8 h is near the worst system of Schroeder and Gibson,
+                   // 4 h is outside their range: our assumption
+const int TB;      // deadline (ticks) for the property "deadline" (our choice)
+
+formula pf = 1/MTBF; // failure probability per tick
+
+module job
+	w : [0..WORK] init 0;  // work saved by the last checkpoint
+	u : [0..WORK] init 0;  // work done since the last checkpoint (lost on a failure)
+	c : [0..D] init 0;  // remaining ticks of the checkpoint being written (0: none)
+	r : [0..RESTART] init 0;  // remaining ticks of the restart (0: none)
+
+	[work]       c=0 & r=0 & w+u<WORK -> 1-pf : (u'=u+1) + pf : (u'=0) & (r'=RESTART);
+	[checkpoint] c=0 & r=0 & w+u<WORK & u>0 -> (c'=D);
+	[writing]    c>1 -> 1-pf : (c'=c-1) + pf : (c'=0) & (u'=0) & (r'=RESTART);
+	[writing]    c=1 -> 1-pf : (c'=0) & (w'=w+u) & (u'=0) + pf : (c'=0) & (u'=0) & (r'=RESTART);
+	[restart]    r>0 -> 1-pf : (r'=r-1) + pf : (r'=RESTART);
+	[done]       w+u=WORK -> true;
+endmodule
+
+rewards "time"
+	[work]    true : 1;
+	[writing] true : 1;
+	[restart] true : 1;
+endrewards
+
+label "done" = w+u=WORK;

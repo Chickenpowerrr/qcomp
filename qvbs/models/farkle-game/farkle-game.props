@@ -1,0 +1,11 @@
+// Probability that player 1, who starts, wins if both players play optimally
+"win": <<p1>> Pmax=? [ F "p1_wins" ];
+
+// Largest probability with which player 2 can win while player 1 has not banked any points
+"shutout": <<p2>> Pmax=? [ F "p2_shutout" ];
+
+// Expected number of turns if player 1 wants a short game and player 2 a long one
+"turnsShort": <<p1>> R{"turns"}min=? [ F "finished" ];
+
+// Expected number of turns if player 1 wants a long game and player 2 a short one
+"turnsLong": <<p1>> R{"turns"}max=? [ F "finished" ];

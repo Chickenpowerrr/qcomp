@@ -1,0 +1,152 @@
+// Booking control for two connected flights with cancellations, no-shows and denied boarding.
+//
+// Sources:
+// [0] S. Kunnumkal, H. Topaloglu, "A tractable revenue management model for capacity allocation and overbooking over an
+//     airline network", Flexible Services and Manufacturing Journal 20, 2008, https://doi.org/10.1007/s10696-009-9057-0
+//     (read as the authors' manuscript; section numbers refer to it)
+// [1] N. Aydin, S. I. Birbil, J. B. G. Frenk, N. Noyan, "Single-Leg Airline Revenue Management with Overbooking",
+//     Transportation Science 47, 2013, https://doi.org/10.1287/trsc.1120.0444 (read as the preprint of April 2010)
+//
+// Modelled: in each of T periods at most one request for an itinerary arrives and is accepted or rejected; at departure every
+// reservation shows up independently, and the airline decides who is denied boarding if a flight is overfull [0, Sect. 1].
+//
+// Modelling decisions:
+// - The network is the part of the hub-and-spoke network of [0, Sect. 4.2] flown from one spoke A over the hub H to another
+//   spoke B: flights AH and HB, itineraries AH, HB and AB, each with a low and a high fare.
+// - [0] mentions cancellations as an extension. Here, as in the dynamic model of [1, Sect. 2.2], at most one reservation is
+//   cancelled per period, before the request, with a probability proportional to the number of reservations, and a fixed
+//   refund is paid. No-shows get no refund [0, Sect. 1].
+// - Money is counted as loss: fares of rejected requests + refunds + penalties. The expected profit is the expected fare
+//   of all requests, a constant, minus the expected loss, so minimising the loss maximises the profit.
+//
+// Written for the Quantitative Verification Benchmark Set by Claude Opus 5.6, from the descriptions in the
+// publications above; no code of other models was used.
+
+mdp
+
+const int T; // number of booking periods ([0] has 360 for 16 flights)
+const int K; // seats on each flight (our choice; [0] fixes only the load factor ALPHA)
+const double ALPHA; // load factor: expected demand for seats of passengers who show up / seats, cancellations not subtracted [0, Sect. 4.2: 1.2 or 1.6]
+const int RHO2; // twice the ratio of high to low fare [0, Sect. 4.2: ratio 1.5 or 3]
+const int SIGMA2; // twice the penalty factor [0, Sect. 4.2: factor 1.5, 3 or 4.5]
+const double QL; // probability that a low-fare passenger shows up [0, Sect. 4.2: 0.7 or 0.9]
+const double QH; // the same for a high-fare passenger [0, Sect. 4.2: 0.7 or 0.9]
+const double DELTA; // cancellation probability of one reservation, summed over all periods (our assumption)
+
+// fares: the low fares are our assumption (one unit is a tenth of the low fare of a single flight)
+const int fl1 = 10; // AH or HB, low fare
+const int fl2 = 16; // AB, low fare
+const int fh1 = 5*RHO2; // AH or HB, high fare: ratio * low fare [0, Sect. 4.2]
+const int fh2 = 8*RHO2; // AB, high fare
+
+// penalties for denied boarding: factor * max(average fare of the class, fare) [0, Sect. 4.2];
+// the average low fare is (10+10+16)/3 = 12, the average high fare 6*RHO2
+const int gl1 = 6*SIGMA2; // AH or HB, low fare
+const int gl2 = 8*SIGMA2; // AB, low fare
+const int gh1 = 3*RHO2*SIGMA2; // AH or HB, high fare
+const int gh2 = 4*RHO2*SIGMA2; // AB, high fare
+
+const int refund = 3; // refund of a cancelled reservation: 30 percent of the low fare of one flight (our assumption; [1, Table 4]: refund 30 for fares 80 to 120)
+
+// request probabilities, constant over time (our assumption): the three itineraries are equally likely, two of three requests
+// are for the low fare (our assumption); the total follows from ALPHA = T*request*(4/3)*(2/3*QL+1/3*QH) / (2*K),
+// where 4/3 is the mean number of flights of an itinerary
+const double request = ALPHA*2*K / (T*(4/3)*(2*QL+QH)/3);
+const double pl = request*2/9; // low-fare request for one given itinerary
+const double ph = request/9; // high-fare request for one given itinerary
+
+const double theta = DELTA/T; // probability per period that one given reservation is cancelled
+
+module booking
+	// 0: possible cancellation; 1: possible request; 2: accept or reject; 3: who shows up; 4: deny boarding; 5: departed
+	phase : [0..5] init 0;
+	t : [0..T] init T; // periods left before departure
+	// reservations, and after the show-up phase passengers at the gate: itinerary AH, HB, AB, low (l) and high (h) fare
+	l1 : [0..T] init 0;
+	l2 : [0..T] init 0;
+	l3 : [0..T] init 0;
+	h1 : [0..T] init 0;
+	h2 : [0..T] init 0;
+	h3 : [0..T] init 0;
+	r : [0..6] init 0; // requested itinerary and fare: 1..3 low fare AH, HB, AB; 4..6 high fare; in phase 3: the class counted
+	c : [0..T] init 0; // phase 3: reservations of class r not yet looked at
+	ideal : bool init true; // has nobody been denied boarding?
+
+	// possible cancellation
+	[cancel] phase=0 & t>0 -> 1-theta*(l1+l2+l3+h1+h2+h3) : (phase'=1)
+		+ theta*l1 : (l1'=max(0,l1-1)) & (phase'=1) + theta*l2 : (l2'=max(0,l2-1)) & (phase'=1) + theta*l3 : (l3'=max(0,l3-1)) & (phase'=1)
+		+ theta*h1 : (h1'=max(0,h1-1)) & (phase'=1) + theta*h2 : (h2'=max(0,h2-1)) & (phase'=1) + theta*h3 : (h3'=max(0,h3-1)) & (phase'=1);
+	// possible request
+	[request] phase=1 -> 1-request : (phase'=0) & (t'=t-1)
+		+ pl : (r'=1) & (phase'=2) + pl : (r'=2) & (phase'=2) + pl : (r'=3) & (phase'=2)
+		+ ph : (r'=4) & (phase'=2) + ph : (r'=5) & (phase'=2) + ph : (r'=6) & (phase'=2);
+	// decision
+	[reject] phase=2 -> (r'=0) & (phase'=0) & (t'=t-1);
+	[accept] phase=2 & r=1 & l1<T -> (l1'=l1+1) & (r'=0) & (phase'=0) & (t'=t-1);
+	[accept] phase=2 & r=2 & l2<T -> (l2'=l2+1) & (r'=0) & (phase'=0) & (t'=t-1);
+	[accept] phase=2 & r=3 & l3<T -> (l3'=l3+1) & (r'=0) & (phase'=0) & (t'=t-1);
+	[accept] phase=2 & r=4 & h1<T -> (h1'=h1+1) & (r'=0) & (phase'=0) & (t'=t-1);
+	[accept] phase=2 & r=5 & h2<T -> (h2'=h2+1) & (r'=0) & (phase'=0) & (t'=t-1);
+	[accept] phase=2 & r=6 & h3<T -> (h3'=h3+1) & (r'=0) & (phase'=0) & (t'=t-1);
+
+	// departure: look at the reservations one by one, class after class
+	[close] phase=0 & t=0 -> (phase'=3) & (r'=1) & (c'=l1);
+	[next] phase=3 & c=0 & r=1 -> (r'=2) & (c'=l2);
+	[next] phase=3 & c=0 & r=2 -> (r'=3) & (c'=l3);
+	[next] phase=3 & c=0 & r=3 -> (r'=4) & (c'=h1);
+	[next] phase=3 & c=0 & r=4 -> (r'=5) & (c'=h2);
+	[next] phase=3 & c=0 & r=5 -> (r'=6) & (c'=h3);
+	[next] phase=3 & c=0 & r=6 -> (r'=0) & (phase'=4);
+	[show] phase=3 & c>0 & r=1 -> QL : (c'=c-1) + 1-QL : (c'=c-1) & (l1'=max(0,l1-1));
+	[show] phase=3 & c>0 & r=2 -> QL : (c'=c-1) + 1-QL : (c'=c-1) & (l2'=max(0,l2-1));
+	[show] phase=3 & c>0 & r=3 -> QL : (c'=c-1) + 1-QL : (c'=c-1) & (l3'=max(0,l3-1));
+	[show] phase=3 & c>0 & r=4 -> QH : (c'=c-1) + 1-QH : (c'=c-1) & (h1'=max(0,h1-1));
+	[show] phase=3 & c>0 & r=5 -> QH : (c'=c-1) + 1-QH : (c'=c-1) & (h2'=max(0,h2-1));
+	[show] phase=3 & c>0 & r=6 -> QH : (c'=c-1) + 1-QH : (c'=c-1) & (h3'=max(0,h3-1));
+
+	// deny boarding to a passenger of an overfull flight until both flights fit [0, Eq. (1)-(4)]
+	[deny_l1] phase=4 & over1 & l1>0 -> (l1'=l1-1) & (ideal'=false);
+	[deny_l2] phase=4 & over2 & l2>0 -> (l2'=l2-1) & (ideal'=false);
+	[deny_l3] phase=4 & (over1 | over2) & l3>0 -> (l3'=l3-1) & (ideal'=false);
+	[deny_h1] phase=4 & over1 & h1>0 -> (h1'=h1-1) & (ideal'=false);
+	[deny_h2] phase=4 & over2 & h2>0 -> (h2'=h2-1) & (ideal'=false);
+	[deny_h3] phase=4 & (over1 | over2) & h3>0 -> (h3'=h3-1) & (ideal'=false);
+	// afterwards only remember whether both flights are full and nobody was denied boarding
+	[depart] phase=4 & !over1 & !over2 -> (phase'=5) & (ideal'=ideal & load1=K & load2=K)
+		& (l1'=0) & (l2'=0) & (l3'=0) & (h1'=0) & (h2'=0) & (h3'=0);
+	[departed] phase=5 -> true;
+endmodule
+
+formula load1 = l1+l3+h1+h3; // passengers for flight AH
+formula load2 = l2+l3+h2+h3; // passengers for flight HB
+formula over1 = load1>K; // is flight AH overfull?
+formula over2 = load2>K;
+
+// lost money: refund (expected value over the cancellations of a period), rejected fares, penalties
+rewards "loss"
+	[cancel] true : refund*theta*(l1+l2+l3+h1+h2+h3);
+	[reject] r=1 | r=2 : fl1;
+	[reject] r=3 : fl2;
+	[reject] r=4 | r=5 : fh1;
+	[reject] r=6 : fh2;
+	[deny_l1] true : gl1;
+	[deny_l2] true : gl1;
+	[deny_l3] true : gl2;
+	[deny_h1] true : gh1;
+	[deny_h2] true : gh1;
+	[deny_h3] true : gh2;
+endrewards
+
+// empty seats at departure plus passengers denied boarding
+rewards "mismatch"
+	[depart] true : 2*K-load1-load2;
+	[deny_l1] true : 1;
+	[deny_l2] true : 1;
+	[deny_l3] true : 1;
+	[deny_h1] true : 1;
+	[deny_h2] true : 1;
+	[deny_h3] true : 1;
+endrewards
+
+label "departed" = phase=5;
+label "full" = phase=5 & ideal;

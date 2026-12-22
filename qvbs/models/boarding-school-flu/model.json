@@ -1,0 +1,249 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "boarding-school-flu",
+	"name": "Influenza Outbreak in a Boarding School (1978)",
+	"formalism": "ctmc",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.5"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1098/rsif.2024.0394",
+	"description": "In January 1978, influenza A/H1N1 infected 512 of the 763 boys of an English boarding school within about two weeks [1]; the daily numbers of boys confined to bed are a classic data set of mathematical epidemiology. Avilov et al. [0] showed that the usual SIR and SEIR fits overestimate the attack rate and fitted a model with susceptible, exposed, infectious, confined-to-bed, convalescent and recovered boys, about a third of whom were effectively immune from the start. This CTMC is a stochastic version of that model with the fitted parameters of [0, Table 1], with exponential instead of fixed or Erlang-distributed residence times (see [2] for stochastic epidemic models). Infection is frequency-dependent and the outbreak starts with one infectious boy. `N´ is the number of boys and `IMM´ the number immune from the start (763 and 249 in the school of 1978; smaller schools keep the ratio). The properties ask for the expected number of infections and the expected duration of the outbreak, the probability that it dies out after at most five further infections, and the probability that at least `BCAP´ boys are in bed at the same time within `TBOUND´ days.",
+	"references": [
+		"https://doi.org/10.1136/bmj.1.6112.586",
+		"https://doi.org/10.1007/978-3-540-78911-6_3"
+	],
+	"notes": "New model written from the description and parameter table of [0]; no existing model code was used. Simplification: exponential residence times instead of the fixed delays (exposed, infectious) and Erlang stages (bed, convalescence) of [0]. Plausibility: the probability of a minor outbreak is 0.22, 0.20 and 0.19 for N = 20, 30 and 45 and, given a major outbreak, almost all susceptible boys are infected, as in the data and the fit of [0] (R0 = 8.14). BCAP is our assumption, about 35 % of the boys who are not immune; the observed peak of about 300 is not reached because exponential residence times flatten the epidemic curve. Further assumptions of ours: the outbreak starts with exactly one infectious boy (the fit in [0] starts with 0.04 exposed persons), the time bound TBOUND = 14 days, and the scaled-down schools. With k = N-IMM-1 initially susceptible boys the model has C(k+6,5) - (k+2) states, a polynomial of degree 5 in k: 8554, 53109, 324601 and 5006331 states for N = 20, 30, 45 and 80, about 1.0*10^8 for N = 150 and 8.2*10^8 for N = 230. The instance with N = 763, the school of 1978, is a stretch instance: 3*10^11 states, beyond explicit methods; for abstraction, truncation or simulation. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Population model whose state space is a polynomial of degree 5 in the number of susceptibles; the real-size instance needs symbolic, aggregation or approximation methods. Stiff rates (proportional to the population).",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"challenge:continuous-time",
+		"domain:biology",
+		"domain:healthcare",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Number of boys in the school"
+		},
+		{
+			"name": "IMM",
+			"kind": "open",
+			"type": "integer in [0, N-2]",
+			"description": "Number of boys immune from the start"
+		},
+		{
+			"name": "BCAP",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Threshold on the number of boys in bed at the same time. BCAP is our assumption, about 35 % of the boys who are not immune; the observed peak of about 300 is not reached because exponential residence times flatten the epidemic curve."
+		},
+		{
+			"name": "TBOUND",
+			"kind": "open",
+			"type": "positive real",
+			"description": "Time bound (days) of the time-bounded property"
+		}
+	],
+	"properties": [
+		{
+			"name": "attack",
+			"type": "exp-reward",
+			"description": "The expected number of boys infected during the outbreak, besides the first case.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "duration",
+			"type": "exp-reward",
+			"description": "The expected time (days) until no boy is exposed or infectious.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "minor",
+			"type": "prob-reach",
+			"description": "The probability that the outbreak dies out after at most five further infections.",
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "overflow",
+			"type": "prob-reach-time-bounded",
+			"description": "The probability that at least BCAP boys are in bed at the same time within TBOUND days.",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"query": "value",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "boarding-school-flu.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"attack",
+				"duration",
+				"minor",
+				"overflow"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"boarding-school-flu.prism",
+					"boarding-school-flu.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism boarding-school-flu.prism --prop boarding-school-flu.props -pc --tojani boarding-school-flu.jani",
+				"inputs": [
+					"boarding-school-flu.prism",
+					"boarding-school-flu.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			}
+		}
+	],
+	"file-sizes": {
+		"boarding-school-flu.jani": 37180,
+		"boarding-school-flu.prism": 3490,
+		"boarding-school-flu.props": 489
+	},
+	"instances": [
+		{
+			"id": "boarding-school-flu.20-7-5-14",
+			"parameters": {
+				"N": 20,
+				"IMM": 7,
+				"BCAP": 5,
+				"TBOUND": 14
+			},
+			"files": [
+				"boarding-school-flu.jani"
+			]
+		},
+		{
+			"id": "boarding-school-flu.30-10-7-14",
+			"parameters": {
+				"N": 30,
+				"IMM": 10,
+				"BCAP": 7,
+				"TBOUND": 14
+			},
+			"files": [
+				"boarding-school-flu.jani"
+			]
+		},
+		{
+			"id": "boarding-school-flu.45-15-11-14",
+			"parameters": {
+				"N": 45,
+				"IMM": 15,
+				"BCAP": 11,
+				"TBOUND": 14
+			},
+			"files": [
+				"boarding-school-flu.jani"
+			]
+		},
+		{
+			"id": "boarding-school-flu.80-26-19-14",
+			"parameters": {
+				"N": 80,
+				"IMM": 26,
+				"BCAP": 19,
+				"TBOUND": 14
+			},
+			"files": [
+				"boarding-school-flu.jani"
+			]
+		},
+		{
+			"id": "boarding-school-flu.150-49-35-14",
+			"parameters": {
+				"N": 150,
+				"IMM": 49,
+				"BCAP": 35,
+				"TBOUND": 14
+			},
+			"files": [
+				"boarding-school-flu.jani"
+			]
+		},
+		{
+			"id": "boarding-school-flu.230-75-54-14",
+			"parameters": {
+				"N": 230,
+				"IMM": 75,
+				"BCAP": 54,
+				"TBOUND": 14
+			},
+			"files": [
+				"boarding-school-flu.jani"
+			]
+		},
+		{
+			"id": "boarding-school-flu.763-249-180-14",
+			"parameters": {
+				"N": 763,
+				"IMM": 249,
+				"BCAP": 180,
+				"TBOUND": 14
+			},
+			"files": [
+				"boarding-school-flu.jani"
+			]
+		}
+	]
+}

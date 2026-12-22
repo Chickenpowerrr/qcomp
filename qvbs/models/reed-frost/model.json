@@ -1,0 +1,269 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "reed-frost",
+	"name": "Reed-Frost Epidemic (Parametric)",
+	"formalism": "pdtmc",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Sonnet 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1201/9781315222912-7",
+	"description": "The Reed-Frost chain-binomial epidemic in a closed community of `N´ individuals [0] (preprint: [1]). One case starts an outbreak that proceeds in generations: each case infects each individual who is still susceptible with probability p, independently of all other contacts, and then recovers; the epidemic ends with the first generation without new cases. `V´ individuals are vaccinated beforehand and cannot be infected. The symbolic parameter `R0´ is the basic reproduction number, with p = `R0´/`N´ as in [0]. The first two properties ask for the probability of a major outbreak (at least a quarter of the unvaccinated individuals gets infected) and for the expected final size as functions of `R0´. The third asks whether the probability of a major outbreak is at most `Bmajor´ for all `R0´ in [0.5, 1.5]. The fourth asks whether the expected number of generations is at most `Bgen´ for all `R0´ in [1.5, 3]; this number is not monotone in `R0´, because strong epidemics burn out quickly and weak ones die early.",
+	"references": [
+		"https://arxiv.org/abs/1801.09594"
+	],
+	"notes": "New model written from the description in [0]. The binomial step of a generation is split into single contacts (one case meets one susceptible individual at a time), which gives the same distribution of the chain of generation sizes and susceptibles and keeps the probabilities linear in R0 (needed by parameter lifting). p = R0/N uses the approximation p ~ beta/N of [0] with an infectious period of length 1; the threshold of a quarter, the regions and the bounds Bmajor and Bgen are ours, chosen such that the answers differ between instances. Cross-check with Storm, numeric R0: the probability of the example of Sect. 2.3 of [0] (N = 10, generations of 1, 2, 3, 1, 0 cases; computed on a variant of the model that follows these sizes) equals the product of binomial probabilities given there, at R0 = 1.5 and 3. Large communities approach the final size equation 1 - r = exp(-R0 r) (eq. (2) of the preprint [1] is printed without the minus sign): for N = 100 the expected final size divided by N is 0.329, 0.630 and 0.887 at R0 = 1.5, 2 and 3, against the large-population values r^2 = 0.340, 0.635 and 0.885 (outbreak probability times attack rate, both r). [1] states r = 0.583 at R0 = 1.5, which is a root of the equation, but r = 0.98 at R0 = 3, which is not: the root there is 0.940 (0.98 belongs to R0 = 4). The model agrees with 0.940: for N = 100 and R0 = 3 the probability of a major outbreak is 0.941. The probability of a major outbreak increases with R0, so contained is decided at R0 = 1.5, unlike short_outbreak; with N = 40 and V = 10 the number of generations peaks at about R0 = 3, so on that instance short_outbreak is (almost) monotone in the region, too. Solution functions are realistic up to N = 40 (degree up to N(N-1)/2 = 780 for final_size, which was not solved for N = 40 with V = 0 within the limits below); N = 70 and N = 100 (1.0 and 4.3 million states) are meant for the region queries. No existing model of the Reed-Frost epidemic is known to us; the QVBS-like SIR models are continuous-time models. Observed here (Storm, 1.25 to 3 GB, at most 40 s per property): all four properties up to N = 40 with V = 10 (36k states) and all but final_size for N = 40 with V = 0 (113k states); for N = 70 and N = 100 (1.0 and 4.3 million states) none was solved within these limits, and the answers that the bounds are meant to give there come from numeric checks at sample values of R0, not from a region check. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Solution functions in one parameter whose degree grows quadratically with N; parameter lifting on up to millions of states, with a non-monotone property that needs region refinement; long acyclic chains.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:biology",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "open",
+			"type": "integer >= 2",
+			"description": "Size of the community"
+		},
+		{
+			"name": "V",
+			"kind": "open",
+			"type": "integer in [0, N-1]",
+			"description": "Number of vaccinated individuals"
+		},
+		{
+			"name": "R0",
+			"kind": "symbolic",
+			"type": "real in (0, N)",
+			"description": "Basic reproduction number"
+		},
+		{
+			"name": "Bmajor",
+			"kind": "open",
+			"type": "real in [0, 1]",
+			"description": "Bound on the probability of a major outbreak"
+		},
+		{
+			"name": "Bgen",
+			"kind": "open",
+			"type": "positive real",
+			"description": "Bound on the expected number of generations"
+		}
+	],
+	"properties": [
+		{
+			"name": "major_outbreak",
+			"type": "prob-reach",
+			"description": "The probability that at least a quarter of the unvaccinated individuals gets infected, as a function of R0.",
+			"query": {
+				"kind": "solution-function",
+				"graph-preserving": true
+			},
+			"shape": {
+				"measure": "probability",
+				"query": "solution-function",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "final_size",
+			"type": "exp-reward",
+			"description": "The expected number of infected individuals, as a function of R0.",
+			"query": {
+				"kind": "solution-function",
+				"graph-preserving": true
+			},
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "solution-function",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "contained",
+			"type": "prob-reach",
+			"description": "Is the probability of a major outbreak at most Bmajor for all R0 in [0.5, 1.5]?",
+			"query": {
+				"kind": "verification",
+				"threshold": "<= Bmajor",
+				"region": {
+					"R0": [
+						0.5,
+						1.5
+					]
+				},
+				"graph-preserving": true
+			},
+			"shape": {
+				"measure": "probability",
+				"query": "verification",
+				"bound": "≤ Bmajor",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "short_outbreak",
+			"type": "exp-reward",
+			"description": "Is the expected number of generations at most Bgen for all R0 in [1.5, 3]?",
+			"query": {
+				"kind": "verification",
+				"threshold": "<= Bgen",
+				"region": {
+					"R0": [
+						1.5,
+						3
+					]
+				},
+				"graph-preserving": true
+			},
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "verification",
+				"bound": "≤ Bgen",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "reed-frost.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"major_outbreak",
+				"final_size",
+				"contained",
+				"short_outbreak"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"reed-frost.prism",
+					"reed-frost.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism reed-frost.prism --prop reed-frost.props --tojani reed-frost.jani",
+				"inputs": [
+					"reed-frost.prism",
+					"reed-frost.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			}
+		}
+	],
+	"file-sizes": {
+		"reed-frost.jani": 19712,
+		"reed-frost.prism": 3560,
+		"reed-frost.props": 569
+	},
+	"instances": [
+		{
+			"id": "reed-frost.10-0-0.7-4.2",
+			"parameters": {
+				"N": 10,
+				"V": 0,
+				"Bmajor": 0.7,
+				"Bgen": 4.2
+			},
+			"files": [
+				"reed-frost.jani"
+			]
+		},
+		{
+			"id": "reed-frost.20-0-0.55-5.4",
+			"parameters": {
+				"N": 20,
+				"V": 0,
+				"Bmajor": 0.55,
+				"Bgen": 5.4
+			},
+			"files": [
+				"reed-frost.jani"
+			]
+		},
+		{
+			"id": "reed-frost.40-10-0.35-6.5",
+			"parameters": {
+				"N": 40,
+				"V": 10,
+				"Bmajor": 0.35,
+				"Bgen": 6.5
+			},
+			"files": [
+				"reed-frost.jani"
+			]
+		},
+		{
+			"id": "reed-frost.40-0-0.5-6.9",
+			"parameters": {
+				"N": 40,
+				"V": 0,
+				"Bmajor": 0.5,
+				"Bgen": 6.9
+			},
+			"files": [
+				"reed-frost.jani"
+			]
+		},
+		{
+			"id": "reed-frost.70-0-0.55-8.6",
+			"parameters": {
+				"N": 70,
+				"V": 0,
+				"Bmajor": 0.55,
+				"Bgen": 8.6
+			},
+			"files": [
+				"reed-frost.jani"
+			]
+		},
+		{
+			"id": "reed-frost.100-0-0.5-9",
+			"parameters": {
+				"N": 100,
+				"V": 0,
+				"Bmajor": 0.5,
+				"Bgen": 9
+			},
+			"files": [
+				"reed-frost.jani"
+			]
+		}
+	]
+}

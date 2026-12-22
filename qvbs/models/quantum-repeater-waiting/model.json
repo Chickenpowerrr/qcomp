@@ -1,0 +1,642 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "quantum-repeater-waiting",
+	"name": "Waiting Time in Quantum Repeaters with Probabilistic Swapping",
+	"formalism": "pdtmc",
+	"version": 1,
+	"date": "2026-12-21",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-21",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1103/PhysRevA.100.032322",
+	"description": "A quantum repeater that distributes entanglement over a chain of `N´ segments, with memories that never lose it [0, 1]. In every time step, each segment that is not entangled yet becomes entangled with probability `p´. Neighbouring entangled parts are joined by entanglement swapping, which takes no time and succeeds with probability `a´; if it fails, the entanglement of both parts is lost and has to be distributed again. With `SCHEME´ = fixed the swaps form a binary tree: both halves must be complete before they are joined (for `N´ a power of two, this is the usual doubling scheme). With `SCHEME´ = dynamic, neighbouring parts are joined as soon as they are ready, from left to right. The waiting time is the number of time steps until the whole chain is entangled. The first two properties ask for its expected value and for the expected number of segments over which entanglement is distributed on the way, as functions of the symbolic parameters `p´ and `a´. The other two compare the expected waiting time with the bound `B´: is it at most `B´ for some p and a between 0.1 and 0.5, and is it at most `B´ for all p and a between 0.6 and 0.9?",
+	"references": [
+		"https://arxiv.org/abs/1710.06214"
+	],
+	"notes": "New model written from the description in [0, 1]. In contrast to the model quantum-repeater, there is no cutoff and no choice, and the parameters are symbolic. The paper removes the steps without time from the Markov chain; here swaps and the attempts of the segments within a time step are separate steps, which keeps all probabilities linear in p or a (needed by parameter lifting) and the branching small. The split of the fixed scheme for N that is not a power of two (the first half is the larger one) and the order of the dynamical scheme for N > 3 are our assumptions, and so are B and the parameter regions; B is chosen such that the answers differ between the instances and several bounds are within 1 to 3% of the optimum of a region; in all cases tried, the optimum lies at the corner p = a = 0.5 of the first and p = a = 0.6 of the second region. Cross-check with the closed formulas of [0] (Eqs. 1, 58, 61, 64), the solution functions that Storm computes for fixed and dynamic with N = 3 and for fixed with N = 4 are identical to the formulas (compared exactly at 192 points); at p = a = 0.5 the values are 11.207, 10.291 and 15.094, and 5.3333 for N = 2 (not included). Links used: (2/a)^d for the fixed scheme with N = 2^d, e.g. 16 for N = 4 and 64 for N = 8 at a = 0.5, which Storm confirms. Storm computes the solution functions for N = 3 and N = 4 within seconds, but not for dynamic, N = 5 (364 states) within a minute. Its parameter lifting answers both region queries within a second for N up to 8 and within 10 s for dynamic, N = 10; for fixed, N = 12 it decides always_fast in 1.5 minutes. The instance with N = 16 is a stretch instance: the queries did not fit in 3 GB. Storm builds the large instances much faster from the PRISM files than from JANI (N = 12: 1 s against 54 s). For the largest instance, fixed with N = 16 (3.6*10^6 states), Storm computes 122.62 at p = a = 0.5 in a minute when the parameters are replaced by numbers. The paper finds the dynamical scheme faster for N = 3, but with our left-to-right order it is slower than the fixed one for larger N (p = a = 0.5: 16.34 against 15.09 for N = 4), because a failed swap often destroys a long left part. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Solution functions in two parameters whose degree grows quickly with N, for small to medium state spaces; region verification and feasibility on up to millions of states; symmetry that bisimulation minimisation can exploit (the paper lumps the doubling scheme).",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:protocol",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "SCHEME",
+			"kind": "file",
+			"type": "fixed or dynamic",
+			"description": "Order of the swaps"
+		},
+		{
+			"name": "N",
+			"kind": "file",
+			"type": "integer >= 2",
+			"description": "Number of segments"
+		},
+		{
+			"name": "p",
+			"kind": "symbolic",
+			"type": "real in (0, 1)",
+			"description": "Probability that an attempt to distribute entanglement over a segment succeeds"
+		},
+		{
+			"name": "a",
+			"kind": "symbolic",
+			"type": "real in (0, 1)",
+			"description": "Probability that a swap succeeds"
+		},
+		{
+			"name": "B",
+			"kind": "open",
+			"type": "positive real",
+			"description": "Bound on the expected waiting time"
+		}
+	],
+	"properties": [
+		{
+			"name": "waiting_time",
+			"type": "exp-reward",
+			"description": "The expected waiting time as a function of p and a.",
+			"query": {
+				"kind": "solution-function",
+				"graph-preserving": true
+			},
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "solution-function",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "links_used",
+			"type": "exp-reward",
+			"description": "The expected number of segments over which entanglement is distributed until the whole chain is entangled, as a function of p and a.",
+			"query": {
+				"kind": "solution-function",
+				"graph-preserving": true
+			},
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "solution-function",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "fast_enough",
+			"type": "exp-reward",
+			"description": "Are there values of p and a in [0.1, 0.5] for which the expected waiting time is at most B?",
+			"query": {
+				"kind": "feasibility",
+				"threshold": "<= B",
+				"region": {
+					"p": [
+						0.1,
+						0.5
+					],
+					"a": [
+						0.1,
+						0.5
+					]
+				},
+				"graph-preserving": true
+			},
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "feasibility",
+				"bound": "≤ B",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "always_fast",
+			"type": "exp-reward",
+			"description": "Is the expected waiting time at most B for all values of p and a in [0.6, 0.9]?",
+			"query": {
+				"kind": "verification",
+				"threshold": "<= B",
+				"region": {
+					"p": [
+						0.6,
+						0.9
+					],
+					"a": [
+						0.6,
+						0.9
+					]
+				},
+				"graph-preserving": true
+			},
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "verification",
+				"bound": "≤ B",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "quantum-repeater-waiting.dynamic-10.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"waiting_time",
+				"links_used",
+				"fast_enough",
+				"always_fast"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"quantum-repeater-waiting.dynamic-10.prism",
+					"quantum-repeater-waiting.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism quantum-repeater-waiting.dynamic-10.prism --prop quantum-repeater-waiting.props --tojani quantum-repeater-waiting.dynamic-10.jani",
+				"inputs": [
+					"quantum-repeater-waiting.dynamic-10.prism",
+					"quantum-repeater-waiting.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"SCHEME": "dynamic",
+				"N": 10
+			}
+		},
+		{
+			"file": "quantum-repeater-waiting.dynamic-3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"waiting_time",
+				"links_used",
+				"fast_enough",
+				"always_fast"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"quantum-repeater-waiting.dynamic-3.prism",
+					"quantum-repeater-waiting.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism quantum-repeater-waiting.dynamic-3.prism --prop quantum-repeater-waiting.props --tojani quantum-repeater-waiting.dynamic-3.jani",
+				"inputs": [
+					"quantum-repeater-waiting.dynamic-3.prism",
+					"quantum-repeater-waiting.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"SCHEME": "dynamic",
+				"N": 3
+			}
+		},
+		{
+			"file": "quantum-repeater-waiting.dynamic-4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"waiting_time",
+				"links_used",
+				"fast_enough",
+				"always_fast"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"quantum-repeater-waiting.dynamic-4.prism",
+					"quantum-repeater-waiting.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism quantum-repeater-waiting.dynamic-4.prism --prop quantum-repeater-waiting.props --tojani quantum-repeater-waiting.dynamic-4.jani",
+				"inputs": [
+					"quantum-repeater-waiting.dynamic-4.prism",
+					"quantum-repeater-waiting.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"SCHEME": "dynamic",
+				"N": 4
+			}
+		},
+		{
+			"file": "quantum-repeater-waiting.dynamic-5.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"waiting_time",
+				"links_used",
+				"fast_enough",
+				"always_fast"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"quantum-repeater-waiting.dynamic-5.prism",
+					"quantum-repeater-waiting.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism quantum-repeater-waiting.dynamic-5.prism --prop quantum-repeater-waiting.props --tojani quantum-repeater-waiting.dynamic-5.jani",
+				"inputs": [
+					"quantum-repeater-waiting.dynamic-5.prism",
+					"quantum-repeater-waiting.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"SCHEME": "dynamic",
+				"N": 5
+			}
+		},
+		{
+			"file": "quantum-repeater-waiting.fixed-12.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"waiting_time",
+				"links_used",
+				"fast_enough",
+				"always_fast"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"quantum-repeater-waiting.fixed-12.prism",
+					"quantum-repeater-waiting.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism quantum-repeater-waiting.fixed-12.prism --prop quantum-repeater-waiting.props --tojani quantum-repeater-waiting.fixed-12.jani",
+				"inputs": [
+					"quantum-repeater-waiting.fixed-12.prism",
+					"quantum-repeater-waiting.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"SCHEME": "fixed",
+				"N": 12
+			}
+		},
+		{
+			"file": "quantum-repeater-waiting.fixed-16.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"waiting_time",
+				"links_used",
+				"fast_enough",
+				"always_fast"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"quantum-repeater-waiting.fixed-16.prism",
+					"quantum-repeater-waiting.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism quantum-repeater-waiting.fixed-16.prism --prop quantum-repeater-waiting.props --tojani quantum-repeater-waiting.fixed-16.jani",
+				"inputs": [
+					"quantum-repeater-waiting.fixed-16.prism",
+					"quantum-repeater-waiting.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"SCHEME": "fixed",
+				"N": 16
+			}
+		},
+		{
+			"file": "quantum-repeater-waiting.fixed-3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"waiting_time",
+				"links_used",
+				"fast_enough",
+				"always_fast"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"quantum-repeater-waiting.fixed-3.prism",
+					"quantum-repeater-waiting.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism quantum-repeater-waiting.fixed-3.prism --prop quantum-repeater-waiting.props --tojani quantum-repeater-waiting.fixed-3.jani",
+				"inputs": [
+					"quantum-repeater-waiting.fixed-3.prism",
+					"quantum-repeater-waiting.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"SCHEME": "fixed",
+				"N": 3
+			}
+		},
+		{
+			"file": "quantum-repeater-waiting.fixed-4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"waiting_time",
+				"links_used",
+				"fast_enough",
+				"always_fast"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"quantum-repeater-waiting.fixed-4.prism",
+					"quantum-repeater-waiting.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism quantum-repeater-waiting.fixed-4.prism --prop quantum-repeater-waiting.props --tojani quantum-repeater-waiting.fixed-4.jani",
+				"inputs": [
+					"quantum-repeater-waiting.fixed-4.prism",
+					"quantum-repeater-waiting.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"SCHEME": "fixed",
+				"N": 4
+			}
+		},
+		{
+			"file": "quantum-repeater-waiting.fixed-8.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"waiting_time",
+				"links_used",
+				"fast_enough",
+				"always_fast"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"quantum-repeater-waiting.fixed-8.prism",
+					"quantum-repeater-waiting.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism quantum-repeater-waiting.fixed-8.prism --prop quantum-repeater-waiting.props --tojani quantum-repeater-waiting.fixed-8.jani",
+				"inputs": [
+					"quantum-repeater-waiting.fixed-8.prism",
+					"quantum-repeater-waiting.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"SCHEME": "fixed",
+				"N": 8
+			}
+		}
+	],
+	"file-sizes": {
+		"generate.py": 6080,
+		"quantum-repeater-waiting.dynamic-10.jani": 220120,
+		"quantum-repeater-waiting.dynamic-10.prism": 8329,
+		"quantum-repeater-waiting.dynamic-3.jani": 44351,
+		"quantum-repeater-waiting.dynamic-3.prism": 3883,
+		"quantum-repeater-waiting.dynamic-4.jani": 59955,
+		"quantum-repeater-waiting.dynamic-4.prism": 4304,
+		"quantum-repeater-waiting.dynamic-5.jani": 77885,
+		"quantum-repeater-waiting.dynamic-5.prism": 4779,
+		"quantum-repeater-waiting.fixed-12.jani": 207477,
+		"quantum-repeater-waiting.fixed-12.prism": 7742,
+		"quantum-repeater-waiting.fixed-16.jani": 304887,
+		"quantum-repeater-waiting.fixed-16.prism": 9796,
+		"quantum-repeater-waiting.fixed-3.jani": 43987,
+		"quantum-repeater-waiting.fixed-3.prism": 3907,
+		"quantum-repeater-waiting.fixed-4.jani": 58190,
+		"quantum-repeater-waiting.fixed-4.prism": 4277,
+		"quantum-repeater-waiting.fixed-8.jani": 125126,
+		"quantum-repeater-waiting.fixed-8.prism": 5881,
+		"quantum-repeater-waiting.props": 665
+	},
+	"instances": [
+		{
+			"id": "quantum-repeater-waiting.fixed-3-12",
+			"parameters": {
+				"SCHEME": "fixed",
+				"N": 3,
+				"B": 12
+			},
+			"files": [
+				"quantum-repeater-waiting.fixed-3.jani"
+			]
+		},
+		{
+			"id": "quantum-repeater-waiting.dynamic-3-8",
+			"parameters": {
+				"SCHEME": "dynamic",
+				"N": 3,
+				"B": 8
+			},
+			"files": [
+				"quantum-repeater-waiting.dynamic-3.jani"
+			]
+		},
+		{
+			"id": "quantum-repeater-waiting.fixed-4-8",
+			"parameters": {
+				"SCHEME": "fixed",
+				"N": 4,
+				"B": 8
+			},
+			"files": [
+				"quantum-repeater-waiting.fixed-4.jani"
+			]
+		},
+		{
+			"id": "quantum-repeater-waiting.dynamic-4-8.7",
+			"parameters": {
+				"SCHEME": "dynamic",
+				"N": 4,
+				"B": 8.7
+			},
+			"files": [
+				"quantum-repeater-waiting.dynamic-4.jani"
+			]
+		},
+		{
+			"id": "quantum-repeater-waiting.dynamic-5-24",
+			"parameters": {
+				"SCHEME": "dynamic",
+				"N": 5,
+				"B": 24
+			},
+			"files": [
+				"quantum-repeater-waiting.dynamic-5.jani"
+			]
+		},
+		{
+			"id": "quantum-repeater-waiting.fixed-8-19",
+			"parameters": {
+				"SCHEME": "fixed",
+				"N": 8,
+				"B": 19
+			},
+			"files": [
+				"quantum-repeater-waiting.fixed-8.jani"
+			]
+		},
+		{
+			"id": "quantum-repeater-waiting.dynamic-10-37",
+			"parameters": {
+				"SCHEME": "dynamic",
+				"N": 10,
+				"B": 37
+			},
+			"files": [
+				"quantum-repeater-waiting.dynamic-10.jani"
+			]
+		},
+		{
+			"id": "quantum-repeater-waiting.fixed-12-36",
+			"parameters": {
+				"SCHEME": "fixed",
+				"N": 12,
+				"B": 36
+			},
+			"files": [
+				"quantum-repeater-waiting.fixed-12.jani"
+			]
+		},
+		{
+			"id": "quantum-repeater-waiting.fixed-16-120",
+			"parameters": {
+				"SCHEME": "fixed",
+				"N": 16,
+				"B": 120
+			},
+			"files": [
+				"quantum-repeater-waiting.fixed-16.jani"
+			]
+		}
+	]
+}

@@ -1,0 +1,429 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "trust-user-centric-game",
+	"name": "Trust Game for User-Centric Networks",
+	"formalism": "tsg",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.4204/EPTCS.112.10",
+	"description": "Bogliolo et al. [1] proposed to encourage cooperation in user-centric networks by combining reputation with a virtual currency; Kwiatkowska, Parker and Simaitis [0] analysed this mechanism as a turn-based stochastic game. A requester needs `K´ services from three providers. A provider accepts a request if a weighted sum of its own trust in the requester and the average trust reported by the other providers reaches a threshold. It may still cancel an accepted request. After a service the requester decides whether to pay. Paying raises the trust of this provider by one unit, not paying lowers it by `TD´ units. The price is lower for a more trusted requester; with `PRICING´ = 1 it also includes the largest difference between the trust values of the providers, a change proposed in [0] so that the requester pays more than one provider. The providers, acting together, choose after each service whether to tell each other the new trust value, the improvement studied in [0]; in the original mechanism they always do. The properties ask for the number of unpaid services among the first K accepted requests to which the providers can limit the requester, for the least cost of K services, without and with a charge of one unit per request, and for the probability with which the requester can get the K services within K+2 requests and for at most `BUDGET´ units of currency.",
+	"references": [
+		"https://doi.org/10.1109/IWCMC.2012.6314323"
+	],
+	"notes": "New model written from the prose, equations and parameter values in [0]; no existing model code was used. The authors of [0] published their own PRISM-games model, which was not opened. The price function is that of [0, Sect. 2.1]; trust range, initial trust, weight, threshold and price parameters are those of [0, Sect. 2.2]. Our assumptions and additions: cancellation probabilities 0.05, 0.1 and 0.2 for the three providers (0.05 for all in [0]), the counters of requests and money, the limit of K+2 requests, the properties effort and deal, that unpaid counts only the first K accepted requests (including cancelled ones), and that a provider may withhold even its first trust value. The cost does not depend on the cancellation probabilities, because a cancelled request can be repeated; its values are integers. [0] maximises the unpaid services from the requester's side until K services are obtained, which is an integer too; the limit of K requests makes the number depend on the cancellations. The coalition does not matter for the value, because these games are determined. [0] does not state three details, which were inferred from its figures. (1) The price uses the trust after the payment, inferred from the cost 4 of the first payment in Fig. 2a. (2) Indirect trust is the average over the providers that have already shared a value, inferred from Fig. 2a at K = 13: with unknown providers counted at the initial trust, 13 services cost 15 instead of 13 and 7 instead of 8 of them are unpaid. (3) With PRICING = 1 the difference of trust values also uses the trust after the payment. Cross-check on temporary variants of this model with the original mechanism (SHARE = 0, equal cancellation probabilities, no counters, PRICING = 0): the maximal number of unpaid services agrees with all values in [0, Fig. 1a] for alpha = 0.8, that is K = 1 to 20 with TD = 1, TD = 2 and the reset to 0, and the least cost agrees with [0, Fig. 2a], line Original, for K = 1 to 17. With SHARE = 1 the least cost agrees with the line Optimal/Heur. for K = 1 to 8. The costs up to K = 4 and the two values for K = 13 and TD = 1 were used for the inference and are no independent evidence; the others are. For alpha = 0.5, which is not used here, the variant agrees with Fig. 1a up to K = 10 and gives one unpaid service more for K = 11 to 14; for K = 13 it gives the 5 paid and 8 unpaid services shown in Fig. 1c, so that the two figures of [0] do not agree with each other. [0] has no costs for PRICING = 1, but its strategies support detail (3): in the variant with SHARE = 0 every cheapest strategy pays for 9 of 20 services, as in Fig. 3b, and the strategy of Fig. 3c for 13 services costs 25, which is the least cost; with the trust before the payment in the difference the least cost would be 21. The combination of PRICING = 1 with the choice of sharing is ours and has no published counterpart. BUDGET is the least cost of K services: 9 for K = 7 (PRICING = 0) as in Fig. 2a, and 10, 14 and 18 for K = 4, 6 and 8 (PRICING = 1, computed here); 18 is also used for K = 9. For K = 4 and K = 7 the most reliable provider alone is the best choice for deal, which is then a binomial probability; for K = 6, 8 and 9 it is not. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Two sides with different memory effects: trust shared or withheld influences decisions many services later. The state space grows by a factor of about two to three per service, because the actual and the shared trust values of all providers are stored. The property cost has integer values, since a cancelled request can be repeated for free; the other properties have to weigh cheap against reliable providers.",
+	"original": {
+		"language": "PRISM-games"
+	},
+	"groups": [
+		"domain:protocol",
+		"language:prism-games"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "K",
+			"kind": "file",
+			"type": "positive integer",
+			"description": "Number of services the requester needs (1 to 20 in the paper)"
+		},
+		{
+			"name": "BUDGET",
+			"kind": "file",
+			"type": "positive integer",
+			"description": "Virtual currency that the requester wants to spend at most"
+		},
+		{
+			"name": "TD",
+			"kind": "file",
+			"type": "integer from 1 to 10",
+			"description": "Trust units lost by not paying for a service (1, 2 or a reset to 0 in the paper; 10 is the reset)"
+		},
+		{
+			"name": "PRICING",
+			"kind": "file",
+			"type": "0 or 1",
+			"description": "0: price by the provider's own trust; 1: plus the largest difference between the trust values of the providers"
+		}
+	],
+	"properties": [
+		{
+			"name": "unpaid",
+			"type": "exp-reward",
+			"description": "The minimal expected number of unpaid services, until the requester has made K accepted requests (including cancelled ones) or is no longer accepted by any provider, that the providers can guarantee.",
+			"coalition": [
+				"providers"
+			],
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "cost",
+			"type": "exp-reward",
+			"description": "The minimal expected total price at which the requester can obtain K services.",
+			"coalition": [
+				"requester"
+			],
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "effort",
+			"type": "exp-reward",
+			"description": "The minimal expected total price plus number of accepted requests with which the requester can obtain K services.",
+			"coalition": [
+				"requester"
+			],
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "deal",
+			"type": "prob-reach",
+			"description": "The maximal probability that the requester can guarantee of obtaining K services with at most K+2 accepted requests and a total price of at most BUDGET.",
+			"coalition": [
+				"requester"
+			],
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "type"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "trust-user-centric-game.4-10-1-1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"cost",
+				"deal",
+				"effort",
+				"unpaid"
+			],
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"trust-user-centric-game.prism",
+					"trust-user-centric-game.props"
+				]
+			},
+			"file-parameter-values": {
+				"K": 4,
+				"BUDGET": 10,
+				"TD": 1,
+				"PRICING": 1
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism trust-user-centric-game.prism --constants K=4,BUDGET=10,TD=1,PRICING=1 --exact --buildfull --exportbuild trust-user-centric-game.4-10-1-1.umb --compression xz",
+				"inputs": [
+					"trust-user-centric-game.prism",
+					"trust-user-centric-game.props"
+				],
+				"check": "storm --explicit-umb trust-user-centric-game.4-10-1-1.umb --exact",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 14361 states and 29841 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "trust-user-centric-game.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "trust-user-centric-game.6-14-1-1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"cost",
+				"deal",
+				"effort",
+				"unpaid"
+			],
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"trust-user-centric-game.prism",
+					"trust-user-centric-game.props"
+				]
+			},
+			"file-parameter-values": {
+				"K": 6,
+				"BUDGET": 14,
+				"TD": 1,
+				"PRICING": 1
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism trust-user-centric-game.prism --constants K=6,BUDGET=14,TD=1,PRICING=1 --exact --buildfull --exportbuild trust-user-centric-game.6-14-1-1.umb --compression xz",
+				"inputs": [
+					"trust-user-centric-game.prism",
+					"trust-user-centric-game.props"
+				],
+				"check": "storm --explicit-umb trust-user-centric-game.6-14-1-1.umb --exact",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 106478 states and 234893 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "trust-user-centric-game.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "trust-user-centric-game.7-9-1-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"cost",
+				"deal",
+				"effort",
+				"unpaid"
+			],
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"trust-user-centric-game.prism",
+					"trust-user-centric-game.props"
+				]
+			},
+			"file-parameter-values": {
+				"K": 7,
+				"BUDGET": 9,
+				"TD": 1,
+				"PRICING": 0
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism trust-user-centric-game.prism --constants K=7,BUDGET=9,TD=1,PRICING=0 --exact --buildfull --exportbuild trust-user-centric-game.7-9-1-0.umb --compression xz",
+				"inputs": [
+					"trust-user-centric-game.prism",
+					"trust-user-centric-game.props"
+				],
+				"check": "storm --explicit-umb trust-user-centric-game.7-9-1-0.umb --exact",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 203962 states and 455295 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "trust-user-centric-game.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "trust-user-centric-game.8-18-1-1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"cost",
+				"deal",
+				"effort",
+				"unpaid"
+			],
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"trust-user-centric-game.prism",
+					"trust-user-centric-game.props"
+				]
+			},
+			"file-parameter-values": {
+				"K": 8,
+				"BUDGET": 18,
+				"TD": 1,
+				"PRICING": 1
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism trust-user-centric-game.prism --constants K=8,BUDGET=18,TD=1,PRICING=1 --exact --buildfull --exportbuild trust-user-centric-game.8-18-1-1.umb --compression xz",
+				"inputs": [
+					"trust-user-centric-game.prism",
+					"trust-user-centric-game.props"
+				],
+				"check": "storm --explicit-umb trust-user-centric-game.8-18-1-1.umb --exact",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 554239 states and 1256138 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "trust-user-centric-game.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "trust-user-centric-game.9-18-1-1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"cost",
+				"deal",
+				"effort",
+				"unpaid"
+			],
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"trust-user-centric-game.prism",
+					"trust-user-centric-game.props"
+				]
+			},
+			"file-parameter-values": {
+				"K": 9,
+				"BUDGET": 18,
+				"TD": 1,
+				"PRICING": 1
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism trust-user-centric-game.prism --constants K=9,BUDGET=18,TD=1,PRICING=1 --exact --buildfull --exportbuild trust-user-centric-game.9-18-1-1.umb --compression xz",
+				"inputs": [
+					"trust-user-centric-game.prism",
+					"trust-user-centric-game.props"
+				],
+				"check": "storm --explicit-umb trust-user-centric-game.9-18-1-1.umb --exact",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 986232 states and 2250002 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "trust-user-centric-game.props",
+					"language": "prism"
+				}
+			]
+		}
+	],
+	"file-sizes": {
+		"trust-user-centric-game.4-10-1-1.umb": 37468,
+		"trust-user-centric-game.6-14-1-1.umb": 270720,
+		"trust-user-centric-game.7-9-1-0.umb": 496200,
+		"trust-user-centric-game.8-18-1-1.umb": 1443448,
+		"trust-user-centric-game.9-18-1-1.umb": 2603040,
+		"trust-user-centric-game.prism": 7560,
+		"trust-user-centric-game.props": 570
+	},
+	"instances": [
+		{
+			"id": "trust-user-centric-game.4-10-1-1",
+			"parameters": {
+				"K": 4,
+				"BUDGET": 10,
+				"TD": 1,
+				"PRICING": 1
+			},
+			"files": [
+				"trust-user-centric-game.4-10-1-1.umb"
+			]
+		},
+		{
+			"id": "trust-user-centric-game.6-14-1-1",
+			"parameters": {
+				"K": 6,
+				"BUDGET": 14,
+				"TD": 1,
+				"PRICING": 1
+			},
+			"files": [
+				"trust-user-centric-game.6-14-1-1.umb"
+			]
+		},
+		{
+			"id": "trust-user-centric-game.7-9-1-0",
+			"parameters": {
+				"K": 7,
+				"BUDGET": 9,
+				"TD": 1,
+				"PRICING": 0
+			},
+			"files": [
+				"trust-user-centric-game.7-9-1-0.umb"
+			]
+		},
+		{
+			"id": "trust-user-centric-game.8-18-1-1",
+			"parameters": {
+				"K": 8,
+				"BUDGET": 18,
+				"TD": 1,
+				"PRICING": 1
+			},
+			"files": [
+				"trust-user-centric-game.8-18-1-1.umb"
+			]
+		},
+		{
+			"id": "trust-user-centric-game.9-18-1-1",
+			"parameters": {
+				"K": 9,
+				"BUDGET": 18,
+				"TD": 1,
+				"PRICING": 1
+			},
+			"files": [
+				"trust-user-centric-game.9-18-1-1.umb"
+			]
+		}
+	]
+}

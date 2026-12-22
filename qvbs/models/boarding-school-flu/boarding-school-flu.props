@@ -1,0 +1,11 @@
+// Expected number of boys infected during the outbreak (besides the first case)
+"attack": R{"infections"}=? [ F "over" ];
+
+// Expected duration of the outbreak (days until no boy is exposed or infectious)
+"duration": R{"time"}=? [ F "over" ];
+
+// Probability that the outbreak dies out with at most 5 further infections
+"minor": P=? [ F ("over" & s>=S0-5) ];
+
+// Probability that at least BCAP boys are in bed at the same time within TBOUND days
+"overflow": P=? [ F<=TBOUND "bed_full" ];

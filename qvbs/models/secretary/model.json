@@ -1,0 +1,185 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "secretary",
+	"name": "Secretary Problem (Optimal Stopping on Relative Ranks)",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.5"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1214/ss/1177012493",
+	"description": "The secretary problem is the best-known problem of optimal stopping, surveyed by Ferguson [0]. `N´ candidates for a position are interviewed one by one in random order; after each interview the employer only learns the candidate's rank relative to the candidates seen so far and must irrevocably accept or reject the candidate. The model is an MDP whose decision states record the index of the current candidate and its relative rank; the relative rank of the next candidate is uniform and is drawn in a few auxiliary steps. Two objectives are classical: maximising the probability of accepting the best candidate, whose optimum tends to 1/e (Gilbert and Mosteller [1]), and minimising the expected absolute rank of the accepted candidate, whose optimum tends to 3.8695 (Chow, Moriguti, Robbins and Samuels [2]).",
+	"references": [
+		"https://doi.org/10.1080/01621459.1966.10502008",
+		"https://doi.org/10.1007/bf02759948"
+	],
+	"notes": "New model written from the problem statements in [0, 1, 2]; no existing model code was used. Cross-check: for N = 10, 30, 100 and 1000 the maximal probability of accepting the best candidate equals the closed form of the optimal threshold rule [1], max_r (r-1)/N * sum_{i=r..N} 1/(i-1) (0.398690, 0.378651, 0.371043, 0.368196); the minimal expected rank increases towards the limit 3.8695 of [2] (3.6032 for N = 100, 3.8324 for N = 1000). AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Simple structure with a known optimum, useful to check exactness; the number of states grows quadratically in N and the exact values have large numerators and denominators.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"challenge:numerical-precision",
+		"domain:scheduling",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "open",
+			"type": "integer >= 2",
+			"description": "Number of candidates"
+		}
+	],
+	"properties": [
+		{
+			"name": "p_best",
+			"type": "prob-reach",
+			"description": "The maximal probability of accepting the best of all candidates.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "exp_rank",
+			"type": "exp-reward",
+			"description": "The minimal expected absolute rank (1 = best) of the accepted candidate.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "secretary.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"p_best",
+				"exp_rank"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"secretary.prism",
+					"secretary.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism secretary.prism --prop secretary.props --tojani secretary.jani",
+				"inputs": [
+					"secretary.prism",
+					"secretary.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			}
+		}
+	],
+	"file-sizes": {
+		"secretary.jani": 18598,
+		"secretary.prism": 2530,
+		"secretary.props": 188
+	},
+	"instances": [
+		{
+			"id": "secretary.10",
+			"parameters": {
+				"N": 10
+			},
+			"files": [
+				"secretary.jani"
+			]
+		},
+		{
+			"id": "secretary.30",
+			"parameters": {
+				"N": 30
+			},
+			"files": [
+				"secretary.jani"
+			]
+		},
+		{
+			"id": "secretary.100",
+			"parameters": {
+				"N": 100
+			},
+			"files": [
+				"secretary.jani"
+			]
+		},
+		{
+			"id": "secretary.300",
+			"parameters": {
+				"N": 300
+			},
+			"files": [
+				"secretary.jani"
+			]
+		},
+		{
+			"id": "secretary.1000",
+			"parameters": {
+				"N": 1000
+			},
+			"files": [
+				"secretary.jani"
+			]
+		},
+		{
+			"id": "secretary.3000",
+			"parameters": {
+				"N": 3000
+			},
+			"files": [
+				"secretary.jani"
+			]
+		},
+		{
+			"id": "secretary.10000",
+			"parameters": {
+				"N": 10000
+			},
+			"files": [
+				"secretary.jani"
+			]
+		}
+	]
+}

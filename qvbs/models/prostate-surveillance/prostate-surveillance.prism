@@ -1,0 +1,97 @@
+// Biopsy decisions in the active surveillance of prostate cancer (POMDP)
+//
+// [0] W. Li, B. T. Denton, T. M. Morgan: Optimizing active surveillance for prostate cancer using partially observable
+//     Markov decision processes. European Journal of Operational Research 305(1), 2023. doi:10.1016/j.ejor.2022.05.043
+// A patient with low-risk cancer is not treated but watched. The cancer may be, or silently become, high-risk. Every year
+// it is decided whether to take a biopsy, and the level of a blood marker (PSA) is measured. A biopsy that finds high-risk
+// cancer ends the surveillance; it may also miss it. Biopsies are a burden, undetected high-risk cancer is dangerous.
+//
+// Modelling decisions:
+// - Order of events in a year as in [0] Sect. 3: decision, observations (PSA, biopsy result), then progression of the cancer.
+// - The surveillance ends in an observable state that shows the outcome, so that nothing hidden is revealed earlier.
+// - Our additions to [0]: the limited number of biopsies (BUDGET), the counter of undetected years with its limit (LIMIT),
+//   and a patient for whom it is unknown which of the four parameter sets of [0] applies (CENTRE=0).
+//
+// Written for the Quantitative Verification Benchmark Set by Claude Opus 5.6, from the descriptions in the
+// publications above; no code of other models was used.
+
+pomdp
+
+observables t, psa, left, outcome endobservables
+
+const int YEARS;  // number of yearly decisions; [0] Sect. 3 and 6.5: from age 50 to age 75, that is 25
+const int BUDGET; // largest number of biopsies; our addition (BUDGET=YEARS: no restriction, as in [0])
+const int LIMIT;  // years that a high-risk cancer may stay undetected without counting as late; our addition
+const int CENTRE; // parameter set: 1 Johns Hopkins, 2 San Francisco, 3 Toronto, 4 PRIAS; 0: one of them, unknown which (our addition)
+
+const double THETA = 0.5; // weight of a year of undetected high-risk cancer; [0] Sect. 6.2
+const double ETA = 1-THETA; // weight of a biopsy; [0] Sect. 3 (the weights add up to 1)
+
+// parameters of the centre c; [0] Table 2
+formula misclassified = c=1 ? 0.0583 : c=2 ? 0.0809 : c=3 ? 0.0774 : 0.0653; // high-risk already at diagnosis
+formula progress = c=1 ? 0.0691 : c=2 ? 0.1217 : c=3 ? 0.1016 : 0.0841; // low-risk becomes high-risk, per year
+formula sens = c=1 ? 0.7184 : c=2 ? 0.7431 : c=3 ? 0.7949 : 0.7614; // a biopsy finds a high-risk cancer (it never finds one that is not there)
+
+// PSA level: probability of at most 4 ng/mL (q1) and of 4 to 10 ng/mL (q2), given the current risk; [0] Table 3
+formula q1 = risk=0 ? (c=1 ? 0.3552 : c=2 ? 0.0768 : c=3 ? 0.4573 : 0.1361)
+                    : (c=1 ? 0.2868 : c=2 ? 0.0678 : c=3 ? 0.3312 : 0.1094);
+formula q2 = risk=0 ? (c=1 ? 0.4311 : c=2 ? 0.5680 : c=3 ? 0.3422 : 0.5357)
+                    : (c=1 ? 0.4706 : c=2 ? 0.5736 : c=3 ? 0.2368 : 0.5501);
+formula q3 = 1-q1-q2; // more than 10 ng/mL
+
+formula watching = t>=0 & t<YEARS & outcome=0; // under surveillance, a decision is due
+formula older = min(risk+1, LIMIT+2); // risk after one more undetected year
+
+module patient
+	t : [-1..YEARS] init -1; // decisions taken so far (-1: before the diagnosis)
+	left : [0..BUDGET] init BUDGET; // biopsies that may still be taken
+	psa : [0..3] init 0; // PSA level measured after the last decision: 1 low, 2 medium, 3 high (0: none yet)
+	outcome : [0..4] init 0; // 0 under surveillance; ended: 1 cancer stayed low-risk, 2 high-risk cancer found in time,
+	                         // 3 high-risk cancer undetected for more than LIMIT years, 4 high-risk cancer not found, but not yet late
+	c : [0..4] init CENTRE; // hidden: centre whose parameters apply (0: not drawn yet, or no longer needed)
+	risk : [0..LIMIT+2] init 0; // hidden: 0 low-risk cancer; k>0 high-risk cancer undetected at k-1 decisions (LIMIT+2: at more than LIMIT)
+
+	// if the centre is unknown, draw it; all four are equally likely (our assumption)
+	[enrol] t=-1 & c=0 -> 1/4 : (c'=1) + 1/4 : (c'=2) + 1/4 : (c'=3) + 1/4 : (c'=4);
+	// the diagnosis says low-risk cancer, but may be wrong
+	[enrol] t=-1 & c>0 -> misclassified : (t'=0) & (risk'=1) + 1-misclassified : (t'=0);
+
+	// no biopsy: only the PSA level is seen; a low-risk cancer may progress afterwards
+	[defer] watching & risk=0 ->
+		  q1*(1-progress) : (t'=t+1) & (psa'=1) + q2*(1-progress) : (t'=t+1) & (psa'=2) + q3*(1-progress) : (t'=t+1) & (psa'=3)
+		+ q1*progress : (t'=t+1) & (psa'=1) & (risk'=1) + q2*progress : (t'=t+1) & (psa'=2) & (risk'=1) + q3*progress : (t'=t+1) & (psa'=3) & (risk'=1);
+	[defer] watching & risk>0 ->
+		  q1 : (t'=t+1) & (psa'=1) & (risk'=older) + q2 : (t'=t+1) & (psa'=2) & (risk'=older) + q3 : (t'=t+1) & (psa'=3) & (risk'=older);
+
+	// biopsy: finds a high-risk cancer with probability sens, which ends the surveillance
+	[biopsy] watching & left>0 & risk=0 ->
+		  q1*(1-progress) : (t'=t+1) & (left'=left-1) & (psa'=1) + q2*(1-progress) : (t'=t+1) & (left'=left-1) & (psa'=2)
+		+ q3*(1-progress) : (t'=t+1) & (left'=left-1) & (psa'=3) + q1*progress : (t'=t+1) & (left'=left-1) & (psa'=1) & (risk'=1)
+		+ q2*progress : (t'=t+1) & (left'=left-1) & (psa'=2) & (risk'=1) + q3*progress : (t'=t+1) & (left'=left-1) & (psa'=3) & (risk'=1);
+	[biopsy] watching & left>0 & risk>0 ->
+		  sens : (outcome'=risk<=LIMIT+1?2:3) & (t'=YEARS) & (left'=0) & (psa'=0) & (c'=0) & (risk'=0)
+		+ (1-sens)*q1 : (t'=t+1) & (left'=left-1) & (psa'=1) & (risk'=older)
+		+ (1-sens)*q2 : (t'=t+1) & (left'=left-1) & (psa'=2) & (risk'=older)
+		+ (1-sens)*q3 : (t'=t+1) & (left'=left-1) & (psa'=3) & (risk'=older);
+
+	// age limit reached: the outcome becomes known
+	[stop] t=YEARS & outcome=0 -> (outcome'=risk=0?1:risk=LIMIT+2?3:4) & (left'=0) & (psa'=0) & (c'=0) & (risk'=0);
+	[over] outcome>0 -> true;
+endmodule
+
+// years in which a high-risk cancer stays undetected, weighted with THETA, plus biopsies, weighted with ETA; [0] Sect. 3
+rewards "cost"
+	[defer] risk>0 : THETA;
+	[biopsy] risk=0 : ETA;
+	[biopsy] risk>0 : ETA+(1-sens)*THETA;
+endrewards
+
+// years in which a high-risk cancer stays undetected
+rewards "undetected"
+	[defer] risk>0 : 1;
+	[biopsy] risk>0 : 1-sens;
+endrewards
+
+label "ended" = outcome>0;
+label "found_in_time" = outcome=2;
+label "too_late" = outcome=3;

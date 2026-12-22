@@ -1,0 +1,241 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "checkpointing",
+	"name": "Checkpointing a Long Computation under Random Failures",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.5"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1016/j.future.2004.11.016",
+	"description": "Long computations on supercomputers are interrupted by failures (20 to 1000 per year, depending on the system, i.e. a mean time between failures of about 9 hours to 18 days [2]) and are protected by checkpoints: after a failure the computation restarts from the last checkpoint and the work done since is lost. Writing a checkpoint costs time, so checkpoints should be neither too frequent nor too rare; Young [1] and Daly [0] derived approximations of the optimal interval between periodic checkpoints. In this MDP the scheduler decides after every tick of computation whether to write a checkpoint, so that non-periodic strategies are possible (for instance no checkpoint shortly before the end). Time is discrete with ticks of 5 minutes; in every tick a failure happens with probability 1/`MTBF´, also while writing a checkpoint (which then is lost) or restarting. A job needs `WORK´ ticks of computation (from one day to 90 days in the instances), a checkpoint takes `D´ ticks and a restart `RESTART´ ticks. The properties ask for the minimal expected completion time and for the maximal probability to complete the job within `TB´ ticks.",
+	"references": [
+		"https://doi.org/10.1145/361147.361115",
+		"https://doi.org/10.1109/tdsc.2009.4"
+	],
+	"notes": "New model written from the problem descriptions in [0, 1]; no existing model code was used. The parameter values are our assumptions: MTBF 8 hours (near the worst system of [2]) or 4 hours (outside the range reported there), checkpoints of 5 or 10 minutes, restarts of 10 or 20 minutes, jobs of 1 to 90 days. Failures are memoryless here, a simplification: [2] reports Weibull-distributed times between failures with decreasing hazard rate. Cross-check (computed separately): for WORK = 288, D = 1, RESTART = 2, MTBF = 96 the best periodic strategy checkpoints every 12 ticks with expected completion time 341.93, close to the continuous-time approximations of Daly (13.2 ticks) and Young (13.9 ticks); the optimal strategy of the MDP is slightly better, 341.71. The number of states grows with WORK^2 (about 4*10^6 for a week, 7*10^8 for 90 days by extrapolation). AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "State space quadratic in the length of the job; reward-bounded reachability with large bounds.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"challenge:reward-bounded",
+		"domain:dependability",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "WORK",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Work of the job (ticks of 5 minutes)"
+		},
+		{
+			"name": "D",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Duration of a checkpoint (ticks)"
+		},
+		{
+			"name": "RESTART",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Duration of a restart (ticks)"
+		},
+		{
+			"name": "MTBF",
+			"kind": "open",
+			"type": "integer >= 2",
+			"description": "Mean time between failures (ticks)"
+		},
+		{
+			"name": "TB",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Deadline (ticks) of the property deadline"
+		}
+	],
+	"properties": [
+		{
+			"name": "time",
+			"type": "exp-reward",
+			"description": "The minimal expected completion time (ticks).",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "deadline",
+			"type": "prob-reach-reward-bounded",
+			"description": "The maximal probability to complete the job within TB ticks.",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"reward"
+				],
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "checkpointing.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"time",
+				"deadline"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"checkpointing.prism",
+					"checkpointing.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism checkpointing.prism --prop checkpointing.props --tojani checkpointing.jani",
+				"inputs": [
+					"checkpointing.prism",
+					"checkpointing.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			}
+		}
+	],
+	"file-sizes": {
+		"checkpointing.jani": 22409,
+		"checkpointing.prism": 3000,
+		"checkpointing.props": 186
+	},
+	"instances": [
+		{
+			"id": "checkpointing.288-1-2-96-360",
+			"parameters": {
+				"WORK": 288,
+				"D": 1,
+				"RESTART": 2,
+				"MTBF": 96,
+				"TB": 360
+			},
+			"files": [
+				"checkpointing.jani"
+			]
+		},
+		{
+			"id": "checkpointing.288-2-4-48-360",
+			"parameters": {
+				"WORK": 288,
+				"D": 2,
+				"RESTART": 4,
+				"MTBF": 48,
+				"TB": 360
+			},
+			"files": [
+				"checkpointing.jani"
+			]
+		},
+		{
+			"id": "checkpointing.1008-1-2-96-1150",
+			"parameters": {
+				"WORK": 1008,
+				"D": 1,
+				"RESTART": 2,
+				"MTBF": 96,
+				"TB": 1150
+			},
+			"files": [
+				"checkpointing.jani"
+			]
+		},
+		{
+			"id": "checkpointing.2016-1-2-96-2300",
+			"parameters": {
+				"WORK": 2016,
+				"D": 1,
+				"RESTART": 2,
+				"MTBF": 96,
+				"TB": 2300
+			},
+			"files": [
+				"checkpointing.jani"
+			]
+		},
+		{
+			"id": "checkpointing.4032-1-2-96-4850",
+			"parameters": {
+				"WORK": 4032,
+				"D": 1,
+				"RESTART": 2,
+				"MTBF": 96,
+				"TB": 4850
+			},
+			"files": [
+				"checkpointing.jani"
+			]
+		},
+		{
+			"id": "checkpointing.8640-1-2-96-10300",
+			"parameters": {
+				"WORK": 8640,
+				"D": 1,
+				"RESTART": 2,
+				"MTBF": 96,
+				"TB": 10300
+			},
+			"files": [
+				"checkpointing.jani"
+			]
+		},
+		{
+			"id": "checkpointing.25920-1-2-96-30900",
+			"parameters": {
+				"WORK": 25920,
+				"D": 1,
+				"RESTART": 2,
+				"MTBF": 96,
+				"TB": 30900
+			},
+			"files": [
+				"checkpointing.jani"
+			]
+		}
+	]
+}

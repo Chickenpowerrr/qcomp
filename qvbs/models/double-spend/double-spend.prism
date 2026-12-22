@@ -1,0 +1,69 @@
+// Double-spending attack against a merchant who waits for confirmations, as a parametric discrete-time Markov chain.
+// Source: M. Rosenfeld, Analysis of hashrate-based double-spending, arXiv:1402.2009, 2014: Sect. 3 (catch-up race),
+// Sect. 4 (waiting for n confirmations) and Sect. 6 (economics, the attacker gives up).
+//
+// The attacker pays a merchant, secretly mines a branch of the blockchain without that payment (one block is mined in
+// advance), and publishes it if it is longer than the public branch after the merchant has seen n confirmations and
+// delivered. Every new block is the attacker's with probability q (his share of the hash rate) and honest otherwise.
+//
+// Modelling decisions:
+// - A step is one new block. h and a are the blocks of the honest and of the secret branch since the fork.
+// - The attack succeeds as soon as the merchant has n confirmations (h >= n) and the secret branch is longer (a > h) [paper].
+// - The attacker gives up when the secret branch holds maxA blocks and is not longer than the public one [paper Sect. 6:
+//   after 20 blocks without successfully catching up] or is D blocks behind [our assumption; it also makes the state space
+//   finite]. Unlike Sect. 6, where the effect on the success probability is neglected, giving up ends the attack here.
+// - Once the secret branch holds maxA blocks and is ahead, the attacker stops mining and waits for the remaining
+//   confirmations, so that only honest blocks are found [our assumption].
+// - Economics [paper Sect. 6]: the attacker buys goods of value v from each of k merchants and keeps them in any case
+//   (alpha = 1); if the attack fails, he pays the k merchants and loses the block reward of every block he has mined.
+//
+// Written for the Quantitative Verification Benchmark Set by Claude Sonnet 5.6, from the descriptions in the
+// publications above; no code of other models was used.
+
+dtmc
+
+const int n; // number of confirmations the merchant waits for
+const int maxA; // with this many blocks the attacker gives up unless ahead, and stops mining, maxA > n [paper Sect. 6 uses 20]
+const int D; // the attacker gives up when the secret branch is this many blocks behind, D > n [our assumption]
+
+const double q; // symbolic: share of the attacker in the total hash rate, 0 < q < 1
+
+const double v; // value of the goods bought from one merchant, in BTC (used in the reward "loss" and in the properties)
+const int K = 5; // number of merchants attacked at once [paper Sect. 6]
+const int SUBSIDY = 25; // block reward in BTC [paper Sect. 6]
+
+const double Bblocks; // bound on the expected number of blocks, only used in the properties [our assumption]
+
+// the attack has succeeded: the merchant has delivered and the secret branch is longer than the public one
+formula success = h>=n & a>h;
+// the attacker gives up: maxA blocks without being ahead, or too far behind
+formula abandon = !success & ((a>=maxA & a<=h) | h-a>=D);
+
+module race
+	h : [0..maxA+D] init 0; // blocks of the public (honest) branch since the fork
+	a : [0..maxA] init 1; // blocks of the secret branch; one block is mined in advance [paper Sect. 4]
+	over : bool init false; // the attack has ended
+	won : bool init false; // ... successfully
+
+	// the next block is found by the attacker or by the honest miners
+	[block] !over & !success & !abandon & a<maxA -> q : (a'=a+1) + 1-q : (h'=h+1);
+	// the secret branch is long enough (maxA > n): the attacker only waits for the remaining confirmations
+	[block] !over & !success & !abandon & a=maxA -> (h'=h+1);
+	// the attack ends
+	[finish] !over & (success | abandon) -> (over'=true) & (won'=success) & (h'=0) & (a'=0);
+
+	[] over -> true;
+endmodule
+
+rewards "blocks"
+	// number of blocks found until the attack is over
+	[block] true : 1;
+endrewards
+
+rewards "loss"
+	// what a failed attacker loses: the payments to the k merchants and the rewards of the blocks of the secret branch
+	[finish] !success : K*v + SUBSIDY*a;
+endrewards
+
+label "success" = over & won;
+label "over" = over;

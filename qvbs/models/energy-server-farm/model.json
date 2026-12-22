@@ -1,0 +1,263 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "energy-server-farm",
+	"name": "Optimal Control of an Energy-Aware Server Farm",
+	"formalism": "ma",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1109/ITC.2015.19",
+	"description": "Servers that are switched off when there is little work save energy, but need a setup time (at full power) before they can serve again. Maccio and Down [0] study when a controller should switch servers on and off. `N´ servers share one queue; each is off, in setup, idle or busy. Jobs arrive with rate `N´ and are served with rate 2 per server; a setup takes on average 1/`GAMMA´ time units, switching off is immediate. After every arrival, departure and completed setup the controller switches any number of servers on or off; if `INTERRUPT´ is true, it can also switch off servers in setup. The cost per time unit is the number of jobs in the system plus 15 times the power, where a server needs power 1 when busy or in setup, 0.8 when idle and 0 when off; these values are based on [1], where the same authors solve the single-server case. The queue is truncated at `B´ jobs. The system starts with a backlog of `START´ jobs and all servers off. The properties ask for the minimal long-run average cost, the minimal expected cost until the backlog is cleared, the maximal probability of clearing it before the system is full, and the minimal probability that the system becomes full within 2 time units. In contrast to the CTMC model server-farm-setup, which evaluates given switching policies, the policy is not fixed here but is what has to be optimised.",
+	"references": [
+		"https://doi.org/10.1109/MASCOTS.2013.11"
+	],
+	"notes": "New model written from the prose and equations of [0, 1]; no existing model code was used. From [0]: server modes, events, actions, interruptible variant, order of the powers. From [1]: arrival rate 1, service rate 2, the setup rates, idle power 0.8 and weight 15 (Sect. V, Figs. 2 and 3, for one stream of jobs routed to two separate servers; there also setup power 0.8, but [0] requires more than idle, hence 1 here). Our assumptions: N, B, START, the time bound and an arrival rate of N. START lies near B minus the growth of the backlog in the fluid limit while the servers are being set up (1.53 N jobs for GAMMA = 0.2, 0.31 N for GAMMA = 1), so that the two probabilities stay away from 0 and 1: full_in_2 is 0.402 for N = 20 and 0.744 for N = 50. The number of servers to switch is chosen one by one through immediate actions; within one decision servers are switched either on or off, not both, which by Theorem 1 of [0] loses nothing for the average cost. An arrival to a full queue is lost but triggers a decision. The effect of B: with all servers off the queue stays full at cost B per time unit, so B must exceed the average cost with servers (about 9 to 10 per server; 12 for N = 1); with the B used here, doubling B changes average_cost by less than 10^-6 (relative; N = 1, 5 and 10). clear_cost does depend on B, because START is close to B and lost jobs cost nothing: without truncation it is 6649 instead of 6561 for the first instance, and 2575 instead of 2343 for the second one with B = 120. Cross-checks (Storm; restricted variants are not included): (1) for N = 1 and GAMMA = 1 the minimal average cost is 12.125, exactly the closed form of [1], Eqs. (8) and (10), for switching off when idle (alpha to infinity) and on when k = 3 jobs are waiting, which is the best k (k = 2: 12.333, k = 4: 12.2; never switching off: 14.5). (2) Theorem 6 of [0] is confirmed for N = 5 and 10 and GAMMA = 0.2 and 1: with interruptible setups, always switching on all servers or none (bulk setup) costs nothing extra, whereas without interruption it increases the cost (e.g. 48.765 versus 47.534 for N = 5, GAMMA = 1). (3) Theorem 5 of [0] (it is suboptimal to switch off a server while there are at least as many jobs as servers on) does not hold in this model, although the model meets its assumptions except for the truncation at B. Without interruption, forbidding such switch-offs increases the minimal average cost slightly: for GAMMA = 1 from 30.0390 to 30.0488 (N = 3), from 47.5339 to 47.5428 (N = 5) and from 90.5588 to 90.5699 (N = 10); the largest increase found was 0.063% (N = 3, GAMMA = 0.5). No increase was found for N = 1 and 2, for N = 3 with GAMMA = 3, and for N = 5 with idle power 0.3 or 0.01. These differences are far larger than the numerical error (about 10^-6, relative) and do not depend on B. For N = 3, GAMMA = 1, B = 60, one fixed policy that switches off the third server at 3 jobs, evaluated as a CTMC, costs 30.03901 according to PRISM and to Storm with exact arithmetic. A reason why this is possible: the mean number of busy servers equals the load N/2 under every stable policy, so that the average cost is, up to a constant, jobs + 12 servers on + 15 servers in setup; switching off a busy server thus saves as much as switching off an idle one, if servers that stay on do its work in time in which they would otherwise be idle. We have not examined how this relates to the proof in [0]; a difference between our reading of the model and [0] cannot be excluded. average_cost is a long-run average, which only Storm supports here. The number of states is roughly 2 B N^2; the instance with N = 200 (estimated 1.6*10^8 states) was not built here, and no property was checked for N = 100 (2.0*10^7 states). AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Markov automaton with a decision after every event and chains of up to N+1 immediate decisions; rates range from GAMMA to about 3N, the long-run average cost converges slowly, and the optimal thresholds depend on the number of servers in setup.",
+	"original": {
+		"language": "PRISM-MA"
+	},
+	"groups": [
+		"challenge:long-run-averages",
+		"domain:performance",
+		"language:prism-ma"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Number of servers"
+		},
+		{
+			"name": "B",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Maximal number of jobs in the system"
+		},
+		{
+			"name": "START",
+			"kind": "open",
+			"type": "integer between 1 and B-1",
+			"description": "Initial number of jobs"
+		},
+		{
+			"name": "GAMMA",
+			"kind": "open",
+			"type": "positive real",
+			"description": "Setup rate (1/mean setup time)"
+		},
+		{
+			"name": "INTERRUPT",
+			"kind": "open",
+			"type": "boolean",
+			"description": "Servers in setup can be switched off"
+		}
+	],
+	"properties": [
+		{
+			"name": "average_cost",
+			"type": "steady-state-reward",
+			"description": "The minimal long-run average cost: number of jobs in the system plus 15 times the power.",
+			"shape": {
+				"measure": "long-run",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "clear_cost",
+			"type": "exp-reward",
+			"description": "The minimal expected cost until the system is empty for the first time, starting with `START´ jobs and all servers off.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "clear_before_full",
+			"type": "prob-reach",
+			"description": "The maximal probability that the system becomes empty before it becomes full.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "full_in_2",
+			"type": "prob-reach-time-bounded",
+			"description": "The minimal probability that the system becomes full within 2 time units.",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "energy-server-farm.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"average_cost",
+				"clear_cost",
+				"clear_before_full",
+				"full_in_2"
+			],
+			"original": {
+				"language": "PRISM-MA",
+				"files": [
+					"energy-server-farm.prism",
+					"energy-server-farm.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism energy-server-farm.prism --prop energy-server-farm.props --tojani energy-server-farm.jani",
+				"inputs": [
+					"energy-server-farm.prism",
+					"energy-server-farm.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			}
+		}
+	],
+	"file-sizes": {
+		"energy-server-farm.jani": 26282,
+		"energy-server-farm.prism": 3544,
+		"energy-server-farm.props": 508
+	},
+	"instances": [
+		{
+			"id": "energy-server-farm.1-100-98-1-false",
+			"parameters": {
+				"N": 1,
+				"B": 100,
+				"START": 98,
+				"GAMMA": 1,
+				"INTERRUPT": false
+			},
+			"files": [
+				"energy-server-farm.jani"
+			]
+		},
+		{
+			"id": "energy-server-farm.5-60-52-0.2-false",
+			"parameters": {
+				"N": 5,
+				"B": 60,
+				"START": 52,
+				"GAMMA": 0.2,
+				"INTERRUPT": false
+			},
+			"files": [
+				"energy-server-farm.jani"
+			]
+		},
+		{
+			"id": "energy-server-farm.10-100-96-1-true",
+			"parameters": {
+				"N": 10,
+				"B": 100,
+				"START": 96,
+				"GAMMA": 1,
+				"INTERRUPT": true
+			},
+			"files": [
+				"energy-server-farm.jani"
+			]
+		},
+		{
+			"id": "energy-server-farm.20-200-170-0.2-false",
+			"parameters": {
+				"N": 20,
+				"B": 200,
+				"START": 170,
+				"GAMMA": 0.2,
+				"INTERRUPT": false
+			},
+			"files": [
+				"energy-server-farm.jani"
+			]
+		},
+		{
+			"id": "energy-server-farm.50-500-484-1-true",
+			"parameters": {
+				"N": 50,
+				"B": 500,
+				"START": 484,
+				"GAMMA": 1,
+				"INTERRUPT": true
+			},
+			"files": [
+				"energy-server-farm.jani"
+			]
+		},
+		{
+			"id": "energy-server-farm.100-1000-860-0.2-false",
+			"parameters": {
+				"N": 100,
+				"B": 1000,
+				"START": 860,
+				"GAMMA": 0.2,
+				"INTERRUPT": false
+			},
+			"files": [
+				"energy-server-farm.jani"
+			]
+		},
+		{
+			"id": "energy-server-farm.200-2000-1710-0.2-false",
+			"parameters": {
+				"N": 200,
+				"B": 2000,
+				"START": 1710,
+				"GAMMA": 0.2,
+				"INTERRUPT": false
+			},
+			"files": [
+				"energy-server-farm.jani"
+			]
+		}
+	]
+}

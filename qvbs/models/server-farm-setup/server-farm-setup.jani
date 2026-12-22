@@ -1,0 +1,650 @@
+{
+    "actions": [],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "jobs <- (jobs + 1)",
+                                    "ref": "jobs",
+                                    "value": {
+                                        "left": "jobs",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(((1/2 * K) * 1) / ((1/2 * K) * 1))",
+                                "exp": {
+                                    "left": {
+                                        "left": {
+                                            "left": 0.5,
+                                            "op": "*",
+                                            "right": "K"
+                                        },
+                                        "op": "*",
+                                        "right": 1
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "left": 0.5,
+                                            "op": "*",
+                                            "right": "K"
+                                        },
+                                        "op": "*",
+                                        "right": 1
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(jobs < CAPACITY)",
+                        "exp": {
+                            "left": "jobs",
+                            "op": "<",
+                            "right": "CAPACITY"
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "((1/2 * K) * 1)",
+                        "exp": {
+                            "left": {
+                                "left": 0.5,
+                                "op": "*",
+                                "right": "K"
+                            },
+                            "op": "*",
+                            "right": 1
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "servers <- (min((servers + 1), K))",
+                                    "ref": "servers",
+                                    "value": {
+                                        "left": {
+                                            "left": "servers",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": "K"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((ALPHA * setups) / (ALPHA * setups))",
+                                "exp": {
+                                    "left": {
+                                        "left": "ALPHA",
+                                        "op": "*",
+                                        "right": {
+                                            "args": [],
+                                            "function": "setups",
+                                            "op": "call"
+                                        }
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": "ALPHA",
+                                        "op": "*",
+                                        "right": {
+                                            "args": [],
+                                            "function": "setups",
+                                            "op": "call"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(setups > 0)",
+                        "exp": {
+                            "left": {
+                                "args": [],
+                                "function": "setups",
+                                "op": "call"
+                            },
+                            "op": ">",
+                            "right": 0
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(ALPHA * setups)",
+                        "exp": {
+                            "left": "ALPHA",
+                            "op": "*",
+                            "right": {
+                                "args": [],
+                                "function": "setups",
+                                "op": "call"
+                            }
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "jobs <- (jobs - 1)",
+                                    "ref": "jobs",
+                                    "value": {
+                                        "left": "jobs",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 * busy) / (1 * busy))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "*",
+                                        "right": {
+                                            "args": [],
+                                            "function": "busy",
+                                            "op": "call"
+                                        }
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "*",
+                                        "right": {
+                                            "args": [],
+                                            "function": "busy",
+                                            "op": "call"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((busy > 0) & ((jobs > servers) | (servers <= THRESHOLD)))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "args": [],
+                                    "function": "busy",
+                                    "op": "call"
+                                },
+                                "op": ">",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "left": "jobs",
+                                    "op": ">",
+                                    "right": "servers"
+                                },
+                                "op": "∨",
+                                "right": {
+                                    "left": "servers",
+                                    "op": "≤",
+                                    "right": "THRESHOLD"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(1 * busy)",
+                        "exp": {
+                            "left": 1,
+                            "op": "*",
+                            "right": {
+                                "args": [],
+                                "function": "busy",
+                                "op": "call"
+                            }
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "servers <- (max((servers - 1), 0))",
+                                    "ref": "servers",
+                                    "value": {
+                                        "left": {
+                                            "left": "servers",
+                                            "op": "-",
+                                            "right": 1
+                                        },
+                                        "op": "max",
+                                        "right": 0
+                                    }
+                                },
+                                {
+                                    "comment": "jobs <- (jobs - 1)",
+                                    "ref": "jobs",
+                                    "value": {
+                                        "left": "jobs",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 * busy) / (1 * busy))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "*",
+                                        "right": {
+                                            "args": [],
+                                            "function": "busy",
+                                            "op": "call"
+                                        }
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "*",
+                                        "right": {
+                                            "args": [],
+                                            "function": "busy",
+                                            "op": "call"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((busy > 0) & (jobs <= servers)) & (servers > THRESHOLD))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": {
+                                        "args": [],
+                                        "function": "busy",
+                                        "op": "call"
+                                    },
+                                    "op": ">",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "jobs",
+                                    "op": "≤",
+                                    "right": "servers"
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "servers",
+                                "op": ">",
+                                "right": "THRESHOLD"
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(1 * busy)",
+                        "exp": {
+                            "left": 1,
+                            "op": "*",
+                            "right": {
+                                "args": [],
+                                "function": "busy",
+                                "op": "call"
+                            }
+                        }
+                    }
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l",
+                    "transient-values": [
+                        {
+                            "comment": "backlog <- (jobs >= BACKLOG)",
+                            "ref": "backlog",
+                            "value": {
+                                "left": "jobs",
+                                "op": "≥",
+                                "right": "BACKLOG"
+                            }
+                        },
+                        {
+                            "comment": "rewardmodel_jobs <- jobs",
+                            "ref": "rewardmodel_jobs",
+                            "value": "jobs"
+                        },
+                        {
+                            "comment": "rewardmodel_power <- power",
+                            "ref": "rewardmodel_power",
+                            "value": {
+                                "args": [],
+                                "function": "power",
+                                "op": "call"
+                            }
+                        }
+                    ]
+                }
+            ],
+            "name": "farm",
+            "variables": []
+        }
+    ],
+    "constants": [
+        {
+            "name": "K",
+            "type": "int"
+        },
+        {
+            "name": "CAPACITY",
+            "type": "int"
+        },
+        {
+            "name": "THRESHOLD",
+            "type": "int"
+        },
+        {
+            "name": "STAG",
+            "type": "bool"
+        },
+        {
+            "name": "ALPHA",
+            "type": "real"
+        },
+        {
+            "name": "MU",
+            "type": "real",
+            "value": 1
+        },
+        {
+            "name": "LOAD",
+            "type": "real",
+            "value": 0.5
+        },
+        {
+            "name": "LAMBDA",
+            "type": "real",
+            "value": {
+                "left": {
+                    "left": 0.5,
+                    "op": "*",
+                    "right": "K"
+                },
+                "op": "*",
+                "right": 1
+            }
+        },
+        {
+            "name": "P_ON",
+            "type": "real",
+            "value": 240
+        },
+        {
+            "name": "P_IDLE",
+            "type": "real",
+            "value": 150
+        },
+        {
+            "name": "BACKLOG",
+            "type": "int"
+        },
+        {
+            "name": "T",
+            "type": "real"
+        }
+    ],
+    "features": [
+        "derived-operators",
+        "functions"
+    ],
+    "functions": [
+        {
+            "body": {
+                "left": {
+                    "left": 240,
+                    "op": "*",
+                    "right": {
+                        "left": {
+                            "args": [],
+                            "function": "busy",
+                            "op": "call"
+                        },
+                        "op": "+",
+                        "right": {
+                            "args": [],
+                            "function": "setups",
+                            "op": "call"
+                        }
+                    }
+                },
+                "op": "+",
+                "right": {
+                    "left": 150,
+                    "op": "*",
+                    "right": {
+                        "left": "servers",
+                        "op": "-",
+                        "right": {
+                            "args": [],
+                            "function": "busy",
+                            "op": "call"
+                        }
+                    }
+                }
+            },
+            "name": "power",
+            "parameters": [],
+            "type": "real"
+        },
+        {
+            "body": {
+                "else": {
+                    "left": 0,
+                    "op": "max",
+                    "right": {
+                        "left": {
+                            "left": "jobs",
+                            "op": "-",
+                            "right": "servers"
+                        },
+                        "op": "min",
+                        "right": {
+                            "left": "K",
+                            "op": "-",
+                            "right": "servers"
+                        }
+                    }
+                },
+                "if": "STAG",
+                "op": "ite",
+                "then": {
+                    "left": 1,
+                    "op": "min",
+                    "right": {
+                        "left": 0,
+                        "op": "max",
+                        "right": {
+                            "left": {
+                                "left": "jobs",
+                                "op": "-",
+                                "right": "servers"
+                            },
+                            "op": "min",
+                            "right": {
+                                "left": "K",
+                                "op": "-",
+                                "right": "servers"
+                            }
+                        }
+                    }
+                }
+            },
+            "name": "setups",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "left": "servers",
+                "op": "min",
+                "right": "jobs"
+            },
+            "name": "busy",
+            "parameters": [],
+            "type": "int"
+        }
+    ],
+    "jani-version": 1,
+    "name": ".making-server-farm-setup",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "time"
+                    ],
+                    "exp": "rewardmodel_jobs",
+                    "op": "Smin"
+                }
+            },
+            "name": "mean_jobs"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "time"
+                    ],
+                    "exp": "rewardmodel_power",
+                    "op": "Smin"
+                }
+            },
+            "name": "mean_power"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": true,
+                        "op": "U",
+                        "right": "backlog",
+                        "time-bounds": {
+                            "upper": "T",
+                            "upper-exclusive": false
+                        }
+                    },
+                    "op": "Pmin"
+                }
+            },
+            "name": "backlog_in_T"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "time"
+                    ],
+                    "exp": "rewardmodel_power",
+                    "op": "Emin",
+                    "time-instant": "T"
+                }
+            },
+            "name": "energy_until_T"
+        }
+    ],
+    "restrict-initial": {
+        "exp": true
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "farm"
+            }
+        ]
+    },
+    "type": "ctmc",
+    "variables": [
+        {
+            "initial-value": false,
+            "name": "backlog",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "rewardmodel_jobs",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "rewardmodel_power",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": "THRESHOLD",
+            "name": "servers",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "K"
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "jobs",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "CAPACITY"
+            }
+        }
+    ]
+}

@@ -1,0 +1,1139 @@
+{
+    "actions": [
+        {
+            "name": "adopt"
+        },
+        {
+            "name": "match"
+        },
+        {
+            "name": "override"
+        },
+        {
+            "name": "wait"
+        }
+    ],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(acc = K)",
+                        "exp": {
+                            "left": "acc",
+                            "op": "=",
+                            "right": "K"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "adopt",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "a <- 1",
+                                    "ref": "a",
+                                    "value": 1
+                                },
+                                {
+                                    "comment": "h <- 0",
+                                    "ref": "h",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "fork <- 0",
+                                    "ref": "fork",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "acc <- (min(K, (acc + h)))",
+                                    "ref": "acc",
+                                    "value": {
+                                        "left": "K",
+                                        "op": "min",
+                                        "right": {
+                                            "left": "acc",
+                                            "op": "+",
+                                            "right": "h"
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "ALPHA",
+                                "exp": "ALPHA"
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "a <- 0",
+                                    "ref": "a",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "h <- 1",
+                                    "ref": "h",
+                                    "value": 1
+                                },
+                                {
+                                    "comment": "fork <- 0",
+                                    "ref": "fork",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "acc <- (min(K, (acc + h)))",
+                                    "ref": "acc",
+                                    "value": {
+                                        "left": "K",
+                                        "op": "min",
+                                        "right": {
+                                            "left": "acc",
+                                            "op": "+",
+                                            "right": "h"
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ALPHA)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "ALPHA"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((acc < K) & (h > 0))",
+                        "exp": {
+                            "left": {
+                                "left": "acc",
+                                "op": "<",
+                                "right": "K"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "h",
+                                "op": ">",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "match",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "a <- (a + 1)",
+                                    "ref": "a",
+                                    "value": {
+                                        "left": "a",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "fork <- 2",
+                                    "ref": "fork",
+                                    "value": 2
+                                },
+                                {
+                                    "comment": "attacker <- ((GAMMA * (1 - ALPHA)) * (min(h, (K - acc))))",
+                                    "ref": "attacker",
+                                    "value": {
+                                        "left": {
+                                            "left": "GAMMA",
+                                            "op": "*",
+                                            "right": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "ALPHA"
+                                            }
+                                        },
+                                        "op": "*",
+                                        "right": {
+                                            "left": "h",
+                                            "op": "min",
+                                            "right": {
+                                                "left": "K",
+                                                "op": "-",
+                                                "right": "acc"
+                                            }
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "ALPHA",
+                                "exp": "ALPHA"
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "a <- (a - h)",
+                                    "ref": "a",
+                                    "value": {
+                                        "left": "a",
+                                        "op": "-",
+                                        "right": "h"
+                                    }
+                                },
+                                {
+                                    "comment": "h <- 1",
+                                    "ref": "h",
+                                    "value": 1
+                                },
+                                {
+                                    "comment": "fork <- 1",
+                                    "ref": "fork",
+                                    "value": 1
+                                },
+                                {
+                                    "comment": "acc <- (min(K, (acc + h)))",
+                                    "ref": "acc",
+                                    "value": {
+                                        "left": "K",
+                                        "op": "min",
+                                        "right": {
+                                            "left": "acc",
+                                            "op": "+",
+                                            "right": "h"
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "attacker <- ((GAMMA * (1 - ALPHA)) * (min(h, (K - acc))))",
+                                    "ref": "attacker",
+                                    "value": {
+                                        "left": {
+                                            "left": "GAMMA",
+                                            "op": "*",
+                                            "right": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "ALPHA"
+                                            }
+                                        },
+                                        "op": "*",
+                                        "right": {
+                                            "left": "h",
+                                            "op": "min",
+                                            "right": {
+                                                "left": "K",
+                                                "op": "-",
+                                                "right": "acc"
+                                            }
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(GAMMA * (1 - ALPHA))",
+                                "exp": {
+                                    "left": "GAMMA",
+                                    "op": "*",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": "ALPHA"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "h <- (h + 1)",
+                                    "ref": "h",
+                                    "value": {
+                                        "left": "h",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "fork <- 1",
+                                    "ref": "fork",
+                                    "value": 1
+                                },
+                                {
+                                    "comment": "attacker <- ((GAMMA * (1 - ALPHA)) * (min(h, (K - acc))))",
+                                    "ref": "attacker",
+                                    "value": {
+                                        "left": {
+                                            "left": "GAMMA",
+                                            "op": "*",
+                                            "right": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "ALPHA"
+                                            }
+                                        },
+                                        "op": "*",
+                                        "right": {
+                                            "left": "h",
+                                            "op": "min",
+                                            "right": {
+                                                "left": "K",
+                                                "op": "-",
+                                                "right": "acc"
+                                            }
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - GAMMA) * (1 - ALPHA))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": "GAMMA"
+                                    },
+                                    "op": "*",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": "ALPHA"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((((((acc < K) & (a >= h)) & (h > 0)) & (fork = 1)) & (a < TMAX)) & (h < TMAX))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": {
+                                        "left": "h",
+                                        "op": "<",
+                                        "right": "TMAX"
+                                    },
+                                    "op": "∧",
+                                    "right": {
+                                        "left": "a",
+                                        "op": "≥",
+                                        "right": "h"
+                                    }
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": {
+                                        "left": "fork",
+                                        "op": "=",
+                                        "right": 1
+                                    },
+                                    "op": "∧",
+                                    "right": {
+                                        "left": "h",
+                                        "op": ">",
+                                        "right": 0
+                                    }
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "left": "a",
+                                    "op": "<",
+                                    "right": "TMAX"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "acc",
+                                    "op": "<",
+                                    "right": "K"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "override",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "a <- (a - h)",
+                                    "ref": "a",
+                                    "value": {
+                                        "left": "a",
+                                        "op": "-",
+                                        "right": "h"
+                                    }
+                                },
+                                {
+                                    "comment": "h <- 0",
+                                    "ref": "h",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "fork <- 0",
+                                    "ref": "fork",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "acc <- (min(K, ((acc + h) + 1)))",
+                                    "ref": "acc",
+                                    "value": {
+                                        "left": "K",
+                                        "op": "min",
+                                        "right": {
+                                            "left": {
+                                                "left": "acc",
+                                                "op": "+",
+                                                "right": "h"
+                                            },
+                                            "op": "+",
+                                            "right": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "attacker <- (min((h + 1), (K - acc)))",
+                                    "ref": "attacker",
+                                    "value": {
+                                        "left": {
+                                            "left": "h",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": {
+                                            "left": "K",
+                                            "op": "-",
+                                            "right": "acc"
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "ALPHA",
+                                "exp": "ALPHA"
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "a <- ((a - h) - 1)",
+                                    "ref": "a",
+                                    "value": {
+                                        "left": {
+                                            "left": "a",
+                                            "op": "-",
+                                            "right": "h"
+                                        },
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "h <- 1",
+                                    "ref": "h",
+                                    "value": 1
+                                },
+                                {
+                                    "comment": "fork <- 1",
+                                    "ref": "fork",
+                                    "value": 1
+                                },
+                                {
+                                    "comment": "acc <- (min(K, ((acc + h) + 1)))",
+                                    "ref": "acc",
+                                    "value": {
+                                        "left": "K",
+                                        "op": "min",
+                                        "right": {
+                                            "left": {
+                                                "left": "acc",
+                                                "op": "+",
+                                                "right": "h"
+                                            },
+                                            "op": "+",
+                                            "right": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "attacker <- (min((h + 1), (K - acc)))",
+                                    "ref": "attacker",
+                                    "value": {
+                                        "left": {
+                                            "left": "h",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": {
+                                            "left": "K",
+                                            "op": "-",
+                                            "right": "acc"
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ALPHA)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "ALPHA"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((acc < K) & (a > h))",
+                        "exp": {
+                            "left": {
+                                "left": "acc",
+                                "op": "<",
+                                "right": "K"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "a",
+                                "op": ">",
+                                "right": "h"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "wait",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "a <- (a + 1)",
+                                    "ref": "a",
+                                    "value": {
+                                        "left": "a",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "fork <- 0",
+                                    "ref": "fork",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "attacker <- ((fork = 2) ? ((GAMMA * (1 - ALPHA)) * (min(h, (K - acc)))) : 0)",
+                                    "ref": "attacker",
+                                    "value": {
+                                        "else": 0.0,
+                                        "if": {
+                                            "left": "fork",
+                                            "op": "=",
+                                            "right": 2
+                                        },
+                                        "op": "ite",
+                                        "then": {
+                                            "left": {
+                                                "left": "GAMMA",
+                                                "op": "*",
+                                                "right": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "ALPHA"
+                                                }
+                                            },
+                                            "op": "*",
+                                            "right": {
+                                                "left": "h",
+                                                "op": "min",
+                                                "right": {
+                                                    "left": "K",
+                                                    "op": "-",
+                                                    "right": "acc"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "ALPHA",
+                                "exp": "ALPHA"
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "h <- (h + 1)",
+                                    "ref": "h",
+                                    "value": {
+                                        "left": "h",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "fork <- 1",
+                                    "ref": "fork",
+                                    "value": 1
+                                },
+                                {
+                                    "comment": "attacker <- ((fork = 2) ? ((GAMMA * (1 - ALPHA)) * (min(h, (K - acc)))) : 0)",
+                                    "ref": "attacker",
+                                    "value": {
+                                        "else": 0.0,
+                                        "if": {
+                                            "left": "fork",
+                                            "op": "=",
+                                            "right": 2
+                                        },
+                                        "op": "ite",
+                                        "then": {
+                                            "left": {
+                                                "left": "GAMMA",
+                                                "op": "*",
+                                                "right": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "ALPHA"
+                                                }
+                                            },
+                                            "op": "*",
+                                            "right": {
+                                                "left": "h",
+                                                "op": "min",
+                                                "right": {
+                                                    "left": "K",
+                                                    "op": "-",
+                                                    "right": "acc"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ALPHA)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "ALPHA"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((((acc < K) & (fork != 2)) & (a < TMAX)) & (h < TMAX))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "h",
+                                    "op": "<",
+                                    "right": "TMAX"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "fork",
+                                    "op": "≠",
+                                    "right": 2
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "left": "a",
+                                    "op": "<",
+                                    "right": "TMAX"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "acc",
+                                    "op": "<",
+                                    "right": "K"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "wait",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "a <- (a + 1)",
+                                    "ref": "a",
+                                    "value": {
+                                        "left": "a",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "fork <- 2",
+                                    "ref": "fork",
+                                    "value": 2
+                                },
+                                {
+                                    "comment": "attacker <- ((fork = 2) ? ((GAMMA * (1 - ALPHA)) * (min(h, (K - acc)))) : 0)",
+                                    "ref": "attacker",
+                                    "value": {
+                                        "else": 0.0,
+                                        "if": {
+                                            "left": "fork",
+                                            "op": "=",
+                                            "right": 2
+                                        },
+                                        "op": "ite",
+                                        "then": {
+                                            "left": {
+                                                "left": "GAMMA",
+                                                "op": "*",
+                                                "right": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "ALPHA"
+                                                }
+                                            },
+                                            "op": "*",
+                                            "right": {
+                                                "left": "h",
+                                                "op": "min",
+                                                "right": {
+                                                    "left": "K",
+                                                    "op": "-",
+                                                    "right": "acc"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "ALPHA",
+                                "exp": "ALPHA"
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "a <- (a - h)",
+                                    "ref": "a",
+                                    "value": {
+                                        "left": "a",
+                                        "op": "-",
+                                        "right": "h"
+                                    }
+                                },
+                                {
+                                    "comment": "h <- 1",
+                                    "ref": "h",
+                                    "value": 1
+                                },
+                                {
+                                    "comment": "fork <- 1",
+                                    "ref": "fork",
+                                    "value": 1
+                                },
+                                {
+                                    "comment": "acc <- (min(K, (acc + h)))",
+                                    "ref": "acc",
+                                    "value": {
+                                        "left": "K",
+                                        "op": "min",
+                                        "right": {
+                                            "left": "acc",
+                                            "op": "+",
+                                            "right": "h"
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "attacker <- ((fork = 2) ? ((GAMMA * (1 - ALPHA)) * (min(h, (K - acc)))) : 0)",
+                                    "ref": "attacker",
+                                    "value": {
+                                        "else": 0.0,
+                                        "if": {
+                                            "left": "fork",
+                                            "op": "=",
+                                            "right": 2
+                                        },
+                                        "op": "ite",
+                                        "then": {
+                                            "left": {
+                                                "left": "GAMMA",
+                                                "op": "*",
+                                                "right": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "ALPHA"
+                                                }
+                                            },
+                                            "op": "*",
+                                            "right": {
+                                                "left": "h",
+                                                "op": "min",
+                                                "right": {
+                                                    "left": "K",
+                                                    "op": "-",
+                                                    "right": "acc"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(GAMMA * (1 - ALPHA))",
+                                "exp": {
+                                    "left": "GAMMA",
+                                    "op": "*",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": "ALPHA"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "h <- (h + 1)",
+                                    "ref": "h",
+                                    "value": {
+                                        "left": "h",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "fork <- 1",
+                                    "ref": "fork",
+                                    "value": 1
+                                },
+                                {
+                                    "comment": "attacker <- ((fork = 2) ? ((GAMMA * (1 - ALPHA)) * (min(h, (K - acc)))) : 0)",
+                                    "ref": "attacker",
+                                    "value": {
+                                        "else": 0.0,
+                                        "if": {
+                                            "left": "fork",
+                                            "op": "=",
+                                            "right": 2
+                                        },
+                                        "op": "ite",
+                                        "then": {
+                                            "left": {
+                                                "left": "GAMMA",
+                                                "op": "*",
+                                                "right": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "ALPHA"
+                                                }
+                                            },
+                                            "op": "*",
+                                            "right": {
+                                                "left": "h",
+                                                "op": "min",
+                                                "right": {
+                                                    "left": "K",
+                                                    "op": "-",
+                                                    "right": "acc"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - GAMMA) * (1 - ALPHA))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": "GAMMA"
+                                    },
+                                    "op": "*",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": "ALPHA"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((((acc < K) & (fork = 2)) & (a < TMAX)) & (h < TMAX))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "h",
+                                    "op": "<",
+                                    "right": "TMAX"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "fork",
+                                    "op": "=",
+                                    "right": 2
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "left": "a",
+                                    "op": "<",
+                                    "right": "TMAX"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "acc",
+                                    "op": "<",
+                                    "right": "K"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l",
+                    "transient-values": [
+                        {
+                            "comment": "done <- (acc = K)",
+                            "ref": "done",
+                            "value": {
+                                "left": "acc",
+                                "op": "=",
+                                "right": "K"
+                            }
+                        },
+                        {
+                            "comment": "deep <- (((acc < K) & (a > h)) & (h >= DEPTH))",
+                            "ref": "deep",
+                            "value": {
+                                "left": {
+                                    "left": {
+                                        "left": "acc",
+                                        "op": "<",
+                                        "right": "K"
+                                    },
+                                    "op": "∧",
+                                    "right": {
+                                        "left": "a",
+                                        "op": ">",
+                                        "right": "h"
+                                    }
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "h",
+                                    "op": "≥",
+                                    "right": "DEPTH"
+                                }
+                            }
+                        }
+                    ]
+                }
+            ],
+            "name": "chain",
+            "variables": []
+        }
+    ],
+    "constants": [
+        {
+            "name": "ALPHA",
+            "type": "real"
+        },
+        {
+            "name": "GAMMA",
+            "type": "real"
+        },
+        {
+            "name": "TMAX",
+            "type": "int"
+        },
+        {
+            "name": "DEPTH",
+            "type": "int"
+        },
+        {
+            "name": "K",
+            "type": "int"
+        }
+    ],
+    "features": [
+        "derived-operators"
+    ],
+    "jani-version": 1,
+    "name": ".making-selfish-mining",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "steps"
+                    ],
+                    "exp": "attacker",
+                    "op": "Emax",
+                    "reach": "done"
+                }
+            },
+            "name": "attacker_blocks"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": true,
+                        "op": "U",
+                        "right": "deep"
+                    },
+                    "op": "Pmax"
+                }
+            },
+            "name": "deep_override"
+        }
+    ],
+    "restrict-initial": {
+        "exp": true
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "chain"
+            }
+        ],
+        "syncs": [
+            {
+                "result": "adopt",
+                "synchronise": [
+                    "adopt"
+                ]
+            },
+            {
+                "result": "match",
+                "synchronise": [
+                    "match"
+                ]
+            },
+            {
+                "result": "override",
+                "synchronise": [
+                    "override"
+                ]
+            },
+            {
+                "result": "wait",
+                "synchronise": [
+                    "wait"
+                ]
+            }
+        ]
+    },
+    "type": "mdp",
+    "variables": [
+        {
+            "initial-value": false,
+            "name": "done",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "deep",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "attacker",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": 0,
+            "name": "a",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "TMAX"
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "h",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "TMAX"
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "fork",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 2
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "acc",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "K"
+            }
+        }
+    ]
+}

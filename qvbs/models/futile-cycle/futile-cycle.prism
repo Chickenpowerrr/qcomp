@@ -1,0 +1,111 @@
+// Enzymatic futile cycle driven by a noisy forward enzyme (noise-induced bistability).
+//
+// Source: M. Samoilov, S. Plyasunov, A. P. Arkin, "Stochastic amplification and signaling in enzymatic
+// futile cycles through noise-induced bistability with oscillations", PNAS 102:2310, 2005,
+// doi:10.1073/pnas.0406841102. The reaction scheme is restated in [1] L. Wang, E. Sontag,
+// arXiv:q-bio/0512046, the rate constants and initial numbers in [2] G. Caravagna, G. Mauri,
+// A. d'Onofrio, arXiv:1206.1098 (section "Futile cycles").
+//
+// Reactions (X* is the modified substrate, E the forward enzyme, F the backward enzyme, N the driver):
+//   N + N <-> N + E     (k5 = 10, k_5 = 5)
+//   N     <-> E         (k6 = 10, k_6 = 0.2)
+//   E + X <-> C1 -> E + X*     (k1 = 40, k_1 = 10^4, k2 = 10^4)
+//   F + X* <-> C2 -> F + X     (k3 = 200, k_3 = 100, k4 = 5000)
+//
+// Modelling decisions: the system size is scaled by M/10, where M = 10 is the size of [2]: all molecule
+// numbers are multiplied by M/10 and all second-order rate constants are divided by M/10. The stochastic
+// rate of N + N -> N + E is k5 n (n-1) / V (with this convention the initial numbers of [2], E = 20 and
+// N = 10, balance the driver reactions). The start state has all substrate unmodified (our assumption).
+// With DRIVER = false the driver is removed, as in the noise-free case of [2]: the total number of forward
+// enzymes is then constant, 2M (with the driver, N included, it is 3M).
+//
+// Written for the Quantitative Verification Benchmark Set by Claude Sonnet 5.6, from the
+// descriptions in the publications above; no code of other models was used.
+
+ctmc
+
+// system size in tenths of the size in [2]
+const int M;
+// whether the noisy driver N of the forward enzyme is present
+const bool DRIVER;
+// at least HIGH free molecules of X* count as the high (switched) state (our assumption)
+const int HIGH;
+// time bound, in the time unit of the rate constants, which the sources do not name (our assumption)
+const double T;
+
+// volume relative to [2]
+const double V = M/10;
+
+// total substrate: 2000 at size 10 [2]
+const int STOT = 200*M;
+// total backward enzyme F: 50 at size 10 [2]
+const int FTOT = 5*M;
+// initial free forward enzyme: 20 at size 10 [2]
+const int E0 = 2*M;
+// initial driver molecules: 10 at size 10 [2]
+const int N0 = DRIVER ? M : 0;
+// forward enzyme in all forms (E + N + C1) is conserved [1]
+const int ETOT = E0 + N0;
+
+// driver reaction constants [2]
+const double k5 = 10;
+const double k_5 = 5;
+const double k6 = 10;
+const double k_6 = 0.2;
+// forward enzyme constants [2]
+const double k1 = 40;
+const double k_1 = 10000;
+const double k2 = 10000;
+// backward enzyme constants [2]
+const double k3 = 200;
+const double k_3 = 100;
+const double k4 = 5000;
+
+// free forward enzyme
+formula e = ETOT - n - c1;
+// free unmodified substrate X
+formula sub = STOT - x - c1 - c2;
+// free backward enzyme
+formula f = FTOT - c2;
+
+module cycle
+	// free modified substrate X*
+	x : [0..STOT] init 0;
+	// complex of E and X
+	c1 : [0..ETOT] init 0;
+	// complex of F and X*
+	c2 : [0..FTOT] init 0;
+	// driver molecules N (inactive form of the forward enzyme)
+	n : [0..ETOT] init N0;
+
+	// N + N -> N + E
+	[] DRIVER & n>1 & e<ETOT -> k5/V*n*(n-1) : (n'=n-1);
+	// N + E -> N + N
+	[] DRIVER & n>0 & e>0 & n<ETOT -> k_5/V*n*e : (n'=n+1);
+	// N -> E
+	[] DRIVER & n>0 -> k6*n : (n'=n-1);
+	// E -> N
+	[] DRIVER & e>0 & n<ETOT -> k_6*e : (n'=n+1);
+
+	// E + X -> C1
+	[] e>0 & sub>0 & c1<ETOT -> k1/V*e*sub : (c1'=c1+1);
+	// C1 -> E + X
+	[] c1>0 -> k_1*c1 : (c1'=c1-1);
+	// C1 -> E + X*
+	[] c1>0 & x<STOT -> k2*c1 : (c1'=c1-1) & (x'=x+1);
+
+	// F + X* -> C2
+	[] f>0 & x>0 & c2<FTOT -> k3/V*f*x : (c2'=c2+1) & (x'=x-1);
+	// C2 -> F + X*
+	[] c2>0 & x<STOT -> k_3*c2 : (c2'=c2-1) & (x'=x+1);
+	// C2 -> F + X
+	[] c2>0 -> k4*c2 : (c2'=c2-1);
+endmodule
+
+// the switched state
+label "high" = x>=HIGH;
+
+// share of the time until T that is spent in the high state
+rewards "high"
+	x>=HIGH : 1/T;
+endrewards

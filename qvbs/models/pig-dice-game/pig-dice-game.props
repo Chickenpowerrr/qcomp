@@ -1,0 +1,11 @@
+// Probability that the starting player wins
+"winFirst": <<p1>> Pmax=? [ F "p1_wins" ];
+
+// Probability that the starting player wins while the opponent has less than half of the target score
+"winClear": <<p1>> Pmax=? [ F "p1_wins_clearly" ];
+
+// Expected number of turns if player 1 wants a short game and player 2, if it plays freely (HOLD=0), a long one
+"turnsShort": <<p1>> R{"turns"}min=? [ F "finished" ];
+
+// Expected number of turns if player 1 wants a long game and player 2, if it plays freely (HOLD=0), a short one
+"turnsLong": <<p1>> R{"turns"}max=? [ F "finished" ];

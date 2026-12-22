@@ -1,0 +1,170 @@
+// Scheduling a task graph on two faulty processors against an adversarial environment (turn-based stochastic game;
+// digital-clocks version of a turn-based probabilistic timed game)
+// Source: M. Kwiatkowska, G. Norman, D. Parker. Verification and Control of Turn-Based Probabilistic Real-Time Games. LNCS
+// 11760, 379-396, 2019 ("the paper"), Sect. 5 "Processor Task Scheduling"; the task graph is from P. Bouyer et al.,
+// Quantitative analysis of real-time systems using priced timed automata, Comm. ACM 54(9), 78-87, 2011.
+//
+// Port of the model task_graph6.prism by M. Kwiatkowska, G. Norman and D. Parker from the PRISM Benchmark Suite,
+// https://github.com/prismmodelchecker/prism-benchmarks (models/smgs/task_graph), distributed under CC-BY 4.0
+// (https://creativecommons.org/licenses/by/4.0/) according to the README of that repository, which asks to cite
+// M. Kwiatkowska, G. Norman, D. Parker. The PRISM Benchmark Suite. QEST 2012, 203-204, doi:10.1109/QEST.2012.14.
+// Changes with respect to the original:
+// - new: global clock t with deadline DEADLINE, reward structure "idle", and the properties that use them;
+// - all commands have names, so that every choice belongs to a player; the unused scheduler clock y is removed;
+// - the scheduler cannot pass the turn while both processors are idle (then no task would ever finish), so the graph is
+//   completed under all strategies;
+// - the clock of an idle processor is not advanced, and nothing happens after completion (fewer states);
+// - some constants, variables and labels are renamed, the execution times are named constants, and all comments are new.
+//
+// The graph evaluates D*(C*(A+B)) + ((A+B)+(C*D)): task1 = A+B, task2 = C*D, task3 = C*task1, task4 = task1+task2,
+// task5 = D*task3, task6 = task4+task5. The scheduler assigns tasks at the start and whenever a task ends or fails; then
+// the environment chooses how long the tasks run and when faults hit an active processor.
+// Ported for the Quantitative Verification Benchmark Set by Claude Opus 5.6.
+
+smg
+
+const int K1; // maximal number of faults of processor 1 (k1 in the paper)
+const int K2; // maximal number of faults of processor 2 (k2 in the paper)
+const double p; // probability that a fault makes the running task fail (varied in the paper, Fig. 9)
+const int DEADLINE; // deadline for the entire graph in picoseconds (our addition)
+
+// Longest execution times in picoseconds (paper, Sect. 5); the shortest are 0
+const int ADD1 = 2; // addition on processor 1
+const int MULT1 = 3; // multiplication on processor 1
+const int ADD2 = 5; // addition on processor 2
+const int MULT2 = 7; // multiplication on processor 2
+
+player sched
+	[pass], [p1_add], [p2_add], [p1_mult], [p2_mult]
+endplayer
+
+player env
+	[p1_done], [p2_done], [p1_fault], [p2_fault], [p1_fail], [p2_fail], [time], [over]
+endplayer
+
+formula complete = task6=3;
+
+// Tasks: 0 not started, 1 running on processor 1, 2 running on processor 2, 3 done
+module scheduler
+	turn : [0..1] init 0; // 0: the scheduler assigns tasks, 1: the environment moves
+	task1 : [0..3] init 0;
+	task2 : [0..3] init 0;
+	task3 : [0..3] init 0;
+	task4 : [0..3] init 0;
+	task5 : [0..3] init 0;
+	task6 : [0..3] init 0;
+
+	// Hand over to the environment, possibly leaving one processor idle
+	[pass] turn=0 & !complete & (p1>0 | p2>0) -> (turn'=1);
+
+	// Start a task whose predecessors are done; the processor modules require that the processor is free
+	[p1_add] turn=0 & task1=0 -> (task1'=1);
+	[p2_add] turn=0 & task1=0 -> (task1'=2);
+	[p1_mult] turn=0 & task2=0 -> (task2'=1);
+	[p2_mult] turn=0 & task2=0 -> (task2'=2);
+	[p1_mult] turn=0 & task3=0 & task1=3 -> (task3'=1);
+	[p2_mult] turn=0 & task3=0 & task1=3 -> (task3'=2);
+	[p1_add] turn=0 & task4=0 & task1=3 & task2=3 -> (task4'=1);
+	[p2_add] turn=0 & task4=0 & task1=3 & task2=3 -> (task4'=2);
+	[p1_mult] turn=0 & task5=0 & task3=3 -> (task5'=1);
+	[p2_mult] turn=0 & task5=0 & task3=3 -> (task5'=2);
+	[p1_add] turn=0 & task6=0 & task4=3 & task5=3 -> (task6'=1);
+	[p2_add] turn=0 & task6=0 & task4=3 & task5=3 -> (task6'=2);
+
+	// A task ends: the scheduler may assign tasks again
+	[p1_done] task1=1 -> (task1'=3)&(turn'=0);
+	[p1_done] task2=1 -> (task2'=3)&(turn'=0);
+	[p1_done] task3=1 -> (task3'=3)&(turn'=0);
+	[p1_done] task4=1 -> (task4'=3)&(turn'=0);
+	[p1_done] task5=1 -> (task5'=3)&(turn'=0);
+	[p1_done] task6=1 -> (task6'=3)&(turn'=0);
+	[p2_done] task1=2 -> (task1'=3)&(turn'=0);
+	[p2_done] task2=2 -> (task2'=3)&(turn'=0);
+	[p2_done] task3=2 -> (task3'=3)&(turn'=0);
+	[p2_done] task4=2 -> (task4'=3)&(turn'=0);
+	[p2_done] task5=2 -> (task5'=3)&(turn'=0);
+	[p2_done] task6=2 -> (task6'=3)&(turn'=0);
+
+	// A task fails: it must be started again, on either processor
+	[p1_fail] task1=1 -> (task1'=0)&(turn'=0);
+	[p1_fail] task2=1 -> (task2'=0)&(turn'=0);
+	[p1_fail] task3=1 -> (task3'=0)&(turn'=0);
+	[p1_fail] task4=1 -> (task4'=0)&(turn'=0);
+	[p1_fail] task5=1 -> (task5'=0)&(turn'=0);
+	[p1_fail] task6=1 -> (task6'=0)&(turn'=0);
+	[p2_fail] task1=2 -> (task1'=0)&(turn'=0);
+	[p2_fail] task2=2 -> (task2'=0)&(turn'=0);
+	[p2_fail] task3=2 -> (task3'=0)&(turn'=0);
+	[p2_fail] task4=2 -> (task4'=0)&(turn'=0);
+	[p2_fail] task5=2 -> (task5'=0)&(turn'=0);
+	[p2_fail] task6=2 -> (task6'=0)&(turn'=0);
+
+	[time] turn=1 -> true;
+	[over] complete -> true;
+endmodule
+
+module processor1
+	p1 : [0..3] init 0; // 0 idle, 1 adding, 2 multiplying, 3 failed (the failure is handled before time passes)
+	faults1 : [0..max(K1,1)] init 0; // faults so far (PRISM needs a range of at least two values)
+	x1 : [0..MULT1] init 0; // time since the start of the current task
+
+	[p1_add] p1=0 -> (p1'=1);
+	[p1_mult] p1=0 -> (p1'=2);
+	// The environment ends the task at any time up to the longest execution time (kept by the guards of time)
+	[p1_done] turn=1 & (p1=1 | p1=2) -> (p1'=0)&(x1'=0);
+	// The environment causes a fault, which makes the task fail with probability p
+	[p1_fault] turn=1 & (p1=1 | p1=2) & faults1<K1 ->
+		  p : (faults1'=faults1+1)&(p1'=3)&(x1'=0)
+		+ 1-p : (faults1'=faults1+1);
+	[p1_fail] turn=1 & p1=3 -> (p1'=0);
+	[time] p1=0 -> true;
+	[time] p1=1 & x1<ADD1 -> (x1'=x1+1);
+	[time] p1=2 & x1<MULT1 -> (x1'=x1+1);
+endmodule
+
+// The same for processor 2
+module processor2
+	p2 : [0..3] init 0;
+	faults2 : [0..max(K2,1)] init 0;
+	x2 : [0..MULT2] init 0;
+
+	[p2_add] p2=0 -> (p2'=1);
+	[p2_mult] p2=0 -> (p2'=2);
+	[p2_done] turn=1 & (p2=1 | p2=2) -> (p2'=0)&(x2'=0);
+	[p2_fault] turn=1 & (p2=1 | p2=2) & faults2<K2 ->
+		  p : (faults2'=faults2+1)&(p2'=3)&(x2'=0)
+		+ 1-p : (faults2'=faults2+1);
+	[p2_fail] turn=1 & p2=3 -> (p2'=0);
+	[time] p2=0 -> true;
+	[time] p2=1 & x2<ADD2 -> (x2'=x2+1);
+	[time] p2=2 & x2<MULT2 -> (x2'=x2+1);
+endmodule
+
+// Global clock, only needed for the deadline
+module clock_total
+	t : [0..DEADLINE+1] init 0; // time since the start; DEADLINE+1 means too late
+
+	[time] true -> (t'=min(t+1,DEADLINE+1));
+endmodule
+
+// Elapsed time in picoseconds
+rewards "time"
+	[time] true : 1;
+endrewards
+
+// Energy in nanojoules (Watt times picoseconds / 1000); power in idle and active state from the paper, Sect. 5
+rewards "energy"
+	[time] p1=0 : 10/1000;
+	[time] p1>0 : 90/1000;
+	[time] p2=0 : 20/1000;
+	[time] p2>0 : 30/1000;
+endrewards
+
+// Processor time without work in picoseconds, summed over both processors (our addition)
+rewards "idle"
+	[time] p1=0 : 1;
+	[time] p2=0 : 1;
+endrewards
+
+label "complete" = complete;
+label "in_time" = complete & t<=DEADLINE;

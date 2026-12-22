@@ -1,0 +1,62 @@
+// Reed-Frost epidemic (chain-binomial model) in a closed community, as a parametric discrete-time Markov chain.
+// Source: T. Britton, Basic stochastic transmission models and their inference, in: Handbook of Infectious Disease Data
+// Analysis, CRC Press, 2019, doi:10.1201/9781315222912-7 (preprint arXiv:1801.09594): Sect. 2.3 (the chain-binomial
+// model, I_{k+1} ~ Bin(S_k, 1 - (1-p)^{I_k})), Sect. 2.3 (p ~ beta iota/n) and 2.1 (R0) and Sect. 5 (vaccination).
+//
+// One case infects a community of N individuals in generations: every case of a generation infects every individual who
+// is still susceptible with probability p, independently, and then recovers. The epidemic ends with the first generation
+// without new cases. V individuals are vaccinated before the outbreak and cannot be infected.
+//
+// Modelling decisions:
+// - The binomial step of a generation is split into single contacts: the cases of the current generation act one after
+//   the other, and each meets every individual who is still susceptible. This gives the same distribution of the chain
+//   (i_k, s_k) and keeps all probabilities linear in the parameter.
+// - p = R0/N, the approximation p ~ beta/n of the paper for an infectious period of length 1, so that the symbolic
+//   parameter R0 has the same meaning for all community sizes.
+// - The vaccine protects completely (as in Sect. 5 of the paper); there is a single initial case [the paper's example].
+//
+// Written for the Quantitative Verification Benchmark Set by Claude Sonnet 5.6, from the descriptions in the
+// publications above; no code of other models was used.
+
+dtmc
+
+const int N; // size of the community, including the initial case (the example of the paper has N = 10)
+const int V; // number of vaccinated individuals, 0 <= V <= N-1 [paper Sect. 5 uses the fraction v = V/N]
+
+const double R0; // symbolic: basic reproduction number, 0 < R0 < N
+
+const double Bmajor; // bound on the probability of a major outbreak, only used in the properties [our assumption]
+const double Bgen; // bound on the expected number of generations, only used in the properties [our assumption]
+
+module epidemic
+	s : [0..N-1] init N-1-V; // number of individuals who are still susceptible
+	j : [0..N-1] init 0; // number of new cases (the next generation) so far
+	r : [0..N] init 1; // number of cases of the current generation that have not finished their contacts
+	u : [0..N-1] init N-1-V; // number of susceptible individuals the acting case has not met yet
+	done : bool init false; // the epidemic is over
+
+	// the acting case meets one susceptible individual and infects them with probability p = R0/N
+	[] !done & u>0 -> R0/N : (s'=s-1)&(j'=j+1)&(u'=u-1) + 1-R0/N : (u'=u-1);
+	// the acting case has met everybody and recovers; the next case of the generation acts
+	[] !done & u=0 & r>1 -> (r'=r-1)&(u'=s);
+	// the generation is over and there are new cases: they form the next generation
+	[generation] !done & u=0 & r=1 & j>0 -> (r'=j)&(j'=0)&(u'=s);
+	// the generation is over without new cases: the epidemic is over
+	[finish] !done & u=0 & r=1 & j=0 -> (done'=true)&(r'=0);
+
+	[] done -> true;
+endmodule
+
+rewards "generations"
+	// number of generations with cases, including that of the initial case
+	[generation] true : 1;
+	[finish] true : 1;
+endrewards
+
+rewards "cases"
+	// final size: number of individuals who were infected, including the initial case
+	[finish] true : N-V-s;
+endrewards
+
+label "done" = done;
+label "major" = done & 4*(N-V-s)>=N-V; // at least a quarter of the unvaccinated individuals was infected

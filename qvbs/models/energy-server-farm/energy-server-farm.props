@@ -1,0 +1,11 @@
+// Minimal long-run average cost (jobs in the system plus weighted power)
+"average_cost": R{"cost"}min=? [ LRA ];
+
+// Minimal expected cost until the system is empty for the first time, starting with the backlog and all servers off
+"clear_cost": R{"cost"}min=? [ F "empty" ];
+
+// Maximal probability to clear the backlog before the system is full
+"clear_before_full": Pmax=? [ !"full" U "empty" ];
+
+// Minimal probability that the system becomes full within 2 time units
+"full_in_2": Pmin=? [ F<=2 "full" ];

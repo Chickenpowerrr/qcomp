@@ -1,0 +1,419 @@
+{
+    "actions": [
+        {
+            "name": "bet"
+        },
+        {
+            "name": "choose"
+        },
+        {
+            "name": "raise"
+        }
+    ],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "action": "bet",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "f <- (f + b)",
+                                    "ref": "f",
+                                    "value": {
+                                        "left": "f",
+                                        "op": "+",
+                                        "right": "b"
+                                    }
+                                },
+                                {
+                                    "comment": "b <- 0",
+                                    "ref": "b",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "bets <- 1",
+                                    "ref": "bets",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(18 / 38)",
+                                "exp": {
+                                    "left": 18,
+                                    "op": "/",
+                                    "right": 38
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "f <- (f - b)",
+                                    "ref": "f",
+                                    "value": {
+                                        "left": "f",
+                                        "op": "-",
+                                        "right": "b"
+                                    }
+                                },
+                                {
+                                    "comment": "b <- 0",
+                                    "ref": "b",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "bets <- 1",
+                                    "ref": "bets",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (18 / 38))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": 18,
+                                        "op": "/",
+                                        "right": 38
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((f > 0) & (f < GOAL)) & (b > 0))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "f",
+                                    "op": ">",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "f",
+                                    "op": "<",
+                                    "right": "GOAL"
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "b",
+                                "op": ">",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "choose",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "b <- 1",
+                                    "ref": "b",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((f > 0) & (f < GOAL)) & (b = 0))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "f",
+                                    "op": ">",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "f",
+                                    "op": "<",
+                                    "right": "GOAL"
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "b",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "raise",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "b <- (b + 1)",
+                                    "ref": "b",
+                                    "value": {
+                                        "left": "b",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((((((f > 0) & (f < GOAL)) & (b > 0)) & (b < f)) & (b < (GOAL - f))) & (b < LIMIT))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": {
+                                        "left": "b",
+                                        "op": "<",
+                                        "right": "LIMIT"
+                                    },
+                                    "op": "∧",
+                                    "right": {
+                                        "left": "f",
+                                        "op": "<",
+                                        "right": "GOAL"
+                                    }
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": {
+                                        "left": "b",
+                                        "op": "<",
+                                        "right": "f"
+                                    },
+                                    "op": "∧",
+                                    "right": {
+                                        "left": "b",
+                                        "op": ">",
+                                        "right": 0
+                                    }
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "left": "b",
+                                    "op": "<",
+                                    "right": {
+                                        "left": "GOAL",
+                                        "op": "-",
+                                        "right": "f"
+                                    }
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "f",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l",
+                    "transient-values": [
+                        {
+                            "comment": "goal <- (f = GOAL)",
+                            "ref": "goal",
+                            "value": {
+                                "left": "f",
+                                "op": "=",
+                                "right": "GOAL"
+                            }
+                        },
+                        {
+                            "comment": "broke <- (f = 0)",
+                            "ref": "broke",
+                            "value": {
+                                "left": "f",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    ]
+                }
+            ],
+            "name": "gambler",
+            "variables": [
+                {
+                    "initial-value": 0,
+                    "name": "b",
+                    "type": {
+                        "base": "int",
+                        "kind": "bounded",
+                        "lower-bound": 0,
+                        "upper-bound": "GOAL"
+                    }
+                }
+            ]
+        }
+    ],
+    "constants": [
+        {
+            "name": "GOAL",
+            "type": "int"
+        },
+        {
+            "name": "LIMIT",
+            "type": "int"
+        },
+        {
+            "name": "START",
+            "type": "int"
+        },
+        {
+            "name": "PWIN",
+            "type": "real",
+            "value": {
+                "left": 18,
+                "op": "/",
+                "right": 38
+            }
+        }
+    ],
+    "features": [
+        "derived-operators"
+    ],
+    "jani-version": 1,
+    "name": ".making-bold-play",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": true,
+                        "op": "U",
+                        "right": "goal"
+                    },
+                    "op": "Pmax"
+                }
+            },
+            "name": "win"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": true,
+                        "op": "U",
+                        "right": "goal"
+                    },
+                    "op": "Pmin"
+                }
+            },
+            "name": "win_min"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "steps"
+                    ],
+                    "exp": "bets",
+                    "op": "Emax",
+                    "reach": {
+                        "left": "goal",
+                        "op": "∨",
+                        "right": "broke"
+                    }
+                }
+            },
+            "name": "bets"
+        }
+    ],
+    "restrict-initial": {
+        "exp": true
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "gambler"
+            }
+        ],
+        "syncs": [
+            {
+                "result": "bet",
+                "synchronise": [
+                    "bet"
+                ]
+            },
+            {
+                "result": "choose",
+                "synchronise": [
+                    "choose"
+                ]
+            },
+            {
+                "result": "raise",
+                "synchronise": [
+                    "raise"
+                ]
+            }
+        ]
+    },
+    "type": "mdp",
+    "variables": [
+        {
+            "initial-value": false,
+            "name": "goal",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "broke",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "bets",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": "START",
+            "name": "f",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "GOAL"
+            }
+        }
+    ]
+}

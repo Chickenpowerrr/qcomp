@@ -1,0 +1,506 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "spectrum-access",
+	"name": "Opportunistic Spectrum Access with Sensing Errors",
+	"formalism": "pomdp",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1109/TIT.2008.920248",
+	"description": "Chen, Zhao and Swami [0] (open version: [1]) study a radio without a licence that looks for transmission opportunities in `N´ channels owned by primary users. Each channel is a Markov chain that is busy or idle in every slot. In each of `T´ slots the radio chooses one channel, senses it with an imperfect detector and transmits if the channel is sensed as idle. A miss detection leads to a collision with the primary user, a false alarm wastes an opportunity. The radio only observes whether its transmission is acknowledged; without an acknowledgement it does not know whether the channel was busy or the detector raised a false alarm. The detector works at the operating point that [0] proves to be optimal when the collision probability is limited to 0.05, so the decision left is which channel to sense. The first property asks for the maximal expected number of successful slots, the second for the maximal probability of at least `Q´ successful slots (`Q´ also bounds a counter in the model), and the third for the maximal probability that the last slot is successful, for which the earlier slots only serve to collect information. `N´ = 3 with `T´ = 10 is the example of [0]. There is one PRISM file per `N´, written by generate.py, and one UMB file per instance.",
+	"references": [
+		"https://arxiv.org/abs/cs/0702158"
+	],
+	"notes": "New model written from the description and the parameter values in [0, 1]; no existing model code was used. Section, equation and figure numbers refer to the open version [1]. Transition probabilities of channels 1 to 3, T = 10, the bandwidth of 1, the collision limit of 0.05 and the stationary initial distribution are from Sect. IV-F. The false alarm probability 0.0887 is calculated from Eq. (20) for the energy detector of Fig. 6 (10 measurements, noise power 0 dB, primary signal power 5 dB) at the miss detection probability 0.05. By Theorem 2 the optimal access policy at this point is to trust the sensing outcome, so the constrained POMDP of the paper becomes the unconstrained one of Sect. IV-E. Our additions: more than three channels (transition probabilities are our assumption; each channel is idle half of the time in the long run, like those of the paper), the quota with its counter, and the property on the last slot. The channels change one after the other before the choice of the slot; the radio learns nothing in between, so this changes no value. Cross-checks: for N = 3 and T = 1 Storm returns 0.4556 = 0.5 * (1 - 0.0887), the value by hand. For N = 3 and T = 10 the paper plots a normalised throughput of about 0.54 (Fig. 6, read from the plot; Fig. 7 gives 0.27 = 0.54 / 2 for the same detector). Storm's bounds are 0.533 (belief unfolding, not complete) and 0.547 (belief discretisation, resolution 32), which agrees. The other points of the curve in Fig. 6 (another operating point changes only the probability of an acknowledgement, by Eq. (15) and (20)) agree as well, up to the accuracy of reading a plot: for the miss detection probabilities 0.01, 0.02 and 0.1 Storm's bounds are 0.351 and 0.361, 0.438 and 0.450, and 0.265 and 0.274, and the plot shows about 0.354, 0.443 and 0.262. For N = 2, T = 3, Q = 2 the lower bounds are exact: an MDP that fixes the observation-based policy before the first random event has the same optimal values. For T = 8 the unfolding is complete and gives 0.541. The default bounds at resolution 4 are much wider. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Finite-horizon POMDP with 2^N hidden configurations; the channels are independent, so the belief is a product of N numbers, which general POMDP tools do not exploit. Large instances are hard because of the number of reachable beliefs, not because of the number of states.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:protocol",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"type": "integer in [2, 8]",
+			"description": "Number of channels"
+		},
+		{
+			"name": "T",
+			"kind": "file",
+			"type": "positive integer",
+			"description": "Number of slots"
+		},
+		{
+			"name": "Q",
+			"kind": "file",
+			"type": "integer in [1, T]",
+			"description": "Quota of successful slots"
+		}
+	],
+	"properties": [
+		{
+			"name": "throughput",
+			"type": "exp-reward",
+			"description": "The maximal expected number of successful slots within the T slots; divided by T this is the normalised throughput of the paper.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "quota",
+			"type": "prob-reach",
+			"description": "The maximal probability that at least Q of the T slots are successful.",
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "lastslot",
+			"type": "prob-reach",
+			"description": "The maximal probability that the transmission in the last slot is successful.",
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "type"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "spectrum-access.2-3-2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"lastslot",
+				"quota",
+				"throughput"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"spectrum-access.2.prism",
+					"spectrum-access.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"N": 2,
+				"T": 3,
+				"Q": 2
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism spectrum-access.2.prism --constants T=3,Q=2 --exact --buildfull --buildchoicelab --exportbuild spectrum-access.2-3-2.umb --compression xz",
+				"inputs": [
+					"spectrum-access.2.prism",
+					"spectrum-access.props"
+				],
+				"check": "storm --explicit-umb spectrum-access.2-3-2.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 73 states and 165 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "spectrum-access.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "spectrum-access.3-5-3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"lastslot",
+				"quota",
+				"throughput"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"spectrum-access.3.prism",
+					"spectrum-access.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"N": 3,
+				"T": 5,
+				"Q": 3
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism spectrum-access.3.prism --constants T=5,Q=3 --exact --buildfull --buildchoicelab --exportbuild spectrum-access.3-5-3.umb --compression xz",
+				"inputs": [
+					"spectrum-access.3.prism",
+					"spectrum-access.props"
+				],
+				"check": "storm --explicit-umb spectrum-access.3-5-3.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 477 states and 1227 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "spectrum-access.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "spectrum-access.3-10-6.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"lastslot",
+				"quota",
+				"throughput"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"spectrum-access.3.prism",
+					"spectrum-access.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"N": 3,
+				"T": 10,
+				"Q": 6
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism spectrum-access.3.prism --constants T=10,Q=6 --exact --buildfull --buildchoicelab --exportbuild spectrum-access.3-10-6.umb --compression xz",
+				"inputs": [
+					"spectrum-access.3.prism",
+					"spectrum-access.props"
+				],
+				"check": "storm --explicit-umb spectrum-access.3-10-6.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 1789 states and 4545 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "spectrum-access.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "spectrum-access.5-10-6.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"lastslot",
+				"quota",
+				"throughput"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"spectrum-access.5.prism",
+					"spectrum-access.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"N": 5,
+				"T": 10,
+				"Q": 6
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism spectrum-access.5.prism --constants T=10,Q=6 --exact --buildfull --buildchoicelab --exportbuild spectrum-access.5-10-6.umb --compression xz",
+				"inputs": [
+					"spectrum-access.5.prism",
+					"spectrum-access.props"
+				],
+				"check": "storm --explicit-umb spectrum-access.5-10-6.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 10309 states and 29229 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "spectrum-access.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "spectrum-access.6-20-12.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"lastslot",
+				"quota",
+				"throughput"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"spectrum-access.6.prism",
+					"spectrum-access.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"N": 6,
+				"T": 20,
+				"Q": 12
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism spectrum-access.6.prism --constants T=20,Q=12 --exact --buildfull --buildchoicelab --exportbuild spectrum-access.6-20-12.umb --compression xz",
+				"inputs": [
+					"spectrum-access.6.prism",
+					"spectrum-access.props"
+				],
+				"check": "storm --explicit-umb spectrum-access.6-20-12.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 90678 states and 262867 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "spectrum-access.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "spectrum-access.8-15-9.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"lastslot",
+				"quota",
+				"throughput"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"spectrum-access.8.prism",
+					"spectrum-access.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"N": 8,
+				"T": 15,
+				"Q": 9
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism spectrum-access.8.prism --constants T=15,Q=9 --exact --buildfull --buildchoicelab --exportbuild spectrum-access.8-15-9.umb --compression xz",
+				"inputs": [
+					"spectrum-access.8.prism",
+					"spectrum-access.props"
+				],
+				"check": "storm --explicit-umb spectrum-access.8-15-9.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 260792 states and 790365 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "spectrum-access.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "spectrum-access.8-20-12.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"lastslot",
+				"quota",
+				"throughput"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"spectrum-access.8.prism",
+					"spectrum-access.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"N": 8,
+				"T": 20,
+				"Q": 12
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism spectrum-access.8.prism --constants T=20,Q=12 --exact --buildfull --buildchoicelab --exportbuild spectrum-access.8-20-12.umb --compression xz",
+				"inputs": [
+					"spectrum-access.8.prism",
+					"spectrum-access.props"
+				],
+				"check": "storm --explicit-umb spectrum-access.8-20-12.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 455798 states and 1377491 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "spectrum-access.props",
+					"language": "prism"
+				}
+			]
+		}
+	],
+	"file-sizes": {
+		"generate.py": 5163,
+		"spectrum-access.2-3-2.umb": 1528,
+		"spectrum-access.2.prism": 5070,
+		"spectrum-access.3-10-6.umb": 6788,
+		"spectrum-access.3-5-3.umb": 3144,
+		"spectrum-access.3.prism": 6277,
+		"spectrum-access.5-10-6.umb": 25876,
+		"spectrum-access.5.prism": 9141,
+		"spectrum-access.6-20-12.umb": 186952,
+		"spectrum-access.6.prism": 10798,
+		"spectrum-access.8-15-9.umb": 465796,
+		"spectrum-access.8-20-12.umb": 821040,
+		"spectrum-access.8.prism": 14562,
+		"spectrum-access.props": 375
+	},
+	"instances": [
+		{
+			"id": "spectrum-access.2-3-2",
+			"parameters": {
+				"N": 2,
+				"T": 3,
+				"Q": 2
+			},
+			"files": [
+				"spectrum-access.2-3-2.umb"
+			]
+		},
+		{
+			"id": "spectrum-access.3-5-3",
+			"parameters": {
+				"N": 3,
+				"T": 5,
+				"Q": 3
+			},
+			"files": [
+				"spectrum-access.3-5-3.umb"
+			]
+		},
+		{
+			"id": "spectrum-access.3-10-6",
+			"parameters": {
+				"N": 3,
+				"T": 10,
+				"Q": 6
+			},
+			"files": [
+				"spectrum-access.3-10-6.umb"
+			]
+		},
+		{
+			"id": "spectrum-access.5-10-6",
+			"parameters": {
+				"N": 5,
+				"T": 10,
+				"Q": 6
+			},
+			"files": [
+				"spectrum-access.5-10-6.umb"
+			]
+		},
+		{
+			"id": "spectrum-access.6-20-12",
+			"parameters": {
+				"N": 6,
+				"T": 20,
+				"Q": 12
+			},
+			"files": [
+				"spectrum-access.6-20-12.umb"
+			]
+		},
+		{
+			"id": "spectrum-access.8-15-9",
+			"parameters": {
+				"N": 8,
+				"T": 15,
+				"Q": 9
+			},
+			"files": [
+				"spectrum-access.8-15-9.umb"
+			]
+		},
+		{
+			"id": "spectrum-access.8-20-12",
+			"parameters": {
+				"N": 8,
+				"T": 20,
+				"Q": 12
+			},
+			"files": [
+				"spectrum-access.8-20-12.umb"
+			]
+		}
+	]
+}

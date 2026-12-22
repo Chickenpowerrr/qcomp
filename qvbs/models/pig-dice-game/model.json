@@ -1,0 +1,466 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "pig-dice-game",
+	"name": "Dice Game Pig",
+	"formalism": "tsg",
+	"version": 1,
+	"date": "2026-12-21",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-21",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://cupola.gettysburg.edu/csfac/4/",
+	"description": "Pig is a jeopardy dice game whose optimal play was first computed by Neller and Presser [0]. Two players take turns. In a turn, a player rolls a die with `SIDES´ sides, and after each roll chooses to roll again or to hold. A roll of 1 ends the turn without points; any other roll is added to the turn total. Holding adds the turn total to the player's score. The first player to reach `TARGET´ points wins (100 in [0]). With `SIDES´ = 2 the model is Piglet, the coin version of [0], in doubled units: Piglet with goal g is `TARGET´ = 2g. With `HOLD´ = 0 both players choose freely; with `HOLD´ = n > 0 player 2 follows the rule of thumb of holding as soon as the turn total is at least n (20 in [0]) or enough to win. Player 2 then has no choices left, so these instances are Markov decision processes written as games. The properties ask for the optimal winning probability of the starting player, for its probability to win while the opponent has less than half of the target, and for the expected number of turns when one player wants to shorten the game and the other, if it plays freely, wants to prolong it, or the other way round.",
+	"references": [],
+	"notes": "New model written from the rules and equations in [0]; no existing model code was used. A turn must start with a roll, as in the prose of [0]; the equations of [0] also allow holding at turn total 0. The published values are still reproduced, and the expected number of turns needs this rule to be finite. The parameters are those of [0]; targets other than 100 and Piglet's goals 2 and 10, and the properties winClear, turnsShort and turnsLong, are our additions. For HOLD = 0, turnsLong mirrors turnsShort: by symmetry it equals turnsShort evaluated in the state where player 2 is to move at 0-0. It is a new question only for HOLD > 0. Cross-checks with [0] (PRISM-games, value iteration without error bounds): Piglet with goal 2 gives 0.571427 (4/7 in [0]); target 100 gives 0.530589 for two optimal players (0.5306 in [0]) and 0.587366 against an opponent who holds at 20 (58.74% in [0]). [0] counts 505000 equations for target 100 because it uses the symmetry of the players; this model keeps the players apart and has about twice as many states. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Cyclic game: rolls of 1 lead back to earlier states, so the values cannot be computed in one backward pass, although the sum of the scores never decreases (many small strongly connected components).",
+	"original": {
+		"language": "PRISM-games"
+	},
+	"groups": [
+		"domain:synthetic",
+		"language:prism-games"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "TARGET",
+			"kind": "file",
+			"type": "positive integer",
+			"description": "Score needed to win (100 in the paper)"
+		},
+		{
+			"name": "SIDES",
+			"kind": "file",
+			"type": "2 or 6",
+			"description": "Sides of the die: 6 for Pig, 2 for Piglet in doubled units"
+		},
+		{
+			"name": "HOLD",
+			"kind": "file",
+			"type": "non-negative integer",
+			"description": "0: player 2 plays freely (two-player game); n > 0: player 2 holds at a turn total of n (no choices, an MDP)"
+		}
+	],
+	"properties": [
+		{
+			"name": "winFirst",
+			"type": "prob-reach",
+			"description": "The maximal probability that player 1, who starts, wins.",
+			"coalition": [
+				"p1"
+			],
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "winClear",
+			"type": "prob-reach",
+			"description": "The maximal probability that player 1 wins while the score of player 2 is below half of the target.",
+			"coalition": [
+				"p1"
+			],
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "turnsShort",
+			"type": "exp-reward",
+			"description": "The minimal expected number of turns (of both players) that player 1 can enforce until the game is finished.",
+			"coalition": [
+				"p1"
+			],
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "turnsLong",
+			"type": "exp-reward",
+			"description": "The maximal expected number of turns (of both players) that player 1 can enforce until the game is finished.",
+			"coalition": [
+				"p1"
+			],
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "type"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "pig-dice-game.4-2-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"turnsLong",
+				"turnsShort",
+				"winClear",
+				"winFirst"
+			],
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"pig-dice-game.prism",
+					"pig-dice-game.props"
+				]
+			},
+			"file-parameter-values": {
+				"TARGET": 4,
+				"SIDES": 2,
+				"HOLD": 0
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism pig-dice-game.prism --constants TARGET=4,SIDES=2,HOLD=0 --exact --buildfull --exportbuild pig-dice-game.4-2-0.umb --compression xz",
+				"inputs": [
+					"pig-dice-game.prism",
+					"pig-dice-game.props"
+				],
+				"check": "storm --explicit-umb pig-dice-game.4-2-0.umb --exact",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 28 states and 44 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "pig-dice-game.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "pig-dice-game.20-2-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"turnsLong",
+				"turnsShort",
+				"winClear",
+				"winFirst"
+			],
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"pig-dice-game.prism",
+					"pig-dice-game.props"
+				]
+			},
+			"file-parameter-values": {
+				"TARGET": 20,
+				"SIDES": 2,
+				"HOLD": 0
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism pig-dice-game.prism --constants TARGET=20,SIDES=2,HOLD=0 --exact --buildfull --exportbuild pig-dice-game.20-2-0.umb --compression xz",
+				"inputs": [
+					"pig-dice-game.prism",
+					"pig-dice-game.props"
+				],
+				"check": "storm --explicit-umb pig-dice-game.20-2-0.umb --exact",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 1500 states and 3500 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "pig-dice-game.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "pig-dice-game.25-6-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"turnsLong",
+				"turnsShort",
+				"winClear",
+				"winFirst"
+			],
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"pig-dice-game.prism",
+					"pig-dice-game.props"
+				]
+			},
+			"file-parameter-values": {
+				"TARGET": 25,
+				"SIDES": 6,
+				"HOLD": 0
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism pig-dice-game.prism --constants TARGET=25,SIDES=6,HOLD=0 --exact --buildfull --exportbuild pig-dice-game.25-6-0.umb --compression xz",
+				"inputs": [
+					"pig-dice-game.prism",
+					"pig-dice-game.props"
+				],
+				"check": "storm --explicit-umb pig-dice-game.25-6-0.umb --exact",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 21312 states and 100224 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "pig-dice-game.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "pig-dice-game.50-6-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"turnsLong",
+				"turnsShort",
+				"winClear",
+				"winFirst"
+			],
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"pig-dice-game.prism",
+					"pig-dice-game.props"
+				]
+			},
+			"file-parameter-values": {
+				"TARGET": 50,
+				"SIDES": 6,
+				"HOLD": 0
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism pig-dice-game.prism --constants TARGET=50,SIDES=6,HOLD=0 --exact --buildfull --exportbuild pig-dice-game.50-6-0.umb --compression xz",
+				"inputs": [
+					"pig-dice-game.prism",
+					"pig-dice-game.props"
+				],
+				"check": "storm --explicit-umb pig-dice-game.50-6-0.umb --exact",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 148862 states and 836724 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "pig-dice-game.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "pig-dice-game.100-6-20.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"turnsLong",
+				"turnsShort",
+				"winClear",
+				"winFirst"
+			],
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"pig-dice-game.prism",
+					"pig-dice-game.props"
+				]
+			},
+			"file-parameter-values": {
+				"TARGET": 100,
+				"SIDES": 6,
+				"HOLD": 20
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism pig-dice-game.prism --constants TARGET=100,SIDES=6,HOLD=20 --exact --buildfull --exportbuild pig-dice-game.100-6-20.umb --compression xz",
+				"inputs": [
+					"pig-dice-game.prism",
+					"pig-dice-game.props"
+				],
+				"check": "storm --explicit-umb pig-dice-game.100-6-20.umb --exact",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 416196 states and 2397537 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "pig-dice-game.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "pig-dice-game.100-6-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"turnsLong",
+				"turnsShort",
+				"winClear",
+				"winFirst"
+			],
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"pig-dice-game.prism",
+					"pig-dice-game.props"
+				]
+			},
+			"file-parameter-values": {
+				"TARGET": 100,
+				"SIDES": 6,
+				"HOLD": 0
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism pig-dice-game.prism --constants TARGET=100,SIDES=6,HOLD=0 --exact --buildfull --exportbuild pig-dice-game.100-6-0.umb --compression xz",
+				"inputs": [
+					"pig-dice-game.prism",
+					"pig-dice-game.props"
+				],
+				"check": "storm --explicit-umb pig-dice-game.100-6-0.umb --exact",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 1097712 states and 6843474 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "pig-dice-game.props",
+					"language": "prism"
+				}
+			]
+		}
+	],
+	"file-sizes": {
+		"pig-dice-game.100-6-0.umb": 4559672,
+		"pig-dice-game.100-6-20.umb": 1561076,
+		"pig-dice-game.20-2-0.umb": 8300,
+		"pig-dice-game.25-6-0.umb": 94348,
+		"pig-dice-game.4-2-0.umb": 1108,
+		"pig-dice-game.50-6-0.umb": 647360,
+		"pig-dice-game.prism": 3434,
+		"pig-dice-game.props": 580
+	},
+	"instances": [
+		{
+			"id": "pig-dice-game.4-2-0",
+			"parameters": {
+				"TARGET": 4,
+				"SIDES": 2,
+				"HOLD": 0
+			},
+			"files": [
+				"pig-dice-game.4-2-0.umb"
+			]
+		},
+		{
+			"id": "pig-dice-game.20-2-0",
+			"parameters": {
+				"TARGET": 20,
+				"SIDES": 2,
+				"HOLD": 0
+			},
+			"files": [
+				"pig-dice-game.20-2-0.umb"
+			]
+		},
+		{
+			"id": "pig-dice-game.25-6-0",
+			"parameters": {
+				"TARGET": 25,
+				"SIDES": 6,
+				"HOLD": 0
+			},
+			"files": [
+				"pig-dice-game.25-6-0.umb"
+			]
+		},
+		{
+			"id": "pig-dice-game.50-6-0",
+			"parameters": {
+				"TARGET": 50,
+				"SIDES": 6,
+				"HOLD": 0
+			},
+			"files": [
+				"pig-dice-game.50-6-0.umb"
+			]
+		},
+		{
+			"id": "pig-dice-game.100-6-20",
+			"parameters": {
+				"TARGET": 100,
+				"SIDES": 6,
+				"HOLD": 20
+			},
+			"files": [
+				"pig-dice-game.100-6-20.umb"
+			]
+		},
+		{
+			"id": "pig-dice-game.100-6-0",
+			"parameters": {
+				"TARGET": 100,
+				"SIDES": 6,
+				"HOLD": 0
+			},
+			"files": [
+				"pig-dice-game.100-6-0.umb"
+			]
+		}
+	]
+}

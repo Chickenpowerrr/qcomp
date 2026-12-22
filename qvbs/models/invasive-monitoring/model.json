@@ -1,0 +1,561 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "invasive-monitoring",
+	"name": "Monitoring and Treating an Invasive Species with Imperfect Information",
+	"formalism": "pomdp",
+	"version": 1,
+	"date": "2026-12-21",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-21",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1016/j.reseneeco.2010.04.005",
+	"description": "Haight and Polasky [0] asked when it pays to monitor an invasive species before treating it. The infestation of an ecosystem is none, moderate or high, and the manager does not see the level. Each year they do nothing, monitor, treat, or do both. Monitoring reveals the level; without it the manager only gets a noisy impression. Untreated infestations grow, and treatment lowers them but does not always succeed. A year costs the damage at the current level, 20 for a treatment and `CM´ for monitoring. The transition and observation probabilities and the costs are those of [0] (except `CM´ = 1, our choice), as is the initial belief (0.4 none, 0.2 moderate, 0.4 high), one of its examples. There are at most `T´ yearly decisions. The discount factor 0.95 of [0] is modelled as a probability of 0.05 per year that the programme stops, so that expected total costs equal expected discounted costs. `K´ is the number of sites: `K´ = 1 is the model of [0]; for `K´ > 1 (our extension) there are independent identical sites and one management team that can work at only one of them per year. Two properties ask for the minimal expected discounted cost and the minimal expected discounted damage; the third asks for the maximal probability that all sites are free of the species when the programme ends. There is one PRISM file per `K´, written by generate.py, and one UMB file per instance.",
+	"references": [],
+	"notes": "New model written from the description, matrices and costs in [0]. Modelling decisions: the discount factor is a stopping probability after each yearly decision; a year is split into the decision and one step per site, which keeps the branching small and changes no values because the manager has no choice in between; the programme ends in one of two observable states. What the manager learns during a year is the level at its start: Sect. 4.2 of [0] describes monitoring like this, whereas Eq. (1) of [0] uses the level after the yearly change. We apply the same timing to the impressions without monitoring. Cross-check for K = 1, T = 20 at the initial belief: with free monitoring (CM = 0) [0] reports an expected discounted cost of 108; the exact value is 109.25 (with free monitoring only the last revealed level and the last action matter, so this case is a small MDP, solved with Storm). If the initial level is surely none, moderate or high, the MDP gives 79.2, 109.2 and 125.8, and Fig. 6 of [0] shows 79, 108 and 123. With the timing of Eq. (1) the values are 98.7 and 68.5, 98.5, 114.2, which do not fit. Without monitoring [0] reports 142 and with CM = 4 about 141 (its Figs. 4 and 2). These values are not reproduced: Storm's lower bounds converge to about 126.2 in both cases, and a fixed schedule that treats in years 1, 6, 11 and 16 without using any observation costs 135.0. [0] rounds beliefs to 20 classes and calls its algorithm approximate, which may explain its higher costs. Our assumptions: several sites, their independence, the single team and the same initial belief for every site. CM = 1 is our choice: at the published cost of 4 monitoring hardly changes the optimum of this model. For K = 1 the properties mindamage and maxclean do not depend on observations, since treating every year is then optimal; they become partially observable problems for K > 1. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "POMDP whose belief space has dimension 3^K, with a choice between acting and paying for information; the sites are symmetric and only coupled by the shared team. K = 5 (540 thousand states, 243 hidden configurations) is a stretch instance.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:ecology",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "K",
+			"kind": "file",
+			"type": "integer in [1, 5]",
+			"description": "Number of sites"
+		},
+		{
+			"name": "T",
+			"kind": "file",
+			"type": "positive integer",
+			"description": "Number of yearly decisions (20 in the paper)"
+		},
+		{
+			"name": "CM",
+			"kind": "file",
+			"type": "non-negative number",
+			"description": "Cost of monitoring a site for a year (4 in the base case of the paper, 0 in its value-of-information study, 1 is our choice)"
+		}
+	],
+	"properties": [
+		{
+			"name": "mincost",
+			"type": "exp-reward",
+			"description": "The minimal expected discounted cost of damage, monitoring and treatment.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "mindamage",
+			"type": "exp-reward",
+			"description": "The minimal expected discounted damage, whatever monitoring and treatment cost.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "maxclean",
+			"type": "prob-reach",
+			"description": "The maximal probability that no site is infested when the programme ends.",
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "type"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "invasive-monitoring.1-5-4.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"maxclean",
+				"mincost",
+				"mindamage"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"invasive-monitoring.1.prism",
+					"invasive-monitoring.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"K": 1,
+				"T": 5,
+				"CM": 4
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism invasive-monitoring.1.prism --constants T=5,CM=4 --exact --buildfull --buildchoicelab --exportbuild invasive-monitoring.1-5-4.umb --compression xz",
+				"inputs": [
+					"invasive-monitoring.1.prism",
+					"invasive-monitoring.props"
+				],
+				"check": "storm --explicit-umb invasive-monitoring.1-5-4.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 111 states and 526 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "invasive-monitoring.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "invasive-monitoring.1-20-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"maxclean",
+				"mincost",
+				"mindamage"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"invasive-monitoring.1.prism",
+					"invasive-monitoring.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"K": 1,
+				"T": 20,
+				"CM": 0
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism invasive-monitoring.1.prism --constants T=20,CM=0 --exact --buildfull --buildchoicelab --exportbuild invasive-monitoring.1-20-0.umb --compression xz",
+				"inputs": [
+					"invasive-monitoring.1.prism",
+					"invasive-monitoring.props"
+				],
+				"check": "storm --explicit-umb invasive-monitoring.1-20-0.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 426 states and 2206 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "invasive-monitoring.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "invasive-monitoring.1-20-4.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"maxclean",
+				"mincost",
+				"mindamage"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"invasive-monitoring.1.prism",
+					"invasive-monitoring.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"K": 1,
+				"T": 20,
+				"CM": 4
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism invasive-monitoring.1.prism --constants T=20,CM=4 --exact --buildfull --buildchoicelab --exportbuild invasive-monitoring.1-20-4.umb --compression xz",
+				"inputs": [
+					"invasive-monitoring.1.prism",
+					"invasive-monitoring.props"
+				],
+				"check": "storm --explicit-umb invasive-monitoring.1-20-4.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 426 states and 2206 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "invasive-monitoring.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "invasive-monitoring.2-5-4.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"maxclean",
+				"mincost",
+				"mindamage"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"invasive-monitoring.2.prism",
+					"invasive-monitoring.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"K": 2,
+				"T": 5,
+				"CM": 4
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism invasive-monitoring.2.prism --constants T=5,CM=4 --exact --buildfull --buildchoicelab --exportbuild invasive-monitoring.2-5-4.umb --compression xz",
+				"inputs": [
+					"invasive-monitoring.2.prism",
+					"invasive-monitoring.props"
+				],
+				"check": "storm --explicit-umb invasive-monitoring.2-5-4.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 960 states and 4529 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "invasive-monitoring.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "invasive-monitoring.2-20-1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"maxclean",
+				"mincost",
+				"mindamage"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"invasive-monitoring.2.prism",
+					"invasive-monitoring.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"K": 2,
+				"T": 20,
+				"CM": 1
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism invasive-monitoring.2.prism --constants T=20,CM=1 --exact --buildfull --buildchoicelab --exportbuild invasive-monitoring.2-20-1.umb --compression xz",
+				"inputs": [
+					"invasive-monitoring.2.prism",
+					"invasive-monitoring.props"
+				],
+				"check": "storm --explicit-umb invasive-monitoring.2-20-1.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 3795 states and 18749 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "invasive-monitoring.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "invasive-monitoring.3-20-1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"maxclean",
+				"mincost",
+				"mindamage"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"invasive-monitoring.3.prism",
+					"invasive-monitoring.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"K": 3,
+				"T": 20,
+				"CM": 1
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism invasive-monitoring.3.prism --constants T=20,CM=1 --exact --buildfull --buildchoicelab --exportbuild invasive-monitoring.3-20-1.umb --compression xz",
+				"inputs": [
+					"invasive-monitoring.3.prism",
+					"invasive-monitoring.props"
+				],
+				"check": "storm --explicit-umb invasive-monitoring.3-20-1.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 23262 states and 111362 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "invasive-monitoring.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "invasive-monitoring.4-20-1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"maxclean",
+				"mincost",
+				"mindamage"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"invasive-monitoring.4.prism",
+					"invasive-monitoring.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"K": 4,
+				"T": 20,
+				"CM": 1
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism invasive-monitoring.4.prism --constants T=20,CM=1 --exact --buildfull --buildchoicelab --exportbuild invasive-monitoring.4-20-1.umb --compression xz",
+				"inputs": [
+					"invasive-monitoring.4.prism",
+					"invasive-monitoring.props"
+				],
+				"check": "storm --explicit-umb invasive-monitoring.4-20-1.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 118383 states and 555593 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "invasive-monitoring.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "invasive-monitoring.5-20-1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"maxclean",
+				"mincost",
+				"mindamage"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"invasive-monitoring.5.prism",
+					"invasive-monitoring.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"K": 5,
+				"T": 20,
+				"CM": 1
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism invasive-monitoring.5.prism --constants T=20,CM=1 --exact --buildfull --buildchoicelab --exportbuild invasive-monitoring.5-20-1.umb --compression xz",
+				"inputs": [
+					"invasive-monitoring.5.prism",
+					"invasive-monitoring.props"
+				],
+				"check": "storm --explicit-umb invasive-monitoring.5-20-1.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 539826 states and 2499782 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "invasive-monitoring.props",
+					"language": "prism"
+				}
+			]
+		}
+	],
+	"file-sizes": {
+		"generate.py": 7570,
+		"invasive-monitoring.1-20-0.umb": 3700,
+		"invasive-monitoring.1-20-4.umb": 3712,
+		"invasive-monitoring.1-5-4.umb": 1992,
+		"invasive-monitoring.1.prism": 10230,
+		"invasive-monitoring.2-20-1.umb": 16804,
+		"invasive-monitoring.2-5-4.umb": 5792,
+		"invasive-monitoring.2.prism": 15053,
+		"invasive-monitoring.3-20-1.umb": 77584,
+		"invasive-monitoring.3.prism": 19960,
+		"invasive-monitoring.4-20-1.umb": 342388,
+		"invasive-monitoring.4.prism": 24951,
+		"invasive-monitoring.5-20-1.umb": 1392604,
+		"invasive-monitoring.5.prism": 30026,
+		"invasive-monitoring.props": 363
+	},
+	"instances": [
+		{
+			"id": "invasive-monitoring.1-5-4",
+			"parameters": {
+				"K": 1,
+				"T": 5,
+				"CM": 4
+			},
+			"files": [
+				"invasive-monitoring.1-5-4.umb"
+			]
+		},
+		{
+			"id": "invasive-monitoring.1-20-0",
+			"parameters": {
+				"K": 1,
+				"T": 20,
+				"CM": 0
+			},
+			"files": [
+				"invasive-monitoring.1-20-0.umb"
+			]
+		},
+		{
+			"id": "invasive-monitoring.1-20-4",
+			"parameters": {
+				"K": 1,
+				"T": 20,
+				"CM": 4
+			},
+			"files": [
+				"invasive-monitoring.1-20-4.umb"
+			]
+		},
+		{
+			"id": "invasive-monitoring.2-5-4",
+			"parameters": {
+				"K": 2,
+				"T": 5,
+				"CM": 4
+			},
+			"files": [
+				"invasive-monitoring.2-5-4.umb"
+			]
+		},
+		{
+			"id": "invasive-monitoring.2-20-1",
+			"parameters": {
+				"K": 2,
+				"T": 20,
+				"CM": 1
+			},
+			"files": [
+				"invasive-monitoring.2-20-1.umb"
+			]
+		},
+		{
+			"id": "invasive-monitoring.3-20-1",
+			"parameters": {
+				"K": 3,
+				"T": 20,
+				"CM": 1
+			},
+			"files": [
+				"invasive-monitoring.3-20-1.umb"
+			]
+		},
+		{
+			"id": "invasive-monitoring.4-20-1",
+			"parameters": {
+				"K": 4,
+				"T": 20,
+				"CM": 1
+			},
+			"files": [
+				"invasive-monitoring.4-20-1.umb"
+			]
+		},
+		{
+			"id": "invasive-monitoring.5-20-1",
+			"parameters": {
+				"K": 5,
+				"T": 20,
+				"CM": 1
+			},
+			"files": [
+				"invasive-monitoring.5-20-1.umb"
+			]
+		}
+	]
+}

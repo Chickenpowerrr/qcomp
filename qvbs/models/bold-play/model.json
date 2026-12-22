@@ -1,0 +1,237 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "bold-play",
+	"name": "Red-and-Black with a House Limit (How to Gamble If You Must)",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-12-21",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-21",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.5"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1073/pnas.46.12.1597",
+	"description": "A gambler with `START´ units wants to reach the goal `GOAL´ at the roulette table and bets on red, which wins with probability 18/38 on an American wheel. Each stake is a whole number of units, at most the gambler's fortune, the amount that would take her to the goal, and the house limit `LIMIT´. Dubins and Savage [0, 1] proved that in such a subfair casino without house limit, bold play (always staking as much as needed) maximises the probability of reaching the goal. With a house limit, bold play is still optimal when the goal is a multiple of the limit [4]; for other limits it can fail to be optimal, which was shown for small win probabilities [2] and is conjectured for every rational limit of this kind and every subfair win probability [3]. Most instances use the limit 0.3 `GOAL´ and a start just below half of the goal, where bold play is not optimal for `GOAL´ = 100, 300, 1000 and 3000. The stake is chosen in unit steps: the gambler either raises the stake by one unit or bets it. The properties ask for the maximal and minimal probability to reach the goal and for the maximal expected number of bets until the game ends.",
+	"references": [
+		"https://doi.org/10.2307/2282848",
+		"https://doi.org/10.1090/s0002-9939-1972-0309574-5",
+		"https://doi.org/10.1017/s0021900200004952",
+		"https://doi.org/10.1090/s0002-9939-1972-0292182-2"
+	],
+	"notes": "New model written from the problem descriptions in [0, 2]; no existing model code was used. The goals, limits, starting fortunes and the win probability are our choices. Cross-checks: forcing bold play (stake min(f, GOAL-f, LIMIT)) in a modified copy of the model, Storm gives a smaller probability than the optimum for the limit 0.3 GOAL, e.g. 0.440263 against 0.440311 (GOAL = 100, START = 49) and 0.449488 against 0.449541 (GOAL = 1000, START = 499). The minimal probability is that of always staking one unit, with the closed form ((q/p)^START - 1)/((q/p)^GOAL - 1), where p = PWIN and q = 1 - p; it is about 10^-229 for the two largest instances, and the start 24999 of the last one is only chosen to keep it representable in floating point. The number of states grows with GOAL*min(LIMIT, GOAL/2). The minimal probability and the expected number of bets take much longer than the maximal probability, since timid play takes thousands of bets (25-40 s for GOAL = 1000 with Storm); in the largest instances they may take very long with value iteration. Reference [1] is a review of the book by Dubins and Savage. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Long chains of states make value iteration converge slowly; the state space grows quadratically with the goal.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"challenge:hard-for-value-iteration",
+		"challenge:rare-event",
+		"domain:finance",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "GOAL",
+			"kind": "open",
+			"type": "integer >= 2",
+			"description": "Goal (units)"
+		},
+		{
+			"name": "LIMIT",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "House limit (maximal stake); LIMIT >= GOAL/2 means no limit"
+		},
+		{
+			"name": "START",
+			"kind": "open",
+			"type": "integer in [1, GOAL-1]",
+			"description": "Initial fortune (units)"
+		}
+	],
+	"properties": [
+		{
+			"name": "win",
+			"type": "prob-reach",
+			"description": "The maximal probability to reach the goal.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "win_min",
+			"type": "prob-reach",
+			"description": "The minimal probability to reach the goal; very small in the large instances and attained by always staking one unit.",
+			"shape": {
+				"measure": "probability",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "bets",
+			"type": "exp-reward",
+			"description": "The maximal expected number of bets until the gambler reaches the goal or is broke.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "bold-play.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"win",
+				"win_min",
+				"bets"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"bold-play.prism",
+					"bold-play.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism bold-play.prism --prop bold-play.props --tojani bold-play.jani",
+				"inputs": [
+					"bold-play.prism",
+					"bold-play.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			}
+		}
+	],
+	"file-sizes": {
+		"bold-play.jani": 13968,
+		"bold-play.prism": 1892,
+		"bold-play.props": 248
+	},
+	"instances": [
+		{
+			"id": "bold-play.30-9-14",
+			"parameters": {
+				"GOAL": 30,
+				"LIMIT": 9,
+				"START": 14
+			},
+			"files": [
+				"bold-play.jani"
+			]
+		},
+		{
+			"id": "bold-play.100-30-49",
+			"parameters": {
+				"GOAL": 100,
+				"LIMIT": 30,
+				"START": 49
+			},
+			"files": [
+				"bold-play.jani"
+			]
+		},
+		{
+			"id": "bold-play.300-90-149",
+			"parameters": {
+				"GOAL": 300,
+				"LIMIT": 90,
+				"START": 149
+			},
+			"files": [
+				"bold-play.jani"
+			]
+		},
+		{
+			"id": "bold-play.1000-300-499",
+			"parameters": {
+				"GOAL": 1000,
+				"LIMIT": 300,
+				"START": 499
+			},
+			"files": [
+				"bold-play.jani"
+			]
+		},
+		{
+			"id": "bold-play.1000-1000-499",
+			"parameters": {
+				"GOAL": 1000,
+				"LIMIT": 1000,
+				"START": 499
+			},
+			"files": [
+				"bold-play.jani"
+			]
+		},
+		{
+			"id": "bold-play.3000-900-1499",
+			"parameters": {
+				"GOAL": 3000,
+				"LIMIT": 900,
+				"START": 1499
+			},
+			"files": [
+				"bold-play.jani"
+			]
+		},
+		{
+			"id": "bold-play.10000-3000-4999",
+			"parameters": {
+				"GOAL": 10000,
+				"LIMIT": 3000,
+				"START": 4999
+			},
+			"files": [
+				"bold-play.jani"
+			]
+		},
+		{
+			"id": "bold-play.30000-9000-24999",
+			"parameters": {
+				"GOAL": 30000,
+				"LIMIT": 9000,
+				"START": 24999
+			},
+			"files": [
+				"bold-play.jani"
+			]
+		}
+	]
+}

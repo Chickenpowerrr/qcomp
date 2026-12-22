@@ -1,0 +1,11 @@
+// Minimal long-run average cost per day
+"avg_cost": R{"cost"}min=? [ LRA ];
+
+// Minimal expected cost over the first T days
+"cost_horizon": R{"cost"}min=? [ C<=T ];
+
+// Minimal probability that within T days there is a day with more than K units of unmet demand or of waste
+"bad_prob": Pmin=? [ F<=T "bad_day" ];
+
+// Maximal expected number of days until the first such day
+"bad_days": R{"days"}max=? [ F "bad_day" ];

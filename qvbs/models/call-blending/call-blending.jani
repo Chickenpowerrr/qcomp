@@ -1,0 +1,769 @@
+{
+    "actions": [
+        {
+            "name": "inbound"
+        },
+        {
+            "name": "outbound"
+        },
+        {
+            "name": "proceed"
+        }
+    ],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "dec <- true",
+                                    "ref": "dec",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "q <- (q + 1)",
+                                    "ref": "q",
+                                    "value": {
+                                        "left": "q",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(((2/5 * N) * MU1) / ((2/5 * N) * MU1))",
+                                "exp": {
+                                    "left": {
+                                        "left": {
+                                            "left": {
+                                                "left": 2.0,
+                                                "op": "/",
+                                                "right": 5.0
+                                            },
+                                            "op": "*",
+                                            "right": "N"
+                                        },
+                                        "op": "*",
+                                        "right": "MU1"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "left": {
+                                                "left": 2.0,
+                                                "op": "/",
+                                                "right": 5.0
+                                            },
+                                            "op": "*",
+                                            "right": "N"
+                                        },
+                                        "op": "*",
+                                        "right": "MU1"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(!(dec) & (q < B))",
+                        "exp": {
+                            "left": {
+                                "exp": "dec",
+                                "op": "¬"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "q",
+                                "op": "<",
+                                "right": "B"
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "((2/5 * N) * MU1)",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": 2.0,
+                                    "op": "/",
+                                    "right": 5.0
+                                },
+                                "op": "*",
+                                "right": "N"
+                            },
+                            "op": "*",
+                            "right": "MU1"
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "dec <- true",
+                                    "ref": "dec",
+                                    "value": true
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(((2/5 * N) * MU1) / ((2/5 * N) * MU1))",
+                                "exp": {
+                                    "left": {
+                                        "left": {
+                                            "left": {
+                                                "left": 2.0,
+                                                "op": "/",
+                                                "right": 5.0
+                                            },
+                                            "op": "*",
+                                            "right": "N"
+                                        },
+                                        "op": "*",
+                                        "right": "MU1"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "left": {
+                                                "left": 2.0,
+                                                "op": "/",
+                                                "right": 5.0
+                                            },
+                                            "op": "*",
+                                            "right": "N"
+                                        },
+                                        "op": "*",
+                                        "right": "MU1"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(!(dec) & (q = B))",
+                        "exp": {
+                            "left": {
+                                "exp": "dec",
+                                "op": "¬"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "q",
+                                "op": "=",
+                                "right": "B"
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "((2/5 * N) * MU1)",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": 2.0,
+                                    "op": "/",
+                                    "right": 5.0
+                                },
+                                "op": "*",
+                                "right": "N"
+                            },
+                            "op": "*",
+                            "right": "MU1"
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "dec <- true",
+                                    "ref": "dec",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "n1 <- (n1 - 1)",
+                                    "ref": "n1",
+                                    "value": {
+                                        "left": "n1",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((n1 * MU1) / (n1 * MU1))",
+                                "exp": {
+                                    "left": {
+                                        "left": "n1",
+                                        "op": "*",
+                                        "right": "MU1"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": "n1",
+                                        "op": "*",
+                                        "right": "MU1"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(!(dec) & (n1 > 0))",
+                        "exp": {
+                            "left": {
+                                "exp": "dec",
+                                "op": "¬"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "n1",
+                                "op": ">",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(n1 * MU1)",
+                        "exp": {
+                            "left": "n1",
+                            "op": "*",
+                            "right": "MU1"
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "dec <- true",
+                                    "ref": "dec",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "n2 <- (n2 - 1)",
+                                    "ref": "n2",
+                                    "value": {
+                                        "left": "n2",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "d <- (min(D, (d + 1)))",
+                                    "ref": "d",
+                                    "value": {
+                                        "left": "D",
+                                        "op": "min",
+                                        "right": {
+                                            "left": "d",
+                                            "op": "+",
+                                            "right": 1
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((n2 * MU2) / (n2 * MU2))",
+                                "exp": {
+                                    "left": {
+                                        "left": "n2",
+                                        "op": "*",
+                                        "right": "MU2"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": "n2",
+                                        "op": "*",
+                                        "right": "MU2"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(!(dec) & (n2 > 0))",
+                        "exp": {
+                            "left": {
+                                "exp": "dec",
+                                "op": "¬"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "n2",
+                                "op": ">",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(n2 * MU2)",
+                        "exp": {
+                            "left": "n2",
+                            "op": "*",
+                            "right": "MU2"
+                        }
+                    }
+                },
+                {
+                    "action": "inbound",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "q <- (q - 1)",
+                                    "ref": "q",
+                                    "value": {
+                                        "left": "q",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "n1 <- (n1 + 1)",
+                                    "ref": "n1",
+                                    "value": {
+                                        "left": "n1",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((dec & ((n1 + n2) < N)) & (q > 0))",
+                        "exp": {
+                            "left": {
+                                "left": "dec",
+                                "op": "∧",
+                                "right": {
+                                    "left": {
+                                        "left": "n1",
+                                        "op": "+",
+                                        "right": "n2"
+                                    },
+                                    "op": "<",
+                                    "right": "N"
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "q",
+                                "op": ">",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "outbound",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n2 <- (n2 + 1)",
+                                    "ref": "n2",
+                                    "value": {
+                                        "left": "n2",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(dec & ((n1 + n2) < N))",
+                        "exp": {
+                            "left": "dec",
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "left": "n1",
+                                    "op": "+",
+                                    "right": "n2"
+                                },
+                                "op": "<",
+                                "right": "N"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "proceed",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "dec <- false",
+                                    "ref": "dec",
+                                    "value": false
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "dec",
+                        "exp": "dec"
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l",
+                    "transient-values": [
+                        {
+                            "comment": "breach <- (!(dec) & (q >= L))",
+                            "ref": "breach",
+                            "value": {
+                                "left": {
+                                    "exp": "dec",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "q",
+                                    "op": "≥",
+                                    "right": "L"
+                                }
+                            }
+                        },
+                        {
+                            "comment": "done <- (d = D)",
+                            "ref": "done",
+                            "value": {
+                                "left": "d",
+                                "op": "=",
+                                "right": "D"
+                            }
+                        },
+                        {
+                            "comment": "cost <- (!(dec) ? ((2 * q) + (MU2 * (N - n2))) : 0)",
+                            "ref": "cost",
+                            "value": {
+                                "else": 0.0,
+                                "if": {
+                                    "exp": "dec",
+                                    "op": "¬"
+                                },
+                                "op": "ite",
+                                "then": {
+                                    "left": {
+                                        "left": 2,
+                                        "op": "*",
+                                        "right": "q"
+                                    },
+                                    "op": "+",
+                                    "right": {
+                                        "left": "MU2",
+                                        "op": "*",
+                                        "right": {
+                                            "left": "N",
+                                            "op": "-",
+                                            "right": "n2"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ]
+                }
+            ],
+            "name": "callcentre",
+            "variables": [
+                {
+                    "initial-value": 0,
+                    "name": "n1",
+                    "type": {
+                        "base": "int",
+                        "kind": "bounded",
+                        "lower-bound": 0,
+                        "upper-bound": "N"
+                    }
+                }
+            ]
+        }
+    ],
+    "constants": [
+        {
+            "name": "N",
+            "type": "int"
+        },
+        {
+            "name": "B",
+            "type": "int"
+        },
+        {
+            "name": "D",
+            "type": "int"
+        },
+        {
+            "name": "L",
+            "type": "int"
+        },
+        {
+            "name": "MU1",
+            "type": "real"
+        },
+        {
+            "name": "MU2",
+            "type": "real"
+        },
+        {
+            "name": "LOAD",
+            "type": "real",
+            "value": {
+                "left": 2.0,
+                "op": "/",
+                "right": 5.0
+            }
+        },
+        {
+            "name": "LAMBDA",
+            "type": "real",
+            "value": {
+                "left": {
+                    "left": {
+                        "left": 2.0,
+                        "op": "/",
+                        "right": 5.0
+                    },
+                    "op": "*",
+                    "right": "N"
+                },
+                "op": "*",
+                "right": "MU1"
+            }
+        },
+        {
+            "name": "CW",
+            "type": "real",
+            "value": 2
+        },
+        {
+            "name": "LIMIT",
+            "type": "real",
+            "value": {
+                "left": "D",
+                "op": "/",
+                "right": {
+                    "left": {
+                        "left": "N",
+                        "op": "*",
+                        "right": 0.6
+                    },
+                    "op": "*",
+                    "right": "MU2"
+                }
+            }
+        }
+    ],
+    "features": [
+        "derived-operators"
+    ],
+    "jani-version": 1,
+    "name": ".making-call-blending",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "time"
+                    ],
+                    "exp": "cost",
+                    "op": "Smin"
+                }
+            },
+            "name": "average_cost"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "time"
+                    ],
+                    "exp": "cost",
+                    "op": "Emin",
+                    "reach": "done"
+                }
+            },
+            "name": "campaign_cost"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": {
+                            "exp": "breach",
+                            "op": "¬"
+                        },
+                        "op": "U",
+                        "right": "done",
+                        "time-bounds": {
+                            "upper": {
+                                "left": "D",
+                                "op": "/",
+                                "right": {
+                                    "left": {
+                                        "left": "N",
+                                        "op": "*",
+                                        "right": 0.6
+                                    },
+                                    "op": "*",
+                                    "right": "MU2"
+                                }
+                            },
+                            "upper-exclusive": false
+                        }
+                    },
+                    "op": "Pmax"
+                }
+            },
+            "name": "campaign_in_time"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": {
+                            "exp": "breach",
+                            "op": "¬"
+                        },
+                        "op": "U",
+                        "right": "done"
+                    },
+                    "op": "Pmax"
+                }
+            },
+            "name": "campaign_safe"
+        }
+    ],
+    "restrict-initial": {
+        "exp": true
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "callcentre"
+            }
+        ],
+        "syncs": [
+            {
+                "result": "inbound",
+                "synchronise": [
+                    "inbound"
+                ]
+            },
+            {
+                "result": "outbound",
+                "synchronise": [
+                    "outbound"
+                ]
+            },
+            {
+                "result": "proceed",
+                "synchronise": [
+                    "proceed"
+                ]
+            }
+        ]
+    },
+    "type": "ma",
+    "variables": [
+        {
+            "initial-value": false,
+            "name": "breach",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "done",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "cost",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": 0,
+            "name": "q",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "B"
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "n2",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "N"
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "d",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "D"
+            }
+        },
+        {
+            "initial-value": true,
+            "name": "dec",
+            "type": "bool"
+        }
+    ]
+}

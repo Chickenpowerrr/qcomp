@@ -1,0 +1,300 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "zigbee-pta",
+	"name": "IEEE 802.15.4 (ZigBee) CSMA-CA",
+	"formalism": "pta",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.5"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1109/ISOLA.2006.34",
+	"description": "The contention resolution of the IEEE 802.15.4 standard (the lower layers of ZigBee) in unslotted mode, after the case study of Fruth [0]. Two stations start sending a data frame to their receivers at the same moment over a shared 868 MHz channel (20 kbit/s; one symbol takes 0.05 ms). Before sending, a station waits a random number of backoff periods, uniform in 0..2^BE-1, then senses the channel; if it is busy, the backoff exponent BE and the number of backoffs grow, up to the limits of the standard (`NBMAX´ backoffs, after which the channel access fails). Overlapping frames are corrupted. With acknowledgements (`ACK´ = 1), the receiver of a correct frame answers with an acknowledgement frame, and a sender without one retransmits up to `RETRIES´ times. A data frame has `LMIN´ or `LMAX´ octets; each station's length is chosen nondeterministically at the start and is kept in retransmissions. All durations are rounded up to multiples of a time unit of `TICK´ symbols, in the spirit of the timescale abstractions of [0] (results also in [1]); `TICK´ = 4 is exact, because all durations are multiples of 4 symbols, and `TICK´ = 1 gives the same values on a larger state space. The value 9 for `NBMAX´ or `RETRIES´ means unlimited. The properties ask for the minimum and maximum probability that both stations succeed, the maximum probability of a collision, the maximum probability that a station gives up because it finds the channel busy too often, and the maximum expected time until both stations are done.",
+	"references": [
+		"https://www.prismmodelchecker.org/casestudies/zigbee.php"
+	],
+	"notes": "New model written from the description of the protocol on the page [1], which summarises [0], and the parameter values of IEEE 802.15.4; the full text of [0] was not consulted and no code of the original model was used (its files have no licence). Our assumptions: the channel counts as busy if a frame is on the air at the end of the assessment; two possible frame lengths per station, fixed for all its transmissions (in [0] the length is nondeterministic within a range); events at the same time point are ordered nondeterministically. Cross-check with [1] (unslotted, fixed frame length, no acknowledgements, unlimited backoffs, time unit of 4 symbols; [1] does not state the length, we use the maximum of 133 octets; instance 4-133-133-0-9-9): success probability 1, maximum collision probability 0.125 and a maximum expected time of 112.80 ms, against 1.0, an expected number of collisions of 0.125 (at most one can occur here) and 112.8 ms in [1]. For a time unit of 20 symbols [1] gives 123.1 ms and still 0.125, and this model 116.2 ms and 0.344 (not included as an instance): the values depend on how the durations of 8 and 12 symbols are rounded, and with a turnaround time rounded down to 0 this model gives 0.125 and 122.5 ms. In the instance without acknowledgements every transmission counts as successful, so both success probabilities are 1 there. About 40 million states are expected for 4-15-133-1-4-3 and 500 million for 1-15-133-1-4-3. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Large digital-clocks state spaces for exact timing, with long frames next to short waiting times, and four combinations of frame lengths.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:protocol",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "TICK",
+			"kind": "open",
+			"type": "1, 2 or 4 (exact), or a coarser unit",
+			"description": "Time unit in symbols (durations are rounded up)"
+		},
+		{
+			"name": "LMIN",
+			"kind": "open",
+			"type": "integer in 15..133",
+			"description": "Shorter data frame length (octets)"
+		},
+		{
+			"name": "LMAX",
+			"kind": "open",
+			"type": "integer in LMIN..133",
+			"description": "Longer data frame length (octets)"
+		},
+		{
+			"name": "ACK",
+			"kind": "open",
+			"type": "0 or 1",
+			"description": "Acknowledged transmissions"
+		},
+		{
+			"name": "NBMAX",
+			"kind": "open",
+			"type": "integer in 0..5, or 9 (unlimited)",
+			"description": "macMaxCSMABackoffs"
+		},
+		{
+			"name": "RETRIES",
+			"kind": "open",
+			"type": "integer in 0..7, or 9 (unlimited)",
+			"description": "aMaxFrameRetries"
+		}
+	],
+	"properties": [
+		{
+			"name": "success_min",
+			"type": "prob-reach",
+			"description": "The minimum probability that both stations send their frame successfully.",
+			"shape": {
+				"measure": "probability",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "success_max",
+			"type": "prob-reach",
+			"description": "The maximum probability that both stations send their frame successfully.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "collision_max",
+			"type": "prob-reach",
+			"description": "The maximum probability that two frames overlap on the channel.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "access_failure_max",
+			"type": "prob-reach",
+			"description": "The maximum probability that a station gives up because the channel is busy too often.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "time",
+			"type": "exp-time",
+			"description": "The maximum expected time in milliseconds until both stations are done, successfully or not.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "zigbee-pta.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"success_min",
+				"success_max",
+				"collision_max",
+				"access_failure_max",
+				"time"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"zigbee-pta.prism",
+					"zigbee-pta.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism zigbee-pta.prism --prop zigbee-pta.props --tojani zigbee-pta.jani",
+				"inputs": [
+					"zigbee-pta.prism",
+					"zigbee-pta.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			}
+		}
+	],
+	"file-sizes": {
+		"generate.py": 8403,
+		"zigbee-pta.jani": 1268847,
+		"zigbee-pta.prism": 48650,
+		"zigbee-pta.props": 541
+	},
+	"instances": [
+		{
+			"id": "zigbee-pta.4-15-15-1-1-0",
+			"parameters": {
+				"TICK": 4,
+				"LMIN": 15,
+				"LMAX": 15,
+				"ACK": 1,
+				"NBMAX": 1,
+				"RETRIES": 0
+			},
+			"files": [
+				"zigbee-pta.jani"
+			]
+		},
+		{
+			"id": "zigbee-pta.4-15-15-1-4-0",
+			"parameters": {
+				"TICK": 4,
+				"LMIN": 15,
+				"LMAX": 15,
+				"ACK": 1,
+				"NBMAX": 4,
+				"RETRIES": 0
+			},
+			"files": [
+				"zigbee-pta.jani"
+			]
+		},
+		{
+			"id": "zigbee-pta.4-133-133-0-9-9",
+			"parameters": {
+				"TICK": 4,
+				"LMIN": 133,
+				"LMAX": 133,
+				"ACK": 0,
+				"NBMAX": 9,
+				"RETRIES": 9
+			},
+			"files": [
+				"zigbee-pta.jani"
+			]
+		},
+		{
+			"id": "zigbee-pta.4-15-133-1-4-0",
+			"parameters": {
+				"TICK": 4,
+				"LMIN": 15,
+				"LMAX": 133,
+				"ACK": 1,
+				"NBMAX": 4,
+				"RETRIES": 0
+			},
+			"files": [
+				"zigbee-pta.jani"
+			]
+		},
+		{
+			"id": "zigbee-pta.4-133-133-1-4-1",
+			"parameters": {
+				"TICK": 4,
+				"LMIN": 133,
+				"LMAX": 133,
+				"ACK": 1,
+				"NBMAX": 4,
+				"RETRIES": 1
+			},
+			"files": [
+				"zigbee-pta.jani"
+			]
+		},
+		{
+			"id": "zigbee-pta.4-133-133-1-4-3",
+			"parameters": {
+				"TICK": 4,
+				"LMIN": 133,
+				"LMAX": 133,
+				"ACK": 1,
+				"NBMAX": 4,
+				"RETRIES": 3
+			},
+			"files": [
+				"zigbee-pta.jani"
+			]
+		},
+		{
+			"id": "zigbee-pta.4-15-133-1-4-3",
+			"parameters": {
+				"TICK": 4,
+				"LMIN": 15,
+				"LMAX": 133,
+				"ACK": 1,
+				"NBMAX": 4,
+				"RETRIES": 3
+			},
+			"files": [
+				"zigbee-pta.jani"
+			]
+		},
+		{
+			"id": "zigbee-pta.1-15-133-1-4-3",
+			"parameters": {
+				"TICK": 1,
+				"LMIN": 15,
+				"LMAX": 133,
+				"ACK": 1,
+				"NBMAX": 4,
+				"RETRIES": 3
+			},
+			"files": [
+				"zigbee-pta.jani"
+			]
+		}
+	]
+}

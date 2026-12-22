@@ -1,0 +1,89 @@
+// Server farm with setup times and power-management policies (CTMC).
+//
+// Source: A. Gandhi, M. Harchol-Balter and I. Adan, "Server farms with setup costs", Performance Evaluation
+// 67(11):1123-1138, 2010, doi:10.1016/j.peva.2010.07.004.
+//
+// K identical servers share one FCFS queue. Jobs arrive in a Poisson stream and have exponential sizes. A server is on
+// (serving), idle, off or in setup; setting up a server takes an exponential time during which it uses the power of a
+// busy server, and turning a server off is immediate. The policies of the paper are selected by the constants:
+// - THRESHOLD = K, STAG = false: ON/IDLE, servers are never turned off (Sect. 3);
+// - THRESHOLD = 0, STAG = false: ON/OFF, a server with no job to serve is turned off at once; every waiting job may
+//   have a server in setup (Sects. 1 and 6);
+// - THRESHOLD = 0, STAG = true: ON/OFF/STAG ("staggered boot up"), as ON/OFF but at most one server in setup (Sect. 4);
+// - 0 < THRESHOLD < K, STAG = false: ON/IDLE(t) with t = THRESHOLD, an idle server is turned off only if more than t
+//   servers are on or idle (Sect. 8.2).
+// A setup is cancelled when its job is taken over by another server (Sect. 1).
+//
+// Modelling decisions (ours): the queue holds at most CAPACITY jobs, arrivals to a full system are lost (the paper has
+// an unbounded queue); the system starts empty with THRESHOLD servers idle and all others off. In the instances CAPACITY
+// is large enough for the tail of the queue to be negligible (ON/OFF with ALPHA = 0.1: factor 5/6 per job, Sect. 7).
+//
+// Time unit: second. Power unit: watt.
+//
+// Written for the Quantitative Verification Benchmark Set by Claude Sonnet 5.6, from the descriptions in the
+// publications above; no code of other models was used.
+
+ctmc
+
+// number of servers
+const int K;
+// maximal number of jobs in the system (our truncation)
+const int CAPACITY;
+// number of servers that are never turned off (t of ON/IDLE(t)); 0 = ON/OFF, K = ON/IDLE
+// (57 for K = 100 in the instances is our choice: the best threshold 17 of the paper for K = 30, scaled up)
+const int THRESHOLD;
+// whether at most one server can be in setup at a time (staggered boot up)
+const bool STAG;
+// setup rate, the inverse of the mean setup time (paper: 1 or 0.1)
+const double ALPHA;
+
+// service rate of a server (paper, Figs. 10-12)
+const double MU = 1;
+// load per server rho/K (paper, Fig. 12); arrival rate
+const double LOAD = 0.5;
+const double LAMBDA = LOAD*K*MU;
+// power of a server that is serving a job or in setup (paper Sect. 6.1)
+const double P_ON = 240;
+// power of an idle server (paper Sect. 8); an off server uses no power
+const double P_IDLE = 150;
+
+// number of jobs of a backlog, and time bound (s) of the transient properties (our choice). For ON/OFF the instances use
+// BACKLOG = ceil(2.043*K), the first peak of the number of jobs in the fluid limit (start empty, load 0.5, ALPHA = 0.1),
+// reached after about 8 s, and T = 20
+const int BACKLOG;
+const double T;
+
+// number of busy servers
+formula busy = min(servers, jobs);
+// number of servers in setup: one per waiting job, as far as there are off servers (at most one if staggered)
+formula setups = STAG ? min(1, max(0, min(jobs-servers, K-servers))) : max(0, min(jobs-servers, K-servers));
+// power drawn by the whole farm
+formula power = P_ON*(busy + setups) + P_IDLE*(servers - busy);
+
+module farm
+	// number of servers that are on or idle
+	servers : [0..K] init THRESHOLD;
+	// number of jobs in the system
+	jobs : [0..CAPACITY] init 0;
+
+	// arrival of a job
+	[] jobs<CAPACITY -> LAMBDA : (jobs'=jobs+1);
+	// a setup finishes
+	[] setups>0 -> ALPHA*setups : (servers'=min(servers+1, K));
+	// a job finishes; its server takes the next waiting job, if any (jobs > servers), stays idle, or is turned off
+	[] busy>0 & (jobs>servers | servers<=THRESHOLD) -> MU*busy : (jobs'=jobs-1);
+	[] busy>0 & jobs<=servers & servers>THRESHOLD -> MU*busy : (jobs'=jobs-1) & (servers'=max(servers-1, 0));
+endmodule
+
+// at least BACKLOG jobs in the system
+label "backlog" = jobs>=BACKLOG;
+
+// number of jobs in the system
+rewards "jobs"
+	true : jobs;
+endrewards
+
+// power drawn (the accumulated reward is energy in joules)
+rewards "power"
+	true : power;
+endrewards

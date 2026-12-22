@@ -1,0 +1,11 @@
+// Minimal long-run average cost: price of the waiting calls plus missed outbound throughput, per second
+"average_cost": R{"cost"}min=? [ LRA ];
+
+// Minimal expected cost until the campaign of D outbound calls is complete
+"campaign_cost": R{"cost"}min=? [ F "done" ];
+
+// Maximal probability that the campaign is complete within the time limit, and before L inbound calls are ever waiting
+"campaign_in_time": Pmax=? [ !"breach" U<=LIMIT "done" ];
+
+// Maximal probability that the campaign is complete before L inbound calls are ever waiting
+"campaign_safe": Pmax=? [ !"breach" U "done" ];

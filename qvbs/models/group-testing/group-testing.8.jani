@@ -1,0 +1,2682 @@
+{
+    "actions": [
+        {
+            "name": "done"
+        },
+        {
+            "name": "pool"
+        },
+        {
+            "name": "split"
+        }
+    ],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "action": "done",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((n = 0) & (m = 0))",
+                        "exp": {
+                            "left": {
+                                "left": "n",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "m",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "pool",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- (n - 8)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": "n",
+                                        "op": "-",
+                                        "right": 8
+                                    }
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - PREV) ^ 8)",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": "PREV"
+                                    },
+                                    "op": "pow",
+                                    "right": 8
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- (n - 8)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": "n",
+                                        "op": "-",
+                                        "right": 8
+                                    }
+                                },
+                                {
+                                    "comment": "m <- 8",
+                                    "ref": "m",
+                                    "value": 8
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ((1 - PREV) ^ 8))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": "PREV"
+                                        },
+                                        "op": "pow",
+                                        "right": 8
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((m = 0) & (n >= 8))",
+                        "exp": {
+                            "left": {
+                                "left": "m",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "n",
+                                "op": "≥",
+                                "right": 8
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "pool",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- (n - 6)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": "n",
+                                        "op": "-",
+                                        "right": 6
+                                    }
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - PREV) ^ 6)",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": "PREV"
+                                    },
+                                    "op": "pow",
+                                    "right": 6
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- (n - 6)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": "n",
+                                        "op": "-",
+                                        "right": 6
+                                    }
+                                },
+                                {
+                                    "comment": "m <- 6",
+                                    "ref": "m",
+                                    "value": 6
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ((1 - PREV) ^ 6))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": "PREV"
+                                        },
+                                        "op": "pow",
+                                        "right": 6
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((m = 0) & (n >= 6))",
+                        "exp": {
+                            "left": {
+                                "left": "m",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "n",
+                                "op": "≥",
+                                "right": 6
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "pool",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- (n - 5)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": "n",
+                                        "op": "-",
+                                        "right": 5
+                                    }
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - PREV) ^ 5)",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": "PREV"
+                                    },
+                                    "op": "pow",
+                                    "right": 5
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- (n - 5)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": "n",
+                                        "op": "-",
+                                        "right": 5
+                                    }
+                                },
+                                {
+                                    "comment": "m <- 5",
+                                    "ref": "m",
+                                    "value": 5
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ((1 - PREV) ^ 5))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": "PREV"
+                                        },
+                                        "op": "pow",
+                                        "right": 5
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((m = 0) & (n >= 5))",
+                        "exp": {
+                            "left": {
+                                "left": "m",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "n",
+                                "op": "≥",
+                                "right": 5
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "pool",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- (n - 4)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": "n",
+                                        "op": "-",
+                                        "right": 4
+                                    }
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - PREV) ^ 4)",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": "PREV"
+                                    },
+                                    "op": "pow",
+                                    "right": 4
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- (n - 4)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": "n",
+                                        "op": "-",
+                                        "right": 4
+                                    }
+                                },
+                                {
+                                    "comment": "m <- 4",
+                                    "ref": "m",
+                                    "value": 4
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ((1 - PREV) ^ 4))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": "PREV"
+                                        },
+                                        "op": "pow",
+                                        "right": 4
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((m = 0) & (n >= 4))",
+                        "exp": {
+                            "left": {
+                                "left": "m",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "n",
+                                "op": "≥",
+                                "right": 4
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "pool",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- (n - 2)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": "n",
+                                        "op": "-",
+                                        "right": 2
+                                    }
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - PREV) ^ 2)",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": "PREV"
+                                    },
+                                    "op": "pow",
+                                    "right": 2
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- (n - 2)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": "n",
+                                        "op": "-",
+                                        "right": 2
+                                    }
+                                },
+                                {
+                                    "comment": "m <- 2",
+                                    "ref": "m",
+                                    "value": 2
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ((1 - PREV) ^ 2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": "PREV"
+                                        },
+                                        "op": "pow",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((m = 0) & (n >= 2))",
+                        "exp": {
+                            "left": {
+                                "left": "m",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "n",
+                                "op": "≥",
+                                "right": 2
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "pool",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- (n - 7)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": "n",
+                                        "op": "-",
+                                        "right": 7
+                                    }
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - PREV) ^ 7)",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": "PREV"
+                                    },
+                                    "op": "pow",
+                                    "right": 7
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- (n - 7)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": "n",
+                                        "op": "-",
+                                        "right": 7
+                                    }
+                                },
+                                {
+                                    "comment": "m <- 7",
+                                    "ref": "m",
+                                    "value": 7
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ((1 - PREV) ^ 7))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": "PREV"
+                                        },
+                                        "op": "pow",
+                                        "right": 7
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((m = 0) & (n >= 7))",
+                        "exp": {
+                            "left": {
+                                "left": "m",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "n",
+                                "op": "≥",
+                                "right": 7
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "pool",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- (n - 1)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": "n",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((m = 0) & (n >= 1))",
+                        "exp": {
+                            "left": {
+                                "left": "m",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "n",
+                                "op": "≥",
+                                "right": 1
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "pool",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- (n - 3)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": "n",
+                                        "op": "-",
+                                        "right": 3
+                                    }
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - PREV) ^ 3)",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": "PREV"
+                                    },
+                                    "op": "pow",
+                                    "right": 3
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- (n - 3)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": "n",
+                                        "op": "-",
+                                        "right": 3
+                                    }
+                                },
+                                {
+                                    "comment": "m <- 3",
+                                    "ref": "m",
+                                    "value": 3
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ((1 - PREV) ^ 3))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": "PREV"
+                                        },
+                                        "op": "pow",
+                                        "right": 3
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((m = 0) & (n >= 3))",
+                        "exp": {
+                            "left": {
+                                "left": "m",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "n",
+                                "op": "≥",
+                                "right": 3
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "split",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- ((n + m) - 7)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": {
+                                            "left": "n",
+                                            "op": "+",
+                                            "right": "m"
+                                        },
+                                        "op": "-",
+                                        "right": 7
+                                    }
+                                },
+                                {
+                                    "comment": "m <- 7",
+                                    "ref": "m",
+                                    "value": 7
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - ((1 - PREV) ^ 7)) / (1 - ((1 - PREV) ^ m)))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": 7
+                                        }
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": "m"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "m <- (m - 7)",
+                                    "ref": "m",
+                                    "value": {
+                                        "left": "m",
+                                        "op": "-",
+                                        "right": 7
+                                    }
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ((1 - ((1 - PREV) ^ 7)) / (1 - ((1 - PREV) ^ m))))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": 7
+                                            }
+                                        },
+                                        "op": "/",
+                                        "right": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": "m"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(m > 8)",
+                        "exp": {
+                            "left": "m",
+                            "op": ">",
+                            "right": 8
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "split",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- ((n + m) - 6)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": {
+                                            "left": "n",
+                                            "op": "+",
+                                            "right": "m"
+                                        },
+                                        "op": "-",
+                                        "right": 6
+                                    }
+                                },
+                                {
+                                    "comment": "m <- 6",
+                                    "ref": "m",
+                                    "value": 6
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - ((1 - PREV) ^ 6)) / (1 - ((1 - PREV) ^ m)))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": 6
+                                        }
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": "m"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "m <- (m - 6)",
+                                    "ref": "m",
+                                    "value": {
+                                        "left": "m",
+                                        "op": "-",
+                                        "right": 6
+                                    }
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ((1 - ((1 - PREV) ^ 6)) / (1 - ((1 - PREV) ^ m))))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": 6
+                                            }
+                                        },
+                                        "op": "/",
+                                        "right": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": "m"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(m > 7)",
+                        "exp": {
+                            "left": "m",
+                            "op": ">",
+                            "right": 7
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "split",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- ((n + m) - 5)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": {
+                                            "left": "n",
+                                            "op": "+",
+                                            "right": "m"
+                                        },
+                                        "op": "-",
+                                        "right": 5
+                                    }
+                                },
+                                {
+                                    "comment": "m <- 5",
+                                    "ref": "m",
+                                    "value": 5
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - ((1 - PREV) ^ 5)) / (1 - ((1 - PREV) ^ m)))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": 5
+                                        }
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": "m"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "m <- (m - 5)",
+                                    "ref": "m",
+                                    "value": {
+                                        "left": "m",
+                                        "op": "-",
+                                        "right": 5
+                                    }
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ((1 - ((1 - PREV) ^ 5)) / (1 - ((1 - PREV) ^ m))))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": 5
+                                            }
+                                        },
+                                        "op": "/",
+                                        "right": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": "m"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(m > 6)",
+                        "exp": {
+                            "left": "m",
+                            "op": ">",
+                            "right": 6
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "split",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- ((n + m) - 1)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": {
+                                            "left": "n",
+                                            "op": "+",
+                                            "right": "m"
+                                        },
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "m <- 0",
+                                    "ref": "m",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - ((1 - PREV) ^ 1)) / (1 - ((1 - PREV) ^ m)))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": 1
+                                        }
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": "m"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "m <- 0",
+                                    "ref": "m",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ((1 - ((1 - PREV) ^ 1)) / (1 - ((1 - PREV) ^ m))))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": 1
+                                            }
+                                        },
+                                        "op": "/",
+                                        "right": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": "m"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(m = 2)",
+                        "exp": {
+                            "left": "m",
+                            "op": "=",
+                            "right": 2
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "split",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- ((n + m) - 1)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": {
+                                            "left": "n",
+                                            "op": "+",
+                                            "right": "m"
+                                        },
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "m <- 0",
+                                    "ref": "m",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - ((1 - PREV) ^ 1)) / (1 - ((1 - PREV) ^ m)))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": 1
+                                        }
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": "m"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "m <- (m - 1)",
+                                    "ref": "m",
+                                    "value": {
+                                        "left": "m",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ((1 - ((1 - PREV) ^ 1)) / (1 - ((1 - PREV) ^ m))))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": 1
+                                            }
+                                        },
+                                        "op": "/",
+                                        "right": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": "m"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(m > 2)",
+                        "exp": {
+                            "left": "m",
+                            "op": ">",
+                            "right": 2
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "split",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- ((n + m) - 2)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": {
+                                            "left": "n",
+                                            "op": "+",
+                                            "right": "m"
+                                        },
+                                        "op": "-",
+                                        "right": 2
+                                    }
+                                },
+                                {
+                                    "comment": "m <- 2",
+                                    "ref": "m",
+                                    "value": 2
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - ((1 - PREV) ^ 2)) / (1 - ((1 - PREV) ^ m)))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": 2
+                                        }
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": "m"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "m <- 0",
+                                    "ref": "m",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ((1 - ((1 - PREV) ^ 2)) / (1 - ((1 - PREV) ^ m))))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": 2
+                                            }
+                                        },
+                                        "op": "/",
+                                        "right": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": "m"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(m = 3)",
+                        "exp": {
+                            "left": "m",
+                            "op": "=",
+                            "right": 3
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "split",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- ((n + m) - 2)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": {
+                                            "left": "n",
+                                            "op": "+",
+                                            "right": "m"
+                                        },
+                                        "op": "-",
+                                        "right": 2
+                                    }
+                                },
+                                {
+                                    "comment": "m <- 2",
+                                    "ref": "m",
+                                    "value": 2
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - ((1 - PREV) ^ 2)) / (1 - ((1 - PREV) ^ m)))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": 2
+                                        }
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": "m"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "m <- (m - 2)",
+                                    "ref": "m",
+                                    "value": {
+                                        "left": "m",
+                                        "op": "-",
+                                        "right": 2
+                                    }
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ((1 - ((1 - PREV) ^ 2)) / (1 - ((1 - PREV) ^ m))))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": 2
+                                            }
+                                        },
+                                        "op": "/",
+                                        "right": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": "m"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(m > 3)",
+                        "exp": {
+                            "left": "m",
+                            "op": ">",
+                            "right": 3
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "split",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- ((n + m) - 3)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": {
+                                            "left": "n",
+                                            "op": "+",
+                                            "right": "m"
+                                        },
+                                        "op": "-",
+                                        "right": 3
+                                    }
+                                },
+                                {
+                                    "comment": "m <- 3",
+                                    "ref": "m",
+                                    "value": 3
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - ((1 - PREV) ^ 3)) / (1 - ((1 - PREV) ^ m)))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": 3
+                                        }
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": "m"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "m <- 0",
+                                    "ref": "m",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ((1 - ((1 - PREV) ^ 3)) / (1 - ((1 - PREV) ^ m))))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": 3
+                                            }
+                                        },
+                                        "op": "/",
+                                        "right": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": "m"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(m = 4)",
+                        "exp": {
+                            "left": "m",
+                            "op": "=",
+                            "right": 4
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "split",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- ((n + m) - 3)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": {
+                                            "left": "n",
+                                            "op": "+",
+                                            "right": "m"
+                                        },
+                                        "op": "-",
+                                        "right": 3
+                                    }
+                                },
+                                {
+                                    "comment": "m <- 3",
+                                    "ref": "m",
+                                    "value": 3
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - ((1 - PREV) ^ 3)) / (1 - ((1 - PREV) ^ m)))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": 3
+                                        }
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": "m"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "m <- (m - 3)",
+                                    "ref": "m",
+                                    "value": {
+                                        "left": "m",
+                                        "op": "-",
+                                        "right": 3
+                                    }
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ((1 - ((1 - PREV) ^ 3)) / (1 - ((1 - PREV) ^ m))))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": 3
+                                            }
+                                        },
+                                        "op": "/",
+                                        "right": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": "m"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(m > 4)",
+                        "exp": {
+                            "left": "m",
+                            "op": ">",
+                            "right": 4
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "split",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- ((n + m) - 4)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": {
+                                            "left": "n",
+                                            "op": "+",
+                                            "right": "m"
+                                        },
+                                        "op": "-",
+                                        "right": 4
+                                    }
+                                },
+                                {
+                                    "comment": "m <- 4",
+                                    "ref": "m",
+                                    "value": 4
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - ((1 - PREV) ^ 4)) / (1 - ((1 - PREV) ^ m)))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": 4
+                                        }
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": "m"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "m <- 0",
+                                    "ref": "m",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ((1 - ((1 - PREV) ^ 4)) / (1 - ((1 - PREV) ^ m))))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": 4
+                                            }
+                                        },
+                                        "op": "/",
+                                        "right": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": "m"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(m = 5)",
+                        "exp": {
+                            "left": "m",
+                            "op": "=",
+                            "right": 5
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "split",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- ((n + m) - 4)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": {
+                                            "left": "n",
+                                            "op": "+",
+                                            "right": "m"
+                                        },
+                                        "op": "-",
+                                        "right": 4
+                                    }
+                                },
+                                {
+                                    "comment": "m <- 4",
+                                    "ref": "m",
+                                    "value": 4
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - ((1 - PREV) ^ 4)) / (1 - ((1 - PREV) ^ m)))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": 4
+                                        }
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": "m"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "m <- (m - 4)",
+                                    "ref": "m",
+                                    "value": {
+                                        "left": "m",
+                                        "op": "-",
+                                        "right": 4
+                                    }
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ((1 - ((1 - PREV) ^ 4)) / (1 - ((1 - PREV) ^ m))))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": 4
+                                            }
+                                        },
+                                        "op": "/",
+                                        "right": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": "m"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(m > 5)",
+                        "exp": {
+                            "left": "m",
+                            "op": ">",
+                            "right": 5
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "split",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- ((n + m) - 5)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": {
+                                            "left": "n",
+                                            "op": "+",
+                                            "right": "m"
+                                        },
+                                        "op": "-",
+                                        "right": 5
+                                    }
+                                },
+                                {
+                                    "comment": "m <- 5",
+                                    "ref": "m",
+                                    "value": 5
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - ((1 - PREV) ^ 5)) / (1 - ((1 - PREV) ^ m)))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": 5
+                                        }
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": "m"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "m <- 0",
+                                    "ref": "m",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ((1 - ((1 - PREV) ^ 5)) / (1 - ((1 - PREV) ^ m))))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": 5
+                                            }
+                                        },
+                                        "op": "/",
+                                        "right": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": "m"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(m = 6)",
+                        "exp": {
+                            "left": "m",
+                            "op": "=",
+                            "right": 6
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "split",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- ((n + m) - 6)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": {
+                                            "left": "n",
+                                            "op": "+",
+                                            "right": "m"
+                                        },
+                                        "op": "-",
+                                        "right": 6
+                                    }
+                                },
+                                {
+                                    "comment": "m <- 6",
+                                    "ref": "m",
+                                    "value": 6
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - ((1 - PREV) ^ 6)) / (1 - ((1 - PREV) ^ m)))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": 6
+                                        }
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": "m"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "m <- 0",
+                                    "ref": "m",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ((1 - ((1 - PREV) ^ 6)) / (1 - ((1 - PREV) ^ m))))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": 6
+                                            }
+                                        },
+                                        "op": "/",
+                                        "right": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": "m"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(m = 7)",
+                        "exp": {
+                            "left": "m",
+                            "op": "=",
+                            "right": 7
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "split",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- ((n + m) - 7)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": {
+                                            "left": "n",
+                                            "op": "+",
+                                            "right": "m"
+                                        },
+                                        "op": "-",
+                                        "right": 7
+                                    }
+                                },
+                                {
+                                    "comment": "m <- 7",
+                                    "ref": "m",
+                                    "value": 7
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 - ((1 - PREV) ^ 7)) / (1 - ((1 - PREV) ^ m)))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": 7
+                                        }
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "-",
+                                        "right": {
+                                            "left": {
+                                                "left": 1,
+                                                "op": "-",
+                                                "right": "PREV"
+                                            },
+                                            "op": "pow",
+                                            "right": "m"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "m <- 0",
+                                    "ref": "m",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "tests <- 1",
+                                    "ref": "tests",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - ((1 - ((1 - PREV) ^ 7)) / (1 - ((1 - PREV) ^ m))))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": 7
+                                            }
+                                        },
+                                        "op": "/",
+                                        "right": {
+                                            "left": 1,
+                                            "op": "-",
+                                            "right": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "-",
+                                                    "right": "PREV"
+                                                },
+                                                "op": "pow",
+                                                "right": "m"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(m = 8)",
+                        "exp": {
+                            "left": "m",
+                            "op": "=",
+                            "right": 8
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l",
+                    "transient-values": [
+                        {
+                            "comment": "done <- ((n = 0) & (m = 0))",
+                            "ref": "done",
+                            "value": {
+                                "left": {
+                                    "left": "n",
+                                    "op": "=",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "m",
+                                    "op": "=",
+                                    "right": 0
+                                }
+                            }
+                        }
+                    ]
+                }
+            ],
+            "name": "lab",
+            "variables": []
+        }
+    ],
+    "constants": [
+        {
+            "name": "N",
+            "type": "int"
+        },
+        {
+            "name": "PREV",
+            "type": "real"
+        },
+        {
+            "name": "B",
+            "type": "int"
+        },
+        {
+            "name": "KCAP",
+            "type": "int",
+            "value": 8
+        }
+    ],
+    "features": [
+        "derived-operators"
+    ],
+    "jani-version": 1,
+    "name": ".making-group-testing.8",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "steps"
+                    ],
+                    "exp": "tests",
+                    "op": "Emin",
+                    "reach": "done"
+                }
+            },
+            "name": "exp_tests"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": true,
+                        "op": "U",
+                        "reward-bounds": [
+                            {
+                                "accumulate": [
+                                    "steps"
+                                ],
+                                "bounds": {
+                                    "upper": "B",
+                                    "upper-exclusive": false
+                                },
+                                "exp": "tests"
+                            }
+                        ],
+                        "right": "done"
+                    },
+                    "op": "Pmax"
+                }
+            },
+            "name": "budget"
+        }
+    ],
+    "restrict-initial": {
+        "exp": true
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "lab"
+            }
+        ],
+        "syncs": [
+            {
+                "result": "done",
+                "synchronise": [
+                    "done"
+                ]
+            },
+            {
+                "result": "pool",
+                "synchronise": [
+                    "pool"
+                ]
+            },
+            {
+                "result": "split",
+                "synchronise": [
+                    "split"
+                ]
+            }
+        ]
+    },
+    "type": "mdp",
+    "variables": [
+        {
+            "initial-value": false,
+            "name": "done",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "tests",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": "N",
+            "name": "n",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "N"
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "m",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 8
+            }
+        }
+    ]
+}

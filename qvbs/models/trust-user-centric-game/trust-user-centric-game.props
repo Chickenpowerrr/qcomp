@@ -1,0 +1,11 @@
+// Least expected number of unpaid services among the first K accepted requests to which the providers can limit the requester
+"unpaid": <<providers>> R{"unpaid"}min=? [ F "first_requests" ];
+
+// Least expected cost at which the requester can obtain K services
+"cost": <<requester>> R{"cost"}min=? [ F "served" ];
+
+// The same if every request costs one unit more
+"effort": <<requester>> R{"effort"}min=? [ F "served" ];
+
+// Largest probability of obtaining K services within the budget and the maximal number of requests
+"deal": <<requester>> Pmax=? [ F "good_deal" ];

@@ -1,0 +1,377 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "blackjack",
+	"name": "One Round of Blackjack from a Finite Deck",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://arxiv.org/abs/1906.01220",
+	"description": "One round of blackjack between a player and the dealer, dealt without replacement from `D´ shuffled decks, with the rules of [0, Sect. 2 and 3] (preprint of [2]) except that pairs cannot be split. The player sees his own cards and one card of the dealer and decides to stand, to hit (take a card) or, on the first two cards, to double the bet and take exactly one card. The dealer then draws until his total reaches a fixed value. An ace counts 1 or one more than the highest card value, and an ace with a card of the highest value is a natural, which pays the player 3 to 2 unless the dealer has one as well. A dealer whose open card allows a natural checks for it before the player decides. `GAME´ fixes the card values, the target total, the total on which the dealer stands and the deck: snackjack (8 cards, target 7, the dealer stands on 6), grayjack (13 cards, target 13, the dealer stands on 11) and blackjack (52 cards, target 21, the dealer stands on 17) are taken from [0, Table 1]; seventeen (40 cards of values 1 to 8, target 17, the dealer stands on 14) and twentyfive (60 cards of values 1 to 12, target 25, the dealer stands on 21) are our own games that fill and extend the range of sizes. Optimal play of blackjack was studied early in [1]. The properties ask for the maximal expected money at the end if the player starts with two units (the expected gain is this value minus 2), the maximal probability to win and the minimal probability to lose; the last two differ because of draws.",
+	"references": [
+		"https://doi.org/10.1080/01621459.1956.10501334",
+		"https://doi.org/10.9741/2327-8455.1425"
+	],
+	"notes": "New model written from the text of [0]; no existing code was used. The full text of [1] was not available, so nothing is taken from it. The state contains the undealt cards, so the player can use the exact composition of the cards he has seen. The dealer's hidden card is drawn only after the player's decisions, so it cannot influence them; after a check without a natural, the probabilities of the player's cards are conditioned on that fact with Eq. (6)-(8) of [0]. Our modelling decisions: no splitting, naturals are paid at once (the player cannot double on them), the player stands automatically on a hard total equal to the target, and the gain is shifted by 2 because rewards must not be negative. Cross-check for one deck of snackjack: [0, Table 4] lists the conditional expectations of every action, and with splitting its weighted sum is 81/420 = 27/140. Leaving out the splitting column by hand gives 58/420 = 0.138095; Storm and PRISM give `money´ = 2.1381, so the gain agrees. The rules and formulas come from the same paper, but this table was not used to build the model. With splitting, [0, Tables 2 and 3] give an expectation of +0.000412516 for one deck and -0.00544565 for six decks of blackjack, and +0.0218749 for one deck of grayjack. Without splitting we get -0.00333, -0.00971 and +0.01544, which are lower, as they must be, but this is only a consistency check. All instances were solved here, the largest (8.3*10^6 states) in about 30 s per property. More decks add few states, because the total of a hand limits the number of cards drawn. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "A shallow acyclic state space that is wide because of the many card compositions, up to 12 successors per action, transition probabilities computed from the remaining cards, and few states with a real choice.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:synthetic",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "GAME",
+			"kind": "file",
+			"type": "snackjack, grayjack, seventeen, blackjack or twentyfive",
+			"description": "Card values, target total, total on which the dealer stands and composition of a deck"
+		},
+		{
+			"name": "D",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Number of decks"
+		}
+	],
+	"properties": [
+		{
+			"name": "money",
+			"type": "exp-reward",
+			"description": "The maximal expected money at the end of the round for a player who starts with two units; the expected gain is this value minus 2.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "win",
+			"type": "prob-reach",
+			"description": "The maximal probability that the player wins the round.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "lose",
+			"type": "prob-reach",
+			"description": "The minimal probability that the player loses the round.",
+			"shape": {
+				"measure": "probability",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "blackjack.blackjack.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"money",
+				"win",
+				"lose"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"blackjack.blackjack.prism",
+					"blackjack.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism blackjack.blackjack.prism --prop blackjack.props --tojani blackjack.blackjack.jani",
+				"inputs": [
+					"blackjack.blackjack.prism",
+					"blackjack.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"GAME": "blackjack"
+			}
+		},
+		{
+			"file": "blackjack.grayjack.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"money",
+				"win",
+				"lose"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"blackjack.grayjack.prism",
+					"blackjack.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism blackjack.grayjack.prism --prop blackjack.props --tojani blackjack.grayjack.jani",
+				"inputs": [
+					"blackjack.grayjack.prism",
+					"blackjack.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"GAME": "grayjack"
+			}
+		},
+		{
+			"file": "blackjack.seventeen.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"money",
+				"win",
+				"lose"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"blackjack.seventeen.prism",
+					"blackjack.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism blackjack.seventeen.prism --prop blackjack.props --tojani blackjack.seventeen.jani",
+				"inputs": [
+					"blackjack.seventeen.prism",
+					"blackjack.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"GAME": "seventeen"
+			}
+		},
+		{
+			"file": "blackjack.snackjack.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"money",
+				"win",
+				"lose"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"blackjack.snackjack.prism",
+					"blackjack.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism blackjack.snackjack.prism --prop blackjack.props --tojani blackjack.snackjack.jani",
+				"inputs": [
+					"blackjack.snackjack.prism",
+					"blackjack.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"GAME": "snackjack"
+			}
+		},
+		{
+			"file": "blackjack.twentyfive.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"money",
+				"win",
+				"lose"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"blackjack.twentyfive.prism",
+					"blackjack.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism blackjack.twentyfive.prism --prop blackjack.props --tojani blackjack.twentyfive.jani",
+				"inputs": [
+					"blackjack.twentyfive.prism",
+					"blackjack.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"GAME": "twentyfive"
+			}
+		}
+	],
+	"file-sizes": {
+		"blackjack.blackjack.jani": 275108,
+		"blackjack.blackjack.prism": 11025,
+		"blackjack.grayjack.jani": 181120,
+		"blackjack.grayjack.prism": 8451,
+		"blackjack.props": 315,
+		"blackjack.seventeen.jani": 228033,
+		"blackjack.seventeen.prism": 9714,
+		"blackjack.snackjack.jani": 110696,
+		"blackjack.snackjack.prism": 6559,
+		"blackjack.twentyfive.jani": 322223,
+		"blackjack.twentyfive.prism": 12374,
+		"generate.py": 7262
+	},
+	"instances": [
+		{
+			"id": "blackjack.snackjack-1",
+			"parameters": {
+				"GAME": "snackjack",
+				"D": 1
+			},
+			"files": [
+				"blackjack.snackjack.jani"
+			]
+		},
+		{
+			"id": "blackjack.snackjack-4",
+			"parameters": {
+				"GAME": "snackjack",
+				"D": 4
+			},
+			"files": [
+				"blackjack.snackjack.jani"
+			]
+		},
+		{
+			"id": "blackjack.grayjack-1",
+			"parameters": {
+				"GAME": "grayjack",
+				"D": 1
+			},
+			"files": [
+				"blackjack.grayjack.jani"
+			]
+		},
+		{
+			"id": "blackjack.grayjack-8",
+			"parameters": {
+				"GAME": "grayjack",
+				"D": 8
+			},
+			"files": [
+				"blackjack.grayjack.jani"
+			]
+		},
+		{
+			"id": "blackjack.seventeen-1",
+			"parameters": {
+				"GAME": "seventeen",
+				"D": 1
+			},
+			"files": [
+				"blackjack.seventeen.jani"
+			]
+		},
+		{
+			"id": "blackjack.blackjack-1",
+			"parameters": {
+				"GAME": "blackjack",
+				"D": 1
+			},
+			"files": [
+				"blackjack.blackjack.jani"
+			]
+		},
+		{
+			"id": "blackjack.blackjack-6",
+			"parameters": {
+				"GAME": "blackjack",
+				"D": 6
+			},
+			"files": [
+				"blackjack.blackjack.jani"
+			]
+		},
+		{
+			"id": "blackjack.twentyfive-1",
+			"parameters": {
+				"GAME": "twentyfive",
+				"D": 1
+			},
+			"files": [
+				"blackjack.twentyfive.jani"
+			]
+		}
+	]
+}

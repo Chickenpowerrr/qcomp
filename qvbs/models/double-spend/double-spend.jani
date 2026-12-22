@@ -1,0 +1,570 @@
+{
+    "actions": [
+        {
+            "name": "block"
+        },
+        {
+            "name": "finish"
+        }
+    ],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "over",
+                        "exp": "over"
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "block",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "a <- (a + 1)",
+                                    "ref": "a",
+                                    "value": {
+                                        "left": "a",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "blocks <- 1",
+                                    "ref": "blocks",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "q",
+                                "exp": "q"
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "h <- (h + 1)",
+                                    "ref": "h",
+                                    "value": {
+                                        "left": "h",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "blocks <- 1",
+                                    "ref": "blocks",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - q)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "q"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((!(over) & !(success)) & !(abandon)) & (a < maxA))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "a",
+                                    "op": "<",
+                                    "right": "maxA"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "exp": {
+                                        "args": [],
+                                        "function": "success",
+                                        "op": "call"
+                                    },
+                                    "op": "¬"
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "exp": {
+                                        "args": [],
+                                        "function": "abandon",
+                                        "op": "call"
+                                    },
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "exp": "over",
+                                    "op": "¬"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "block",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "h <- (h + 1)",
+                                    "ref": "h",
+                                    "value": {
+                                        "left": "h",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "blocks <- 1",
+                                    "ref": "blocks",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((!(over) & !(success)) & !(abandon)) & (a = maxA))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "a",
+                                    "op": "=",
+                                    "right": "maxA"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "exp": {
+                                        "args": [],
+                                        "function": "success",
+                                        "op": "call"
+                                    },
+                                    "op": "¬"
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "exp": {
+                                        "args": [],
+                                        "function": "abandon",
+                                        "op": "call"
+                                    },
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "exp": "over",
+                                    "op": "¬"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "finish",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "over <- true",
+                                    "ref": "over",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "won <- success",
+                                    "ref": "won",
+                                    "value": {
+                                        "args": [],
+                                        "function": "success",
+                                        "op": "call"
+                                    }
+                                },
+                                {
+                                    "comment": "h <- 0",
+                                    "ref": "h",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "a <- 0",
+                                    "ref": "a",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "loss <- (!(success) ? ((5 * v) + (25 * a)) : 0)",
+                                    "ref": "loss",
+                                    "value": {
+                                        "else": 0.0,
+                                        "if": {
+                                            "exp": {
+                                                "args": [],
+                                                "function": "success",
+                                                "op": "call"
+                                            },
+                                            "op": "¬"
+                                        },
+                                        "op": "ite",
+                                        "then": {
+                                            "left": {
+                                                "left": 5,
+                                                "op": "*",
+                                                "right": "v"
+                                            },
+                                            "op": "+",
+                                            "right": {
+                                                "left": 25,
+                                                "op": "*",
+                                                "right": "a"
+                                            }
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(!(over) & (success | abandon))",
+                        "exp": {
+                            "left": {
+                                "exp": "over",
+                                "op": "¬"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "args": [],
+                                    "function": "success",
+                                    "op": "call"
+                                },
+                                "op": "∨",
+                                "right": {
+                                    "args": [],
+                                    "function": "abandon",
+                                    "op": "call"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l",
+                    "transient-values": [
+                        {
+                            "comment": "label_success <- (over & won)",
+                            "ref": "label_success",
+                            "value": {
+                                "left": "over",
+                                "op": "∧",
+                                "right": "won"
+                            }
+                        },
+                        {
+                            "comment": "label_over <- over",
+                            "ref": "label_over",
+                            "value": "over"
+                        }
+                    ]
+                }
+            ],
+            "name": "race",
+            "variables": []
+        }
+    ],
+    "constants": [
+        {
+            "name": "n",
+            "type": "int"
+        },
+        {
+            "name": "maxA",
+            "type": "int"
+        },
+        {
+            "name": "D",
+            "type": "int"
+        },
+        {
+            "name": "q",
+            "type": "real"
+        },
+        {
+            "name": "v",
+            "type": "real"
+        },
+        {
+            "name": "K",
+            "type": "int",
+            "value": 5
+        },
+        {
+            "name": "SUBSIDY",
+            "type": "int",
+            "value": 25
+        },
+        {
+            "name": "Bblocks",
+            "type": "real"
+        }
+    ],
+    "features": [
+        "derived-operators",
+        "functions"
+    ],
+    "functions": [
+        {
+            "body": {
+                "left": {
+                    "exp": {
+                        "args": [],
+                        "function": "success",
+                        "op": "call"
+                    },
+                    "op": "¬"
+                },
+                "op": "∧",
+                "right": {
+                    "left": {
+                        "left": {
+                            "left": "a",
+                            "op": "≥",
+                            "right": "maxA"
+                        },
+                        "op": "∧",
+                        "right": {
+                            "left": "a",
+                            "op": "≤",
+                            "right": "h"
+                        }
+                    },
+                    "op": "∨",
+                    "right": {
+                        "left": {
+                            "left": "h",
+                            "op": "-",
+                            "right": "a"
+                        },
+                        "op": "≥",
+                        "right": "D"
+                    }
+                }
+            },
+            "name": "abandon",
+            "parameters": [],
+            "type": "bool"
+        },
+        {
+            "body": {
+                "left": {
+                    "left": "h",
+                    "op": "≥",
+                    "right": "n"
+                },
+                "op": "∧",
+                "right": {
+                    "left": "a",
+                    "op": ">",
+                    "right": "h"
+                }
+            },
+            "name": "success",
+            "parameters": [],
+            "type": "bool"
+        }
+    ],
+    "jani-version": 1,
+    "name": ".making-double-spend",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": true,
+                        "op": "U",
+                        "right": "label_success"
+                    },
+                    "op": "Pmin"
+                }
+            },
+            "name": "success"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "steps"
+                    ],
+                    "exp": "blocks",
+                    "op": "Emin",
+                    "reach": "label_over"
+                }
+            },
+            "name": "duration"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "left": {
+                        "accumulate": [
+                            "steps"
+                        ],
+                        "exp": "loss",
+                        "op": "Emin",
+                        "reach": "label_over"
+                    },
+                    "op": "≥",
+                    "right": {
+                        "left": 5,
+                        "op": "*",
+                        "right": "v"
+                    }
+                }
+            },
+            "name": "safe_payment"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "left": {
+                        "accumulate": [
+                            "steps"
+                        ],
+                        "exp": "blocks",
+                        "op": "Emax",
+                        "reach": "label_over"
+                    },
+                    "op": "≤",
+                    "right": "Bblocks"
+                }
+            },
+            "name": "decided_quickly"
+        }
+    ],
+    "restrict-initial": {
+        "exp": true
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "race"
+            }
+        ],
+        "syncs": [
+            {
+                "result": "block",
+                "synchronise": [
+                    "block"
+                ]
+            },
+            {
+                "result": "finish",
+                "synchronise": [
+                    "finish"
+                ]
+            }
+        ]
+    },
+    "type": "dtmc",
+    "variables": [
+        {
+            "initial-value": false,
+            "name": "label_success",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "label_over",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "blocks",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "loss",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": 0,
+            "name": "h",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": {
+                    "left": "maxA",
+                    "op": "+",
+                    "right": "D"
+                }
+            }
+        },
+        {
+            "initial-value": 1,
+            "name": "a",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "maxA"
+            }
+        },
+        {
+            "initial-value": false,
+            "name": "over",
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "won",
+            "type": "bool"
+        }
+    ]
+}

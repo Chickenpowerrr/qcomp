@@ -1,0 +1,588 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "prostate-surveillance",
+	"name": "Active Surveillance of Prostate Cancer",
+	"formalism": "pomdp",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1016/j.ejor.2022.05.043",
+	"description": "Patients with low-risk prostate cancer are often not treated but kept under active surveillance. Li, Denton and Morgan [0] model the question when to take biopsies as a POMDP. The cancer is low-risk or high-risk, which cannot be seen: the diagnosis may be wrong, and a low-risk cancer may become high-risk in any year. In each of `YEARS´ years it is decided whether to take a biopsy; then the level of a blood marker (PSA; low, medium or high) is measured, which says little about the risk. A biopsy finds a high-risk cancer with a probability between 72 and 79 percent, and then the surveillance ends; it never raises a false alarm. `CENTRE´ selects one of the four sets of probabilities that [0] gives for studies at Johns Hopkins (1), San Francisco (2), Toronto (3) and PRIAS (4). With `CENTRE´ = 0 one of the four sets applies, each with probability 1/4, but it is not known which one. At most `BUDGET´ biopsies may be taken; `BUDGET´ = `YEARS´ means no restriction, as in [0]; the instance with `CENTRE´ = 1, `YEARS´ = 25 and `BUDGET´ = 25 is the original model of [0] for Johns Hopkins, as far as the cost is concerned. A high-risk cancer that stays undetected at more than `LIMIT´ yearly decisions counts as late. The properties ask for the minimal expected weighted sum of undetected years and biopsies (the objective of [0] with equal weights), the minimal expected number of undetected years, the minimal probability of a late or missed detection, and the maximal probability of a timely one.",
+	"references": [],
+	"notes": "New model written from the text, equations and tables of [0] (read as the authors' preprint at Optimization Online); no existing model code was used. From [0]: states, decisions, observations, order of events within a year, end of the surveillance after a positive biopsy or at age 75, costs (Sect. 3), misclassification, progression and biopsy sensitivity (Table 2), PSA distributions (Table 3), equal weights 0.5 (Sect. 6.2). YEARS = 25 corresponds to ages 50 to 75. Our additions: the biopsy budget, the counter of undetected years with its limit, the patient of unknown centre with a uniform prior (inspired by the discussion of parameter ambiguity in [0]), and shorter horizons for small instances. The outcome is only shown once the surveillance has ended. Cross-checks (none of these numbers was used to build the model): the biopsy schedules of the guidelines are fixed policies, for which the model becomes a Markov chain, solved with Storm in a separate run. Table 5 of [0] lists for which weights of an undetected year such a schedule cannot be improved by changing a single year. For yearly biopsies starting one year after the diagnosis, omitting the last biopsy pays off below a weight of 0.935, 0.892, 0.908 and 0.922 for centres 1 to 4 (the largest value among the five years that were tried); the lower ends in Table 5 are 0.93, 0.89, 0.91 and 0.92. For biopsies every two years, adding one pays off above 0.845, 0.748, 0.813 and 0.832 (smallest value among three years tried, ignoring the last years), against upper ends of 0.84, 0.75, 0.83 and 0.83. Fig. 2 of [0] shows the value functions at age 50 for equal weights and agrees with the model. Its steepest line belongs to a biopsy in every year from the diagnosis on; read at the initial belief, it gives costs of about 6.4, 4.4, 4.9 and 5.7 for centres 1 to 4, and Storm computes 6.413, 4.438, 4.932 and 5.657 for this policy. The optimal cost read from the figure is about 2.97, 2.63, 2.43 and 2.80, which lies within Storm's bounds for YEARS = BUDGET = 25 (lower bounds 2.914, 2.614, 2.402 and 2.761). Fig. 4 of [0], a simulation of 10000 patients per policy, does not fit: yearly biopsies starting one year after the diagnosis need 11.6, 7.6, 8.7 and 10.1 biopsies on average in this model, but about 10.2, 6.7, 8.1 and 9.0 in that figure. The same figure also does not fit Fig. 2 of [0]: for yearly biopsies from the diagnosis on, Fig. 2 implies about 12.5, 8.5, 9.6 and 11.0 biopsies, while the nearly identical policy for the weight 0.99 has about 10.3, 6.9, 8.0 and 9.0 in Fig. 4. We therefore take the difference to come from the simulation in [0], whose details we do not know, and not from the model. [0] is not consistent about the order within a year: Sect. 3 has the decision before the PSA test, which we follow, Sect. 6.4 the PSA test first. Storm's bounds are close for the smallest instance: with a finer belief grid (resolution 30) cost lies in [0.6137, 0.6140], delay in [0.3776, 0.3783], late in [0.2511, 0.2576] and timely in [0.1414, 0.1479]. For the second instance and resolution 45, cost lies in [1.4454, 1.5359], delay in [0.9414, 0.9476], late in [0.2303, 0.2370] and timely in [0.3715, 0.3798]. Without a restriction on the biopsies (BUDGET = YEARS) only cost is a real decision problem: a biopsy in every year is then optimal for the other three properties, so that delay = 0.323799 for the instance with CENTRE = 1 and YEARS = 25. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "The number of states is small, but beliefs depend on the whole history of weakly informative observations, so that they multiply by up to six per year; [0] reports more than 24 hours for an exact solution of the version with two hidden states. The counter of undetected years and the unknown centre raise the number of hidden states from 2 to as many as 36. Bounds on the optimal value stay far apart for 25 years.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:healthcare",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "CENTRE",
+			"kind": "file",
+			"type": "integer from 0 to 4",
+			"description": "Parameter set: 1 Johns Hopkins, 2 San Francisco, 3 Toronto, 4 PRIAS, 0 one of these, unknown which"
+		},
+		{
+			"name": "YEARS",
+			"kind": "file",
+			"type": "positive integer",
+			"description": "Number of yearly decisions (25 in the paper)"
+		},
+		{
+			"name": "BUDGET",
+			"kind": "file",
+			"type": "integer from 1 to YEARS",
+			"description": "Largest number of biopsies"
+		},
+		{
+			"name": "LIMIT",
+			"kind": "file",
+			"type": "non-negative integer",
+			"description": "Undetected years after which a high-risk cancer counts as late"
+		}
+	],
+	"properties": [
+		{
+			"name": "cost",
+			"type": "exp-reward",
+			"description": "The minimal expected sum of undetected years with high-risk cancer and biopsies, both weighted with 1/2.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "delay",
+			"type": "exp-reward",
+			"description": "The minimal expected number of years in which a high-risk cancer stays undetected.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "late",
+			"type": "prob-reach",
+			"description": "The minimal probability that a high-risk cancer stays undetected for more than LIMIT years.",
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "timely",
+			"type": "prob-reach",
+			"description": "The maximal probability that the cancer becomes high-risk and is found after at most LIMIT undetected years.",
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "type"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "prostate-surveillance.3-5-2-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"cost",
+				"delay",
+				"late",
+				"timely"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"prostate-surveillance.prism",
+					"prostate-surveillance.props"
+				]
+			},
+			"file-parameter-values": {
+				"YEARS": 5,
+				"BUDGET": 2,
+				"LIMIT": 0,
+				"CENTRE": 3
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism prostate-surveillance.prism --constants YEARS=5,BUDGET=2,LIMIT=0,CENTRE=3 --exact --buildfull --buildchoicelab --exportbuild prostate-surveillance.3-5-2-0.umb --compression xz",
+				"inputs": [
+					"prostate-surveillance.prism",
+					"prostate-surveillance.props"
+				],
+				"check": "storm --explicit-umb prostate-surveillance.3-5-2-0.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 133 states and 784 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "prostate-surveillance.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "prostate-surveillance.3-10-3-1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"cost",
+				"delay",
+				"late",
+				"timely"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"prostate-surveillance.prism",
+					"prostate-surveillance.props"
+				]
+			},
+			"file-parameter-values": {
+				"YEARS": 10,
+				"BUDGET": 3,
+				"LIMIT": 1,
+				"CENTRE": 3
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism prostate-surveillance.prism --constants YEARS=10,BUDGET=3,LIMIT=1,CENTRE=3 --exact --buildfull --buildchoicelab --exportbuild prostate-surveillance.3-10-3-1.umb --compression xz",
+				"inputs": [
+					"prostate-surveillance.prism",
+					"prostate-surveillance.props"
+				],
+				"check": "storm --explicit-umb prostate-surveillance.3-10-3-1.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 445 states and 2920 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "prostate-surveillance.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "prostate-surveillance.3-25-5-1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"cost",
+				"delay",
+				"late",
+				"timely"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"prostate-surveillance.prism",
+					"prostate-surveillance.props"
+				]
+			},
+			"file-parameter-values": {
+				"YEARS": 25,
+				"BUDGET": 5,
+				"LIMIT": 1,
+				"CENTRE": 3
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism prostate-surveillance.prism --constants YEARS=25,BUDGET=5,LIMIT=1,CENTRE=3 --exact --buildfull --buildchoicelab --exportbuild prostate-surveillance.3-25-5-1.umb --compression xz",
+				"inputs": [
+					"prostate-surveillance.prism",
+					"prostate-surveillance.props"
+				],
+				"check": "storm --explicit-umb prostate-surveillance.3-25-5-1.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 1681 states and 12241 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "prostate-surveillance.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "prostate-surveillance.0-10-3-1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"cost",
+				"delay",
+				"late",
+				"timely"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"prostate-surveillance.prism",
+					"prostate-surveillance.props"
+				]
+			},
+			"file-parameter-values": {
+				"YEARS": 10,
+				"BUDGET": 3,
+				"LIMIT": 1,
+				"CENTRE": 0
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism prostate-surveillance.prism --constants YEARS=10,BUDGET=3,LIMIT=1,CENTRE=0 --exact --buildfull --buildchoicelab --exportbuild prostate-surveillance.0-10-3-1.umb --compression xz",
+				"inputs": [
+					"prostate-surveillance.prism",
+					"prostate-surveillance.props"
+				],
+				"check": "storm --explicit-umb prostate-surveillance.0-10-3-1.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 1769 states and 11672 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "prostate-surveillance.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "prostate-surveillance.1-25-25-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"cost",
+				"delay",
+				"late",
+				"timely"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"prostate-surveillance.prism",
+					"prostate-surveillance.props"
+				]
+			},
+			"file-parameter-values": {
+				"YEARS": 25,
+				"BUDGET": 25,
+				"LIMIT": 0,
+				"CENTRE": 1
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism prostate-surveillance.prism --constants YEARS=25,BUDGET=25,LIMIT=0,CENTRE=1 --exact --buildfull --buildchoicelab --exportbuild prostate-surveillance.1-25-25-0.umb --compression xz",
+				"inputs": [
+					"prostate-surveillance.prism",
+					"prostate-surveillance.props"
+				],
+				"check": "storm --explicit-umb prostate-surveillance.1-25-25-0.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 3157 states and 25531 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "prostate-surveillance.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "prostate-surveillance.0-25-5-1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"cost",
+				"delay",
+				"late",
+				"timely"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"prostate-surveillance.prism",
+					"prostate-surveillance.props"
+				]
+			},
+			"file-parameter-values": {
+				"YEARS": 25,
+				"BUDGET": 5,
+				"LIMIT": 1,
+				"CENTRE": 0
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism prostate-surveillance.prism --constants YEARS=25,BUDGET=5,LIMIT=1,CENTRE=0 --exact --buildfull --buildchoicelab --exportbuild prostate-surveillance.0-25-5-1.umb --compression xz",
+				"inputs": [
+					"prostate-surveillance.prism",
+					"prostate-surveillance.props"
+				],
+				"check": "storm --explicit-umb prostate-surveillance.0-25-5-1.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 6713 states and 48956 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "prostate-surveillance.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "prostate-surveillance.0-25-10-3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"cost",
+				"delay",
+				"late",
+				"timely"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"prostate-surveillance.prism",
+					"prostate-surveillance.props"
+				]
+			},
+			"file-parameter-values": {
+				"YEARS": 25,
+				"BUDGET": 10,
+				"LIMIT": 3,
+				"CENTRE": 0
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism prostate-surveillance.prism --constants YEARS=25,BUDGET=10,LIMIT=3,CENTRE=0 --exact --buildfull --buildchoicelab --exportbuild prostate-surveillance.0-25-10-3.umb --compression xz",
+				"inputs": [
+					"prostate-surveillance.prism",
+					"prostate-surveillance.props"
+				],
+				"check": "storm --explicit-umb prostate-surveillance.0-25-10-3.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 16385 states and 118376 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "prostate-surveillance.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "prostate-surveillance.0-25-12-6.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"cost",
+				"delay",
+				"late",
+				"timely"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"prostate-surveillance.prism",
+					"prostate-surveillance.props"
+				]
+			},
+			"file-parameter-values": {
+				"YEARS": 25,
+				"BUDGET": 12,
+				"LIMIT": 6,
+				"CENTRE": 0
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism prostate-surveillance.prism --constants YEARS=25,BUDGET=12,LIMIT=6,CENTRE=0 --exact --buildfull --buildchoicelab --exportbuild prostate-surveillance.0-25-12-6.umb --compression xz",
+				"inputs": [
+					"prostate-surveillance.prism",
+					"prostate-surveillance.props"
+				],
+				"check": "storm --explicit-umb prostate-surveillance.0-25-12-6.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 27065 states and 189836 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "prostate-surveillance.props",
+					"language": "prism"
+				}
+			]
+		}
+	],
+	"file-sizes": {
+		"prostate-surveillance.0-10-3-1.umb": 10404,
+		"prostate-surveillance.0-25-10-3.umb": 61200,
+		"prostate-surveillance.0-25-12-6.umb": 97800,
+		"prostate-surveillance.0-25-5-1.umb": 31572,
+		"prostate-surveillance.1-25-25-0.umb": 15648,
+		"prostate-surveillance.3-10-3-1.umb": 3896,
+		"prostate-surveillance.3-25-5-1.umb": 9380,
+		"prostate-surveillance.3-5-2-0.umb": 2176,
+		"prostate-surveillance.prism": 6224,
+		"prostate-surveillance.props": 515
+	},
+	"instances": [
+		{
+			"id": "prostate-surveillance.3-5-2-0",
+			"parameters": {
+				"CENTRE": 3,
+				"YEARS": 5,
+				"BUDGET": 2,
+				"LIMIT": 0
+			},
+			"files": [
+				"prostate-surveillance.3-5-2-0.umb"
+			]
+		},
+		{
+			"id": "prostate-surveillance.3-10-3-1",
+			"parameters": {
+				"CENTRE": 3,
+				"YEARS": 10,
+				"BUDGET": 3,
+				"LIMIT": 1
+			},
+			"files": [
+				"prostate-surveillance.3-10-3-1.umb"
+			]
+		},
+		{
+			"id": "prostate-surveillance.3-25-5-1",
+			"parameters": {
+				"CENTRE": 3,
+				"YEARS": 25,
+				"BUDGET": 5,
+				"LIMIT": 1
+			},
+			"files": [
+				"prostate-surveillance.3-25-5-1.umb"
+			]
+		},
+		{
+			"id": "prostate-surveillance.0-10-3-1",
+			"parameters": {
+				"CENTRE": 0,
+				"YEARS": 10,
+				"BUDGET": 3,
+				"LIMIT": 1
+			},
+			"files": [
+				"prostate-surveillance.0-10-3-1.umb"
+			]
+		},
+		{
+			"id": "prostate-surveillance.1-25-25-0",
+			"parameters": {
+				"CENTRE": 1,
+				"YEARS": 25,
+				"BUDGET": 25,
+				"LIMIT": 0
+			},
+			"files": [
+				"prostate-surveillance.1-25-25-0.umb"
+			]
+		},
+		{
+			"id": "prostate-surveillance.0-25-5-1",
+			"parameters": {
+				"CENTRE": 0,
+				"YEARS": 25,
+				"BUDGET": 5,
+				"LIMIT": 1
+			},
+			"files": [
+				"prostate-surveillance.0-25-5-1.umb"
+			]
+		},
+		{
+			"id": "prostate-surveillance.0-25-10-3",
+			"parameters": {
+				"CENTRE": 0,
+				"YEARS": 25,
+				"BUDGET": 10,
+				"LIMIT": 3
+			},
+			"files": [
+				"prostate-surveillance.0-25-10-3.umb"
+			]
+		},
+		{
+			"id": "prostate-surveillance.0-25-12-6",
+			"parameters": {
+				"CENTRE": 0,
+				"YEARS": 25,
+				"BUDGET": 12,
+				"LIMIT": 6
+			},
+			"files": [
+				"prostate-surveillance.0-25-12-6.umb"
+			]
+		}
+	]
+}

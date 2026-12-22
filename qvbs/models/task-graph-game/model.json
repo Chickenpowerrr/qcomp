@@ -1,0 +1,440 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "task-graph-game",
+	"name": "Task Graph Scheduling Game",
+	"formalism": "tsg",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Marta Kwiatkowska"
+		},
+		{
+			"name": "Gethin Norman"
+		},
+		{
+			"name": "David Parker"
+		},
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/978-3-030-31175-9_22",
+	"description": "Kwiatkowska, Norman and Parker [0] introduced turn-based probabilistic timed games and, as a case study, scheduled the six additions and multiplications of the expression D×(C×(A+B))+((A+B)+(C×D)) on two processors; the task graph is due to Bouyer et al. [1]. Processor 1 is faster but uses more power when it is active than processor 2. The scheduler assigns tasks to free processors at the start and whenever a task ends or fails. The environment is the opponent: it decides how long each task runs, up to a longest execution time, and when faults hit a busy processor, at most `K1´ on processor 1 and at most `K2´ on processor 2. A fault makes the running task fail with probability `p´; the task must then be started again. The model uses integer time steps (digital clocks), which [0] proves sufficient for this class of games. It is a port of the PRISM-games model in the PRISM Benchmark Suite [2, 3] by the authors of [0], extended by a global clock with the deadline `DEADLINE´. The properties ask for the least expected time and energy that the scheduler can guarantee, for the probability with which it can guarantee to finish by the deadline, and for the idle processor time that the environment can enforce.",
+	"references": [
+		"https://doi.org/10.1145/1995376.1995396",
+		"https://github.com/prismmodelchecker/prism-benchmarks",
+		"https://doi.org/10.1109/QEST.2012.14"
+	],
+	"notes": "Port of task_graph6.prism from the PRISM Benchmark Suite [2], which is distributed under CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/) according to its README (checked on 2026-12-22); authors: M. Kwiatkowska, G. Norman and D. Parker. Changes: a global clock with a deadline and the properties deadline and idle are new; every choice has a named action that belongs to a player; the scheduler cannot pass the turn while both processors are idle, because then no task would ever finish; clocks of idle processors stand still; an unused clock was removed and names and comments were changed. Task graph, execution times and power values are those of [0, Sect. 5]. The deadlines and the combinations of parameters are our choice; [0] varies p between 0 and 1 and uses equal numbers of faults in Fig. 9. For the instance with K2 = 0, processor 2 is free of faults. Cross-check with the original model of [2]: PRISM-games computes the same time and energy for both models on the instances with K1 = 1 and K2 = 0, K1 = K2 = 1, 2 and (time only) 4. Cross-check with [0]: for K1 = K2 = 1 and p = 1 the expected time is 18, the only value printed in the text of [0] (18.0); the values for K1 = K2 = 1 and 2 with p = 0.5 and for K1 = K2 = 2 and 4 with p = 0.3 agree with the curves in Fig. 9 as far as they can be read. The instance with p = 1 is not included, because p = 1 removes the probabilities. The properties deadline and idle have no published values. The numbers of states cannot be compared with those of the suite (467638 for K1 = K2 = 10) because of the global clock. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Alternating game with many zero-time choices: starvation of time steps by the environment is impossible only because tasks and faults are bounded. The model is acyclic before completion, so that the difficulty is its size and the quality of the strategies: the best assignment depends on when and where earlier tasks were completed.",
+	"original": {
+		"language": "PRISM-games"
+	},
+	"groups": [
+		"domain:scheduling",
+		"language:prism-games"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "K1",
+			"kind": "file",
+			"type": "non-negative integer",
+			"description": "Maximal number of faults of processor 1"
+		},
+		{
+			"name": "K2",
+			"kind": "file",
+			"type": "non-negative integer",
+			"description": "Maximal number of faults of processor 2"
+		},
+		{
+			"name": "p",
+			"kind": "file",
+			"type": "probability",
+			"description": "Probability that a fault makes the running task fail"
+		},
+		{
+			"name": "DEADLINE",
+			"kind": "file",
+			"type": "positive integer",
+			"description": "Deadline for all tasks in picoseconds"
+		}
+	],
+	"properties": [
+		{
+			"name": "time",
+			"type": "exp-time",
+			"description": "The minimal expected time (in picoseconds) to complete all tasks that the scheduler can guarantee.",
+			"coalition": [
+				"sched"
+			],
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "energy",
+			"type": "exp-reward",
+			"description": "The minimal expected energy (in nanojoules) to complete all tasks that the scheduler can guarantee.",
+			"coalition": [
+				"sched"
+			],
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "deadline",
+			"type": "prob-reach",
+			"description": "The maximal probability to complete all tasks within DEADLINE picoseconds that the scheduler can guarantee.",
+			"coalition": [
+				"sched"
+			],
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "idle",
+			"type": "exp-reward",
+			"description": "The maximal expected processor time without work (in picoseconds, summed over both processors) before all tasks are complete that the environment can enforce.",
+			"coalition": [
+				"env"
+			],
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "type"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "task-graph-game.1-0-0.5-14.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"deadline",
+				"energy",
+				"idle",
+				"time"
+			],
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"task-graph-game.prism",
+					"task-graph-game.props"
+				]
+			},
+			"file-parameter-values": {
+				"K1": 1,
+				"K2": 0,
+				"p": 0.5,
+				"DEADLINE": 14
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism task-graph-game.prism --constants K1=1,K2=0,p=0.5,DEADLINE=14 --exact --buildfull --exportbuild task-graph-game.1-0-0.5-14.umb --compression xz",
+				"inputs": [
+					"task-graph-game.prism",
+					"task-graph-game.props"
+				],
+				"check": "storm --explicit-umb task-graph-game.1-0-0.5-14.umb --exact",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 11104 states and 24335 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "task-graph-game.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "task-graph-game.1-1-0.5-16.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"deadline",
+				"energy",
+				"idle",
+				"time"
+			],
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"task-graph-game.prism",
+					"task-graph-game.props"
+				]
+			},
+			"file-parameter-values": {
+				"K1": 1,
+				"K2": 1,
+				"p": 0.5,
+				"DEADLINE": 16
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism task-graph-game.prism --constants K1=1,K2=1,p=0.5,DEADLINE=16 --exact --buildfull --exportbuild task-graph-game.1-1-0.5-16.umb --compression xz",
+				"inputs": [
+					"task-graph-game.prism",
+					"task-graph-game.props"
+				],
+				"check": "storm --explicit-umb task-graph-game.1-1-0.5-16.umb --exact",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 30617 states and 79555 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "task-graph-game.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "task-graph-game.2-2-0.3-18.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"deadline",
+				"energy",
+				"idle",
+				"time"
+			],
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"task-graph-game.prism",
+					"task-graph-game.props"
+				]
+			},
+			"file-parameter-values": {
+				"K1": 2,
+				"K2": 2,
+				"p": 0.3,
+				"DEADLINE": 18
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism task-graph-game.prism --constants K1=2,K2=2,p=0.3,DEADLINE=18 --exact --buildfull --exportbuild task-graph-game.2-2-0.3-18.umb --compression xz",
+				"inputs": [
+					"task-graph-game.prism",
+					"task-graph-game.props"
+				],
+				"check": "storm --explicit-umb task-graph-game.2-2-0.3-18.umb --exact",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 96310 states and 283603 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "task-graph-game.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "task-graph-game.4-4-0.3-20.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"deadline",
+				"energy",
+				"idle",
+				"time"
+			],
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"task-graph-game.prism",
+					"task-graph-game.props"
+				]
+			},
+			"file-parameter-values": {
+				"K1": 4,
+				"K2": 4,
+				"p": 0.3,
+				"DEADLINE": 20
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism task-graph-game.prism --constants K1=4,K2=4,p=0.3,DEADLINE=20 --exact --buildfull --exportbuild task-graph-game.4-4-0.3-20.umb --compression xz",
+				"inputs": [
+					"task-graph-game.prism",
+					"task-graph-game.props"
+				],
+				"check": "storm --explicit-umb task-graph-game.4-4-0.3-20.umb --exact",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 360392 states and 1174922 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "task-graph-game.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "task-graph-game.8-8-0.1-20.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"deadline",
+				"energy",
+				"idle",
+				"time"
+			],
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"task-graph-game.prism",
+					"task-graph-game.props"
+				]
+			},
+			"file-parameter-values": {
+				"K1": 8,
+				"K2": 8,
+				"p": 0.1,
+				"DEADLINE": 20
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism task-graph-game.prism --constants K1=8,K2=8,p=0.1,DEADLINE=20 --exact --buildfull --exportbuild task-graph-game.8-8-0.1-20.umb --compression xz",
+				"inputs": [
+					"task-graph-game.prism",
+					"task-graph-game.props"
+				],
+				"check": "storm --explicit-umb task-graph-game.8-8-0.1-20.umb --exact",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 1319166 states and 4550845 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "task-graph-game.props",
+					"language": "prism"
+				}
+			]
+		}
+	],
+	"file-sizes": {
+		"task-graph-game.1-0-0.5-14.umb": 55140,
+		"task-graph-game.1-1-0.5-16.umb": 176444,
+		"task-graph-game.2-2-0.3-18.umb": 624108,
+		"task-graph-game.4-4-0.3-20.umb": 2570412,
+		"task-graph-game.8-8-0.1-20.umb": 10004108,
+		"task-graph-game.prism": 7418,
+		"task-graph-game.props": 580
+	},
+	"instances": [
+		{
+			"id": "task-graph-game.1-0-0.5-14",
+			"parameters": {
+				"K1": 1,
+				"K2": 0,
+				"p": 0.5,
+				"DEADLINE": 14
+			},
+			"files": [
+				"task-graph-game.1-0-0.5-14.umb"
+			]
+		},
+		{
+			"id": "task-graph-game.1-1-0.5-16",
+			"parameters": {
+				"K1": 1,
+				"K2": 1,
+				"p": 0.5,
+				"DEADLINE": 16
+			},
+			"files": [
+				"task-graph-game.1-1-0.5-16.umb"
+			]
+		},
+		{
+			"id": "task-graph-game.2-2-0.3-18",
+			"parameters": {
+				"K1": 2,
+				"K2": 2,
+				"p": 0.3,
+				"DEADLINE": 18
+			},
+			"files": [
+				"task-graph-game.2-2-0.3-18.umb"
+			]
+		},
+		{
+			"id": "task-graph-game.4-4-0.3-20",
+			"parameters": {
+				"K1": 4,
+				"K2": 4,
+				"p": 0.3,
+				"DEADLINE": 20
+			},
+			"files": [
+				"task-graph-game.4-4-0.3-20.umb"
+			]
+		},
+		{
+			"id": "task-graph-game.8-8-0.1-20",
+			"parameters": {
+				"K1": 8,
+				"K2": 8,
+				"p": 0.1,
+				"DEADLINE": 20
+			},
+			"files": [
+				"task-graph-game.8-8-0.1-20.umb"
+			]
+		}
+	]
+}

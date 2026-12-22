@@ -1,0 +1,508 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "kofn-maintenance",
+	"name": "Inspection and Maintenance of a Deteriorating k-out-of-n System",
+	"formalism": "pomdp",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1016/j.ress.2026.113536",
+	"description": "Bhustali et al. [0] (open version: [1]) plan the inspection and maintenance of an engineering system that works as long as at least `K´ of its `N´ components work. Each component has no damage, major damage or has failed, and deteriorates over time. In every step the operator chooses for each component to do nothing, to inspect or to repair it. Repairs can fail, inspections give noisy readings, and without an inspection nothing is observed. The four component types differ in the speed of deterioration, the costs and the accuracy of the readings. The discount factor 0.8 of [0] is modelled as a mission that ends with probability 0.2 after each step. The first property asks for the minimal expected cost of repairs, inspections, mobilisation (once per step with an intervention) and system failure, the objective of [0]. The other two ask for the maximal probability that the system works, and that all components work, when the mission ends. `B´ limits the number of repairs during the mission, for all three properties; `B´ = 0 means no limit, as in [0]. There is one PRISM file per `N´, written by generate.py, and one UMB file per instance.",
+	"references": [
+		"https://arxiv.org/abs/2603.11884"
+	],
+	"notes": "New model written from the description and the parameter tables in [0, 1]; the published code of the authors was not opened. All transition and observation probabilities, costs, the failure penalty factor 3, the initial belief (0.6, 0.4, 0) and the discount factor 0.8 are from Sect. 4.3 of [1]. As in [1], the step cost of system failure is charged whenever the system is down, so it can be paid repeatedly until enough components are repaired. A step is split into one decision per component and then one reading per component; the readings appear after all decisions, so this changes no value. A reading depends on the damage after the deterioration of the same step ([1], Eq. (1)). Our additions: the limit B on repairs, the two probability properties with the evaluation of the hidden state at the end, a single component (N = 1) as the smallest case, components 5 and 6 (copies of 1 and 2), and mobilisation costs for every N ([1] uses them for N = 4 only). Cross-check of the dynamics and costs: [1, Fig. 8] describes a policy without inspections for N = 4, K = 1 (component 1 repaired at t = 7, 12, ..; component 2 at t = 4, 9, ..). With the decisions fixed to this policy, Storm computes an expected cost of 53.584 for 20 steps, and [1, Table 2] reports 53.58; without a limit on the steps it is 54.993, and the 40 steps of Fig. 8 cost 54.976. The observations are checked with the inspection heuristic of [1, Sect. 5.2], for which [1] gives the costs but not the chosen parameters: if every component is inspected in every step from t = 1 on, and repaired instead after a reading of major damage or failure, Storm computes 913.18 for K = 4 and 20 steps ([1, Table 2]: 913.03, 95% interval 911.36 to 914.70); if only a reading of failure leads to a repair, it computes 358.62 for K = 3 ([1]: 358.51, 357.44 to 359.57). The solver used in [1] did not converge for N = 4; its bounds on the optimal cost are 43.67 and 51.82 for K = 1 and 727.36 and 755.52 for K = 4 ([1, Table 2]). The costs of its policies in the same table (50.41 and 747.54) are averages of simulations of 20 steps, so they are slightly smaller than the costs without a limit on the steps. Storm's own bounds for N = 4 are far apart, but the published ones are consistent with this model: the optimal cost of the fully observable model, a lower bound, is 10.77 for K = 1 and 386.58 for K = 4, and the fixed policies above, an upper bound, cost 54.99 (K = 1) and, when inspections start at t = 0, 781.97 for 60 steps (K = 4). For N = 1, K = 1, B = 1 larger settings than the default (a million beliefs, resolution 128) give bounds of 103.16 and 103.77 for mincost and 0.8877 and 0.8896 for works. For B = 0 the properties works and allwork need no observations, because repairing every component in every step is then optimal, and works is close to 1 for K = 1; that instance is the base case of [1] and is meant for mincost. For N = 1 both probabilities are the same. PRISM's grid method (resolution 4) returns the same outer bounds as Storm for N = 1, K = 1, B = 2 (78.299 and 0.94126), then runs out of memory while building the strategy for the other bound, because the reachable belief space is infinite. For N = 4, K = 3, B = 3 the property works lies between 0.757 (300000 beliefs) and 0.866 (resolution 2). AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Infinite-horizon POMDP with 3^N hidden damage states and 3^N joint actions per step (split into N decisions). The point-based solver used in [0] did not close the gap between its bounds within 48 hours for N = 4.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:dependability",
+		"domain:planning",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"type": "integer in [1, 6]",
+			"description": "Number of components"
+		},
+		{
+			"name": "K",
+			"kind": "file",
+			"type": "integer in [1, N]",
+			"description": "Number of components that must work"
+		},
+		{
+			"name": "B",
+			"kind": "file",
+			"type": "non-negative integer",
+			"description": "Maximal number of repairs, 0 for no limit"
+		}
+	],
+	"properties": [
+		{
+			"name": "mincost",
+			"type": "exp-reward",
+			"description": "The minimal expected cost until the mission ends, which is the expected discounted cost of the paper.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "works",
+			"type": "prob-reach",
+			"description": "The maximal probability that at least K components work when the mission ends, whatever the costs.",
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "allwork",
+			"type": "prob-reach",
+			"description": "The maximal probability that all N components work when the mission ends, whatever the costs.",
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "type"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "kofn-maintenance.1-1-1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"allwork",
+				"mincost",
+				"works"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"kofn-maintenance.1.prism",
+					"kofn-maintenance.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"N": 1,
+				"K": 1,
+				"B": 1
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism kofn-maintenance.1.prism --constants K=1,B=1 --exact --buildfull --buildchoicelab --exportbuild kofn-maintenance.1-1-1.umb --compression xz",
+				"inputs": [
+					"kofn-maintenance.1.prism",
+					"kofn-maintenance.props"
+				],
+				"check": "storm --explicit-umb kofn-maintenance.1-1-1.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 38 states and 137 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "kofn-maintenance.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "kofn-maintenance.2-1-2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"allwork",
+				"mincost",
+				"works"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"kofn-maintenance.2.prism",
+					"kofn-maintenance.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"N": 2,
+				"K": 1,
+				"B": 2
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism kofn-maintenance.2.prism --constants K=1,B=2 --exact --buildfull --buildchoicelab --exportbuild kofn-maintenance.2-1-2.umb --compression xz",
+				"inputs": [
+					"kofn-maintenance.2.prism",
+					"kofn-maintenance.props"
+				],
+				"check": "storm --explicit-umb kofn-maintenance.2-1-2.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 490 states and 1541 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "kofn-maintenance.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "kofn-maintenance.3-2-2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"allwork",
+				"mincost",
+				"works"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"kofn-maintenance.3.prism",
+					"kofn-maintenance.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"N": 3,
+				"K": 2,
+				"B": 2
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism kofn-maintenance.3.prism --constants K=2,B=2 --exact --buildfull --buildchoicelab --exportbuild kofn-maintenance.3-2-2.umb --compression xz",
+				"inputs": [
+					"kofn-maintenance.3.prism",
+					"kofn-maintenance.props"
+				],
+				"check": "storm --explicit-umb kofn-maintenance.3-2-2.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 3325 states and 8969 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "kofn-maintenance.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "kofn-maintenance.4-1-0.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"allwork",
+				"mincost",
+				"works"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"kofn-maintenance.4.prism",
+					"kofn-maintenance.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"N": 4,
+				"K": 1,
+				"B": 0
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism kofn-maintenance.4.prism --constants K=1,B=0 --exact --buildfull --buildchoicelab --exportbuild kofn-maintenance.4-1-0.umb --compression xz",
+				"inputs": [
+					"kofn-maintenance.4.prism",
+					"kofn-maintenance.props"
+				],
+				"check": "storm --explicit-umb kofn-maintenance.4-1-0.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 7024 states and 18568 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "kofn-maintenance.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "kofn-maintenance.4-3-3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"allwork",
+				"mincost",
+				"works"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"kofn-maintenance.4.prism",
+					"kofn-maintenance.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"N": 4,
+				"K": 3,
+				"B": 3
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism kofn-maintenance.4.prism --constants K=3,B=3 --exact --buildfull --buildchoicelab --exportbuild kofn-maintenance.4-3-3.umb --compression xz",
+				"inputs": [
+					"kofn-maintenance.4.prism",
+					"kofn-maintenance.props"
+				],
+				"check": "storm --explicit-umb kofn-maintenance.4-3-3.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 27679 states and 68815 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "kofn-maintenance.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "kofn-maintenance.5-3-4.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"allwork",
+				"mincost",
+				"works"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"kofn-maintenance.5.prism",
+					"kofn-maintenance.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"N": 5,
+				"K": 3,
+				"B": 4
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism kofn-maintenance.5.prism --constants K=3,B=4 --exact --buildfull --buildchoicelab --exportbuild kofn-maintenance.5-3-4.umb --compression xz",
+				"inputs": [
+					"kofn-maintenance.5.prism",
+					"kofn-maintenance.props"
+				],
+				"check": "storm --explicit-umb kofn-maintenance.5-3-4.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 209551 states and 513845 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "kofn-maintenance.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "kofn-maintenance.6-4-3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"allwork",
+				"mincost",
+				"works"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"kofn-maintenance.6.prism",
+					"kofn-maintenance.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"N": 6,
+				"K": 4,
+				"B": 3
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism kofn-maintenance.6.prism --constants K=4,B=3 --exact --buildfull --buildchoicelab --exportbuild kofn-maintenance.6-4-3.umb --compression xz",
+				"inputs": [
+					"kofn-maintenance.6.prism",
+					"kofn-maintenance.props"
+				],
+				"check": "storm --explicit-umb kofn-maintenance.6-4-3.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 1002865 states and 2393779 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "kofn-maintenance.props",
+					"language": "prism"
+				}
+			]
+		}
+	],
+	"file-sizes": {
+		"generate.py": 7922,
+		"kofn-maintenance.1-1-1.umb": 1500,
+		"kofn-maintenance.1.prism": 7521,
+		"kofn-maintenance.2-1-2.umb": 3872,
+		"kofn-maintenance.2.prism": 10436,
+		"kofn-maintenance.3-2-2.umb": 14120,
+		"kofn-maintenance.3.prism": 13511,
+		"kofn-maintenance.4-1-0.umb": 19884,
+		"kofn-maintenance.4-3-3.umb": 73564,
+		"kofn-maintenance.4.prism": 16872,
+		"kofn-maintenance.5-3-4.umb": 476040,
+		"kofn-maintenance.5.prism": 21243,
+		"kofn-maintenance.6-4-3.umb": 2038676,
+		"kofn-maintenance.6.prism": 27505,
+		"kofn-maintenance.props": 352
+	},
+	"instances": [
+		{
+			"id": "kofn-maintenance.1-1-1",
+			"parameters": {
+				"N": 1,
+				"K": 1,
+				"B": 1
+			},
+			"files": [
+				"kofn-maintenance.1-1-1.umb"
+			]
+		},
+		{
+			"id": "kofn-maintenance.2-1-2",
+			"parameters": {
+				"N": 2,
+				"K": 1,
+				"B": 2
+			},
+			"files": [
+				"kofn-maintenance.2-1-2.umb"
+			]
+		},
+		{
+			"id": "kofn-maintenance.3-2-2",
+			"parameters": {
+				"N": 3,
+				"K": 2,
+				"B": 2
+			},
+			"files": [
+				"kofn-maintenance.3-2-2.umb"
+			]
+		},
+		{
+			"id": "kofn-maintenance.4-1-0",
+			"parameters": {
+				"N": 4,
+				"K": 1,
+				"B": 0
+			},
+			"files": [
+				"kofn-maintenance.4-1-0.umb"
+			]
+		},
+		{
+			"id": "kofn-maintenance.4-3-3",
+			"parameters": {
+				"N": 4,
+				"K": 3,
+				"B": 3
+			},
+			"files": [
+				"kofn-maintenance.4-3-3.umb"
+			]
+		},
+		{
+			"id": "kofn-maintenance.5-3-4",
+			"parameters": {
+				"N": 5,
+				"K": 3,
+				"B": 4
+			},
+			"files": [
+				"kofn-maintenance.5-3-4.umb"
+			]
+		},
+		{
+			"id": "kofn-maintenance.6-4-3",
+			"parameters": {
+				"N": 6,
+				"K": 4,
+				"B": 3
+			},
+			"files": [
+				"kofn-maintenance.6-4-3.umb"
+			]
+		}
+	]
+}

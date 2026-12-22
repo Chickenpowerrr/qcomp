@@ -1,0 +1,11 @@
+// Least expected time in which the scheduler can complete all tasks, whatever the environment does
+"time": <<sched>> R{"time"}min=? [ F "complete" ];
+
+// Least expected energy with which the scheduler can complete all tasks
+"energy": <<sched>> R{"energy"}min=? [ F "complete" ];
+
+// Largest probability of completing all tasks before the deadline that the scheduler can guarantee
+"deadline": <<sched>> Pmax=? [ F "in_time" ];
+
+// Largest expected idle processor time that the environment can enforce before all tasks are complete
+"idle": <<env>> R{"idle"}max=? [ F "complete" ];

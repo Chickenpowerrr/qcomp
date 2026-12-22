@@ -1,0 +1,59 @@
+// Call blending in a call centre (Markov automaton)
+//
+// After Bhulai and Koole [IEEE TAC 48, 2003, doi:10.1109/TAC.2003.815038], as restated by Balint [1] (Dynamic call blending
+// in the presence of time-varying arrivals, VU Amsterdam, 2005, Sect. 2): N identical agents handle inbound calls, which
+// arrive in a Poisson stream and wait in a queue, and outbound calls, of which there is an infinite supply. Service times
+// are exponential with rates MU1 (inbound) and MU2 (outbound); calls are never interrupted. An idle agent can start a
+// waiting inbound call, start an outbound call, or stay idle, to keep capacity free for future inbound calls. The goal is a
+// high outbound throughput with short waiting times of the inbound calls.
+//
+// Modelling decisions (ours): the constraint on the average waiting time is replaced by a price CW per waiting call
+// and time unit (Lagrange relaxation; one completed outbound call is worth 1); the queue holds at most B calls, and calls lost
+// at a full queue cost nothing; the
+// controller assigns the agents one by one after every arrival and every completed call; a campaign of D outbound calls is
+// counted. After the campaign, the call centre continues as before.
+//
+// Written for the Quantitative Verification Benchmark Set by Claude Opus 5.6, from the descriptions in the
+// publications above; no code of other models was used.
+
+ma
+
+const int N;      // number of agents ([1] Sect. 3: 5; larger values: our assumption)
+const int B;      // places in the queue of waiting inbound calls (our assumption; unlimited in the publications)
+const int D;      // number of outbound calls in the campaign (our assumption)
+const int L;      // number of waiting calls that counts as a breach of the service level, at most B (our assumption)
+const double MU1; // service rate of inbound calls, per second ([1] Sect. 3: 0.34; Sect. 4.1: 0.5)
+const double MU2; // service rate of outbound calls, per second ([1] Sect. 3: 0.34; Sect. 4.1: 0.2)
+
+const double LOAD = 0.4;           // offered inbound load per agent, in Erlang (our assumption)
+const double LAMBDA = LOAD*N*MU1;  // arrival rate of inbound calls, per second
+const double CW = 2;               // price of one waiting call per second (our assumption)
+// time limit of the campaign in seconds: its duration if all capacity left by the inbound calls went to it (our assumption)
+const double LIMIT = D/(N*(1-LOAD)*MU2);
+
+module callcentre
+	q : [0..B] init 0;       // waiting inbound calls
+	n1 : [0..N] init 0;      // agents busy with an inbound call
+	n2 : [0..N] init 0;      // agents busy with an outbound call
+	d : [0..D] init 0;       // completed outbound calls of the campaign (counted up to D)
+	dec : bool init true;    // the controller is assigning agents (takes no time)
+
+	// arrivals and completed calls; each one starts a new round of decisions
+	<> !dec & q<B -> LAMBDA : (q'=q+1) & (dec'=true);
+	<> !dec & q=B -> LAMBDA : (dec'=true); // the queue is full: the call is lost
+	<> !dec & n1>0 -> n1*MU1 : (n1'=n1-1) & (dec'=true);
+	<> !dec & n2>0 -> n2*MU2 : (n2'=n2-1) & (d'=min(D,d+1)) & (dec'=true);
+
+	// decisions
+	[inbound] dec & n1+n2<N & q>0 -> 1 : (q'=q-1) & (n1'=n1+1);
+	[outbound] dec & n1+n2<N -> 1 : (n2'=n2+1);
+	[proceed] dec -> 1 : (dec'=false); // all remaining idle agents stay idle until the next event
+endmodule
+
+// price of the waiting calls plus missed outbound throughput (N*MU2 is the throughput if all agents do outbound calls)
+rewards "cost"
+	!dec : CW*q + MU2*(N-n2);
+endrewards
+
+label "breach" = !dec & q>=L; // too many inbound calls are waiting (after the controller has assigned the idle agents)
+label "done" = d=D;  // the campaign is complete

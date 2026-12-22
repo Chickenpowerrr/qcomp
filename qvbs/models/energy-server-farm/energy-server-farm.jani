@@ -1,0 +1,732 @@
+{
+    "actions": [
+        {
+            "name": "done"
+        },
+        {
+            "name": "interrupt"
+        },
+        {
+            "name": "switch_off"
+        },
+        {
+            "name": "switch_on"
+        }
+    ],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "jobs <- (min(B, (jobs + 1)))",
+                                    "ref": "jobs",
+                                    "value": {
+                                        "left": "B",
+                                        "op": "min",
+                                        "right": {
+                                            "left": "jobs",
+                                            "op": "+",
+                                            "right": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "phase <- 1",
+                                    "ref": "phase",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(N / N)",
+                                "exp": {
+                                    "left": "N",
+                                    "op": "/",
+                                    "right": "N"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(phase = 0)",
+                        "exp": {
+                            "left": "phase",
+                            "op": "=",
+                            "right": 0
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "N",
+                        "exp": "N"
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "jobs <- (jobs - 1)",
+                                    "ref": "jobs",
+                                    "value": {
+                                        "left": "jobs",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "phase <- 1",
+                                    "ref": "phase",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(((min(jobs, on)) * 2) / ((min(jobs, on)) * 2))",
+                                "exp": {
+                                    "left": {
+                                        "left": {
+                                            "left": "jobs",
+                                            "op": "min",
+                                            "right": "on"
+                                        },
+                                        "op": "*",
+                                        "right": 2
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "left": "jobs",
+                                            "op": "min",
+                                            "right": "on"
+                                        },
+                                        "op": "*",
+                                        "right": 2
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((phase = 0) & (jobs > 0)) & (on > 0))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "phase",
+                                    "op": "=",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "jobs",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "on",
+                                "op": ">",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "((min(jobs, on)) * 2)",
+                        "exp": {
+                            "left": {
+                                "left": "jobs",
+                                "op": "min",
+                                "right": "on"
+                            },
+                            "op": "*",
+                            "right": 2
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "on <- (on + 1)",
+                                    "ref": "on",
+                                    "value": {
+                                        "left": "on",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "setup <- (setup - 1)",
+                                    "ref": "setup",
+                                    "value": {
+                                        "left": "setup",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "phase <- 1",
+                                    "ref": "phase",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((setup * GAMMA) / (setup * GAMMA))",
+                                "exp": {
+                                    "left": {
+                                        "left": "setup",
+                                        "op": "*",
+                                        "right": "GAMMA"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": "setup",
+                                        "op": "*",
+                                        "right": "GAMMA"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((phase = 0) & (setup > 0))",
+                        "exp": {
+                            "left": {
+                                "left": "phase",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "setup",
+                                "op": ">",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(setup * GAMMA)",
+                        "exp": {
+                            "left": "setup",
+                            "op": "*",
+                            "right": "GAMMA"
+                        }
+                    }
+                },
+                {
+                    "action": "done",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "phase <- 0",
+                                    "ref": "phase",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(phase > 0)",
+                        "exp": {
+                            "left": "phase",
+                            "op": ">",
+                            "right": 0
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "interrupt",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "setup <- (setup - 1)",
+                                    "ref": "setup",
+                                    "value": {
+                                        "left": "setup",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "phase <- 3",
+                                    "ref": "phase",
+                                    "value": 3
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((INTERRUPT & ((phase = 1) | (phase = 3))) & (setup > 0))",
+                        "exp": {
+                            "left": {
+                                "left": "INTERRUPT",
+                                "op": "∧",
+                                "right": {
+                                    "left": {
+                                        "left": "phase",
+                                        "op": "=",
+                                        "right": 1
+                                    },
+                                    "op": "∨",
+                                    "right": {
+                                        "left": "phase",
+                                        "op": "=",
+                                        "right": 3
+                                    }
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "setup",
+                                "op": ">",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "switch_off",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "on <- (on - 1)",
+                                    "ref": "on",
+                                    "value": {
+                                        "left": "on",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "phase <- 3",
+                                    "ref": "phase",
+                                    "value": 3
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((phase = 1) | (phase = 3)) & (on > 0))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "phase",
+                                    "op": "=",
+                                    "right": 1
+                                },
+                                "op": "∨",
+                                "right": {
+                                    "left": "phase",
+                                    "op": "=",
+                                    "right": 3
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "on",
+                                "op": ">",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "switch_on",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "setup <- (setup + 1)",
+                                    "ref": "setup",
+                                    "value": {
+                                        "left": "setup",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "phase <- 2",
+                                    "ref": "phase",
+                                    "value": 2
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((phase = 1) | (phase = 2)) & ((on + setup) < N))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "phase",
+                                    "op": "=",
+                                    "right": 1
+                                },
+                                "op": "∨",
+                                "right": {
+                                    "left": "phase",
+                                    "op": "=",
+                                    "right": 2
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "left": "on",
+                                    "op": "+",
+                                    "right": "setup"
+                                },
+                                "op": "<",
+                                "right": "N"
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l",
+                    "transient-values": [
+                        {
+                            "comment": "empty <- (jobs = 0)",
+                            "ref": "empty",
+                            "value": {
+                                "left": "jobs",
+                                "op": "=",
+                                "right": 0
+                            }
+                        },
+                        {
+                            "comment": "full <- (jobs = B)",
+                            "ref": "full",
+                            "value": {
+                                "left": "jobs",
+                                "op": "=",
+                                "right": "B"
+                            }
+                        },
+                        {
+                            "comment": "cost <- ((phase = 0) ? (jobs + (15 * (((1 * (min(jobs, on))) + (4/5 * (max(0, (on - jobs))))) + (1 * setup)))) : 0)",
+                            "ref": "cost",
+                            "value": {
+                                "else": 0.0,
+                                "if": {
+                                    "left": "phase",
+                                    "op": "=",
+                                    "right": 0
+                                },
+                                "op": "ite",
+                                "then": {
+                                    "left": "jobs",
+                                    "op": "+",
+                                    "right": {
+                                        "left": 15,
+                                        "op": "*",
+                                        "right": {
+                                            "left": {
+                                                "left": {
+                                                    "left": 1,
+                                                    "op": "*",
+                                                    "right": {
+                                                        "left": "jobs",
+                                                        "op": "min",
+                                                        "right": "on"
+                                                    }
+                                                },
+                                                "op": "+",
+                                                "right": {
+                                                    "left": {
+                                                        "left": 4.0,
+                                                        "op": "/",
+                                                        "right": 5.0
+                                                    },
+                                                    "op": "*",
+                                                    "right": {
+                                                        "left": 0,
+                                                        "op": "max",
+                                                        "right": {
+                                                            "left": "on",
+                                                            "op": "-",
+                                                            "right": "jobs"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "op": "+",
+                                            "right": {
+                                                "left": 1,
+                                                "op": "*",
+                                                "right": "setup"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ]
+                }
+            ],
+            "name": "farm",
+            "variables": []
+        }
+    ],
+    "constants": [
+        {
+            "name": "N",
+            "type": "int"
+        },
+        {
+            "name": "B",
+            "type": "int"
+        },
+        {
+            "name": "START",
+            "type": "int"
+        },
+        {
+            "name": "GAMMA",
+            "type": "real"
+        },
+        {
+            "name": "INTERRUPT",
+            "type": "bool"
+        },
+        {
+            "name": "lambda",
+            "type": "real",
+            "value": "N"
+        },
+        {
+            "name": "mu",
+            "type": "real",
+            "value": 2
+        },
+        {
+            "name": "BETA",
+            "type": "real",
+            "value": 15
+        },
+        {
+            "name": "pbusy",
+            "type": "real",
+            "value": 1
+        },
+        {
+            "name": "psetup",
+            "type": "real",
+            "value": 1
+        },
+        {
+            "name": "pidle",
+            "type": "real",
+            "value": {
+                "left": 4.0,
+                "op": "/",
+                "right": 5.0
+            }
+        }
+    ],
+    "features": [
+        "derived-operators"
+    ],
+    "jani-version": 1,
+    "name": ".making-energy-server-farm",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "time"
+                    ],
+                    "exp": "cost",
+                    "op": "Smin"
+                }
+            },
+            "name": "average_cost"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "time"
+                    ],
+                    "exp": "cost",
+                    "op": "Emin",
+                    "reach": "empty"
+                }
+            },
+            "name": "clear_cost"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": {
+                            "exp": "full",
+                            "op": "¬"
+                        },
+                        "op": "U",
+                        "right": "empty"
+                    },
+                    "op": "Pmax"
+                }
+            },
+            "name": "clear_before_full"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": true,
+                        "op": "U",
+                        "right": "full",
+                        "time-bounds": {
+                            "upper": 2,
+                            "upper-exclusive": false
+                        }
+                    },
+                    "op": "Pmin"
+                }
+            },
+            "name": "full_in_2"
+        }
+    ],
+    "restrict-initial": {
+        "exp": true
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "farm"
+            }
+        ],
+        "syncs": [
+            {
+                "result": "done",
+                "synchronise": [
+                    "done"
+                ]
+            },
+            {
+                "result": "interrupt",
+                "synchronise": [
+                    "interrupt"
+                ]
+            },
+            {
+                "result": "switch_off",
+                "synchronise": [
+                    "switch_off"
+                ]
+            },
+            {
+                "result": "switch_on",
+                "synchronise": [
+                    "switch_on"
+                ]
+            }
+        ]
+    },
+    "type": "ma",
+    "variables": [
+        {
+            "initial-value": false,
+            "name": "empty",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "full",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "cost",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": "START",
+            "name": "jobs",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "B"
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "on",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "N"
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "setup",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "N"
+            }
+        },
+        {
+            "initial-value": 1,
+            "name": "phase",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 3
+            }
+        }
+    ]
+}

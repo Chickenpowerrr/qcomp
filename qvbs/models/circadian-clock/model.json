@@ -1,0 +1,209 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "circadian-clock",
+	"name": "Genetic Circadian Clock",
+	"formalism": "ctmc",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Sonnet 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1073/pnas.092133899",
+	"description": "Vilar, Kueh, Barkai and Leibler [0] propose a minimal genetic circadian clock in which an activator protein enhances the transcription of its own gene and of the gene of a repressor, and the repressor inactivates the activator by forming a complex with it. The model is the stochastic (chemical master equation) version of their reaction system with their rate constants in the variant with very short-lived mRNA (Fig. 7 of [0]); time is in hours. The volume of the cell is the parameter `OMEGA´ (1 in [0]): protein numbers are proportional to it, and the truncation bounds of the proteins and the levels used in the properties grow with it. The properties ask for the probability of an activator burst within `T´ hours and before the first repressor peak, the probability of a very large burst before the first repressor peak, the expected time until the peak and the expected number of activator-repressor complexes formed until then.",
+	"references": [],
+	"notes": "New model written from Eq. (1) and the captions of Figs. 1 and 7 of [0]; no existing model code of this system was used. The rates are those of Fig. 1, except that translation and mRNA degradation are those of Fig. 7 (100 times faster), for which [0] reports that the oscillations remain good. Our additions: the volume scaling (translation rates times OMEGA, bimolecular rates divided by OMEGA, genes not scaled), so that OMEGA = 1 is the system of Fig. 7; the bounds on the molecule numbers (productions at a bound are discarded): 3 activator and 4 repressor mRNAs, ceil(4000*OMEGA)+2 free activators, ceil(3000*OMEGA)+3 complexes; the free repressor is only counted up to R_HIGH, which is exact because all properties stop there; and the levels R_HIGH = ceil(1000*OMEGA), A_HIGH = ceil(1000*OMEGA) and A_EXTREME = ceil(2000*OMEGA). The instances have OMEGA much smaller than 1, so the noise is larger than in the paper's system and the activators bound to the genes are not negligible: they are members of a family that tends to that system, not that system itself. Truncation (checked with Storm): the probability that the activator bound is reached before the first repressor peak is 0.045 at OMEGA = 0.003 and 0.005 at OMEGA = 0.005, and that of reaching the complex bound is 0.006 at both. At OMEGA = 0.003, raising the bounds to 4 and 5 mRNAs, 16 activators and 14 complexes changes burst_in_T (T = 1) from 0.2864 to 0.2882, large_burst_first from 0.8784 to 0.8807, time_to_peak from 8.468 to 8.416 and complexes_to_peak from 22.09 to 22.25 (at most 1%); larger instances were not checked for this. Cross-check with PRISM on the smallest instance: burst_in_T and large_burst_first only (they agree to within 0.1%); PRISM did not finish time_to_peak within 110 s, so the two reward properties are checked by Storm only. At OMEGA = 0.005 the sound interval of mcsta for large_burst_first contains the value of Storm. The number of states is 80*(A_MAX+1)*(R_HIGH+1)*(C_MAX+1) (A_MAX and C_MAX are the activator and complex bounds): 62400, 209760 and 1286560 for OMEGA = 0.003, 0.005 and 0.01, and from this formula about 8.9e6, 6.6e7 and 2.2e8 for OMEGA = 0.02, 0.04 and 0.06 (these three were not built here: more than 1.25 GB of memory). The model is stiff: the rate of complex formation is 2/OMEGA times the product of two protein numbers, and translation and mRNA degradation are fast. OMEGA = 0.06 is a stretch instance: its transition matrix alone needs about 40 GB in an explicit-state tool. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Stiff biochemical CTMC with seven variables: rates range over six orders of magnitude, which makes time-bounded properties expensive for uniformisation, and the state space grows roughly with OMEGA^3.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"challenge:long-time-bounds",
+		"domain:biology",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "OMEGA",
+			"kind": "open",
+			"type": "positive real",
+			"description": "Cell volume relative to the paper (system size)"
+		},
+		{
+			"name": "T",
+			"kind": "open",
+			"type": "positive real",
+			"description": "Time bound in hours"
+		}
+	],
+	"properties": [
+		{
+			"name": "burst_in_T",
+			"type": "prob-reach-time-bounded",
+			"description": "The probability of an activator burst (ceil(1000*OMEGA) free activator molecules) within `T´ hours and before the first repressor peak (ceil(1000*OMEGA) free repressor molecules).",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "large_burst_first",
+			"type": "prob-reach",
+			"description": "The probability that there is a very large activator burst (ceil(2000*OMEGA) free activator molecules) before the first repressor peak (ceil(1000*OMEGA) free repressor molecules).",
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "time_to_peak",
+			"type": "exp-time",
+			"description": "The expected time until the first repressor peak.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "complexes_to_peak",
+			"type": "exp-reward",
+			"description": "The expected number of activator-repressor complexes formed before the first repressor peak.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "circadian-clock.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"burst_in_T",
+				"large_burst_first",
+				"time_to_peak",
+				"complexes_to_peak"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"circadian-clock.prism",
+					"circadian-clock.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism circadian-clock.prism --prop circadian-clock.props -pc --tojani circadian-clock.jani",
+				"inputs": [
+					"circadian-clock.prism",
+					"circadian-clock.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			}
+		}
+	],
+	"file-sizes": {
+		"circadian-clock.jani": 58505,
+		"circadian-clock.prism": 5946,
+		"circadian-clock.props": 547
+	},
+	"instances": [
+		{
+			"id": "circadian-clock.0.003-1",
+			"parameters": {
+				"OMEGA": 0.003,
+				"T": 1
+			},
+			"files": [
+				"circadian-clock.jani"
+			]
+		},
+		{
+			"id": "circadian-clock.0.005-1",
+			"parameters": {
+				"OMEGA": 0.005,
+				"T": 1
+			},
+			"files": [
+				"circadian-clock.jani"
+			]
+		},
+		{
+			"id": "circadian-clock.0.01-1",
+			"parameters": {
+				"OMEGA": 0.01,
+				"T": 1
+			},
+			"files": [
+				"circadian-clock.jani"
+			]
+		},
+		{
+			"id": "circadian-clock.0.02-1",
+			"parameters": {
+				"OMEGA": 0.02,
+				"T": 1
+			},
+			"files": [
+				"circadian-clock.jani"
+			]
+		},
+		{
+			"id": "circadian-clock.0.04-1",
+			"parameters": {
+				"OMEGA": 0.04,
+				"T": 1
+			},
+			"files": [
+				"circadian-clock.jani"
+			]
+		},
+		{
+			"id": "circadian-clock.0.06-1",
+			"parameters": {
+				"OMEGA": 0.06,
+				"T": 1
+			},
+			"files": [
+				"circadian-clock.jani"
+			]
+		}
+	]
+}

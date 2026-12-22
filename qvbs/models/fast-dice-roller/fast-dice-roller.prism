@@ -1,0 +1,42 @@
+// Fast Dice Roller: optimal uniform random integers from fair coin flips (DTMC)
+//
+// Lumbroso [arXiv:1304.1916, 2013] gives a simple algorithm that draws an integer uniformly from {0, ..., N-1} using
+// fair coin flips, and that is close to optimal in the number of flips. It keeps a range v and a value c that is
+// uniformly distributed over {0, ..., v-1}:
+//     v := 1; c := 0
+//     loop: v := 2v; c := 2c + flip()
+//           if v >= N: if c < N then return c else (v := v - N; c := c - N)
+// Every step of this DTMC is one iteration of the loop, i.e. one coin flip; the comparisons of an iteration are
+// folded into the update. v = 0 marks termination with result c. The algorithm is correct (the result is
+// uniform) and terminates with probability 1 [Lumbroso 2013, Thm. 1]; the expected number of flips is
+// log2(N) + t(N) with a periodic toll t(N) [Lumbroso 2013, Thm. 2] that is 0 when N is a power of two
+// (caption of Fig. 3).
+// Drawing j values at a time (Thm. 3) is the same algorithm with range N^j.
+//
+// Written for the Quantitative Verification Benchmark Set by Claude Opus 5.5, from the pseudocode
+// and analysis in the paper above; no code of other models was used.
+
+dtmc
+
+const int N;      // size of the range, N >= 2 (instances: powers of 6 = dice at once, and 10^6; our choice)
+const int STEPS;  // flip bound for the property "within" (our choice)
+
+formula v2 = 2*v;            // range after this flip
+formula reject0 = 2*c >= N;  // the flip result 0 gives c >= N (only relevant if v2 >= N)
+formula reject1 = 2*c+1 >= N;
+
+module fdr
+	v : [0..2*N-1] init 1;  // range (0: terminated)
+	c : [0..2*N-1] init 0;  // value, uniform over {0, ..., v-1}; the result once v = 0
+
+	[flip] v>0 & v2<N -> 0.5 : (v'=v2) & (c'=2*c) + 0.5 : (v'=v2) & (c'=2*c+1);
+	[flip] v>0 & v2>=N -> 0.5 : (v'=reject0 ? v2-N : 0) & (c'=reject0 ? 2*c-N : 2*c)
+	                    + 0.5 : (v'=reject1 ? v2-N : 0) & (c'=reject1 ? 2*c+1-N : 2*c+1);
+	[done] v=0 -> true;
+endmodule
+
+rewards "flips"
+	[flip] true : 1;
+endrewards
+
+label "done" = v=0;

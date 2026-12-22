@@ -1,0 +1,1555 @@
+{
+    "actions": [],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "ga <- 1",
+                                    "ref": "ga",
+                                    "value": 1
+                                },
+                                {
+                                    "comment": "a <- (a - 1)",
+                                    "ref": "a",
+                                    "value": {
+                                        "left": "a",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(((1 / OMEGA) * a) / ((1 / OMEGA) * a))",
+                                "exp": {
+                                    "left": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "/",
+                                            "right": "OMEGA"
+                                        },
+                                        "op": "*",
+                                        "right": "a"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "/",
+                                            "right": "OMEGA"
+                                        },
+                                        "op": "*",
+                                        "right": "a"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((ga = 0) & (a > 0))",
+                        "exp": {
+                            "left": {
+                                "left": "ga",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "a",
+                                "op": ">",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "((1 / OMEGA) * a)",
+                        "exp": {
+                            "left": {
+                                "left": 1,
+                                "op": "/",
+                                "right": "OMEGA"
+                            },
+                            "op": "*",
+                            "right": "a"
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "ga <- 0",
+                                    "ref": "ga",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "a <- (min((a + 1), (ceil((4000 * OMEGA)) + 2)))",
+                                    "ref": "a",
+                                    "value": {
+                                        "left": {
+                                            "left": "a",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": {
+                                            "left": {
+                                                "exp": {
+                                                    "left": 4000,
+                                                    "op": "*",
+                                                    "right": "OMEGA"
+                                                },
+                                                "op": "ceil"
+                                            },
+                                            "op": "+",
+                                            "right": 2
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(50 / 50)",
+                                "exp": 1.0
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(ga = 1)",
+                        "exp": {
+                            "left": "ga",
+                            "op": "=",
+                            "right": 1
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "50",
+                        "exp": 50
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "gr <- 1",
+                                    "ref": "gr",
+                                    "value": 1
+                                },
+                                {
+                                    "comment": "a <- (a - 1)",
+                                    "ref": "a",
+                                    "value": {
+                                        "left": "a",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(((1 / OMEGA) * a) / ((1 / OMEGA) * a))",
+                                "exp": {
+                                    "left": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "/",
+                                            "right": "OMEGA"
+                                        },
+                                        "op": "*",
+                                        "right": "a"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "left": 1,
+                                            "op": "/",
+                                            "right": "OMEGA"
+                                        },
+                                        "op": "*",
+                                        "right": "a"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((gr = 0) & (a > 0))",
+                        "exp": {
+                            "left": {
+                                "left": "gr",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "a",
+                                "op": ">",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "((1 / OMEGA) * a)",
+                        "exp": {
+                            "left": {
+                                "left": 1,
+                                "op": "/",
+                                "right": "OMEGA"
+                            },
+                            "op": "*",
+                            "right": "a"
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "gr <- 0",
+                                    "ref": "gr",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "a <- (min((a + 1), (ceil((4000 * OMEGA)) + 2)))",
+                                    "ref": "a",
+                                    "value": {
+                                        "left": {
+                                            "left": "a",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": {
+                                            "left": {
+                                                "exp": {
+                                                    "left": 4000,
+                                                    "op": "*",
+                                                    "right": "OMEGA"
+                                                },
+                                                "op": "ceil"
+                                            },
+                                            "op": "+",
+                                            "right": 2
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(100 / 100)",
+                                "exp": 1.0
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(gr = 1)",
+                        "exp": {
+                            "left": "gr",
+                            "op": "=",
+                            "right": 1
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "100",
+                        "exp": 100
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "mrnaA <- (mrnaA + 1)",
+                                    "ref": "mrnaA",
+                                    "value": {
+                                        "left": "mrnaA",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(50 / 50)",
+                                "exp": 1.0
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((ga = 0) & (mrnaA < 3))",
+                        "exp": {
+                            "left": {
+                                "left": "ga",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "mrnaA",
+                                "op": "<",
+                                "right": 3
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "50",
+                        "exp": 50
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "mrnaA <- (mrnaA + 1)",
+                                    "ref": "mrnaA",
+                                    "value": {
+                                        "left": "mrnaA",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(500 / 500)",
+                                "exp": 1.0
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((ga = 1) & (mrnaA < 3))",
+                        "exp": {
+                            "left": {
+                                "left": "ga",
+                                "op": "=",
+                                "right": 1
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "mrnaA",
+                                "op": "<",
+                                "right": 3
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "500",
+                        "exp": 500
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "mrnaA <- (mrnaA - 1)",
+                                    "ref": "mrnaA",
+                                    "value": {
+                                        "left": "mrnaA",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1000 * mrnaA) / (1000 * mrnaA))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1000,
+                                        "op": "*",
+                                        "right": "mrnaA"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 1000,
+                                        "op": "*",
+                                        "right": "mrnaA"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(mrnaA > 0)",
+                        "exp": {
+                            "left": "mrnaA",
+                            "op": ">",
+                            "right": 0
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(1000 * mrnaA)",
+                        "exp": {
+                            "left": 1000,
+                            "op": "*",
+                            "right": "mrnaA"
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "mrnaR <- (mrnaR + 1)",
+                                    "ref": "mrnaR",
+                                    "value": {
+                                        "left": "mrnaR",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1/100 / 1/100)",
+                                "exp": 1.0
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((gr = 0) & (mrnaR < 4))",
+                        "exp": {
+                            "left": {
+                                "left": "gr",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "mrnaR",
+                                "op": "<",
+                                "right": 4
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "1/100",
+                        "exp": {
+                            "left": 1.0,
+                            "op": "/",
+                            "right": 100.0
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "mrnaR <- (mrnaR + 1)",
+                                    "ref": "mrnaR",
+                                    "value": {
+                                        "left": "mrnaR",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(50 / 50)",
+                                "exp": 1.0
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((gr = 1) & (mrnaR < 4))",
+                        "exp": {
+                            "left": {
+                                "left": "gr",
+                                "op": "=",
+                                "right": 1
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "mrnaR",
+                                "op": "<",
+                                "right": 4
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "50",
+                        "exp": 50
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "mrnaR <- (mrnaR - 1)",
+                                    "ref": "mrnaR",
+                                    "value": {
+                                        "left": "mrnaR",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((50 * mrnaR) / (50 * mrnaR))",
+                                "exp": {
+                                    "left": {
+                                        "left": 50,
+                                        "op": "*",
+                                        "right": "mrnaR"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 50,
+                                        "op": "*",
+                                        "right": "mrnaR"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(mrnaR > 0)",
+                        "exp": {
+                            "left": "mrnaR",
+                            "op": ">",
+                            "right": 0
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(50 * mrnaR)",
+                        "exp": {
+                            "left": 50,
+                            "op": "*",
+                            "right": "mrnaR"
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "a <- (a + 1)",
+                                    "ref": "a",
+                                    "value": {
+                                        "left": "a",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(((5000 * OMEGA) * mrnaA) / ((5000 * OMEGA) * mrnaA))",
+                                "exp": {
+                                    "left": {
+                                        "left": {
+                                            "left": 5000,
+                                            "op": "*",
+                                            "right": "OMEGA"
+                                        },
+                                        "op": "*",
+                                        "right": "mrnaA"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "left": 5000,
+                                            "op": "*",
+                                            "right": "OMEGA"
+                                        },
+                                        "op": "*",
+                                        "right": "mrnaA"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((mrnaA > 0) & (a < (ceil((4000 * OMEGA)) + 2)))",
+                        "exp": {
+                            "left": {
+                                "left": "mrnaA",
+                                "op": ">",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "a",
+                                "op": "<",
+                                "right": {
+                                    "left": {
+                                        "exp": {
+                                            "left": 4000,
+                                            "op": "*",
+                                            "right": "OMEGA"
+                                        },
+                                        "op": "ceil"
+                                    },
+                                    "op": "+",
+                                    "right": 2
+                                }
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "((5000 * OMEGA) * mrnaA)",
+                        "exp": {
+                            "left": {
+                                "left": 5000,
+                                "op": "*",
+                                "right": "OMEGA"
+                            },
+                            "op": "*",
+                            "right": "mrnaA"
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r <- (r + 1)",
+                                    "ref": "r",
+                                    "value": {
+                                        "left": "r",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(((500 * OMEGA) * mrnaR) / ((500 * OMEGA) * mrnaR))",
+                                "exp": {
+                                    "left": {
+                                        "left": {
+                                            "left": 500,
+                                            "op": "*",
+                                            "right": "OMEGA"
+                                        },
+                                        "op": "*",
+                                        "right": "mrnaR"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "left": 500,
+                                            "op": "*",
+                                            "right": "OMEGA"
+                                        },
+                                        "op": "*",
+                                        "right": "mrnaR"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((mrnaR > 0) & (r < ceil((1000 * OMEGA))))",
+                        "exp": {
+                            "left": {
+                                "left": "mrnaR",
+                                "op": ">",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r",
+                                "op": "<",
+                                "right": {
+                                    "exp": {
+                                        "left": 1000,
+                                        "op": "*",
+                                        "right": "OMEGA"
+                                    },
+                                    "op": "ceil"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "((500 * OMEGA) * mrnaR)",
+                        "exp": {
+                            "left": {
+                                "left": 500,
+                                "op": "*",
+                                "right": "OMEGA"
+                            },
+                            "op": "*",
+                            "right": "mrnaR"
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "a <- (a - 1)",
+                                    "ref": "a",
+                                    "value": {
+                                        "left": "a",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 * a) / (1 * a))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "*",
+                                        "right": "a"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "*",
+                                        "right": "a"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(a > 0)",
+                        "exp": {
+                            "left": "a",
+                            "op": ">",
+                            "right": 0
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(1 * a)",
+                        "exp": {
+                            "left": 1,
+                            "op": "*",
+                            "right": "a"
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r <- (r - 1)",
+                                    "ref": "r",
+                                    "value": {
+                                        "left": "r",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1/5 * r) / (1/5 * r))",
+                                "exp": {
+                                    "left": {
+                                        "left": {
+                                            "left": 1.0,
+                                            "op": "/",
+                                            "right": 5.0
+                                        },
+                                        "op": "*",
+                                        "right": "r"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "left": 1.0,
+                                            "op": "/",
+                                            "right": 5.0
+                                        },
+                                        "op": "*",
+                                        "right": "r"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(r > 0)",
+                        "exp": {
+                            "left": "r",
+                            "op": ">",
+                            "right": 0
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(1/5 * r)",
+                        "exp": {
+                            "left": {
+                                "left": 1.0,
+                                "op": "/",
+                                "right": 5.0
+                            },
+                            "op": "*",
+                            "right": "r"
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "a <- (a - 1)",
+                                    "ref": "a",
+                                    "value": {
+                                        "left": "a",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "r <- (r - 1)",
+                                    "ref": "r",
+                                    "value": {
+                                        "left": "r",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "c <- (c + 1)",
+                                    "ref": "c",
+                                    "value": {
+                                        "left": "c",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((((2 / OMEGA) * a) * r) / (((2 / OMEGA) * a) * r))",
+                                "exp": {
+                                    "left": {
+                                        "left": {
+                                            "left": {
+                                                "left": 2,
+                                                "op": "/",
+                                                "right": "OMEGA"
+                                            },
+                                            "op": "*",
+                                            "right": "a"
+                                        },
+                                        "op": "*",
+                                        "right": "r"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "left": {
+                                                "left": 2,
+                                                "op": "/",
+                                                "right": "OMEGA"
+                                            },
+                                            "op": "*",
+                                            "right": "a"
+                                        },
+                                        "op": "*",
+                                        "right": "r"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((a > 0) & (r > 0)) & (c < (ceil((3000 * OMEGA)) + 3)))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "a",
+                                    "op": ">",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "c",
+                                "op": "<",
+                                "right": {
+                                    "left": {
+                                        "exp": {
+                                            "left": 3000,
+                                            "op": "*",
+                                            "right": "OMEGA"
+                                        },
+                                        "op": "ceil"
+                                    },
+                                    "op": "+",
+                                    "right": 3
+                                }
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(((2 / OMEGA) * a) * r)",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": 2,
+                                    "op": "/",
+                                    "right": "OMEGA"
+                                },
+                                "op": "*",
+                                "right": "a"
+                            },
+                            "op": "*",
+                            "right": "r"
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r <- (min((r + 1), ceil((1000 * OMEGA))))",
+                                    "ref": "r",
+                                    "value": {
+                                        "left": {
+                                            "left": "r",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": {
+                                            "exp": {
+                                                "left": 1000,
+                                                "op": "*",
+                                                "right": "OMEGA"
+                                            },
+                                            "op": "ceil"
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "c <- (c - 1)",
+                                    "ref": "c",
+                                    "value": {
+                                        "left": "c",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1 * c) / (1 * c))",
+                                "exp": {
+                                    "left": {
+                                        "left": 1,
+                                        "op": "*",
+                                        "right": "c"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 1,
+                                        "op": "*",
+                                        "right": "c"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(c > 0)",
+                        "exp": {
+                            "left": "c",
+                            "op": ">",
+                            "right": 0
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(1 * c)",
+                        "exp": {
+                            "left": 1,
+                            "op": "*",
+                            "right": "c"
+                        }
+                    }
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l",
+                    "transient-values": [
+                        {
+                            "comment": "repressor_peak <- (r >= ceil((1000 * OMEGA)))",
+                            "ref": "repressor_peak",
+                            "value": {
+                                "left": "r",
+                                "op": "≥",
+                                "right": {
+                                    "exp": {
+                                        "left": 1000,
+                                        "op": "*",
+                                        "right": "OMEGA"
+                                    },
+                                    "op": "ceil"
+                                }
+                            }
+                        },
+                        {
+                            "comment": "activator_burst <- (a >= ceil((1000 * OMEGA)))",
+                            "ref": "activator_burst",
+                            "value": {
+                                "left": "a",
+                                "op": "≥",
+                                "right": {
+                                    "exp": {
+                                        "left": 1000,
+                                        "op": "*",
+                                        "right": "OMEGA"
+                                    },
+                                    "op": "ceil"
+                                }
+                            }
+                        },
+                        {
+                            "comment": "large_burst <- (a >= ceil((2000 * OMEGA)))",
+                            "ref": "large_burst",
+                            "value": {
+                                "left": "a",
+                                "op": "≥",
+                                "right": {
+                                    "exp": {
+                                        "left": 2000,
+                                        "op": "*",
+                                        "right": "OMEGA"
+                                    },
+                                    "op": "ceil"
+                                }
+                            }
+                        },
+                        {
+                            "comment": "time <- 1",
+                            "ref": "time",
+                            "value": 1
+                        },
+                        {
+                            "comment": "complexes <- ((((a > 0) & (r > 0)) & (c < (ceil((3000 * OMEGA)) + 3))) ? (((2 / OMEGA) * a) * r) : 0)",
+                            "ref": "complexes",
+                            "value": {
+                                "else": 0.0,
+                                "if": {
+                                    "left": {
+                                        "left": {
+                                            "left": "a",
+                                            "op": ">",
+                                            "right": 0
+                                        },
+                                        "op": "∧",
+                                        "right": {
+                                            "left": "r",
+                                            "op": ">",
+                                            "right": 0
+                                        }
+                                    },
+                                    "op": "∧",
+                                    "right": {
+                                        "left": "c",
+                                        "op": "<",
+                                        "right": {
+                                            "left": {
+                                                "exp": {
+                                                    "left": 3000,
+                                                    "op": "*",
+                                                    "right": "OMEGA"
+                                                },
+                                                "op": "ceil"
+                                            },
+                                            "op": "+",
+                                            "right": 3
+                                        }
+                                    }
+                                },
+                                "op": "ite",
+                                "then": {
+                                    "left": {
+                                        "left": {
+                                            "left": 2,
+                                            "op": "/",
+                                            "right": "OMEGA"
+                                        },
+                                        "op": "*",
+                                        "right": "a"
+                                    },
+                                    "op": "*",
+                                    "right": "r"
+                                }
+                            }
+                        }
+                    ]
+                }
+            ],
+            "name": "circadian",
+            "variables": [
+                {
+                    "initial-value": 0,
+                    "name": "ga",
+                    "type": {
+                        "base": "int",
+                        "kind": "bounded",
+                        "lower-bound": 0,
+                        "upper-bound": 1
+                    }
+                },
+                {
+                    "initial-value": 0,
+                    "name": "gr",
+                    "type": {
+                        "base": "int",
+                        "kind": "bounded",
+                        "lower-bound": 0,
+                        "upper-bound": 1
+                    }
+                },
+                {
+                    "initial-value": 0,
+                    "name": "mrnaA",
+                    "type": {
+                        "base": "int",
+                        "kind": "bounded",
+                        "lower-bound": 0,
+                        "upper-bound": 3
+                    }
+                },
+                {
+                    "initial-value": 0,
+                    "name": "mrnaR",
+                    "type": {
+                        "base": "int",
+                        "kind": "bounded",
+                        "lower-bound": 0,
+                        "upper-bound": 4
+                    }
+                }
+            ]
+        }
+    ],
+    "constants": [
+        {
+            "name": "OMEGA",
+            "type": "real"
+        },
+        {
+            "name": "alphaA",
+            "type": "real",
+            "value": 50
+        },
+        {
+            "name": "alphaAp",
+            "type": "real",
+            "value": 500
+        },
+        {
+            "name": "alphaR",
+            "type": "real",
+            "value": {
+                "left": 1.0,
+                "op": "/",
+                "right": 100.0
+            }
+        },
+        {
+            "name": "alphaRp",
+            "type": "real",
+            "value": 50
+        },
+        {
+            "name": "betaA",
+            "type": "real",
+            "value": {
+                "left": 5000,
+                "op": "*",
+                "right": "OMEGA"
+            }
+        },
+        {
+            "name": "betaR",
+            "type": "real",
+            "value": {
+                "left": 500,
+                "op": "*",
+                "right": "OMEGA"
+            }
+        },
+        {
+            "name": "deltaMA",
+            "type": "real",
+            "value": 1000
+        },
+        {
+            "name": "deltaMR",
+            "type": "real",
+            "value": 50
+        },
+        {
+            "name": "deltaA",
+            "type": "real",
+            "value": 1
+        },
+        {
+            "name": "deltaR",
+            "type": "real",
+            "value": {
+                "left": 1.0,
+                "op": "/",
+                "right": 5.0
+            }
+        },
+        {
+            "name": "gammaA",
+            "type": "real",
+            "value": 1
+        },
+        {
+            "name": "gammaR",
+            "type": "real",
+            "value": 1
+        },
+        {
+            "name": "gammaC",
+            "type": "real",
+            "value": 2
+        },
+        {
+            "name": "thetaA",
+            "type": "real",
+            "value": 50
+        },
+        {
+            "name": "thetaR",
+            "type": "real",
+            "value": 100
+        },
+        {
+            "name": "R_HIGH",
+            "type": "int",
+            "value": {
+                "exp": {
+                    "left": 1000,
+                    "op": "*",
+                    "right": "OMEGA"
+                },
+                "op": "ceil"
+            }
+        },
+        {
+            "name": "A_HIGH",
+            "type": "int",
+            "value": {
+                "exp": {
+                    "left": 1000,
+                    "op": "*",
+                    "right": "OMEGA"
+                },
+                "op": "ceil"
+            }
+        },
+        {
+            "name": "A_EXTREME",
+            "type": "int",
+            "value": {
+                "exp": {
+                    "left": 2000,
+                    "op": "*",
+                    "right": "OMEGA"
+                },
+                "op": "ceil"
+            }
+        },
+        {
+            "name": "MA_MAX",
+            "type": "int",
+            "value": 3
+        },
+        {
+            "name": "MR_MAX",
+            "type": "int",
+            "value": 4
+        },
+        {
+            "name": "A_MAX",
+            "type": "int",
+            "value": {
+                "left": {
+                    "exp": {
+                        "left": 4000,
+                        "op": "*",
+                        "right": "OMEGA"
+                    },
+                    "op": "ceil"
+                },
+                "op": "+",
+                "right": 2
+            }
+        },
+        {
+            "name": "R_MAX",
+            "type": "int",
+            "value": {
+                "exp": {
+                    "left": 1000,
+                    "op": "*",
+                    "right": "OMEGA"
+                },
+                "op": "ceil"
+            }
+        },
+        {
+            "name": "C_MAX",
+            "type": "int",
+            "value": {
+                "left": {
+                    "exp": {
+                        "left": 3000,
+                        "op": "*",
+                        "right": "OMEGA"
+                    },
+                    "op": "ceil"
+                },
+                "op": "+",
+                "right": 3
+            }
+        },
+        {
+            "name": "T",
+            "type": "real"
+        }
+    ],
+    "features": [
+        "derived-operators"
+    ],
+    "jani-version": 1,
+    "name": ".making-circadian-clock",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": {
+                            "exp": "repressor_peak",
+                            "op": "¬"
+                        },
+                        "op": "U",
+                        "right": "activator_burst",
+                        "time-bounds": {
+                            "upper": "T",
+                            "upper-exclusive": false
+                        }
+                    },
+                    "op": "Pmin"
+                }
+            },
+            "name": "burst_in_T"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": {
+                            "exp": "repressor_peak",
+                            "op": "¬"
+                        },
+                        "op": "U",
+                        "right": "large_burst"
+                    },
+                    "op": "Pmin"
+                }
+            },
+            "name": "large_burst_first"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "time"
+                    ],
+                    "exp": "time",
+                    "op": "Emin",
+                    "reach": "repressor_peak"
+                }
+            },
+            "name": "time_to_peak"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "time"
+                    ],
+                    "exp": "complexes",
+                    "op": "Emin",
+                    "reach": "repressor_peak"
+                }
+            },
+            "name": "complexes_to_peak"
+        }
+    ],
+    "restrict-initial": {
+        "exp": true
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "circadian"
+            }
+        ]
+    },
+    "type": "ctmc",
+    "variables": [
+        {
+            "initial-value": false,
+            "name": "repressor_peak",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "activator_burst",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "large_burst",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "time",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "complexes",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": 0,
+            "name": "a",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": {
+                    "left": {
+                        "exp": {
+                            "left": 4000,
+                            "op": "*",
+                            "right": "OMEGA"
+                        },
+                        "op": "ceil"
+                    },
+                    "op": "+",
+                    "right": 2
+                }
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "r",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": {
+                    "exp": {
+                        "left": 1000,
+                        "op": "*",
+                        "right": "OMEGA"
+                    },
+                    "op": "ceil"
+                }
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "c",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": {
+                    "left": {
+                        "exp": {
+                            "left": 3000,
+                            "op": "*",
+                            "right": "OMEGA"
+                        },
+                        "op": "ceil"
+                    },
+                    "op": "+",
+                    "right": 3
+                }
+            }
+        }
+    ]
+}

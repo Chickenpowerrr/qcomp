@@ -1,0 +1,79 @@
+// Selfish mining in Bitcoin (Markov decision process)
+//
+// The attacker controls a fraction ALPHA of the total hash power. Each step of the MDP is the discovery of one block:
+// by the attacker with probability ALPHA, by the honest network otherwise. The attacker keeps its blocks private and
+// decides when to publish them. The state follows the MDP of Sapirshtein, Sompolinsky and Zohar [FC 2016, Sect. 2]:
+//   a    : length of the attacker's private branch since the last fork point
+//   h    : length of the public (honest) branch since the last fork point
+//   fork : 0 "irrelevant" - the last block was found by the attacker (no race can be started now)
+//          1 "relevant"   - the last block was found by the honest network (the attacker could match it)
+//          2 "active"     - the attacker has published h blocks to match the honest branch; the network is split
+// Actions: adopt (give up the private branch), override (publish h+1 blocks, a > h), match (publish h blocks,
+// a >= h, fork relevant) and wait (keep mining). GAMMA is the fraction of the honest network that mines on the
+// attacker's branch during a tie (a network-connectivity parameter of Eyal and Sirer [FC 2014]).
+//
+// As in Sapirshtein et al. (Sect. 4.2), the branches are truncated at length TMAX. Our deviation: when a = TMAX
+// or h = TMAX the attacker may adopt or override, whereas their truncation allows only adopt there (the values of
+// this model are still lower bounds for the untruncated optimum with the same finite horizon). Unlike their MDP, which has a long-run
+// (ratio) objective, this model counts the blocks that become
+// part of the agreed chain (acc) and stops once K blocks are agreed, so that the attacker's share of the first K
+// blocks is an expected total reward. Rewards that depend on the outcome of a step (the tie-breaking branch of
+// match/wait in an active fork) are given as their expectation on the action, which leaves the expected totals
+// unchanged.
+//
+// Written for the Quantitative Verification Benchmark Set by Claude Opus 5.5, from the description
+// in the papers above; no code of other models was used.
+
+mdp
+
+const double ALPHA; // attacker's share of the hash power, in (0, 1/2)
+const double GAMMA; // share of the honest hash power that mines on the attacker's branch in a tie, in [0, 1]
+const int TMAX;     // truncation: maximal length of the private and the public branch (TMAX >= 2)
+const int DEPTH;    // public branch length that the property "deep_override" asks to orphan (our choice; < TMAX)
+const int K;        // number of agreed blocks after which the analysis stops (K >= 1)
+
+module chain
+	a    : [0..TMAX] init 0;
+	h    : [0..TMAX] init 0;
+	fork : [0..2] init 0;
+	acc  : [0..K] init 0;
+
+	// adopt: the h public blocks become agreed (honest); the attacker restarts from the public tip.
+	// Only offered for h > 0: adopting with h = 0 would only discard the attacker's blocks and would let a strategy
+	// avoid ever agreeing on a block (cf. the finiteness condition on policies in Sapirshtein et al., Sect. 2).
+	[adopt]    acc<K & h>0 -> ALPHA : (a'=1) & (h'=0) & (fork'=0) & (acc'=min(K, acc+h))
+	                        + (1-ALPHA) : (a'=0) & (h'=1) & (fork'=0) & (acc'=min(K, acc+h));
+
+	// override: publish h+1 blocks; they become agreed (attacker's); a-h-1 blocks stay private
+	[override] acc<K & a>h -> ALPHA : (a'=a-h) & (h'=0) & (fork'=0) & (acc'=min(K, acc+h+1))
+	                        + (1-ALPHA) : (a'=a-h-1) & (h'=1) & (fork'=1) & (acc'=min(K, acc+h+1));
+
+	// match: publish h blocks to start a race against the latest honest block
+	[match]    acc<K & a>=h & h>0 & fork=1 & a<TMAX & h<TMAX ->
+	                          ALPHA : (a'=a+1) & (fork'=2)
+	                        + GAMMA*(1-ALPHA) : (a'=a-h) & (h'=1) & (fork'=1) & (acc'=min(K, acc+h))
+	                        + (1-GAMMA)*(1-ALPHA) : (h'=h+1) & (fork'=1);
+
+	// wait: keep mining on the private branch
+	[wait]     acc<K & fork!=2 & a<TMAX & h<TMAX ->
+	                          ALPHA : (a'=a+1) & (fork'=0)
+	                        + (1-ALPHA) : (h'=h+1) & (fork'=1);
+	[wait]     acc<K & fork=2 & a<TMAX & h<TMAX ->
+	                          ALPHA : (a'=a+1) & (fork'=2)
+	                        + GAMMA*(1-ALPHA) : (a'=a-h) & (h'=1) & (fork'=1) & (acc'=min(K, acc+h))
+	                        + (1-GAMMA)*(1-ALPHA) : (h'=h+1) & (fork'=1);
+
+	// the analysis has ended
+	[]         acc=K -> true;
+endmodule
+
+// blocks of the attacker among the first K agreed blocks
+rewards "attacker"
+	[override] true : min(h+1, K-acc);
+	[match]    true : GAMMA*(1-ALPHA)*min(h, K-acc);
+	[wait]     fork=2 : GAMMA*(1-ALPHA)*min(h, K-acc);
+endrewards
+
+label "done" = acc=K;
+// the attacker can override (and thereby orphan) a public branch of at least DEPTH blocks
+label "deep" = acc<K & a>h & h>=DEPTH;

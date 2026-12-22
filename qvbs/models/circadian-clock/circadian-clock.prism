@@ -1,0 +1,126 @@
+// Stochastic model of a genetic circadian clock with an activator and a repressor (CTMC).
+//
+// Source: J. M. G. Vilar, H. Y. Kueh, N. Barkai and S. Leibler, "Mechanisms of noise-resistance in genetic oscillators",
+// PNAS 99(9):5988-5992, 2002, doi:10.1073/pnas.092133899 (preprint: arXiv:physics/0208044).
+// The reactions are the terms of Eq. (1), the initial state and most rates are those of the caption of Fig. 1, and the
+// translation and mRNA degradation rates are those of Fig. 7 (100 times faster, so that there are very few mRNAs).
+//
+// Species: two genes (one copy each, free or bound by the activator protein), the mRNA of the activator (mrnaA) and of the
+// repressor (mrnaR), the activator protein (a), the repressor protein (r) and the activator-repressor complex (c).
+//
+// Modelling decisions (ours, not from the paper):
+// - The paper takes the cell volume to be 1, so that molecule numbers are concentrations. We add the volume OMEGA:
+//   protein numbers are proportional to it. The binding rates (second order) are divided by OMEGA. The translation rates
+//   are multiplied by OMEGA, not the transcription rates, so that the number of proteins made per mRNA shrinks with the
+//   system instead of exceeding it. OMEGA = 1 gives the paper's system of Fig. 7. The genes are not scaled. For small
+//   OMEGA the noise is larger than in the paper, and the activators bound to the genes are not negligible.
+// - The numbers of molecules are bounded; a production at the bound is discarded. The free repressor is only
+//   counted up to its peak level R_HIGH, which is exact for our properties: all of them stop there.
+//
+// Time unit: hour.
+//
+// Written for the Quantitative Verification Benchmark Set by Claude Sonnet 5.6, from the descriptions in the
+// publications above; no code of other models was used.
+
+ctmc
+
+// volume of the cell relative to the paper (our parameter)
+const double OMEGA;
+
+// transcription rates of the activator and repressor gene, free and activator-bound (caption of Fig. 1)
+const double alphaA = 50; // activator gene, free
+const double alphaAp = 500; // activator gene, bound
+const double alphaR = 0.01; // repressor gene, free
+const double alphaRp = 50; // repressor gene, bound
+// translation rates for volume 1 are 5000 and 500 (caption of Fig. 7); scaled with the volume (our addition)
+const double betaA = 5000*OMEGA;
+const double betaR = 500*OMEGA;
+// degradation rates of mRNA (caption of Fig. 7) and proteins (caption of Fig. 1)
+const double deltaMA = 1000;
+const double deltaMR = 50;
+const double deltaA = 1; // also the rate at which the activator in a complex degrades, releasing the repressor
+const double deltaR = 0.2;
+// binding rates for volume 1 (caption of Fig. 1)
+const double gammaA = 1; // activator to activator gene
+const double gammaR = 1; // activator to repressor gene
+const double gammaC = 2; // activator to repressor protein
+// unbinding rates from the genes (caption of Fig. 1)
+const double thetaA = 50;
+const double thetaR = 100;
+
+// levels used in the properties (our choice)
+const int R_HIGH = ceil(1000*OMEGA); // repressor level that counts as a repressor peak
+const int A_HIGH = ceil(1000*OMEGA); // activator level that counts as an activator burst
+const int A_EXTREME = ceil(2000*OMEGA); // activator level that counts as a very large burst
+
+// bounds on the molecule numbers (our truncation). With a bound gene the mean number of activator mRNAs is
+// alphaAp/deltaMA = 0.5 and that of repressor mRNAs alphaRp/deltaMR = 1.
+const int MA_MAX = 3; // activator mRNA
+const int MR_MAX = 4; // repressor mRNA
+const int A_MAX = ceil(4000*OMEGA) + 2; // free activator
+const int R_MAX = R_HIGH; // free repressor (all properties stop at R_HIGH)
+const int C_MAX = ceil(3000*OMEGA) + 3; // complex
+
+// time bound (hours) of the time-bounded property
+const double T;
+
+module circadian
+	// activator gene: 0 = free, 1 = bound by an activator (initially free, caption of Fig. 1)
+	ga : [0..1] init 0;
+	// repressor gene: 0 = free, 1 = bound by an activator
+	gr : [0..1] init 0;
+	// mRNA of the activator
+	mrnaA : [0..MA_MAX] init 0;
+	// mRNA of the repressor
+	mrnaR : [0..MR_MAX] init 0;
+	// free activator protein
+	a : [0..A_MAX] init 0;
+	// free repressor protein
+	r : [0..R_MAX] init 0;
+	// activator-repressor complex
+	c : [0..C_MAX] init 0;
+
+	// activator binds to and leaves its own gene
+	[] ga=0 & a>0 -> gammaA/OMEGA*a : (ga'=1) & (a'=a-1);
+	[] ga=1 -> thetaA : (ga'=0) & (a'=min(a+1, A_MAX));
+	// activator binds to and leaves the repressor gene
+	[] gr=0 & a>0 -> gammaR/OMEGA*a : (gr'=1) & (a'=a-1);
+	[] gr=1 -> thetaR : (gr'=0) & (a'=min(a+1, A_MAX));
+
+	// transcription (faster if the gene is bound) and degradation of the mRNAs
+	[] ga=0 & mrnaA<MA_MAX -> alphaA : (mrnaA'=mrnaA+1);
+	[] ga=1 & mrnaA<MA_MAX -> alphaAp : (mrnaA'=mrnaA+1);
+	[] mrnaA>0 -> deltaMA*mrnaA : (mrnaA'=mrnaA-1);
+	[] gr=0 & mrnaR<MR_MAX -> alphaR : (mrnaR'=mrnaR+1);
+	[] gr=1 & mrnaR<MR_MAX -> alphaRp : (mrnaR'=mrnaR+1);
+	[] mrnaR>0 -> deltaMR*mrnaR : (mrnaR'=mrnaR-1);
+
+	// translation
+	[] mrnaA>0 & a<A_MAX -> betaA*mrnaA : (a'=a+1);
+	[] mrnaR>0 & r<R_MAX -> betaR*mrnaR : (r'=r+1);
+
+	// degradation of the free proteins
+	[] a>0 -> deltaA*a : (a'=a-1);
+	[] r>0 -> deltaR*r : (r'=r-1);
+
+	// complex formation, and degradation of the activator inside the complex
+	[] a>0 & r>0 & c<C_MAX -> gammaC/OMEGA*a*r : (a'=a-1) & (r'=r-1) & (c'=c+1);
+	[] c>0 -> deltaA*c : (c'=c-1) & (r'=min(r+1, R_MAX));
+endmodule
+
+// the free repressor has reached its peak level
+label "repressor_peak" = r>=R_HIGH;
+// the free activator has reached its burst level
+label "activator_burst" = a>=A_HIGH;
+// the free activator has reached the level of a very large burst
+label "large_burst" = a>=A_EXTREME;
+
+// elapsed time
+rewards "time"
+	true : 1;
+endrewards
+
+// number of complexes formed (expressed as the rate of complex formation)
+rewards "complexes"
+	a>0 & r>0 & c<C_MAX : gammaC/OMEGA*a*r;
+endrewards

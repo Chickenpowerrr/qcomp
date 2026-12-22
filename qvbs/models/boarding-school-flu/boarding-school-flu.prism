@@ -1,0 +1,65 @@
+// Influenza A/H1N1 outbreak in an English boarding school, 1978 (CTMC)
+//
+// In January 1978, 512 of the 763 boys of a boarding school in the north of England were infected with influenza
+// within about two weeks [BMJ 1978]; the daily numbers of boys confined to bed and convalescent became a textbook
+// data set. Avilov et al. [J. R. Soc. Interface 2024] showed that classic SIR/SEIR fits overestimate the attack rate
+// and fitted an SEIBCR model: susceptible (S), exposed (E), infectious (I), confined to bed (B, not infectious),
+// convalescent (C) and recovered/immune (R), with a large number of boys effectively immune from the start.
+// This is a stochastic (CTMC) version of that model with the parameter values of their Table 1, simplified to
+// exponential residence times (mean T_E, T_I, 1/delta, 1/epsilon) instead of fixed delays (E, I) and Erlang stages
+// (B, C). Infection is frequency-dependent: rate beta_I * S * I / N. A fraction p_noE of the infected skip the
+// exposed stage. IMM boys are immune from the start.
+// Assumptions of ours:
+//   - the outbreak starts with exactly one infectious boy (the fit of Avilov et al. starts with 0.04 exposed persons);
+//   - smaller schools: N and IMM are scaled down, keeping IMM/N close to 249/763;
+//   - the time bound TBOUND;
+//   - the threshold BCAP, about 35 % of the boys who are not immune; the observed peak of about 300 is not reached
+//     because exponential residence times flatten the epidemic curve.
+//
+// Written for the Quantitative Verification Benchmark Set by Claude Opus 5.5, from the description
+// in the papers above; no code of other models was used.
+
+ctmc
+
+const int N;       // number of boys (763 in the school of 1978)
+const int IMM;     // boys immune at the start (Avilov et al.: about 249 of 763)
+const int BCAP;    // threshold on the number of boys in bed (property "overflow"; our assumption)
+const double TBOUND; // time bound (days) for the time-bounded property (our assumption)
+
+const int S0 = N-IMM-1; // initially susceptible boys (one boy is infectious)
+
+// parameters fitted by Avilov et al. 2024 (Table 1)
+const double beta = 4.3757;   // infectivity of an infectious boy (per day)
+const double TE   = 2.984;    // mean time exposed (days)
+const double TI   = 1.860;    // mean time infectious (days)
+const double pnoE = 0.6787;   // probability to become infectious immediately (no exposed stage)
+const double delta = 0.3341;  // rate of leaving bed (per day)
+const double eps  = 0.5253;   // rate of recovering from convalescence (per day)
+
+module school
+	s : [0..S0] init S0;  // susceptible
+	e : [0..S0] init 0;   // exposed (infected, not yet infectious)
+	i : [0..S0+1] init 1; // infectious (one boy at the start: our assumption)
+	b : [0..S0+1] init 0; // confined to bed
+	c : [0..S0+1] init 0; // convalescent
+
+	[infect] s>0 & i>0 -> beta*s*i/N*(1-pnoE) : (s'=s-1) & (e'=e+1);
+	[infect] s>0 & i>0 & i<S0+1 -> beta*s*i/N*pnoE : (s'=s-1) & (i'=i+1);
+	[]       e>0 & i<S0+1 -> e/TE : (e'=e-1) & (i'=i+1);
+	[]       i>0 & b<S0+1 -> i/TI : (i'=i-1) & (b'=b+1);
+	[]       b>0 & c<S0+1 -> b*delta : (b'=b-1) & (c'=c+1);
+	[]       c>0 -> c*eps : (c'=c-1);
+endmodule
+
+// infections (the attack rate, without the first case)
+rewards "infections"
+	[infect] true : 1;
+endrewards
+
+// time with infected boys in the school
+rewards "time"
+	e+i>0 : 1;
+endrewards
+
+label "over" = e+i=0;           // no more infections possible
+label "bed_full" = b>=BCAP;     // at least BCAP boys in bed

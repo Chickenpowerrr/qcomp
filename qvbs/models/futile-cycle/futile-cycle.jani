@@ -1,0 +1,1374 @@
+{
+    "actions": [],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- (n - 1)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": "n",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((((10 / (M / 10)) * n) * (n - 1)) / (((10 / (M / 10)) * n) * (n - 1)))",
+                                "exp": {
+                                    "left": {
+                                        "left": {
+                                            "left": {
+                                                "left": 10,
+                                                "op": "/",
+                                                "right": {
+                                                    "left": "M",
+                                                    "op": "/",
+                                                    "right": 10
+                                                }
+                                            },
+                                            "op": "*",
+                                            "right": "n"
+                                        },
+                                        "op": "*",
+                                        "right": {
+                                            "left": "n",
+                                            "op": "-",
+                                            "right": 1
+                                        }
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "left": {
+                                                "left": 10,
+                                                "op": "/",
+                                                "right": {
+                                                    "left": "M",
+                                                    "op": "/",
+                                                    "right": 10
+                                                }
+                                            },
+                                            "op": "*",
+                                            "right": "n"
+                                        },
+                                        "op": "*",
+                                        "right": {
+                                            "left": "n",
+                                            "op": "-",
+                                            "right": 1
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((DRIVER & (n > 1)) & (e < ((2 * M) + (DRIVER ? M : 0))))",
+                        "exp": {
+                            "left": {
+                                "left": "DRIVER",
+                                "op": "∧",
+                                "right": {
+                                    "left": "n",
+                                    "op": ">",
+                                    "right": 1
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "args": [],
+                                    "function": "e",
+                                    "op": "call"
+                                },
+                                "op": "<",
+                                "right": {
+                                    "left": {
+                                        "left": 2,
+                                        "op": "*",
+                                        "right": "M"
+                                    },
+                                    "op": "+",
+                                    "right": {
+                                        "else": 0,
+                                        "if": "DRIVER",
+                                        "op": "ite",
+                                        "then": "M"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(((10 / (M / 10)) * n) * (n - 1))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": 10,
+                                    "op": "/",
+                                    "right": {
+                                        "left": "M",
+                                        "op": "/",
+                                        "right": 10
+                                    }
+                                },
+                                "op": "*",
+                                "right": "n"
+                            },
+                            "op": "*",
+                            "right": {
+                                "left": "n",
+                                "op": "-",
+                                "right": 1
+                            }
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- (n + 1)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": "n",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((((5 / (M / 10)) * n) * e) / (((5 / (M / 10)) * n) * e))",
+                                "exp": {
+                                    "left": {
+                                        "left": {
+                                            "left": {
+                                                "left": 5,
+                                                "op": "/",
+                                                "right": {
+                                                    "left": "M",
+                                                    "op": "/",
+                                                    "right": 10
+                                                }
+                                            },
+                                            "op": "*",
+                                            "right": "n"
+                                        },
+                                        "op": "*",
+                                        "right": {
+                                            "args": [],
+                                            "function": "e",
+                                            "op": "call"
+                                        }
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "left": {
+                                                "left": 5,
+                                                "op": "/",
+                                                "right": {
+                                                    "left": "M",
+                                                    "op": "/",
+                                                    "right": 10
+                                                }
+                                            },
+                                            "op": "*",
+                                            "right": "n"
+                                        },
+                                        "op": "*",
+                                        "right": {
+                                            "args": [],
+                                            "function": "e",
+                                            "op": "call"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((DRIVER & (n > 0)) & (e > 0)) & (n < ((2 * M) + (DRIVER ? M : 0))))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "n",
+                                    "op": "<",
+                                    "right": {
+                                        "left": {
+                                            "left": 2,
+                                            "op": "*",
+                                            "right": "M"
+                                        },
+                                        "op": "+",
+                                        "right": {
+                                            "else": 0,
+                                            "if": "DRIVER",
+                                            "op": "ite",
+                                            "then": "M"
+                                        }
+                                    }
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "n",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "left": {
+                                        "args": [],
+                                        "function": "e",
+                                        "op": "call"
+                                    },
+                                    "op": ">",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": "DRIVER"
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(((5 / (M / 10)) * n) * e)",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": 5,
+                                    "op": "/",
+                                    "right": {
+                                        "left": "M",
+                                        "op": "/",
+                                        "right": 10
+                                    }
+                                },
+                                "op": "*",
+                                "right": "n"
+                            },
+                            "op": "*",
+                            "right": {
+                                "args": [],
+                                "function": "e",
+                                "op": "call"
+                            }
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- (n - 1)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": "n",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((10 * n) / (10 * n))",
+                                "exp": {
+                                    "left": {
+                                        "left": 10,
+                                        "op": "*",
+                                        "right": "n"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 10,
+                                        "op": "*",
+                                        "right": "n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(DRIVER & (n > 0))",
+                        "exp": {
+                            "left": "DRIVER",
+                            "op": "∧",
+                            "right": {
+                                "left": "n",
+                                "op": ">",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(10 * n)",
+                        "exp": {
+                            "left": 10,
+                            "op": "*",
+                            "right": "n"
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "n <- (n + 1)",
+                                    "ref": "n",
+                                    "value": {
+                                        "left": "n",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((1/5 * e) / (1/5 * e))",
+                                "exp": {
+                                    "left": {
+                                        "left": {
+                                            "left": 1.0,
+                                            "op": "/",
+                                            "right": 5.0
+                                        },
+                                        "op": "*",
+                                        "right": {
+                                            "args": [],
+                                            "function": "e",
+                                            "op": "call"
+                                        }
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "left": 1.0,
+                                            "op": "/",
+                                            "right": 5.0
+                                        },
+                                        "op": "*",
+                                        "right": {
+                                            "args": [],
+                                            "function": "e",
+                                            "op": "call"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((DRIVER & (e > 0)) & (n < ((2 * M) + (DRIVER ? M : 0))))",
+                        "exp": {
+                            "left": {
+                                "left": "DRIVER",
+                                "op": "∧",
+                                "right": {
+                                    "left": {
+                                        "args": [],
+                                        "function": "e",
+                                        "op": "call"
+                                    },
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "n",
+                                "op": "<",
+                                "right": {
+                                    "left": {
+                                        "left": 2,
+                                        "op": "*",
+                                        "right": "M"
+                                    },
+                                    "op": "+",
+                                    "right": {
+                                        "else": 0,
+                                        "if": "DRIVER",
+                                        "op": "ite",
+                                        "then": "M"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(1/5 * e)",
+                        "exp": {
+                            "left": {
+                                "left": 1.0,
+                                "op": "/",
+                                "right": 5.0
+                            },
+                            "op": "*",
+                            "right": {
+                                "args": [],
+                                "function": "e",
+                                "op": "call"
+                            }
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "c1 <- (c1 + 1)",
+                                    "ref": "c1",
+                                    "value": {
+                                        "left": "c1",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((((40 / (M / 10)) * e) * sub) / (((40 / (M / 10)) * e) * sub))",
+                                "exp": {
+                                    "left": {
+                                        "left": {
+                                            "left": {
+                                                "left": 40,
+                                                "op": "/",
+                                                "right": {
+                                                    "left": "M",
+                                                    "op": "/",
+                                                    "right": 10
+                                                }
+                                            },
+                                            "op": "*",
+                                            "right": {
+                                                "args": [],
+                                                "function": "e",
+                                                "op": "call"
+                                            }
+                                        },
+                                        "op": "*",
+                                        "right": {
+                                            "args": [],
+                                            "function": "sub",
+                                            "op": "call"
+                                        }
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "left": {
+                                                "left": 40,
+                                                "op": "/",
+                                                "right": {
+                                                    "left": "M",
+                                                    "op": "/",
+                                                    "right": 10
+                                                }
+                                            },
+                                            "op": "*",
+                                            "right": {
+                                                "args": [],
+                                                "function": "e",
+                                                "op": "call"
+                                            }
+                                        },
+                                        "op": "*",
+                                        "right": {
+                                            "args": [],
+                                            "function": "sub",
+                                            "op": "call"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((e > 0) & (sub > 0)) & (c1 < ((2 * M) + (DRIVER ? M : 0))))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": {
+                                        "args": [],
+                                        "function": "e",
+                                        "op": "call"
+                                    },
+                                    "op": ">",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": {
+                                        "args": [],
+                                        "function": "sub",
+                                        "op": "call"
+                                    },
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "c1",
+                                "op": "<",
+                                "right": {
+                                    "left": {
+                                        "left": 2,
+                                        "op": "*",
+                                        "right": "M"
+                                    },
+                                    "op": "+",
+                                    "right": {
+                                        "else": 0,
+                                        "if": "DRIVER",
+                                        "op": "ite",
+                                        "then": "M"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(((40 / (M / 10)) * e) * sub)",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": 40,
+                                    "op": "/",
+                                    "right": {
+                                        "left": "M",
+                                        "op": "/",
+                                        "right": 10
+                                    }
+                                },
+                                "op": "*",
+                                "right": {
+                                    "args": [],
+                                    "function": "e",
+                                    "op": "call"
+                                }
+                            },
+                            "op": "*",
+                            "right": {
+                                "args": [],
+                                "function": "sub",
+                                "op": "call"
+                            }
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "c1 <- (c1 - 1)",
+                                    "ref": "c1",
+                                    "value": {
+                                        "left": "c1",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((10000 * c1) / (10000 * c1))",
+                                "exp": {
+                                    "left": {
+                                        "left": 10000,
+                                        "op": "*",
+                                        "right": "c1"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 10000,
+                                        "op": "*",
+                                        "right": "c1"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(c1 > 0)",
+                        "exp": {
+                            "left": "c1",
+                            "op": ">",
+                            "right": 0
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(10000 * c1)",
+                        "exp": {
+                            "left": 10000,
+                            "op": "*",
+                            "right": "c1"
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x <- (x + 1)",
+                                    "ref": "x",
+                                    "value": {
+                                        "left": "x",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "c1 <- (c1 - 1)",
+                                    "ref": "c1",
+                                    "value": {
+                                        "left": "c1",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((10000 * c1) / (10000 * c1))",
+                                "exp": {
+                                    "left": {
+                                        "left": 10000,
+                                        "op": "*",
+                                        "right": "c1"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 10000,
+                                        "op": "*",
+                                        "right": "c1"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((c1 > 0) & (x < (200 * M)))",
+                        "exp": {
+                            "left": {
+                                "left": "c1",
+                                "op": ">",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "x",
+                                "op": "<",
+                                "right": {
+                                    "left": 200,
+                                    "op": "*",
+                                    "right": "M"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(10000 * c1)",
+                        "exp": {
+                            "left": 10000,
+                            "op": "*",
+                            "right": "c1"
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x <- (x - 1)",
+                                    "ref": "x",
+                                    "value": {
+                                        "left": "x",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "c2 <- (c2 + 1)",
+                                    "ref": "c2",
+                                    "value": {
+                                        "left": "c2",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((((200 / (M / 10)) * f) * x) / (((200 / (M / 10)) * f) * x))",
+                                "exp": {
+                                    "left": {
+                                        "left": {
+                                            "left": {
+                                                "left": 200,
+                                                "op": "/",
+                                                "right": {
+                                                    "left": "M",
+                                                    "op": "/",
+                                                    "right": 10
+                                                }
+                                            },
+                                            "op": "*",
+                                            "right": {
+                                                "args": [],
+                                                "function": "f",
+                                                "op": "call"
+                                            }
+                                        },
+                                        "op": "*",
+                                        "right": "x"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "left": {
+                                                "left": 200,
+                                                "op": "/",
+                                                "right": {
+                                                    "left": "M",
+                                                    "op": "/",
+                                                    "right": 10
+                                                }
+                                            },
+                                            "op": "*",
+                                            "right": {
+                                                "args": [],
+                                                "function": "f",
+                                                "op": "call"
+                                            }
+                                        },
+                                        "op": "*",
+                                        "right": "x"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((f > 0) & (x > 0)) & (c2 < (5 * M)))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": {
+                                        "args": [],
+                                        "function": "f",
+                                        "op": "call"
+                                    },
+                                    "op": ">",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "x",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "c2",
+                                "op": "<",
+                                "right": {
+                                    "left": 5,
+                                    "op": "*",
+                                    "right": "M"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(((200 / (M / 10)) * f) * x)",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": 200,
+                                    "op": "/",
+                                    "right": {
+                                        "left": "M",
+                                        "op": "/",
+                                        "right": 10
+                                    }
+                                },
+                                "op": "*",
+                                "right": {
+                                    "args": [],
+                                    "function": "f",
+                                    "op": "call"
+                                }
+                            },
+                            "op": "*",
+                            "right": "x"
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x <- (x + 1)",
+                                    "ref": "x",
+                                    "value": {
+                                        "left": "x",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "c2 <- (c2 - 1)",
+                                    "ref": "c2",
+                                    "value": {
+                                        "left": "c2",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((100 * c2) / (100 * c2))",
+                                "exp": {
+                                    "left": {
+                                        "left": 100,
+                                        "op": "*",
+                                        "right": "c2"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 100,
+                                        "op": "*",
+                                        "right": "c2"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((c2 > 0) & (x < (200 * M)))",
+                        "exp": {
+                            "left": {
+                                "left": "c2",
+                                "op": ">",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "x",
+                                "op": "<",
+                                "right": {
+                                    "left": 200,
+                                    "op": "*",
+                                    "right": "M"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(100 * c2)",
+                        "exp": {
+                            "left": 100,
+                            "op": "*",
+                            "right": "c2"
+                        }
+                    }
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "c2 <- (c2 - 1)",
+                                    "ref": "c2",
+                                    "value": {
+                                        "left": "c2",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((5000 * c2) / (5000 * c2))",
+                                "exp": {
+                                    "left": {
+                                        "left": 5000,
+                                        "op": "*",
+                                        "right": "c2"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": 5000,
+                                        "op": "*",
+                                        "right": "c2"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(c2 > 0)",
+                        "exp": {
+                            "left": "c2",
+                            "op": ">",
+                            "right": 0
+                        }
+                    },
+                    "location": "l",
+                    "rate": {
+                        "comment": "(5000 * c2)",
+                        "exp": {
+                            "left": 5000,
+                            "op": "*",
+                            "right": "c2"
+                        }
+                    }
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l",
+                    "transient-values": [
+                        {
+                            "comment": "label_high <- (x >= HIGH)",
+                            "ref": "label_high",
+                            "value": {
+                                "left": "x",
+                                "op": "≥",
+                                "right": "HIGH"
+                            }
+                        },
+                        {
+                            "comment": "high <- ((x >= HIGH) ? (1 / T) : 0)",
+                            "ref": "high",
+                            "value": {
+                                "else": 0.0,
+                                "if": {
+                                    "left": "x",
+                                    "op": "≥",
+                                    "right": "HIGH"
+                                },
+                                "op": "ite",
+                                "then": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": "T"
+                                }
+                            }
+                        }
+                    ]
+                }
+            ],
+            "name": "cycle",
+            "variables": []
+        }
+    ],
+    "constants": [
+        {
+            "name": "M",
+            "type": "int"
+        },
+        {
+            "name": "DRIVER",
+            "type": "bool"
+        },
+        {
+            "name": "HIGH",
+            "type": "int"
+        },
+        {
+            "name": "T",
+            "type": "real"
+        },
+        {
+            "name": "V",
+            "type": "real",
+            "value": {
+                "left": "M",
+                "op": "/",
+                "right": 10
+            }
+        },
+        {
+            "name": "STOT",
+            "type": "int",
+            "value": {
+                "left": 200,
+                "op": "*",
+                "right": "M"
+            }
+        },
+        {
+            "name": "FTOT",
+            "type": "int",
+            "value": {
+                "left": 5,
+                "op": "*",
+                "right": "M"
+            }
+        },
+        {
+            "name": "E0",
+            "type": "int",
+            "value": {
+                "left": 2,
+                "op": "*",
+                "right": "M"
+            }
+        },
+        {
+            "name": "N0",
+            "type": "int",
+            "value": {
+                "else": 0,
+                "if": "DRIVER",
+                "op": "ite",
+                "then": "M"
+            }
+        },
+        {
+            "name": "ETOT",
+            "type": "int",
+            "value": {
+                "left": {
+                    "left": 2,
+                    "op": "*",
+                    "right": "M"
+                },
+                "op": "+",
+                "right": {
+                    "else": 0,
+                    "if": "DRIVER",
+                    "op": "ite",
+                    "then": "M"
+                }
+            }
+        },
+        {
+            "name": "k5",
+            "type": "real",
+            "value": 10
+        },
+        {
+            "name": "k_5",
+            "type": "real",
+            "value": 5
+        },
+        {
+            "name": "k6",
+            "type": "real",
+            "value": 10
+        },
+        {
+            "name": "k_6",
+            "type": "real",
+            "value": {
+                "left": 1.0,
+                "op": "/",
+                "right": 5.0
+            }
+        },
+        {
+            "name": "k1",
+            "type": "real",
+            "value": 40
+        },
+        {
+            "name": "k_1",
+            "type": "real",
+            "value": 10000
+        },
+        {
+            "name": "k2",
+            "type": "real",
+            "value": 10000
+        },
+        {
+            "name": "k3",
+            "type": "real",
+            "value": 200
+        },
+        {
+            "name": "k_3",
+            "type": "real",
+            "value": 100
+        },
+        {
+            "name": "k4",
+            "type": "real",
+            "value": 5000
+        }
+    ],
+    "features": [
+        "derived-operators",
+        "functions"
+    ],
+    "functions": [
+        {
+            "body": {
+                "left": {
+                    "left": 5,
+                    "op": "*",
+                    "right": "M"
+                },
+                "op": "-",
+                "right": "c2"
+            },
+            "name": "f",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "left": {
+                    "left": {
+                        "left": {
+                            "left": 200,
+                            "op": "*",
+                            "right": "M"
+                        },
+                        "op": "-",
+                        "right": "x"
+                    },
+                    "op": "-",
+                    "right": "c1"
+                },
+                "op": "-",
+                "right": "c2"
+            },
+            "name": "sub",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "left": {
+                    "left": {
+                        "left": {
+                            "left": 2,
+                            "op": "*",
+                            "right": "M"
+                        },
+                        "op": "+",
+                        "right": {
+                            "else": 0,
+                            "if": "DRIVER",
+                            "op": "ite",
+                            "then": "M"
+                        }
+                    },
+                    "op": "-",
+                    "right": "n"
+                },
+                "op": "-",
+                "right": "c1"
+            },
+            "name": "e",
+            "parameters": [],
+            "type": "int"
+        }
+    ],
+    "jani-version": 1,
+    "name": ".making-futile-cycle",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": true,
+                        "op": "U",
+                        "right": "label_high",
+                        "time-bounds": {
+                            "upper": "T",
+                            "upper-exclusive": false
+                        }
+                    },
+                    "op": "Pmin"
+                }
+            },
+            "name": "high_by_T"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": true,
+                        "op": "U",
+                        "right": "label_high",
+                        "time-bounds": {
+                            "lower": "T",
+                            "lower-exclusive": false,
+                            "upper": "T",
+                            "upper-exclusive": false
+                        }
+                    },
+                    "op": "Pmin"
+                }
+            },
+            "name": "high_at_T"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "time"
+                    ],
+                    "exp": "high",
+                    "op": "Emin",
+                    "time-instant": "T"
+                }
+            },
+            "name": "high_share"
+        }
+    ],
+    "restrict-initial": {
+        "exp": true
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "cycle"
+            }
+        ]
+    },
+    "type": "ctmc",
+    "variables": [
+        {
+            "initial-value": false,
+            "name": "label_high",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "high",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": 0,
+            "name": "x",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": {
+                    "left": 200,
+                    "op": "*",
+                    "right": "M"
+                }
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "c1",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": {
+                    "left": {
+                        "left": 2,
+                        "op": "*",
+                        "right": "M"
+                    },
+                    "op": "+",
+                    "right": {
+                        "else": 0,
+                        "if": "DRIVER",
+                        "op": "ite",
+                        "then": "M"
+                    }
+                }
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "c2",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": {
+                    "left": 5,
+                    "op": "*",
+                    "right": "M"
+                }
+            }
+        },
+        {
+            "initial-value": {
+                "else": 0,
+                "if": "DRIVER",
+                "op": "ite",
+                "then": "M"
+            },
+            "name": "n",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": {
+                    "left": {
+                        "left": 2,
+                        "op": "*",
+                        "right": "M"
+                    },
+                    "op": "+",
+                    "right": {
+                        "else": 0,
+                        "if": "DRIVER",
+                        "op": "ite",
+                        "then": "M"
+                    }
+                }
+            }
+        }
+    ]
+}

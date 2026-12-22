@@ -1,0 +1,208 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "fast-dice-roller",
+	"name": "Fast Dice Roller",
+	"formalism": "dtmc",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.5"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://arxiv.org/abs/1304.1916",
+	"description": "Simulations and randomised algorithms need uniformly random integers in a range {0, ..., `N´-1}, while the source of randomness supplies random bits. Lumbroso's Fast Dice Roller [0] is a short algorithm for this that wastes few bits: it keeps a range and a value that is uniform within the range, doubles both with each coin flip, and when the range reaches `N´ either returns the value or, if the value is too large, subtracts `N´ from both and continues, so that no randomness is thrown away. Each step of the DTMC is one coin flip. The properties ask for the probability of the result 0 (1/`N´, since the result is uniform [0, Thm. 1]), the expected number of coin flips (log2 `N´ plus a small periodic toll [0, Thm. 2] that is 0 when `N´ is a power of two [0, Fig. 3]), and the probability to finish within `STEPS´ flips. `N´ = 46656 = 6^6 corresponds to rolling six dice at once, the trick of [0, Thm. 3] to approach the information-theoretic optimum.",
+	"references": [],
+	"notes": "New model written from the pseudocode and analysis in [0]; no existing model code was used. The comparisons of each loop iteration are folded into the flip transition. Cross-checks: the result 0 has probability exactly 1/N; the expected number of flips is exactly 6 for N = 64 and 11/3 for a die (N = 6), the optimum of Knuth and Yao for a fair die; for N = 1000 and N = 10000 it is (rounded) 10.151 and 14.598, i.e. log2 N plus a toll between 0 and 2, the bounds of Knuth and Yao quoted in [0, eq. (12)]. The number of states is at most quadratic in N; it depends on the multiplicative order of 2 modulo the odd part of N. The instances are N = 6^j (j dice at once) and N = 10^6; N = 10^6 (about 6*10^9 states by counting the reachable ranges) is a stretch instance beyond explicit-state methods. The values of N and STEPS are our choice. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "The state space can grow quadratically with N (depending on the multiplicative order of 2 modulo the odd part of N) while the model has a very small symbolic description.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"challenge:small-symbolic-representation",
+		"domain:synthetic",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "open",
+			"type": "integer >= 2",
+			"description": "Size of the range"
+		},
+		{
+			"name": "STEPS",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Flip bound of the property within"
+		}
+	],
+	"properties": [
+		{
+			"name": "p_first",
+			"type": "prob-reach",
+			"description": "The probability that the result is 0.",
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "flips",
+			"type": "exp-reward",
+			"description": "The expected number of coin flips.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "within",
+			"type": "prob-reach-step-bounded",
+			"description": "The probability that the algorithm returns within STEPS coin flips.",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"step"
+				],
+				"query": "value",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "fast-dice-roller.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"p_first",
+				"flips",
+				"within"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"fast-dice-roller.prism",
+					"fast-dice-roller.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism fast-dice-roller.prism --prop fast-dice-roller.props --tojani fast-dice-roller.jani",
+				"inputs": [
+					"fast-dice-roller.prism",
+					"fast-dice-roller.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			}
+		}
+	],
+	"file-sizes": {
+		"fast-dice-roller.jani": 18285,
+		"fast-dice-roller.prism": 2051,
+		"fast-dice-roller.props": 272
+	},
+	"instances": [
+		{
+			"id": "fast-dice-roller.6-4",
+			"parameters": {
+				"N": 6,
+				"STEPS": 4
+			},
+			"files": [
+				"fast-dice-roller.jani"
+			]
+		},
+		{
+			"id": "fast-dice-roller.216-9",
+			"parameters": {
+				"N": 216,
+				"STEPS": 9
+			},
+			"files": [
+				"fast-dice-roller.jani"
+			]
+		},
+		{
+			"id": "fast-dice-roller.1296-11",
+			"parameters": {
+				"N": 1296,
+				"STEPS": 11
+			},
+			"files": [
+				"fast-dice-roller.jani"
+			]
+		},
+		{
+			"id": "fast-dice-roller.7776-14",
+			"parameters": {
+				"N": 7776,
+				"STEPS": 14
+			},
+			"files": [
+				"fast-dice-roller.jani"
+			]
+		},
+		{
+			"id": "fast-dice-roller.46656-18",
+			"parameters": {
+				"N": 46656,
+				"STEPS": 18
+			},
+			"files": [
+				"fast-dice-roller.jani"
+			]
+		},
+		{
+			"id": "fast-dice-roller.279936-20",
+			"parameters": {
+				"N": 279936,
+				"STEPS": 20
+			},
+			"files": [
+				"fast-dice-roller.jani"
+			]
+		},
+		{
+			"id": "fast-dice-roller.1000000-22",
+			"parameters": {
+				"N": 1000000,
+				"STEPS": 22
+			},
+			"files": [
+				"fast-dice-roller.jani"
+			]
+		}
+	]
+}

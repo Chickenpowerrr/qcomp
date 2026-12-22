@@ -1,0 +1,638 @@
+{
+    "actions": [
+        {
+            "name": "checkpoint"
+        },
+        {
+            "name": "done"
+        },
+        {
+            "name": "restart"
+        },
+        {
+            "name": "work"
+        },
+        {
+            "name": "writing"
+        }
+    ],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "action": "checkpoint",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "c <- D",
+                                    "ref": "c",
+                                    "value": "D"
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((((c = 0) & (r = 0)) & ((w + u) < WORK)) & (u > 0))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "u",
+                                    "op": ">",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r",
+                                    "op": "=",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "left": {
+                                        "left": "w",
+                                        "op": "+",
+                                        "right": "u"
+                                    },
+                                    "op": "<",
+                                    "right": "WORK"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "c",
+                                    "op": "=",
+                                    "right": 0
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "done",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((w + u) = WORK)",
+                        "exp": {
+                            "left": {
+                                "left": "w",
+                                "op": "+",
+                                "right": "u"
+                            },
+                            "op": "=",
+                            "right": "WORK"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "restart",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r <- (r - 1)",
+                                    "ref": "r",
+                                    "value": {
+                                        "left": "r",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "time <- 1",
+                                    "ref": "time",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - pf)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "args": [],
+                                        "function": "pf",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r <- RESTART",
+                                    "ref": "r",
+                                    "value": "RESTART"
+                                },
+                                {
+                                    "comment": "time <- 1",
+                                    "ref": "time",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "pf",
+                                "exp": {
+                                    "args": [],
+                                    "function": "pf",
+                                    "op": "call"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(r > 0)",
+                        "exp": {
+                            "left": "r",
+                            "op": ">",
+                            "right": 0
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "work",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "u <- (u + 1)",
+                                    "ref": "u",
+                                    "value": {
+                                        "left": "u",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "time <- 1",
+                                    "ref": "time",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - pf)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "args": [],
+                                        "function": "pf",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "u <- 0",
+                                    "ref": "u",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "r <- RESTART",
+                                    "ref": "r",
+                                    "value": "RESTART"
+                                },
+                                {
+                                    "comment": "time <- 1",
+                                    "ref": "time",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "pf",
+                                "exp": {
+                                    "args": [],
+                                    "function": "pf",
+                                    "op": "call"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((c = 0) & (r = 0)) & ((w + u) < WORK))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "c",
+                                    "op": "=",
+                                    "right": 0
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r",
+                                    "op": "=",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "left": "w",
+                                    "op": "+",
+                                    "right": "u"
+                                },
+                                "op": "<",
+                                "right": "WORK"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "writing",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "c <- (c - 1)",
+                                    "ref": "c",
+                                    "value": {
+                                        "left": "c",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "time <- 1",
+                                    "ref": "time",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - pf)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "args": [],
+                                        "function": "pf",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "u <- 0",
+                                    "ref": "u",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "c <- 0",
+                                    "ref": "c",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "r <- RESTART",
+                                    "ref": "r",
+                                    "value": "RESTART"
+                                },
+                                {
+                                    "comment": "time <- 1",
+                                    "ref": "time",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "pf",
+                                "exp": {
+                                    "args": [],
+                                    "function": "pf",
+                                    "op": "call"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(c > 1)",
+                        "exp": {
+                            "left": "c",
+                            "op": ">",
+                            "right": 1
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "writing",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "w <- (w + u)",
+                                    "ref": "w",
+                                    "value": {
+                                        "left": "w",
+                                        "op": "+",
+                                        "right": "u"
+                                    }
+                                },
+                                {
+                                    "comment": "u <- 0",
+                                    "ref": "u",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "c <- 0",
+                                    "ref": "c",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "time <- 1",
+                                    "ref": "time",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - pf)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "args": [],
+                                        "function": "pf",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "u <- 0",
+                                    "ref": "u",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "c <- 0",
+                                    "ref": "c",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "r <- RESTART",
+                                    "ref": "r",
+                                    "value": "RESTART"
+                                },
+                                {
+                                    "comment": "time <- 1",
+                                    "ref": "time",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "pf",
+                                "exp": {
+                                    "args": [],
+                                    "function": "pf",
+                                    "op": "call"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(c = 1)",
+                        "exp": {
+                            "left": "c",
+                            "op": "=",
+                            "right": 1
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l",
+                    "transient-values": [
+                        {
+                            "comment": "done <- ((w + u) = WORK)",
+                            "ref": "done",
+                            "value": {
+                                "left": {
+                                    "left": "w",
+                                    "op": "+",
+                                    "right": "u"
+                                },
+                                "op": "=",
+                                "right": "WORK"
+                            }
+                        }
+                    ]
+                }
+            ],
+            "name": "job",
+            "variables": [
+                {
+                    "initial-value": 0,
+                    "name": "c",
+                    "type": {
+                        "base": "int",
+                        "kind": "bounded",
+                        "lower-bound": 0,
+                        "upper-bound": "D"
+                    }
+                },
+                {
+                    "initial-value": 0,
+                    "name": "r",
+                    "type": {
+                        "base": "int",
+                        "kind": "bounded",
+                        "lower-bound": 0,
+                        "upper-bound": "RESTART"
+                    }
+                }
+            ]
+        }
+    ],
+    "constants": [
+        {
+            "name": "WORK",
+            "type": "int"
+        },
+        {
+            "name": "D",
+            "type": "int"
+        },
+        {
+            "name": "RESTART",
+            "type": "int"
+        },
+        {
+            "name": "MTBF",
+            "type": "int"
+        },
+        {
+            "name": "TB",
+            "type": "int"
+        }
+    ],
+    "features": [
+        "derived-operators",
+        "functions"
+    ],
+    "functions": [
+        {
+            "body": {
+                "left": 1,
+                "op": "/",
+                "right": "MTBF"
+            },
+            "name": "pf",
+            "parameters": [],
+            "type": "int"
+        }
+    ],
+    "jani-version": 1,
+    "name": ".making-checkpointing",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "steps"
+                    ],
+                    "exp": "time",
+                    "op": "Emin",
+                    "reach": "done"
+                }
+            },
+            "name": "time"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": true,
+                        "op": "U",
+                        "reward-bounds": [
+                            {
+                                "accumulate": [
+                                    "steps"
+                                ],
+                                "bounds": {
+                                    "upper": "TB",
+                                    "upper-exclusive": false
+                                },
+                                "exp": "time"
+                            }
+                        ],
+                        "right": "done"
+                    },
+                    "op": "Pmax"
+                }
+            },
+            "name": "deadline"
+        }
+    ],
+    "restrict-initial": {
+        "exp": true
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "job"
+            }
+        ],
+        "syncs": [
+            {
+                "result": "checkpoint",
+                "synchronise": [
+                    "checkpoint"
+                ]
+            },
+            {
+                "result": "done",
+                "synchronise": [
+                    "done"
+                ]
+            },
+            {
+                "result": "restart",
+                "synchronise": [
+                    "restart"
+                ]
+            },
+            {
+                "result": "work",
+                "synchronise": [
+                    "work"
+                ]
+            },
+            {
+                "result": "writing",
+                "synchronise": [
+                    "writing"
+                ]
+            }
+        ]
+    },
+    "type": "mdp",
+    "variables": [
+        {
+            "initial-value": false,
+            "name": "done",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "time",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": 0,
+            "name": "w",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "WORK"
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "u",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "WORK"
+            }
+        }
+    ]
+}

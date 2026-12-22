@@ -1,0 +1,417 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "dtn-routing",
+	"name": "Routing Copies of a Message over an Uncertain Contact Plan",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1016/j.adhoc.2021.102663",
+	"description": "In a delay-tolerant network, such as a satellite constellation, nodes store messages and pass them on when they have contact. The contact plan says in which time slot which node can send to which other node, but every contact fails with a known probability. Raverta et al. [0] (open version [1]) compute optimal routing decisions for up to `K´ copies of a message from a source to a destination. In every slot it is decided how many copies are sent over which path of contacts of that slot; then the contacts take place or fail. As in the scheme RUCoP of [0], decisions may depend on where all copies are, which real nodes cannot know, so the values are bounds for real networks. A copy whose next contact fails stays in the node it has reached and can be sent again in the next slot. `PLAN´ is the contact plan: example is the network with 6 nodes and 3 slots of Fig. 2 of [0], and r6, r8, r10 and r12 are random plans with 6, 8, 10 and 12 nodes and 8, 10, 10 and 12 slots, generated for this benchmark in the style of the random networks of [0]. `PF´ is the failure probability of all contacts, except for two contacts of the example. Property maxdelivery asks for the maximal probability that a copy arrives, the main question of [0]. The others ask for the minimal expected cost, where a transmission costs 1 and losing the message costs 20, for the minimal expected number of slots until the delivery or the end of the plan, and for the maximal probability of a delivery with at most 6 transmissions. There is one PRISM file per contact plan, written by generate.py.",
+	"references": [
+		"https://arxiv.org/abs/2108.07092"
+	],
+	"notes": "New model written from the text and figures of [0]; the code of the authors and existing PRISM models of single-copy routing were not used. From [0]: the states (copies per node and slot), the decision (how many copies travel over which path of the current slot), no transmission delay, detection of a failure after one slot, copies behind a failed contact staying in the last node they reached, copies on the same contact sharing its fate, decisions with a global view of all copies (Sect. 3.2; [0] itself calls this impossible in partitioned networks and derives the local scheme L-RUCoP in Sect. 3.3, which is not modelled), and the contact plan and failure probabilities of the example (Fig. 2). The joint decision of a slot is split into one step per path, followed by one step per contact; no outcome is known before all decisions of the slot have been made. Our assumptions: at most two contacts per path within one slot, the end of the run after the slot of the first delivery (all transmissions decided for that slot are counted), the cost of 20 for a lost message, the bound of 6 transmissions, the values of `PF´ for the random plans (0.1 to 0.9 are considered in [0]), and the random plans, because [0] does not print its own: in every slot the nodes are put in a random order and each pair has, with probability 0.2 (the contact density of [0]), a contact from the earlier to the later node, except into the source and out of the destination. The seed is 1 for all plans. Unlike in [0], contacts are therefore in one direction only and no slot has a cycle. A failed attempt counts as a transmission. Cross-checks: for one copy in the example the model gives 0.21875, the 0.219 of [0]. For two copies it gives 0.316406; this equals 1-(1-0.25*0.5)*(1-0.5*0.4375), calculated by hand for the decision that [0] calls optimal (one copy via A, one via C), but [0] does not state this value in its text. The results for random networks in [0] are relative to another routing scheme and averages over plans that are not printed, so they cannot be compared. The largest instance was not built within one minute; about 3 million states are expected from the growth with `K´ in the other plans. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "The state space grows quickly with the number of copies and with the number of contacts per slot, while the model is acyclic. Decisions are taken under uncertainty that is resolved in bulk at the end of every slot. One property has a reward bound, and the PRISM and JANI files have many commands, each enabled in one step of the plan.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"challenge:reward-bounded",
+		"domain:planning",
+		"domain:protocol",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "PLAN",
+			"kind": "file",
+			"type": "example, r6, r8, r10 or r12",
+			"description": "Contact plan"
+		},
+		{
+			"name": "K",
+			"kind": "open",
+			"type": "integer from 1 to 4",
+			"description": "Number of copies of the message"
+		},
+		{
+			"name": "PF",
+			"kind": "open",
+			"type": "real in (0, 1)",
+			"description": "Failure probability of a contact"
+		}
+	],
+	"properties": [
+		{
+			"name": "maxdelivery",
+			"type": "prob-reach",
+			"description": "The maximal probability that at least one copy reaches the destination (the successful delivery probability of the paper).",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "mincost",
+			"type": "exp-reward",
+			"description": "The minimal expected cost: the number of transmissions, plus 20 if the message is not delivered.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "mindelay",
+			"type": "exp-reward",
+			"description": "The minimal expected number of slots until the first copy is delivered or the plan is over.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "maxfrugal",
+			"type": "prob-reach-reward-bounded",
+			"description": "The maximal probability that a copy reaches the destination with at most 6 transmissions.",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"reward"
+				],
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "dtn-routing.example.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"maxdelivery",
+				"mincost",
+				"mindelay",
+				"maxfrugal"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"dtn-routing.example.prism",
+					"dtn-routing.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism dtn-routing.example.prism --prop dtn-routing.props --tojani dtn-routing.example.jani",
+				"inputs": [
+					"dtn-routing.example.prism",
+					"dtn-routing.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"PLAN": "example"
+			}
+		},
+		{
+			"file": "dtn-routing.r10.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"maxdelivery",
+				"mincost",
+				"mindelay",
+				"maxfrugal"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"dtn-routing.r10.prism",
+					"dtn-routing.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism dtn-routing.r10.prism --prop dtn-routing.props --tojani dtn-routing.r10.jani",
+				"inputs": [
+					"dtn-routing.r10.prism",
+					"dtn-routing.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"PLAN": "r10"
+			}
+		},
+		{
+			"file": "dtn-routing.r12.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"maxdelivery",
+				"mincost",
+				"mindelay",
+				"maxfrugal"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"dtn-routing.r12.prism",
+					"dtn-routing.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism dtn-routing.r12.prism --prop dtn-routing.props --tojani dtn-routing.r12.jani",
+				"inputs": [
+					"dtn-routing.r12.prism",
+					"dtn-routing.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"PLAN": "r12"
+			}
+		},
+		{
+			"file": "dtn-routing.r6.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"maxdelivery",
+				"mincost",
+				"mindelay",
+				"maxfrugal"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"dtn-routing.r6.prism",
+					"dtn-routing.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism dtn-routing.r6.prism --prop dtn-routing.props --tojani dtn-routing.r6.jani",
+				"inputs": [
+					"dtn-routing.r6.prism",
+					"dtn-routing.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"PLAN": "r6"
+			}
+		},
+		{
+			"file": "dtn-routing.r8.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"maxdelivery",
+				"mincost",
+				"mindelay",
+				"maxfrugal"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"dtn-routing.r8.prism",
+					"dtn-routing.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism dtn-routing.r8.prism --prop dtn-routing.props --tojani dtn-routing.r8.jani",
+				"inputs": [
+					"dtn-routing.r8.prism",
+					"dtn-routing.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"PLAN": "r8"
+			}
+		}
+	],
+	"file-sizes": {
+		"dtn-routing.example.jani": 160366,
+		"dtn-routing.example.prism": 8973,
+		"dtn-routing.props": 528,
+		"dtn-routing.r10.jani": 1230360,
+		"dtn-routing.r10.prism": 51658,
+		"dtn-routing.r12.jani": 2994350,
+		"dtn-routing.r12.prism": 120144,
+		"dtn-routing.r6.jani": 305078,
+		"dtn-routing.r6.prism": 14908,
+		"dtn-routing.r8.jani": 774249,
+		"dtn-routing.r8.prism": 33023,
+		"generate.py": 7182
+	},
+	"instances": [
+		{
+			"id": "dtn-routing.example-1-0.5",
+			"parameters": {
+				"PLAN": "example",
+				"K": 1,
+				"PF": 0.5
+			},
+			"files": [
+				"dtn-routing.example.jani"
+			]
+		},
+		{
+			"id": "dtn-routing.example-2-0.5",
+			"parameters": {
+				"PLAN": "example",
+				"K": 2,
+				"PF": 0.5
+			},
+			"files": [
+				"dtn-routing.example.jani"
+			]
+		},
+		{
+			"id": "dtn-routing.r6-2-0.5",
+			"parameters": {
+				"PLAN": "r6",
+				"K": 2,
+				"PF": 0.5
+			},
+			"files": [
+				"dtn-routing.r6.jani"
+			]
+		},
+		{
+			"id": "dtn-routing.r8-2-0.5",
+			"parameters": {
+				"PLAN": "r8",
+				"K": 2,
+				"PF": 0.5
+			},
+			"files": [
+				"dtn-routing.r8.jani"
+			]
+		},
+		{
+			"id": "dtn-routing.r8-3-0.7",
+			"parameters": {
+				"PLAN": "r8",
+				"K": 3,
+				"PF": 0.7
+			},
+			"files": [
+				"dtn-routing.r8.jani"
+			]
+		},
+		{
+			"id": "dtn-routing.r10-4-0.5",
+			"parameters": {
+				"PLAN": "r10",
+				"K": 4,
+				"PF": 0.5
+			},
+			"files": [
+				"dtn-routing.r10.jani"
+			]
+		},
+		{
+			"id": "dtn-routing.r12-3-0.7",
+			"parameters": {
+				"PLAN": "r12",
+				"K": 3,
+				"PF": 0.7
+			},
+			"files": [
+				"dtn-routing.r12.jani"
+			]
+		},
+		{
+			"id": "dtn-routing.r12-4-0.7",
+			"parameters": {
+				"PLAN": "r12",
+				"K": 4,
+				"PF": 0.7
+			},
+			"files": [
+				"dtn-routing.r12.jani"
+			]
+		}
+	]
+}

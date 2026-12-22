@@ -1,0 +1,447 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "gossip-shuffle",
+	"name": "Gossip Protocol Shuffle: Spread of a Data Item",
+	"formalism": "dtmc",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Sonnet 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1016/j.comnet.2009.03.017",
+	"description": "Bakhshi, Gavidia, Fokkink and van Steen [0] analyse the gossip protocol Shuffle, which nodes of an ad hoc network use to spread and keep data items: every node has a cache of 100 out of 500 items, and two neighbours repeatedly exchange 50 of their items. The model follows one item d on a grid of `ROWS´ x `COLS´ nodes with the pair transition probabilities of the extended version [1], including message loss with probability `PLOSS´. The item enters the cache of a random node; then in each gossip step a random node contacts a random neighbour. A node has never had d, had d and dropped it, or has d. The properties ask for the probability that all nodes have had d within `T´ gossip steps, the probability that d disappears before that, the expected number of gossip steps until one of the two happens, and the expected number of copies after `T´ steps.",
+	"references": [
+		"https://arxiv.org/abs/1105.5986"
+	],
+	"notes": "New model written from the text and Figs. 3, 6 and Sect. 6.2 of [1]; no existing model code was used (the PRISM case study on gossip protocols is a different protocol and was not opened). Constants of [1]: 500 items, cache 100, 50 items per gossip, square grid, random initial node. Assumptions: PLOSS = 0.2 (one of the values 0.2, 0.4, 0.6 of [1]); the grid is not a torus; the grids are far smaller than the 2500 nodes of [1]; with loss the probability that an item of one cache is also in the partner's cache is 100/500 = 0.2 as for uniformly distributed items, although [1] reports that loss on grids raises it, and [1] estimates it by simulation; one step is one gossip (not a round of N gossips); T is ours. Cross-check: without message loss the chain is reversible with respect to the product measure in which each node has d with probability 100/500 (conditioned on at least one copy), so the long-run expected number of copies is 0.2 n/(1-0.8^n); for the 2 x 4 grid this is 1.92255, and Storm and PRISM both give 1.92255 for replicas_at_T with PLOSS = 0 and T = 3000. This agrees with the 20% of nodes holding d that [1, Sect. 4.4] reports for another protocol of the same framework, Newscast, on a fully connected network (about 500 copies on 2500 nodes). The disappearance of d in the first steps under loss, noted in [1], is visible: lost_before_covered is 0.59 for the 2 x 4 grid. Sizes: the four smallest instances have 3849, 27449, 280125 and 1393049 states (grids 2x4, 2x5, 3x4, 2x7). The instance 3x5 did not fit in 3 GB and 4x4 was not tried; they have 6322183 and 19563953 states: one initial state plus 2^|S| states for every non-empty connected set S of nodes that have had d (this count is exact for the four smaller grids). AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Three local states per node, so the state space grows exponentially with the number of nodes, with a dense and irregular transition structure; reachability, step-bounded reachability and expected steps on the same chain.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:protocol",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "ROWS",
+			"kind": "file",
+			"type": "positive integer",
+			"description": "Rows of the grid"
+		},
+		{
+			"name": "COLS",
+			"kind": "file",
+			"type": "positive integer",
+			"description": "Columns of the grid"
+		},
+		{
+			"name": "PLOSS",
+			"kind": "open",
+			"type": "real between 0 and 1",
+			"description": "Probability that a message is lost"
+		},
+		{
+			"name": "T",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Number of gossip steps"
+		}
+	],
+	"properties": [
+		{
+			"name": "covered_by_T",
+			"type": "prob-reach-step-bounded",
+			"description": "The probability that every node has had d within `T´ gossip steps after its insertion.",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"step"
+				],
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "lost_before_covered",
+			"type": "prob-reach",
+			"description": "The probability that no node has d any more before every node has had it.",
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "gossips_to_end",
+			"type": "exp-steps",
+			"description": "The expected number of gossip steps until every node has had d or no node has it.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "replicas_at_T",
+			"type": "exp-reward-step-instant",
+			"description": "The expected number of copies of d after `T´ gossip steps.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "instant",
+				"query": "value",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "gossip-shuffle.2-4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"covered_by_T",
+				"lost_before_covered",
+				"gossips_to_end",
+				"replicas_at_T"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"gossip-shuffle.2x4.prism",
+					"gossip-shuffle.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism gossip-shuffle.2x4.prism --prop gossip-shuffle.props --tojani gossip-shuffle.2-4.jani",
+				"inputs": [
+					"gossip-shuffle.2x4.prism",
+					"gossip-shuffle.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"ROWS": 2,
+				"COLS": 4
+			}
+		},
+		{
+			"file": "gossip-shuffle.2-5.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"covered_by_T",
+				"lost_before_covered",
+				"gossips_to_end",
+				"replicas_at_T"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"gossip-shuffle.2x5.prism",
+					"gossip-shuffle.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism gossip-shuffle.2x5.prism --prop gossip-shuffle.props --tojani gossip-shuffle.2-5.jani",
+				"inputs": [
+					"gossip-shuffle.2x5.prism",
+					"gossip-shuffle.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"ROWS": 2,
+				"COLS": 5
+			}
+		},
+		{
+			"file": "gossip-shuffle.2-7.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"covered_by_T",
+				"lost_before_covered",
+				"gossips_to_end",
+				"replicas_at_T"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"gossip-shuffle.2x7.prism",
+					"gossip-shuffle.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism gossip-shuffle.2x7.prism --prop gossip-shuffle.props --tojani gossip-shuffle.2-7.jani",
+				"inputs": [
+					"gossip-shuffle.2x7.prism",
+					"gossip-shuffle.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"ROWS": 2,
+				"COLS": 7
+			}
+		},
+		{
+			"file": "gossip-shuffle.3-4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"covered_by_T",
+				"lost_before_covered",
+				"gossips_to_end",
+				"replicas_at_T"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"gossip-shuffle.3x4.prism",
+					"gossip-shuffle.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism gossip-shuffle.3x4.prism --prop gossip-shuffle.props --tojani gossip-shuffle.3-4.jani",
+				"inputs": [
+					"gossip-shuffle.3x4.prism",
+					"gossip-shuffle.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"ROWS": 3,
+				"COLS": 4
+			}
+		},
+		{
+			"file": "gossip-shuffle.3-5.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"covered_by_T",
+				"lost_before_covered",
+				"gossips_to_end",
+				"replicas_at_T"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"gossip-shuffle.3x5.prism",
+					"gossip-shuffle.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism gossip-shuffle.3x5.prism --prop gossip-shuffle.props --tojani gossip-shuffle.3-5.jani",
+				"inputs": [
+					"gossip-shuffle.3x5.prism",
+					"gossip-shuffle.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"ROWS": 3,
+				"COLS": 5
+			}
+		},
+		{
+			"file": "gossip-shuffle.4-4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"covered_by_T",
+				"lost_before_covered",
+				"gossips_to_end",
+				"replicas_at_T"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"gossip-shuffle.4x4.prism",
+					"gossip-shuffle.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism gossip-shuffle.4x4.prism --prop gossip-shuffle.props --tojani gossip-shuffle.4-4.jani",
+				"inputs": [
+					"gossip-shuffle.4x4.prism",
+					"gossip-shuffle.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"ROWS": 4,
+				"COLS": 4
+			}
+		}
+	],
+	"file-sizes": {
+		"generate.py": 5393,
+		"gossip-shuffle.2-4.jani": 750944,
+		"gossip-shuffle.2-5.jani": 973204,
+		"gossip-shuffle.2-7.jani": 1418048,
+		"gossip-shuffle.2x4.prism": 12554,
+		"gossip-shuffle.2x5.prism": 15462,
+		"gossip-shuffle.2x7.prism": 21455,
+		"gossip-shuffle.3-4.jani": 1266350,
+		"gossip-shuffle.3-5.jani": 1635337,
+		"gossip-shuffle.3x4.prism": 19349,
+		"gossip-shuffle.3x5.prism": 24285,
+		"gossip-shuffle.4-4.jani": 1781940,
+		"gossip-shuffle.4x4.prism": 26245,
+		"gossip-shuffle.props": 479
+	},
+	"instances": [
+		{
+			"id": "gossip-shuffle.2-4-0.2-150",
+			"parameters": {
+				"ROWS": 2,
+				"COLS": 4,
+				"PLOSS": 0.2,
+				"T": 150
+			},
+			"files": [
+				"gossip-shuffle.2-4.jani"
+			]
+		},
+		{
+			"id": "gossip-shuffle.2-5-0.2-250",
+			"parameters": {
+				"ROWS": 2,
+				"COLS": 5,
+				"PLOSS": 0.2,
+				"T": 250
+			},
+			"files": [
+				"gossip-shuffle.2-5.jani"
+			]
+		},
+		{
+			"id": "gossip-shuffle.3-4-0.2-350",
+			"parameters": {
+				"ROWS": 3,
+				"COLS": 4,
+				"PLOSS": 0.2,
+				"T": 350
+			},
+			"files": [
+				"gossip-shuffle.3-4.jani"
+			]
+		},
+		{
+			"id": "gossip-shuffle.2-7-0.2-450",
+			"parameters": {
+				"ROWS": 2,
+				"COLS": 7,
+				"PLOSS": 0.2,
+				"T": 450
+			},
+			"files": [
+				"gossip-shuffle.2-7.jani"
+			]
+		},
+		{
+			"id": "gossip-shuffle.3-5-0.2-500",
+			"parameters": {
+				"ROWS": 3,
+				"COLS": 5,
+				"PLOSS": 0.2,
+				"T": 500
+			},
+			"files": [
+				"gossip-shuffle.3-5.jani"
+			]
+		},
+		{
+			"id": "gossip-shuffle.4-4-0.2-550",
+			"parameters": {
+				"ROWS": 4,
+				"COLS": 4,
+				"PLOSS": 0.2,
+				"T": 550
+			},
+			"files": [
+				"gossip-shuffle.4-4.jani"
+			]
+		}
+	]
+}

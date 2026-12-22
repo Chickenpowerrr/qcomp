@@ -1,0 +1,288 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "airline-revenue",
+	"name": "Airline Booking Control with Overbooking on Two Connected Flights",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/s10696-009-9057-0",
+	"description": "An airline sells seats on two connected flights, from A to the hub H and from H to B, with `K´ seats each. Requests for the itineraries AH, HB and AB arrive over `T´ booking periods, each at a low or a high fare, at most one per period. Every request is accepted or rejected at once. Reservations can be cancelled, some passengers do not show up at departure, and so the airline may overbook. If too many passengers show up, it chooses who is denied boarding and pays a penalty that depends on itinerary and fare. The booking model, the fare and penalty structure and the ranges of the parameters follow the network model of [0, Sect. 1 and 4.2]; the network is one direction between two spokes of its hub-and-spoke network. Cancellations, at most one per period with a probability proportional to the number of reservations and with a fixed refund, follow the single-flight model of [1, Sect. 2.2]. `ALPHA´ is the load factor (expected demand for seats of passengers who show up, divided by the seats; cancellations are not subtracted) and determines the request probability. `RHO2´ is twice the ratio of high to low fare, `SIGMA2´ twice the factor between fare and penalty, `QL´ and `QH´ are the probabilities that a passenger with a low or high fare shows up, and `DELTA´ is the cancellation probability of one reservation summed over all periods. The properties ask for the minimal expected loss (fares of rejected requests, refunds and penalties; minimising it maximises the profit), the maximal probability that both flights leave full with nobody denied boarding, and the minimal expected number of empty seats plus passengers denied boarding. `RHO2´ and `SIGMA2´ influence only the first property.",
+	"references": [
+		"https://doi.org/10.1287/trsc.1120.0444"
+	],
+	"notes": "New model written from the text of [0] and [1], both read as freely available author versions; no existing code was used. From [0]: accept or reject decisions, independent show-ups, the boarding problem (Eq. (1)-(4)), the penalty rule and the values 1.2 and 1.6 for `ALPHA´, ratio 1.5 and 3, penalty factor 1.5, 3 and 4.5, and show-up probabilities 0.7 and 0.9. Our assumptions: the low fares (10 for one flight, 16 for two), equally likely itineraries, two low-fare requests for each high-fare request, request probabilities constant over time, the refund of 3, `DELTA´ = 0.2, and the values of `T´ and `K´ ([0] uses 8 spokes and 360 periods, far beyond exact solution). The objective of [0] is the expected profit; the properties ideal and mismatch are our own. Rewards must not be negative, so money is counted as loss: the maximal expected profit is 2*`K´*`ALPHA´*(8+2*`RHO2´)/((4/3)*(2*`QL´+`QH´)/3), the expected fare of all requests, minus `loss´. `K´ and `ALPHA´ must be chosen such that the request probability is at most 1. No published value belongs to such a small network, so there is no comparison with the results of [0]. Instead two small cases were calculated by hand: `T´ = 2, `K´ = 1, `ALPHA´ = 0.84 (request probability 0.9), `RHO2´ = 3, `SIGMA2´ = 6, `QL´ = `QH´ = 0.7, `DELTA´ = 0 has loss 0.81*11.08148 = 8.9760; Storm and PRISM both give 8.976. The same case with `DELTA´ = 0.2 has loss 0.9*(0.1*3+0.9*0.9*11.08148) = 8.3484, because a reservation made in the first period is cancelled with probability 0.1 before the second request; PRISM gives 8.3484. All properties were solved up to `T´ = 16 (3.0*10^6 states). The state count grows like the binomial coefficient of T+7 over 7: `T´ = 22 was built (2.0*10^7 states) but not solved; `T´ = 30 did not fit in 3 GB here, with an estimated 1.3*10^8 states, and should fit in 64 GB. Unlike the lost-sales, perishable-inventory and admission-control models of this set, several products share two resources and the outcome is settled only at departure. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Six reservation counters make the state space grow with the seventh power of the horizon although the model is acyclic up to the final state; the decisions are linked over time only through the costs at departure.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:planning",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "T",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Number of booking periods"
+		},
+		{
+			"name": "K",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Seats on each flight"
+		},
+		{
+			"name": "ALPHA",
+			"kind": "open",
+			"type": "positive real",
+			"description": "Load factor: expected demand for seats of passengers who show up, divided by the seats"
+		},
+		{
+			"name": "RHO2",
+			"kind": "open",
+			"type": "integer of at least 2",
+			"description": "Twice the ratio of the high to the low fare"
+		},
+		{
+			"name": "SIGMA2",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Twice the penalty factor for denied boarding"
+		},
+		{
+			"name": "QL",
+			"kind": "open",
+			"type": "probability",
+			"description": "Probability that a passenger with a low fare shows up"
+		},
+		{
+			"name": "QH",
+			"kind": "open",
+			"type": "probability",
+			"description": "Probability that a passenger with a high fare shows up"
+		},
+		{
+			"name": "DELTA",
+			"kind": "open",
+			"type": "probability",
+			"description": "Cancellation probability of one reservation, summed over all periods"
+		}
+	],
+	"properties": [
+		{
+			"name": "loss",
+			"type": "exp-reward",
+			"description": "The minimal expected loss: fares of rejected requests, refunds and penalties for denied boarding.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "ideal",
+			"type": "prob-reach",
+			"description": "The maximal probability that both flights leave full and nobody is denied boarding.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "mismatch",
+			"type": "exp-reward",
+			"description": "The minimal expected number of empty seats plus passengers denied boarding, over both flights.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "airline-revenue.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"loss",
+				"ideal",
+				"mismatch"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"airline-revenue.prism",
+					"airline-revenue.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism airline-revenue.prism --prop airline-revenue.props --tojani airline-revenue.jani",
+				"inputs": [
+					"airline-revenue.prism",
+					"airline-revenue.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			}
+		}
+	],
+	"file-sizes": {
+		"airline-revenue.jani": 148148,
+		"airline-revenue.prism": 8556,
+		"airline-revenue.props": 372
+	},
+	"instances": [
+		{
+			"id": "airline-revenue.4-1-1.6-3-3-0.7-0.9-0.2",
+			"parameters": {
+				"T": 4,
+				"K": 1,
+				"ALPHA": 1.6,
+				"RHO2": 3,
+				"SIGMA2": 3,
+				"QL": 0.7,
+				"QH": 0.9,
+				"DELTA": 0.2
+			},
+			"files": [
+				"airline-revenue.jani"
+			]
+		},
+		{
+			"id": "airline-revenue.6-2-1.2-3-6-0.7-0.9-0.2",
+			"parameters": {
+				"T": 6,
+				"K": 2,
+				"ALPHA": 1.2,
+				"RHO2": 3,
+				"SIGMA2": 6,
+				"QL": 0.7,
+				"QH": 0.9,
+				"DELTA": 0.2
+			},
+			"files": [
+				"airline-revenue.jani"
+			]
+		},
+		{
+			"id": "airline-revenue.9-3-1.6-6-9-0.9-0.9-0.2",
+			"parameters": {
+				"T": 9,
+				"K": 3,
+				"ALPHA": 1.6,
+				"RHO2": 6,
+				"SIGMA2": 9,
+				"QL": 0.9,
+				"QH": 0.9,
+				"DELTA": 0.2
+			},
+			"files": [
+				"airline-revenue.jani"
+			]
+		},
+		{
+			"id": "airline-revenue.12-4-1.2-3-6-0.7-0.7-0.2",
+			"parameters": {
+				"T": 12,
+				"K": 4,
+				"ALPHA": 1.2,
+				"RHO2": 3,
+				"SIGMA2": 6,
+				"QL": 0.7,
+				"QH": 0.7,
+				"DELTA": 0.2
+			},
+			"files": [
+				"airline-revenue.jani"
+			]
+		},
+		{
+			"id": "airline-revenue.16-6-1.2-6-6-0.9-0.9-0.2",
+			"parameters": {
+				"T": 16,
+				"K": 6,
+				"ALPHA": 1.2,
+				"RHO2": 6,
+				"SIGMA2": 6,
+				"QL": 0.9,
+				"QH": 0.9,
+				"DELTA": 0.2
+			},
+			"files": [
+				"airline-revenue.jani"
+			]
+		},
+		{
+			"id": "airline-revenue.22-8-1.2-3-9-0.7-0.9-0.2",
+			"parameters": {
+				"T": 22,
+				"K": 8,
+				"ALPHA": 1.2,
+				"RHO2": 3,
+				"SIGMA2": 9,
+				"QL": 0.7,
+				"QH": 0.9,
+				"DELTA": 0.2
+			},
+			"files": [
+				"airline-revenue.jani"
+			]
+		},
+		{
+			"id": "airline-revenue.30-12-1.2-6-3-0.7-0.9-0.2",
+			"parameters": {
+				"T": 30,
+				"K": 12,
+				"ALPHA": 1.2,
+				"RHO2": 6,
+				"SIGMA2": 3,
+				"QL": 0.7,
+				"QH": 0.9,
+				"DELTA": 0.2
+			},
+			"files": [
+				"airline-revenue.jani"
+			]
+		}
+	]
+}

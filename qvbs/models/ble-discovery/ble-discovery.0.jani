@@ -1,0 +1,690 @@
+{
+    "actions": [
+        {
+            "name": "adv"
+        },
+        {
+            "name": "delay"
+        },
+        {
+            "name": "first"
+        }
+    ],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "sc <- 1",
+                                    "ref": "sc",
+                                    "value": 1
+                                },
+                                {
+                                    "comment": "y <- 0",
+                                    "ref": "y",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((sc = 0) & (y >= (DS - DA)))",
+                        "exp": {
+                            "left": {
+                                "left": "sc",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "y",
+                                "op": "≥",
+                                "right": {
+                                    "left": "DS",
+                                    "op": "-",
+                                    "right": "DA"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "sc <- 2",
+                                    "ref": "sc",
+                                    "value": 2
+                                },
+                                {
+                                    "comment": "y <- 0",
+                                    "ref": "y",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((sc = 1) & (y >= DA))",
+                        "exp": {
+                            "left": {
+                                "left": "sc",
+                                "op": "=",
+                                "right": 1
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "y",
+                                "op": "≥",
+                                "right": "DA"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "sc <- 0",
+                                    "ref": "sc",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "y <- 0",
+                                    "ref": "y",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((sc = 2) & (y >= (TS - DS)))",
+                        "exp": {
+                            "left": {
+                                "left": "sc",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "y",
+                                "op": "≥",
+                                "right": {
+                                    "left": "TS",
+                                    "op": "-",
+                                    "right": "DS"
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "adv",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "ad <- 2",
+                                    "ref": "ad",
+                                    "value": 2
+                                },
+                                {
+                                    "comment": "d <- 0",
+                                    "ref": "d",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((ad = 3) & (x >= d)) & (sc = 0))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "ad",
+                                    "op": "=",
+                                    "right": 3
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "x",
+                                    "op": "≥",
+                                    "right": "d"
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "sc",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "adv",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "ad <- 1",
+                                    "ref": "ad",
+                                    "value": 1
+                                },
+                                {
+                                    "comment": "d <- 0",
+                                    "ref": "d",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "k <- (min(K, (k + 1)))",
+                                    "ref": "k",
+                                    "value": {
+                                        "left": "K",
+                                        "op": "min",
+                                        "right": {
+                                            "left": "k",
+                                            "op": "+",
+                                            "right": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "x <- 0",
+                                    "ref": "x",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((ad = 3) & (x >= d)) & (sc > 0))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "ad",
+                                    "op": "=",
+                                    "right": 3
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "x",
+                                    "op": "≥",
+                                    "right": "d"
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "sc",
+                                "op": ">",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "delay",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "ad <- 3",
+                                    "ref": "ad",
+                                    "value": 3
+                                },
+                                {
+                                    "comment": "x <- 0",
+                                    "ref": "x",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((ad = 1) & (x >= TA))",
+                        "exp": {
+                            "left": {
+                                "left": "ad",
+                                "op": "=",
+                                "right": 1
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "x",
+                                "op": "≥",
+                                "right": "TA"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "first",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "ad <- 2",
+                                    "ref": "ad",
+                                    "value": 2
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((ad = 0) & (sc = 0))",
+                        "exp": {
+                            "left": {
+                                "left": "ad",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "sc",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "first",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "ad <- 1",
+                                    "ref": "ad",
+                                    "value": 1
+                                },
+                                {
+                                    "comment": "k <- (min(K, (k + 1)))",
+                                    "ref": "k",
+                                    "value": {
+                                        "left": "K",
+                                        "op": "min",
+                                        "right": {
+                                            "left": "k",
+                                            "op": "+",
+                                            "right": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "x <- 0",
+                                    "ref": "x",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((ad = 0) & (sc > 0))",
+                        "exp": {
+                            "left": {
+                                "left": "ad",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "sc",
+                                "op": ">",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l",
+                    "time-progress": {
+                        "comment": "(((((((sc = 0) => (y <= (DS - DA))) & ((sc = 1) => (y <= DA))) & ((sc = 2) => (y <= (TS - DS)))) & ((ad = 0) => (x <= TS))) & ((ad = 1) => (x <= TA))) & ((ad = 3) => (x <= d)))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": {
+                                        "left": {
+                                            "left": "ad",
+                                            "op": "=",
+                                            "right": 3
+                                        },
+                                        "op": "⇒",
+                                        "right": {
+                                            "left": "x",
+                                            "op": "≤",
+                                            "right": "d"
+                                        }
+                                    },
+                                    "op": "∧",
+                                    "right": {
+                                        "left": {
+                                            "left": "sc",
+                                            "op": "=",
+                                            "right": 1
+                                        },
+                                        "op": "⇒",
+                                        "right": {
+                                            "left": "y",
+                                            "op": "≤",
+                                            "right": "DA"
+                                        }
+                                    }
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": {
+                                        "left": {
+                                            "left": "ad",
+                                            "op": "=",
+                                            "right": 0
+                                        },
+                                        "op": "⇒",
+                                        "right": {
+                                            "left": "x",
+                                            "op": "≤",
+                                            "right": "TS"
+                                        }
+                                    },
+                                    "op": "∧",
+                                    "right": {
+                                        "left": {
+                                            "left": "sc",
+                                            "op": "=",
+                                            "right": 2
+                                        },
+                                        "op": "⇒",
+                                        "right": {
+                                            "left": "y",
+                                            "op": "≤",
+                                            "right": {
+                                                "left": "TS",
+                                                "op": "-",
+                                                "right": "DS"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "left": {
+                                        "left": "ad",
+                                        "op": "=",
+                                        "right": 1
+                                    },
+                                    "op": "⇒",
+                                    "right": {
+                                        "left": "x",
+                                        "op": "≤",
+                                        "right": "TA"
+                                    }
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": {
+                                        "left": "sc",
+                                        "op": "=",
+                                        "right": 0
+                                    },
+                                    "op": "⇒",
+                                    "right": {
+                                        "left": "y",
+                                        "op": "≤",
+                                        "right": {
+                                            "left": "DS",
+                                            "op": "-",
+                                            "right": "DA"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "transient-values": [
+                        {
+                            "comment": "discovered <- (ad = 2)",
+                            "ref": "discovered",
+                            "value": {
+                                "left": "ad",
+                                "op": "=",
+                                "right": 2
+                            }
+                        },
+                        {
+                            "comment": "missed <- (k = K)",
+                            "ref": "missed",
+                            "value": {
+                                "left": "k",
+                                "op": "=",
+                                "right": "K"
+                            }
+                        },
+                        {
+                            "comment": "latency <- (((ad = 1) | (ad = 3)) ? 5/8 : 0)",
+                            "ref": "latency",
+                            "value": {
+                                "else": 0.0,
+                                "if": {
+                                    "left": {
+                                        "left": "ad",
+                                        "op": "=",
+                                        "right": 1
+                                    },
+                                    "op": "∨",
+                                    "right": {
+                                        "left": "ad",
+                                        "op": "=",
+                                        "right": 3
+                                    }
+                                },
+                                "op": "ite",
+                                "then": 0.625
+                            }
+                        }
+                    ]
+                }
+            ],
+            "name": "discovery",
+            "variables": [
+                {
+                    "initial-value": 0,
+                    "name": "sc",
+                    "type": {
+                        "base": "int",
+                        "kind": "bounded",
+                        "lower-bound": 0,
+                        "upper-bound": 2
+                    }
+                },
+                {
+                    "initial-value": 0,
+                    "name": "d",
+                    "type": {
+                        "base": "int",
+                        "kind": "bounded",
+                        "lower-bound": 0,
+                        "upper-bound": 1
+                    }
+                },
+                {
+                    "initial-value": 0.0,
+                    "name": "y",
+                    "type": "clock"
+                },
+                {
+                    "initial-value": 0.0,
+                    "name": "x",
+                    "type": "clock"
+                }
+            ]
+        }
+    ],
+    "constants": [
+        {
+            "name": "TS",
+            "type": "int"
+        },
+        {
+            "name": "DS",
+            "type": "int"
+        },
+        {
+            "name": "TA",
+            "type": "int"
+        },
+        {
+            "name": "DA",
+            "type": "int"
+        },
+        {
+            "name": "K",
+            "type": "int"
+        },
+        {
+            "name": "DELAY",
+            "type": "int",
+            "value": 0
+        }
+    ],
+    "features": [
+        "derived-operators"
+    ],
+    "jani-version": 1,
+    "name": ".making-ble-discovery.0",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "time"
+                    ],
+                    "exp": "latency",
+                    "op": "Emax",
+                    "reach": "discovered"
+                }
+            },
+            "name": "latency_max"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": true,
+                        "op": "U",
+                        "right": "missed"
+                    },
+                    "op": "Pmax"
+                }
+            },
+            "name": "missed_max"
+        }
+    ],
+    "restrict-initial": {
+        "exp": true
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "discovery"
+            }
+        ],
+        "syncs": [
+            {
+                "result": "adv",
+                "synchronise": [
+                    "adv"
+                ]
+            },
+            {
+                "result": "delay",
+                "synchronise": [
+                    "delay"
+                ]
+            },
+            {
+                "result": "first",
+                "synchronise": [
+                    "first"
+                ]
+            }
+        ]
+    },
+    "type": "pta",
+    "variables": [
+        {
+            "initial-value": false,
+            "name": "discovered",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "missed",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "latency",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": 0,
+            "name": "ad",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 3
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "k",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "K"
+            }
+        }
+    ]
+}

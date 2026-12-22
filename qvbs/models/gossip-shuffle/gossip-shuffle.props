@@ -1,0 +1,8 @@
+// probability that every node has had the item within T gossip steps (after its insertion)
+"covered_by_T": P=? [ F<=T+1 "covered" ];
+// probability that the item disappears before every node has had it
+"lost_before_covered": P=? [ !"covered" U "lost" ];
+// expected number of gossip steps until every node has had the item or it is gone
+"gossips_to_end": R{"gossips"}=? [ F "done" ];
+// expected number of copies after T gossip steps
+"replicas_at_T": R{"replicas"}=? [ I=T+1 ];

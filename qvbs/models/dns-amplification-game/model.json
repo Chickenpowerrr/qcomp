@@ -1,0 +1,341 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "dns-amplification-game",
+	"name": "DNS Bandwidth Amplification Attack Game",
+	"formalism": "tsg",
+	"version": 1,
+	"date": "2026-12-21",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-21",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1109/EDCC.2014.37",
+	"description": "Deshpande et al. [0] analysed the DNS bandwidth amplification attack as a turn-based stochastic game. The attacker uses compromised machines (zombies) whose spoofed queries make open DNS resolvers send large bogus responses to a victim DNS server with limited bandwidth. In every time step the attacker chooses 0, 20, 40, 60, 80 or 100 zombies; after three consecutive steps of attack it must pause for two steps. The defender sees this choice and applies no countermeasure, filtering, random drops, aggressive retries of legitimate packets, or a combination, and then chooses the parameters of the countermeasure one by one. Finally one packet is handled: it is legitimate or bogus, and is received or dropped by the countermeasure or for lack of bandwidth, with probabilities that follow from the packet rates. The game lasts `T´ time steps (15 in [0]). The properties ask for the first attacker payoff of [0], for the largest expected number of dropped legitimate packets that the attacker can enforce, in total and per zombie in use, and for the probability with which the defender can get at least `K´ legitimate packets through in spite of the attack.",
+	"references": [],
+	"notes": "New model written from the prose, equations and parameter values in [0]; no existing model code was used, and none was published with [0]. PRISM-games needs non-negative rewards, so 1 is added to the payoff in every step; exactly T packets are handled, so the optimal strategies do not change and the payoff of [0] is the value of the property minus T. The counter of received legitimate packets, its goal K, and the properties legitDropped, droppedPerZombie and serviceKept are our additions; droppedPerZombie is a per-step variant, scaled by 100, of the percentage of dropped legitimate packets per zombie that [0, Sect. VII] proposes for the entire run. K is one more than the number of pauses the attacker cannot avoid (our choice), because a pause lets a legitimate packet through. Size: [0] reports 773906 states and 1591981 transitions for T = 15; this model has 116475 states and 382170 branches there, although it also counts served packets. The probable reason is that this model forgets the countermeasure, its parameters and the packet when a step ends; the encoding of [0] is not published, so this could not be confirmed. The second payoff of [0] is left out: pauses dominate it, so that its optimal value is within about 1e-5 of an integer. Cross-check with the strategies in [0], which gives no values: for T = 15 the result 10.8198 for attackerPayoff1 fits 11 attacks with 100 zombies and 4 pauses without countermeasures, as in [0, Table I]. The defences in [0, Table I] do not follow from the printed equations. A countermeasure affects only the packet of its own step, so the best answer to 100 zombies must be the same in every step, up to ties; Table I lists three different answers that are not tied. By equations 2-5 the best answer is retries with filtering (df = 0.95, fpf = 0.05, retries = 6), with an expected payoff of -0.0164 per attack step, against +0.0041 for random drops with retries (rdf = 0.99, retries = 6), the most frequent entry of Table I; the computed value agrees with this. By hand calculation the same equations do reproduce [0, Table II] and are consistent with (flat maximum: 73 over all integers, 75 in steps of 5) the 75 zombies that [0] reports for fixed df = 0.9 and fpf = 0.1 (both for the second payoff). AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Turn-based game with a finite horizon and many choices per time step. The difficulty is the size, not strategic depth: the defender's choice influences later steps only through the counter of served packets, so for the reward properties the game splits into one-step games and the schedule of the attacker's pauses.",
+	"original": {
+		"language": "PRISM-games"
+	},
+	"groups": [
+		"domain:security",
+		"language:prism-games"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "T",
+			"kind": "file",
+			"type": "positive integer",
+			"description": "Number of time steps (15 in the paper)"
+		},
+		{
+			"name": "K",
+			"kind": "file",
+			"type": "positive integer",
+			"description": "Number of legitimate packets the defender wants to get through"
+		}
+	],
+	"properties": [
+		{
+			"name": "attackerPayoff1",
+			"type": "exp-reward",
+			"description": "The maximal expected value of the attacker's first payoff, bogus minus legitimate packets received by the victim within T steps, plus T.",
+			"coalition": [
+				"attacker"
+			],
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "droppedPerZombie",
+			"type": "exp-reward",
+			"description": "The maximal expected number of legitimate packets dropped within T steps that the attacker can enforce, where each packet is divided by the number of zombies in use (by 1 during a pause), times 100.",
+			"coalition": [
+				"attacker"
+			],
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "legitDropped",
+			"type": "exp-reward",
+			"description": "The maximal expected number of legitimate packets dropped within T steps that the attacker can enforce.",
+			"coalition": [
+				"attacker"
+			],
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "serviceKept",
+			"type": "prob-reach",
+			"description": "The maximal probability that the defender gets at least K legitimate packets through within T steps.",
+			"coalition": [
+				"defender"
+			],
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "type"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "dns-amplification-game.5-2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"attackerPayoff1",
+				"droppedPerZombie",
+				"legitDropped",
+				"serviceKept"
+			],
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"dns-amplification-game.prism",
+					"dns-amplification-game.props"
+				]
+			},
+			"file-parameter-values": {
+				"T": 5,
+				"K": 2
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism dns-amplification-game.prism --constants T=5,K=2 --exact --buildfull --exportbuild dns-amplification-game.5-2.umb --compression xz",
+				"inputs": [
+					"dns-amplification-game.prism",
+					"dns-amplification-game.props"
+				],
+				"check": "storm --explicit-umb dns-amplification-game.5-2.umb --exact",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 16054 states and 53475 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "dns-amplification-game.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "dns-amplification-game.15-5.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"attackerPayoff1",
+				"droppedPerZombie",
+				"legitDropped",
+				"serviceKept"
+			],
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"dns-amplification-game.prism",
+					"dns-amplification-game.props"
+				]
+			},
+			"file-parameter-values": {
+				"T": 15,
+				"K": 5
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism dns-amplification-game.prism --constants T=15,K=5 --exact --buildfull --exportbuild dns-amplification-game.15-5.umb --compression xz",
+				"inputs": [
+					"dns-amplification-game.prism",
+					"dns-amplification-game.props"
+				],
+				"check": "storm --explicit-umb dns-amplification-game.15-5.umb --exact",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 116475 states and 382170 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "dns-amplification-game.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "dns-amplification-game.30-10.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"attackerPayoff1",
+				"droppedPerZombie",
+				"legitDropped",
+				"serviceKept"
+			],
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"dns-amplification-game.prism",
+					"dns-amplification-game.props"
+				]
+			},
+			"file-parameter-values": {
+				"T": 30,
+				"K": 10
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism dns-amplification-game.prism --constants T=30,K=10 --exact --buildfull --exportbuild dns-amplification-game.30-10.umb --compression xz",
+				"inputs": [
+					"dns-amplification-game.prism",
+					"dns-amplification-game.props"
+				],
+				"check": "storm --explicit-umb dns-amplification-game.30-10.umb --exact",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 435500 states and 1426195 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "dns-amplification-game.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "dns-amplification-game.60-20.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"attackerPayoff1",
+				"droppedPerZombie",
+				"legitDropped",
+				"serviceKept"
+			],
+			"original": {
+				"language": "PRISM-games",
+				"files": [
+					"dns-amplification-game.prism",
+					"dns-amplification-game.props"
+				]
+			},
+			"file-parameter-values": {
+				"T": 60,
+				"K": 20
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism dns-amplification-game.prism --constants T=60,K=20 --exact --buildfull --exportbuild dns-amplification-game.60-20.umb --compression xz",
+				"inputs": [
+					"dns-amplification-game.prism",
+					"dns-amplification-game.props"
+				],
+				"check": "storm --explicit-umb dns-amplification-game.60-20.umb --exact",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 1671675 states and 5471745 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "dns-amplification-game.props",
+					"language": "prism"
+				}
+			]
+		}
+	],
+	"file-sizes": {
+		"dns-amplification-game.15-5.umb": 232176,
+		"dns-amplification-game.30-10.umb": 822384,
+		"dns-amplification-game.5-2.umb": 38308,
+		"dns-amplification-game.60-20.umb": 3064488,
+		"dns-amplification-game.prism": 8141,
+		"dns-amplification-game.props": 633
+	},
+	"instances": [
+		{
+			"id": "dns-amplification-game.5-2",
+			"parameters": {
+				"T": 5,
+				"K": 2
+			},
+			"files": [
+				"dns-amplification-game.5-2.umb"
+			]
+		},
+		{
+			"id": "dns-amplification-game.15-5",
+			"parameters": {
+				"T": 15,
+				"K": 5
+			},
+			"files": [
+				"dns-amplification-game.15-5.umb"
+			]
+		},
+		{
+			"id": "dns-amplification-game.30-10",
+			"parameters": {
+				"T": 30,
+				"K": 10
+			},
+			"files": [
+				"dns-amplification-game.30-10.umb"
+			]
+		},
+		{
+			"id": "dns-amplification-game.60-20",
+			"parameters": {
+				"T": 60,
+				"K": 20
+			},
+			"files": [
+				"dns-amplification-game.60-20.umb"
+			]
+		}
+	]
+}

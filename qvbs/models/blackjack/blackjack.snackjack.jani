@@ -1,0 +1,2656 @@
+{
+    "actions": [
+        {
+            "name": "check"
+        },
+        {
+            "name": "deal"
+        },
+        {
+            "name": "dealer"
+        },
+        {
+            "name": "doubledown"
+        },
+        {
+            "name": "hit"
+        },
+        {
+            "name": "hole"
+        },
+        {
+            "name": "over"
+        },
+        {
+            "name": "pay"
+        },
+        {
+            "name": "settle"
+        },
+        {
+            "name": "stand"
+        },
+        {
+            "name": "upcard"
+        }
+    ],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "action": "check",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "pa <- false",
+                                    "ref": "pa",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "da <- false",
+                                    "ref": "da",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "ph <- 8",
+                                    "ref": "ph",
+                                    "value": 8
+                                },
+                                {
+                                    "comment": "n1 <- 0",
+                                    "ref": "n1",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "n2 <- 0",
+                                    "ref": "n2",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "n3 <- 0",
+                                    "ref": "n3",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "p <- 0",
+                                    "ref": "p",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "d <- 0",
+                                    "ref": "d",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "res <- 2",
+                                    "ref": "res",
+                                    "value": 2
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(bad / cards)",
+                                "exp": {
+                                    "left": {
+                                        "args": [],
+                                        "function": "bad",
+                                        "op": "call"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "args": [],
+                                        "function": "cards",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "pa <- false",
+                                    "ref": "pa",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "da <- false",
+                                    "ref": "da",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "ph <- 8",
+                                    "ref": "ph",
+                                    "value": 8
+                                },
+                                {
+                                    "comment": "n1 <- 0",
+                                    "ref": "n1",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "n2 <- 0",
+                                    "ref": "n2",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "n3 <- 0",
+                                    "ref": "n3",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "p <- 0",
+                                    "ref": "p",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "d <- 0",
+                                    "ref": "d",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "res <- 4",
+                                    "ref": "res",
+                                    "value": 4
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (bad / cards))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "args": [],
+                                            "function": "bad",
+                                            "op": "call"
+                                        },
+                                        "op": "/",
+                                        "right": {
+                                            "args": [],
+                                            "function": "cards",
+                                            "op": "call"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((ph = 3) & (ptotal = 7))",
+                        "exp": {
+                            "left": {
+                                "left": "ph",
+                                "op": "=",
+                                "right": 3
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "args": [],
+                                    "function": "ptotal",
+                                    "op": "call"
+                                },
+                                "op": "=",
+                                "right": 7
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "check",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "pa <- false",
+                                    "ref": "pa",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "da <- false",
+                                    "ref": "da",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "ph <- 8",
+                                    "ref": "ph",
+                                    "value": 8
+                                },
+                                {
+                                    "comment": "n1 <- 0",
+                                    "ref": "n1",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "n2 <- 0",
+                                    "ref": "n2",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "n3 <- 0",
+                                    "ref": "n3",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "p <- 0",
+                                    "ref": "p",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "d <- 0",
+                                    "ref": "d",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "res <- 1",
+                                    "ref": "res",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(bad / cards)",
+                                "exp": {
+                                    "left": {
+                                        "args": [],
+                                        "function": "bad",
+                                        "op": "call"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "args": [],
+                                        "function": "cards",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "ph <- 4",
+                                    "ref": "ph",
+                                    "value": 4
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (bad / cards))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": {
+                                            "args": [],
+                                            "function": "bad",
+                                            "op": "call"
+                                        },
+                                        "op": "/",
+                                        "right": {
+                                            "args": [],
+                                            "function": "cards",
+                                            "op": "call"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((ph = 3) & (ptotal < 7))",
+                        "exp": {
+                            "left": {
+                                "left": "ph",
+                                "op": "=",
+                                "right": 3
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "args": [],
+                                    "function": "ptotal",
+                                    "op": "call"
+                                },
+                                "op": "<",
+                                "right": 7
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "deal",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "pa <- true",
+                                    "ref": "pa",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "ph <- (ph + 1)",
+                                    "ref": "ph",
+                                    "value": {
+                                        "left": "ph",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "n1 <- (n1 - 1)",
+                                    "ref": "n1",
+                                    "value": {
+                                        "left": "n1",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "p <- (p + 1)",
+                                    "ref": "p",
+                                    "value": {
+                                        "left": "p",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(n1 / cards)",
+                                "exp": {
+                                    "left": "n1",
+                                    "op": "/",
+                                    "right": {
+                                        "args": [],
+                                        "function": "cards",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "ph <- (ph + 1)",
+                                    "ref": "ph",
+                                    "value": {
+                                        "left": "ph",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "n2 <- (n2 - 1)",
+                                    "ref": "n2",
+                                    "value": {
+                                        "left": "n2",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "p <- (p + 2)",
+                                    "ref": "p",
+                                    "value": {
+                                        "left": "p",
+                                        "op": "+",
+                                        "right": 2
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(n2 / cards)",
+                                "exp": {
+                                    "left": "n2",
+                                    "op": "/",
+                                    "right": {
+                                        "args": [],
+                                        "function": "cards",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "ph <- (ph + 1)",
+                                    "ref": "ph",
+                                    "value": {
+                                        "left": "ph",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "n3 <- (n3 - 1)",
+                                    "ref": "n3",
+                                    "value": {
+                                        "left": "n3",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "p <- (p + 3)",
+                                    "ref": "p",
+                                    "value": {
+                                        "left": "p",
+                                        "op": "+",
+                                        "right": 3
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(n3 / cards)",
+                                "exp": {
+                                    "left": "n3",
+                                    "op": "/",
+                                    "right": {
+                                        "args": [],
+                                        "function": "cards",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(ph <= 1)",
+                        "exp": {
+                            "left": "ph",
+                            "op": "≤",
+                            "right": 1
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "dealer",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "da <- true",
+                                    "ref": "da",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "ph <- (((d + 1) > 7) ? 8 : 7)",
+                                    "ref": "ph",
+                                    "value": {
+                                        "else": 7,
+                                        "if": {
+                                            "left": {
+                                                "left": "d",
+                                                "op": "+",
+                                                "right": 1
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 8
+                                    }
+                                },
+                                {
+                                    "comment": "n1 <- (n1 - 1)",
+                                    "ref": "n1",
+                                    "value": {
+                                        "left": "n1",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "d <- (((d + 1) > 7) ? 0 : (d + 1))",
+                                    "ref": "d",
+                                    "value": {
+                                        "else": {
+                                            "left": "d",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "if": {
+                                            "left": {
+                                                "left": "d",
+                                                "op": "+",
+                                                "right": 1
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 0
+                                    }
+                                },
+                                {
+                                    "comment": "res <- (((d + 1) > 7) ? 3 : 0)",
+                                    "ref": "res",
+                                    "value": {
+                                        "else": 0,
+                                        "if": {
+                                            "left": {
+                                                "left": "d",
+                                                "op": "+",
+                                                "right": 1
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 3
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(n1 / cards)",
+                                "exp": {
+                                    "left": "n1",
+                                    "op": "/",
+                                    "right": {
+                                        "args": [],
+                                        "function": "cards",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "ph <- (((d + 2) > 7) ? 8 : 7)",
+                                    "ref": "ph",
+                                    "value": {
+                                        "else": 7,
+                                        "if": {
+                                            "left": {
+                                                "left": "d",
+                                                "op": "+",
+                                                "right": 2
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 8
+                                    }
+                                },
+                                {
+                                    "comment": "n2 <- (n2 - 1)",
+                                    "ref": "n2",
+                                    "value": {
+                                        "left": "n2",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "d <- (((d + 2) > 7) ? 0 : (d + 2))",
+                                    "ref": "d",
+                                    "value": {
+                                        "else": {
+                                            "left": "d",
+                                            "op": "+",
+                                            "right": 2
+                                        },
+                                        "if": {
+                                            "left": {
+                                                "left": "d",
+                                                "op": "+",
+                                                "right": 2
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 0
+                                    }
+                                },
+                                {
+                                    "comment": "res <- (((d + 2) > 7) ? 3 : 0)",
+                                    "ref": "res",
+                                    "value": {
+                                        "else": 0,
+                                        "if": {
+                                            "left": {
+                                                "left": "d",
+                                                "op": "+",
+                                                "right": 2
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 3
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(n2 / cards)",
+                                "exp": {
+                                    "left": "n2",
+                                    "op": "/",
+                                    "right": {
+                                        "args": [],
+                                        "function": "cards",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "ph <- (((d + 3) > 7) ? 8 : 7)",
+                                    "ref": "ph",
+                                    "value": {
+                                        "else": 7,
+                                        "if": {
+                                            "left": {
+                                                "left": "d",
+                                                "op": "+",
+                                                "right": 3
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 8
+                                    }
+                                },
+                                {
+                                    "comment": "n3 <- (n3 - 1)",
+                                    "ref": "n3",
+                                    "value": {
+                                        "left": "n3",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "d <- (((d + 3) > 7) ? 0 : (d + 3))",
+                                    "ref": "d",
+                                    "value": {
+                                        "else": {
+                                            "left": "d",
+                                            "op": "+",
+                                            "right": 3
+                                        },
+                                        "if": {
+                                            "left": {
+                                                "left": "d",
+                                                "op": "+",
+                                                "right": 3
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 0
+                                    }
+                                },
+                                {
+                                    "comment": "res <- (((d + 3) > 7) ? 3 : 0)",
+                                    "ref": "res",
+                                    "value": {
+                                        "else": 0,
+                                        "if": {
+                                            "left": {
+                                                "left": "d",
+                                                "op": "+",
+                                                "right": 3
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 3
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(n3 / cards)",
+                                "exp": {
+                                    "left": "n3",
+                                    "op": "/",
+                                    "right": {
+                                        "args": [],
+                                        "function": "cards",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((ph = 7) & (dtotal < 6))",
+                        "exp": {
+                            "left": {
+                                "left": "ph",
+                                "op": "=",
+                                "right": 7
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "args": [],
+                                    "function": "dtotal",
+                                    "op": "call"
+                                },
+                                "op": "<",
+                                "right": 6
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "doubledown",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "pa <- false",
+                                    "ref": "pa",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "ph <- (((p + 1) > 7) ? 8 : 6)",
+                                    "ref": "ph",
+                                    "value": {
+                                        "else": 6,
+                                        "if": {
+                                            "left": {
+                                                "left": "p",
+                                                "op": "+",
+                                                "right": 1
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 8
+                                    }
+                                },
+                                {
+                                    "comment": "n1 <- (n1 - 1)",
+                                    "ref": "n1",
+                                    "value": {
+                                        "left": "n1",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "p <- (((p + 1) > 7) ? 0 : ((p + 1) + ((((p + 1) + 3) <= 7) ? 3 : 0)))",
+                                    "ref": "p",
+                                    "value": {
+                                        "else": {
+                                            "left": {
+                                                "left": "p",
+                                                "op": "+",
+                                                "right": 1
+                                            },
+                                            "op": "+",
+                                            "right": {
+                                                "else": 0,
+                                                "if": {
+                                                    "left": {
+                                                        "left": {
+                                                            "left": "p",
+                                                            "op": "+",
+                                                            "right": 1
+                                                        },
+                                                        "op": "+",
+                                                        "right": 3
+                                                    },
+                                                    "op": "≤",
+                                                    "right": 7
+                                                },
+                                                "op": "ite",
+                                                "then": 3
+                                            }
+                                        },
+                                        "if": {
+                                            "left": {
+                                                "left": "p",
+                                                "op": "+",
+                                                "right": 1
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 0
+                                    }
+                                },
+                                {
+                                    "comment": "b <- 2",
+                                    "ref": "b",
+                                    "value": 2
+                                },
+                                {
+                                    "comment": "res <- (((p + 1) > 7) ? 1 : 0)",
+                                    "ref": "res",
+                                    "value": {
+                                        "else": 0,
+                                        "if": {
+                                            "left": {
+                                                "left": "p",
+                                                "op": "+",
+                                                "right": 1
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "q1",
+                                "exp": {
+                                    "args": [],
+                                    "function": "q1",
+                                    "op": "call"
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "pa <- false",
+                                    "ref": "pa",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "ph <- (((p + 2) > 7) ? 8 : 6)",
+                                    "ref": "ph",
+                                    "value": {
+                                        "else": 6,
+                                        "if": {
+                                            "left": {
+                                                "left": "p",
+                                                "op": "+",
+                                                "right": 2
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 8
+                                    }
+                                },
+                                {
+                                    "comment": "n2 <- (n2 - 1)",
+                                    "ref": "n2",
+                                    "value": {
+                                        "left": "n2",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "p <- (((p + 2) > 7) ? 0 : ((p + 2) + ((pa & (((p + 2) + 3) <= 7)) ? 3 : 0)))",
+                                    "ref": "p",
+                                    "value": {
+                                        "else": {
+                                            "left": {
+                                                "left": "p",
+                                                "op": "+",
+                                                "right": 2
+                                            },
+                                            "op": "+",
+                                            "right": {
+                                                "else": 0,
+                                                "if": {
+                                                    "left": "pa",
+                                                    "op": "∧",
+                                                    "right": {
+                                                        "left": {
+                                                            "left": {
+                                                                "left": "p",
+                                                                "op": "+",
+                                                                "right": 2
+                                                            },
+                                                            "op": "+",
+                                                            "right": 3
+                                                        },
+                                                        "op": "≤",
+                                                        "right": 7
+                                                    }
+                                                },
+                                                "op": "ite",
+                                                "then": 3
+                                            }
+                                        },
+                                        "if": {
+                                            "left": {
+                                                "left": "p",
+                                                "op": "+",
+                                                "right": 2
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 0
+                                    }
+                                },
+                                {
+                                    "comment": "b <- 2",
+                                    "ref": "b",
+                                    "value": 2
+                                },
+                                {
+                                    "comment": "res <- (((p + 2) > 7) ? 1 : 0)",
+                                    "ref": "res",
+                                    "value": {
+                                        "else": 0,
+                                        "if": {
+                                            "left": {
+                                                "left": "p",
+                                                "op": "+",
+                                                "right": 2
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "q2",
+                                "exp": {
+                                    "args": [],
+                                    "function": "q2",
+                                    "op": "call"
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "pa <- false",
+                                    "ref": "pa",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "ph <- (((p + 3) > 7) ? 8 : 6)",
+                                    "ref": "ph",
+                                    "value": {
+                                        "else": 6,
+                                        "if": {
+                                            "left": {
+                                                "left": "p",
+                                                "op": "+",
+                                                "right": 3
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 8
+                                    }
+                                },
+                                {
+                                    "comment": "n3 <- (n3 - 1)",
+                                    "ref": "n3",
+                                    "value": {
+                                        "left": "n3",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "p <- (((p + 3) > 7) ? 0 : ((p + 3) + ((pa & (((p + 3) + 3) <= 7)) ? 3 : 0)))",
+                                    "ref": "p",
+                                    "value": {
+                                        "else": {
+                                            "left": {
+                                                "left": "p",
+                                                "op": "+",
+                                                "right": 3
+                                            },
+                                            "op": "+",
+                                            "right": {
+                                                "else": 0,
+                                                "if": {
+                                                    "left": "pa",
+                                                    "op": "∧",
+                                                    "right": {
+                                                        "left": {
+                                                            "left": {
+                                                                "left": "p",
+                                                                "op": "+",
+                                                                "right": 3
+                                                            },
+                                                            "op": "+",
+                                                            "right": 3
+                                                        },
+                                                        "op": "≤",
+                                                        "right": 7
+                                                    }
+                                                },
+                                                "op": "ite",
+                                                "then": 3
+                                            }
+                                        },
+                                        "if": {
+                                            "left": {
+                                                "left": "p",
+                                                "op": "+",
+                                                "right": 3
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 0
+                                    }
+                                },
+                                {
+                                    "comment": "b <- 2",
+                                    "ref": "b",
+                                    "value": 2
+                                },
+                                {
+                                    "comment": "res <- (((p + 3) > 7) ? 1 : 0)",
+                                    "ref": "res",
+                                    "value": {
+                                        "else": 0,
+                                        "if": {
+                                            "left": {
+                                                "left": "p",
+                                                "op": "+",
+                                                "right": 3
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "q3",
+                                "exp": {
+                                    "args": [],
+                                    "function": "q3",
+                                    "op": "call"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(ph = 4)",
+                        "exp": {
+                            "left": "ph",
+                            "op": "=",
+                            "right": 4
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "hit",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "pa <- true",
+                                    "ref": "pa",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "ph <- (((p + 1) > 7) ? 8 : 5)",
+                                    "ref": "ph",
+                                    "value": {
+                                        "else": 5,
+                                        "if": {
+                                            "left": {
+                                                "left": "p",
+                                                "op": "+",
+                                                "right": 1
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 8
+                                    }
+                                },
+                                {
+                                    "comment": "n1 <- (n1 - 1)",
+                                    "ref": "n1",
+                                    "value": {
+                                        "left": "n1",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "p <- (((p + 1) > 7) ? 0 : (p + 1))",
+                                    "ref": "p",
+                                    "value": {
+                                        "else": {
+                                            "left": "p",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "if": {
+                                            "left": {
+                                                "left": "p",
+                                                "op": "+",
+                                                "right": 1
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 0
+                                    }
+                                },
+                                {
+                                    "comment": "res <- (((p + 1) > 7) ? 1 : 0)",
+                                    "ref": "res",
+                                    "value": {
+                                        "else": 0,
+                                        "if": {
+                                            "left": {
+                                                "left": "p",
+                                                "op": "+",
+                                                "right": 1
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "q1",
+                                "exp": {
+                                    "args": [],
+                                    "function": "q1",
+                                    "op": "call"
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "ph <- (((p + 2) > 7) ? 8 : 5)",
+                                    "ref": "ph",
+                                    "value": {
+                                        "else": 5,
+                                        "if": {
+                                            "left": {
+                                                "left": "p",
+                                                "op": "+",
+                                                "right": 2
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 8
+                                    }
+                                },
+                                {
+                                    "comment": "n2 <- (n2 - 1)",
+                                    "ref": "n2",
+                                    "value": {
+                                        "left": "n2",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "p <- (((p + 2) > 7) ? 0 : (p + 2))",
+                                    "ref": "p",
+                                    "value": {
+                                        "else": {
+                                            "left": "p",
+                                            "op": "+",
+                                            "right": 2
+                                        },
+                                        "if": {
+                                            "left": {
+                                                "left": "p",
+                                                "op": "+",
+                                                "right": 2
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 0
+                                    }
+                                },
+                                {
+                                    "comment": "res <- (((p + 2) > 7) ? 1 : 0)",
+                                    "ref": "res",
+                                    "value": {
+                                        "else": 0,
+                                        "if": {
+                                            "left": {
+                                                "left": "p",
+                                                "op": "+",
+                                                "right": 2
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "q2",
+                                "exp": {
+                                    "args": [],
+                                    "function": "q2",
+                                    "op": "call"
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "ph <- (((p + 3) > 7) ? 8 : 5)",
+                                    "ref": "ph",
+                                    "value": {
+                                        "else": 5,
+                                        "if": {
+                                            "left": {
+                                                "left": "p",
+                                                "op": "+",
+                                                "right": 3
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 8
+                                    }
+                                },
+                                {
+                                    "comment": "n3 <- (n3 - 1)",
+                                    "ref": "n3",
+                                    "value": {
+                                        "left": "n3",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "p <- (((p + 3) > 7) ? 0 : (p + 3))",
+                                    "ref": "p",
+                                    "value": {
+                                        "else": {
+                                            "left": "p",
+                                            "op": "+",
+                                            "right": 3
+                                        },
+                                        "if": {
+                                            "left": {
+                                                "left": "p",
+                                                "op": "+",
+                                                "right": 3
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 0
+                                    }
+                                },
+                                {
+                                    "comment": "res <- (((p + 3) > 7) ? 1 : 0)",
+                                    "ref": "res",
+                                    "value": {
+                                        "else": 0,
+                                        "if": {
+                                            "left": {
+                                                "left": "p",
+                                                "op": "+",
+                                                "right": 3
+                                            },
+                                            "op": ">",
+                                            "right": 7
+                                        },
+                                        "op": "ite",
+                                        "then": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "q3",
+                                "exp": {
+                                    "args": [],
+                                    "function": "q3",
+                                    "op": "call"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(((ph = 4) | (ph = 5)) & (p < 7))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "left": "ph",
+                                    "op": "=",
+                                    "right": 4
+                                },
+                                "op": "∨",
+                                "right": {
+                                    "left": "ph",
+                                    "op": "=",
+                                    "right": 5
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "p",
+                                "op": "<",
+                                "right": 7
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "hole",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "da <- true",
+                                    "ref": "da",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "ph <- 7",
+                                    "ref": "ph",
+                                    "value": 7
+                                },
+                                {
+                                    "comment": "n1 <- (n1 - 1)",
+                                    "ref": "n1",
+                                    "value": {
+                                        "left": "n1",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "d <- (d + 1)",
+                                    "ref": "d",
+                                    "value": {
+                                        "left": "d",
+                                        "op": "+",
+                                        "right": 1
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((d = 3) ? 0 : (n1 / (cards - bad)))",
+                                "exp": {
+                                    "else": {
+                                        "left": "n1",
+                                        "op": "/",
+                                        "right": {
+                                            "left": {
+                                                "args": [],
+                                                "function": "cards",
+                                                "op": "call"
+                                            },
+                                            "op": "-",
+                                            "right": {
+                                                "args": [],
+                                                "function": "bad",
+                                                "op": "call"
+                                            }
+                                        }
+                                    },
+                                    "if": {
+                                        "left": "d",
+                                        "op": "=",
+                                        "right": 3
+                                    },
+                                    "op": "ite",
+                                    "then": 0
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "ph <- 7",
+                                    "ref": "ph",
+                                    "value": 7
+                                },
+                                {
+                                    "comment": "n2 <- (n2 - 1)",
+                                    "ref": "n2",
+                                    "value": {
+                                        "left": "n2",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "d <- (d + 2)",
+                                    "ref": "d",
+                                    "value": {
+                                        "left": "d",
+                                        "op": "+",
+                                        "right": 2
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(n2 / (cards - bad))",
+                                "exp": {
+                                    "left": "n2",
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "args": [],
+                                            "function": "cards",
+                                            "op": "call"
+                                        },
+                                        "op": "-",
+                                        "right": {
+                                            "args": [],
+                                            "function": "bad",
+                                            "op": "call"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "ph <- 7",
+                                    "ref": "ph",
+                                    "value": 7
+                                },
+                                {
+                                    "comment": "n3 <- (n3 - 1)",
+                                    "ref": "n3",
+                                    "value": {
+                                        "left": "n3",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "d <- (d + 3)",
+                                    "ref": "d",
+                                    "value": {
+                                        "left": "d",
+                                        "op": "+",
+                                        "right": 3
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((d = 1) ? 0 : (n3 / (cards - bad)))",
+                                "exp": {
+                                    "else": {
+                                        "left": "n3",
+                                        "op": "/",
+                                        "right": {
+                                            "left": {
+                                                "args": [],
+                                                "function": "cards",
+                                                "op": "call"
+                                            },
+                                            "op": "-",
+                                            "right": {
+                                                "args": [],
+                                                "function": "bad",
+                                                "op": "call"
+                                            }
+                                        }
+                                    },
+                                    "if": {
+                                        "left": "d",
+                                        "op": "=",
+                                        "right": 1
+                                    },
+                                    "op": "ite",
+                                    "then": 0
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(ph = 6)",
+                        "exp": {
+                            "left": "ph",
+                            "op": "=",
+                            "right": 6
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "over",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(ph = 9)",
+                        "exp": {
+                            "left": "ph",
+                            "op": "=",
+                            "right": 9
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "pay",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "pa <- false",
+                                    "ref": "pa",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "da <- false",
+                                    "ref": "da",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "ph <- 9",
+                                    "ref": "ph",
+                                    "value": 9
+                                },
+                                {
+                                    "comment": "n1 <- 0",
+                                    "ref": "n1",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "n2 <- 0",
+                                    "ref": "n2",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "n3 <- 0",
+                                    "ref": "n3",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "p <- 0",
+                                    "ref": "p",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "d <- 0",
+                                    "ref": "d",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "b <- 1",
+                                    "ref": "b",
+                                    "value": 1
+                                },
+                                {
+                                    "comment": "money <- (((((res = 1) ? (2 - b) : 0) + ((res = 2) ? 2 : 0)) + ((res = 3) ? (2 + b) : 0)) + ((res = 4) ? 7/2 : 0))",
+                                    "ref": "money",
+                                    "value": {
+                                        "left": {
+                                            "left": {
+                                                "else": 0.0,
+                                                "if": {
+                                                    "left": "res",
+                                                    "op": "=",
+                                                    "right": 4
+                                                },
+                                                "op": "ite",
+                                                "then": 3.5
+                                            },
+                                            "op": "+",
+                                            "right": {
+                                                "else": 0.0,
+                                                "if": {
+                                                    "left": "res",
+                                                    "op": "=",
+                                                    "right": 2
+                                                },
+                                                "op": "ite",
+                                                "then": 2
+                                            }
+                                        },
+                                        "op": "+",
+                                        "right": {
+                                            "left": {
+                                                "else": 0.0,
+                                                "if": {
+                                                    "left": "res",
+                                                    "op": "=",
+                                                    "right": 3
+                                                },
+                                                "op": "ite",
+                                                "then": {
+                                                    "left": 2,
+                                                    "op": "+",
+                                                    "right": "b"
+                                                }
+                                            },
+                                            "op": "+",
+                                            "right": {
+                                                "else": 0.0,
+                                                "if": {
+                                                    "left": "res",
+                                                    "op": "=",
+                                                    "right": 1
+                                                },
+                                                "op": "ite",
+                                                "then": {
+                                                    "left": 2,
+                                                    "op": "-",
+                                                    "right": "b"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(ph = 8)",
+                        "exp": {
+                            "left": "ph",
+                            "op": "=",
+                            "right": 8
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "settle",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "pa <- false",
+                                    "ref": "pa",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "da <- false",
+                                    "ref": "da",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "ph <- 8",
+                                    "ref": "ph",
+                                    "value": 8
+                                },
+                                {
+                                    "comment": "n1 <- 0",
+                                    "ref": "n1",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "n2 <- 0",
+                                    "ref": "n2",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "n3 <- 0",
+                                    "ref": "n3",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "p <- 0",
+                                    "ref": "p",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "d <- 0",
+                                    "ref": "d",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "res <- ((p > dtotal) ? 3 : ((p = dtotal) ? 2 : 1))",
+                                    "ref": "res",
+                                    "value": {
+                                        "else": {
+                                            "else": 1,
+                                            "if": {
+                                                "left": "p",
+                                                "op": "=",
+                                                "right": {
+                                                    "args": [],
+                                                    "function": "dtotal",
+                                                    "op": "call"
+                                                }
+                                            },
+                                            "op": "ite",
+                                            "then": 2
+                                        },
+                                        "if": {
+                                            "left": "p",
+                                            "op": ">",
+                                            "right": {
+                                                "args": [],
+                                                "function": "dtotal",
+                                                "op": "call"
+                                            }
+                                        },
+                                        "op": "ite",
+                                        "then": 3
+                                    }
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((ph = 7) & (dtotal >= 6))",
+                        "exp": {
+                            "left": {
+                                "left": "ph",
+                                "op": "=",
+                                "right": 7
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "args": [],
+                                    "function": "dtotal",
+                                    "op": "call"
+                                },
+                                "op": "≥",
+                                "right": 6
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "stand",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "pa <- false",
+                                    "ref": "pa",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "ph <- 6",
+                                    "ref": "ph",
+                                    "value": 6
+                                },
+                                {
+                                    "comment": "p <- ptotal",
+                                    "ref": "p",
+                                    "value": {
+                                        "args": [],
+                                        "function": "ptotal",
+                                        "op": "call"
+                                    }
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((ph = 4) | (ph = 5))",
+                        "exp": {
+                            "left": {
+                                "left": "ph",
+                                "op": "=",
+                                "right": 4
+                            },
+                            "op": "∨",
+                            "right": {
+                                "left": "ph",
+                                "op": "=",
+                                "right": 5
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "upcard",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "da <- true",
+                                    "ref": "da",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "ph <- 3",
+                                    "ref": "ph",
+                                    "value": 3
+                                },
+                                {
+                                    "comment": "n1 <- (n1 - 1)",
+                                    "ref": "n1",
+                                    "value": {
+                                        "left": "n1",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "d <- 1",
+                                    "ref": "d",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(n1 / cards)",
+                                "exp": {
+                                    "left": "n1",
+                                    "op": "/",
+                                    "right": {
+                                        "args": [],
+                                        "function": "cards",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "ph <- 3",
+                                    "ref": "ph",
+                                    "value": 3
+                                },
+                                {
+                                    "comment": "n2 <- (n2 - 1)",
+                                    "ref": "n2",
+                                    "value": {
+                                        "left": "n2",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "d <- 2",
+                                    "ref": "d",
+                                    "value": 2
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(n2 / cards)",
+                                "exp": {
+                                    "left": "n2",
+                                    "op": "/",
+                                    "right": {
+                                        "args": [],
+                                        "function": "cards",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "ph <- 3",
+                                    "ref": "ph",
+                                    "value": 3
+                                },
+                                {
+                                    "comment": "n3 <- (n3 - 1)",
+                                    "ref": "n3",
+                                    "value": {
+                                        "left": "n3",
+                                        "op": "-",
+                                        "right": 1
+                                    }
+                                },
+                                {
+                                    "comment": "d <- 3",
+                                    "ref": "d",
+                                    "value": 3
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(n3 / cards)",
+                                "exp": {
+                                    "left": "n3",
+                                    "op": "/",
+                                    "right": {
+                                        "args": [],
+                                        "function": "cards",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(ph = 2)",
+                        "exp": {
+                            "left": "ph",
+                            "op": "=",
+                            "right": 2
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l",
+                    "transient-values": [
+                        {
+                            "comment": "over <- (ph = 9)",
+                            "ref": "over",
+                            "value": {
+                                "left": "ph",
+                                "op": "=",
+                                "right": 9
+                            }
+                        },
+                        {
+                            "comment": "won <- (res >= 3)",
+                            "ref": "won",
+                            "value": {
+                                "left": "res",
+                                "op": "≥",
+                                "right": 3
+                            }
+                        },
+                        {
+                            "comment": "lost <- (res = 1)",
+                            "ref": "lost",
+                            "value": {
+                                "left": "res",
+                                "op": "=",
+                                "right": 1
+                            }
+                        }
+                    ]
+                }
+            ],
+            "name": "game",
+            "variables": []
+        }
+    ],
+    "constants": [
+        {
+            "name": "D",
+            "type": "int"
+        },
+        {
+            "name": "T",
+            "type": "int",
+            "value": 7
+        },
+        {
+            "name": "STAND",
+            "type": "int",
+            "value": 6
+        },
+        {
+            "name": "V",
+            "type": "int",
+            "value": 3
+        }
+    ],
+    "features": [
+        "derived-operators",
+        "functions"
+    ],
+    "functions": [
+        {
+            "body": {
+                "left": {
+                    "left": {
+                        "left": 1.0,
+                        "op": "*",
+                        "right": "n2"
+                    },
+                    "op": "*",
+                    "right": {
+                        "left": {
+                            "left": {
+                                "args": [],
+                                "function": "cards",
+                                "op": "call"
+                            },
+                            "op": "-",
+                            "right": 1
+                        },
+                        "op": "-",
+                        "right": {
+                            "args": [],
+                            "function": "bad",
+                            "op": "call"
+                        }
+                    }
+                },
+                "op": "/",
+                "right": {
+                    "left": {
+                        "left": {
+                            "args": [],
+                            "function": "cards",
+                            "op": "call"
+                        },
+                        "op": "-",
+                        "right": 1
+                    },
+                    "op": "*",
+                    "right": {
+                        "left": {
+                            "args": [],
+                            "function": "cards",
+                            "op": "call"
+                        },
+                        "op": "-",
+                        "right": {
+                            "args": [],
+                            "function": "bad",
+                            "op": "call"
+                        }
+                    }
+                }
+            },
+            "name": "q2",
+            "parameters": [],
+            "type": "real"
+        },
+        {
+            "body": {
+                "else": {
+                    "left": {
+                        "left": {
+                            "left": 1.0,
+                            "op": "*",
+                            "right": "n1"
+                        },
+                        "op": "*",
+                        "right": {
+                            "left": {
+                                "left": {
+                                    "args": [],
+                                    "function": "cards",
+                                    "op": "call"
+                                },
+                                "op": "-",
+                                "right": 1
+                            },
+                            "op": "-",
+                            "right": {
+                                "args": [],
+                                "function": "bad",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "op": "/",
+                    "right": {
+                        "left": {
+                            "left": {
+                                "args": [],
+                                "function": "cards",
+                                "op": "call"
+                            },
+                            "op": "-",
+                            "right": 1
+                        },
+                        "op": "*",
+                        "right": {
+                            "left": {
+                                "args": [],
+                                "function": "cards",
+                                "op": "call"
+                            },
+                            "op": "-",
+                            "right": {
+                                "args": [],
+                                "function": "bad",
+                                "op": "call"
+                            }
+                        }
+                    }
+                },
+                "if": {
+                    "left": "d",
+                    "op": "=",
+                    "right": 3
+                },
+                "op": "ite",
+                "then": {
+                    "left": {
+                        "left": 1.0,
+                        "op": "*",
+                        "right": "n1"
+                    },
+                    "op": "/",
+                    "right": {
+                        "left": {
+                            "args": [],
+                            "function": "cards",
+                            "op": "call"
+                        },
+                        "op": "-",
+                        "right": 1
+                    }
+                }
+            },
+            "name": "q1",
+            "parameters": [],
+            "type": "real"
+        },
+        {
+            "body": {
+                "left": "d",
+                "op": "+",
+                "right": {
+                    "else": 0,
+                    "if": {
+                        "left": "da",
+                        "op": "∧",
+                        "right": {
+                            "left": {
+                                "left": "d",
+                                "op": "+",
+                                "right": 3
+                            },
+                            "op": "≤",
+                            "right": 7
+                        }
+                    },
+                    "op": "ite",
+                    "then": 3
+                }
+            },
+            "name": "dtotal",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "left": "p",
+                "op": "+",
+                "right": {
+                    "else": 0,
+                    "if": {
+                        "left": "pa",
+                        "op": "∧",
+                        "right": {
+                            "left": {
+                                "left": "p",
+                                "op": "+",
+                                "right": 3
+                            },
+                            "op": "≤",
+                            "right": 7
+                        }
+                    },
+                    "op": "ite",
+                    "then": 3
+                }
+            },
+            "name": "ptotal",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "else": {
+                    "left": {
+                        "left": {
+                            "left": 1.0,
+                            "op": "*",
+                            "right": "n3"
+                        },
+                        "op": "*",
+                        "right": {
+                            "left": {
+                                "left": {
+                                    "args": [],
+                                    "function": "cards",
+                                    "op": "call"
+                                },
+                                "op": "-",
+                                "right": 1
+                            },
+                            "op": "-",
+                            "right": {
+                                "args": [],
+                                "function": "bad",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "op": "/",
+                    "right": {
+                        "left": {
+                            "left": {
+                                "args": [],
+                                "function": "cards",
+                                "op": "call"
+                            },
+                            "op": "-",
+                            "right": 1
+                        },
+                        "op": "*",
+                        "right": {
+                            "left": {
+                                "args": [],
+                                "function": "cards",
+                                "op": "call"
+                            },
+                            "op": "-",
+                            "right": {
+                                "args": [],
+                                "function": "bad",
+                                "op": "call"
+                            }
+                        }
+                    }
+                },
+                "if": {
+                    "left": "d",
+                    "op": "=",
+                    "right": 1
+                },
+                "op": "ite",
+                "then": {
+                    "left": {
+                        "left": 1.0,
+                        "op": "*",
+                        "right": "n3"
+                    },
+                    "op": "/",
+                    "right": {
+                        "left": {
+                            "args": [],
+                            "function": "cards",
+                            "op": "call"
+                        },
+                        "op": "-",
+                        "right": 1
+                    }
+                }
+            },
+            "name": "q3",
+            "parameters": [],
+            "type": "real"
+        },
+        {
+            "body": {
+                "else": {
+                    "else": 0,
+                    "if": {
+                        "left": "d",
+                        "op": "=",
+                        "right": 3
+                    },
+                    "op": "ite",
+                    "then": "n1"
+                },
+                "if": {
+                    "left": "d",
+                    "op": "=",
+                    "right": 1
+                },
+                "op": "ite",
+                "then": "n3"
+            },
+            "name": "bad",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "left": {
+                    "left": "n1",
+                    "op": "+",
+                    "right": "n2"
+                },
+                "op": "+",
+                "right": "n3"
+            },
+            "name": "cards",
+            "parameters": [],
+            "type": "int"
+        }
+    ],
+    "jani-version": 1,
+    "name": ".making-blackjack.snackjack",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "steps"
+                    ],
+                    "exp": "money",
+                    "op": "Emax",
+                    "reach": "over"
+                }
+            },
+            "name": "money"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": true,
+                        "op": "U",
+                        "right": {
+                            "left": "over",
+                            "op": "∧",
+                            "right": "won"
+                        }
+                    },
+                    "op": "Pmax"
+                }
+            },
+            "name": "win"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": true,
+                        "op": "U",
+                        "right": {
+                            "left": "over",
+                            "op": "∧",
+                            "right": "lost"
+                        }
+                    },
+                    "op": "Pmin"
+                }
+            },
+            "name": "lose"
+        }
+    ],
+    "restrict-initial": {
+        "exp": true
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "game"
+            }
+        ],
+        "syncs": [
+            {
+                "result": "check",
+                "synchronise": [
+                    "check"
+                ]
+            },
+            {
+                "result": "deal",
+                "synchronise": [
+                    "deal"
+                ]
+            },
+            {
+                "result": "dealer",
+                "synchronise": [
+                    "dealer"
+                ]
+            },
+            {
+                "result": "doubledown",
+                "synchronise": [
+                    "doubledown"
+                ]
+            },
+            {
+                "result": "hit",
+                "synchronise": [
+                    "hit"
+                ]
+            },
+            {
+                "result": "hole",
+                "synchronise": [
+                    "hole"
+                ]
+            },
+            {
+                "result": "over",
+                "synchronise": [
+                    "over"
+                ]
+            },
+            {
+                "result": "pay",
+                "synchronise": [
+                    "pay"
+                ]
+            },
+            {
+                "result": "settle",
+                "synchronise": [
+                    "settle"
+                ]
+            },
+            {
+                "result": "stand",
+                "synchronise": [
+                    "stand"
+                ]
+            },
+            {
+                "result": "upcard",
+                "synchronise": [
+                    "upcard"
+                ]
+            }
+        ]
+    },
+    "type": "mdp",
+    "variables": [
+        {
+            "initial-value": false,
+            "name": "over",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "won",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "lost",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "money",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": 0,
+            "name": "ph",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 9
+            }
+        },
+        {
+            "initial-value": {
+                "left": 2,
+                "op": "*",
+                "right": "D"
+            },
+            "name": "n1",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": {
+                    "left": 2,
+                    "op": "*",
+                    "right": "D"
+                }
+            }
+        },
+        {
+            "initial-value": {
+                "left": 2,
+                "op": "*",
+                "right": "D"
+            },
+            "name": "n2",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": {
+                    "left": 2,
+                    "op": "*",
+                    "right": "D"
+                }
+            }
+        },
+        {
+            "initial-value": {
+                "left": 4,
+                "op": "*",
+                "right": "D"
+            },
+            "name": "n3",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": {
+                    "left": 4,
+                    "op": "*",
+                    "right": "D"
+                }
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "p",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 7
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "d",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 7
+            }
+        },
+        {
+            "initial-value": 1,
+            "name": "b",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 1,
+                "upper-bound": 2
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "res",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 4
+            }
+        },
+        {
+            "initial-value": false,
+            "name": "pa",
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "da",
+            "type": "bool"
+        }
+    ]
+}

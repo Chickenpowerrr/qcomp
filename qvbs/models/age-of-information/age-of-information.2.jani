@@ -1,0 +1,640 @@
+{
+    "actions": [
+        {
+            "name": "idle"
+        },
+        {
+            "name": "s1"
+        },
+        {
+            "name": "s2"
+        }
+    ],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "action": "idle",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l1 <- true",
+                                    "ref": "l1",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "x1 <- (min((x1 + 1), M))",
+                                    "ref": "x1",
+                                    "value": {
+                                        "left": {
+                                            "left": "x1",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": "M"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "P1",
+                                "exp": "P1"
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l1 <- false",
+                                    "ref": "l1",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "x1 <- (min((x1 + 1), M))",
+                                    "ref": "x1",
+                                    "value": {
+                                        "left": {
+                                            "left": "x1",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": "M"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - P1)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "P1"
+                                }
+                            }
+                        }
+                    ],
+                    "location": "l"
+                },
+                {
+                    "action": "s1",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l1 <- true",
+                                    "ref": "l1",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "x1 <- 1",
+                                    "ref": "x1",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "P1",
+                                "exp": "P1"
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l1 <- false",
+                                    "ref": "l1",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "x1 <- 1",
+                                    "ref": "x1",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - P1)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "P1"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "l1",
+                        "exp": "l1"
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "s2",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l1 <- true",
+                                    "ref": "l1",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "x1 <- (min((x1 + 1), M))",
+                                    "ref": "x1",
+                                    "value": {
+                                        "left": {
+                                            "left": "x1",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": "M"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "P1",
+                                "exp": "P1"
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l1 <- false",
+                                    "ref": "l1",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "x1 <- (min((x1 + 1), M))",
+                                    "ref": "x1",
+                                    "value": {
+                                        "left": {
+                                            "left": "x1",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": "M"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - P1)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "P1"
+                                }
+                            }
+                        }
+                    ],
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l",
+                    "transient-values": [
+                        {
+                            "comment": "stale <- ((x1 > D) | (x2 > D))",
+                            "ref": "stale",
+                            "value": {
+                                "left": {
+                                    "left": "x1",
+                                    "op": ">",
+                                    "right": "D"
+                                },
+                                "op": "∨",
+                                "right": {
+                                    "left": "x2",
+                                    "op": ">",
+                                    "right": "D"
+                                }
+                            }
+                        },
+                        {
+                            "comment": "age <- (x1 + x2)",
+                            "ref": "age",
+                            "value": {
+                                "left": "x1",
+                                "op": "+",
+                                "right": "x2"
+                            }
+                        },
+                        {
+                            "comment": "slots <- 1",
+                            "ref": "slots",
+                            "value": 1
+                        }
+                    ]
+                }
+            ],
+            "name": "user1",
+            "variables": [
+                {
+                    "initial-value": true,
+                    "name": "l1",
+                    "type": "bool"
+                }
+            ]
+        },
+        {
+            "edges": [
+                {
+                    "action": "idle",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l2 <- true",
+                                    "ref": "l2",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "x2 <- (min((x2 + 1), M))",
+                                    "ref": "x2",
+                                    "value": {
+                                        "left": {
+                                            "left": "x2",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": "M"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "P2",
+                                "exp": "P2"
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l2 <- false",
+                                    "ref": "l2",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "x2 <- (min((x2 + 1), M))",
+                                    "ref": "x2",
+                                    "value": {
+                                        "left": {
+                                            "left": "x2",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": "M"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - P2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "P2"
+                                }
+                            }
+                        }
+                    ],
+                    "location": "l"
+                },
+                {
+                    "action": "s1",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l2 <- true",
+                                    "ref": "l2",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "x2 <- (min((x2 + 1), M))",
+                                    "ref": "x2",
+                                    "value": {
+                                        "left": {
+                                            "left": "x2",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": "M"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "P2",
+                                "exp": "P2"
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l2 <- false",
+                                    "ref": "l2",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "x2 <- (min((x2 + 1), M))",
+                                    "ref": "x2",
+                                    "value": {
+                                        "left": {
+                                            "left": "x2",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": "M"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - P2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "P2"
+                                }
+                            }
+                        }
+                    ],
+                    "location": "l"
+                },
+                {
+                    "action": "s2",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l2 <- true",
+                                    "ref": "l2",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "x2 <- 1",
+                                    "ref": "x2",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "P2",
+                                "exp": "P2"
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "l2 <- false",
+                                    "ref": "l2",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "x2 <- 1",
+                                    "ref": "x2",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - P2)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "P2"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "l2",
+                        "exp": "l2"
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "user2",
+            "variables": [
+                {
+                    "initial-value": true,
+                    "name": "l2",
+                    "type": "bool"
+                }
+            ]
+        }
+    ],
+    "constants": [
+        {
+            "name": "M",
+            "type": "int"
+        },
+        {
+            "name": "P1",
+            "type": "real"
+        },
+        {
+            "name": "P2",
+            "type": "real"
+        },
+        {
+            "name": "D",
+            "type": "int"
+        },
+        {
+            "name": "T",
+            "type": "int"
+        },
+        {
+            "name": "A1",
+            "type": "int",
+            "value": 1
+        },
+        {
+            "name": "A2",
+            "type": "int",
+            "value": 2
+        }
+    ],
+    "features": [
+        "derived-operators",
+        "state-exit-rewards"
+    ],
+    "jani-version": 1,
+    "name": ".making-age-of-information.2",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "exit"
+                    ],
+                    "exp": "age",
+                    "op": "Smin"
+                }
+            },
+            "name": "avg_age"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "exit"
+                    ],
+                    "exp": "age",
+                    "op": "Emin",
+                    "step-instant": "T"
+                }
+            },
+            "name": "age_horizon"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": true,
+                        "op": "U",
+                        "right": "stale",
+                        "step-bounds": {
+                            "upper": "T",
+                            "upper-exclusive": false
+                        }
+                    },
+                    "op": "Pmin"
+                }
+            },
+            "name": "stale_prob"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "exit"
+                    ],
+                    "exp": "slots",
+                    "op": "Emax",
+                    "reach": "stale"
+                }
+            },
+            "name": "fresh_time"
+        }
+    ],
+    "restrict-initial": {
+        "exp": true
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "user1"
+            },
+            {
+                "automaton": "user2"
+            }
+        ],
+        "syncs": [
+            {
+                "result": "idle",
+                "synchronise": [
+                    "idle",
+                    "idle"
+                ]
+            },
+            {
+                "result": "s1",
+                "synchronise": [
+                    "s1",
+                    "s1"
+                ]
+            },
+            {
+                "result": "s2",
+                "synchronise": [
+                    "s2",
+                    "s2"
+                ]
+            }
+        ]
+    },
+    "type": "mdp",
+    "variables": [
+        {
+            "initial-value": false,
+            "name": "stale",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "age",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "slots",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": 1,
+            "name": "x1",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 1,
+                "upper-bound": "M"
+            }
+        },
+        {
+            "initial-value": 2,
+            "name": "x2",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 1,
+                "upper-bound": "M"
+            }
+        }
+    ]
+}

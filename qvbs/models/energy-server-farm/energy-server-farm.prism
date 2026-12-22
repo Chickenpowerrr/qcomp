@@ -1,0 +1,58 @@
+// Optimal control of an energy-aware server farm with setup times (Markov automaton)
+//
+// V. J. Maccio and D. G. Down, On Optimal Control for Energy-Aware Queueing Systems, ITC 27, 2015 [0]: N servers share
+// one queue; a server is OFF, in SETUP, IDLE or BUSY. After every arrival, departure and completed setup the controller
+// may switch any number of servers on (OFF to SETUP, exponential setup time) or off (IDLE or BUSY to OFF, immediately).
+// In the interruptible variant a server in SETUP can be switched off, too. Costs: jobs in the system plus BETA * power.
+// Single-server closed forms and parameter values: the same authors, On Optimal Policies for Energy-Aware Servers,
+// MASCOTS 2013 [1].
+//
+// Modelling decisions: the number of servers to switch is chosen one server at a time, by immediate actions between
+// two events. Within one decision the controller switches servers either on or off, never both (Theorem 1 of [0]: this
+// loses nothing for the average cost), so that every decision ends after at most N+1 actions. The queue is
+// truncated at B jobs; an arrival to a full queue is lost, but still triggers a decision.
+//
+// Written for the Quantitative Verification Benchmark Set by Claude Opus 5.6, from the descriptions in the
+// publications above; no code of other models was used.
+
+ma
+
+const int N;           // number of servers ([0] Sect. II; values are our assumption)
+const int B;           // maximal number of jobs in the system (our assumption; unbounded in [0]); must exceed the average cost, see notes
+const int START;       // initial backlog, all servers off (our assumption)
+const double GAMMA;    // setup rate of a server ([1] Figs. 2 and 3 use 0.1, 0.2, 0.5, 1 and 3)
+const bool INTERRUPT;  // servers in SETUP can be switched off ([0] Sect. II: interruptible system)
+
+const double lambda = N;    // arrival rate: 1 per server (our scaling; [1] Fig. 2(b), (e), (f): 1 in total)
+const double mu = 2;        // service rate of a server ([1] Fig. 2)
+const double BETA = 15;     // weight of the power in the cost ([1] Fig. 2(b)-(d))
+const double pbusy = 1;     // power of a BUSY server (normalised as in [1])
+const double psetup = 1;    // power of a server in SETUP (our assumption; [0] requires more than IDLE)
+const double pidle = 0.8;   // power of an IDLE server ([1] Sect. V: r_idle = 0.8); OFF uses no power
+
+module farm
+	jobs : [0..B] init START; // jobs in the system (n1 in [0])
+	on : [0..N] init 0;       // servers IDLE or BUSY (n2 in [0])
+	setup : [0..N] init 0;    // servers in SETUP (n3 in [0])
+	// 0: waiting for the next event, 1: a decision is due, 2: servers are being switched on, 3: servers are being switched off
+	phase : [0..3] init 1;
+
+	// events
+	<> phase=0 -> lambda : (jobs'=min(B,jobs+1)) & (phase'=1); // arrival (lost if there are already B jobs)
+	<> phase=0 & jobs>0 & on>0 -> min(jobs,on)*mu : (jobs'=jobs-1) & (phase'=1); // departure
+	<> phase=0 & setup>0 -> setup*GAMMA : (setup'=setup-1) & (on'=on+1) & (phase'=1); // a setup is complete
+
+	// decisions
+	[switch_on] (phase=1 | phase=2) & on+setup<N -> 1 : (setup'=setup+1) & (phase'=2);
+	[switch_off] (phase=1 | phase=3) & on>0 -> 1 : (on'=on-1) & (phase'=3);
+	[interrupt] INTERRUPT & (phase=1 | phase=3) & setup>0 -> 1 : (setup'=setup-1) & (phase'=3);
+	[done] phase>0 -> 1 : (phase'=0);
+endmodule
+
+// number of jobs plus weighted power, per time unit
+rewards "cost"
+	phase=0 : jobs + BETA*(pbusy*min(jobs,on) + pidle*max(0,on-jobs) + psetup*setup);
+endrewards
+
+label "empty" = jobs=0;
+label "full" = jobs=B;

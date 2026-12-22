@@ -1,0 +1,160 @@
+// DNS bandwidth amplification attack: attacker against defender (turn-based stochastic game)
+// Source: T. Deshpande, P. Katsaros, S. A. Smolka, S. D. Stoller. Stochastic Game-Based Analysis of the DNS Bandwidth
+// Amplification Attack Using Probabilistic Model Checking. EDCC 2014, 226-237. doi:10.1109/EDCC.2014.37 ("the paper")
+//
+// Compromised machines (zombies) let open DNS resolvers send large bogus responses to a victim DNS server. In every time
+// step: (1) the attacker sets the number of zombies; (2) the defender picks a countermeasure and then its parameters, one
+// at a time; (3) one packet, bogus or legitimate, is received by the victim or dropped, by the countermeasure or because
+// the bandwidth is exhausted, with probabilities proportional to the packet rates (paper Sect. IV-C, eqs. 2-5).
+//
+// Modelling decisions:
+// - The choices of a step are reset when they no longer matter, which probably explains why the state
+//   space is smaller than in the paper.
+// - PRISM-games needs non-negative rewards: 1 is added to the attacker's payoff in every step. Exactly T packets are
+//   handled, so the optimal strategies are the same and the payoff of the paper is the value of the property minus T.
+// - Counter of received legitimate packets (our addition, in the spirit of the future work in paper Sect. VII).
+// Written for the Quantitative Verification Benchmark Set by Claude Opus 5.6, from the descriptions in the
+// publications above; no code of other models was used.
+
+smg
+
+const int T; // time steps (maxTime; 15 in paper Sect. V)
+const int K; // legitimate packets that the defender wants to get through (our addition)
+
+const double Rl = 100; // legitimate packets per second (paper Sect. IV-A)
+const double AF = 15.31; // amplification factor in legitimate packet sizes: 4380 / 286 bytes (paper Sect. IV-A)
+const double BW = 458; // bandwidth of the victim, packets per second (paper Sect. IV-A)
+const double bogus_rate = 10*AF; // bogus packets per second of one zombie: 10 responses per second (paper Sect. IV-A)
+const int MAX_SUCC_ATTACKS = 3; // longest attack without a pause, in steps (paper Sect. V)
+const int ATTACKER_LATENCY = 2; // forced pause after an attack of that length, in steps (paper Sect. V)
+
+// Countermeasures (paper Sects. IV-A and II)
+const int NOFIX = 1; // none
+const int FTR = 2; // filtering
+const int RND = 3; // random drops
+const int AGR = 4; // aggressive retries of legitimate packets
+const int RDR = 5; // random drops and retries
+const int AGF = 6; // retries and filtering
+
+player attacker
+	[attack0], [attack20], [attack40], [attack60], [attack80], [attack100]
+endplayer
+
+// The victim server belongs to the defender's coalition (paper Sect. IV-A); it makes no choices
+player defender
+	[nofix], [ftr], [rnd], [agr], [rdr], [agf], [df85], [df90], [df95], [fpf05], [fpf10], [fpf15],
+	[rdf81], [rdf90], [rdf99], [retries2], [retries4], [retries6], [packet], [next], [done]
+endplayer
+
+// Which parameters does the chosen countermeasure have, and which one is chosen next?
+formula filters = cm=FTR | cm=AGF;
+formula drops = cm=RND | cm=RDR;
+formula retries = cm=AGR | cm=RDR | cm=AGF;
+formula need_df = filters & df=0;
+formula need_fpf = filters & df>0 & fpf=0;
+formula need_rdf = drops & rdf=0;
+formula need_ret = retries & ret=0 & !need_df & !need_fpf & !need_rdf;
+
+// Phases of a time step
+formula attacker_turn = time<T & z=-1;
+formula defender_turn = z>=0 & pkt=0;
+formula victim_turn = defender_turn & cm>0 & !need_df & !need_fpf & !need_rdf & !need_ret;
+
+// Values of the parameters (paper Sect. V)
+formula zombies = 20*max(z,0);
+formula df_val = df=1 ? 0.85 : (df=2 ? 0.9 : 0.95);
+formula fpf_val = fpf=1 ? 0.05 : (fpf=2 ? 0.1 : 0.15);
+formula rdf_val = rdf=1 ? 0.81 : (rdf=2 ? 0.9 : 0.99);
+formula copies = ret=0 ? 1 : (ret=1 ? 4 : (ret=2 ? 16 : 64)); // 2^retries for retries = 2, 4, 6
+
+// Packet rates before the countermeasure, and the fractions that it drops (paper eqs. 2-5)
+formula Rb_all = bogus_rate*zombies;
+formula Rl_all = Rl*copies;
+formula b_out = filters ? df_val : (drops ? rdf_val : 0);
+formula l_out = filters ? fpf_val : (drops ? rdf_val : 0);
+formula R_in = Rb_all*(1-b_out) + Rl_all*(1-l_out); // rate that reaches the victim's network
+formula p_pass = R_in<=BW ? 1 : BW/R_in; // probability that a packet is not lost to the bandwidth limit
+formula p_b = Rb_all/(Rb_all+Rl_all); // probability that the next packet is bogus
+
+module game
+	time : [0..T] init 0; // completed time steps
+	z : [-1..5] init -1; // number of zombies divided by 20; -1: not chosen yet
+	cm : [0..6] init 0; // countermeasure; 0: not chosen yet
+	df : [0..3] init 0; // detection fraction of the filter: 0.85, 0.9, 0.95; 0: not chosen (also below)
+	fpf : [0..3] init 0; // false-positive fraction of the filter: 0.05, 0.1, 0.15
+	rdf : [0..3] init 0; // random-drop fraction: 0.81, 0.9, 0.99
+	ret : [0..3] init 0; // retries: 2, 4, 6
+	pkt : [0..4] init 0; // packet of this step: 1 legitimate received, 2 bogus received, 3 legitimate dropped, 4 bogus dropped
+	succ : [0..MAX_SUCC_ATTACKS-1] init 0; // consecutive steps with an attack
+	lat : [0..ATTACKER_LATENCY] init 0; // remaining steps of the forced pause
+	served : [0..K] init 0; // legitimate packets received, counted up to K
+
+	// Attacker: number of zombies; 0 is a pause
+	[attack0] attacker_turn -> (z'=0);
+	[attack20] attacker_turn & lat=0 -> (z'=1);
+	[attack40] attacker_turn & lat=0 -> (z'=2);
+	[attack60] attacker_turn & lat=0 -> (z'=3);
+	[attack80] attacker_turn & lat=0 -> (z'=4);
+	[attack100] attacker_turn & lat=0 -> (z'=5);
+
+	// Defender: countermeasure
+	[nofix] defender_turn & cm=0 -> (cm'=NOFIX);
+	[ftr] defender_turn & cm=0 -> (cm'=FTR);
+	[rnd] defender_turn & cm=0 -> (cm'=RND);
+	[agr] defender_turn & cm=0 -> (cm'=AGR);
+	[rdr] defender_turn & cm=0 -> (cm'=RDR);
+	[agf] defender_turn & cm=0 -> (cm'=AGF);
+
+	// Defender: parameters of the countermeasure
+	[df85] defender_turn & need_df -> (df'=1);
+	[df90] defender_turn & need_df -> (df'=2);
+	[df95] defender_turn & need_df -> (df'=3);
+	[fpf05] defender_turn & need_fpf -> (fpf'=1);
+	[fpf10] defender_turn & need_fpf -> (fpf'=2);
+	[fpf15] defender_turn & need_fpf -> (fpf'=3);
+	[rdf81] defender_turn & need_rdf -> (rdf'=1);
+	[rdf90] defender_turn & need_rdf -> (rdf'=2);
+	[rdf99] defender_turn & need_rdf -> (rdf'=3);
+	[retries2] defender_turn & need_ret -> (ret'=1);
+	[retries4] defender_turn & need_ret -> (ret'=2);
+	[retries6] defender_turn & need_ret -> (ret'=3);
+
+	// Victim: one packet arrives and is received or dropped; the defender's choices are forgotten
+	[packet] victim_turn ->
+		  (1-p_b)*(1-l_out)*p_pass : (pkt'=1)&(cm'=0)&(df'=0)&(fpf'=0)&(rdf'=0)&(ret'=0)
+		+ p_b*(1-b_out)*p_pass : (pkt'=2)&(cm'=0)&(df'=0)&(fpf'=0)&(rdf'=0)&(ret'=0)
+		+ (1-p_b)*(1-(1-l_out)*p_pass) : (pkt'=3)&(cm'=0)&(df'=0)&(fpf'=0)&(rdf'=0)&(ret'=0)
+		+ p_b*(1-(1-b_out)*p_pass) : (pkt'=4)&(cm'=0)&(df'=0)&(fpf'=0)&(rdf'=0)&(ret'=0);
+
+	// End of the time step after an attack: the attack goes on, or has reached its longest duration
+	[next] pkt>0 & z>0 & succ<MAX_SUCC_ATTACKS-1 ->
+		(time'=time+1)&(z'=-1)&(pkt'=0)&(succ'=succ+1)&(served'=min(K,served+(pkt=1?1:0)));
+	[next] pkt>0 & z>0 & succ=MAX_SUCC_ATTACKS-1 ->
+		(time'=time+1)&(z'=-1)&(pkt'=0)&(succ'=0)&(lat'=ATTACKER_LATENCY)&(served'=min(K,served+(pkt=1?1:0)));
+	// End of the time step after a pause
+	[next] pkt>0 & z=0 ->
+		(time'=time+1)&(z'=-1)&(pkt'=0)&(succ'=0)&(lat'=max(lat-1,0))&(served'=min(K,served+(pkt=1?1:0)));
+
+	[done] time=T -> true;
+endmodule
+
+// AttackerPayoff_1 of the paper plus 1 per step: +1 for a bogus packet received, -1 for a legitimate packet received
+rewards "payoff1"
+	pkt=1 : 0;
+	pkt=2 : 2;
+	pkt>=3 : 1;
+endrewards
+
+// Legitimate packets dropped per zombie, times 100; without zombies the divisor is 1, as in AttackerPayoff_2 of the paper.
+// Our per-step variant of the first direction in paper Sect. VII, which wants a percentage over the entire run
+rewards "dropped_per_zombie"
+	pkt=3 : 100/max(zombies,1);
+endrewards
+
+// Number of legitimate packets dropped
+rewards "legit_dropped"
+	pkt=3 : 1;
+endrewards
+
+label "horizon" = time=T;
+label "enough_served" = served=K;

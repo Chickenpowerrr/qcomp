@@ -1,0 +1,441 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "quantum-repeater",
+	"name": "Optimal Entanglement Swapping in Quantum Repeater Chains",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1038/s41534-023-00713-9",
+	"description": "A chain of `N´ quantum network nodes in which neighbours can generate entangled links and repeaters join two links into a longer one by an entanglement swap; the aim is a link between the two end nodes [0, 1]. Every node has one qubit per side. In each time slot, all links age by one, every pair of neighbours with free qubits generates a link with probability `PGEN´, and a chosen set of the nodes that hold two links swaps. A swap succeeds with probability `PSWAP´, otherwise both links are lost; the new link has the age of the older one. Links of age `TCUT´ are discarded because their quality has become too low. An early swap frees qubits for new links, but makes a young link as old as its partner. With `WAIT´ = true the nodes may postpone swaps, and the strategy knows the state of the whole chain; with `WAIT´ = false every possible swap is performed at once, the swap-asap policy to which the paper compares. The properties ask for the minimal expected number of time slots until the end nodes share a link, for the minimal expected number of elementary links that are generated until then, and for the maximal probability to have the end-to-end link within `DEADLINE´ time slots.",
+	"references": [
+		"https://arxiv.org/abs/2207.06533"
+	],
+	"notes": "New model written from the description in [0, 1]; the code of the authors was not used. One time slot is exactly 3 steps of the model: ageing and link generation, choice of the swaps, swaps and cutoff. The set of swaps is chosen before the outcome of any swap is known. If several nodes in a row swap, all their links are lost as soon as one swap fails, as in [0, Fig. 7]. One PRISM file per number of nodes is written by generate.py. The deadline DEADLINE and the property on the generated links are our additions; PGEN = 0.5 for N = 8 lies within the range 0.3 to 0.9 that the paper uses in the comparisons with swap-asap, and chains with more than 6 nodes and these cutoffs are beyond its experiments. Cross-check with [0]: swap-asap for N = 5, PGEN = 0.9, TCUT = 2, PSWAP = 0.5 takes 9.347 slots (published 9.35). Relative advantage of the optimal strategy over swap-asap (WAIT = false against true): N = 5, PGEN = 0.3, TCUT = 2, PSWAP = 1: 14.654 against 13.923, 5.25% (published 5.25%); the same with PSWAP = 0.5: 101.18 against 95.50, 5.95% (5.9%); N = 5, PGEN = 0.9, TCUT = 6, PSWAP = 0.5: 9.306 against 8.223, 13.2% (13.2%); PGEN = 0.3, TCUT = 2, PSWAP = 0.5: 1.74% for N = 4 (1.74%) and 12.3% for N = 6 (12.3%). The instance with N = 8 and TCUT = 5 did not fit in 3 GB here; extrapolated from the smaller ones it has several 10^7 states. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "State space that grows exponentially with the number of nodes and polynomially with the cutoff; synchronous probabilistic branching of all nodes; many failed attempts before the goal is reached, so that value iteration converges slowly for long chains.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:protocol",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"type": "integer >= 3",
+			"description": "Number of nodes, including the two end nodes"
+		},
+		{
+			"name": "TCUT",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Age in time slots at which a link is discarded"
+		},
+		{
+			"name": "PGEN",
+			"kind": "open",
+			"type": "real in (0, 1]",
+			"description": "Probability that an attempt to generate an elementary link succeeds"
+		},
+		{
+			"name": "PSWAP",
+			"kind": "open",
+			"type": "real in (0, 1]",
+			"description": "Probability that a swap succeeds (0.5 for linear optics, 1 for deterministic swaps)"
+		},
+		{
+			"name": "WAIT",
+			"kind": "open",
+			"type": "Boolean",
+			"description": "true: swaps may be postponed; false: swap-asap policy, without choices"
+		},
+		{
+			"name": "DEADLINE",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Deadline in time slots"
+		}
+	],
+	"properties": [
+		{
+			"name": "delivery_time",
+			"type": "exp-reward",
+			"description": "The minimal expected number of time slots until the end nodes share a link.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "links_used",
+			"type": "exp-reward",
+			"description": "The minimal expected number of elementary links that are generated until the end nodes share a link.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "by_deadline",
+			"type": "prob-reach-step-bounded",
+			"description": "The maximal probability that the end nodes share a link within DEADLINE time slots (3*DEADLINE steps).",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"step"
+				],
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "quantum-repeater.4.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"delivery_time",
+				"links_used",
+				"by_deadline"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"quantum-repeater.4.prism",
+					"quantum-repeater.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism quantum-repeater.4.prism --prop quantum-repeater.props --tojani quantum-repeater.4.jani",
+				"inputs": [
+					"quantum-repeater.4.prism",
+					"quantum-repeater.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"N": 4
+			}
+		},
+		{
+			"file": "quantum-repeater.5.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"delivery_time",
+				"links_used",
+				"by_deadline"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"quantum-repeater.5.prism",
+					"quantum-repeater.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism quantum-repeater.5.prism --prop quantum-repeater.props --tojani quantum-repeater.5.jani",
+				"inputs": [
+					"quantum-repeater.5.prism",
+					"quantum-repeater.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"N": 5
+			}
+		},
+		{
+			"file": "quantum-repeater.6.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"delivery_time",
+				"links_used",
+				"by_deadline"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"quantum-repeater.6.prism",
+					"quantum-repeater.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism quantum-repeater.6.prism --prop quantum-repeater.props --tojani quantum-repeater.6.jani",
+				"inputs": [
+					"quantum-repeater.6.prism",
+					"quantum-repeater.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"N": 6
+			}
+		},
+		{
+			"file": "quantum-repeater.7.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"delivery_time",
+				"links_used",
+				"by_deadline"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"quantum-repeater.7.prism",
+					"quantum-repeater.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism quantum-repeater.7.prism --prop quantum-repeater.props --tojani quantum-repeater.7.jani",
+				"inputs": [
+					"quantum-repeater.7.prism",
+					"quantum-repeater.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"N": 7
+			}
+		},
+		{
+			"file": "quantum-repeater.8.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"delivery_time",
+				"links_used",
+				"by_deadline"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"quantum-repeater.8.prism",
+					"quantum-repeater.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism quantum-repeater.8.prism --prop quantum-repeater.props --tojani quantum-repeater.8.jani",
+				"inputs": [
+					"quantum-repeater.8.prism",
+					"quantum-repeater.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"N": 8
+			}
+		}
+	],
+	"file-sizes": {
+		"generate.py": 5905,
+		"quantum-repeater.4.jani": 69740,
+		"quantum-repeater.4.prism": 6111,
+		"quantum-repeater.5.jani": 95622,
+		"quantum-repeater.5.prism": 7303,
+		"quantum-repeater.6.jani": 124349,
+		"quantum-repeater.6.prism": 8571,
+		"quantum-repeater.7.jani": 156041,
+		"quantum-repeater.7.prism": 9915,
+		"quantum-repeater.8.jani": 190934,
+		"quantum-repeater.8.prism": 11335,
+		"quantum-repeater.props": 444
+	},
+	"instances": [
+		{
+			"id": "quantum-repeater.4-2-0.3-0.5-true-50",
+			"parameters": {
+				"N": 4,
+				"TCUT": 2,
+				"PGEN": 0.3,
+				"PSWAP": 0.5,
+				"WAIT": true,
+				"DEADLINE": 50
+			},
+			"files": [
+				"quantum-repeater.4.jani"
+			]
+		},
+		{
+			"id": "quantum-repeater.5-2-0.9-0.5-false-10",
+			"parameters": {
+				"N": 5,
+				"TCUT": 2,
+				"PGEN": 0.9,
+				"PSWAP": 0.5,
+				"WAIT": false,
+				"DEADLINE": 10
+			},
+			"files": [
+				"quantum-repeater.5.jani"
+			]
+		},
+		{
+			"id": "quantum-repeater.5-2-0.3-1-true-20",
+			"parameters": {
+				"N": 5,
+				"TCUT": 2,
+				"PGEN": 0.3,
+				"PSWAP": 1,
+				"WAIT": true,
+				"DEADLINE": 20
+			},
+			"files": [
+				"quantum-repeater.5.jani"
+			]
+		},
+		{
+			"id": "quantum-repeater.6-2-0.3-0.5-true-200",
+			"parameters": {
+				"N": 6,
+				"TCUT": 2,
+				"PGEN": 0.3,
+				"PSWAP": 0.5,
+				"WAIT": true,
+				"DEADLINE": 200
+			},
+			"files": [
+				"quantum-repeater.6.jani"
+			]
+		},
+		{
+			"id": "quantum-repeater.5-6-0.9-0.5-true-10",
+			"parameters": {
+				"N": 5,
+				"TCUT": 6,
+				"PGEN": 0.9,
+				"PSWAP": 0.5,
+				"WAIT": true,
+				"DEADLINE": 10
+			},
+			"files": [
+				"quantum-repeater.5.jani"
+			]
+		},
+		{
+			"id": "quantum-repeater.7-3-0.3-0.5-true-200",
+			"parameters": {
+				"N": 7,
+				"TCUT": 3,
+				"PGEN": 0.3,
+				"PSWAP": 0.5,
+				"WAIT": true,
+				"DEADLINE": 200
+			},
+			"files": [
+				"quantum-repeater.7.jani"
+			]
+		},
+		{
+			"id": "quantum-repeater.8-3-0.5-0.5-true-100",
+			"parameters": {
+				"N": 8,
+				"TCUT": 3,
+				"PGEN": 0.5,
+				"PSWAP": 0.5,
+				"WAIT": true,
+				"DEADLINE": 100
+			},
+			"files": [
+				"quantum-repeater.8.jani"
+			]
+		},
+		{
+			"id": "quantum-repeater.8-5-0.5-0.5-true-100",
+			"parameters": {
+				"N": 8,
+				"TCUT": 5,
+				"PGEN": 0.5,
+				"PSWAP": 0.5,
+				"WAIT": true,
+				"DEADLINE": 100
+			},
+			"files": [
+				"quantum-repeater.8.jani"
+			]
+		}
+	]
+}

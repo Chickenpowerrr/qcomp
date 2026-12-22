@@ -1,0 +1,77 @@
+// The dice game Pig with two players (turn-based stochastic game)
+// Source: T. W. Neller, C. G. M. Presser. Optimal Play of the Dice Game Pig. The UMAP Journal 25(1), 25-47, 2004 ("the paper")
+//
+// Each turn a player rolls a die, and after each roll either rolls again or holds. A roll of 1 ends the turn without
+// points; any other roll adds to the turn total. Holding adds the turn total to the player's score and ends the turn. The
+// first player to reach the target score wins (paper, "Introduction to Pig").
+//
+// Modelling decisions:
+// - A turn starts with a roll (paper: the choice comes "after each roll"); passing without rolling is not possible.
+// - A player whose score plus turn total reaches the target holds at once and wins, as in the paper's equations.
+// - Piglet, the coin version in the paper, is SIDES=2 with doubled scores: heads is a roll of 2, tails a roll of 1, so
+//   Piglet with goal g is TARGET=2*g.
+// Written for the Quantitative Verification Benchmark Set by Claude Opus 5.6, from the descriptions in the
+// publications above; no code of other models was used.
+
+smg
+
+const int TARGET; // score needed to win (100 in the paper)
+const int SIDES; // sides of the die: 6 (Pig) or 2 (Piglet, see above)
+const int HOLD; // 0: player 2 plays freely; n>0: player 2 holds as soon as the turn total is at least n (20 in the paper)
+
+player p1
+	[roll1], [hold1]
+endplayer
+
+player p2
+	[roll2], [hold2], [over]
+endplayer
+
+formula finished = winner>0;
+formula score = turn=1 ? s1 : s2; // score of the player whose turn it is
+formula wins = score+total>=TARGET; // holding wins the game
+formula p = 1/SIDES; // probability of each side
+// May player 2 roll, may player 2 hold? A fixed "hold at HOLD" player has exactly one choice
+formula may_roll2 = HOLD=0 | total<HOLD;
+formula may_hold2 = total>0 & (HOLD=0 | total>=HOLD);
+
+module game
+	turn : [1..2] init 1; // whose turn it is; player 1 starts
+	s1 : [0..TARGET-1] init 0; // score of player 1
+	s2 : [0..TARGET-1] init 0; // score of player 2
+	total : [0..TARGET+SIDES] init 0; // turn total; 0 exactly at the start of a turn
+	winner : [0..2] init 0; // 0: game not finished
+
+	// Player 1: a roll of 1 passes the turn (rolls above SIDES have probability 0)
+	[roll1] !finished & turn=1 & !wins ->
+		  p : (total'=0)&(turn'=2)
+		+ p : (total'=total+2)
+		+ (SIDES>=3?p:0) : (total'=total+min(3,SIDES))
+		+ (SIDES>=4?p:0) : (total'=total+min(4,SIDES))
+		+ (SIDES>=5?p:0) : (total'=total+min(5,SIDES))
+		+ (SIDES>=6?p:0) : (total'=total+min(6,SIDES));
+	[hold1] !finished & turn=1 & !wins & total>0 -> (s1'=s1+total)&(total'=0)&(turn'=2);
+	[hold1] !finished & turn=1 & wins -> (winner'=1)&(total'=0);
+
+	// Player 2
+	[roll2] !finished & turn=2 & !wins & may_roll2 ->
+		  p : (total'=0)&(turn'=1)
+		+ p : (total'=total+2)
+		+ (SIDES>=3?p:0) : (total'=total+min(3,SIDES))
+		+ (SIDES>=4?p:0) : (total'=total+min(4,SIDES))
+		+ (SIDES>=5?p:0) : (total'=total+min(5,SIDES))
+		+ (SIDES>=6?p:0) : (total'=total+min(6,SIDES));
+	[hold2] !finished & turn=2 & !wins & may_hold2 -> (s2'=s2+total)&(total'=0)&(turn'=1);
+	[hold2] !finished & turn=2 & wins -> (winner'=2)&(total'=0);
+
+	[over] finished -> true;
+endmodule
+
+// Number of turns, of both players together: every turn has exactly one state with turn total 0
+rewards "turns"
+	!finished & total=0 : 1;
+endrewards
+
+label "p1_wins" = winner=1;
+label "p1_wins_clearly" = winner=1 & 2*s2<TARGET;
+label "finished" = finished;

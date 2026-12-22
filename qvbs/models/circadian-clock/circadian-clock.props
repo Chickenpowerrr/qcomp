@@ -1,0 +1,8 @@
+// probability of an activator burst within T hours and before the first repressor peak
+"burst_in_T": P=? [ !"repressor_peak" U<=T "activator_burst" ];
+// probability that there is a very large activator burst before the first repressor peak
+"large_burst_first": P=? [ !"repressor_peak" U "large_burst" ];
+// expected time (hours) until the first repressor peak
+"time_to_peak": R{"time"}=? [ F "repressor_peak" ];
+// expected number of complexes formed before the first repressor peak
+"complexes_to_peak": R{"complexes"}=? [ F "repressor_peak" ];

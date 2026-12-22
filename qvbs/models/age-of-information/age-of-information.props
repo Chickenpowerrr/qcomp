@@ -1,0 +1,11 @@
+// Minimal long-run average total age of information (the objective of the paper)
+"avg_age": R{"age"}min=? [ LRA ];
+
+// Minimal expected total age accumulated over the first T slots
+"age_horizon": R{"age"}min=? [ C<=T ];
+
+// Minimal probability that within T slots some user's information becomes older than D slots
+"stale_prob": Pmin=? [ F<=T "stale" ];
+
+// Maximal expected number of slots until some user's information is older than D slots
+"fresh_time": R{"slots"}max=? [ F "stale" ];

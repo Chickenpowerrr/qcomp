@@ -1,0 +1,11 @@
+// The attacker's first payoff (bogus minus legitimate packets received) plus T
+"attackerPayoff1": <<attacker>> R{"payoff1"}max=? [ F "horizon" ];
+
+// Expected number of legitimate packets dropped within T steps, each divided by the number of zombies in use, times 100
+"droppedPerZombie": <<attacker>> R{"dropped_per_zombie"}max=? [ F "horizon" ];
+
+// Expected number of legitimate packets dropped within T steps
+"legitDropped": <<attacker>> R{"legit_dropped"}max=? [ F "horizon" ];
+
+// Probability that the defender gets at least K legitimate packets through within T steps
+"serviceKept": <<defender>> Pmax=? [ F "enough_served" ];

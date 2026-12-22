@@ -1,0 +1,294 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "double-spend",
+	"name": "Double-Spending Race with Confirmations (Parametric)",
+	"formalism": "pdtmc",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Sonnet 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://arxiv.org/abs/1402.2009",
+	"description": "An attacker who controls a share `q´ of the hash rate of a proof-of-work blockchain tries to spend the same coins twice [0]. It pays a merchant, secretly mines a branch without that payment (one block is mined in advance), and publishes it if it is longer than the public branch once the merchant has seen `n´ confirmations and delivered the goods. Every new block is the attacker's with probability `q´. The attacker gives up when its branch has `maxA´ blocks and is not longer than the public one, or when it is `D´ blocks behind; once its branch has `maxA´ blocks and is longer, it stops mining and waits for the confirmations. As in the economic model of [0], it buys goods of value `v´ (in BTC) from each of 5 merchants and keeps them in any case; if the attack fails, it pays them and loses the block reward of 25 BTC for each block of its branch. The first two properties ask for the success probability and the expected number of blocks until the attack is over, as functions of `q´. The third asks whether the attack is unprofitable (the expected loss is at least the gain of 5`v´) for all `q´ in [0.3, 0.4]. The fourth asks whether the expected number of blocks is at most `Bblocks´ for all `q´ in [0.2, 0.5]; this number is not monotone in `q´.",
+	"references": [],
+	"notes": "New model written from the description in [0]. The success condition is that of Sect. 4 of [0] (strictly longer branch after n confirmations, one block mined in advance). Sect. 6 of [0] lets the attacker give up after 20 blocks without successfully catching up and neglects the effect on the success probability; here giving up ends the attack. An attacker that is ahead never gives up: with maxA blocks and ahead it stops mining, so that only honest blocks follow (our assumption). The second rule for giving up (D blocks behind) is our assumption; it also makes the state space finite. The values of D, maxA, n, v and Bblocks and the two regions are our choices, v and Bblocks such that the answers differ between instances. Cross-check with Storm, numeric q: with D and maxA so large that giving up does not matter, the success probability agrees with Table 1 of [0] in all entries compared (e.g. n = 6: 15.645% at q = 0.3 and 49.300% at q = 0.4; n = 10, q = 0.46: 72.342%). Table 2 of [0] gives the largest safe payment 100(1-r)/r BTC, assuming that a failed attacker loses 20 blocks; for n = 6, maxA = 20 and D = 1000 the model gives 168987 BTC at q = 0.1 (table: 168K) and 542 BTC at q = 0.3 (table: 539), the latter differing because giving up after 20 blocks lowers the success probability. With small D the safe payment is much smaller than in Table 2 (30598 BTC for D = 20 at q = 0.1), since an attacker that gives up early has mined few blocks. All instances use D = maxA. For q < 1/3 the attacker is then usually D blocks behind before it has mined maxA blocks, so the second rule, which is ours, ends most failed attacks: for n = 6, maxA = 20, q = 0.3 the largest safe payment is 379 BTC instead of 541 BTC with D = 60 (Table 2 of [0]: 539). The success probability is hardly affected, and safe_payment is decided at q = 0.4 (the largest safe payment decreases in q on the region), where the difference is at most 7 % for maxA >= 20. For numbers comparable to Table 2 choose D >= 3 maxA. Related QVBS models: bitcoin-attack (Andresen's attack, doi:10.1007/978-3-319-77935-5_11) is a close relative, in which a mining pool forks the chain, for example to double-spend, and wins with a sufficiently long fork that is longer than the honest chain; it is a continuous-time Markov automaton with an optimal strategy, time properties and a numeric hash rate. selfish-mining studies another attack (block withholding for revenue, an MDP over strategies). The model here is a parametric discrete-time Markov chain with a fixed policy, a pre-mined block, a merchant waiting for confirmations and the economics of [0]. Solution functions are realistic up to about n = 24, maxA = D = 200; the two larger instances (0.26 and 1.1 million states) are meant for the region queries. Observed here (Storm): the solution function of success up to the instance with n = 24, maxA = D = 200 (45k states) and that of duration up to n = 12, maxA = D = 100 (11k states); both region queries up to the largest instance (1.1 million states, about 25 s each with 3 GB). AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Solution functions in one parameter with a degree of up to hundreds (thousands for the two largest instances) and large coefficients; the state space is small for the paper's values and reaches a million states for patient attackers; verification of a non-monotone expected reward.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:security",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "n",
+			"kind": "open",
+			"type": "integer >= 1",
+			"description": "Number of confirmations the merchant waits for"
+		},
+		{
+			"name": "maxA",
+			"kind": "open",
+			"type": "integer > n",
+			"description": "With this many blocks the attacker gives up unless its branch is longer, and stops mining"
+		},
+		{
+			"name": "D",
+			"kind": "open",
+			"type": "integer > n",
+			"description": "The attacker gives up when it is this many blocks behind (our assumption; at least 3 maxA to make this rule negligible for q >= 0.3)"
+		},
+		{
+			"name": "q",
+			"kind": "symbolic",
+			"type": "real in (0, 1)",
+			"description": "Share of the attacker in the hash rate"
+		},
+		{
+			"name": "v",
+			"kind": "open",
+			"type": "non-negative real",
+			"description": "Value of the goods bought from one merchant, in BTC"
+		},
+		{
+			"name": "Bblocks",
+			"kind": "open",
+			"type": "positive real",
+			"description": "Bound on the expected number of blocks"
+		}
+	],
+	"properties": [
+		{
+			"name": "success",
+			"type": "prob-reach",
+			"description": "The probability that the double-spend succeeds, as a function of q.",
+			"query": {
+				"kind": "solution-function",
+				"graph-preserving": true
+			},
+			"shape": {
+				"measure": "probability",
+				"query": "solution-function",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "duration",
+			"type": "exp-reward",
+			"description": "The expected number of blocks until the attack is over, as a function of q.",
+			"query": {
+				"kind": "solution-function",
+				"graph-preserving": true
+			},
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "solution-function",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "safe_payment",
+			"type": "exp-reward",
+			"description": "Is the expected loss of the attacker at least its gain 5v for all q in [0.3, 0.4]?",
+			"query": {
+				"kind": "verification",
+				"threshold": ">= 5*v",
+				"region": {
+					"q": [
+						0.3,
+						0.4
+					]
+				},
+				"graph-preserving": true
+			},
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "verification",
+				"bound": "≥ 5*v",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "decided_quickly",
+			"type": "exp-reward",
+			"description": "Is the expected number of blocks at most Bblocks for all q in [0.2, 0.5]?",
+			"query": {
+				"kind": "verification",
+				"threshold": "<= Bblocks",
+				"region": {
+					"q": [
+						0.2,
+						0.5
+					]
+				},
+				"graph-preserving": true
+			},
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "verification",
+				"bound": "≤ Bblocks",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "double-spend.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"success",
+				"duration",
+				"safe_payment",
+				"decided_quickly"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"double-spend.prism",
+					"double-spend.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism double-spend.prism --prop double-spend.props --tojani double-spend.jani",
+				"inputs": [
+					"double-spend.prism",
+					"double-spend.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			}
+		}
+	],
+	"file-sizes": {
+		"double-spend.jani": 18963,
+		"double-spend.prism": 4018,
+		"double-spend.props": 591
+	},
+	"instances": [
+		{
+			"id": "double-spend.2-6-6-12-10",
+			"parameters": {
+				"n": 2,
+				"maxA": 6,
+				"D": 6,
+				"v": 12,
+				"Bblocks": 10
+			},
+			"files": [
+				"double-spend.jani"
+			]
+		},
+		{
+			"id": "double-spend.6-20-20-120-38",
+			"parameters": {
+				"n": 6,
+				"maxA": 20,
+				"D": 20,
+				"v": 120,
+				"Bblocks": 38
+			},
+			"files": [
+				"double-spend.jani"
+			]
+		},
+		{
+			"id": "double-spend.6-50-50-200-110",
+			"parameters": {
+				"n": 6,
+				"maxA": 50,
+				"D": 50,
+				"v": 200,
+				"Bblocks": 110
+			},
+			"files": [
+				"double-spend.jani"
+			]
+		},
+		{
+			"id": "double-spend.12-100-100-1200-220",
+			"parameters": {
+				"n": 12,
+				"maxA": 100,
+				"D": 100,
+				"v": 1200,
+				"Bblocks": 220
+			},
+			"files": [
+				"double-spend.jani"
+			]
+		},
+		{
+			"id": "double-spend.24-200-200-4000-600",
+			"parameters": {
+				"n": 24,
+				"maxA": 200,
+				"D": 200,
+				"v": 4000,
+				"Bblocks": 600
+			},
+			"files": [
+				"double-spend.jani"
+			]
+		},
+		{
+			"id": "double-spend.24-500-500-15000-1300",
+			"parameters": {
+				"n": 24,
+				"maxA": 500,
+				"D": 500,
+				"v": 15000,
+				"Bblocks": 1300
+			},
+			"files": [
+				"double-spend.jani"
+			]
+		},
+		{
+			"id": "double-spend.100-1000-1000-1000000-3500",
+			"parameters": {
+				"n": 100,
+				"maxA": 1000,
+				"D": 1000,
+				"v": 1000000,
+				"Bblocks": 3500
+			},
+			"files": [
+				"double-spend.jani"
+			]
+		}
+	]
+}

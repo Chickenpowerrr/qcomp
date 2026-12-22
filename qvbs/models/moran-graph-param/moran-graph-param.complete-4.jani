@@ -1,0 +1,1106 @@
+{
+    "actions": [
+        {
+            "name": "done"
+        },
+        {
+            "name": "place"
+        },
+        {
+            "name": "step"
+        }
+    ],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "action": "done",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(started & ((m = 0) | (m = 4)))",
+                        "exp": {
+                            "left": "started",
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "left": "m",
+                                    "op": "=",
+                                    "right": 0
+                                },
+                                "op": "∨",
+                                "right": {
+                                    "left": "m",
+                                    "op": "=",
+                                    "right": 4
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "place",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "started <- true",
+                                    "ref": "started",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "x1 <- true",
+                                    "ref": "x1",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "m <- 1",
+                                    "ref": "m",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 4)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 4
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "started <- true",
+                                    "ref": "started",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "x2 <- true",
+                                    "ref": "x2",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "m <- 1",
+                                    "ref": "m",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 4)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 4
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "started <- true",
+                                    "ref": "started",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "x3 <- true",
+                                    "ref": "x3",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "m <- 1",
+                                    "ref": "m",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 4)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 4
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "started <- true",
+                                    "ref": "started",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "x4 <- true",
+                                    "ref": "x4",
+                                    "value": true
+                                },
+                                {
+                                    "comment": "m <- 1",
+                                    "ref": "m",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 / 4)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "/",
+                                    "right": 4
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "!(started)",
+                        "exp": {
+                            "exp": "started",
+                            "op": "¬"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "step",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x2 <- x1",
+                                    "ref": "x2",
+                                    "value": "x1"
+                                },
+                                {
+                                    "comment": "m <- ((m + (x1 ? 1 : 0)) - (x2 ? 1 : 0))",
+                                    "ref": "m",
+                                    "value": {
+                                        "left": {
+                                            "left": "m",
+                                            "op": "+",
+                                            "right": {
+                                                "else": 0,
+                                                "if": "x1",
+                                                "op": "ite",
+                                                "then": 1
+                                            }
+                                        },
+                                        "op": "-",
+                                        "right": {
+                                            "else": 0,
+                                            "if": "x2",
+                                            "op": "ite",
+                                            "then": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "steps <- 1",
+                                    "ref": "steps",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((x1 ? r : 1) / (fit * 3))",
+                                "exp": {
+                                    "left": {
+                                        "else": 1,
+                                        "if": "x1",
+                                        "op": "ite",
+                                        "then": "r"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "args": [],
+                                            "function": "fit",
+                                            "op": "call"
+                                        },
+                                        "op": "*",
+                                        "right": 3
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x3 <- x1",
+                                    "ref": "x3",
+                                    "value": "x1"
+                                },
+                                {
+                                    "comment": "m <- ((m + (x1 ? 1 : 0)) - (x3 ? 1 : 0))",
+                                    "ref": "m",
+                                    "value": {
+                                        "left": {
+                                            "left": "m",
+                                            "op": "+",
+                                            "right": {
+                                                "else": 0,
+                                                "if": "x1",
+                                                "op": "ite",
+                                                "then": 1
+                                            }
+                                        },
+                                        "op": "-",
+                                        "right": {
+                                            "else": 0,
+                                            "if": "x3",
+                                            "op": "ite",
+                                            "then": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "steps <- 1",
+                                    "ref": "steps",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((x1 ? r : 1) / (fit * 3))",
+                                "exp": {
+                                    "left": {
+                                        "else": 1,
+                                        "if": "x1",
+                                        "op": "ite",
+                                        "then": "r"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "args": [],
+                                            "function": "fit",
+                                            "op": "call"
+                                        },
+                                        "op": "*",
+                                        "right": 3
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x4 <- x1",
+                                    "ref": "x4",
+                                    "value": "x1"
+                                },
+                                {
+                                    "comment": "m <- ((m + (x1 ? 1 : 0)) - (x4 ? 1 : 0))",
+                                    "ref": "m",
+                                    "value": {
+                                        "left": {
+                                            "left": "m",
+                                            "op": "+",
+                                            "right": {
+                                                "else": 0,
+                                                "if": "x1",
+                                                "op": "ite",
+                                                "then": 1
+                                            }
+                                        },
+                                        "op": "-",
+                                        "right": {
+                                            "else": 0,
+                                            "if": "x4",
+                                            "op": "ite",
+                                            "then": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "steps <- 1",
+                                    "ref": "steps",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((x1 ? r : 1) / (fit * 3))",
+                                "exp": {
+                                    "left": {
+                                        "else": 1,
+                                        "if": "x1",
+                                        "op": "ite",
+                                        "then": "r"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "args": [],
+                                            "function": "fit",
+                                            "op": "call"
+                                        },
+                                        "op": "*",
+                                        "right": 3
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x1 <- x2",
+                                    "ref": "x1",
+                                    "value": "x2"
+                                },
+                                {
+                                    "comment": "m <- ((m + (x2 ? 1 : 0)) - (x1 ? 1 : 0))",
+                                    "ref": "m",
+                                    "value": {
+                                        "left": {
+                                            "left": "m",
+                                            "op": "+",
+                                            "right": {
+                                                "else": 0,
+                                                "if": "x2",
+                                                "op": "ite",
+                                                "then": 1
+                                            }
+                                        },
+                                        "op": "-",
+                                        "right": {
+                                            "else": 0,
+                                            "if": "x1",
+                                            "op": "ite",
+                                            "then": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "steps <- 1",
+                                    "ref": "steps",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((x2 ? r : 1) / (fit * 3))",
+                                "exp": {
+                                    "left": {
+                                        "else": 1,
+                                        "if": "x2",
+                                        "op": "ite",
+                                        "then": "r"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "args": [],
+                                            "function": "fit",
+                                            "op": "call"
+                                        },
+                                        "op": "*",
+                                        "right": 3
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x3 <- x2",
+                                    "ref": "x3",
+                                    "value": "x2"
+                                },
+                                {
+                                    "comment": "m <- ((m + (x2 ? 1 : 0)) - (x3 ? 1 : 0))",
+                                    "ref": "m",
+                                    "value": {
+                                        "left": {
+                                            "left": "m",
+                                            "op": "+",
+                                            "right": {
+                                                "else": 0,
+                                                "if": "x2",
+                                                "op": "ite",
+                                                "then": 1
+                                            }
+                                        },
+                                        "op": "-",
+                                        "right": {
+                                            "else": 0,
+                                            "if": "x3",
+                                            "op": "ite",
+                                            "then": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "steps <- 1",
+                                    "ref": "steps",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((x2 ? r : 1) / (fit * 3))",
+                                "exp": {
+                                    "left": {
+                                        "else": 1,
+                                        "if": "x2",
+                                        "op": "ite",
+                                        "then": "r"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "args": [],
+                                            "function": "fit",
+                                            "op": "call"
+                                        },
+                                        "op": "*",
+                                        "right": 3
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x4 <- x2",
+                                    "ref": "x4",
+                                    "value": "x2"
+                                },
+                                {
+                                    "comment": "m <- ((m + (x2 ? 1 : 0)) - (x4 ? 1 : 0))",
+                                    "ref": "m",
+                                    "value": {
+                                        "left": {
+                                            "left": "m",
+                                            "op": "+",
+                                            "right": {
+                                                "else": 0,
+                                                "if": "x2",
+                                                "op": "ite",
+                                                "then": 1
+                                            }
+                                        },
+                                        "op": "-",
+                                        "right": {
+                                            "else": 0,
+                                            "if": "x4",
+                                            "op": "ite",
+                                            "then": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "steps <- 1",
+                                    "ref": "steps",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((x2 ? r : 1) / (fit * 3))",
+                                "exp": {
+                                    "left": {
+                                        "else": 1,
+                                        "if": "x2",
+                                        "op": "ite",
+                                        "then": "r"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "args": [],
+                                            "function": "fit",
+                                            "op": "call"
+                                        },
+                                        "op": "*",
+                                        "right": 3
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x1 <- x3",
+                                    "ref": "x1",
+                                    "value": "x3"
+                                },
+                                {
+                                    "comment": "m <- ((m + (x3 ? 1 : 0)) - (x1 ? 1 : 0))",
+                                    "ref": "m",
+                                    "value": {
+                                        "left": {
+                                            "left": "m",
+                                            "op": "+",
+                                            "right": {
+                                                "else": 0,
+                                                "if": "x3",
+                                                "op": "ite",
+                                                "then": 1
+                                            }
+                                        },
+                                        "op": "-",
+                                        "right": {
+                                            "else": 0,
+                                            "if": "x1",
+                                            "op": "ite",
+                                            "then": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "steps <- 1",
+                                    "ref": "steps",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((x3 ? r : 1) / (fit * 3))",
+                                "exp": {
+                                    "left": {
+                                        "else": 1,
+                                        "if": "x3",
+                                        "op": "ite",
+                                        "then": "r"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "args": [],
+                                            "function": "fit",
+                                            "op": "call"
+                                        },
+                                        "op": "*",
+                                        "right": 3
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x2 <- x3",
+                                    "ref": "x2",
+                                    "value": "x3"
+                                },
+                                {
+                                    "comment": "m <- ((m + (x3 ? 1 : 0)) - (x2 ? 1 : 0))",
+                                    "ref": "m",
+                                    "value": {
+                                        "left": {
+                                            "left": "m",
+                                            "op": "+",
+                                            "right": {
+                                                "else": 0,
+                                                "if": "x3",
+                                                "op": "ite",
+                                                "then": 1
+                                            }
+                                        },
+                                        "op": "-",
+                                        "right": {
+                                            "else": 0,
+                                            "if": "x2",
+                                            "op": "ite",
+                                            "then": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "steps <- 1",
+                                    "ref": "steps",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((x3 ? r : 1) / (fit * 3))",
+                                "exp": {
+                                    "left": {
+                                        "else": 1,
+                                        "if": "x3",
+                                        "op": "ite",
+                                        "then": "r"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "args": [],
+                                            "function": "fit",
+                                            "op": "call"
+                                        },
+                                        "op": "*",
+                                        "right": 3
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x4 <- x3",
+                                    "ref": "x4",
+                                    "value": "x3"
+                                },
+                                {
+                                    "comment": "m <- ((m + (x3 ? 1 : 0)) - (x4 ? 1 : 0))",
+                                    "ref": "m",
+                                    "value": {
+                                        "left": {
+                                            "left": "m",
+                                            "op": "+",
+                                            "right": {
+                                                "else": 0,
+                                                "if": "x3",
+                                                "op": "ite",
+                                                "then": 1
+                                            }
+                                        },
+                                        "op": "-",
+                                        "right": {
+                                            "else": 0,
+                                            "if": "x4",
+                                            "op": "ite",
+                                            "then": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "steps <- 1",
+                                    "ref": "steps",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((x3 ? r : 1) / (fit * 3))",
+                                "exp": {
+                                    "left": {
+                                        "else": 1,
+                                        "if": "x3",
+                                        "op": "ite",
+                                        "then": "r"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "args": [],
+                                            "function": "fit",
+                                            "op": "call"
+                                        },
+                                        "op": "*",
+                                        "right": 3
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x1 <- x4",
+                                    "ref": "x1",
+                                    "value": "x4"
+                                },
+                                {
+                                    "comment": "m <- ((m + (x4 ? 1 : 0)) - (x1 ? 1 : 0))",
+                                    "ref": "m",
+                                    "value": {
+                                        "left": {
+                                            "left": "m",
+                                            "op": "+",
+                                            "right": {
+                                                "else": 0,
+                                                "if": "x4",
+                                                "op": "ite",
+                                                "then": 1
+                                            }
+                                        },
+                                        "op": "-",
+                                        "right": {
+                                            "else": 0,
+                                            "if": "x1",
+                                            "op": "ite",
+                                            "then": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "steps <- 1",
+                                    "ref": "steps",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((x4 ? r : 1) / (fit * 3))",
+                                "exp": {
+                                    "left": {
+                                        "else": 1,
+                                        "if": "x4",
+                                        "op": "ite",
+                                        "then": "r"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "args": [],
+                                            "function": "fit",
+                                            "op": "call"
+                                        },
+                                        "op": "*",
+                                        "right": 3
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x2 <- x4",
+                                    "ref": "x2",
+                                    "value": "x4"
+                                },
+                                {
+                                    "comment": "m <- ((m + (x4 ? 1 : 0)) - (x2 ? 1 : 0))",
+                                    "ref": "m",
+                                    "value": {
+                                        "left": {
+                                            "left": "m",
+                                            "op": "+",
+                                            "right": {
+                                                "else": 0,
+                                                "if": "x4",
+                                                "op": "ite",
+                                                "then": 1
+                                            }
+                                        },
+                                        "op": "-",
+                                        "right": {
+                                            "else": 0,
+                                            "if": "x2",
+                                            "op": "ite",
+                                            "then": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "steps <- 1",
+                                    "ref": "steps",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((x4 ? r : 1) / (fit * 3))",
+                                "exp": {
+                                    "left": {
+                                        "else": 1,
+                                        "if": "x4",
+                                        "op": "ite",
+                                        "then": "r"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "args": [],
+                                            "function": "fit",
+                                            "op": "call"
+                                        },
+                                        "op": "*",
+                                        "right": 3
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "x3 <- x4",
+                                    "ref": "x3",
+                                    "value": "x4"
+                                },
+                                {
+                                    "comment": "m <- ((m + (x4 ? 1 : 0)) - (x3 ? 1 : 0))",
+                                    "ref": "m",
+                                    "value": {
+                                        "left": {
+                                            "left": "m",
+                                            "op": "+",
+                                            "right": {
+                                                "else": 0,
+                                                "if": "x4",
+                                                "op": "ite",
+                                                "then": 1
+                                            }
+                                        },
+                                        "op": "-",
+                                        "right": {
+                                            "else": 0,
+                                            "if": "x3",
+                                            "op": "ite",
+                                            "then": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "comment": "steps <- 1",
+                                    "ref": "steps",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "((x4 ? r : 1) / (fit * 3))",
+                                "exp": {
+                                    "left": {
+                                        "else": 1,
+                                        "if": "x4",
+                                        "op": "ite",
+                                        "then": "r"
+                                    },
+                                    "op": "/",
+                                    "right": {
+                                        "left": {
+                                            "args": [],
+                                            "function": "fit",
+                                            "op": "call"
+                                        },
+                                        "op": "*",
+                                        "right": 3
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((started & (m > 0)) & (m < 4))",
+                        "exp": {
+                            "left": {
+                                "left": "started",
+                                "op": "∧",
+                                "right": {
+                                    "left": "m",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "m",
+                                "op": "<",
+                                "right": 4
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l",
+                    "transient-values": [
+                        {
+                            "comment": "fixed <- (started & (m = 4))",
+                            "ref": "fixed",
+                            "value": {
+                                "left": "started",
+                                "op": "∧",
+                                "right": {
+                                    "left": "m",
+                                    "op": "=",
+                                    "right": 4
+                                }
+                            }
+                        },
+                        {
+                            "comment": "extinct <- (started & (m = 0))",
+                            "ref": "extinct",
+                            "value": {
+                                "left": "started",
+                                "op": "∧",
+                                "right": {
+                                    "left": "m",
+                                    "op": "=",
+                                    "right": 0
+                                }
+                            }
+                        }
+                    ]
+                }
+            ],
+            "name": "population",
+            "variables": [
+                {
+                    "initial-value": false,
+                    "name": "x1",
+                    "type": "bool"
+                },
+                {
+                    "initial-value": false,
+                    "name": "x2",
+                    "type": "bool"
+                },
+                {
+                    "initial-value": false,
+                    "name": "x3",
+                    "type": "bool"
+                },
+                {
+                    "initial-value": false,
+                    "name": "x4",
+                    "type": "bool"
+                }
+            ]
+        }
+    ],
+    "constants": [
+        {
+            "name": "r",
+            "type": "real"
+        }
+    ],
+    "features": [
+        "derived-operators",
+        "functions"
+    ],
+    "functions": [
+        {
+            "body": {
+                "left": {
+                    "left": {
+                        "left": "r",
+                        "op": "*",
+                        "right": "m"
+                    },
+                    "op": "+",
+                    "right": 4
+                },
+                "op": "-",
+                "right": "m"
+            },
+            "name": "fit",
+            "parameters": [],
+            "type": "real"
+        }
+    ],
+    "jani-version": 1,
+    "name": ".making-moran-graph-param.complete-4",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": true,
+                        "op": "U",
+                        "right": "fixed"
+                    },
+                    "op": "Pmin"
+                }
+            },
+            "name": "fixation"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "steps"
+                    ],
+                    "exp": "steps",
+                    "op": "Emin",
+                    "reach": {
+                        "left": "fixed",
+                        "op": "∨",
+                        "right": "extinct"
+                    }
+                }
+            },
+            "name": "steps"
+        }
+    ],
+    "restrict-initial": {
+        "exp": true
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "population"
+            }
+        ],
+        "syncs": [
+            {
+                "result": "done",
+                "synchronise": [
+                    "done"
+                ]
+            },
+            {
+                "result": "place",
+                "synchronise": [
+                    "place"
+                ]
+            },
+            {
+                "result": "step",
+                "synchronise": [
+                    "step"
+                ]
+            }
+        ]
+    },
+    "type": "dtmc",
+    "variables": [
+        {
+            "initial-value": false,
+            "name": "fixed",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": false,
+            "name": "extinct",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "steps",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": 0,
+            "name": "m",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 4
+            }
+        },
+        {
+            "initial-value": false,
+            "name": "started",
+            "type": "bool"
+        }
+    ]
+}

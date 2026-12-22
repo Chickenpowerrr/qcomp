@@ -1,0 +1,563 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "pest-network",
+	"name": "Managing and Surveying a Pest or Disease on a Network",
+	"formalism": "pomdp",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1073/pnas.1016846108",
+	"description": "Chadès et al. [0] asked where to spend limited effort when a pest, disease or invasive species spreads over a small network of places and is hard to detect. Each of the `N´ nodes is infected or susceptible. Every year an infected node infects each susceptible neighbour with some probability, and it recovers with a high probability if it is managed and a low one otherwise. The manager may manage one node, survey one node or do nothing each year. They never see the infection directly: each year an infected node is detected with a low probability, or a higher one if it was surveyed, and there are no false detections. All nodes are infected at the start. The programme lasts `T´ years, after which it is revealed whether any infection is left. `TOPOLOGY´ is one of the network motifs of [0]: line, star (node 1 is the centre), island (a ring) or cluster (all nodes connected). The dynamics, actions and observations are those of [0]; the probabilities are estimated from a figure of [0] and the costs are our assumptions. Two properties ask for the minimal expected cost and the minimal expected number of infected node-years; the third asks for the maximal probability of eradication. There is one PRISM file per topology and size, written by generate.py, and one UMB file per instance.",
+	"references": [
+		"https://doi.org/10.1073/pnas.0805265105"
+	],
+	"notes": "New model written from the description in [0]. The parameter table of [0] is in a supplement that was not available to us. The probabilities (infection 0.05 per infected neighbour, recovery 0.7 if managed, detection 0.7 surveyed and 0.1 otherwise) are our estimates from the beliefs plotted in Fig. 4 of [0]; the recovery without management (0.001) is our assumption, since that figure shows no visible decline; the costs (10 per infected node and year, 5 for management) are our assumptions; [0] states that a survey costs half as much as management and that surveying raises the detection probability. The finite horizon follows the POMDP formulation of [0]; the values of T are ours. All nodes change simultaneously, based on the infections at the start of the year (as in [0], Methods); managing a susceptible node has no effect. A year is split into a decision, the change of all nodes and one observation step per node, which keeps the branching small and changes no values because the manager has no choice in between. With these values the update rules of the model give the plotted beliefs for the first management (0.72), the two following years (0.71, 0.70) and the second management (0.91) of node 1; [0] publishes no optimal costs to compare with. The model tiger-survey is based on an earlier paper of the same group [1] and has independent subpopulations without spread; here the nodes infect each other. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Finite-horizon POMDP whose belief space has dimension 2^N and does not factorise, because the nodes infect each other; symmetric topologies (star, island, cluster) offer symmetry reduction. The instance with N = 7 (128 hidden configurations, 15 actions) is a stretch instance.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:ecology",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "TOPOLOGY",
+			"kind": "file",
+			"type": "one of line, star, island, cluster",
+			"description": "Shape of the network"
+		},
+		{
+			"name": "N",
+			"kind": "file",
+			"type": "integer in [3, 7]",
+			"description": "Number of nodes"
+		},
+		{
+			"name": "T",
+			"kind": "file",
+			"type": "positive integer",
+			"description": "Horizon in years"
+		}
+	],
+	"properties": [
+		{
+			"name": "mincost",
+			"type": "exp-reward",
+			"description": "The minimal expected total cost of infected nodes, management and surveys over the horizon.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "mininfected",
+			"type": "exp-reward",
+			"description": "The minimal expected number of infected node-years over the horizon, whatever the costs.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "type"
+			}
+		},
+		{
+			"name": "eradicated",
+			"type": "prob-reach",
+			"description": "The maximal probability that no node is infected at the end of the horizon.",
+			"shape": {
+				"measure": "probability",
+				"query": "value",
+				"source": "type"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "pest-network.line-3-3.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"eradicated",
+				"mincost",
+				"mininfected"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"pest-network.line.3.prism",
+					"pest-network.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"TOPOLOGY": "line",
+				"N": 3,
+				"T": 3
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism pest-network.line.3.prism --constants T=3 --exact --buildfull --buildchoicelab --exportbuild pest-network.line-3-3.umb --compression xz",
+				"inputs": [
+					"pest-network.line.3.prism",
+					"pest-network.props"
+				],
+				"check": "storm --explicit-umb pest-network.line-3-3.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 434 states and 1345 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "pest-network.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "pest-network.line-3-10.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"eradicated",
+				"mincost",
+				"mininfected"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"pest-network.line.3.prism",
+					"pest-network.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"TOPOLOGY": "line",
+				"N": 3,
+				"T": 10
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism pest-network.line.3.prism --constants T=10 --exact --buildfull --buildchoicelab --exportbuild pest-network.line-3-10.umb --compression xz",
+				"inputs": [
+					"pest-network.line.3.prism",
+					"pest-network.props"
+				],
+				"check": "storm --explicit-umb pest-network.line-3-10.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 1554 states and 5300 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "pest-network.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "pest-network.star-4-4.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"eradicated",
+				"mincost",
+				"mininfected"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"pest-network.star.4.prism",
+					"pest-network.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"TOPOLOGY": "star",
+				"N": 4,
+				"T": 4
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism pest-network.star.4.prism --constants T=4 --exact --buildfull --buildchoicelab --exportbuild pest-network.star-4-4.umb --compression xz",
+				"inputs": [
+					"pest-network.star.4.prism",
+					"pest-network.props"
+				],
+				"check": "storm --explicit-umb pest-network.star-4-4.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 1724 states and 7490 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "pest-network.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "pest-network.star-4-10.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"eradicated",
+				"mincost",
+				"mininfected"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"pest-network.star.4.prism",
+					"pest-network.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"TOPOLOGY": "star",
+				"N": 4,
+				"T": 10
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism pest-network.star.4.prism --constants T=10 --exact --buildfull --buildchoicelab --exportbuild pest-network.star-4-10.umb --compression xz",
+				"inputs": [
+					"pest-network.star.4.prism",
+					"pest-network.props"
+				],
+				"check": "storm --explicit-umb pest-network.star-4-10.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 4508 states and 21224 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "pest-network.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "pest-network.star-4-20.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"eradicated",
+				"mincost",
+				"mininfected"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"pest-network.star.4.prism",
+					"pest-network.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"TOPOLOGY": "star",
+				"N": 4,
+				"T": 20
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism pest-network.star.4.prism --constants T=20 --exact --buildfull --buildchoicelab --exportbuild pest-network.star-4-20.umb --compression xz",
+				"inputs": [
+					"pest-network.star.4.prism",
+					"pest-network.props"
+				],
+				"check": "storm --explicit-umb pest-network.star-4-20.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 9148 states and 44114 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "pest-network.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "pest-network.cluster-4-20.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"eradicated",
+				"mincost",
+				"mininfected"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"pest-network.cluster.4.prism",
+					"pest-network.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"TOPOLOGY": "cluster",
+				"N": 4,
+				"T": 20
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism pest-network.cluster.4.prism --constants T=20 --exact --buildfull --buildchoicelab --exportbuild pest-network.cluster-4-20.umb --compression xz",
+				"inputs": [
+					"pest-network.cluster.4.prism",
+					"pest-network.props"
+				],
+				"check": "storm --explicit-umb pest-network.cluster-4-20.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 9148 states and 54374 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "pest-network.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "pest-network.line-5-20.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"eradicated",
+				"mincost",
+				"mininfected"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"pest-network.line.5.prism",
+					"pest-network.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"TOPOLOGY": "line",
+				"N": 5,
+				"T": 20
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism pest-network.line.5.prism --constants T=20 --exact --buildfull --buildchoicelab --exportbuild pest-network.line-5-20.umb --compression xz",
+				"inputs": [
+					"pest-network.line.5.prism",
+					"pest-network.props"
+				],
+				"check": "storm --explicit-umb pest-network.line-5-20.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 24942 states and 183710 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "pest-network.props",
+					"language": "prism"
+				}
+			]
+		},
+		{
+			"file": "pest-network.island-7-30.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"eradicated",
+				"mincost",
+				"mininfected"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"pest-network.island.7.prism",
+					"pest-network.props",
+					"generate.py"
+				]
+			},
+			"file-parameter-values": {
+				"TOPOLOGY": "island",
+				"N": 7,
+				"T": 30
+			},
+			"conversion": {
+				"tool": "Storm",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism pest-network.island.7.prism --constants T=30 --exact --buildfull --buildchoicelab --exportbuild pest-network.island-7-30.umb --compression xz",
+				"inputs": [
+					"pest-network.island.7.prism",
+					"pest-network.props"
+				],
+				"check": "storm --explicit-umb pest-network.island-7-30.umb --exact --buildchoicelab",
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)",
+				"note": "Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it back: 247698 states and 5366204 transitions, as built from the PRISM file."
+			},
+			"property-files": [
+				{
+					"file": "pest-network.props",
+					"language": "prism"
+				}
+			]
+		}
+	],
+	"file-sizes": {
+		"generate.py": 7136,
+		"pest-network.cluster-4-20.umb": 22556,
+		"pest-network.cluster.4.prism": 9159,
+		"pest-network.island-7-30.umb": 1373336,
+		"pest-network.island.7.prism": 12637,
+		"pest-network.line-3-10.umb": 6940,
+		"pest-network.line-3-3.umb": 3380,
+		"pest-network.line-5-20.umb": 65932,
+		"pest-network.line.3.prism": 7813,
+		"pest-network.line.5.prism": 10199,
+		"pest-network.props": 382,
+		"pest-network.star-4-10.umb": 15092,
+		"pest-network.star-4-20.umb": 25524,
+		"pest-network.star-4-4.umb": 8292,
+		"pest-network.star.4.prism": 9006
+	},
+	"instances": [
+		{
+			"id": "pest-network.line-3-3",
+			"parameters": {
+				"TOPOLOGY": "line",
+				"N": 3,
+				"T": 3
+			},
+			"files": [
+				"pest-network.line-3-3.umb"
+			]
+		},
+		{
+			"id": "pest-network.line-3-10",
+			"parameters": {
+				"TOPOLOGY": "line",
+				"N": 3,
+				"T": 10
+			},
+			"files": [
+				"pest-network.line-3-10.umb"
+			]
+		},
+		{
+			"id": "pest-network.star-4-4",
+			"parameters": {
+				"TOPOLOGY": "star",
+				"N": 4,
+				"T": 4
+			},
+			"files": [
+				"pest-network.star-4-4.umb"
+			]
+		},
+		{
+			"id": "pest-network.star-4-10",
+			"parameters": {
+				"TOPOLOGY": "star",
+				"N": 4,
+				"T": 10
+			},
+			"files": [
+				"pest-network.star-4-10.umb"
+			]
+		},
+		{
+			"id": "pest-network.star-4-20",
+			"parameters": {
+				"TOPOLOGY": "star",
+				"N": 4,
+				"T": 20
+			},
+			"files": [
+				"pest-network.star-4-20.umb"
+			]
+		},
+		{
+			"id": "pest-network.cluster-4-20",
+			"parameters": {
+				"TOPOLOGY": "cluster",
+				"N": 4,
+				"T": 20
+			},
+			"files": [
+				"pest-network.cluster-4-20.umb"
+			]
+		},
+		{
+			"id": "pest-network.line-5-20",
+			"parameters": {
+				"TOPOLOGY": "line",
+				"N": 5,
+				"T": 20
+			},
+			"files": [
+				"pest-network.line-5-20.umb"
+			]
+		},
+		{
+			"id": "pest-network.island-7-30",
+			"parameters": {
+				"TOPOLOGY": "island",
+				"N": 7,
+				"T": 30
+			},
+			"files": [
+				"pest-network.island-7-30.umb"
+			]
+		}
+	]
+}

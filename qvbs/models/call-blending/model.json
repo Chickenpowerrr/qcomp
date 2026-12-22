@@ -1,0 +1,262 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "call-blending",
+	"name": "Call Blending in a Call Centre",
+	"formalism": "ma",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1109/TAC.2003.815038",
+	"description": "A call centre with `N´ identical agents handles two kinds of calls. Inbound calls arrive in a Poisson stream and wait in a queue until an agent takes them; outbound calls (for example to potential customers) are always available. Call durations are exponential with rates `MU1´ (inbound) and `MU2´ (outbound), and a call is never interrupted. Whenever an agent is idle, the controller can let it take a waiting inbound call, start an outbound call, or keep it idle, so that the next inbound calls need not wait. This is the model of Bhulai and Koole [0], restated in Section 2 of [1]: they maximise the outbound throughput under a constraint on the average waiting time of the inbound calls, and show for equal service rates that a threshold policy is optimal, which starts outbound calls only as long as fewer than a certain number of agents are busy. Here the constraint is replaced by a price of 2 per waiting call and second, where a completed outbound call is worth 1, and the queue has `B´ places (calls that arrive at a full queue are lost, at no cost). In addition, the model counts the completed outbound calls of a campaign of `D´ calls. The model is a Markov automaton: arrivals and ends of calls are Markovian transitions, and after each of them the controller assigns idle agents one by one in immediate nondeterministic steps. The call centre starts empty. The properties ask for the minimal long-run average cost (price of the waiting calls plus missed outbound throughput), the minimal expected cost until the campaign is complete, and the maximal probability that the campaign is complete before `L´ inbound calls are ever waiting at the same time, with and without a time limit; the limit is the duration of the campaign if all capacity left by the inbound calls went to it, `D´/(0.6 `N´ `MU2´) seconds.",
+	"references": [
+		"https://www.math.vu.nl/~sbhulai/papers/thesis-balint.pdf"
+	],
+	"notes": "New model written from the description in Section 2 of [1], which restates the model and the theorems of [0]; the full text of [0] was not accessible to us, and no existing model code was used. From [1]: the calls, agents and decisions, no interruption of calls, 5 agents, and the service rates 0.34 and 0.34 (Section 3) or 0.5 and 0.2 (Section 4.1). Our assumptions: the constant arrival rate 0.4 `N´ `MU1´ (in [1] it varies over time), the price 2 per waiting call and second in place of the constraint on the average waiting time, the queue size `B´, the campaign of `D´ calls and its time limit, the service level `L´, the larger call centres, and the initial state. The controller may also keep agents idle while inbound calls wait. It decides only directly after an arrival or a completed call; this is no restriction for the average cost, but with a time limit it could help to start outbound calls in between, so campaign_in_time is the optimum over controllers that react to events only. Cross-check: for equal service rates and an unlimited queue, formulas (2.3) and (2.5) to (2.7) of [1] give the waiting time and the throughput of every threshold policy; for `N´ = 5 and an arrival rate of 0.68 the best threshold is 3 for every price between 1.785 and 4.59, so the price 2 stands for a bound of 0.178 s on the average waiting time ([1] uses 0.2 s, for which the optimal policy randomises between 3 and 4); it has a waiting time of 0.178250 s, a throughput of 0.556364 calls/s and hence an average cost of 1.386061. The model gives 1.385872 with `B´ = 10 and 1.386061 with `B´ = 20, where hardly any calls are lost (lost calls cost nothing, so a short queue makes the average cost slightly too low). The simulation results in [1] are for a time-varying arrival rate and cannot be compared; for unequal service rates we have no reference values. The number of states is (`N´+1)(`N´+2)(`B´+1)(`D´+1). The instance with `N´ = 100 should have 1.05e8 states and is a stretch instance; it did not fit in our memory limit of 3 GB. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Markov automaton with long-run average, total-cost, time-bounded and unbounded objectives on one state space, and real trade-offs: starting outbound calls early speeds up the campaign but delays inbound calls. The long-run average depends only on the last layer of the campaign counter, while the other objectives need all layers.",
+	"original": {
+		"language": "PRISM-MA"
+	},
+	"groups": [
+		"challenge:long-run-averages",
+		"domain:performance",
+		"language:prism-ma"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Number of agents"
+		},
+		{
+			"name": "B",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Places in the queue of inbound calls"
+		},
+		{
+			"name": "D",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Number of outbound calls in the campaign"
+		},
+		{
+			"name": "L",
+			"kind": "open",
+			"type": "integer in 1..B",
+			"description": "Waiting calls that count as a breach of the service level"
+		},
+		{
+			"name": "MU1",
+			"kind": "open",
+			"type": "positive real",
+			"description": "Service rate of inbound calls (per second)"
+		},
+		{
+			"name": "MU2",
+			"kind": "open",
+			"type": "positive real",
+			"description": "Service rate of outbound calls (per second)"
+		}
+	],
+	"properties": [
+		{
+			"name": "average_cost",
+			"type": "steady-state-reward",
+			"description": "The minimal long-run average cost per second: 2 per waiting call plus the missed outbound throughput, compared with all agents doing outbound calls.",
+			"shape": {
+				"measure": "long-run",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "campaign_cost",
+			"type": "exp-reward",
+			"description": "The minimal expected cost until the campaign of D outbound calls is complete.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "campaign_in_time",
+			"type": "prob-reach-time-bounded",
+			"description": "The maximal probability that the campaign is complete within the time limit and before `L´ inbound calls are ever waiting at the same time.",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "campaign_safe",
+			"type": "prob-reach",
+			"description": "The maximal probability that the campaign is complete before `L´ inbound calls are ever waiting at the same time.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "call-blending.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"average_cost",
+				"campaign_cost",
+				"campaign_in_time",
+				"campaign_safe"
+			],
+			"original": {
+				"language": "PRISM-MA",
+				"files": [
+					"call-blending.prism",
+					"call-blending.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism call-blending.prism --prop call-blending.props --tojani call-blending.jani",
+				"inputs": [
+					"call-blending.prism",
+					"call-blending.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			}
+		}
+	],
+	"file-sizes": {
+		"call-blending.jani": 27175,
+		"call-blending.prism": 3694,
+		"call-blending.props": 589
+	},
+	"instances": [
+		{
+			"id": "call-blending.5-10-5-3-0.34-0.34",
+			"parameters": {
+				"N": 5,
+				"B": 10,
+				"D": 5,
+				"L": 3,
+				"MU1": 0.34,
+				"MU2": 0.34
+			},
+			"files": [
+				"call-blending.jani"
+			]
+		},
+		{
+			"id": "call-blending.5-20-20-3-0.34-0.34",
+			"parameters": {
+				"N": 5,
+				"B": 20,
+				"D": 20,
+				"L": 3,
+				"MU1": 0.34,
+				"MU2": 0.34
+			},
+			"files": [
+				"call-blending.jani"
+			]
+		},
+		{
+			"id": "call-blending.10-20-20-5-0.5-0.2",
+			"parameters": {
+				"N": 10,
+				"B": 20,
+				"D": 20,
+				"L": 5,
+				"MU1": 0.5,
+				"MU2": 0.2
+			},
+			"files": [
+				"call-blending.jani"
+			]
+		},
+		{
+			"id": "call-blending.20-50-50-5-0.5-0.2",
+			"parameters": {
+				"N": 20,
+				"B": 50,
+				"D": 50,
+				"L": 5,
+				"MU1": 0.5,
+				"MU2": 0.2
+			},
+			"files": [
+				"call-blending.jani"
+			]
+		},
+		{
+			"id": "call-blending.50-100-50-5-0.5-0.2",
+			"parameters": {
+				"N": 50,
+				"B": 100,
+				"D": 50,
+				"L": 5,
+				"MU1": 0.5,
+				"MU2": 0.2
+			},
+			"files": [
+				"call-blending.jani"
+			]
+		},
+		{
+			"id": "call-blending.100-100-100-5-0.5-0.2",
+			"parameters": {
+				"N": 100,
+				"B": 100,
+				"D": 100,
+				"L": 5,
+				"MU1": 0.5,
+				"MU2": 0.2
+			},
+			"files": [
+				"call-blending.jani"
+			]
+		}
+	]
+}

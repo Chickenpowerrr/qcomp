@@ -1,0 +1,468 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "wolf-culling",
+	"name": "Culling Wolves to Keep the Population within Limits",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1111/2041-210x.12082",
+	"description": "Marescot et al. [0] introduce stochastic dynamic programming to ecologists with the management of a growing wolf population. Every year the manager counts the wolves and decides how many of them are culled. If s wolves stay, the population of the next year is Poisson distributed with mean `LAM´ times s. The population should be large, but stay between `NMIN´ and `NMAX´ animals (50 and 250 in [0]; the smaller ranges are scaled-down versions). `LAM´ is the yearly growth rate: 1.25 is the estimate for the French population used in [0], 1.14 and 1.37 are the ends of its confidence interval. The number of wolves that stay is a multiple of `STEP´. `N0´ is the population at the start and `T´ the horizon in years. Property maxutility asks for the maximal expected total utility, the objective of [0]: in every year the wolves that stay count, provided that the next population is within the range. Property mincost asks for the minimal expected number of culled wolves, plus 100 for every year that ends outside the range (with `STEP´ = 5 this includes up to 4 wolves per year that have to be culled only because of the rounding), and minout for the minimal probability that the population ever is outside the range at the end of a year. There is one PRISM file per range, growth rate and step, written by generate.py.",
+	"references": [],
+	"notes": "New model written from the text and equations of [0]; the R code in its appendices was not used. From [0]: the Poisson distributed next population (eqns 10 and 11), the growth rates, the range from 50 to 250, the utility (eqn 9) and the horizon of 150 years. Our assumptions: the decision is the number of wolves that stay, a multiple of `STEP´ and at most `NMAX´ ([0] uses percentages in steps of 1/(K+1) for an unspecified bound K on the population), the initial population (`NMIN´, a population that has just recovered), the smaller ranges, no discounting (none is mentioned in [0] for this example), the penalty of 100, and the properties mincost and minout. The utility is the expected value over the next population, computed by generate.py. The Poisson number for s wolves is drawn as a sum of independent Poisson numbers for the powers of two in s, which keeps the files small; the lower tail below 1e-9 is added to the smallest value kept, the upper one to the most likely value. Populations above a cap (twice `NMAX´ or 400) are counted as the cap. This hardly matters: on the smallest instance caps of 60, 80, 100 and 130 give the same minout and values of mincost that differ by less than 1e-6; cutting the tails at 1e-13 changes the values by less than 1e-6 as well. Cross-check with [0], which reports for the Poisson model that no wolves are culled below 200 and that 50 are removed at 250, as in its deterministic model: this does NOT follow from eqn 9 taken literally. For `NMIN´ = 50, `NMAX´ = 250, `T´ = 1, `STEP´ = 1 and 250 wolves the model gives the utility 172.32, reached if 177 wolves stay; with 200 wolves the next population exceeds 250 in almost half of the cases and the expected utility is only 103.4. If the range is instead checked for the mean of the next population, the model gives 199, 200, 200 and 200 for 199, 200, 201 and 250 wolves, which is the threshold and the removal of 50 wolves of [0]. The published policy thus fits a range check on the mean, but [0] defines the utility by the next population itself and does not say how it was evaluated for the Poisson model; we keep the literal version. Its optimum also culls earlier over several years: with `STEP´ = 5 and `T´ = 5 maxutility is the same (859.68) for all tested starts from 175 to 250 wolves, so about 175 wolves stay. The coarse step matters for mincost: a population that is not a multiple of 5 cannot be left alone, and for the range 50 to 250, `LAM´ = 1.25, `N0´ = 50 and `T´ = 4 mincost is 13.48 with `STEP´ = 5, but 5.94 with `STEP´ = 1. The two largest instances were not built within 3 GB; about 2 million and 10 million states are expected, with roughly 10^8 and 5*10^8 transitions. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Up to about 10^7 states with wide probability distributions: most of the memory goes into transitions, about 25 to 60 per state. The model is acyclic with a long horizon, so it rewards topological methods, and decision diagrams have to cope with thousands of different probabilities.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:ecology",
+		"domain:planning",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "NMIN",
+			"kind": "file",
+			"type": "positive integer",
+			"description": "Smallest desired population"
+		},
+		{
+			"name": "NMAX",
+			"kind": "file",
+			"type": "integer larger than NMIN",
+			"description": "Largest desired population"
+		},
+		{
+			"name": "LAM",
+			"kind": "file",
+			"type": "real larger than 1",
+			"description": "Yearly growth rate"
+		},
+		{
+			"name": "STEP",
+			"kind": "file",
+			"type": "1 or 5",
+			"description": "Step of the decision: the number of wolves that stay is a multiple of it"
+		},
+		{
+			"name": "N0",
+			"kind": "open",
+			"type": "integer from 1 to twice NMIN",
+			"description": "Population at the start"
+		},
+		{
+			"name": "T",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Horizon in years"
+		}
+	],
+	"properties": [
+		{
+			"name": "maxutility",
+			"type": "exp-reward",
+			"description": "The maximal expected total utility over `T´ years: the number of wolves that stay in a year, counted only if the next population is within the range.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "mincost",
+			"type": "exp-reward",
+			"description": "The minimal expected number of culled wolves within `T´ years, plus 100 for every year that ends with a population outside the range.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "minout",
+			"type": "prob-reach",
+			"description": "The minimal probability that the population is outside the range at the end of at least one of the `T´ years.",
+			"shape": {
+				"measure": "probability",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "wolf-culling.10-50-1.25-1.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"maxutility",
+				"mincost",
+				"minout"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"wolf-culling.10-50-1.25-1.prism",
+					"wolf-culling.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism wolf-culling.10-50-1.25-1.prism --prop wolf-culling.props --tojani wolf-culling.10-50-1.25-1.jani",
+				"inputs": [
+					"wolf-culling.10-50-1.25-1.prism",
+					"wolf-culling.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"NMIN": 10,
+				"NMAX": 50,
+				"LAM": 1.25,
+				"STEP": 1
+			}
+		},
+		{
+			"file": "wolf-culling.20-100-1.25-1.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"maxutility",
+				"mincost",
+				"minout"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"wolf-culling.20-100-1.25-1.prism",
+					"wolf-culling.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism wolf-culling.20-100-1.25-1.prism --prop wolf-culling.props --tojani wolf-culling.20-100-1.25-1.jani",
+				"inputs": [
+					"wolf-culling.20-100-1.25-1.prism",
+					"wolf-culling.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"NMIN": 20,
+				"NMAX": 100,
+				"LAM": 1.25,
+				"STEP": 1
+			}
+		},
+		{
+			"file": "wolf-culling.50-250-1.14-5.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"maxutility",
+				"mincost",
+				"minout"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"wolf-culling.50-250-1.14-5.prism",
+					"wolf-culling.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism wolf-culling.50-250-1.14-5.prism --prop wolf-culling.props --tojani wolf-culling.50-250-1.14-5.jani",
+				"inputs": [
+					"wolf-culling.50-250-1.14-5.prism",
+					"wolf-culling.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"NMIN": 50,
+				"NMAX": 250,
+				"LAM": 1.14,
+				"STEP": 5
+			}
+		},
+		{
+			"file": "wolf-culling.50-250-1.25-1.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"maxutility",
+				"mincost",
+				"minout"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"wolf-culling.50-250-1.25-1.prism",
+					"wolf-culling.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism wolf-culling.50-250-1.25-1.prism --prop wolf-culling.props --tojani wolf-culling.50-250-1.25-1.jani",
+				"inputs": [
+					"wolf-culling.50-250-1.25-1.prism",
+					"wolf-culling.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"NMIN": 50,
+				"NMAX": 250,
+				"LAM": 1.25,
+				"STEP": 1
+			}
+		},
+		{
+			"file": "wolf-culling.50-250-1.25-5.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"maxutility",
+				"mincost",
+				"minout"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"wolf-culling.50-250-1.25-5.prism",
+					"wolf-culling.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism wolf-culling.50-250-1.25-5.prism --prop wolf-culling.props --tojani wolf-culling.50-250-1.25-5.jani",
+				"inputs": [
+					"wolf-culling.50-250-1.25-5.prism",
+					"wolf-culling.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"NMIN": 50,
+				"NMAX": 250,
+				"LAM": 1.25,
+				"STEP": 5
+			}
+		},
+		{
+			"file": "wolf-culling.50-250-1.37-5.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"maxutility",
+				"mincost",
+				"minout"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"wolf-culling.50-250-1.37-5.prism",
+					"wolf-culling.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism wolf-culling.50-250-1.37-5.prism --prop wolf-culling.props --tojani wolf-culling.50-250-1.37-5.jani",
+				"inputs": [
+					"wolf-culling.50-250-1.37-5.prism",
+					"wolf-culling.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"NMIN": 50,
+				"NMAX": 250,
+				"LAM": 1.37,
+				"STEP": 5
+			}
+		}
+	],
+	"file-sizes": {
+		"generate.py": 5493,
+		"wolf-culling.10-50-1.25-1.jani": 528609,
+		"wolf-culling.10-50-1.25-1.prism": 21315,
+		"wolf-culling.20-100-1.25-1.jani": 867503,
+		"wolf-culling.20-100-1.25-1.prism": 33651,
+		"wolf-culling.50-250-1.14-5.jani": 929582,
+		"wolf-culling.50-250-1.14-5.prism": 36150,
+		"wolf-culling.50-250-1.25-1.jani": 1617897,
+		"wolf-culling.50-250-1.25-1.prism": 62281,
+		"wolf-culling.50-250-1.25-5.jani": 962516,
+		"wolf-culling.50-250-1.25-5.prism": 37359,
+		"wolf-culling.50-250-1.37-5.jani": 1004466,
+		"wolf-culling.50-250-1.37-5.prism": 38818,
+		"wolf-culling.props": 382
+	},
+	"instances": [
+		{
+			"id": "wolf-culling.10-50-1.25-1-10-5",
+			"parameters": {
+				"NMIN": 10,
+				"NMAX": 50,
+				"LAM": 1.25,
+				"STEP": 1,
+				"N0": 10,
+				"T": 5
+			},
+			"files": [
+				"wolf-culling.10-50-1.25-1.jani"
+			]
+		},
+		{
+			"id": "wolf-culling.10-50-1.25-1-10-30",
+			"parameters": {
+				"NMIN": 10,
+				"NMAX": 50,
+				"LAM": 1.25,
+				"STEP": 1,
+				"N0": 10,
+				"T": 30
+			},
+			"files": [
+				"wolf-culling.10-50-1.25-1.jani"
+			]
+		},
+		{
+			"id": "wolf-culling.50-250-1.25-5-50-20",
+			"parameters": {
+				"NMIN": 50,
+				"NMAX": 250,
+				"LAM": 1.25,
+				"STEP": 5,
+				"N0": 50,
+				"T": 20
+			},
+			"files": [
+				"wolf-culling.50-250-1.25-5.jani"
+			]
+		},
+		{
+			"id": "wolf-culling.20-100-1.25-1-20-30",
+			"parameters": {
+				"NMIN": 20,
+				"NMAX": 100,
+				"LAM": 1.25,
+				"STEP": 1,
+				"N0": 20,
+				"T": 30
+			},
+			"files": [
+				"wolf-culling.20-100-1.25-1.jani"
+			]
+		},
+		{
+			"id": "wolf-culling.50-250-1.14-5-50-50",
+			"parameters": {
+				"NMIN": 50,
+				"NMAX": 250,
+				"LAM": 1.14,
+				"STEP": 5,
+				"N0": 50,
+				"T": 50
+			},
+			"files": [
+				"wolf-culling.50-250-1.14-5.jani"
+			]
+		},
+		{
+			"id": "wolf-culling.50-250-1.37-5-50-150",
+			"parameters": {
+				"NMIN": 50,
+				"NMAX": 250,
+				"LAM": 1.37,
+				"STEP": 5,
+				"N0": 50,
+				"T": 150
+			},
+			"files": [
+				"wolf-culling.50-250-1.37-5.jani"
+			]
+		},
+		{
+			"id": "wolf-culling.50-250-1.25-1-50-150",
+			"parameters": {
+				"NMIN": 50,
+				"NMAX": 250,
+				"LAM": 1.25,
+				"STEP": 1,
+				"N0": 50,
+				"T": 150
+			},
+			"files": [
+				"wolf-culling.50-250-1.25-1.jani"
+			]
+		}
+	]
+}

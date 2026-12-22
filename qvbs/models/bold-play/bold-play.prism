@@ -1,0 +1,36 @@
+// How to gamble if you must: red-and-black with a house limit (MDP)
+//
+// A gambler with fortune START (in units) wants to reach the goal GOAL and may stake any whole number of units up to her
+// fortune, the amount that would take her to GOAL, and the house limit LIMIT. She wins the stake with probability PWIN and
+// loses it otherwise (red or black at roulette: PWIN = 18/38 on an American wheel). Dubins and Savage [1960; 1965]
+// proved that in such a subfair casino without house limit, bold play (always stake min(f, GOAL-f)) maximises the
+// probability of reaching the goal. With a house limit LIMIT, bold play (stake min(f, GOAL-f, LIMIT)) remains optimal if GOAL is
+// a multiple of LIMIT (Wilkins [1972]), but Heath, Pruitt and Sudderth [1972] showed that for sufficiently small win
+// probabilities it need not be if GOAL/(n+1) < LIMIT < GOAL/n for some n >= 3.
+// The stake is chosen in unit steps: in state (f, b) the gambler either raises the stake b by one unit or bets b.
+//
+// Written for the Quantitative Verification Benchmark Set by Claude Opus 5.5, from the descriptions
+// in the papers above; no code of other models was used.
+
+mdp
+
+const int GOAL;     // goal (our choice)
+const int LIMIT;     // house limit (maximal stake); LIMIT >= GOAL/2 means no limit (our choice)
+const int START;    // initial fortune, 0 < START < GOAL (our choice)
+const double PWIN = 18/38; // probability to win a bet (our choice: red on an American wheel, 18 of 38 pockets)
+
+module gambler
+	f : [0..GOAL] init START;  // fortune
+	b : [0..GOAL] init 0;   // stake being chosen (0: none yet)
+
+	[choose] f>0 & f<GOAL & b=0 -> (b'=1);
+	[raise]  f>0 & f<GOAL & b>0 & b<f & b<GOAL-f & b<LIMIT -> (b'=b+1);
+	[bet]    f>0 & f<GOAL & b>0 -> PWIN : (f'=f+b) & (b'=0) + 1-PWIN : (f'=f-b) & (b'=0);
+endmodule
+
+rewards "bets"
+	[bet] true : 1;
+endrewards
+
+label "goal" = f=GOAL;
+label "broke" = f=0;

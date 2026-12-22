@@ -1,0 +1,5165 @@
+{
+    "actions": [
+        {
+            "name": "choose"
+        },
+        {
+            "name": "done"
+        },
+        {
+            "name": "generate"
+        },
+        {
+            "name": "swap"
+        }
+    ],
+    "automata": [
+        {
+            "edges": [
+                {
+                    "action": "choose",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "phase <- 2",
+                                    "ref": "phase",
+                                    "value": 2
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(phase = 1)",
+                        "exp": {
+                            "left": "phase",
+                            "op": "=",
+                            "right": 1
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "done",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((phase = 0) & delivered)",
+                        "exp": {
+                            "left": {
+                                "left": "phase",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "args": [],
+                                "function": "delivered",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "phase <- 1",
+                                    "ref": "phase",
+                                    "value": 1
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((phase = 0) & !(delivered))",
+                        "exp": {
+                            "left": {
+                                "left": "phase",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "exp": {
+                                    "args": [],
+                                    "function": "delivered",
+                                    "op": "call"
+                                },
+                                "op": "¬"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "phase <- 0",
+                                    "ref": "phase",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(phase = 2)",
+                        "exp": {
+                            "left": "phase",
+                            "op": "=",
+                            "right": 2
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l",
+                    "transient-values": [
+                        {
+                            "comment": "label_delivered <- delivered",
+                            "ref": "label_delivered",
+                            "value": {
+                                "args": [],
+                                "function": "delivered",
+                                "op": "call"
+                            }
+                        },
+                        {
+                            "comment": "slots <- (((phase = 0) & !(delivered)) ? 1 : 0)",
+                            "ref": "slots",
+                            "value": {
+                                "else": 0.0,
+                                "if": {
+                                    "left": {
+                                        "left": "phase",
+                                        "op": "=",
+                                        "right": 0
+                                    },
+                                    "op": "∧",
+                                    "right": {
+                                        "exp": {
+                                            "args": [],
+                                            "function": "delivered",
+                                            "op": "call"
+                                        },
+                                        "op": "¬"
+                                    }
+                                },
+                                "op": "ite",
+                                "then": 1
+                            }
+                        },
+                        {
+                            "comment": "links <- ((((((((((phase = 1) & (r1 = 2)) & (g1 = 0)) ? 1 : 0) + ((((phase = 1) & (r2 = 3)) & (g2 = 0)) ? 1 : 0)) + ((((phase = 1) & (r3 = 4)) & (g3 = 0)) ? 1 : 0)) + ((((phase = 1) & (r4 = 5)) & (g4 = 0)) ? 1 : 0)) + ((((phase = 1) & (r5 = 6)) & (g5 = 0)) ? 1 : 0)) + ((((phase = 1) & (r6 = 7)) & (g6 = 0)) ? 1 : 0)) + ((((phase = 1) & (r7 = 8)) & (g7 = 0)) ? 1 : 0))",
+                            "ref": "links",
+                            "value": {
+                                "left": {
+                                    "left": {
+                                        "left": {
+                                            "else": 0.0,
+                                            "if": {
+                                                "left": {
+                                                    "left": {
+                                                        "left": "phase",
+                                                        "op": "=",
+                                                        "right": 1
+                                                    },
+                                                    "op": "∧",
+                                                    "right": {
+                                                        "left": "r7",
+                                                        "op": "=",
+                                                        "right": 8
+                                                    }
+                                                },
+                                                "op": "∧",
+                                                "right": {
+                                                    "left": "g7",
+                                                    "op": "=",
+                                                    "right": 0
+                                                }
+                                            },
+                                            "op": "ite",
+                                            "then": 1
+                                        },
+                                        "op": "+",
+                                        "right": {
+                                            "else": 0.0,
+                                            "if": {
+                                                "left": {
+                                                    "left": {
+                                                        "left": "phase",
+                                                        "op": "=",
+                                                        "right": 1
+                                                    },
+                                                    "op": "∧",
+                                                    "right": {
+                                                        "left": "r2",
+                                                        "op": "=",
+                                                        "right": 3
+                                                    }
+                                                },
+                                                "op": "∧",
+                                                "right": {
+                                                    "left": "g2",
+                                                    "op": "=",
+                                                    "right": 0
+                                                }
+                                            },
+                                            "op": "ite",
+                                            "then": 1
+                                        }
+                                    },
+                                    "op": "+",
+                                    "right": {
+                                        "else": 0.0,
+                                        "if": {
+                                            "left": {
+                                                "left": {
+                                                    "left": "phase",
+                                                    "op": "=",
+                                                    "right": 1
+                                                },
+                                                "op": "∧",
+                                                "right": {
+                                                    "left": "r4",
+                                                    "op": "=",
+                                                    "right": 5
+                                                }
+                                            },
+                                            "op": "∧",
+                                            "right": {
+                                                "left": "g4",
+                                                "op": "=",
+                                                "right": 0
+                                            }
+                                        },
+                                        "op": "ite",
+                                        "then": 1
+                                    }
+                                },
+                                "op": "+",
+                                "right": {
+                                    "left": {
+                                        "left": {
+                                            "else": 0.0,
+                                            "if": {
+                                                "left": {
+                                                    "left": {
+                                                        "left": "phase",
+                                                        "op": "=",
+                                                        "right": 1
+                                                    },
+                                                    "op": "∧",
+                                                    "right": {
+                                                        "left": "r6",
+                                                        "op": "=",
+                                                        "right": 7
+                                                    }
+                                                },
+                                                "op": "∧",
+                                                "right": {
+                                                    "left": "g6",
+                                                    "op": "=",
+                                                    "right": 0
+                                                }
+                                            },
+                                            "op": "ite",
+                                            "then": 1
+                                        },
+                                        "op": "+",
+                                        "right": {
+                                            "else": 0.0,
+                                            "if": {
+                                                "left": {
+                                                    "left": {
+                                                        "left": "phase",
+                                                        "op": "=",
+                                                        "right": 1
+                                                    },
+                                                    "op": "∧",
+                                                    "right": {
+                                                        "left": "r1",
+                                                        "op": "=",
+                                                        "right": 2
+                                                    }
+                                                },
+                                                "op": "∧",
+                                                "right": {
+                                                    "left": "g1",
+                                                    "op": "=",
+                                                    "right": 0
+                                                }
+                                            },
+                                            "op": "ite",
+                                            "then": 1
+                                        }
+                                    },
+                                    "op": "+",
+                                    "right": {
+                                        "left": {
+                                            "else": 0.0,
+                                            "if": {
+                                                "left": {
+                                                    "left": {
+                                                        "left": "phase",
+                                                        "op": "=",
+                                                        "right": 1
+                                                    },
+                                                    "op": "∧",
+                                                    "right": {
+                                                        "left": "r5",
+                                                        "op": "=",
+                                                        "right": 6
+                                                    }
+                                                },
+                                                "op": "∧",
+                                                "right": {
+                                                    "left": "g5",
+                                                    "op": "=",
+                                                    "right": 0
+                                                }
+                                            },
+                                            "op": "ite",
+                                            "then": 1
+                                        },
+                                        "op": "+",
+                                        "right": {
+                                            "else": 0.0,
+                                            "if": {
+                                                "left": {
+                                                    "left": {
+                                                        "left": "phase",
+                                                        "op": "=",
+                                                        "right": 1
+                                                    },
+                                                    "op": "∧",
+                                                    "right": {
+                                                        "left": "r3",
+                                                        "op": "=",
+                                                        "right": 4
+                                                    }
+                                                },
+                                                "op": "∧",
+                                                "right": {
+                                                    "left": "g3",
+                                                    "op": "=",
+                                                    "right": 0
+                                                }
+                                            },
+                                            "op": "ite",
+                                            "then": 1
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ]
+                }
+            ],
+            "name": "slot",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "choose",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "g1 <- (min((g1 + 1), TCUT))",
+                                    "ref": "g1",
+                                    "value": {
+                                        "left": {
+                                            "left": "g1",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": "TCUT"
+                                    }
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(r1 > 0)",
+                        "exp": {
+                            "left": "r1",
+                            "op": ">",
+                            "right": 0
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r1 = 0) & left2)",
+                        "exp": {
+                            "left": {
+                                "left": "r1",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "args": [],
+                                "function": "left2",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r1 <- 2",
+                                    "ref": "r1",
+                                    "value": 2
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "PGEN",
+                                "exp": "PGEN"
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - PGEN)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "PGEN"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r1 = 0) & !(left2))",
+                        "exp": {
+                            "left": {
+                                "left": "r1",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "exp": {
+                                    "args": [],
+                                    "function": "left2",
+                                    "op": "call"
+                                },
+                                "op": "¬"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(r1 = 0)",
+                        "exp": {
+                            "left": "r1",
+                            "op": "=",
+                            "right": 0
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r1 <- to1",
+                                    "ref": "r1",
+                                    "value": {
+                                        "args": [],
+                                        "function": "to1",
+                                        "op": "call"
+                                    }
+                                },
+                                {
+                                    "comment": "g1 <- age1",
+                                    "ref": "g1",
+                                    "value": {
+                                        "args": [],
+                                        "function": "age1",
+                                        "op": "call"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(PSWAP ^ swaps1)",
+                                "exp": {
+                                    "left": "PSWAP",
+                                    "op": "pow",
+                                    "right": {
+                                        "args": [],
+                                        "function": "swaps1",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r1 <- 0",
+                                    "ref": "r1",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "g1 <- 0",
+                                    "ref": "g1",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (PSWAP ^ swaps1))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": "PSWAP",
+                                        "op": "pow",
+                                        "right": {
+                                            "args": [],
+                                            "function": "swaps1",
+                                            "op": "call"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r1 > 0) & ((age1 < TCUT) | (to1 = 8)))",
+                        "exp": {
+                            "left": {
+                                "left": "r1",
+                                "op": ">",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "left": {
+                                        "args": [],
+                                        "function": "age1",
+                                        "op": "call"
+                                    },
+                                    "op": "<",
+                                    "right": "TCUT"
+                                },
+                                "op": "∨",
+                                "right": {
+                                    "left": {
+                                        "args": [],
+                                        "function": "to1",
+                                        "op": "call"
+                                    },
+                                    "op": "=",
+                                    "right": 8
+                                }
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r1 <- 0",
+                                    "ref": "r1",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "g1 <- 0",
+                                    "ref": "g1",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r1 > 0) & !(((age1 < TCUT) | (to1 = 8))))",
+                        "exp": {
+                            "left": {
+                                "left": "r1",
+                                "op": ">",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "exp": {
+                                    "left": {
+                                        "left": {
+                                            "args": [],
+                                            "function": "age1",
+                                            "op": "call"
+                                        },
+                                        "op": "<",
+                                        "right": "TCUT"
+                                    },
+                                    "op": "∨",
+                                    "right": {
+                                        "left": {
+                                            "args": [],
+                                            "function": "to1",
+                                            "op": "call"
+                                        },
+                                        "op": "=",
+                                        "right": 8
+                                    }
+                                },
+                                "op": "¬"
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "node1",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "choose",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "d2 <- true",
+                                    "ref": "d2",
+                                    "value": true
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(left2 & (r2 > 0))",
+                        "exp": {
+                            "left": {
+                                "args": [],
+                                "function": "left2",
+                                "op": "call"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r2",
+                                "op": ">",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "choose",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((left2 & (r2 > 0)) & WAIT)",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "args": [],
+                                    "function": "left2",
+                                    "op": "call"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r2",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": "WAIT"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "choose",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "!((left2 & (r2 > 0)))",
+                        "exp": {
+                            "exp": {
+                                "left": {
+                                    "args": [],
+                                    "function": "left2",
+                                    "op": "call"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r2",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "¬"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "g2 <- (min((g2 + 1), TCUT))",
+                                    "ref": "g2",
+                                    "value": {
+                                        "left": {
+                                            "left": "g2",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": "TCUT"
+                                    }
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(r2 > 0)",
+                        "exp": {
+                            "left": "r2",
+                            "op": ">",
+                            "right": 0
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r2 = 0) & left3)",
+                        "exp": {
+                            "left": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "args": [],
+                                "function": "left3",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r2 <- 3",
+                                    "ref": "r2",
+                                    "value": 3
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "PGEN",
+                                "exp": "PGEN"
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - PGEN)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "PGEN"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r2 = 0) & !(left3))",
+                        "exp": {
+                            "left": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "exp": {
+                                    "args": [],
+                                    "function": "left3",
+                                    "op": "call"
+                                },
+                                "op": "¬"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "d2 <- false",
+                                    "ref": "d2",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "r2 <- 0",
+                                    "ref": "r2",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "g2 <- 0",
+                                    "ref": "g2",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "d2",
+                        "exp": "d2"
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(!(d2) & (r2 = 0))",
+                        "exp": {
+                            "left": {
+                                "exp": "d2",
+                                "op": "¬"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r2 <- to2",
+                                    "ref": "r2",
+                                    "value": {
+                                        "args": [],
+                                        "function": "to2",
+                                        "op": "call"
+                                    }
+                                },
+                                {
+                                    "comment": "g2 <- age2",
+                                    "ref": "g2",
+                                    "value": {
+                                        "args": [],
+                                        "function": "age2",
+                                        "op": "call"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(PSWAP ^ swaps2)",
+                                "exp": {
+                                    "left": "PSWAP",
+                                    "op": "pow",
+                                    "right": {
+                                        "args": [],
+                                        "function": "swaps2",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r2 <- 0",
+                                    "ref": "r2",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "g2 <- 0",
+                                    "ref": "g2",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (PSWAP ^ swaps2))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": "PSWAP",
+                                        "op": "pow",
+                                        "right": {
+                                            "args": [],
+                                            "function": "swaps2",
+                                            "op": "call"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(d2) & (r2 > 0)) & (age2 < TCUT))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "exp": "d2",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r2",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "args": [],
+                                    "function": "age2",
+                                    "op": "call"
+                                },
+                                "op": "<",
+                                "right": "TCUT"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r2 <- 0",
+                                    "ref": "r2",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "g2 <- 0",
+                                    "ref": "g2",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(d2) & (r2 > 0)) & !((age2 < TCUT)))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "exp": "d2",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r2",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "exp": {
+                                    "left": {
+                                        "args": [],
+                                        "function": "age2",
+                                        "op": "call"
+                                    },
+                                    "op": "<",
+                                    "right": "TCUT"
+                                },
+                                "op": "¬"
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "node2",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "choose",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "d3 <- true",
+                                    "ref": "d3",
+                                    "value": true
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(left3 & (r3 > 0))",
+                        "exp": {
+                            "left": {
+                                "args": [],
+                                "function": "left3",
+                                "op": "call"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r3",
+                                "op": ">",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "choose",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((left3 & (r3 > 0)) & WAIT)",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "args": [],
+                                    "function": "left3",
+                                    "op": "call"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r3",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": "WAIT"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "choose",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "!((left3 & (r3 > 0)))",
+                        "exp": {
+                            "exp": {
+                                "left": {
+                                    "args": [],
+                                    "function": "left3",
+                                    "op": "call"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r3",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "¬"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "g3 <- (min((g3 + 1), TCUT))",
+                                    "ref": "g3",
+                                    "value": {
+                                        "left": {
+                                            "left": "g3",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": "TCUT"
+                                    }
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(r3 > 0)",
+                        "exp": {
+                            "left": "r3",
+                            "op": ">",
+                            "right": 0
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r3 = 0) & left4)",
+                        "exp": {
+                            "left": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "args": [],
+                                "function": "left4",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r3 <- 4",
+                                    "ref": "r3",
+                                    "value": 4
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "PGEN",
+                                "exp": "PGEN"
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - PGEN)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "PGEN"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r3 = 0) & !(left4))",
+                        "exp": {
+                            "left": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "exp": {
+                                    "args": [],
+                                    "function": "left4",
+                                    "op": "call"
+                                },
+                                "op": "¬"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "d3 <- false",
+                                    "ref": "d3",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "r3 <- 0",
+                                    "ref": "r3",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "g3 <- 0",
+                                    "ref": "g3",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "d3",
+                        "exp": "d3"
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(!(d3) & (r3 = 0))",
+                        "exp": {
+                            "left": {
+                                "exp": "d3",
+                                "op": "¬"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r3 <- to3",
+                                    "ref": "r3",
+                                    "value": {
+                                        "args": [],
+                                        "function": "to3",
+                                        "op": "call"
+                                    }
+                                },
+                                {
+                                    "comment": "g3 <- age3",
+                                    "ref": "g3",
+                                    "value": {
+                                        "args": [],
+                                        "function": "age3",
+                                        "op": "call"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(PSWAP ^ swaps3)",
+                                "exp": {
+                                    "left": "PSWAP",
+                                    "op": "pow",
+                                    "right": {
+                                        "args": [],
+                                        "function": "swaps3",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r3 <- 0",
+                                    "ref": "r3",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "g3 <- 0",
+                                    "ref": "g3",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (PSWAP ^ swaps3))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": "PSWAP",
+                                        "op": "pow",
+                                        "right": {
+                                            "args": [],
+                                            "function": "swaps3",
+                                            "op": "call"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(d3) & (r3 > 0)) & (age3 < TCUT))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "exp": "d3",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r3",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "args": [],
+                                    "function": "age3",
+                                    "op": "call"
+                                },
+                                "op": "<",
+                                "right": "TCUT"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r3 <- 0",
+                                    "ref": "r3",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "g3 <- 0",
+                                    "ref": "g3",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(d3) & (r3 > 0)) & !((age3 < TCUT)))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "exp": "d3",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r3",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "exp": {
+                                    "left": {
+                                        "args": [],
+                                        "function": "age3",
+                                        "op": "call"
+                                    },
+                                    "op": "<",
+                                    "right": "TCUT"
+                                },
+                                "op": "¬"
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "node3",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "choose",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "d4 <- true",
+                                    "ref": "d4",
+                                    "value": true
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(left4 & (r4 > 0))",
+                        "exp": {
+                            "left": {
+                                "args": [],
+                                "function": "left4",
+                                "op": "call"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r4",
+                                "op": ">",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "choose",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((left4 & (r4 > 0)) & WAIT)",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "args": [],
+                                    "function": "left4",
+                                    "op": "call"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r4",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": "WAIT"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "choose",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "!((left4 & (r4 > 0)))",
+                        "exp": {
+                            "exp": {
+                                "left": {
+                                    "args": [],
+                                    "function": "left4",
+                                    "op": "call"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r4",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "¬"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "g4 <- (min((g4 + 1), TCUT))",
+                                    "ref": "g4",
+                                    "value": {
+                                        "left": {
+                                            "left": "g4",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": "TCUT"
+                                    }
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(r4 > 0)",
+                        "exp": {
+                            "left": "r4",
+                            "op": ">",
+                            "right": 0
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r4 = 0) & left5)",
+                        "exp": {
+                            "left": {
+                                "left": "r4",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "args": [],
+                                "function": "left5",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r4 <- 5",
+                                    "ref": "r4",
+                                    "value": 5
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "PGEN",
+                                "exp": "PGEN"
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - PGEN)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "PGEN"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r4 = 0) & !(left5))",
+                        "exp": {
+                            "left": {
+                                "left": "r4",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "exp": {
+                                    "args": [],
+                                    "function": "left5",
+                                    "op": "call"
+                                },
+                                "op": "¬"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "d4 <- false",
+                                    "ref": "d4",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "r4 <- 0",
+                                    "ref": "r4",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "g4 <- 0",
+                                    "ref": "g4",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "d4",
+                        "exp": "d4"
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(!(d4) & (r4 = 0))",
+                        "exp": {
+                            "left": {
+                                "exp": "d4",
+                                "op": "¬"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r4",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r4 <- to4",
+                                    "ref": "r4",
+                                    "value": {
+                                        "args": [],
+                                        "function": "to4",
+                                        "op": "call"
+                                    }
+                                },
+                                {
+                                    "comment": "g4 <- age4",
+                                    "ref": "g4",
+                                    "value": {
+                                        "args": [],
+                                        "function": "age4",
+                                        "op": "call"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(PSWAP ^ swaps4)",
+                                "exp": {
+                                    "left": "PSWAP",
+                                    "op": "pow",
+                                    "right": {
+                                        "args": [],
+                                        "function": "swaps4",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r4 <- 0",
+                                    "ref": "r4",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "g4 <- 0",
+                                    "ref": "g4",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (PSWAP ^ swaps4))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": "PSWAP",
+                                        "op": "pow",
+                                        "right": {
+                                            "args": [],
+                                            "function": "swaps4",
+                                            "op": "call"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(d4) & (r4 > 0)) & (age4 < TCUT))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "exp": "d4",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r4",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "args": [],
+                                    "function": "age4",
+                                    "op": "call"
+                                },
+                                "op": "<",
+                                "right": "TCUT"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r4 <- 0",
+                                    "ref": "r4",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "g4 <- 0",
+                                    "ref": "g4",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(d4) & (r4 > 0)) & !((age4 < TCUT)))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "exp": "d4",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r4",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "exp": {
+                                    "left": {
+                                        "args": [],
+                                        "function": "age4",
+                                        "op": "call"
+                                    },
+                                    "op": "<",
+                                    "right": "TCUT"
+                                },
+                                "op": "¬"
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "node4",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "choose",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "d5 <- true",
+                                    "ref": "d5",
+                                    "value": true
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(left5 & (r5 > 0))",
+                        "exp": {
+                            "left": {
+                                "args": [],
+                                "function": "left5",
+                                "op": "call"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r5",
+                                "op": ">",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "choose",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((left5 & (r5 > 0)) & WAIT)",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "args": [],
+                                    "function": "left5",
+                                    "op": "call"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r5",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": "WAIT"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "choose",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "!((left5 & (r5 > 0)))",
+                        "exp": {
+                            "exp": {
+                                "left": {
+                                    "args": [],
+                                    "function": "left5",
+                                    "op": "call"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r5",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "¬"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "g5 <- (min((g5 + 1), TCUT))",
+                                    "ref": "g5",
+                                    "value": {
+                                        "left": {
+                                            "left": "g5",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": "TCUT"
+                                    }
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(r5 > 0)",
+                        "exp": {
+                            "left": "r5",
+                            "op": ">",
+                            "right": 0
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r5 = 0) & left6)",
+                        "exp": {
+                            "left": {
+                                "left": "r5",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "args": [],
+                                "function": "left6",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r5 <- 6",
+                                    "ref": "r5",
+                                    "value": 6
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "PGEN",
+                                "exp": "PGEN"
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - PGEN)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "PGEN"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r5 = 0) & !(left6))",
+                        "exp": {
+                            "left": {
+                                "left": "r5",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "exp": {
+                                    "args": [],
+                                    "function": "left6",
+                                    "op": "call"
+                                },
+                                "op": "¬"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "d5 <- false",
+                                    "ref": "d5",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "r5 <- 0",
+                                    "ref": "r5",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "g5 <- 0",
+                                    "ref": "g5",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "d5",
+                        "exp": "d5"
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(!(d5) & (r5 = 0))",
+                        "exp": {
+                            "left": {
+                                "exp": "d5",
+                                "op": "¬"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r5",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r5 <- to5",
+                                    "ref": "r5",
+                                    "value": {
+                                        "args": [],
+                                        "function": "to5",
+                                        "op": "call"
+                                    }
+                                },
+                                {
+                                    "comment": "g5 <- age5",
+                                    "ref": "g5",
+                                    "value": {
+                                        "args": [],
+                                        "function": "age5",
+                                        "op": "call"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(PSWAP ^ swaps5)",
+                                "exp": {
+                                    "left": "PSWAP",
+                                    "op": "pow",
+                                    "right": {
+                                        "args": [],
+                                        "function": "swaps5",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r5 <- 0",
+                                    "ref": "r5",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "g5 <- 0",
+                                    "ref": "g5",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (PSWAP ^ swaps5))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": "PSWAP",
+                                        "op": "pow",
+                                        "right": {
+                                            "args": [],
+                                            "function": "swaps5",
+                                            "op": "call"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(d5) & (r5 > 0)) & (age5 < TCUT))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "exp": "d5",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r5",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "args": [],
+                                    "function": "age5",
+                                    "op": "call"
+                                },
+                                "op": "<",
+                                "right": "TCUT"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r5 <- 0",
+                                    "ref": "r5",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "g5 <- 0",
+                                    "ref": "g5",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(d5) & (r5 > 0)) & !((age5 < TCUT)))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "exp": "d5",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r5",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "exp": {
+                                    "left": {
+                                        "args": [],
+                                        "function": "age5",
+                                        "op": "call"
+                                    },
+                                    "op": "<",
+                                    "right": "TCUT"
+                                },
+                                "op": "¬"
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "node5",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "choose",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "d6 <- true",
+                                    "ref": "d6",
+                                    "value": true
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(left6 & (r6 > 0))",
+                        "exp": {
+                            "left": {
+                                "args": [],
+                                "function": "left6",
+                                "op": "call"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r6",
+                                "op": ">",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "choose",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((left6 & (r6 > 0)) & WAIT)",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "args": [],
+                                    "function": "left6",
+                                    "op": "call"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r6",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": "WAIT"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "choose",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "!((left6 & (r6 > 0)))",
+                        "exp": {
+                            "exp": {
+                                "left": {
+                                    "args": [],
+                                    "function": "left6",
+                                    "op": "call"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r6",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "¬"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "g6 <- (min((g6 + 1), TCUT))",
+                                    "ref": "g6",
+                                    "value": {
+                                        "left": {
+                                            "left": "g6",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": "TCUT"
+                                    }
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(r6 > 0)",
+                        "exp": {
+                            "left": "r6",
+                            "op": ">",
+                            "right": 0
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r6 = 0) & left7)",
+                        "exp": {
+                            "left": {
+                                "left": "r6",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "args": [],
+                                "function": "left7",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r6 <- 7",
+                                    "ref": "r6",
+                                    "value": 7
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "PGEN",
+                                "exp": "PGEN"
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - PGEN)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "PGEN"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r6 = 0) & !(left7))",
+                        "exp": {
+                            "left": {
+                                "left": "r6",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "exp": {
+                                    "args": [],
+                                    "function": "left7",
+                                    "op": "call"
+                                },
+                                "op": "¬"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "d6 <- false",
+                                    "ref": "d6",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "r6 <- 0",
+                                    "ref": "r6",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "g6 <- 0",
+                                    "ref": "g6",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "d6",
+                        "exp": "d6"
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(!(d6) & (r6 = 0))",
+                        "exp": {
+                            "left": {
+                                "exp": "d6",
+                                "op": "¬"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r6",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r6 <- to6",
+                                    "ref": "r6",
+                                    "value": {
+                                        "args": [],
+                                        "function": "to6",
+                                        "op": "call"
+                                    }
+                                },
+                                {
+                                    "comment": "g6 <- age6",
+                                    "ref": "g6",
+                                    "value": {
+                                        "args": [],
+                                        "function": "age6",
+                                        "op": "call"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(PSWAP ^ swaps6)",
+                                "exp": {
+                                    "left": "PSWAP",
+                                    "op": "pow",
+                                    "right": {
+                                        "args": [],
+                                        "function": "swaps6",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r6 <- 0",
+                                    "ref": "r6",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "g6 <- 0",
+                                    "ref": "g6",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (PSWAP ^ swaps6))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": "PSWAP",
+                                        "op": "pow",
+                                        "right": {
+                                            "args": [],
+                                            "function": "swaps6",
+                                            "op": "call"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(d6) & (r6 > 0)) & (age6 < TCUT))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "exp": "d6",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r6",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "args": [],
+                                    "function": "age6",
+                                    "op": "call"
+                                },
+                                "op": "<",
+                                "right": "TCUT"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r6 <- 0",
+                                    "ref": "r6",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "g6 <- 0",
+                                    "ref": "g6",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(d6) & (r6 > 0)) & !((age6 < TCUT)))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "exp": "d6",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r6",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "exp": {
+                                    "left": {
+                                        "args": [],
+                                        "function": "age6",
+                                        "op": "call"
+                                    },
+                                    "op": "<",
+                                    "right": "TCUT"
+                                },
+                                "op": "¬"
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "node6",
+            "variables": []
+        },
+        {
+            "edges": [
+                {
+                    "action": "choose",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "d7 <- true",
+                                    "ref": "d7",
+                                    "value": true
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(left7 & (r7 > 0))",
+                        "exp": {
+                            "left": {
+                                "args": [],
+                                "function": "left7",
+                                "op": "call"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r7",
+                                "op": ">",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "choose",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((left7 & (r7 > 0)) & WAIT)",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "args": [],
+                                    "function": "left7",
+                                    "op": "call"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r7",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": "WAIT"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "choose",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "!((left7 & (r7 > 0)))",
+                        "exp": {
+                            "exp": {
+                                "left": {
+                                    "args": [],
+                                    "function": "left7",
+                                    "op": "call"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r7",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "¬"
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "g7 <- (min((g7 + 1), TCUT))",
+                                    "ref": "g7",
+                                    "value": {
+                                        "left": {
+                                            "left": "g7",
+                                            "op": "+",
+                                            "right": 1
+                                        },
+                                        "op": "min",
+                                        "right": "TCUT"
+                                    }
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(r7 > 0)",
+                        "exp": {
+                            "left": "r7",
+                            "op": ">",
+                            "right": 0
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r7 = 0) & left8)",
+                        "exp": {
+                            "left": {
+                                "left": "r7",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "args": [],
+                                "function": "left8",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "generate",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r7 <- 8",
+                                    "ref": "r7",
+                                    "value": 8
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "PGEN",
+                                "exp": "PGEN"
+                            }
+                        },
+                        {
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - PGEN)",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": "PGEN"
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((r7 = 0) & !(left8))",
+                        "exp": {
+                            "left": {
+                                "left": "r7",
+                                "op": "=",
+                                "right": 0
+                            },
+                            "op": "∧",
+                            "right": {
+                                "exp": {
+                                    "args": [],
+                                    "function": "left8",
+                                    "op": "call"
+                                },
+                                "op": "¬"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "d7 <- false",
+                                    "ref": "d7",
+                                    "value": false
+                                },
+                                {
+                                    "comment": "r7 <- 0",
+                                    "ref": "r7",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "g7 <- 0",
+                                    "ref": "g7",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "d7",
+                        "exp": "d7"
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "(!(d7) & (r7 = 0))",
+                        "exp": {
+                            "left": {
+                                "exp": "d7",
+                                "op": "¬"
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "r7",
+                                "op": "=",
+                                "right": 0
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r7 <- to7",
+                                    "ref": "r7",
+                                    "value": {
+                                        "args": [],
+                                        "function": "to7",
+                                        "op": "call"
+                                    }
+                                },
+                                {
+                                    "comment": "g7 <- age7",
+                                    "ref": "g7",
+                                    "value": {
+                                        "args": [],
+                                        "function": "age7",
+                                        "op": "call"
+                                    }
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(PSWAP ^ swaps7)",
+                                "exp": {
+                                    "left": "PSWAP",
+                                    "op": "pow",
+                                    "right": {
+                                        "args": [],
+                                        "function": "swaps7",
+                                        "op": "call"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r7 <- 0",
+                                    "ref": "r7",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "g7 <- 0",
+                                    "ref": "g7",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l",
+                            "probability": {
+                                "comment": "(1 - (PSWAP ^ swaps7))",
+                                "exp": {
+                                    "left": 1,
+                                    "op": "-",
+                                    "right": {
+                                        "left": "PSWAP",
+                                        "op": "pow",
+                                        "right": {
+                                            "args": [],
+                                            "function": "swaps7",
+                                            "op": "call"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(d7) & (r7 > 0)) & (age7 < TCUT))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "exp": "d7",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r7",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": {
+                                    "args": [],
+                                    "function": "age7",
+                                    "op": "call"
+                                },
+                                "op": "<",
+                                "right": "TCUT"
+                            }
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "swap",
+                    "destinations": [
+                        {
+                            "assignments": [
+                                {
+                                    "comment": "r7 <- 0",
+                                    "ref": "r7",
+                                    "value": 0
+                                },
+                                {
+                                    "comment": "g7 <- 0",
+                                    "ref": "g7",
+                                    "value": 0
+                                }
+                            ],
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((!(d7) & (r7 > 0)) & !((age7 < TCUT)))",
+                        "exp": {
+                            "left": {
+                                "left": {
+                                    "exp": "d7",
+                                    "op": "¬"
+                                },
+                                "op": "∧",
+                                "right": {
+                                    "left": "r7",
+                                    "op": ">",
+                                    "right": 0
+                                }
+                            },
+                            "op": "∧",
+                            "right": {
+                                "exp": {
+                                    "left": {
+                                        "args": [],
+                                        "function": "age7",
+                                        "op": "call"
+                                    },
+                                    "op": "<",
+                                    "right": "TCUT"
+                                },
+                                "op": "¬"
+                            }
+                        }
+                    },
+                    "location": "l"
+                }
+            ],
+            "initial-locations": [
+                "l"
+            ],
+            "locations": [
+                {
+                    "name": "l"
+                }
+            ],
+            "name": "node7",
+            "variables": []
+        }
+    ],
+    "constants": [
+        {
+            "name": "TCUT",
+            "type": "int"
+        },
+        {
+            "name": "PGEN",
+            "type": "real"
+        },
+        {
+            "name": "PSWAP",
+            "type": "real"
+        },
+        {
+            "name": "WAIT",
+            "type": "bool"
+        },
+        {
+            "name": "DEADLINE",
+            "type": "int"
+        }
+    ],
+    "features": [
+        "derived-operators",
+        "functions",
+        "state-exit-rewards"
+    ],
+    "functions": [
+        {
+            "body": {
+                "left": "r1",
+                "op": "=",
+                "right": 8
+            },
+            "name": "delivered",
+            "parameters": [],
+            "type": "bool"
+        },
+        {
+            "body": {
+                "else": {
+                    "else": {
+                        "else": {
+                            "else": {
+                                "else": {
+                                    "else": "g1",
+                                    "if": {
+                                        "left": {
+                                            "left": "r1",
+                                            "op": "=",
+                                            "right": 7
+                                        },
+                                        "op": "∧",
+                                        "right": "d7"
+                                    },
+                                    "op": "ite",
+                                    "then": {
+                                        "left": "g1",
+                                        "op": "max",
+                                        "right": {
+                                            "args": [],
+                                            "function": "age7",
+                                            "op": "call"
+                                        }
+                                    }
+                                },
+                                "if": {
+                                    "left": {
+                                        "left": "r1",
+                                        "op": "=",
+                                        "right": 6
+                                    },
+                                    "op": "∧",
+                                    "right": "d6"
+                                },
+                                "op": "ite",
+                                "then": {
+                                    "left": "g1",
+                                    "op": "max",
+                                    "right": {
+                                        "args": [],
+                                        "function": "age6",
+                                        "op": "call"
+                                    }
+                                }
+                            },
+                            "if": {
+                                "left": {
+                                    "left": "r1",
+                                    "op": "=",
+                                    "right": 5
+                                },
+                                "op": "∧",
+                                "right": "d5"
+                            },
+                            "op": "ite",
+                            "then": {
+                                "left": "g1",
+                                "op": "max",
+                                "right": {
+                                    "args": [],
+                                    "function": "age5",
+                                    "op": "call"
+                                }
+                            }
+                        },
+                        "if": {
+                            "left": {
+                                "left": "r1",
+                                "op": "=",
+                                "right": 4
+                            },
+                            "op": "∧",
+                            "right": "d4"
+                        },
+                        "op": "ite",
+                        "then": {
+                            "left": "g1",
+                            "op": "max",
+                            "right": {
+                                "args": [],
+                                "function": "age4",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "if": {
+                        "left": {
+                            "left": "r1",
+                            "op": "=",
+                            "right": 3
+                        },
+                        "op": "∧",
+                        "right": "d3"
+                    },
+                    "op": "ite",
+                    "then": {
+                        "left": "g1",
+                        "op": "max",
+                        "right": {
+                            "args": [],
+                            "function": "age3",
+                            "op": "call"
+                        }
+                    }
+                },
+                "if": {
+                    "left": {
+                        "left": "r1",
+                        "op": "=",
+                        "right": 2
+                    },
+                    "op": "∧",
+                    "right": "d2"
+                },
+                "op": "ite",
+                "then": {
+                    "left": "g1",
+                    "op": "max",
+                    "right": {
+                        "args": [],
+                        "function": "age2",
+                        "op": "call"
+                    }
+                }
+            },
+            "name": "age1",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "else": {
+                    "else": {
+                        "else": {
+                            "else": {
+                                "else": "g2",
+                                "if": {
+                                    "left": {
+                                        "left": "r2",
+                                        "op": "=",
+                                        "right": 7
+                                    },
+                                    "op": "∧",
+                                    "right": "d7"
+                                },
+                                "op": "ite",
+                                "then": {
+                                    "left": "g2",
+                                    "op": "max",
+                                    "right": {
+                                        "args": [],
+                                        "function": "age7",
+                                        "op": "call"
+                                    }
+                                }
+                            },
+                            "if": {
+                                "left": {
+                                    "left": "r2",
+                                    "op": "=",
+                                    "right": 6
+                                },
+                                "op": "∧",
+                                "right": "d6"
+                            },
+                            "op": "ite",
+                            "then": {
+                                "left": "g2",
+                                "op": "max",
+                                "right": {
+                                    "args": [],
+                                    "function": "age6",
+                                    "op": "call"
+                                }
+                            }
+                        },
+                        "if": {
+                            "left": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 5
+                            },
+                            "op": "∧",
+                            "right": "d5"
+                        },
+                        "op": "ite",
+                        "then": {
+                            "left": "g2",
+                            "op": "max",
+                            "right": {
+                                "args": [],
+                                "function": "age5",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "if": {
+                        "left": {
+                            "left": "r2",
+                            "op": "=",
+                            "right": 4
+                        },
+                        "op": "∧",
+                        "right": "d4"
+                    },
+                    "op": "ite",
+                    "then": {
+                        "left": "g2",
+                        "op": "max",
+                        "right": {
+                            "args": [],
+                            "function": "age4",
+                            "op": "call"
+                        }
+                    }
+                },
+                "if": {
+                    "left": {
+                        "left": "r2",
+                        "op": "=",
+                        "right": 3
+                    },
+                    "op": "∧",
+                    "right": "d3"
+                },
+                "op": "ite",
+                "then": {
+                    "left": "g2",
+                    "op": "max",
+                    "right": {
+                        "args": [],
+                        "function": "age3",
+                        "op": "call"
+                    }
+                }
+            },
+            "name": "age2",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "else": {
+                    "else": {
+                        "else": {
+                            "else": {
+                                "else": {
+                                    "else": "r1",
+                                    "if": {
+                                        "left": {
+                                            "left": "r1",
+                                            "op": "=",
+                                            "right": 7
+                                        },
+                                        "op": "∧",
+                                        "right": "d7"
+                                    },
+                                    "op": "ite",
+                                    "then": {
+                                        "args": [],
+                                        "function": "to7",
+                                        "op": "call"
+                                    }
+                                },
+                                "if": {
+                                    "left": {
+                                        "left": "r1",
+                                        "op": "=",
+                                        "right": 6
+                                    },
+                                    "op": "∧",
+                                    "right": "d6"
+                                },
+                                "op": "ite",
+                                "then": {
+                                    "args": [],
+                                    "function": "to6",
+                                    "op": "call"
+                                }
+                            },
+                            "if": {
+                                "left": {
+                                    "left": "r1",
+                                    "op": "=",
+                                    "right": 5
+                                },
+                                "op": "∧",
+                                "right": "d5"
+                            },
+                            "op": "ite",
+                            "then": {
+                                "args": [],
+                                "function": "to5",
+                                "op": "call"
+                            }
+                        },
+                        "if": {
+                            "left": {
+                                "left": "r1",
+                                "op": "=",
+                                "right": 4
+                            },
+                            "op": "∧",
+                            "right": "d4"
+                        },
+                        "op": "ite",
+                        "then": {
+                            "args": [],
+                            "function": "to4",
+                            "op": "call"
+                        }
+                    },
+                    "if": {
+                        "left": {
+                            "left": "r1",
+                            "op": "=",
+                            "right": 3
+                        },
+                        "op": "∧",
+                        "right": "d3"
+                    },
+                    "op": "ite",
+                    "then": {
+                        "args": [],
+                        "function": "to3",
+                        "op": "call"
+                    }
+                },
+                "if": {
+                    "left": {
+                        "left": "r1",
+                        "op": "=",
+                        "right": 2
+                    },
+                    "op": "∧",
+                    "right": "d2"
+                },
+                "op": "ite",
+                "then": {
+                    "args": [],
+                    "function": "to2",
+                    "op": "call"
+                }
+            },
+            "name": "to1",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "else": {
+                    "else": {
+                        "else": {
+                            "else": {
+                                "else": "r2",
+                                "if": {
+                                    "left": {
+                                        "left": "r2",
+                                        "op": "=",
+                                        "right": 7
+                                    },
+                                    "op": "∧",
+                                    "right": "d7"
+                                },
+                                "op": "ite",
+                                "then": {
+                                    "args": [],
+                                    "function": "to7",
+                                    "op": "call"
+                                }
+                            },
+                            "if": {
+                                "left": {
+                                    "left": "r2",
+                                    "op": "=",
+                                    "right": 6
+                                },
+                                "op": "∧",
+                                "right": "d6"
+                            },
+                            "op": "ite",
+                            "then": {
+                                "args": [],
+                                "function": "to6",
+                                "op": "call"
+                            }
+                        },
+                        "if": {
+                            "left": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 5
+                            },
+                            "op": "∧",
+                            "right": "d5"
+                        },
+                        "op": "ite",
+                        "then": {
+                            "args": [],
+                            "function": "to5",
+                            "op": "call"
+                        }
+                    },
+                    "if": {
+                        "left": {
+                            "left": "r2",
+                            "op": "=",
+                            "right": 4
+                        },
+                        "op": "∧",
+                        "right": "d4"
+                    },
+                    "op": "ite",
+                    "then": {
+                        "args": [],
+                        "function": "to4",
+                        "op": "call"
+                    }
+                },
+                "if": {
+                    "left": {
+                        "left": "r2",
+                        "op": "=",
+                        "right": 3
+                    },
+                    "op": "∧",
+                    "right": "d3"
+                },
+                "op": "ite",
+                "then": {
+                    "args": [],
+                    "function": "to3",
+                    "op": "call"
+                }
+            },
+            "name": "to2",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "else": {
+                    "else": {
+                        "else": {
+                            "else": 0,
+                            "if": {
+                                "left": {
+                                    "left": "r3",
+                                    "op": "=",
+                                    "right": 7
+                                },
+                                "op": "∧",
+                                "right": "d7"
+                            },
+                            "op": "ite",
+                            "then": {
+                                "left": 1,
+                                "op": "+",
+                                "right": {
+                                    "args": [],
+                                    "function": "swaps7",
+                                    "op": "call"
+                                }
+                            }
+                        },
+                        "if": {
+                            "left": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 6
+                            },
+                            "op": "∧",
+                            "right": "d6"
+                        },
+                        "op": "ite",
+                        "then": {
+                            "left": 1,
+                            "op": "+",
+                            "right": {
+                                "args": [],
+                                "function": "swaps6",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "if": {
+                        "left": {
+                            "left": "r3",
+                            "op": "=",
+                            "right": 5
+                        },
+                        "op": "∧",
+                        "right": "d5"
+                    },
+                    "op": "ite",
+                    "then": {
+                        "left": 1,
+                        "op": "+",
+                        "right": {
+                            "args": [],
+                            "function": "swaps5",
+                            "op": "call"
+                        }
+                    }
+                },
+                "if": {
+                    "left": {
+                        "left": "r3",
+                        "op": "=",
+                        "right": 4
+                    },
+                    "op": "∧",
+                    "right": "d4"
+                },
+                "op": "ite",
+                "then": {
+                    "left": 1,
+                    "op": "+",
+                    "right": {
+                        "args": [],
+                        "function": "swaps4",
+                        "op": "call"
+                    }
+                }
+            },
+            "name": "swaps3",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "else": {
+                    "else": {
+                        "else": {
+                            "else": "g3",
+                            "if": {
+                                "left": {
+                                    "left": "r3",
+                                    "op": "=",
+                                    "right": 7
+                                },
+                                "op": "∧",
+                                "right": "d7"
+                            },
+                            "op": "ite",
+                            "then": {
+                                "left": "g3",
+                                "op": "max",
+                                "right": {
+                                    "args": [],
+                                    "function": "age7",
+                                    "op": "call"
+                                }
+                            }
+                        },
+                        "if": {
+                            "left": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 6
+                            },
+                            "op": "∧",
+                            "right": "d6"
+                        },
+                        "op": "ite",
+                        "then": {
+                            "left": "g3",
+                            "op": "max",
+                            "right": {
+                                "args": [],
+                                "function": "age6",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "if": {
+                        "left": {
+                            "left": "r3",
+                            "op": "=",
+                            "right": 5
+                        },
+                        "op": "∧",
+                        "right": "d5"
+                    },
+                    "op": "ite",
+                    "then": {
+                        "left": "g3",
+                        "op": "max",
+                        "right": {
+                            "args": [],
+                            "function": "age5",
+                            "op": "call"
+                        }
+                    }
+                },
+                "if": {
+                    "left": {
+                        "left": "r3",
+                        "op": "=",
+                        "right": 4
+                    },
+                    "op": "∧",
+                    "right": "d4"
+                },
+                "op": "ite",
+                "then": {
+                    "left": "g3",
+                    "op": "max",
+                    "right": {
+                        "args": [],
+                        "function": "age4",
+                        "op": "call"
+                    }
+                }
+            },
+            "name": "age3",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "else": {
+                    "else": {
+                        "else": "g4",
+                        "if": {
+                            "left": {
+                                "left": "r4",
+                                "op": "=",
+                                "right": 7
+                            },
+                            "op": "∧",
+                            "right": "d7"
+                        },
+                        "op": "ite",
+                        "then": {
+                            "left": "g4",
+                            "op": "max",
+                            "right": {
+                                "args": [],
+                                "function": "age7",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "if": {
+                        "left": {
+                            "left": "r4",
+                            "op": "=",
+                            "right": 6
+                        },
+                        "op": "∧",
+                        "right": "d6"
+                    },
+                    "op": "ite",
+                    "then": {
+                        "left": "g4",
+                        "op": "max",
+                        "right": {
+                            "args": [],
+                            "function": "age6",
+                            "op": "call"
+                        }
+                    }
+                },
+                "if": {
+                    "left": {
+                        "left": "r4",
+                        "op": "=",
+                        "right": 5
+                    },
+                    "op": "∧",
+                    "right": "d5"
+                },
+                "op": "ite",
+                "then": {
+                    "left": "g4",
+                    "op": "max",
+                    "right": {
+                        "args": [],
+                        "function": "age5",
+                        "op": "call"
+                    }
+                }
+            },
+            "name": "age4",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "else": {
+                    "else": {
+                        "else": "r4",
+                        "if": {
+                            "left": {
+                                "left": "r4",
+                                "op": "=",
+                                "right": 7
+                            },
+                            "op": "∧",
+                            "right": "d7"
+                        },
+                        "op": "ite",
+                        "then": {
+                            "args": [],
+                            "function": "to7",
+                            "op": "call"
+                        }
+                    },
+                    "if": {
+                        "left": {
+                            "left": "r4",
+                            "op": "=",
+                            "right": 6
+                        },
+                        "op": "∧",
+                        "right": "d6"
+                    },
+                    "op": "ite",
+                    "then": {
+                        "args": [],
+                        "function": "to6",
+                        "op": "call"
+                    }
+                },
+                "if": {
+                    "left": {
+                        "left": "r4",
+                        "op": "=",
+                        "right": 5
+                    },
+                    "op": "∧",
+                    "right": "d5"
+                },
+                "op": "ite",
+                "then": {
+                    "args": [],
+                    "function": "to5",
+                    "op": "call"
+                }
+            },
+            "name": "to4",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "else": {
+                    "else": "g5",
+                    "if": {
+                        "left": {
+                            "left": "r5",
+                            "op": "=",
+                            "right": 7
+                        },
+                        "op": "∧",
+                        "right": "d7"
+                    },
+                    "op": "ite",
+                    "then": {
+                        "left": "g5",
+                        "op": "max",
+                        "right": {
+                            "args": [],
+                            "function": "age7",
+                            "op": "call"
+                        }
+                    }
+                },
+                "if": {
+                    "left": {
+                        "left": "r5",
+                        "op": "=",
+                        "right": 6
+                    },
+                    "op": "∧",
+                    "right": "d6"
+                },
+                "op": "ite",
+                "then": {
+                    "left": "g5",
+                    "op": "max",
+                    "right": {
+                        "args": [],
+                        "function": "age6",
+                        "op": "call"
+                    }
+                }
+            },
+            "name": "age5",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "else": {
+                    "else": {
+                        "else": {
+                            "else": {
+                                "else": {
+                                    "else": 0,
+                                    "if": {
+                                        "left": {
+                                            "left": "r1",
+                                            "op": "=",
+                                            "right": 7
+                                        },
+                                        "op": "∧",
+                                        "right": "d7"
+                                    },
+                                    "op": "ite",
+                                    "then": {
+                                        "left": 1,
+                                        "op": "+",
+                                        "right": {
+                                            "args": [],
+                                            "function": "swaps7",
+                                            "op": "call"
+                                        }
+                                    }
+                                },
+                                "if": {
+                                    "left": {
+                                        "left": "r1",
+                                        "op": "=",
+                                        "right": 6
+                                    },
+                                    "op": "∧",
+                                    "right": "d6"
+                                },
+                                "op": "ite",
+                                "then": {
+                                    "left": 1,
+                                    "op": "+",
+                                    "right": {
+                                        "args": [],
+                                        "function": "swaps6",
+                                        "op": "call"
+                                    }
+                                }
+                            },
+                            "if": {
+                                "left": {
+                                    "left": "r1",
+                                    "op": "=",
+                                    "right": 5
+                                },
+                                "op": "∧",
+                                "right": "d5"
+                            },
+                            "op": "ite",
+                            "then": {
+                                "left": 1,
+                                "op": "+",
+                                "right": {
+                                    "args": [],
+                                    "function": "swaps5",
+                                    "op": "call"
+                                }
+                            }
+                        },
+                        "if": {
+                            "left": {
+                                "left": "r1",
+                                "op": "=",
+                                "right": 4
+                            },
+                            "op": "∧",
+                            "right": "d4"
+                        },
+                        "op": "ite",
+                        "then": {
+                            "left": 1,
+                            "op": "+",
+                            "right": {
+                                "args": [],
+                                "function": "swaps4",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "if": {
+                        "left": {
+                            "left": "r1",
+                            "op": "=",
+                            "right": 3
+                        },
+                        "op": "∧",
+                        "right": "d3"
+                    },
+                    "op": "ite",
+                    "then": {
+                        "left": 1,
+                        "op": "+",
+                        "right": {
+                            "args": [],
+                            "function": "swaps3",
+                            "op": "call"
+                        }
+                    }
+                },
+                "if": {
+                    "left": {
+                        "left": "r1",
+                        "op": "=",
+                        "right": 2
+                    },
+                    "op": "∧",
+                    "right": "d2"
+                },
+                "op": "ite",
+                "then": {
+                    "left": 1,
+                    "op": "+",
+                    "right": {
+                        "args": [],
+                        "function": "swaps2",
+                        "op": "call"
+                    }
+                }
+            },
+            "name": "swaps1",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "else": {
+                    "else": "r5",
+                    "if": {
+                        "left": {
+                            "left": "r5",
+                            "op": "=",
+                            "right": 7
+                        },
+                        "op": "∧",
+                        "right": "d7"
+                    },
+                    "op": "ite",
+                    "then": {
+                        "args": [],
+                        "function": "to7",
+                        "op": "call"
+                    }
+                },
+                "if": {
+                    "left": {
+                        "left": "r5",
+                        "op": "=",
+                        "right": 6
+                    },
+                    "op": "∧",
+                    "right": "d6"
+                },
+                "op": "ite",
+                "then": {
+                    "args": [],
+                    "function": "to6",
+                    "op": "call"
+                }
+            },
+            "name": "to5",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "left": "r1",
+                "op": "=",
+                "right": 2
+            },
+            "name": "left2",
+            "parameters": [],
+            "type": "bool"
+        },
+        {
+            "body": {
+                "left": {
+                    "left": {
+                        "left": "r1",
+                        "op": "=",
+                        "right": 4
+                    },
+                    "op": "∨",
+                    "right": {
+                        "left": "r2",
+                        "op": "=",
+                        "right": 4
+                    }
+                },
+                "op": "∨",
+                "right": {
+                    "left": "r3",
+                    "op": "=",
+                    "right": 4
+                }
+            },
+            "name": "left4",
+            "parameters": [],
+            "type": "bool"
+        },
+        {
+            "body": {
+                "else": 0,
+                "if": {
+                    "left": {
+                        "left": "r6",
+                        "op": "=",
+                        "right": 7
+                    },
+                    "op": "∧",
+                    "right": "d7"
+                },
+                "op": "ite",
+                "then": {
+                    "left": 1,
+                    "op": "+",
+                    "right": {
+                        "args": [],
+                        "function": "swaps7",
+                        "op": "call"
+                    }
+                }
+            },
+            "name": "swaps6",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "left": {
+                    "left": {
+                        "left": {
+                            "left": "r5",
+                            "op": "=",
+                            "right": 6
+                        },
+                        "op": "∨",
+                        "right": {
+                            "left": "r2",
+                            "op": "=",
+                            "right": 6
+                        }
+                    },
+                    "op": "∨",
+                    "right": {
+                        "left": "r3",
+                        "op": "=",
+                        "right": 6
+                    }
+                },
+                "op": "∨",
+                "right": {
+                    "left": {
+                        "left": "r4",
+                        "op": "=",
+                        "right": 6
+                    },
+                    "op": "∨",
+                    "right": {
+                        "left": "r1",
+                        "op": "=",
+                        "right": 6
+                    }
+                }
+            },
+            "name": "left6",
+            "parameters": [],
+            "type": "bool"
+        },
+        {
+            "body": {
+                "left": {
+                    "left": {
+                        "left": {
+                            "left": "r6",
+                            "op": "=",
+                            "right": 7
+                        },
+                        "op": "∨",
+                        "right": {
+                            "left": "r2",
+                            "op": "=",
+                            "right": 7
+                        }
+                    },
+                    "op": "∨",
+                    "right": {
+                        "left": {
+                            "left": "r4",
+                            "op": "=",
+                            "right": 7
+                        },
+                        "op": "∨",
+                        "right": {
+                            "left": "r3",
+                            "op": "=",
+                            "right": 7
+                        }
+                    }
+                },
+                "op": "∨",
+                "right": {
+                    "left": {
+                        "left": "r5",
+                        "op": "=",
+                        "right": 7
+                    },
+                    "op": "∨",
+                    "right": {
+                        "left": "r1",
+                        "op": "=",
+                        "right": 7
+                    }
+                }
+            },
+            "name": "left7",
+            "parameters": [],
+            "type": "bool"
+        },
+        {
+            "body": {
+                "else": {
+                    "else": 0,
+                    "if": {
+                        "left": {
+                            "left": "r5",
+                            "op": "=",
+                            "right": 7
+                        },
+                        "op": "∧",
+                        "right": "d7"
+                    },
+                    "op": "ite",
+                    "then": {
+                        "left": 1,
+                        "op": "+",
+                        "right": {
+                            "args": [],
+                            "function": "swaps7",
+                            "op": "call"
+                        }
+                    }
+                },
+                "if": {
+                    "left": {
+                        "left": "r5",
+                        "op": "=",
+                        "right": 6
+                    },
+                    "op": "∧",
+                    "right": "d6"
+                },
+                "op": "ite",
+                "then": {
+                    "left": 1,
+                    "op": "+",
+                    "right": {
+                        "args": [],
+                        "function": "swaps6",
+                        "op": "call"
+                    }
+                }
+            },
+            "name": "swaps5",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "left": {
+                    "left": {
+                        "left": "r4",
+                        "op": "=",
+                        "right": 5
+                    },
+                    "op": "∨",
+                    "right": {
+                        "left": "r2",
+                        "op": "=",
+                        "right": 5
+                    }
+                },
+                "op": "∨",
+                "right": {
+                    "left": {
+                        "left": "r3",
+                        "op": "=",
+                        "right": 5
+                    },
+                    "op": "∨",
+                    "right": {
+                        "left": "r1",
+                        "op": "=",
+                        "right": 5
+                    }
+                }
+            },
+            "name": "left5",
+            "parameters": [],
+            "type": "bool"
+        },
+        {
+            "body": {
+                "left": {
+                    "left": {
+                        "left": {
+                            "left": "r7",
+                            "op": "=",
+                            "right": 8
+                        },
+                        "op": "∨",
+                        "right": {
+                            "left": "r2",
+                            "op": "=",
+                            "right": 8
+                        }
+                    },
+                    "op": "∨",
+                    "right": {
+                        "left": "r4",
+                        "op": "=",
+                        "right": 8
+                    }
+                },
+                "op": "∨",
+                "right": {
+                    "left": {
+                        "left": {
+                            "left": "r6",
+                            "op": "=",
+                            "right": 8
+                        },
+                        "op": "∨",
+                        "right": {
+                            "left": "r1",
+                            "op": "=",
+                            "right": 8
+                        }
+                    },
+                    "op": "∨",
+                    "right": {
+                        "left": {
+                            "left": "r5",
+                            "op": "=",
+                            "right": 8
+                        },
+                        "op": "∨",
+                        "right": {
+                            "left": "r3",
+                            "op": "=",
+                            "right": 8
+                        }
+                    }
+                }
+            },
+            "name": "left8",
+            "parameters": [],
+            "type": "bool"
+        },
+        {
+            "body": {
+                "else": {
+                    "else": {
+                        "else": {
+                            "else": "r3",
+                            "if": {
+                                "left": {
+                                    "left": "r3",
+                                    "op": "=",
+                                    "right": 7
+                                },
+                                "op": "∧",
+                                "right": "d7"
+                            },
+                            "op": "ite",
+                            "then": {
+                                "args": [],
+                                "function": "to7",
+                                "op": "call"
+                            }
+                        },
+                        "if": {
+                            "left": {
+                                "left": "r3",
+                                "op": "=",
+                                "right": 6
+                            },
+                            "op": "∧",
+                            "right": "d6"
+                        },
+                        "op": "ite",
+                        "then": {
+                            "args": [],
+                            "function": "to6",
+                            "op": "call"
+                        }
+                    },
+                    "if": {
+                        "left": {
+                            "left": "r3",
+                            "op": "=",
+                            "right": 5
+                        },
+                        "op": "∧",
+                        "right": "d5"
+                    },
+                    "op": "ite",
+                    "then": {
+                        "args": [],
+                        "function": "to5",
+                        "op": "call"
+                    }
+                },
+                "if": {
+                    "left": {
+                        "left": "r3",
+                        "op": "=",
+                        "right": 4
+                    },
+                    "op": "∧",
+                    "right": "d4"
+                },
+                "op": "ite",
+                "then": {
+                    "args": [],
+                    "function": "to4",
+                    "op": "call"
+                }
+            },
+            "name": "to3",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": "r7",
+            "name": "to7",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "else": {
+                    "else": {
+                        "else": {
+                            "else": {
+                                "else": 0,
+                                "if": {
+                                    "left": {
+                                        "left": "r2",
+                                        "op": "=",
+                                        "right": 7
+                                    },
+                                    "op": "∧",
+                                    "right": "d7"
+                                },
+                                "op": "ite",
+                                "then": {
+                                    "left": 1,
+                                    "op": "+",
+                                    "right": {
+                                        "args": [],
+                                        "function": "swaps7",
+                                        "op": "call"
+                                    }
+                                }
+                            },
+                            "if": {
+                                "left": {
+                                    "left": "r2",
+                                    "op": "=",
+                                    "right": 6
+                                },
+                                "op": "∧",
+                                "right": "d6"
+                            },
+                            "op": "ite",
+                            "then": {
+                                "left": 1,
+                                "op": "+",
+                                "right": {
+                                    "args": [],
+                                    "function": "swaps6",
+                                    "op": "call"
+                                }
+                            }
+                        },
+                        "if": {
+                            "left": {
+                                "left": "r2",
+                                "op": "=",
+                                "right": 5
+                            },
+                            "op": "∧",
+                            "right": "d5"
+                        },
+                        "op": "ite",
+                        "then": {
+                            "left": 1,
+                            "op": "+",
+                            "right": {
+                                "args": [],
+                                "function": "swaps5",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "if": {
+                        "left": {
+                            "left": "r2",
+                            "op": "=",
+                            "right": 4
+                        },
+                        "op": "∧",
+                        "right": "d4"
+                    },
+                    "op": "ite",
+                    "then": {
+                        "left": 1,
+                        "op": "+",
+                        "right": {
+                            "args": [],
+                            "function": "swaps4",
+                            "op": "call"
+                        }
+                    }
+                },
+                "if": {
+                    "left": {
+                        "left": "r2",
+                        "op": "=",
+                        "right": 3
+                    },
+                    "op": "∧",
+                    "right": "d3"
+                },
+                "op": "ite",
+                "then": {
+                    "left": 1,
+                    "op": "+",
+                    "right": {
+                        "args": [],
+                        "function": "swaps3",
+                        "op": "call"
+                    }
+                }
+            },
+            "name": "swaps2",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "else": "g6",
+                "if": {
+                    "left": {
+                        "left": "r6",
+                        "op": "=",
+                        "right": 7
+                    },
+                    "op": "∧",
+                    "right": "d7"
+                },
+                "op": "ite",
+                "then": {
+                    "left": "g6",
+                    "op": "max",
+                    "right": {
+                        "args": [],
+                        "function": "age7",
+                        "op": "call"
+                    }
+                }
+            },
+            "name": "age6",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": "g7",
+            "name": "age7",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": 0,
+            "name": "swaps7",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "else": {
+                    "else": {
+                        "else": 0,
+                        "if": {
+                            "left": {
+                                "left": "r4",
+                                "op": "=",
+                                "right": 7
+                            },
+                            "op": "∧",
+                            "right": "d7"
+                        },
+                        "op": "ite",
+                        "then": {
+                            "left": 1,
+                            "op": "+",
+                            "right": {
+                                "args": [],
+                                "function": "swaps7",
+                                "op": "call"
+                            }
+                        }
+                    },
+                    "if": {
+                        "left": {
+                            "left": "r4",
+                            "op": "=",
+                            "right": 6
+                        },
+                        "op": "∧",
+                        "right": "d6"
+                    },
+                    "op": "ite",
+                    "then": {
+                        "left": 1,
+                        "op": "+",
+                        "right": {
+                            "args": [],
+                            "function": "swaps6",
+                            "op": "call"
+                        }
+                    }
+                },
+                "if": {
+                    "left": {
+                        "left": "r4",
+                        "op": "=",
+                        "right": 5
+                    },
+                    "op": "∧",
+                    "right": "d5"
+                },
+                "op": "ite",
+                "then": {
+                    "left": 1,
+                    "op": "+",
+                    "right": {
+                        "args": [],
+                        "function": "swaps5",
+                        "op": "call"
+                    }
+                }
+            },
+            "name": "swaps4",
+            "parameters": [],
+            "type": "int"
+        },
+        {
+            "body": {
+                "left": {
+                    "left": "r1",
+                    "op": "=",
+                    "right": 3
+                },
+                "op": "∨",
+                "right": {
+                    "left": "r2",
+                    "op": "=",
+                    "right": 3
+                }
+            },
+            "name": "left3",
+            "parameters": [],
+            "type": "bool"
+        },
+        {
+            "body": {
+                "else": "r6",
+                "if": {
+                    "left": {
+                        "left": "r6",
+                        "op": "=",
+                        "right": 7
+                    },
+                    "op": "∧",
+                    "right": "d7"
+                },
+                "op": "ite",
+                "then": {
+                    "args": [],
+                    "function": "to7",
+                    "op": "call"
+                }
+            },
+            "name": "to6",
+            "parameters": [],
+            "type": "int"
+        }
+    ],
+    "jani-version": 1,
+    "name": ".making-quantum-repeater.8",
+    "properties": [
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "exit"
+                    ],
+                    "exp": "slots",
+                    "op": "Emin",
+                    "reach": "label_delivered"
+                }
+            },
+            "name": "delivery_time"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "exit"
+                    ],
+                    "exp": "links",
+                    "op": "Emin",
+                    "reach": "label_delivered"
+                }
+            },
+            "name": "links_used"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "exp": {
+                        "left": true,
+                        "op": "U",
+                        "right": "label_delivered",
+                        "step-bounds": {
+                            "upper": {
+                                "left": 3,
+                                "op": "*",
+                                "right": "DEADLINE"
+                            },
+                            "upper-exclusive": false
+                        }
+                    },
+                    "op": "Pmax"
+                }
+            },
+            "name": "by_deadline"
+        }
+    ],
+    "restrict-initial": {
+        "exp": true
+    },
+    "system": {
+        "elements": [
+            {
+                "automaton": "slot"
+            },
+            {
+                "automaton": "node1"
+            },
+            {
+                "automaton": "node2"
+            },
+            {
+                "automaton": "node3"
+            },
+            {
+                "automaton": "node4"
+            },
+            {
+                "automaton": "node5"
+            },
+            {
+                "automaton": "node6"
+            },
+            {
+                "automaton": "node7"
+            }
+        ],
+        "syncs": [
+            {
+                "result": "choose",
+                "synchronise": [
+                    "choose",
+                    "choose",
+                    "choose",
+                    "choose",
+                    "choose",
+                    "choose",
+                    "choose",
+                    "choose"
+                ]
+            },
+            {
+                "result": "done",
+                "synchronise": [
+                    "done",
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            },
+            {
+                "result": "generate",
+                "synchronise": [
+                    "generate",
+                    "generate",
+                    "generate",
+                    "generate",
+                    "generate",
+                    "generate",
+                    "generate",
+                    "generate"
+                ]
+            },
+            {
+                "result": "swap",
+                "synchronise": [
+                    "swap",
+                    "swap",
+                    "swap",
+                    "swap",
+                    "swap",
+                    "swap",
+                    "swap",
+                    "swap"
+                ]
+            }
+        ]
+    },
+    "type": "mdp",
+    "variables": [
+        {
+            "initial-value": false,
+            "name": "label_delivered",
+            "transient": true,
+            "type": "bool"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "slots",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": 0.0,
+            "name": "links",
+            "transient": true,
+            "type": "real"
+        },
+        {
+            "initial-value": 0,
+            "name": "phase",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 2
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "r1",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 8
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "g1",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "TCUT"
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "r2",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 8
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "g2",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "TCUT"
+            }
+        },
+        {
+            "initial-value": false,
+            "name": "d2",
+            "type": "bool"
+        },
+        {
+            "initial-value": 0,
+            "name": "r3",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 8
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "g3",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "TCUT"
+            }
+        },
+        {
+            "initial-value": false,
+            "name": "d3",
+            "type": "bool"
+        },
+        {
+            "initial-value": 0,
+            "name": "r4",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 8
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "g4",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "TCUT"
+            }
+        },
+        {
+            "initial-value": false,
+            "name": "d4",
+            "type": "bool"
+        },
+        {
+            "initial-value": 0,
+            "name": "r5",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 8
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "g5",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "TCUT"
+            }
+        },
+        {
+            "initial-value": false,
+            "name": "d5",
+            "type": "bool"
+        },
+        {
+            "initial-value": 0,
+            "name": "r6",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 8
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "g6",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "TCUT"
+            }
+        },
+        {
+            "initial-value": false,
+            "name": "d6",
+            "type": "bool"
+        },
+        {
+            "initial-value": 0,
+            "name": "r7",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": 8
+            }
+        },
+        {
+            "initial-value": 0,
+            "name": "g7",
+            "type": {
+                "base": "int",
+                "kind": "bounded",
+                "lower-bound": 0,
+                "upper-bound": "TCUT"
+            }
+        },
+        {
+            "initial-value": false,
+            "name": "d7",
+            "type": "bool"
+        }
+    ]
+}

@@ -1,0 +1,552 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "trickle-dissemination",
+	"name": "Trickle Dissemination in a Sensor Network",
+	"formalism": "pta",
+	"version": 1,
+	"date": "2026-12-22",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-22",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.6"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1145/2591971.2591981",
+	"description": "Trickle (RFC 6206 [2]) spreads updates in wireless sensor networks with few messages. Each node divides time into intervals. In each interval it broadcasts its version of the data once, at a random time, but stays silent if it has already heard `K´ consistent messages in this interval. The interval length doubles from interval to interval up to a maximum and falls back to the minimum when the node hears an inconsistent message, that is, a newer or an older version. Meyfroyt, Borst, Boxma and Denteneer [0] (open version: [1]; extended version: [3]) analyse the number of messages in a large network that is up to date, with a listen-only period at the start of every interval. This model looks at the other goal of the algorithm, the spreading of an update. At time 0, one of `N´ nodes gets an update; the other nodes have the old version and use the longest interval. In the topology (`TOPO´) `cell´ all nodes are in range of each other; in `line´ each node reaches only its direct neighbours, and the update starts at one end. The shortest interval has 2`H´ time units and the longest one is 2^`DBL´ times as long; the listen-only period is half of the interval, and the sending time is uniform over the time units of the other half. Each node in range misses a broadcast with probability `LOSS´, independently. The nodes are not synchronised: the initial positions of the old nodes in their intervals and the number of messages they have already heard in these intervals are nondeterministic, and so is the order of events at the same time. The properties ask for the maximal and the minimal expected time until all nodes have the update, the minimal probability that this happens within 6 `H´ time units per hop (a shortest interval and the next one, which is twice as long), and the maximal probability that `M´ broadcasts, of the old or the new version, are not enough.",
+	"references": [
+		"https://arxiv.org/abs/1407.6034",
+		"https://www.rfc-editor.org/rfc/rfc6206",
+		"https://doi.org/10.1007/s11134-015-9438-x"
+	],
+	"notes": "New model written from the rules in Section 2 of [0] (read in the open version [1]); no existing model code was used. From [0]: the rules of the algorithm, the listen-only period of half an interval, instantaneous broadcasts, a cell in which everybody hears everybody, and intervals that are not synchronised. Our assumptions: the scenario of a single update, the line topology with this number of nodes, the interval lengths, the loss probability `LOSS´ (the analysis in [0] has no loss), the values of `K´ and `M´, and the deadline. The uniform sending time is discretised to `H´ 2^i equally likely time points in an interval after i doublings, without the end of the interval, as in RFC 6206 [2]; this is not exact, and a larger `H´ comes closer to the continuous distribution. The sending time is drawn at the end of the listen-only period, which gives the same behaviour, because it is not used earlier. The nondeterminism is a worst or best case over things no node controls: the initial positions of the old nodes and the number of consistent messages they have already heard in their listen-only periods (0 to `K´), chosen at time 0 before any random draw, in steps of `H´ time units and never between the end of the listen-only period and the sending time, and the order of simultaneous events, for which the scheduler knows the drawn sending times. The latter is more power than a real network has, because simultaneous events have probability 0 with continuous sending times. Its effect is small and shrinks on a finer grid: for the cell with `N´ = 2 and the initial position fixed to its worst case, the maximal and the minimal expected time are 7.203 and 7.128 with `H´ = 4, and 14.894 and 14.816 with `H´ = 8, so most of the difference between time_max and time_min comes from the initial positions. Cross-check with a closed form derived by hand from the rules: without loss, `K´ = 1, every newly updated node starts a shortest interval and broadcasts after `H´ + (`H´-1)/2 time units on average, so the expected time is this value times the number of hops, for every scheduler. Checked with `LOSS´ = 0: 5.5 for the cell with `N´ = 2, `H´ = 4, 2.5 for the cell with `N´ = 3, `H´ = 2, and 11 for the line with `N´ = 3, `H´ = 4; the model gives these values as minimum and maximum. A second one, with loss, for the cell with `N´ = 2, `DBL´ = 1, `K´ = 1 and the deadline 4 `H´: the first broadcast succeeds with probability 0.9, and a second one can arrive in time only at the deadline itself; in the worst case the old node sends between 3 `H´ and 5 `H´ - 1 and thereby resets the timer of the other node. This gives 0.9 + 0.09 ((0.9/`H´ + 0.05/`H´)/(2 `H´) + 0.1/(4 `H´) + (`H´-1)/(4 `H´^2)), that is, 0.907453125 for `H´ = 4 and 0.903410156 for `H´ = 8, exactly the values of the model with this deadline. This agrees with the statement in Section 2.2 of [0] that the delay over m hops is at least m times half the shortest interval. The numerical results of [0] are about the number of messages in large networks without updates and cannot be compared with this model. The instance with four nodes in a cell and `H´ = 4 is a stretch instance: it was not built within our limits, and we estimate 1e8 to 3e8 states. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Several unsynchronised timers with random deadlines on different time scales; the digital-clocks state space grows quickly with the number of nodes, the time resolution `H´ and the number of interval doublings, and the many simultaneous events are interleaved.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:protocol",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "TOPO",
+			"kind": "file",
+			"type": "cell or line",
+			"description": "Topology: all nodes in range of each other, or a line"
+		},
+		{
+			"name": "N",
+			"kind": "file",
+			"type": "integer >= 2",
+			"description": "Number of nodes"
+		},
+		{
+			"name": "H",
+			"kind": "file",
+			"type": "positive integer",
+			"description": "Half of the shortest interval, in time units"
+		},
+		{
+			"name": "DBL",
+			"kind": "file",
+			"type": "positive integer",
+			"description": "Number of doublings from the shortest to the longest interval"
+		},
+		{
+			"name": "K",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Redundancy constant"
+		},
+		{
+			"name": "LOSS",
+			"kind": "open",
+			"type": "real in [0, 1)",
+			"description": "Probability that a node in range misses a broadcast"
+		},
+		{
+			"name": "M",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Number of broadcasts considered by costly_max"
+		}
+	],
+	"properties": [
+		{
+			"name": "time_max",
+			"type": "exp-time",
+			"description": "The maximal expected time until all nodes have the update.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "time_min",
+			"type": "exp-time",
+			"description": "The minimal expected time until all nodes have the update.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "deadline_min",
+			"type": "prob-reach-time-bounded",
+			"description": "The minimal probability that all nodes have the update within 6 `H´ time units per hop (a shortest interval and the next, doubled one).",
+			"shape": {
+				"measure": "probability",
+				"bounds": [
+					"time"
+				],
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "costly_max",
+			"type": "prob-reach",
+			"description": "The maximal probability that `M´ broadcasts, of the old or the new version, are not enough to update all nodes.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "trickle-dissemination.cell-2-8-1.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"time_max",
+				"time_min",
+				"deadline_min",
+				"costly_max"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"trickle-dissemination.cell.2.8.1.prism",
+					"trickle-dissemination.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism trickle-dissemination.cell.2.8.1.prism --prop trickle-dissemination.props --tojani trickle-dissemination.cell-2-8-1.jani",
+				"inputs": [
+					"trickle-dissemination.cell.2.8.1.prism",
+					"trickle-dissemination.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"TOPO": "cell",
+				"N": 2,
+				"H": 8,
+				"DBL": 1
+			}
+		},
+		{
+			"file": "trickle-dissemination.cell-3-2-1.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"time_max",
+				"time_min",
+				"deadline_min",
+				"costly_max"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"trickle-dissemination.cell.3.2.1.prism",
+					"trickle-dissemination.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism trickle-dissemination.cell.3.2.1.prism --prop trickle-dissemination.props --tojani trickle-dissemination.cell-3-2-1.jani",
+				"inputs": [
+					"trickle-dissemination.cell.3.2.1.prism",
+					"trickle-dissemination.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"TOPO": "cell",
+				"N": 3,
+				"H": 2,
+				"DBL": 1
+			}
+		},
+		{
+			"file": "trickle-dissemination.cell-2-4-1.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"time_max",
+				"time_min",
+				"deadline_min",
+				"costly_max"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"trickle-dissemination.cell.2.4.1.prism",
+					"trickle-dissemination.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism trickle-dissemination.cell.2.4.1.prism --prop trickle-dissemination.props --tojani trickle-dissemination.cell-2-4-1.jani",
+				"inputs": [
+					"trickle-dissemination.cell.2.4.1.prism",
+					"trickle-dissemination.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"TOPO": "cell",
+				"N": 2,
+				"H": 4,
+				"DBL": 1
+			}
+		},
+		{
+			"file": "trickle-dissemination.cell-4-4-1.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"time_max",
+				"time_min",
+				"deadline_min",
+				"costly_max"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"trickle-dissemination.cell.4.4.1.prism",
+					"trickle-dissemination.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism trickle-dissemination.cell.4.4.1.prism --prop trickle-dissemination.props --tojani trickle-dissemination.cell-4-4-1.jani",
+				"inputs": [
+					"trickle-dissemination.cell.4.4.1.prism",
+					"trickle-dissemination.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"TOPO": "cell",
+				"N": 4,
+				"H": 4,
+				"DBL": 1
+			}
+		},
+		{
+			"file": "trickle-dissemination.line-3-4-1.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"time_max",
+				"time_min",
+				"deadline_min",
+				"costly_max"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"trickle-dissemination.line.3.4.1.prism",
+					"trickle-dissemination.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism trickle-dissemination.line.3.4.1.prism --prop trickle-dissemination.props --tojani trickle-dissemination.line-3-4-1.jani",
+				"inputs": [
+					"trickle-dissemination.line.3.4.1.prism",
+					"trickle-dissemination.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"TOPO": "line",
+				"N": 3,
+				"H": 4,
+				"DBL": 1
+			}
+		},
+		{
+			"file": "trickle-dissemination.line-3-4-2.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"time_max",
+				"time_min",
+				"deadline_min",
+				"costly_max"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"trickle-dissemination.line.3.4.2.prism",
+					"trickle-dissemination.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism trickle-dissemination.line.3.4.2.prism --prop trickle-dissemination.props --tojani trickle-dissemination.line-3-4-2.jani",
+				"inputs": [
+					"trickle-dissemination.line.3.4.2.prism",
+					"trickle-dissemination.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"TOPO": "line",
+				"N": 3,
+				"H": 4,
+				"DBL": 2
+			}
+		},
+		{
+			"file": "trickle-dissemination.cell-4-2-1.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"time_max",
+				"time_min",
+				"deadline_min",
+				"costly_max"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"trickle-dissemination.cell.4.2.1.prism",
+					"trickle-dissemination.props",
+					"generate.py"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism trickle-dissemination.cell.4.2.1.prism --prop trickle-dissemination.props --tojani trickle-dissemination.cell-4-2-1.jani",
+				"inputs": [
+					"trickle-dissemination.cell.4.2.1.prism",
+					"trickle-dissemination.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			},
+			"file-parameter-values": {
+				"TOPO": "cell",
+				"N": 4,
+				"H": 2,
+				"DBL": 1
+			}
+		}
+	],
+	"file-sizes": {
+		"generate.py": 7555,
+		"trickle-dissemination.cell-2-4-1.jani": 101196,
+		"trickle-dissemination.cell-2-8-1.jani": 129787,
+		"trickle-dissemination.cell-3-2-1.jani": 156847,
+		"trickle-dissemination.cell-4-2-1.jani": 242560,
+		"trickle-dissemination.cell-4-4-1.jani": 271048,
+		"trickle-dissemination.cell.2.4.1.prism": 7839,
+		"trickle-dissemination.cell.2.8.1.prism": 8752,
+		"trickle-dissemination.cell.3.2.1.prism": 10818,
+		"trickle-dissemination.cell.4.2.1.prism": 14877,
+		"trickle-dissemination.cell.4.4.1.prism": 15741,
+		"trickle-dissemination.line-3-4-1.jani": 162447,
+		"trickle-dissemination.line-3-4-2.jani": 244330,
+		"trickle-dissemination.line.3.4.1.prism": 10811,
+		"trickle-dissemination.line.3.4.2.prism": 13296,
+		"trickle-dissemination.props": 461
+	},
+	"instances": [
+		{
+			"id": "trickle-dissemination.cell-2-4-1-1-0.1-3",
+			"parameters": {
+				"TOPO": "cell",
+				"N": 2,
+				"H": 4,
+				"DBL": 1,
+				"K": 1,
+				"LOSS": 0.1,
+				"M": 3
+			},
+			"files": [
+				"trickle-dissemination.cell-2-4-1.jani"
+			]
+		},
+		{
+			"id": "trickle-dissemination.cell-2-8-1-1-0.1-3",
+			"parameters": {
+				"TOPO": "cell",
+				"N": 2,
+				"H": 8,
+				"DBL": 1,
+				"K": 1,
+				"LOSS": 0.1,
+				"M": 3
+			},
+			"files": [
+				"trickle-dissemination.cell-2-8-1.jani"
+			]
+		},
+		{
+			"id": "trickle-dissemination.cell-3-2-1-1-0.1-4",
+			"parameters": {
+				"TOPO": "cell",
+				"N": 3,
+				"H": 2,
+				"DBL": 1,
+				"K": 1,
+				"LOSS": 0.1,
+				"M": 4
+			},
+			"files": [
+				"trickle-dissemination.cell-3-2-1.jani"
+			]
+		},
+		{
+			"id": "trickle-dissemination.line-3-4-1-1-0.1-5",
+			"parameters": {
+				"TOPO": "line",
+				"N": 3,
+				"H": 4,
+				"DBL": 1,
+				"K": 1,
+				"LOSS": 0.1,
+				"M": 5
+			},
+			"files": [
+				"trickle-dissemination.line-3-4-1.jani"
+			]
+		},
+		{
+			"id": "trickle-dissemination.cell-4-2-1-1-0.1-4",
+			"parameters": {
+				"TOPO": "cell",
+				"N": 4,
+				"H": 2,
+				"DBL": 1,
+				"K": 1,
+				"LOSS": 0.1,
+				"M": 4
+			},
+			"files": [
+				"trickle-dissemination.cell-4-2-1.jani"
+			]
+		},
+		{
+			"id": "trickle-dissemination.line-3-4-2-1-0.1-5",
+			"parameters": {
+				"TOPO": "line",
+				"N": 3,
+				"H": 4,
+				"DBL": 2,
+				"K": 1,
+				"LOSS": 0.1,
+				"M": 5
+			},
+			"files": [
+				"trickle-dissemination.line-3-4-2.jani"
+			]
+		},
+		{
+			"id": "trickle-dissemination.cell-4-4-1-1-0.1-4",
+			"parameters": {
+				"TOPO": "cell",
+				"N": 4,
+				"H": 4,
+				"DBL": 1,
+				"K": 1,
+				"LOSS": 0.1,
+				"M": 4
+			},
+			"files": [
+				"trickle-dissemination.cell-4-4-1.jani"
+			]
+		}
+	]
+}

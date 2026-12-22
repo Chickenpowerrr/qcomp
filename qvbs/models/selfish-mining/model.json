@@ -1,0 +1,224 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "selfish-mining",
+	"name": "Selfish Mining in Bitcoin",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-12-21",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-21",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Mark van Wijk",
+			"email": "mark.vanwijk@utwente.nl"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"authoring": [
+			"Claude Opus 5.5"
+		],
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/978-3-662-54970-4_30",
+	"description": "A miner who controls a share `ALPHA´ of the hash power of a proof-of-work blockchain such as Bitcoin may withhold the blocks it finds and publish them strategically, so that blocks of honest miners are orphaned and its own share of the agreed chain exceeds `ALPHA´. Eyal and Sirer [1] introduced this selfish-mining attack and its strategy SM1. Sapirshtein, Sompolinsky and Zohar [0] (preprint: [2]) cast the attacker's choices as a decision process whose states record the lengths of the attacker's private branch and of the public branch since the last fork and whether a tie race can be started or is ongoing; its actions are adopt, override, match and wait. This model implements that decision process as an MDP: each step is the discovery of one block, by the attacker with probability `ALPHA´. `GAMMA´ is the share of the honest miners that build on the attacker's branch during a tie. Both branches are truncated at length `TMAX´, as in [0]; unlike [0], which allows only adopt at the truncation, the attacker here may adopt or override there. Since [0] maximises a long-run ratio, which is not a standard MDP objective, the model instead counts the agreed blocks and ends once `K´ blocks have been agreed; the attacker maximises the expected number of its blocks among these first `K´. Divided by `K´, this approaches the optimal relative revenue of [0] as `K´ and `TMAX´ grow. The first property asks for this maximum. The second asks for the maximal probability that, before `K´ blocks are agreed, the attacker gets ahead of a public branch of at least `DEPTH´ blocks, so that overriding it orphans blocks that already had `DEPTH´ confirmations.",
+	"references": [
+		"https://doi.org/10.1007/978-3-662-45472-5_28",
+		"https://arxiv.org/abs/1507.06183"
+	],
+	"notes": "New model written from the description in [0] (Table 1 there gives the transitions and rewards); no existing model code was used. Differences to [0]: at the truncation max(a,h)=TMAX the attacker may adopt or override, whereas [0, Sect. 4.2] allows only adopt; a finite horizon of K agreed blocks instead of a long-run ratio objective; adopt only when the public branch is non-empty (otherwise a strategy could avoid agreeing on any block); rewards of the tie-breaking outcome are given in expectation on the action. Cross-check: for ALPHA=0.35, GAMMA=0, TMAX=20, K=400 the maximal share is 0.37047, against 0.37077 for the epsilon-optimal policy (TMAX=95, long-run ratio) and 0.36650 for SM1 in Table 2 of [0]; for ALPHA=0.25 it is 0.254, honest mining (0.25) plus a small end effect of the finite horizon. The property deep_override is our addition (a double-spending question); it counts only overriding, not winning a tie race, and the values of DEPTH are our choice. AI-generated: the model and this description were written by Claude (Anthropic).",
+	"challenge": "Large, highly nondeterministic MDP whose optimal strategy is far from obvious (it differs from the published SM1 heuristic). The state space grows with TMAX^2 * K.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:protocol",
+		"domain:security",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "ALPHA",
+			"kind": "open",
+			"type": "real in (0, 1/2)",
+			"description": "Share of the total hash power controlled by the attacker"
+		},
+		{
+			"name": "GAMMA",
+			"kind": "open",
+			"type": "real in [0, 1]",
+			"description": "Share of the honest hash power that mines on the attacker's branch when two branches of equal length compete"
+		},
+		{
+			"name": "TMAX",
+			"kind": "open",
+			"type": "integer >= 2",
+			"description": "Truncation: maximal length of the attacker's private branch and of the public branch since the last fork"
+		},
+		{
+			"name": "DEPTH",
+			"kind": "open",
+			"type": "integer in [1, TMAX-1]",
+			"description": "Length of a public branch that the attacker aims to override (property deep_override)"
+		},
+		{
+			"name": "K",
+			"kind": "open",
+			"type": "positive integer",
+			"description": "Number of agreed blocks after which the analysis ends"
+		}
+	],
+	"properties": [
+		{
+			"name": "attacker_blocks",
+			"type": "exp-reward",
+			"description": "The maximal expected number of the attacker's blocks among the first K agreed blocks.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "deep_override",
+			"type": "prob-reach",
+			"description": "The maximal probability that, before K blocks are agreed, the attacker can override a public branch of at least DEPTH blocks.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "selfish-mining.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"attacker_blocks",
+				"deep_override"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"selfish-mining.prism",
+					"selfish-mining.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism selfish-mining.prism --prop selfish-mining.props --tojani selfish-mining.jani",
+				"inputs": [
+					"selfish-mining.prism",
+					"selfish-mining.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+			}
+		}
+	],
+	"file-sizes": {
+		"selfish-mining.jani": 48691,
+		"selfish-mining.prism": 4819,
+		"selfish-mining.props": 429
+	},
+	"instances": [
+		{
+			"id": "selfish-mining.0.35-0-10-6-50",
+			"parameters": {
+				"ALPHA": 0.35,
+				"GAMMA": 0,
+				"TMAX": 10,
+				"DEPTH": 6,
+				"K": 50
+			},
+			"files": [
+				"selfish-mining.jani"
+			]
+		},
+		{
+			"id": "selfish-mining.0.35-0.5-20-10-100",
+			"parameters": {
+				"ALPHA": 0.35,
+				"GAMMA": 0.5,
+				"TMAX": 20,
+				"DEPTH": 10,
+				"K": 100
+			},
+			"files": [
+				"selfish-mining.jani"
+			]
+		},
+		{
+			"id": "selfish-mining.0.4-0.5-25-22-200",
+			"parameters": {
+				"ALPHA": 0.4,
+				"GAMMA": 0.5,
+				"TMAX": 25,
+				"DEPTH": 22,
+				"K": 200
+			},
+			"files": [
+				"selfish-mining.jani"
+			]
+		},
+		{
+			"id": "selfish-mining.0.45-0.5-40-38-400",
+			"parameters": {
+				"ALPHA": 0.45,
+				"GAMMA": 0.5,
+				"TMAX": 40,
+				"DEPTH": 38,
+				"K": 400
+			},
+			"files": [
+				"selfish-mining.jani"
+			]
+		},
+		{
+			"id": "selfish-mining.0.45-0.5-75-73-1000",
+			"parameters": {
+				"ALPHA": 0.45,
+				"GAMMA": 0.5,
+				"TMAX": 75,
+				"DEPTH": 73,
+				"K": 1000
+			},
+			"files": [
+				"selfish-mining.jani"
+			]
+		},
+		{
+			"id": "selfish-mining.0.475-0.5-95-93-2000",
+			"parameters": {
+				"ALPHA": 0.475,
+				"GAMMA": 0.5,
+				"TMAX": 95,
+				"DEPTH": 93,
+				"K": 2000
+			},
+			"files": [
+				"selfish-mining.jani"
+			]
+		}
+	]
+}
