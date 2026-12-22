@@ -1378,15 +1378,6 @@ class SubmitHelperTest(unittest.TestCase):
 		job.merge()
 		self.assertEqual(self.work.draft()["instances"][0]["reference-results"], [hand])
 
-	def test_fixed_fields_and_citations(self):
-		d = self.draft()
-		self.assertEqual((self.s.fixed_problems(d), self.s.citation_warnings(d)), ([], []))
-		self.assertEqual(len(self.s.fixed_problems(dict(d, version=2, license="MIT"))), 2)
-		self.assertEqual(self.s.citation_warnings(dict(d, description="From [1] and [3].", notes="See [0].", references=["A", "B"])), [
-			"model.json: the description cites [3], but there is no reference 3 (step 2)",
-			"model.json: the notes cite [0], but there is no source (First presented in) (step 2)",
-			"model.json: reference [2] is not cited in the description (step 2)"])
-
 	def test_analyse(self):
 		a = self.s.analyse(self.work)
 		toy = next(j for j in a["jani"] if j["file"] == "toy.jani")
@@ -1430,10 +1421,59 @@ class SubmitHelperTest(unittest.TestCase):
 		try:
 			errors = self.s.check(self.space, stage, ".")["errors"]
 			os.mkdir(os.path.join(self.dir, "empty"))
-			self.assertEqual(self.s.check(self.space, stage, "empty")["errors"], ["model.json: no model id yet (step 2)"])
+			empty = self.s.check(self.space, stage, "empty")
+			self.assertIn("model.json: no model id yet", empty["errors"])
+			self.assertFalse(empty["staged"])
+			self.assertEqual({empty["steps"][e] for e in empty["errors"]}, {"files", "model", "properties"})
 		finally:
 			shutil.rmtree(stage.dir)
 		self.assertTrue(any("description" in e for e in errors), errors)
+
+	def test_fixed_fields(self):
+		self.assertEqual(self.s.fixed_problems(self.draft()), [])
+		self.assertEqual(len(self.s.fixed_problems(dict(self.draft(), version=2, license="MIT"))), 2)
+
+	def test_check_of_a_draft(self):
+		"""The files are checked before the later steps are filled in, and each message names the step that corrects it."""
+		m = self.draft()
+		m.update(name="", description="", authors=[{"name": ""}], groups=["domain:no-such-group"])
+		m["files"][0]["requires"] = ["umb"]
+		m["properties"][0]["type"] = ""
+		self.work.save_draft(m)
+		stage = self.s.Stage()
+		try:
+			result = self.s.check(self.space, stage, ".")
+			self.assertFalse(result["staged"])
+			by_step = {}
+			for e in result["errors"]:
+				by_step.setdefault(result["steps"][e], []).append(e)
+			self.assertEqual(by_step["files"], ["model.json: JANI file toy.jani must require 'jani'"])
+			self.assertIn("model.json: unknown group domain:no-such-group", by_step["model"])
+			self.assertIn("model.json: no description yet", by_step["model"])
+			self.assertEqual(len(by_step["model"]), 4, by_step)  # and the name and the author
+			self.assertEqual(len(by_step["properties"]), 1, by_step)
+			m = self.draft()
+			del m["instances"][0]["parameters"]["p"]
+			self.work.save_draft(m)
+			result = self.s.check(self.space, stage, ".")
+			self.assertEqual([(e.split(": ", 1)[1], result["steps"][e]) for e in result["errors"] if "not set" in e], [("parameters not set: p", "files")])
+		finally:
+			shutil.rmtree(stage.dir)
+
+	def test_place(self):
+		for message, step in (("model.json: file conversion.jani does not exist", "files"),
+				("model.json: schema: at parameters/0: 'type' is a required property", "files"),
+				("model.json: schema: 'files' is a required property", "files"),
+				("model.json: schema: at instances/0/reference-results/1/method: '' is not one of [...]", "references"),
+				("model.json: schema: at instances/0/characteristics/0/tool: '' should be non-empty", "characteristics"),
+				("model.json: schema: at authors/0/name: '' should be non-empty", "model"),
+				("model.json instance toy.1: reference result for unknown property x", "references"),
+				("model.json instance toy.1: run results/x.json does not exist", "references"),
+				("model.json: toy.jani has JANI type mdp, model formalism is dtmc", "model"),
+				("model.json: property a: objective b is not a property of this model", "properties"),
+				("model.json: toy.jani does not contain property a", "files"),
+				("catalogue.json (as built from the models): schema: something", "preview")):
+			self.assertEqual(self.s.place(message), step, message)
 
 	def test_workspace(self):
 		self.assertEqual(self.space.folders(), ["."])  # the files of the first version: the workspace is one model
@@ -1492,7 +1532,8 @@ class SubmitHelperTest(unittest.TestCase):
 		stage = self.s.Stage()
 		try:
 			self.assertEqual(self.s.check(self.space, stage, "toy-two")["errors"], [])
-			self.assertTrue(os.path.isdir(stage.model_dir("toy-submit")) and os.path.isdir(stage.model_dir("toy-two")))
+			self.assertEqual((os.path.isdir(stage.model_dir("toy-submit")), os.path.isdir(stage.model_dir("toy-two"))), (False, True))
+			self.assertEqual(self.s.check(self.space, stage, ".")["errors"], [])
 			# the root model's copy has no model folders in it
 			self.assertFalse(os.path.exists(os.path.join(stage.model_dir("toy-submit"), "toy-two")))
 		finally:
@@ -1515,14 +1556,14 @@ class SubmitHelperTest(unittest.TestCase):
 		self.assertEqual(len(self.s.draft_warnings(m)), 1)  # no reference result
 		m["instances"][0]["reference-results"] = [{"property": "goal", "value": 0.5}]
 		m["parameters"][0]["type"] = " "
-		self.assertEqual(self.s.draft_warnings(m), ["model.json: parameter p has no type, e.g. positive integer (step 1)"])
+		self.assertEqual(self.s.draft_warnings(m), ["model.json: parameter p has no type, e.g. positive integer"])
 		self.work.save_draft(self.draft())
 		stage = self.s.Stage()
 		try:
 			warnings = self.s.check(self.space, stage, ".")["warnings"]
 		finally:
 			shutil.rmtree(stage.dir)
-		self.assertIn("model.json: no reference result yet: a submission needs at least one (step 6)", warnings)
+		self.assertIn("model.json: no reference result yet: a submission needs at least one", warnings)
 
 	def test_analyse_matches_originals(self):
 		"""An original belongs to the JANI files whose names start with its own; a UMB file to the JANI file it extends."""
@@ -1543,7 +1584,7 @@ class SubmitHelperTest(unittest.TestCase):
 		made = {"environment": "Docker image qvbs-submit:1"}
 		model = {"files": [{"file": "m.jani", "conversion": dict(made, inputs=["m.prism"])}, {"file": "m.umb", "conversion": dict(made, inputs=["m.jani"])},
 			{"file": "m.jani", "conversion": {"inputs": ["m.prism"]}}]}
-		self.assertEqual(self.s.file_warnings(self.work, model), ["m.jani is older than m.prism, which it was made from: make it again (step 1)"])
+		self.assertEqual(self.s.file_warnings(self.work, model), ["m.jani is older than m.prism, which it was made from: make it again"])
 
 	def test_file_warnings(self):
 		model = {"parameters": [{"name": "N", "kind": "open"}], "instances": [{"id": "m.1", "files": ["a.umb", "b.umb"]}],
@@ -1608,7 +1649,7 @@ class SubmitHelperTest(unittest.TestCase):
 			shutil.copyfile(os.path.join(cwd, "toy.jani"), os.path.join(cwd, cmd[cmd.index("--tojani") + 1]))
 			return subprocess.CompletedProcess(cmd, 0, "", "")
 		with mock.patch.object(self.s, "converter", return_value="/usr/bin/storm-conv"), \
-				mock.patch.object(self.s.subprocess, "run", side_effect=fake_run):
+				mock.patch.object(self.s, "run_tool", side_effect=fake_run), mock.patch.object(self.s.subprocess, "run", side_effect=fake_run):
 			r = self.s.convert_prism(self.work, "toy.prism", "toy.props", "N = 3", "new.jani")
 		self.assertEqual(r["conversion"], {"tool": "Storm-conv", "url": "https://www.stormchecker.org", "version": "2.0.0",
 			"command": "storm-conv --prism toy.prism --prop toy.props --constants N=3 --tojani new.jani",
@@ -1618,9 +1659,40 @@ class SubmitHelperTest(unittest.TestCase):
 		def failing_run(cmd, cwd=None, **kw):
 			return subprocess.CompletedProcess(cmd, 1, "", "ERROR (PrismParser.cpp:42): Parsing error in line 1.\n")
 		with mock.patch.object(self.s, "converter", return_value="/usr/bin/storm-conv"), \
-				mock.patch.object(self.s.subprocess, "run", side_effect=failing_run), self.assertRaises(ValueError) as e:
+				mock.patch.object(self.s, "run_tool", side_effect=failing_run), self.assertRaises(ValueError) as e:
 			self.s.convert_prism(self.work, "toy.prism", "", "", "other.jani")
 		self.assertIn("Parsing error", str(e.exception))
+
+	def test_stop_making(self):
+		"""A conversion or export can be stopped: its process ends, nothing is kept, and it can be started again."""
+		import threading
+		started, result = threading.Event(), []
+
+		def run(work):
+			hidden, _ = self.s.begin(work, ["toy.prism"], "slow.umb")
+			with open(os.path.join(work.path, hidden), "w"):
+				started.set()
+			self.s.run_tool([sys.executable, "-c", "import time; time.sleep(60)"], work.path)
+
+		def make():
+			try:
+				self.space.make(".", "slow.umb", {}, run)
+			except self.s.Stopped:
+				result.append("stopped")
+		for _ in range(2):
+			started.clear()
+			th = threading.Thread(target=make)
+			th.start()
+			started.wait(10)
+			self.assertFalse(self.space.stop_making(".", "other.umb"))
+			self.assertTrue(self.space.stop_making(".", "slow.umb"))
+			th.join(10)
+			self.assertFalse(th.is_alive())
+		self.assertEqual(result, ["stopped"] * 2)
+		self.assertFalse([n for n in os.listdir(self.dir) if "slow" in n])
+		self.assertEqual(self.space.unrecorded("."), {"made": [], "making": []})
+		p = self.s.run_tool([sys.executable, "-c", "print('x')"], self.dir)  # outside make(), e.g. from a script
+		self.assertEqual((p.returncode, p.stdout.strip()), (0, "x"))
 
 	def test_front_warnings(self):
 		m = self.draft()

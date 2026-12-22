@@ -67,7 +67,8 @@ NEW_GROUPS = "new-groups.json"
 STATE = ".submit-helper.json"  # clone mode: qvbs/<STATE> lists the helper's models, groups and tests (git-ignored); both modes: STEP1
 STEP1 = "step1"  # in <STATE>, per model folder: the answers given in step 1 that model.json has no field for, and the files made
 STATE_LOCK = threading.RLock()
-MAKING = set()  # (model folder path, file name) of the conversions and exports that run
+MAKING = {}  # the conversions and exports that run: (model folder path, file name) -> {"proc", "stopped"}
+CURRENT = threading.local()  # .job: the entry of MAKING this request works on
 REGRESSION = "regression.json"  # folder mode: the regression models (folders) and the new regression tests
 TESTS = "regression/tests.json"
 # The sparse checkout of the contributing guide: the shared files, both model lists and the tests, without any model
@@ -94,7 +95,7 @@ class Work:
 		return load_json(self.draft_path()) if os.path.exists(self.draft_path()) else new_draft()
 
 	def save_draft(self, model):
-		"""Save the form's draft. The derived fields (update_derived.py) belong to the checks of step 4, which bring
+		"""Save the form's draft. The derived fields (update_derived.py) belong to the checks, which bring
 		them up to date: those already in the file are kept, whatever the form sends."""
 		if os.path.exists(self.draft_path()) and isinstance(model, dict):
 			old = load_json(self.draft_path())
@@ -270,7 +271,7 @@ class Workspace:
 		key = (work.path, output)
 		if key in MAKING:
 			raise ValueError("%s is being made already" % output)
-		MAKING.add(key)
+		MAKING[key] = CURRENT.job = {"proc": None, "stopped": False}
 		try:
 			result = run(work)
 			times = {f["name"]: f.get("mtime") for f in work.files()}
@@ -278,7 +279,20 @@ class Workspace:
 				"result": {k: v for k, v in result.items() if k not in ("files", "log")}}}))
 			return result
 		finally:
-			MAKING.discard(key)
+			CURRENT.job = None
+			drop_hidden(work, ".making-" + output)  # of one that was stopped
+			MAKING.pop(key, None)
+
+	def stop_making(self, folder, output=None):
+		"""Stop making this file (or all files of the model); nothing is kept of it. Returns whether something was running."""
+		path = self.work(folder).path
+		jobs = [job for (p, n), job in list(MAKING.items()) if p == path and output in (None, n)]
+		for job in jobs:
+			with STATE_LOCK:
+				job["stopped"] = True
+				if job["proc"] is not None:
+					job["proc"].kill()
+		return bool(jobs)
 
 	def unrecorded(self, folder):
 		"""The files made here whose record model.json lacks (as they were made: not replaced since), and those being made."""
@@ -289,7 +303,7 @@ class Workspace:
 		def prune(d):
 			d["made"] = {n: x for n, x in d["made"].items() if times.get(n) == x["mtime"] and has.get(n) != x["result"].get("conversion")}
 		made = self.step1(folder, prune)["made"]
-		return {"made": [dict(x, file=n) for n, x in made.items()], "making": sorted(n for p, n in MAKING if p == work.path)}
+		return {"made": [dict(x, file=n) for n, x in made.items()], "making": sorted(n for p, n in list(MAKING) if p == work.path)}
 
 	def regression_doc(self):
 		"""Folder mode: regression.json, the folders of the regression models and the new tests."""
@@ -395,11 +409,19 @@ class Workspace:
 		folder = self.resolve(folder)
 		return Work(self.path if folder == ROOT_MODEL else os.path.join(self.collection_dir(self.collection(folder)), folder))
 
-	def models(self):
+	def drafts(self):
+		"""(folder, collection, draft) of every model, reading the workspace's list of models once."""
+		regression = self.state()["regression-models"] if self.clone else self.regression_doc()["models"]
 		out = []
 		for folder in self.folders():
-			m = self.work(folder).draft()
-			e = {"folder": folder, "id": m.get("id", ""), "name": m.get("name", ""), "collection": self.collection(folder)}
+			c = "regression" if folder in regression else "benchmark"
+			out.append((folder, c, Work(self.path if folder == ROOT_MODEL else os.path.join(self.collection_dir(c), folder)).draft()))
+		return out
+
+	def models(self):
+		out = []
+		for folder, collection, m in self.drafts():
+			e = {"folder": folder, "id": m.get("id", ""), "name": m.get("name", ""), "collection": collection}
 			if self.clone:
 				e["outside_sparse"] = self.outside_sparse(folder, e["collection"])
 			out.append(e)
@@ -458,6 +480,7 @@ class Workspace:
 		os.makedirs(os.path.dirname(dest), exist_ok=True)
 		tests = self.tests()
 		gone = [t for t in tests if t.get("instance") == folder or str(t.get("instance", "")).startswith(folder + ".")]
+		self.stop_making(folder)
 		shutil.move(src, dest)
 		if gone:
 			write_json(os.path.join(dest, "regression-tests.json"), {"tests": gone})
@@ -517,7 +540,7 @@ class Workspace:
 
 	def model_tests(self, folder):
 		"""The workspace's tests that go with the model in folder: those on its instances, and for a regression model also
-		those on instances of no regression model of the workspace (e.g. of a benchmark model), as step 7 shows them."""
+		those on instances of no regression model of the workspace (e.g. of a benchmark model), as its step Regression tests shows them."""
 		if self.collection(folder) != "regression":
 			return []
 		ids = [f for f in self.folders() if f != ROOT_MODEL and self.collection(f) == "regression"]
@@ -894,6 +917,31 @@ def prism_info(path):
 		"order": [n for _, n, _ in found]}
 
 
+class Stopped(ValueError):
+	"""The contributor stopped a conversion or export."""
+
+
+def run_tool(cmd, cwd):
+	"""Run a converter or Storm like subprocess.run, so that Workspace.stop_making can stop it."""
+	job = getattr(CURRENT, "job", None) or {"proc": None, "stopped": False}
+	with STATE_LOCK:
+		if job["stopped"]:
+			raise Stopped("stopped")
+		p = job["proc"] = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+	try:
+		out, err = p.communicate(timeout=CONVERT_TIMEOUT)
+	except subprocess.TimeoutExpired:
+		p.kill()
+		p.communicate()
+		raise
+	finally:
+		with STATE_LOCK:
+			job["proc"] = None
+	if job["stopped"]:
+		raise Stopped("stopped")
+	return subprocess.CompletedProcess(cmd, p.returncode, out, err)
+
+
 def begin(work, inputs, output):
 	"""Before making a file: a hidden name to write it to (so that an unfinished file is never listed), and the times of its
 	inputs, to see whether one is replaced meanwhile."""
@@ -969,7 +1017,7 @@ def convert_prism(work, model, props="", constants="", output=""):
 	for compat in (False, True):  # PRISM compatibility mode only where Storm asks for it
 		cmd = conversion_command(model, props, constants, output, compat)
 		try:
-			p = subprocess.run([exe] + cmd[1:-1] + [hidden], cwd=work.path, capture_output=True, text=True, timeout=CONVERT_TIMEOUT)
+			p = run_tool([exe] + cmd[1:-1] + [hidden], work.path)
 		except subprocess.TimeoutExpired:
 			raise ValueError("storm-conv did not finish within %d s" % CONVERT_TIMEOUT)
 		log = (p.stdout + p.stderr).strip()
@@ -1054,7 +1102,7 @@ def make_umb(work, source, constants="", output="", props=""):
 
 	def run(cmd):
 		try:
-			p = subprocess.run([exe] + [hidden if x == output else x for x in cmd[1:]], cwd=work.path, capture_output=True, text=True, timeout=CONVERT_TIMEOUT)
+			p = run_tool([exe] + [hidden if x == output else x for x in cmd[1:]], work.path)
 		except subprocess.TimeoutExpired:
 			raise ValueError("Storm did not finish within %d s" % CONVERT_TIMEOUT)
 		return p, compute_references.parse_storm(p.stdout, True)
@@ -1122,21 +1170,29 @@ def instance_model(iid, ids):
 	return max(found, key=len) if found else None
 
 
-class Stage:
-	"""A private QVBS root with only the new models (and, in clone mode, the benchmark models that tests use), on which
-	the scripts run."""
+def link_file(src, dst):
+	"""A link to a file that is only read, for shutil.copytree: large model files are not copied for each check."""
+	try:
+		os.symlink(os.path.abspath(src), dst)
+	except OSError:  # e.g. Windows without the right to make links
+		shutil.copy2(src, dst)
 
-	def __init__(self):
+
+class Stage:
+	"""A private QVBS root with the shared files and one model (and, in clone mode, the benchmark models that its tests
+	use), on which the scripts run and which the preview shows."""
+
+	def __init__(self, copy=False):
 		self.dir = tempfile.mkdtemp(prefix="qvbs-submit-")
 		self.root = os.path.join(self.dir, "qvbs")
+		self.copy = copy  # copies of the model's files, which a computation may change, instead of links to them
 		self.lock = threading.RLock()  # one build (and check) at a time
-		self.skipped = []  # model folders left out: no valid id, the id of another model, or not valid against the schema
 		self.collections = {}  # model id -> collection of the staged models
 		self.test_problems = {}  # test id -> why it is not staged (its model is not in the clone)
 
-	def build(self, space):
-		"""Copy the shared files (groups.json with the new groups) and every model folder (as models/<id> or
-		regression/models/<id>) into a fresh staging root, with the model lists and the workspace's regression tests."""
+	def build(self, space, folder, model):
+		"""Copy the shared files (groups.json with the new groups) and the files of the model in folder, with this
+		model.json, into a fresh staging root, with the model lists and the model's regression tests."""
 		if os.path.exists(self.root):
 			shutil.rmtree(self.root)
 		os.makedirs(os.path.join(self.root, "models"))
@@ -1147,45 +1203,35 @@ class Stage:
 			elif os.path.exists(src):
 				shutil.copyfile(src, os.path.join(self.root, name))
 		write_json(os.path.join(self.root, "groups.json"), space.groups())
-		schema = validate.jsonschema.Draft202012Validator(load_schema("model"))
-		self.skipped, self.collections, self.test_problems = [], {}, {}
-		for folder in space.folders():
-			work = space.work(folder)
-			model = work.draft()
-			mid = model.get("id")
-			collection = space.collection(folder)
-			if not mid or not FILE_NAME.match(mid) or mid in self.collections or next(schema.iter_errors(model), None) is not None:
-				self.skipped.append(folder)
-				continue
-			self.collections[mid] = collection
-			top = work.path
+		mid, collection, top = model["id"], space.collection(folder), space.work(folder).path
+		self.collections, self.test_problems = {mid: collection}, {}
 
-			def ignore(d, names, top=top):
-				return [n for n in names if n.startswith(".") or (d == top and (n in (NEW_GROUPS, REGRESSION)
-					or (os.path.isdir(os.path.join(d, n)) and n != "results")))]
+		def ignore(d, names):
+			return [n for n in names if n.startswith(".") or (d == top and (n in ("model.json", NEW_GROUPS, REGRESSION)
+				or (os.path.isdir(os.path.join(d, n)) and n != "results")))]
 
-			shutil.copytree(work.path, self.model_dir(mid, collection), ignore=ignore)
-			write_json(os.path.join(self.model_dir(mid, collection), "model.json"), model)
-			try:
-				update_derived.update(mid, self.root, collection)  # property shapes and file sizes, as in the repository
-			except Exception:  # noqa: BLE001 -- e.g. a JANI file that does not parse: validate.py reports it
-				pass
-		tests = self.stage_tests(space)
+		shutil.copytree(top, self.model_dir(mid, collection), ignore=ignore, copy_function=shutil.copy2 if self.copy else link_file)
+		write_json(os.path.join(self.model_dir(mid, collection), "model.json"), model)
+		try:
+			update_derived.update(mid, self.root, collection)  # property shapes and file sizes, as in the repository
+		except Exception:  # noqa: BLE001 -- e.g. a JANI file that does not parse: validate.py reports it
+			pass
+		tests = self.stage_tests(space, folder)
 		# The model lists the website reads (models/index.json and regression/models/index.json in the repository).
-		for collection in COLLECTIONS:
-			ids = sorted(m for m, c in self.collections.items() if c == collection)
-			if ids or collection == "benchmark":
-				write_json(os.path.join(self.root, *COLLECTIONS[collection].split("/"), "index.json"), ids)
-		if tests or any(c == "regression" for c in self.collections.values()):
+		for c in COLLECTIONS:
+			ids = sorted(m for m, x in self.collections.items() if x == c)
+			if ids or c == "benchmark":
+				write_json(os.path.join(self.root, *COLLECTIONS[c].split("/"), "index.json"), ids)
+		if collection == "regression":
 			write_json(os.path.join(self.root, *TESTS.split("/")), {"qvbs-schema": "regression/1", "tests": tests})
 
-	def stage_tests(self, space):
-		"""The workspace's tests that can be checked here. A test of a benchmark instance needs that model: in clone mode
+	def stage_tests(self, space, folder):
+		"""The model's tests that can be checked here. A test of a benchmark instance needs that model: in clone mode
 		it is linked (or copied) from the clone into the staging root, read-only; otherwise the test is left out, with the
 		reason in test_problems."""
 		tests = []
 		bench_ids = load_json(space.index_path("benchmark")) if space.clone and os.path.isfile(space.index_path("benchmark")) else []
-		for t in space.tests():
+		for t in space.model_tests(folder):
 			iid = str(t.get("instance", ""))
 			if instance_model(iid, self.collections):
 				tests.append(t)
@@ -1227,73 +1273,156 @@ def test_by_id(stage, message):
 	return "%s: test %s: schema: %s%s" % (TESTS, tid, "at %s: " % m.group(2) if m.group(2) else "", m.group(3))
 
 
+# The page of the form on which a message of the checks is shown: where its cause can be corrected. The page locks the
+# steps after the first one with errors, so a message never belongs to a page before the one that corrects it.
+PLACES = [(re.compile(p), step) for p, step in (
+	(r"reference results? |^results/|the front reaches|certificate |: run ", "references"),
+	(r"characteristics entered by hand", "characteristics"),
+	(r"in the folder but not named|: (say how it was made|no value for)|is older than", "files"),
+	(r"^model\.json: (no model id|the id |id '|the model in folder|version|license|the date|no description|unknown group)|^groups\.json"
+		r"|instance id must|JANI type |(is|as) a translation", "model"),
+	(r"property \S+( is|: objective)|two property|duplicate property|lists unknown property", "properties"),
+	(r"file|instance|parameter|jani|JANI|features", "files"),
+)]
+SCHEMA_PLACES = {"files": "files", "parameters": "files", "instances": "files", "original": "files", "properties": "properties", "runs": "references"}
+
+
+def place(message):
+	"""The step (its key in submit.js) that a message of check() belongs to; "preview", the first step after the form's,
+	for one that is about none of its fields."""
+	m = re.match(r"model\.json: schema: (?:at ([^:]+): )?(?:'([\w-]+)' is a required)?", message)
+	if m:
+		path = (m.group(1) or "").split("/") + [m.group(2) or ""]
+		return "references" if "reference-results" in path else "characteristics" if "characteristics" in path \
+			else SCHEMA_PLACES.get(path[0] or path[-1], "model")
+	return next((step for p, step in PLACES if p.search(message)), "preview")
+
+
+def completed(model):
+	"""A copy of a draft that matches the schema, with something in each field that is still empty, so that validate.py
+	can check its files before the later steps are filled in; None if more than that is missing."""
+	m = json.loads(json.dumps(model))
+	try:
+		for key in ("name", "description"):
+			m[key] = m.get(key) or "-"
+		m["authors"] = m["submitter"] = {"name": "-"}
+		m["authors"] = [m["authors"]]
+		for key in ("references", "groups", "parameters"):
+			m.setdefault(key, [])
+		m["date"] = datetime.date.today().isoformat()
+		for key in ("ai-assistance", "version-history", "runs"):
+			m.pop(key, None)
+		for p in m["parameters"] + m["properties"]:
+			p["description"] = p.get("description") or "-"
+		for p in m["parameters"]:
+			p["type"] = p.get("type") or "-"
+		for p in m["properties"]:
+			p["type"] = p.get("type") or "prob-reach"
+		m["properties"] = m["properties"] or [{"name": "-", "type": "prob-reach", "description": "-"}]
+		for i in m["instances"]:
+			for key in ("characteristics", "reference-results"):
+				i.pop(key, None)
+	except (AttributeError, KeyError, TypeError):  # not the shape of a model.json
+		return None
+	return None if next(validate.jsonschema.Draft202012Validator(load_schema("model")).iter_errors(m), None) else m
+
+
 def check(space, stage, folder):
-	"""Stage all models (with their derived fields and a model list) and run validate.py --deep: errors and warnings about the model in folder
-	(and the new groups), and how many errors the other models have."""
+	"""Run validate.py --deep on a staged copy of the model in folder. Returns its errors and warnings, with the step
+	each belongs to (steps: message -> key), those of its regression tests, and whether the copy is the model itself:
+	a draft that does not match the schema yet is staged with its empty fields filled in, for the checks of its files."""
 	with stage.lock:
-		return _check(space, stage, folder)
+		result = _check(space, stage, space.resolve(folder))
+	result["steps"] = {m: place(m) for m in result["errors"] + result["warnings"]}
+	return result
 
 
 def _check(space, stage, folder):
-	folder = space.resolve(folder)
 	work = space.work(folder)
 	model = work.draft()
-	errors, warnings = [], []
-	if not model.get("id"):
-		errors.append("model.json: no model id yet (step 2)")
-	elif not FILE_NAME.match(model["id"]):
-		errors.append("model.json: the id %r may only contain letters, digits and _ . + -" % model["id"])
-	else:
-		same = [m["folder"] for m in space.models() if m["id"] == model["id"] and m["folder"] != folder]
+	errors, warnings, test_errors, test_warnings = [], [], [], []
+	mid = model.get("id")
+	if not mid:
+		errors.append("model.json: no model id yet")
+	elif not isinstance(mid, str) or not FILE_NAME.match(mid):
+		errors.append("model.json: the id %r may only contain letters, digits and _ . + -" % mid)
+	elif not space.clone:  # there, the id is the name of the folder
+		same = [f for f, _, m in space.drafts() if m.get("id") == mid and f != folder]
 		if same:
-			errors.append("model.json: the model in folder %s has the same id %s" % (same[0], model["id"]))
-	errors += ["model.json: " + p + " (step 2)" for p in fixed_problems(model)]
-	if errors:
-		return {"errors": errors, "warnings": warnings, "staged": False}
-	jsonschema_errors = []
-	for e in sorted(validate.jsonschema.Draft202012Validator(load_schema("model")).iter_errors(model), key=lambda e: list(e.path)):
-		jsonschema_errors.append("model.json: schema: %s%s" % ("at %s: " % "/".join(map(str, e.path)) if e.path else "", e.message[:300]))
-	if jsonschema_errors:  # a model that does not match the schema cannot be staged: the checks a draft allows, at least
-		return {"errors": jsonschema_errors + draft_problems(work, model), "warnings": warnings, "staged": False}
-	stage.build(space)
+			errors.append("model.json: the model in folder %s has the same id %s" % (same[0], mid))
+	usable = not errors
+	errors += ["model.json: " + p for p in fixed_problems(model)]
+	fields = list(load_schema("model")["properties"])  # in the order of the form
+
+	def order(e):
+		key = str(e.path[0]) if e.path else (re.match(r"'([^']*)'", e.message) or [None, ""])[1]
+		return (fields.index(key) if key in fields else -1, list(map(str, e.path)))
+	schema = ["model.json: schema: %s%s" % ("at %s: " % "/".join(map(str, e.path)) if e.path else "", e.message[:300])
+		for e in sorted(validate.jsonschema.Draft202012Validator(load_schema("model")).iter_errors(model), key=order)
+		if e.path or not e.message.startswith("'description' is a required")]
+	if not usable:  # said above
+		schema = [e for e in schema if not e.startswith(("model.json: schema: at id:", "model.json: schema: 'id' is"))]
+	if not str(model.get("description") or "").strip():  # which the schema allows, as it does an entry without a tool
+		schema.append("model.json: no description yet")
+	for i in model.get("instances") if isinstance(model.get("instances"), list) else []:
+		entries = i.get("characteristics") if isinstance(i, dict) else None
+		if any(isinstance(c, dict) and not str(c.get("tool") or "").strip() for c in (entries if isinstance(entries, list) else [])):
+			schema.append("model.json: instance %s: the characteristics entered by hand need the tool that computed them" % i.get("id"))
+	target = (completed(model) if schema or errors else model) if usable else None
+	whole = target is model
+	drafted = [] if whole else draft_problems(work, model)
+	errors += schema
+	if target is None:
+		return {"errors": errors + drafted, "warnings": warnings, "staged": False, "test_errors": [], "test_warnings": []}
+	warnings += draft_warnings(model) + file_warnings(work, model, space.step1(folder)["answers"].get("hand", []))
 	try:
+		stage.build(space, folder, target)
 		c = validate.Checker(stage.root, deep=True, check_links=False)
 		c.run()
 	except Exception as e:  # noqa: BLE001 -- a script failing on an unusual model is reported, not fatal
-		return {"errors": ["the checks stopped: %s: %s" % (type(e).__name__, e)], "warnings": warnings, "staged": True}
+		return {"errors": errors + (drafted or ["the checks stopped: %s: %s" % (type(e).__name__, e)]), "warnings": warnings, "staged": whole,
+			"test_errors": [], "test_warnings": []}
 	collection = space.collection(folder)
-	mine = "%s/%s/" % (COLLECTIONS[collection], model["id"])
-	workspace_ids = {m["id"] for m in space.models()}
+	mine = "%s/%s/" % (COLLECTIONS[collection], mid)
 	new_ids = {g.get("id") for g in space.new_groups()}
-	others, test_errors, test_warnings = {}, [], []
+	# used by the other models of the workspace, too: a new group of theirs is not without members
+	used = {g for _, _, m in space.drafts() for g in m.get("groups") or []} if new_ids else set()
+	found = []
 	for e in c.errors:
-		other = MODEL_LINE.match(e)
-		if e == "models: no models found" and stage.collections:  # only regression models: fine for the staging copy
+		if e == "models: no models found" and stage.collections:  # only a regression model: fine for the staging copy
 			continue
 		if e.startswith(TESTS):
 			test_errors.append(test_by_id(stage, e))
-		elif e.startswith(mine):
-			errors.append(e.replace(mine, ""))
-		elif not other:
-			errors.append(e)
-		elif other.group(1) in workspace_ids:  # not the benchmark models that tests use, which are not the contributor's
-			others[other.group(1)] = others.get(other.group(1), 0) + 1
+		elif e.startswith(mine) or not MODEL_LINE.match(e):  # not the benchmark models that tests use, which are not the contributor's
+			found.append(e.replace(mine, ""))
 	for w in c.warnings:
-		if "has no members" in w and w.split()[-4] not in new_ids:
+		if "has no members" in w and (w.split()[-4] not in new_ids or w.split()[-4] in used):
 			continue
 		if "not in cpu-data.json" in w:  # the maintainers add the contributor's CPU, with its benchmark scores
 			w += " (fine: the maintainers add your CPU to it)"
 		if w.startswith(TESTS):
 			test_warnings.append(w)
-		elif w.startswith(mine) or not MODEL_LINE.match(w):
+		elif "no regression test uses" in w:
+			test_warnings.append("%s: no regression test uses this model yet" % TESTS)
+		elif "parameters not set: " in w:  # every instance of a new model has a value for each parameter
+			found.append(w.replace(mine, ""))
+		elif (w.startswith(mine) or not MODEL_LINE.match(w)) and whole:
 			warnings.append(w.replace(mine, ""))
 	for tid, why in sorted(stage.test_problems.items(), key=lambda x: str(x[0])):
 		test_errors.append("%s: test %s: %s" % (TESTS, tid, why))
-	warnings = draft_warnings(model) + file_warnings(work, model, space.step1(folder)["answers"].get("hand", [])) + warnings + front_warnings(model)
-	if space.clone:  # the property shapes and file sizes, in the clone's model.json, ready to commit
+	for t in space.model_tests(folder):  # which the schema allows
+		test_errors += ["%s: test %s: %s" % (TESTS, t["id"], why) for key, why in (("name", "no name yet"), ("checks", "does not say yet what it checks"))
+			if not str(t.get(key) or "").strip()]
+	if whole:
+		errors += found
+		warnings += front_warnings(model)
+	else:  # of the filled-in copy, only what is about steps 1 and 2; on the files, validate.py says more than draft_problems()
+		errors += [e for e in found if place(e) in ("files", "model")] + [e for e in drafted if place(e) != "files"]
+		test_errors, test_warnings = [], []
+	if space.clone and whole:  # the property shapes and file sizes, in the clone's model.json, ready to commit
 		try:
 			with DRAFT_LOCK:
-				update_derived.update(model["id"], space.qvbs, collection)
+				update_derived.update(mid, space.qvbs, collection)
 		except Exception:  # noqa: BLE001 -- e.g. a JANI file that does not parse: validate.py reported it
 			pass
 	listed = referenced_files(model)
@@ -1301,12 +1430,7 @@ def _check(space, stage, folder):
 		if f["name"] not in listed:
 			warnings.append(("%s: in the folder but not named in model.json; remove it, or name it in model.json, before you commit"
 				if space.clone else "%s: in the folder but not named in model.json, so it is left out of the export") % f["name"])
-	for mid, n in sorted(others.items()):
-		warnings.append("the model %s in this workspace has %d error(s); select it to see them" % (mid, n))
-	for f in stage.skipped:
-		if f != folder:
-			warnings.append("the model in folder %s is not checked yet: it has no valid id, the id of another model, or does not match the schema" % f)
-	return {"errors": errors, "warnings": warnings, "staged": True, "test_errors": test_errors, "test_warnings": test_warnings}
+	return {"errors": errors, "warnings": warnings, "staged": whole, "test_errors": test_errors, "test_warnings": test_warnings}
 
 
 def structural_errors(model):
@@ -1332,23 +1456,6 @@ def fixed_problems(model):
 	return out
 
 
-def citation_warnings(model):
-	"""Citations [n] in the description and the notes without a reference n (or [0] without a source), and references that
-	the description does not cite."""
-	refs = [r for r in model.get("references") or [] if isinstance(r, str) and r.strip()]
-	cited = {key: {int(n) for n in re.findall(r"\[(\d+)\]", str(model.get(key) or ""))} for key in ("description", "notes")}
-	out = []
-	for key, numbers in cited.items():
-		for n in sorted(numbers):
-			if n > len(refs) or (n == 0 and not model.get("source")):
-				out.append("model.json: the %s [%d], but there is no %s (step 2)" % ("notes cite" if key == "notes" else "description cites", n, "reference %d" % n if n else
-					"source (First presented in)"))
-	for n in range(1, len(refs) + 1):
-		if n not in cited["description"]:
-			out.append("model.json: reference [%d] is not cited in the description (step 2)" % n)
-	return out
-
-
 def draft_problems(work, model):
 	"""Some of validate.py's checks, for a draft that does not match the schema yet (validate.py checks nothing more of
 	such a model): files that model.json names but the folder lacks, duplicate names, instance values that are missing,
@@ -1360,11 +1467,11 @@ def draft_problems(work, model):
 	for f in dicts(model.get("files")):
 		for n in [f.get("file")] + as_list((f.get("original") or {}).get("files")) + as_list((f.get("conversion") or {}).get("inputs")):
 			if isinstance(n, str) and n and n not in names:
-				out.append("model.json: names the file %s, which is not in the model folder (step 1)" % n)
-	for kind, step, items in (("parameter", 1, model.get("parameters")), ("property", 3, model.get("properties"))):
+				out.append("model.json: names the file %s, which is not in the model folder" % n)
+	for kind, items in (("parameter", model.get("parameters")), ("property", model.get("properties"))):
 		seen = [x.get("name") for x in dicts(items) if x.get("name")]
 		for n in sorted(set(x for x in seen if seen.count(x) > 1)):
-			out.append("model.json: two %s entries are called %s (step %d)" % (kind, n, step))
+			out.append("model.json: two %s entries are called %s" % (kind, n))
 	params = {p.get("name"): (p.get("type") or "").lower() for p in dicts(model.get("parameters")) if p.get("name")}
 	symbolic = {p.get("name") for p in dicts(model.get("parameters")) if p.get("kind") == "symbolic"}
 	for inst in dicts(model.get("instances")):
@@ -1373,34 +1480,34 @@ def draft_problems(work, model):
 		for k, v in values.items():
 			t = params.get(k)
 			if t is None:
-				out.append("model.json: instance %s has a value for %s, which is not a parameter (step 1)" % (iid, k))
+				out.append("model.json: instance %s has a value for %s, which is not a parameter" % (iid, k))
 			elif ("integer" in t and (isinstance(v, bool) or not isinstance(v, int))) or (
 					("real" in t or t == "probability") and (isinstance(v, bool) or not isinstance(v, (int, float)))) or (
 					t == "boolean" and not isinstance(v, bool)):
-				out.append("model.json: instance %s: %s is a %s, but its value is %s (step 1)" % (iid, k, t, json.dumps(v)))
+				out.append("model.json: instance %s: %s is a %s, but its value is %s" % (iid, k, t, json.dumps(v)))
 		unset = [p for p in params if p not in values and p not in symbolic]
 		if unset:
-			out.append("model.json: instance %s has no value for %s (step 1)" % (iid, ", ".join(unset)))
+			out.append("model.json: instance %s has no value for %s" % (iid, ", ".join(unset)))
 	for key in ("date",):
 		d = model.get(key)
 		if isinstance(d, str) and re.match(r"^\d{4}-\d{2}-\d{2}$", d):
 			try:
 				datetime.date.fromisoformat(d)
 			except ValueError:
-				out.append("model.json: the date %s does not exist (step 2)" % d)
+				out.append("model.json: the date %s does not exist" % d)
 	return out
 
 
 def draft_warnings(model):
 	"""What the contributing guide asks for and the schema does not: at least one reference result (a submitted model
-	is tested), a type for every parameter, and citations that match the references."""
+	is tested), and a type for every parameter. (The form itself compares the citations with the references.)"""
 	out = []
 	if not any(i.get("reference-results") for i in model.get("instances", [])):
-		out.append("model.json: no reference result yet: a submission needs at least one (step 6)")
+		out.append("model.json: no reference result yet: a submission needs at least one")
 	for p in model.get("parameters", []):
 		if not (p.get("type") or "").strip():
-			out.append("model.json: parameter %s has no type, e.g. positive integer (step 1)" % p.get("name", "?"))
-	return out + citation_warnings(model)
+			out.append("model.json: parameter %s has no type, e.g. positive integer" % p.get("name", "?"))
+	return out
 
 
 def file_warnings(work, model, by_hand=()):
@@ -1412,18 +1519,18 @@ def file_warnings(work, model, by_hand=()):
 	for i in model.get("instances", []):
 		two = sorted(umb & set(i.get("files", [])))
 		if len(two) > 1:
-			out.append("model.json: instance %s has several UMB files (%s): a UMB file is one instance (step 1)" % (i.get("id"), ", ".join(two)))
+			out.append("model.json: instance %s has several UMB files (%s): a UMB file is one instance" % (i.get("id"), ", ".join(two)))
 	for f in model.get("files", []):
 		if f.get("format") == "umb" and f.get("file"):
 			unset = [p for p in params if p not in f.get("file-parameter-values", {})]
 			if unset:
-				out.append("%s: no value for %s, although a UMB file fixes all parameters (step 1)" % (f["file"], ", ".join(unset)))
+				out.append("%s: no value for %s, although a UMB file fixes all parameters" % (f["file"], ", ".join(unset)))
 		if not f.get("conversion") and f.get("file") not in by_hand and (f.get("derived-from") or (f.get("original") or {}).get("files")):
-			out.append("%s: say how it was made (step 1)" % f.get("file"))
+			out.append("%s: say how it was made" % f.get("file"))
 		c = f.get("conversion") or {}
 		newer = [n for n in c.get("inputs", []) if times.get(n, 0) > times.get(f.get("file"), 0)]
 		if "qvbs-submit" in c.get("environment", "") and f.get("file") in times and newer:
-			out.append("%s is older than %s, which it was made from: make it again (step 1)" % (f["file"], ", ".join(newer)))
+			out.append("%s is older than %s, which it was made from: make it again" % (f["file"], ", ".join(newer)))
 	return out
 
 
@@ -1452,7 +1559,7 @@ def front_warnings(model, tol=1e-6):
 	return out
 
 
-# ---------------------------------------------------------------- jobs (steps 5 and 6)
+# ---------------------------------------------------------------- jobs (steps 4 and 5)
 
 class Job:
 	"""One script run on the staging copy at a time, with its output. Each result goes into model.json as soon as the
@@ -1472,7 +1579,7 @@ class Job:
 				raise ValueError("another computation is still running")
 			result = check(space, stage, folder)
 			if result["errors"]:
-				raise ValueError("fix the errors of step 4 first: " + "; ".join(result["errors"][:3]))
+				raise ValueError("the model has errors: " + "; ".join(result["errors"][:3]))
 			work = space.work(folder)
 			model = work.draft()
 			script = {"characteristics": "compute_characteristics.py", "references": "compute_references.py",
@@ -1654,7 +1761,7 @@ def export_zip(space, folder=None):
 					shutil.copyfile(os.path.join(work.path, *name.split("/")), os.path.join(tmp, *name.split("/")))
 				try:
 					model = update_derived.derived(tmp, model)
-				except Exception:  # noqa: BLE001 -- the check step reports why; export the model as it is
+				except Exception:  # noqa: BLE001 -- the checks report why; export the model as it is
 					pass
 			z.writestr(base + "model.json", dump_json(model))
 			for name in names:
@@ -1680,7 +1787,7 @@ def tools_available():
 
 
 def computable():
-	"""What the computations of steps 4 to 6 can do here, from the scripts' own tables: the model types each can handle,
+	"""What the computations of steps 4 and 5 can do here, from the scripts' own tables: the model types each can handle,
 	and per model type the property types that exact (Gold) and sound (Silver) runs cannot check. PTAs are analysed
 	through their digital-clocks MDP, which needs moconv of the Modest Toolset (not in the helper's image)."""
 	import check_bounds
@@ -1734,6 +1841,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
 	def guarded(self, fn):
 		try:
 			fn()
+		except Stopped:
+			self.reply(200, {"stopped": True})
 		except ValueError as e:
 			self.reply(400, {"error": str(e)})
 		except Exception as e:  # noqa: BLE001 -- keep the server running, tell the page
@@ -1798,7 +1907,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 			return self.reply(200, export_zip(self.space, folder), "application/zip", {"Content-Disposition": 'attachment; filename="%s"' % name})
 		if path.startswith("/preview/"):
 			if not os.path.exists(self.stage.root):
-				return self.reply(404, {"error": "run the checks (step 4) first"}, "text/plain; charset=utf-8")
+				return self.reply(404, {"error": "the model is not checked yet"}, "text/plain; charset=utf-8")
 			return self.static(self.stage.root, path[len("/preview/"):] or "index.html")
 		return self.reply(404, {"error": "not found"})
 
@@ -1852,6 +1961,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
 			model, props, constants, output = (str(b.get(k) or "") for k in ("model", "props", "constants", "output"))
 			return self.reply(200, self.space.make(self.space.resolve(self.folder(query)), output, b,
 				lambda work: convert_prism(work, model, props, constants, output)))
+		if path == "/api/make/stop":  # a conversion or export
+			return self.reply(200, {"stopped": self.space.stop_making(self.space.resolve(self.folder(query)), str(self.json_body().get("output") or ""))})
 		if path == "/api/umb":
 			b = self.json_body()
 			source, props, constants, output = (str(b.get(k) or "") for k in ("source", "props", "constants", "output"))
@@ -1872,7 +1983,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 				raise ValueError("memory must look like 4g or 500m")
 			if not isinstance(b.get("timeout"), (int, float)) or isinstance(b.get("timeout"), bool) or b["timeout"] < 10:
 				raise ValueError("the time limit must be a whole number of seconds, at least 10")
-			self.job.start(self.space, self.stage, self.space.resolve(self.folder(query)), b["kind"], min(int(b["timeout"]), 86400),
+			self.job.start(self.space, self.job_stage, self.space.resolve(self.folder(query)), b["kind"], min(int(b["timeout"]), 86400),
 				str(b["memory"]).lower(), bool(b.get("sound")))
 			return self.reply(200, self.job.status())
 		return self.reply(404, {"error": "not found"})
@@ -1893,7 +2004,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 
 def make_server(work_dir, host="127.0.0.1", port=8080):
-	handler = type("BoundHandler", (Handler,), {"space": Workspace(work_dir), "stage": Stage(), "job": Job()})
+	handler = type("BoundHandler", (Handler,), {"space": Workspace(work_dir), "stage": Stage(), "job_stage": Stage(copy=True), "job": Job()})
 	return http.server.ThreadingHTTPServer((host, port), handler)
 
 

@@ -26,7 +26,7 @@ const inputsOf = f => (f.conversion || {}).inputs || [];
 const valuesOf = f => f["file-parameter-values"] || {};
 const localFiles = () => S.model.files.filter(f => f.file);
 const entryOf = name => S.model.files.find(f => f.file === name);
-/* A file the helper made (Storm-conv in step 1, a UMB export in step 1 or 5): its conversion record names the helper's image. */
+/* A file the helper made (Storm-conv in step 1, a UMB export in step 1 or 4): its conversion record names the helper's image. */
 const helperMade = f => /qvbs-submit/.test((f.conversion || {}).environment || "");
 /* What the helper read in a PRISM file; and the PRISM files of model types without a JANI type, from which UMB files are made. */
 const prismInfo = file => ((S.analysis ? S.analysis.others : []).find(o => o.file === file) || {}).prism || { formalism: "", constants: [], fixed: [], order: [] };
@@ -388,11 +388,12 @@ async function convertPrism(n, f = null) {
 	const constants = f ? (/--constants (\S+)/.exec(f.conversion.command || "") || [])[1] || "" : "";
 	const output = f && !misnamed(f) ? f.file : janiName(n, f);
 	delete S.failed[n];
-	S.converting = { folder, model: n };
+	S.converting = { folder, model: n, output };
 	renderSoon();
 	try {
 		await flushSave();
-		await api("POST", `/api/convert${q}`, { model: n, props, constants, output, old: f && f.file !== output ? f.file : "" });
+		const d = await api("POST", `/api/convert${q}`, { model: n, props, constants, output, old: f && f.file !== output ? f.file : "" });
+		if (d.stopped) { if (folder === S.folder) S.failed[n] = "stopped"; return; }
 	} catch (e) {
 		if (folder === S.folder) S.failed[n] = e.message;
 		return;
@@ -456,7 +457,7 @@ const duplicate = inst => S.model.instances.find(i => i !== inst && complete(i) 
 /* Why the helper makes no UMB files of this model type. */
 function noUmb() {
 	const t = S.model.formalism;
-	return t === "pta" ? "For a PTA, step 5 makes the UMB files, of its digital-clocks translation, if the Modest Toolset is there."
+	return t === "pta" ? "For a PTA, step 4 makes the UMB files, of its digital-clocks translation, if the Modest Toolset is there."
 		: ["pdtmc", "pmdp"].includes(t) ? "Storm has no UMB export for parametric models."
 		: `Storm has no UMB export for ${esc(t)}${S.info.umb.prism.includes(t) ? " from JANI: add the PRISM file" : ""}. You can add UMB files made with another tool.`;
 }
@@ -481,6 +482,15 @@ function applyUmb({ file: output, request, result: d }) {
 	if (d["property-file"]) f["property-files"] = [{ file: d["property-file"], language: "prism" }]; else delete f["property-files"];
 }
 
+/* Stop the conversion or export that makes this file; nothing is kept of it. */
+const stopMaking = (folder, output) => api("POST", `/api/make/stop?model=${encodeURIComponent(folder)}`, { output }).then(() => { if (folder === S.folder && !S.makingUmb && !S.converting) return refreshFiles(true); })
+	.catch(e => { S.note = `<span class="bad">${esc(e.message)}</span>`; renderSoon(); });
+function stopUmbs() {
+	S.umbTodo = new Set([S.makingUmb]);  // the others are not started
+	renderSoon();
+	return stopMaking(S.umbFolder, S.makingUmb);
+}
+
 /* Make the UMB files of these instances, named after them. One that fails does not stop the others. */
 async function makeUmbs(instances) {
 	if (S.makingUmb) return;
@@ -497,12 +507,14 @@ async function makeUmbs(instances) {
 	try {
 		await flushSave();
 		for (const j of jobs) {
+			if (!S.umbTodo.has(j.output)) continue;  // "Stop all"
 			S.makingUmb = j.output;
 			delete S.umbErrors[j.output];
 			renderSoon();
 			try {
 				const d = await api("POST", `/api/umb${q}`, { source: j.src.file, constants: constantString(j.open), output: j.output, props: j.src.props, values: j.vals });
 				if (folder !== S.folder) return;  // recorded when the model is opened again
+				if (d.stopped) { S.umbTodo.delete(j.output); continue; }
 				S.knownFiles.add(j.output);
 				await readFiles();
 				if (d["props-note"] && !d.properties.length) notes.add(esc(d["props-note"]));
@@ -680,8 +692,7 @@ function filesView() {
 		<p class="help">A PRISM model with its property file is enough. You can also add JANI or UMB files, with the files they were made from.</p>
 		<div class="dropzone" id="dropzone"><input type="file" id="upload" multiple><label for="upload">Choose files</label> or drop them here.</div>
 		${S.files.length ? fileTable() : ""}
-		${S.files.length ? parametersHtml() + instancesHtml() : ""}
-		${deleteSection()}`;
+		${S.files.length ? parametersHtml() + instancesHtml() : ""}`;
 }
 
 /* How a PRISM model becomes a file that tools read, and what is needed for it. */
@@ -692,7 +703,7 @@ function prismStatus(n) {
 	const choose = `<select class="inline" data-props-for="${esc(n)}" aria-label="Property file of ${esc(n)}"><option value="*" selected disabled>choose its property file</option>${propsFiles().map(x => `<option>${esc(x)}</option>`).join("")}<option value="">none</option></select>`;
 	return { umb: `PRISM model (${esc(prismInfo(n).formalism)})${p.choose ? ` ${choose}` : p.file === null ? ` <span class="badge">add its property file</span>` : ""}`,
 		unsupported: `<span class="bad">Neither JANI nor Storm's UMB export has this model type (${esc(prismInfo(n).formalism)}): add a file made with another tool.</span>`,
-		converting: `Converting to JANI…`, failed: `<span class="bad">Not converted: ${esc(S.failed[n])}</span> ${convert("Try again")}`,
+		converting: `Converting to JANI… <button type="button" class="linkbutton" data-stop-making="${esc((S.converting || {}).output)}" aria-label="Stop converting ${esc(n)}">Stop</button>`, failed: `<span class="bad">Not converted: ${esc(S.failed[n])}</span> ${convert("Try again")}`,
 		outdated: `Changed since it was converted. ${convert("Convert again")}`, done: "PRISM model", skipped: `PRISM model, not used. ${convert("Convert to JANI")}`,
 		unmatched: `Not used yet. ${originalSelect(n)} or ${convert("Convert to JANI")}`, clash: `Waiting for your answer under Parameters.`,
 		todo: `PRISM model. ${convert("Convert to JANI")}`, choose: `PRISM model. ${choose}`,
@@ -855,7 +866,7 @@ const instanceIdCell = inst => `<span title="${esc((inst.files || []).join(", ")
 function umbCell(inst, i) {
 	const f = umbOf(inst), output = autoInstanceId(inst) + ".umb", error = S.umbErrors[output];
 	const states = f && (/(\d+) states/.exec((f.conversion || {}).note || "") || [])[1];
-	if (S.makingUmb === output || S.making.includes(output)) return `<span class="muted">Making…</span>`;
+	if (S.makingUmb === output || S.making.includes(output)) return `<span class="muted">Making…</span> <button type="button" class="linkbutton" data-stop-making="${esc(output)}" aria-label="Stop making ${esc(output)}">Stop</button>`;
 	if (S.umbTodo.has(output)) return `<span class="muted">Waiting…</span>`;
 	const button = label => `<button type="button" class="secondary small" data-make-umb="${i}"${S.makingUmb || !needsUmb(inst) ? " disabled" : ""}${complete(inst) ? "" : ` title="Give the values first"`}>${label}</button>`;
 	if (f) return `<span title="${esc(f.file)}">✓ ${states ? `${Number(states).toLocaleString("en")} states` : "added"}</span>${outdated(f) ? ` <span class="badge">outdated</span> ${umbSourceOf(inst) ? button("Make again") : ""}` : ""}`;
@@ -876,8 +887,12 @@ function instanceRows() {
 }
 const showUmb = () => umbSupported() || S.model.instances.some(umbOf);
 function makeAllButton() {
-	const todo = S.model.instances.filter(needsUmb).length;
-	return todo > 1 || S.makingUmb ? `<button type="button" class="secondary" data-action="make-umbs"${S.makingUmb ? " disabled" : ""}>${S.makingUmb ? S.umbFolder === S.folder ? "Making UMB files…" : `Making UMB files of ${esc(S.umbFolder)}…` : `Make ${todo} UMB files`}</button>` : "";
+	const todo = S.model.instances.filter(needsUmb).length, here = S.umbFolder === S.folder;
+	if (S.makingUmb) {
+		const row = here && S.umbTodo.size < 2 && S.model.instances.some(i => autoInstanceId(i) + ".umb" === S.makingUmb);  // its row has a button
+		return `<button type="button" class="secondary" disabled>${here ? "Making UMB files…" : `Making UMB files of ${esc(S.umbFolder)}…`}</button>${row ? "" : ` <button type="button" class="linkbutton" data-action="stop-umbs">${S.umbTodo.size > 1 ? "Stop all" : "Stop"}</button>`}`;
+	}
+	return todo > 1 ? `<button type="button" class="secondary" data-action="make-umbs">Make ${todo} UMB files</button>` : "";
 }
 /* While values are typed: the ids, problems and UMB buttons of the rows, without redrawing the fields. */
 function refreshInstanceRows() {
@@ -938,6 +953,8 @@ function filesClick(t) {
 		return convertPrism(n, janiFrom(n).find(helperMade) || null).then(convertPending).then(renderSoon), true;
 	}
 	if (d.makeUmb !== undefined) return makeUmbs([S.model.instances[Number(d.makeUmb)]]), true;
+	if (d.stopMaking !== undefined) { t.disabled = true; return stopMaking(S.folder, d.stopMaking), true; }
+	if (action === "stop-umbs") return stopUmbs(), true;
 	if (action === "make-umbs") return makeUmbs(S.model.instances.filter(needsUmb)), true;
 	if (d.madeSame !== undefined) {
 		const f = S.model.files[Number(d.madeSame)], how = memo().hand.includes(f.file) ? "hand" : "tool";

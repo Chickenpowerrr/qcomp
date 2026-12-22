@@ -102,7 +102,7 @@ docker run --rm -p 127.0.0.1:8080:8080 -v "${PWD}:/work" --user "$(id -u):$(id -
 
 		<h2 id="check">Checking your model</h2>
 		<p>
-			The helper checks your model exactly as the maintainers do (step 4, which also fills in the property shapes and file sizes) and shows its page (step 7): run the check last, after your final change.
+			The helper checks your model as you fill it in, exactly as the maintainers do: each step lists what is still to do, and the next one opens when that is done. Its Preview step shows the model's page.
 			If you <a href="#add">add a model by hand</a>, check it in a full clone of the repository (a sparse one lacks the other models the checks expect).
 			Add your model's id to the sorted list in <code>qvbs/models/index.json</code>; then, with Python 3 (<code>python -m pip install -r qvbs/scripts/requirements.txt</code>), from the top folder:
 		</p>
@@ -191,7 +191,7 @@ python qvbs/scripts/compute_references.py --models &lt;id&gt;        <span class
 		</p>
 		<p>
 			<strong>With the <a href="#helper">helper</a></strong>, clone as in step 1, which also gets <code>regression/tests.json</code>.
-			In the helper, choose <em>A regression model</em> when you create the model, compute its exact reference result (step 6), and write the test in its step 7, <em>Regression tests</em>.
+			In the helper, choose <em>A regression model</em> when you create the model, compute its exact reference result (step 5), and write the test in its step 6, <em>Regression tests</em>.
 			The helper adds your tests at the end of <code>regression/tests.json</code> and makes the UMB files (step 1, <em>Make UMB file</em>); the maintainers add the drawing.
 			A test of an instance of the benchmark set needs no new model: add it to <code>regression/tests.json</code> by hand, as below.
 		</p>

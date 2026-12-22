@@ -1,6 +1,7 @@
 /* The QVBS submission helper's page (served by scripts/submit_server.py, see DESIGN.md "Submission helper").
  * The form edits model.json in the contributor's model folder: every change is saved there at once. Field rules (enums,
- * patterns) and help texts come from schema/model.schema.json; the full checks are validate.py's (step 4). */
+ * patterns) and help texts come from schema/model.schema.json; the full checks are validate.py's, shown on the page
+ * of the step each is about (place() in submit_server.py). A step opens once the steps before it have no errors. */
 "use strict";
 
 const S = {
@@ -8,10 +9,14 @@ const S = {
 	model: null,        // the draft model.json
 	files: [],          // files in the model folder
 	step: "files",
-	check: null,        // result of the last check (step 4)
-	job: null,          // state of the running or last computation (steps 5, 6)
+	check: null,        // result of the last check
+	edits: 0,           // counts the changes to the model, its files, tests and groups
+	checkedAt: -1,      // S.edits when the last check started: another value means that the check is outdated
+	stuck: "",          // another reason for that: a value that is not saved, or a check that did not run
+	tried: "",          // the step whose problems kept the contributor from going on: they are marked
+	job: null,          // state of the running or last computation (steps 4, 5)
 	seenMerges: 0,      // how many times the job had added results to model.json when the page last read them
-	jobOptions: { timeout: {}, sound: false },  // what was entered in the forms of steps 4 to 6
+	jobOptions: { timeout: {}, sound: false },  // what was entered in the forms of steps 4 and 5
 	note: "",           // message shown above the current step
 	checking: false,    // a check is running
 	groupFilter: "",
@@ -44,13 +49,12 @@ const S = {
 	tests: [],          // the regression tests of this workspace (/api/tests)
 	shapes: { folder: null, byName: {} },  // the derived shape of each property (/api/shapes), shown in step 3
 	badTestValues: {},  // "<test>.pitfalls.<j>.value" -> text typed that is not a value (not saved, kept on screen)
-	testsChanged: false, // the tests changed since the last check
 };
 
 const STEPS = [  // the steps of every model; stepList() adds a regression model's tests
 	["files", "1. Files and instances"], ["model", "2. Model"], ["properties", "3. Properties"],
-	["check", "4. Check"], ["characteristics", "5. Characteristics"], ["references", "6. Reference results"],
-	["preview", "7. Preview"], ["export", "8. Export"], ["json", "model.json"],
+	["characteristics", "4. Characteristics"], ["references", "5. Reference results"],
+	["preview", "6. Preview"], ["export", "7. Export"], ["json", "model.json"],
 ];
 
 // ------------------------------------------------------------ helpers
@@ -63,11 +67,11 @@ const mq = (sep = "?") => S.folder === null ? "" : `${sep}model=${encodeURICompo
 const folderLabel = f => f === "." ? "(this folder)" : f;
 const cloneMode = () => S.info && S.info.mode === "clone";  // started in the top folder of a clone (submit_server.Workspace)
 const stepLabel = (k, label) => k === "export" && cloneMode() ? label.replace("Export", "Submit") : label;
-/* The steps of the selected model: a regression model has its tests as step 7, after its reference results. */
+/* The steps of the selected model: a regression model has its tests as step 6, after its reference results. */
 function stepList() {
 	if (!S.model || !isRegression()) return STEPS;
 	const at = STEPS.findIndex(([k]) => k === "preview");
-	return [...STEPS.slice(0, at), ["regtests", "7. Regression tests"], ["preview", "8. Preview"], ["export", "9. Export"], ["json", "model.json"]];
+	return [...STEPS.slice(0, at), ["regtests", "6. Regression tests"], ["preview", "7. Preview"], ["export", "8. Export"], ["json", "model.json"]];
 }
 const isStep = k => stepList().some(([x]) => x === k) || k === "newmodel";
 /* The regression model of this workspace a test is on (its id), or null. */
@@ -80,11 +84,17 @@ const fmtSize = n => n < 1024 ? `${n} B` : n < 2 ** 20 ? `${(n / 1024).toFixed(1
 async function api(method, path, body, raw = false) {
 	const opts = { method, cache: "no-store" };
 	if (body !== undefined) opts.body = raw ? body : JSON.stringify(body);
-	const r = await fetch(path, opts);
-	const data = await r.json().catch(() => ({}));
-	if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
-	return data;
+	const change = method !== "GET" && CHANGES.test(path);
+	if (change) sending++;
+	try {
+		const r = await fetch(path, opts);
+		const data = await r.json().catch(() => ({}));
+		if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+		return data;
+	} finally { if (change) { sending--; changed(); } }
 }
+let sending = 0;  // changes on their way to the server
+const CHANGES = /^\/api\/(draft|tests|groups|upload|file|convert|umb|answers)\b/;  // what the checks look at
 
 function getPath(obj, path) {
 	return path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), obj);
@@ -171,6 +181,8 @@ const putDraft = () => api("PUT", `/api/draft?merges=${S.seenMerges}${mq("&")}`,
 
 let saveTimer = null;
 function save() {
+	S.stuck = "";
+	S.edits++;
 	syncLanguage();
 	$("#save-state").textContent = "Saving…";
 	clearTimeout(saveTimer);
@@ -190,8 +202,10 @@ function save() {
 
 let groupsTimer = null;
 function saveGroups(now = false) {
+	S.edits++;
 	clearTimeout(groupsTimer);
 	const run = async () => {
+		groupsTimer = null;
 		const d = await api("PUT", "/api/groups", S.newGroups);
 		S.info.groups = d.groups;
 	};
@@ -309,8 +323,10 @@ function renderNav() {
 	const trash = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M6 1h4l1 1h3v2H2V2h3l1-1zM3 5h10l-1 10H4L3 5zm3 2v6h1V7H6zm3 0v6h1V7H9z"/></svg>`;
 	const models = S.models.map(m => `<div class="nav-model"><button type="button" data-model="${esc(m.folder)}" aria-label="Model ${esc(m.id || folderLabel(m.folder))}${m.collection === "regression" ? " (regression model)" : ""}"${m.folder === S.folder && S.step !== "newmodel" ? ' aria-current="true"' : ""}>
 		<span class="mono">${esc(m.id || folderLabel(m.folder))}</span>${m.collection === "regression" ? ` <span class="badge" title="A small model for regression tests, in qvbs/regression/models">regression model</span>` : ""}</button>${m.folder !== "." ? `<button type="button" class="nav-del" data-delete-model="${esc(m.folder)}" title="Delete the model ${esc(m.id || m.folder)}…" aria-label="Delete the model ${esc(m.id || m.folder)}">${trash}</button>` : ""}</div>`).join("");
-	const steps = S.model ? `<div class="nav-title">Steps for <span class="mono">${esc(S.model.id || folderLabel(S.folder))}</span></div>` + stepList().map(([k, label]) =>
-		`<button type="button" data-step="${k}"${k === S.step ? ' aria-current="step"' : ""}>${esc(stepLabel(k, label))}</button>`).join("") : "";
+	const steps = S.model ? `<div class="nav-title">Steps for <span class="mono">${esc(S.model.id || folderLabel(S.folder))}</span></div>` + stepList().map(([k, label]) => {
+		const stop = blocker(k), n = stop ? 0 : problemsOf(k).length;
+		return `<button type="button" data-step="${k}"${k === S.step ? ' aria-current="step"' : ""}${stop ? ` class="locked" aria-disabled="true" title="Opens when ${esc(stepName(stop))} has no errors"` : ""}>${esc(stepLabel(k, label))}${n ? ` <span class="badge" title="${n} to fix or fill in">${n}</span>` : ""}</button>`;
+	}).join("") : "";
 	const list = $(".nav-models"), top = list ? list.scrollTop : 0, navTop = $("#steps").scrollTop;
 	const focused = document.activeElement && document.activeElement.closest("#steps [data-step]");
 	// the model list scrolls on its own, so that the steps stay in view however many models there are
@@ -327,8 +343,8 @@ function renderNav() {
 
 function render() {
 	if (!S.model && S.step !== "newmodel") S.step = "newmodel";
-	if (S.model && !isStep(S.step)) {  // e.g. step 7 of a regression model, then another model
-		if (S.step === "regtests") S.note = `Only a regression model has step 7, Regression tests; ${esc(S.model.id || S.folder)} is a benchmark model.`;
+	if (S.model && !isStep(S.step)) {  // e.g. the tests of a regression model, then another model
+		if (S.step === "regtests") S.note = `Only a regression model has the step Regression tests; ${esc(S.model.id || S.folder)} is a benchmark model.`;
 		S.step = "files";
 		history.replaceState(null, "", "#files");
 	}
@@ -340,7 +356,8 @@ function render() {
 	const headings = () => [...document.querySelectorAll("#step h1, #step h2")];
 	const place = typing && el.getBoundingClientRect().top;  // the field being edited stays where it is on the screen
 	const above = again && window.scrollY > 0 && !(place > 0 && place < window.innerHeight) ? headings().filter(h => h.getBoundingClientRect().top < window.innerHeight / 2).pop() : null, top = above && above.getBoundingClientRect().top;
-	$("#step").innerHTML = note + (VIEWS[S.step] || VIEWS.files)();
+	$("#step").innerHTML = note + (VIEWS[S.step] || VIEWS.files)() + (S.model && S.step !== "newmodel" ? `<section id="todo" aria-label="Checks of this step"></section>${["files", "model"].includes(S.step) ? deleteSection() : ""}` : "");
+	if ($("#todo")) $("#todo").innerHTML = todoHtml();  // it links to the fields above it
 	S.drawn = S.step + "|" + S.folder;
 	const same = above && headings().find(h => h.textContent === above.textContent);  // e.g. a file was added to the list above it
 	if (same) window.scrollBy(0, same.getBoundingClientRect().top - top);
@@ -353,22 +370,66 @@ function render() {
 		if (!above) window.scrollBy(0, field.getBoundingClientRect().top - place);
 	}
 	for (const el of document.querySelectorAll("[data-pattern]")) markValidity(el);
-	if ((S.step === "check" || S.step === "export" && isRegression()) && !S.check && !S.checking) runCheck();
 }
 
-function go(step) {
+/* Open a step: a later one only when the steps before it have no errors, in a check of the model as it is now. */
+let going = 0;
+async function go(step) {
+	const run = ++going, folder = S.folder;
 	const bad = [...document.querySelectorAll("#step .invalid[data-path]")].filter(el => el.value !== "" && el.dataset.kind !== "select");
-	if (bad.length && step !== S.step && !confirm(`${bad.length} field(s) marked in red have values that are not saved (e.g. "${bad[0].value}"). Leave this step anyway? They go back to their saved values.`)) {
+	const keys = stepList().map(([k]) => k), forward = step !== "json" && keys.includes(step) && (S.step === "json" || keys.indexOf(step) > keys.indexOf(S.step)) && keys.indexOf(step) > 0;
+	if (forward && step !== S.step) {
+		if (bad.length) return stay(`${bad.length} field(s) marked in red have values that are not saved (e.g. "${esc(bad[0].value)}"): correct them first.`);
+		if (!(await freshCheck())) {
+			if (run === going) stay(esc(((S.check || {}).errors || [])[0] || "The model could not be checked."));
+			return;
+		}
+		if (run !== going || folder !== S.folder) return;  // another step was chosen in the meantime
+		const stop = blocker(step);
+		if (stop && stop !== S.step) {  // e.g. a link to the last step, or a file that was changed outside the helper
+			S.step = step = stop;
+			S.tried = stop;
+			S.note = "";
+			history.replaceState(null, "", "#" + step);
+			render();
+			return showTodo();
+		}
+		if (stop) return stay("");
+	} else if (bad.length && step !== S.step && !confirm(`${bad.length} field(s) marked in red have values that are not saved (e.g. "${bad[0].value}"). Leave this step anyway? They go back to their saved values.`)) {
 		history.replaceState(null, "", "#" + S.step);
 		return;
 	}
 	S.step = step;
-	S.note = "";
-	if (step === "check" || step === "export" && isRegression()) S.check = null;  // the model may have changed since the last check: check again
+	S.note = S.stuck = "";
+	S.tried = "";
 	history.replaceState(null, "", "#" + step);
 	render();
 	window.scrollTo(0, 0);
 	if (step === "files") refreshFiles();
+}
+
+/* A model was opened at the step where the last one was left: check it, and go back to the first step with errors. */
+async function settle() {
+	const folder = S.folder, step = S.step;
+	await freshCheck();
+	if (folder !== S.folder || step !== S.step || !blocker(step)) return;
+	S.step = blocker(step);
+	history.replaceState(null, "", "#" + S.step);
+	render();
+}
+
+/* Not to the next step yet: show why. */
+function stay(note) {
+	history.replaceState(null, "", "#" + S.step);
+	S.tried = S.step;
+	S.stuck = note;
+	renderChecks();  // not the form: it would lose what is typed in a red field
+	showTodo();
+}
+
+function showTodo() {
+	const el = $("#todo");
+	if (el) el.scrollIntoView({ block: "nearest" });
 }
 
 const VIEWS = {};
@@ -388,7 +449,7 @@ VIEWS.newmodel = () => {
 	const kinds = `<fieldset class="choice"><legend>Kind of model</legend>
 		<label><input type="radio" name="nm-kind" value="benchmark"${kind === "benchmark" ? " checked" : ""}> A benchmark model: a model of a real system or protocol, for comparing tools on performance (<code>qvbs/models</code>).</label>
 		<label><input type="radio" name="nm-kind" value="regression"${kind === "regression" ? " checked" : ""}> A regression model: a small model made to test correctness, with regression tests on its instances (<code>qvbs/regression/models</code>).
-			Its tests are its step 7. (A test of an instance of the benchmark set is added to <code>qvbs/regression/tests.json</code> by hand: see the contributing guide.)</label></fieldset>`;
+			It has an extra step for them. (A test of an instance of the benchmark set is added to <code>qvbs/regression/tests.json</code> by hand: see the contributing guide.)</label></fieldset>`;
 	return `<h1>${S.models.length ? "New model" : "Add a model"}</h1>${warn}${sparse}
 		<p>${where} You can work on several models here, e.g. the models of one suite, and switch between them on the left: new groups (a family, a suite, …) are shared between them.
 			Each one is submitted on its own, though: one submission is one model${cloneMode() ? ", in a pull request of its own" : ""}.</p>
@@ -521,8 +582,7 @@ VIEWS.model = () => {
 		<div id="citations">${citationsHtml()}</div>
 		${field("notes", { label: "Notes", type: "textarea", rows: 3, help: "Optional remarks, e.g. what makes the model interesting or hard for tools (choose the matching challenges below)." })}
 		<h2>Groups</h2>
-		${groupsHtml()}
-		${deleteSection()}`;
+		${groupsHtml()}`;
 };
 
 function groupsHtml() {
@@ -566,7 +626,9 @@ function groupsHtml() {
 }
 
 /* The kinds a parameter that is an open constant of a JANI file can have: open, or in a parametric model also symbolic. */
-const janiKinds = () => ["pdtmc", "pmdp"].includes(S.model.formalism) ? ["open", "symbolic"] : ["open"];
+/* The parametric type these JANI files allow, if any. */
+const parametric = () => allowedFormalisms().find(x => /^p(dtmc|mdp)$/.test(x));
+const janiKinds = () => /^p(dtmc|mdp)$/.test(S.model.formalism) ? ["open", "symbolic"] : ["open"];
 
 /* A property shape in words, as on the website's model page: "max probability, time-bounded"; a multi-objective one
  * with its objectives: "Pareto query, 2 objectives: max probability; min expected reachability reward". */
@@ -624,8 +686,103 @@ VIEWS.properties = () => {
 		<p><button type="button" class="secondary" data-add="properties">Add a property</button></p>`;
 };
 
-/* Where a check message points to in the form: the field in words, and a link to its step (the message itself in small print). */
-const FIELD_STEPS = { files: "files", parameters: "files", instances: "files", properties: "properties" };
+// ------------------------------------------------------------ checks
+
+/* The errors of a step in the last check; those of the regression tests are kept apart by the server. */
+function problemsOf(step) {
+	if (!S.check) return [];
+	if (step === "regtests") return isRegression() ? S.check.test_errors || [] : [];
+	return S.check.errors.filter(e => (S.check.steps[e] || "preview") === step);
+}
+function hintsOf(step) {
+	if (!S.check) return [];
+	if (step === "regtests") return isRegression() ? (S.check.test_warnings || []).filter(w => !w.includes("no drawing")) : [];  // the maintainers make the drawing
+	return S.check.warnings.filter(w => (S.check.steps[w] || "preview") === step);
+}
+/* The first step before this one that has errors, or null. model.json can always be edited. */
+function blocker(step) {
+	const keys = stepList().map(([k]) => k);
+	return step === "json" ? null : keys.slice(0, keys.indexOf(step)).find(k => problemsOf(k).length) || null;
+}
+const stepName = step => { const [k, label] = stepList().find(([k]) => k === step) || [step, step]; return `step ${stepLabel(k, label)}`; };
+
+/* The end of a step: what is still to be done in it, and the way to the next one. */
+function todoHtml() {
+	const steps = stepList().map(([k]) => k), step = S.step, next = step === "json" ? null : steps[steps.indexOf(step) + 1];
+	const errors = problemsOf(step), hints = hintsOf(step), stop = blocker(step), item = step === "regtests" ? testItem : checkItem;
+	const list = (items, cls) => `<ul class="${cls}">${items.map(x => `<li>${item(x)}${symbolicOffer(x)}</li>`).join("")}</ul>`;
+	const elsewhere = step === "json" ? steps.filter(k => problemsOf(k).length) : stop ? [stop] : [];
+	return (elsewhere.length ? `<p class="note warn">Still to do in ${elsewhere.map(k => `<a href="#${k}" data-step="${k}">${esc(stepName(k))}</a>`).join(", ")}.</p>` : "")
+		+ (S.stuck ? `<p class="note warn bad">${S.stuck}</p>` : "")
+		+ (errors.length ? `<div class="todo${S.tried === step ? " tried" : ""}"><strong>To do in this step</strong>${list(errors, "todo-list")}</div>` : "")
+		+ (hints.length ? `<div class="note"><strong>Worth checking</strong>${list(hints, "warnings")}</div>` : "")
+		+ (next && next !== "json" ? `<p class="next"><button type="button" class="primary" data-step="${next}">Next: ${esc(stepLabel(next, stepList().find(([k]) => k === next)[1]).replace(/^\d+\. /, ""))}</button>
+			${S.checking || !fresh() ? `<span class="help">Checking…</span>` : ""}</p>` : "");
+}
+
+/* A parameter without a value is a mistake, or stays symbolic in a parametric model, whose type is chosen with it. */
+function symbolicOffer(msg) {
+	const m = /(?:parameters not set:|has no value for) (.*)$/.exec(msg), type = m && parametric();
+	const names = type ? m[1].split(", ").filter(janiConst) : [];
+	return names.length ? ` <button type="button" class="linkbutton" data-symbolic="${esc(names.join(","))}">or keep ${esc(names.join(", "))} symbolic, in a parametric model (${esc(type)})</button>` : "";
+}
+
+/* The parts of the page that show the checks, without the form (a field may have the focus). */
+function renderChecks() {
+	renderNav();
+	const el = $("#todo"), html = S.model && S.step !== "newmodel" ? todoHtml() : "";
+	if (!el || pointerDown && el.innerHTML !== html) { if (el) document.addEventListener("pointerup", () => setTimeout(renderChecks, 0), { once: true, capture: true }); return; }
+	const focused = el.contains(document.activeElement) && document.activeElement.dataset.step;
+	el.innerHTML = html;
+	const again = focused && el.querySelector(`[data-step="${focused}"]`);
+	if (again) again.focus({ preventScroll: true });
+}
+
+const fresh = () => !!S.check && S.checkedAt === S.edits && !sending && !saveTimer && !testsTimer && !groupsTimer;
+let checkTimer = null, checkRun = null, checkTime = 0;
+
+/* Something the checks look at has changed: check again when the changes stop for a moment (longer for a large model). */
+function changed() {
+	S.edits++;
+	clearTimeout(checkTimer);
+	checkTimer = setTimeout(() => { if (!fresh()) runCheck(); }, Math.max(600, checkTime));
+}
+
+/* Check the model as it is now. One check runs at a time; the result of a model that was left is dropped. */
+function runCheck() {
+	if (S.folder === null || !S.model) return Promise.resolve();
+	return checkRun = checkRun || (async () => {
+		const folder = S.folder, start = Date.now();
+		S.checking = true;
+		renderChecks();
+		let at = -1, result;
+		try {
+			await flushSave();
+			at = S.edits;
+			result = await api("POST", `/api/check?model=${encodeURIComponent(folder)}`);
+		} catch (e) {
+			result = { errors: [`The checks did not run: ${e.message}`], steps: {}, warnings: [], staged: false };
+		}
+		checkTime = Date.now() - start;
+		S.checking = false;
+		checkRun = null;
+		if (folder !== S.folder) return S.model && changed();
+		S.check = result;
+		S.checkedAt = at;
+		if (["preview", "export"].includes(S.step)) render(); else renderChecks();
+	})();
+}
+
+/* A check of the model as it is now: the last one, if nothing has changed since. False if there is none. */
+async function freshCheck() {
+	for (let i = 0; i < 5 && !fresh(); i++) {
+		clearTimeout(checkTimer);
+		while (sending) await new Promise(r => setTimeout(r, 50));
+		await runCheck();
+	}
+	return fresh();
+}
+
 const FIELD_LABELS = { formalism: "Model type", license: "Licence", source: "First presented in", submitter: "Submitter", authors: "Authors", "ai-assistance": "AI assistance",
 	description: "Description", name: "Name", id: "Id", date: "Date", version: "Version", groups: "Groups", references: "References",
 	files: "Files", parameters: "Parameters", instances: "Instances", properties: "Properties" };
@@ -633,10 +790,11 @@ const FIELD_LABELS = { formalism: "Model type", license: "Licence", source: "Fir
 function testItem(e) {
 	const m = /^regression\/tests\.json: (?:test (\S+): )?(.*)$/.exec(e);
 	if (!m) return esc(e);
-	return (m[1] ? `Test <code>${esc(m[1])}</code>: ` : "") + (/^schema: /.test(m[2]) ? checkItem(m[2], true) : esc(m[2]));
+	return (m[1] ? `Test <code>${esc(m[1])}</code>: ` : "") + (/^schema: /.test(m[2]) ? checkItem(m[2]) : esc(m[2]));
 }
 
-function checkItem(msg, noLink = false) {
+/* A check message in words, with a link to its field if the page shows it. */
+function checkItem(msg) {
 	const m = /schema: (?:at ([^:]+): )?(.*)$/.exec(msg);
 	let text = msg, path = [];
 	if (m) {
@@ -649,59 +807,20 @@ function checkItem(msg, noLink = false) {
 			.replace(/^Additional properties are not allowed \((.*) (was|were) unexpected\)$/, "has unknown fields: $1");
 		const where = path.map((k, i) => i === 0 ? FIELD_LABELS[k] || k : /^\d+$/.test(k) ? `#${Number(k) + 1}` : k).join(" › ");
 		text = where ? `${where} ${what}` : m[2];
+		if (path.length === 1 && what === "is empty: add at least one") text = `No ${where.toLowerCase()} yet: add at least one`;
 	}
-	const step = path.includes("reference-results") ? "references" : path.includes("characteristics") ? "characteristics"
-		: path.length ? FIELD_STEPS[path[0]] || "model" : (/\(step (\d+)\)/.exec(msg) || [])[1] ? (stepList()[Number(/\(step (\d+)\)/.exec(msg)[1]) - 1] || [null])[0] : null;
-	const label = step && (stepList().find(([k]) => k === step) || [])[1];
-	return esc(text) + (label && !noLink ? ` <a href="#${step}" data-step="${step}">go to ${esc(label)}</a>` : "") + (m ? ` <span class="help">(${esc(msg)})</span>` : "");
+	if (/^model\.json: no description yet$/.test(msg)) { path = ["description"]; text = "Description is empty"; }
+	else if (!m) text = msg.replace(/^model\.json(?: (instance \S+))?: /, (x, inst) => inst ? `${inst}: ` : "").replace("parameters not set:", "no value for");
+	return path.length && fieldAt(path.join(".")) ? `<button type="button" class="linkbutton" data-focus="${esc(path.join("."))}">${esc(text)}</button>` : `<span${m ? ` title="${esc(msg)}"` : ""}>${esc(text)}</span>`;
 }
+/* The field of the page with this path, or the first one below it (submitter: submitter.name). */
+const fieldAt = path => document.querySelector(`#step [data-path="${CSS.escape(path)}"]`) || document.querySelector(`#step [data-path^="${CSS.escape(path)}."]`);
 
-/* What the tests of this regression model still lack: the check's errors about them, and tests on an instance the model
- * does not have. */
-function testProblems(c) {
-	const mine = S.tests.filter(t => testOwner(t) === S.model.id || !testOwner(t));
-	const errors = ((c && c.test_errors) || []).filter(e => mine.some(t => t.id && e.includes(t.id))).map(testItem);
-	const lost = mine.filter(t => !S.model.instances.some(i => i.id === t.instance)).map(t => `Test <code>${esc(t.id)}</code>: ${t.instance ? `this model has no instance <code>${esc(t.instance)}</code>` : "no instance chosen"}`);
-	return { count: mine.length, items: [...lost, ...errors] };
-}
-
-/* Step 4 of a regression model: its tests, as information (they are written in step 7, after the reference results). */
-function testsInfo(c) {
-	const { count, items } = testProblems(c);
-	return `<h2>Regression tests (step 7)</h2>
-		<p class="help">${!count ? "No test yet: write them in <a href=\"#regtests\" data-step=\"regtests\">step 7</a>, once step 6 has the exact reference results they use as expected values."
-			: `${count} test(s)${items.length ? `, with ${items.length} thing(s) still to do (listed in <a href="#regtests" data-step="regtests">step 7</a>; they do not stop steps 5 and 6, but must be done before submitting)` : ", without problems"}.`}</p>
-		${items.length ? `<details><summary>Show them</summary><ul class="warnings">${items.map(x => `<li>${x}</li>`).join("")}</ul></details>` : ""}`;
-}
-
-/* Export or Submit of a regression model: what its tests still lack, which must be done before submitting. */
+/* Whether a regression model still has no test, which it is there for: shown where it is submitted. */
 function testsBeforeSubmit() {
-	if (!isRegression()) return "";
-	if (!S.check) return S.checking ? `<p class="status">Checking the regression tests…</p>` : "";
-	const { count, items } = testProblems(S.check);
-	return !count ? `<p class="note warn"><span class="bad">This regression model has no regression test:</span> a regression model is there for its tests. Write them in <a href="#regtests" data-step="regtests">step 7</a>.</p>`
-		: items.length ? `<div class="note warn"><span class="bad">${items.length} problem(s) in the regression tests, to fix in <a href="#regtests" data-step="regtests">step 7</a> before submitting:</span><ul class="errors">${items.map(x => `<li>${x}</li>`).join("")}</ul></div>` : "";
+	return isRegression() && !S.tests.some(t => testOwner(t) === S.model.id || !testOwner(t))
+		? `<p class="note warn"><span class="bad">This regression model has no regression test:</span> a regression model is there for its tests. Write them in <a href="#regtests" data-step="regtests">step 6</a>.</p>` : "";
 }
-
-VIEWS.check = () => {
-	const c = S.check;
-	const list = (items, cls) => items.length ? `<ul class="${cls}">${items.map(x => `<li>${checkItem(x)}</li>`).join("")}</ul>` : "";
-	const others = c ? c.warnings.filter(w => /^the model in folder .* is not checked yet/.test(w)) : [], own = c ? c.warnings.filter(w => !others.includes(w)) : [];
-	const body = !c ? `<p class="status">Checking…</p>`
-		: `${c.errors.length ? `<p class="bad">${c.errors.length} error(s): these must be fixed before submitting.</p>${c.staged ? "" : `<p class="help">The model is not complete yet, so only these checks ran; the full checks of <code>validate.py</code> follow once these are fixed.</p>`}` : `<p class="good">No errors.</p>`}
-		${list(c.errors, "errors")}
-		${own.length ? `<p class="note warn">${own.length} warning(s): not every warning needs a change, but read each one: most point to something missing or to a mistake.</p>` : c.errors.length ? "" : `<p class="good">No warnings.</p>`}
-		${list(own, "warnings")}
-		${others.length ? `<details><summary>${others.length} other model(s) in this folder have errors of their own and were left out of this check</summary>${list(others, "warnings")}<p class="help">They do not affect this model. Select each one on the left to see and fix its errors, or delete it in its step 2 if it was a mistake.</p></details>` : ""}
-		${isRegression() ? testsInfo(c) : ""}`;
-	const bounds = S.info.storm ? cannotCompute("bounds") && S.model.formalism ? `<h2>Out-of-bounds updates</h2>${cannotCompute("bounds")}` : `<h2>Out-of-bounds updates</h2>
-		<p class="help">Builds each instance with Storm's strict checks (<code>check_bounds.py</code>), which find updates that leave a variable's range and probabilities that do not sum to 1.</p>
-		${jobForm("bounds", 120, "4g")}${jobLog("bounds")}` : "";
-	return `<h1>Check</h1>
-		<p class="help">The property shapes and file sizes are derived (<code>update_derived.py</code>) and <code>validate.py --deep</code> checks the model, exactly as the maintainers do.</p>
-		<p><button type="button" class="primary" data-action="check">Check again</button></p>
-		${body}${bounds}`;
-};
 
 /* Why Storm cannot do this computation for this model here (no model type, a model type it cannot handle), or "". */
 const BUILDS = { sta: "stochastic timed automata", ha: "hybrid automata", pha: "probabilistic hybrid automata", sha: "stochastic hybrid automata",
@@ -709,7 +828,7 @@ const BUILDS = { sta: "stochastic timed automata", ha: "hybrid automata", pha: "
 function cannotCompute(kind) {
 	const t = S.model.formalism, c = S.info.computable;
 	if (!c) return "";
-	if (!t) return `<p class="note warn">Choose the model type first (<a href="#model" data-step="model">step 2</a>, or add the JANI file in step 1).</p>`;
+	if (!t) return `<p class="note warn">Choose the model type first (step 2).</p>`;
 	if (c[kind].includes(t)) return "";
 	const what = { characteristics: "compute the characteristics of", references: "check properties of", bounds: "check out-of-bounds updates of" }[kind];
 	const why = t === "pta" && kind === "characteristics"
@@ -753,7 +872,7 @@ function jobForm(kind, timeout, memory, extra = "") {
 		${running ? `<button type="button" class="secondary" data-action="cancel-job">Stop</button>` : ""}</div>
 		${none ? `<p class="help">Add an instance first (<a href="#files" data-step="files">step 1</a>).</p>`
 			: running ? `<p class="help" id="job-status">${mine ? "Running" : `Another computation is running (${esc(j.kind)} of ${esc(j.model)})`} for ${elapsed(j.elapsed || 0)}. ${j.kind === "bounds" ? "Stop it to start another one." : "Each result is added to model.json as soon as it is computed, and stays there if you stop."}</p>`
-			: `<p class="help">A run that exceeds the time limit is skipped. Start small: once the small instances work, raise the limit for the larger ones, or leave those to the maintainers. Memory: the runs share the helper's container, whose limit you set when starting it (<code>docker run --memory 8g …</code>; without it, your computer's memory).</p>`}`;
+			: kind === "bounds" ? "" : `<p class="help">A run that exceeds the time limit is skipped. Start small: once the small instances work, raise the limit for the larger ones, or leave those to the maintainers. Memory: the runs share the helper's container, whose limit you set when starting it (<code>docker run --memory 8g …</code>; without it, your computer's memory).</p>`}`;
 }
 
 function jobLog(kind) {
@@ -808,7 +927,10 @@ VIEWS.characteristics = () => {
 		The list offers the characteristics of the website that apply to this model type (hover for what each means). The website shows them when Storm has not computed an instance.</p>
 	${cards}
 	${S.model.instances.length ? `<p class="row"><select id="add-char-inst" aria-label="Instance">${S.model.instances.map((inst, i) => `<option value="${i}">${esc(autoInstanceId(inst) || "(an instance without values yet)")}</option>`).join("")}</select>
-		<button type="button" class="secondary" data-action="add-char">Add characteristics for this instance</button></p>` : `<p class="muted">Add instances first (step 1).</p>`}`;
+		<button type="button" class="secondary" data-action="add-char">Add characteristics for this instance</button></p>` : `<p class="muted">Add instances first (step 1).</p>`}
+	${S.info.storm && !cannotCompute("bounds") ? `<h2>Out-of-bounds updates</h2>
+	<p class="help">Optional: builds each instance with Storm's strict checks (<code>check_bounds.py</code>), which find updates that leave a variable's range and probabilities that do not sum to 1.</p>
+	${jobForm("bounds", 120, "4g")}${jobLog("bounds")}` : ""}`;
 };
 
 const MEDALS = { exact: "Gold", "interval-safe-rounding": "Gold", "interval-float": "Silver", analytical: "Bronze", claimed: "Bronze" };
@@ -889,25 +1011,14 @@ VIEWS.references = () => {
 };
 
 VIEWS.preview = () => {
-	const ok = S.check && S.check.staged && !S.check.errors.length;
-	if (isRegression()) {
-		const ids = new Set(S.model.instances.map(i => i.id));
-		const tests = S.tests.filter(t => ids.has(t.instance));
-		const page = `/preview/regression.html${tests.length ? "#" + encodeURIComponent(tests[0].id) : ""}`;
-		return `<h1>Preview</h1>
-		<p class="help">The regression tests page as it will appear on the website, built from the last check. Run the check again after changes. The drawing of the model is made by the maintainers.</p>
-		<p><button type="button" class="primary" data-action="preview">Check and refresh</button>
-		${ok ? tests.map(t => `<a href="/preview/regression.html#${encodeURIComponent(t.id)}" target="_blank" rel="noopener">${esc(t.id)}</a>`).join(" ") : ""}</p>
-		${!tests.length ? `<p class="note">No test uses this model yet: add one in <a href="#regtests" data-step="regtests">step 7, Regression tests</a>.</p>` : ""}
-		${ok ? `<iframe class="preview" src="${page}" title="Preview of the regression tests page"></iframe>`
-			: `<p class="note">The preview needs a model without errors (step 4).</p>`}`;
-	}
+	const ok = S.check && S.check.staged && fresh() && !S.check.errors.length;
+	const tests = isRegression() ? S.tests.filter(t => S.model.instances.some(i => i.id === t.instance)) : [];
+	const page = isRegression() ? `/preview/regression.html${tests.length ? "#" + encodeURIComponent(tests[0].id) : ""}` : `/preview/index.html#${encodeURIComponent(S.model.id)}`;
 	return `<h1>Preview</h1>
-		<p class="help">The model page as it will appear on the website, built from the last check. Run the check again after changes.</p>
-		<p><button type="button" class="primary" data-action="preview">Check and refresh</button>
-		${ok ? `<a href="/preview/index.html#${encodeURIComponent(S.model.id)}" target="_blank" rel="noopener">Open in a new tab</a>` : ""}</p>
-		${ok ? `<iframe class="preview" src="/preview/index.html#${encodeURIComponent(S.model.id)}" title="Preview of the model page"></iframe>`
-			: `<p class="note">The preview needs a model without errors (step 4).</p>`}`;
+		<p class="help">${isRegression() ? "The regression tests page as it will appear on the website. The maintainers make the drawing of the model." : "The model page as it will appear on the website."}</p>
+		${isRegression() && !tests.length ? `<p class="note">No test uses this model yet: add one in <a href="#regtests" data-step="regtests">step 6</a>.</p>` : ""}
+		${ok ? `<p>${tests.length > 1 ? tests.map(t => `<a href="/preview/regression.html#${encodeURIComponent(t.id)}" target="_blank" rel="noopener">${esc(t.id)}</a>`).join(" ") : `<a href="${page}" target="_blank" rel="noopener">Open in a new tab</a>`}</p>
+		<iframe class="preview" src="${page}" title="Preview of the page"></iframe>` : S.check && fresh() ? "" : `<p class="status">Checking…</p>`}`;
 };
 
 VIEWS.export = () => cloneMode() ? submitView() : exportView();
@@ -916,7 +1027,6 @@ VIEWS.export = () => cloneMode() ? submitView() : exportView();
    request. One submission is one model: the shared files (the model list, regression/tests.json, groups.json) get this
    model's entries only when the contributor asks for it here (/api/submit-files), so other models stay out. */
 function submitView() {
-	const ok = S.check && !S.check.errors.length;
 	const m = S.models.find(x => x.folder === S.folder) || {}, id = S.model.id || S.folder, coll = collectionOf(S.folder);
 	const branch = `add-${id}`, done = (S.submitPaths || {})[S.folder];
 	const others = S.models.filter(x => x.id && x.folder !== S.folder).length;
@@ -927,10 +1037,9 @@ function submitView() {
 	return `<h1>Submit</h1>
 		${licenceNote()}
 		<p>One submission is one model. This model is in your clone in <code>${modelsPath(coll)}/${esc(id)}/</code>; it goes into a pull request of its own.${others ? ` Your other model${others === 1 ? "" : "s"} stay${others === 1 ? "s" : ""} out of it: submit each one from its own Submit step, after this one.` : ""}</p>
-		${tests.length || coll === "regression" ? `<p class="help">The maintainers add the UMB files and the drawing of each regression model (<code>scripts/export_graphs.py</code>); the check's warnings about them are fine.</p>` : ""}
+		${tests.length || coll === "regression" ? `<p class="help">The maintainers add the UMB files and the drawing of each regression model (<code>scripts/export_graphs.py</code>); the warnings about them are fine.</p>` : ""}
 		${testsBeforeSubmit()}
-		${ok ? "" : `<p class="note">The last check found errors (or has not run yet): fix them first (step 4). Run the check last: it also fills in the property shapes and file sizes in <code>model.json</code>.</p>`}
-		${S.model.instances.some(i => (i["reference-results"] || []).length) ? "" : `<p class="note warn">The model has no reference result yet. A submission needs at least one: compute them in step 6, or add values you obtained otherwise.</p>`}
+		${S.model.instances.some(i => (i["reference-results"] || []).length) ? "" : `<p class="note warn">The model has no reference result yet. A submission needs at least one: compute them in step 5, or add values you obtained otherwise.</p>`}
 		<h2>Open a pull request</h2>
 		<p>Nothing has been sent anywhere: the git commands are yours to run, in the top folder of your clone (in your own terminal, not in the helper), in your full name.</p>
 		<ol class="submit-flow">
@@ -951,7 +1060,6 @@ function submitView() {
 
 /* Folder mode: the model leaves the helper as a .zip. */
 function exportView() {
-	const ok = S.check && !S.check.errors.length;
 	const used = S.newGroups.filter(g => S.model.groups.includes(g.id));
 	const named = S.models.filter(m => m.id);
 	return `<h1>Export</h1>
@@ -959,8 +1067,7 @@ function exportView() {
 		<p>The export is a .zip with <code>model.json</code> and every file it names, under <code>${modelsPath(collectionOf(S.folder))}/${esc(S.model.id || "…")}/</code>${used.length ? `, and <code>qvbs/groups.json</code> with the new groups the model uses (${used.map(g => `<code>${esc(g.id)}</code>`).join(", ")})` : ""}. Files in the folder that <code>model.json</code> does not name are left out.
 			${S.tests.length && isRegression() ? `The regression tests of this model are in <code>qvbs/regression/new-tests.json</code>, for adding to <code>qvbs/regression/tests.json</code>.` : ""}</p>
 		${testsBeforeSubmit()}
-		${ok ? "" : `<p class="note">The last check found errors (or has not run yet): fix them first (step 4).</p>`}
-		${S.model.instances.some(i => (i["reference-results"] || []).length) ? "" : `<p class="note warn">The model has no reference result yet. A submission needs at least one: compute them in step 6, or add values you obtained otherwise.</p>`}
+		${S.model.instances.some(i => (i["reference-results"] || []).length) ? "" : `<p class="note warn">The model has no reference result yet. A submission needs at least one: compute them in step 5, or add values you obtained otherwise.</p>`}
 		<p><a class="button primary" href="/api/export.zip${mq()}" download>Download this model</a></p>
 		<h2>Submitting</h2>
 		<p>Nothing has been sent anywhere: submitting is your step, as described in the contributing guide.</p>
@@ -1000,22 +1107,19 @@ function expectedOf(t) {
 	return { results, exact: results.find(r => r.method === "exact") };
 }
 
-/* Step 7 of a regression model: the tests on its instances. */
+/* Step 6 of a regression model: the tests on its instances. */
 VIEWS.regtests = () => {
 	const owner = S.model.id;
 	const challenges = S.info.groups.groups.filter(g => g.kind === "challenge");
 	const own = S.model.instances.map(i => i.id).filter(Boolean);
 	// also tests on no regression model of this folder (e.g. made with an earlier version of the helper), so that none is out of reach
 	const shown = S.tests.map((t, i) => [t, i]).filter(([t]) => testOwner(t) === owner || !testOwner(t));
-	const broken = shown.some(([t]) => !own.includes(t.instance));
-	const ours = e => shown.some(([t]) => t.id && e.includes(t.id)), anyones = e => S.tests.some(t => t.id && e.includes(t.id));
-	const problems = S.check ? [...(S.check.test_errors || []).map(e => [e, "bad"]), ...(S.check.test_warnings || []).map(w => [w.includes("no drawing") ? w + " (fine: the maintainers make it)" : w, "warn"])].filter(([e]) => ours(e) || !anyones(e)) : [];
 	const cards = shown.map(([t, i]) => {
 		const props = S.model.properties.map(p => p.name).filter(Boolean);
 		const exp = expectedOf(t);
 		const expected = !t.instance ? "" : !own.includes(t.instance) ? ""
 			: !t.property ? "" : exp && exp.exact ? `<p class="help">Expected value: <strong>${resultValueHtml(exp.exact.value)}</strong>, the exact reference result of <code>${esc(t.instance)}</code> for <code>${esc(t.property)}</code>.</p>`
-			: `<p class="note warn">The expected value is the exact reference result of <code>${esc(t.instance)}</code> for <code>${esc(t.property)}</code>, and it has ${exp && exp.results.length ? "none that is exact" : "none yet"}.${exactUnsupported().includes(t.property) ? ` Storm cannot compute ${esc(t.property)} exactly (a time-bounded property of a ${esc(S.model.formalism.toUpperCase())}), and a sound (Silver) value is not enough for a test: enter an exact value derived by hand in step 6 (method <em>exact</em> or <em>analytic</em>), or choose another property.` : " Compute it in step 6 (Exact)."}</p>`;
+			: `<p class="note warn">The expected value is the exact reference result of <code>${esc(t.instance)}</code> for <code>${esc(t.property)}</code>, and it has ${exp && exp.results.length ? "none that is exact" : "none yet"}.${exactUnsupported().includes(t.property) ? ` Storm cannot compute ${esc(t.property)} exactly (a time-bounded property of a ${esc(S.model.formalism.toUpperCase())}), and a sound (Silver) value is not enough for a test: enter an exact value derived by hand in step 5 (method <em>exact</em> or <em>analytic</em>), or choose another property.` : " Compute it in step 5 (Exact)."}</p>`;
 		const gone = !testOwner(t) ? `<p class="note warn"><span class="bad">This test is on ${t.instance ? `<code>${esc(t.instance)}</code>, an instance of no regression model here` : "no instance"}:</span> choose an instance of this model above, or remove the test.</p>`
 			: t.instance && !own.includes(t.instance) ? `<p class="note warn"><span class="bad">This model has no instance <code>${esc(t.instance)}</code> (any more):</span> choose one of its instances above, or add the instance again in <a href="#files" data-step="files">step 1</a>.</p>` : "";
 		const twin = t.instance && t.property && S.tests.find(x => x !== t && x.instance === t.instance && x.property === t.property);
@@ -1056,19 +1160,14 @@ ${badPitfall}
 	}).join("");
 	const missing = cloneMode() && S.info.tests_missing ? `<p class="note warn">Your clone has no <code>qvbs/regression/tests.json</code>. In the top folder of the clone, run
 		<code>${esc(S.info.sparse_add)}</code> (this gets the shared files, the model lists and the tests, not the models), then reload this page.</p>` : "";
-	const where = `<h1>8. Regression tests</h1>
-		<p>The tests on the instances of this model. A regression test names an instance and a property; the expected value is the instance's exact reference result for the property (step 6).
+	const where = `<h1>Regression tests</h1>
+		<p>The tests on the instances of this model. A regression test names an instance and a property; the expected value is the instance's exact reference result for the property (step 5).
 			Write what the test checks and the typical wrong answers.</p>
 		${own.length ? "" : `<p class="note warn">This model has no instance yet: add one in <a href="#files" data-step="files">step 1</a> first.</p>`}`;
 	return `${where}${missing}
 		<p class="help">${cloneMode() ? "Your tests are added at the end of <code>qvbs/regression/tests.json</code> in your clone; the other tests stay as they are." : "Your tests are exported with the models, for the maintainers to add to <code>regression/tests.json</code>."}</p>
-		${S.check && !S.checking ? `<h2>From the last check${S.testsChanged ? ` <span class="help">(before your last changes: check again)</span>` : ""}</h2>
-			${!shown.length || S.check.errors.length ? "" : problems.some(([, c]) => c === "bad") || broken ? "" : `<p class="good">No errors in the tests of this model${problems.length ? " (notes below)" : ""}.</p>`}
-			${S.check.errors.length ? `<p class="note warn">The model ${esc(S.model.id)} has ${S.check.errors.length} error(s) of its own (see <a href="#check" data-step="check">step 4</a>), so the tests are not fully checked yet: that happens once the model has no errors.</p>` : ""}` : ""}
-		${problems.length ? `${problems.map(([p, c]) => `<ul class="${c === "bad" ? "errors" : "warnings"}"><li>${testItem(p)}</li></ul>`).join("")}` : ""}
 		${cards || `<p class="muted">No tests yet.</p>`}
-		<p><button type="button" class="secondary" data-action="add-test"${own.length ? "" : " disabled"}>Add a test</button>
-			${shown.length && S.model ? ` <button type="button" class="primary" data-action="check-tests"${S.checking ? " disabled" : ""}>${S.checking ? "Checking…" : "Check"}</button> <span class="help">Checks the tests with this model.</span>` : ""}</p>`;
+		<p><button type="button" class="secondary" data-action="add-test"${own.length ? "" : " disabled"}>Add a test</button></p>`;
 };
 
 /* An edit on the tests page; full: also re-render (a select or a changed instance changes what the page offers). */
@@ -1084,7 +1183,6 @@ function testInput(el, full) {
 		v = r.value && typeof r.value === "object" && "approx" in r.value ? { num: r.value.num, den: r.value.den } : r.value;
 	} else if (el.dataset.tkind === "list") v = v.split(",").map(s => s.trim()).filter(Boolean);
 	else markValidity(el);
-	S.testsChanged = true;
 	if (key === "instance") delete S.badTestValues[el.dataset.tpath];
 	const auto = new RegExp(`^${defaultTestId(t)}(-\\d+)?$`).test(t.id);  // an id the contributor did not write follows the instance and property
 	const keys = key.split(".");
@@ -1120,6 +1218,7 @@ function cleanedTests() {
 
 let testsTimer = null;
 function saveTests() {
+	S.edits++;
 	$("#save-state").textContent = "Saving…";
 	clearTimeout(testsTimer);
 	testsTimer = setTimeout(async () => {
@@ -1157,24 +1256,6 @@ VIEWS.json = () => `<h1>model.json</h1>
 
 // ------------------------------------------------------------ actions
 
-async function runCheck() {
-	if (S.checking) return;
-	S.checking = true;
-	S.check = null;
-	if (S.step === "check") render();
-	try {
-		await flushSave();
-		S.testsChanged = false;
-		S.check = await api("POST", `/api/check${mq()}`);
-		if (cloneMode()) await reload();  // the check wrote the property shapes and file sizes into model.json
-	} catch (e) {
-		S.check = { errors: [e.message], warnings: [], staged: false };
-	} finally {
-		S.checking = false;
-	}
-	if (["check", "preview", "export"].includes(S.step)) render();
-}
-
 async function flushSave() {
 	if (saveTimer) {
 		clearTimeout(saveTimer);
@@ -1182,6 +1263,12 @@ async function flushSave() {
 		await putDraft();
 		$("#save-state").textContent = savedIn();
 	}
+	if (testsTimer) {
+		clearTimeout(testsTimer);
+		testsTimer = null;
+		await api("PUT", "/api/tests", cleanedTests());
+	}
+	if (groupsTimer) { clearTimeout(groupsTimer); await saveGroups(true); }
 }
 
 async function startJob(kind) {
@@ -1194,9 +1281,15 @@ async function startJob(kind) {
 		S.seenMerges = 0;
 		S.note = "";
 	} catch (e) {
-		const blocked = /^fix the errors of step 4 first: (.*)$/s.exec(e.message);
-		S.note = blocked ? `<span class="bad">The computations run on a checked copy of the model, so it must pass the check (step 4) first:</span><ul class="errors">${blocked[1].split("; ").map(x => `<li>${checkItem(x)}</li>`).join("")}</ul>`
-			: `<span class="bad">${esc(e.message)}</span>`;
+		if (/^the model has errors: /.test(e.message)) {  // the computations run on a copy that passes the checks
+			S.note = `<span class="bad">Not started: the model still has errors.</span>`;
+			render();
+			await freshCheck();
+			S.tried = S.step;
+			renderChecks();
+			return showTodo();
+		}
+		S.note = `<span class="bad">${esc(e.message)}</span>`;
 		return render();
 	}
 	render();
@@ -1246,7 +1339,7 @@ async function pullResults() {
 	S.files = d.files;
 	S.knownFiles = new Set(S.files.map(f => f.name));
 	S.seenMerges = merges;
-	S.check = null;
+	changed();
 	return true;
 }
 
@@ -1313,6 +1406,7 @@ async function selectModel(folder, step) {
 	S.folder = folder;
 	sessionStorage.setItem("qvbs.submit.model", folder);
 	S.check = null;
+	S.tried = S.stuck = "";
 	S.note = "";
 	S.badTestValues = {};
 	S.addingGroup = null;
@@ -1331,6 +1425,7 @@ async function selectModel(folder, step) {
 	render();
 	history.replaceState(null, "", "#" + S.step);
 	if (S.step === "files") convertPending();  // what was not finished when another model was selected
+	settle();
 }
 
 async function createModel() {
@@ -1489,7 +1584,6 @@ document.addEventListener("change", e => {
 		const t = S.tests[Number(el.dataset.tai)];
 		if (el.checked) t["ai-assistance"] = { submission: [] };
 		else delete t["ai-assistance"];
-		S.testsChanged = true;
 		saveTests();
 		render();
 		$(`[data-tai="${el.dataset.tai}"]`).focus();
@@ -1512,6 +1606,7 @@ document.addEventListener("change", e => {
 		if (input) input.focus();
 		return;
 	}
+	if (el.dataset.path === "formalism" && !/^p(dtmc|mdp)$/.test(el.value)) { for (const p of S.model.parameters) if (p.kind === "symbolic") p.kind = "open"; save(); }
 	if (el.tagName === "SELECT" && el.dataset.path) render();
 	else if (/^parameters\.\d+\.name$/.test(el.dataset.path || "")) render();  // its columns (values of files, instances) appear
 });
@@ -1519,7 +1614,19 @@ document.addEventListener("change", e => {
 document.addEventListener("click", async e => {
 	const t = e.target.closest("button, a");
 	if (!t) return;
-	if (t.dataset.step) return go(t.dataset.step);
+	if (t.dataset.step) { if (t.tagName === "A") e.preventDefault(); return go(t.dataset.step); }
+	if (t.dataset.symbolic) {
+		for (const p of S.model.parameters) if (t.dataset.symbolic.split(",").includes(p.name)) p.kind = "symbolic";
+		S.model.formalism = parametric();
+		save();
+		return render();
+	}
+	if (t.dataset.focus) {
+		const el = fieldAt(t.dataset.focus);
+		for (let d = el && el.closest("details:not([open])"); d; d = el.closest("details:not([open])")) d.open = true;
+		if (el) { el.scrollIntoView({ block: "center" }); el.focus({ preventScroll: true }); }
+		return;
+	}
 	if (S.step === "files" && filesClick(t)) return;
 	if (t.dataset.taddpitfall !== undefined) {
 		const test = S.tests[Number(t.dataset.taddpitfall)];
@@ -1588,13 +1695,6 @@ document.addEventListener("click", async e => {
 	const action = t.dataset.action;
 	if (action === "create-model") return createModel();
 	if (action === "add-test") return addTest();
-	if (action === "check-tests") {
-		if (testsTimer) { clearTimeout(testsTimer); testsTimer = null; await api("PUT", "/api/tests", cleanedTests()); }
-		const run = runCheck();
-		render();
-		await run;
-		return render();
-	}
 	if (action === "add-char") {
 		const inst = S.model.instances[Number($("#add-char-inst").value)];
 		(inst.characteristics = inst.characteristics || []).push({ tool: "", version: "", date: S.info.today });
@@ -1606,8 +1706,6 @@ document.addEventListener("click", async e => {
 	if (action === "delete-model") return deleteModel(S.folder);
 	if (action === "cancel-job") { S.job = await api("POST", "/api/job/cancel"); return render(); }
 	if (action === "cancel-group") { S.addingGroup = null; return render(); }
-	if (action === "check") return runCheck();
-	if (action === "preview") { await runCheck(); return render(); }
 	if (action === "submit-files") {
 		try {
 			const r = await api("POST", `/api/submit-files${mq()}`);
@@ -1620,9 +1718,11 @@ document.addEventListener("click", async e => {
 			const edited = JSON.parse($("#json-editor").value);
 			await api("PUT", `/api/draft${mq("?")}${S.folder === null ? "?" : "&"}editor=1`, edited);
 			await reload();
-			$("#json-state").textContent = "Applied and saved.";
+			const state = $("#json-state");  // gone if another step was opened meanwhile
+			if (state) state.textContent = "Applied and saved.";
 		} catch (err) {
-			$("#json-state").textContent = `Not applied: ${err.message}`;
+			const state = $("#json-state");
+			if (state) state.textContent = `Not applied: ${err.message}`;
 		}
 	}
 });
@@ -1670,6 +1770,7 @@ async function init() {
 	if (!S.job) S.job = await api("GET", "/api/job");
 	render();
 	if (S.job.running) pollJob();
+	settle();
 }
 
 init();

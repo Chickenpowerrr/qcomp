@@ -10,6 +10,8 @@ html { overflow-y: scroll; }  /* the scroll bar stays, so that short and long st
 .submit-steps button { text-align: left; background: none; border: 0; border-radius: 6px; padding: 7px 10px; color: var(--text); font: inherit; cursor: pointer; }
 .submit-steps button:hover { background: var(--accent-soft); }
 .submit-steps button[aria-current="step"] { background: var(--accent); color: var(--accent-text); }
+.submit-steps button.locked { color: var(--muted); opacity: .6; cursor: not-allowed; }
+.submit-steps button.locked[aria-current="step"] { color: var(--accent-text); opacity: 1; }
 .submit-step { min-width: 0; }
 .submit-step h1 { font-size: 1.5rem; margin: 0 0 12px; }
 .submit-step h2 { font-size: 1.1rem; margin: 24px 0 8px; }
@@ -96,6 +98,14 @@ fieldset.choice label { display: block; margin: 4px 0; }
 .checks { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .checks label { white-space: nowrap; }
 ul.warnings li { color: var(--muted); }
+
+/* The end of a step: what is still to be done in it; marked when it kept the contributor from going on. */
+#todo { margin-top: 28px; border-top: 1px solid var(--border); padding-top: 14px; }
+.todo { border: 1px solid var(--border); border-left: 4px solid var(--border); border-radius: 6px; padding: 10px 14px; margin: 0 0 12px; background: var(--surface); }
+.todo.tried { border-color: var(--missing); background: var(--missing-bg); }
+.todo ul { margin: 4px 0 0; padding-left: 1.3em; }
+.todo .linkbutton { text-align: left; }
+#todo .next { display: flex; gap: 12px; align-items: center; margin: 14px 0 0; }
 
 .group-kind { margin: 14px 0; }
 .group-kind h3 { font-size: 1rem; margin: 0 0 2px; }
