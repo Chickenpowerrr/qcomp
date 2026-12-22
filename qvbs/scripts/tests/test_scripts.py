@@ -1326,10 +1326,9 @@ class SubmitHelperTest(unittest.TestCase):
 			return self.s.prism_info(os.path.join(self.dir, "x.prism"))
 		self.assertEqual(info("// const int M;\nsmg\nconst int N;\nconst double p; const K; const int L = 3;\nconst bool b;"), {"formalism": "tsg",
 			"constants": [{"name": "N", "type": "integer"}, {"name": "p", "type": "real"}, {"name": "K", "type": "integer"}, {"name": "b", "type": "Boolean"}],
-			"fixed": [{"name": "L", "type": "integer", "value": 3}], "expressions": {}, "order": ["N", "p", "K", "L", "b"]})
+			"fixed": [{"name": "L", "type": "integer", "value": 3}], "order": ["N", "p", "K", "L", "b"]})
 		self.assertEqual(info("mdp\nconst double p=0.10; const int M = 2*N; const bool b = false;")["fixed"],
 			[{"name": "p", "type": "real", "value": 0.1}, {"name": "b", "type": "Boolean", "value": False}])
-		self.assertEqual(info("mdp\nconst double p = 1/3;")["expressions"], {"p": "1/3"})
 		self.assertEqual(info("mdp\nmodule m\ns:[0..2];\n[a] s=0 -> 0.5:(s'=1) + 0.5:(s'=2);\nendmodule")["formalism"], "mdp")
 		self.assertEqual(info("mdp\nmodule m\ns:[0..2];\n[a] s=0 -> [0.2,0.4]:(s'=1) + [0.6,0.8]:(s'=2);\nendmodule")["formalism"], "imdp")
 		with self.assertRaisesRegex(ValueError, "no model type for interval MDPs.*make UMB files from the PRISM file"):
@@ -1397,7 +1396,7 @@ class SubmitHelperTest(unittest.TestCase):
 		mo = next(p for p in multi["properties"] if p["name"] == "goal_vs_steps")
 		self.assertEqual(mo["type"], "multi-objective")
 		self.assertEqual([o["direction"] for o in mo["objectives"]], ["max", "min"])
-		self.assertEqual(a["others"], [{"file": "toy.prism", "language": "PRISM", "originals-of": ["toy.jani", "toy.multi.jani"], "prism": {"formalism": "mdp", "constants": [], "fixed": [], "expressions": {}, "order": []}}])
+		self.assertEqual(a["others"], [{"file": "toy.prism", "language": "PRISM", "originals-of": ["toy.jani", "toy.multi.jani"], "prism": {"formalism": "mdp", "constants": [], "fixed": [], "order": []}}])
 		with open(os.path.join(self.dir, "toy.0.5.umb"), "wb") as f:
 			f.write(b"x")
 		self.assertEqual(self.s.analyse(self.work)["umb"], [{"file": "toy.0.5.umb", "derived-from": "toy.jani"}])

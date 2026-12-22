@@ -35,6 +35,7 @@ const S = {
 	making: [],         // the files the server is making for this model, also those started before the page was reloaded
 	umbFolder: "",      // the model it is made for
 	unsettled: new Set(), // files that were changed, whose values are looked at when all are converted
+	sameDraft: null,    // what is typed to tell files with the same parameter values apart
 	rootValues: null,   // the values of the file parameters when the files were last read
 	renames: new Set(), // "<folder>|<JANI file>" whose name does not say its present values
 	kept: new Set(),    // "<folder>|<parameter>" kept although it is no constant of the files any more

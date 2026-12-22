@@ -891,7 +891,7 @@ def prism_info(path):
 	found = PRISM_CONSTANT.findall(text)
 	return {"formalism": formalism, "constants": [{"name": n, "type": types.get(t, "integer")} for t, n, v in found if not v],
 		"fixed": [{"name": n, "type": types.get(t, "integer"), "value": json.loads(v)} for t, n, v in found if PRISM_LITERAL.match(v)],
-		"expressions": {n: v for _, n, v in found if v and not PRISM_LITERAL.match(v)}, "order": [n for _, n, _ in found]}
+		"order": [n for _, n, _ in found]}
 
 
 def begin(work, inputs, output):

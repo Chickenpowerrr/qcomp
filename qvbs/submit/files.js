@@ -798,6 +798,27 @@ function setMade(f, how, like = null) {
 	S.suggested[f.file] = (f.conversion || {}).command;
 }
 
+/* Files that no parameter tells apart: ask for the parameters that do, and their value in each file. They need not be
+ * constants in the files. What is typed is kept in S.sameDraft until it is used. */
+function sameDraft(files) {
+	const key = JSON.stringify([S.folder, files]);
+	if (!S.sameDraft || S.sameDraft.key !== key) S.sameDraft = { key, files, names: [""], vals: files.map(() => [""]) };
+	return S.sameDraft;
+}
+function sameBox(files) {
+	const d = sameDraft(files), n = d.names.length;
+	return `<div class="note warn" id="same-constants"><p>${files.length === 2 ? "These files" : `These ${files.length} files`} have the same parameter values. What distinguishes them? It need not be a constant in the files.</p>
+		<div class="scroll-x"><table class="submit-table"><thead><tr><th>File</th>${d.names.map((x, k) => `<th><div class="namecell"><input id="sn-${k}" data-same-name="${k}" value="${esc(x)}" placeholder="parameter name" aria-label="Name of parameter ${k + 1}">${n > 1 ? ` <button type="button" class="linkbutton" data-same-remove="${k}" aria-label="Remove parameter ${k + 1}">Remove</button>` : ""}</div></th>`).join("")}</tr></thead>
+		<tbody>${files.map((f, i) => `<tr><td class="mono">${esc(f)}</td>${d.names.map((x, k) => `<td><input id="sv-${i}-${k}" data-same-value="${i}.${k}" value="${esc(d.vals[i][k])}" placeholder="its value" aria-label="Value of parameter ${k + 1} in ${esc(f)}"></td>`).join("")}</tr>`).join("")}</tbody></table></div>
+		<p><button type="button" class="linkbutton" data-action="same-more">+ Another parameter</button></p>
+		<p><button type="button" class="secondary" data-action="name-same">${n > 1 ? "Add these parameters" : "Add this parameter"}</button> <button type="button" class="linkbutton" data-action="same-model">Nothing: they are versions of the same model</button></p></div>`;
+}
+document.addEventListener("input", e => {
+	const d = e.target.dataset || {};
+	if (d.sameName !== undefined) S.sameDraft.names[Number(d.sameName)] = e.target.value;
+	if (d.sameValue !== undefined) { const [i, k] = d.sameValue.split(".").map(Number); S.sameDraft.vals[i][k] = e.target.value; }
+});
+
 function parametersHtml() {
 	const params = S.model.parameters, rs = roots();
 	const openIn = p => rs.find(r => isOpenIn(r, p.name));
@@ -811,11 +832,7 @@ function parametersHtml() {
 	const nameBox = names.length ? `<div class="note warn" id="name-values"><p>The file names have ${names[0].values.length === 1 ? "a value" : `${names[0].values.length} values`} that no parameter explains: ${names.slice(0, 4).map(x => `<code>${esc(x.file.file)}</code>`).join(", ")}${names.length > 4 ? ", …" : ""}. Which parameters are they?</p>
 		<div class="row">${names[0].values.map((_, k) => `<div class="field"><label for="nv-${k}">${esc([...new Set(names.map(x => x.values[k]))].slice(0, 6).join(", "))}</label><input id="nv-${k}" placeholder="name, e.g. N"></div>`).join("")}</div>
 		<p><button type="button" class="secondary" data-action="name-values">Use these names</button> <button type="button" class="linkbutton" data-action="no-name-values">They are not parameters</button></p></div>` : "";
-	const exprs = same.map(n => prismInfo(n).expressions || {}), differ = Object.keys(exprs[0] || {}).filter(k => new Set(exprs.map(x => x[k])).size > 1);
-	const clashBox = same.length ? `<div class="note warn" id="same-constants"><p>${same.map(n => `<code>${esc(n)}</code>`).join(" and ")} have the same parameter values. What distinguishes them?</p>
-		<div class="row"><div class="field"><label for="sc-name">Parameter</label><input id="sc-name" placeholder="name, e.g. variant" value="${esc(differ[0] || "")}"></div>${same.map((n, k) => `<div class="field"><label for="sc-${k}">Its value in ${esc(n)}${differ.length ? ` (${esc(exprs[k][differ[0]] ?? "none")})` : ""}</label><input id="sc-${k}" data-same="${esc(n)}"></div>`).join("")}</div>
-		<p><button type="button" class="secondary" data-action="name-same">Add this parameter</button> <button type="button" class="linkbutton" data-action="same-model">Nothing: they are versions of the same model</button></p></div>` : "";
-	return `<h2>Parameters</h2>${nameBox}${clashBox}
+	return `<h2>Parameters</h2>${nameBox}${same.length ? sameBox(same) : ""}
 		${params.length ? `<p class="help">Read from the files. Say which values each one can have, in words, and what it means.</p>
 			<datalist id="parameter-types">${["positive integer", "non-negative integer", "integer", "probability", "positive real", "real", "Boolean"].map(t => `<option value="${t}">`).join("")}</datalist>
 			<table class="submit-table"><thead><tr><th>Name</th><th>Value</th><th>Type</th><th>Description</th><th></th></tr></thead><tbody>${params.map(row).join("")}</tbody></table>`
@@ -955,15 +972,29 @@ function filesClick(t) {
 		return render(), true;
 	}
 	if (action === "no-name-values") { remember(m => { m.ignored.push("*names"); }); updateInstances([]); save(); return render(), true; }
+	if (action === "same-more") {
+		S.sameDraft.names.push("");
+		for (const v of S.sameDraft.vals) v.push("");
+		render();
+		return $(`#sn-${S.sameDraft.names.length - 1}`).focus(), true;
+	}
+	if (d.sameRemove !== undefined) {
+		for (const list of [S.sameDraft.names, ...S.sameDraft.vals]) list.splice(Number(d.sameRemove), 1);
+		return render(), true;
+	}
 	if (action === "name-same") {
-		const name = $("#sc-name").value.trim(), boxes = [...document.querySelectorAll("[data-same]")], vals = boxes.map(x => x.value.trim() === "" ? undefined : parseValue(x.value));
-		const wrong = !/^[A-Za-z_]\w*$/.test(name) || S.model.parameters.some(p => p.name === name && !fileParams().includes(p)) ? "Give the parameter a new name of letters, digits and _." : vals.includes(undefined) || new Set(vals).size < vals.length ? "Give each file a value of its own." : "";
+		const { files, vals } = S.sameDraft, names = S.sameDraft.names.map(x => x.trim()), values = vals.map(v => v.map(x => x.trim() === "" ? undefined : parseValue(x)));
+		const wrong = names.some(n => !/^[A-Za-z_]\w*$/.test(n)) ? "Give each parameter a name of letters, digits and _."
+			: new Set(names).size < names.length || names.some(n => S.model.parameters.some(p => p.name === n && !fileParams().includes(p))) ? "Each parameter needs a name of its own."
+			: values.some(v => v.includes(undefined)) ? "Give the value of each parameter in each file."
+			: new Set(values.map(v => JSON.stringify(v))).size < files.length ? "Some files still have the same values: change a value, or add another parameter." : "";
 		if (wrong) return alert(wrong), true;
-		remember(m => { boxes.forEach((x, k) => { m.values[x.dataset.same] = Object.assign({}, m.values[x.dataset.same], { [name]: vals[k] }); }); });
-		if (!S.model.parameters.some(p => p.name === name)) S.model.parameters.unshift({ name, kind: "file", type: "", description: "" });
+		remember(m => { files.forEach((f, i) => { m.values[f] = Object.assign({}, m.values[f], Object.fromEntries(names.map((n, k) => [n, values[i][k]]))); }); });
+		S.model.parameters.unshift(...names.filter(n => !S.model.parameters.some(p => p.name === n)).map(name => ({ name, kind: "file", type: "", description: "" })));
+		S.sameDraft = null;
 		updateFileValues();
 		S.rootValues = rootValues();
-		updateInstances(boxes.map(x => x.dataset.same));
+		updateInstances(files);
 		save();
 		S.auto.add(S.folder);
 		render();
