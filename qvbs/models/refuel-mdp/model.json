@@ -1,7 +1,7 @@
 {
 	"qvbs-schema": "model/2",
 	"id": "refuel-mdp",
-	"name": "Refuel-mdp gridworld",
+	"name": "Refuel Gridworld",
 	"formalism": "mdp",
 	"version": 1,
 	"date": "2024-06-04",
@@ -15,13 +15,29 @@
 	"authors": [
 		{
 			"name": "Sebastian Junges"
+		},
+		{
+			"name": "Nils Jansen"
+		},
+		{
+			"name": "Sanjit A. Seshia"
 		}
 	],
-	"submitter": null,
-	"source": "https://github.com/sjunges/gridworld-by-storm/tree/master",
-	"description": "Grid world",
-	"references": [],
-	"notes": "hard for vi",
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/978-3-030-81688-9_28",
+	"description": "A rover has to cross an `N´x`N´ grid from one corner to the opposite one, avoiding an obstacle next to the target. Every move costs a unit of energy and, with probability 0.3, goes two cells instead of one; the rover can recharge at three stations on the diagonal. A fully observable variant of the grid world Refuel [0], based on its model in [1].",
+	"references": [
+		"https://github.com/sjunges/gridworld-by-storm/tree/master"
+	],
+	"notes": "Hard for value iteration",
 	"original": {
 		"language": "PRISM"
 	},
@@ -39,20 +55,20 @@
 		{
 			"name": "N",
 			"kind": "open",
-			"description": "N",
+			"description": "Width and height of the grid",
 			"type": "positive integer"
 		},
 		{
 			"name": "ENERGY",
 			"kind": "open",
-			"description": "Energy",
+			"description": "Energy of the full battery",
 			"type": "positive integer"
 		}
 	],
 	"properties": [
 		{
 			"name": "reach_max",
-			"description": "",
+			"description": "The maximum probability of reaching the target, without hitting the obstacle or running out of energy.",
 			"type": "prob-reach",
 			"shape": {
 				"measure": "probability",

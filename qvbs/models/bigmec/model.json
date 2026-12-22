@@ -1,7 +1,7 @@
 {
 	"qvbs-schema": "model/2",
 	"id": "bigmec",
-	"name": "Big Mec",
+	"name": "Big MEC",
 	"formalism": "mdp",
 	"version": 1,
 	"date": "2024-06-07",
@@ -14,14 +14,33 @@
 	],
 	"authors": [
 		{
+			"name": "Jan Křetínský"
+		},
+		{
+			"name": "Emanuel Ramneantu"
+		},
+		{
+			"name": "Alexander Slivinskiy"
+		},
+		{
 			"name": "Maximilian Weininger"
 		}
 	],
-	"submitter": null,
-	"source": "https://doi.org/10.1007/978-3-031-19992-9_18",
-	"description": "MDP Variant of the Big Mec Model from [0]. Handcrafted. Contains one big end component",
-	"references": [],
-	"notes": "mecs",
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.4204/eptcs.326.9",
+	"description": "The MDP variant of the handcrafted stochastic game BigMec [0], also used in [1]: one large end component made of two chains of `N´ states. At the end of a chain, the game is won with probability 1/2 or 2/5, depending on the chain.",
+	"references": [
+		"https://doi.org/10.1007/978-3-031-19992-9_18"
+	],
+	"notes": "One large end component",
 	"original": {
 		"language": "PRISM"
 	},
@@ -37,14 +56,14 @@
 		{
 			"name": "N",
 			"kind": "open",
-			"description": "N",
+			"description": "Length of the two chains",
 			"type": "positive integer"
 		}
 	],
 	"properties": [
 		{
 			"name": "prob_max",
-			"description": "",
+			"description": "The maximum probability of winning.",
 			"type": "prob-reach",
 			"shape": {
 				"measure": "probability",

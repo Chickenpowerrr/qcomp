@@ -14,15 +14,33 @@
 	],
 	"authors": [
 		{
-			"name": "Tobias Meggendorfer"
+			"name": "Jan Křetínský"
+		},
+		{
+			"name": "Emanuel Ramneantu"
+		},
+		{
+			"name": "Alexander Slivinskiy"
+		},
+		{
+			"name": "Maximilian Weininger"
 		}
 	],
 	"submitter": {
-		"name": "Claude Opus 5.5"
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
 	},
-	"source": "https://doi.org/10.5281/zenodo.7831409",
-	"description": "Turn-based stochastic game from the QComp 2023 stochastic games category [0], in PRISM-games format.",
-	"references": [],
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.5",
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.4204/eptcs.326.9",
+	"description": "The handcrafted stochastic game BigMec [0]: one large end component made of two chains of `N´ states. At the end of a chain, the game is won with probability 1/2 or 2/5, depending on the chain. Player 2 chooses the chain, player 1 when to leave it. From the QComp 2023 stochastic games category [1].",
+	"references": [
+		"https://doi.org/10.5281/zenodo.7831409"
+	],
 	"original": {
 		"language": "PRISM-games"
 	},
@@ -39,14 +57,14 @@
 			"name": "N",
 			"kind": "file",
 			"type": "integer",
-			"description": "Model parameter N"
+			"description": "Length of the two chains"
 		}
 	],
 	"properties": [
 		{
 			"name": "goal",
 			"type": "prob-reach",
-			"description": "<<P1>> Pmax=? [ F \"p1win\" ]",
+			"description": "The maximum probability of winning that player 1 can guarantee.",
 			"coalition": [
 				"P1"
 			],

@@ -123,7 +123,12 @@ function cleaned(model) {
 			if (r.precision) { prune(r.precision); if (!Object.keys(r.precision).length) delete r.precision; }
 		}
 	}
-	return m;
+	const ai = m["ai-assistance"];
+	delete m["ai-assistance"];
+	if (!ai || !Object.keys(ai).length) return m;
+	const entries = Object.entries(m);  // in model.json, it comes after the submitter
+	entries.splice(entries.findIndex(([k]) => k === "submitter") + 1, 0, ["ai-assistance", ai]);
+	return Object.fromEntries(entries);
 }
 
 const savedIn = () => cloneMode() ? `Saved in ${modelsPath(collectionOf(S.folder))}/${S.folder}/model.json`
@@ -714,6 +719,15 @@ function suggestConversion(f) {
 	return true;
 }
 
+const AI_MODELS_FIELD = { label: "AI models used", type: "list", placeholder: "e.g. Claude Opus 5.6", help: "Separated by commas. Leave empty if you do not know." };
+
+/* One part of ai-assistance: a checkbox and, when it is ticked, the AI models used. */
+function aiPart(part, label) {
+	const models = (S.model["ai-assistance"] || {})[part];
+	return `<p><label><input type="checkbox" data-ai="${part}"${models ? " checked" : ""}> ${label}</label></p>
+		${models ? field(`ai-assistance.${part}`, AI_MODELS_FIELD) : ""}`;
+}
+
 VIEWS.model = () => {
 	const p = topProp;
 	return `<h1>Model</h1>
@@ -739,6 +753,8 @@ VIEWS.model = () => {
 			${S.model.authors.length > 1 ? `<button type="button" class="linkbutton" data-remove="authors.${i}">Remove</button>` : ""}</div>`).join("")}
 		<p><button type="button" class="secondary" data-add="authors">Add an author</button></p>
 		<div class="row">${field("submitter.name", { label: "Submitter", required: true, help: "You. Contributions are committed in this name." })}${field("submitter.email", { label: "Email", help: "Use the email address of your GitHub account." })}</div>
+		${aiPart("authoring", "AI helped to write the model")}
+		${aiPart("submission", "AI helped to prepare this submission")}
 		<h2>Description</h2>
 		${field("source", { label: "First presented in", help: p("source").description + " Cited as [0]." })}
 		${field("description", { label: "Description", required: true, type: "textarea", rows: 6, help: "Explain the system, and every parameter. Cite reference n as [n] (the source as [0]), and write parameter names as `N´ (a backtick, the name, an acute accent), e.g. \"The protocol of [0] for `N´ chunks\"." })}
@@ -906,7 +922,7 @@ VIEWS.properties = () => {
 
 /* Where a check message points to in the form: the field in words, and a link to its step (the message itself in small print). */
 const FIELD_STEPS = { files: "files", parameters: "instances", instances: "instances", properties: "properties" };
-const FIELD_LABELS = { formalism: "Model type", license: "Licence", source: "First presented in", submitter: "Submitter", authors: "Authors",
+const FIELD_LABELS = { formalism: "Model type", license: "Licence", source: "First presented in", submitter: "Submitter", authors: "Authors", "ai-assistance": "AI assistance",
 	description: "Description", name: "Name", id: "Id", date: "Date", version: "Version", groups: "Groups", references: "References",
 	files: "Files", parameters: "Parameters", instances: "Instances", properties: "Properties" };
 /* A check message about a regression test: "Test <id>: …", readable, without a link to a step of the model. */
@@ -1077,7 +1093,7 @@ VIEWS.characteristics = () => {
 	const tool = S.model.instances.map(computedStats).find(Boolean);
 	return `<h1>Characteristics</h1>
 	<h2>Computed with Storm</h2>
-	<p class="help">Storm builds each instance and computes its states, transitions, end components and the other characteristics shown on the website (<code>compute_characteristics.py</code>). Instances that do not finish within the limits are skipped; the maintainers can compute them later on a larger machine.</p>
+	<p class="help">Storm builds each instance and computes its states, branches, end components and the other characteristics shown on the website (<code>compute_characteristics.py</code>). Instances that do not finish within the limits are skipped; the maintainers can compute them later on a larger machine.</p>
 	${!S.info.storm ? stormMissing() : cannotCompute("characteristics") || jobForm("characteristics", 120, "8g") + jobLog("characteristics")}
 	${computed ? `<p class="help">Computed with ${esc(tool.tool)} (${esc(tool.version || "")}, ${esc(tool.date || "")}). Hover over a column for what it means; a dash means the analysis was skipped because the state space is too large.</p>${computed}`
 		: `<p class="muted">Nothing computed yet.</p>`}
@@ -1262,10 +1278,10 @@ function instanceModel(iid, ids) {
 function testField(i, key, opts = {}) {
 	const t = S.tests[i], bad = S.badTestValues[`${i}.${key}`], v = bad !== undefined ? bad : key.split(".").reduce((o, k) => o == null ? o : o[k], t);
 	const id = `t-${i}-${key.replace(/\./g, "-")}`;
-	const attrs = `id="${id}" data-tpath="${i}.${key}"${opts.pattern ? ` data-pattern="${esc(opts.pattern)}"` : ""}${opts.list ? ` list="${opts.list}"` : ""}`;
+	const attrs = `id="${id}" data-tpath="${i}.${key}"${opts.type === "list" ? ' data-tkind="list"' : ""}${opts.pattern ? ` data-pattern="${esc(opts.pattern)}"` : ""}${opts.list ? ` list="${opts.list}"` : ""}`;
 	const input = opts.type === "textarea" ? `<textarea ${attrs} rows="${opts.rows || 3}">${esc(v)}</textarea>`
 		: opts.type === "select" ? `<select ${attrs}>${opts.noEmpty ? "" : `<option value="">—</option>`}${opts.options.map(o => `<option value="${esc(o)}"${o === v ? " selected" : ""}>${o === "" ? "(none)" : esc(o)}</option>`).join("")}</select>`
-		: `<input ${attrs}${bad !== undefined ? ' class="invalid"' : ""} value="${esc(v ?? "")}" placeholder="${esc(opts.placeholder || "")}">`;
+		: `<input ${attrs}${bad !== undefined ? ' class="invalid"' : ""} value="${esc(Array.isArray(v) ? v.join(", ") : v ?? "")}" placeholder="${esc(opts.placeholder || "")}">`;
 	return `<div class="field"><label for="${id}">${esc(opts.label)}${opts.required ? " *" : ""}</label>${input}${opts.help ? `<div class="help">${opts.help}</div>` : ""}</div>`;
 }
 
@@ -1326,6 +1342,8 @@ ${badPitfall}
 				${testField(i, "submitter.email", { label: "Submitter's email" })}
 				${testField(i, "added", { label: "Added", required: true, pattern: "^\\d{4}-\\d{2}-\\d{2}$", placeholder: "YYYY-MM-DD" })}
 			</div>
+			<p><label><input type="checkbox" data-tai="${i}"${t["ai-assistance"] ? " checked" : ""}> AI helped to prepare this test</label></p>
+			${t["ai-assistance"] ? testField(i, "ai-assistance.submission", AI_MODELS_FIELD) : ""}
 			<p><button type="button" class="linkbutton" data-tremove="${i}">Remove this test</button></p>
 		</fieldset>`;
 	}).join("");
@@ -1357,7 +1375,8 @@ function testInput(el, full) {
 		if (r.error) { S.badTestValues[el.dataset.tpath] = v; if (full) render(); return; }
 		delete S.badTestValues[el.dataset.tpath];
 		v = r.value && typeof r.value === "object" && "approx" in r.value ? { num: r.value.num, den: r.value.den } : r.value;
-	} else markValidity(el);
+	} else if (el.dataset.tkind === "list") v = v.split(",").map(s => s.trim()).filter(Boolean);
+	else markValidity(el);
 	S.testsChanged = true;
 	if (key === "instance") delete S.badTestValues[el.dataset.tpath];
 	const auto = new RegExp(`^${defaultTestId(t)}(-\\d+)?$`).test(t.id);  // an id the contributor did not write follows the instance and property
@@ -1380,7 +1399,7 @@ function uniqueTestId(t) {
 }
 
 /* Optional fields that are empty are left out of the saved tests, and the fields follow the order of the schema. */
-const TEST_KEYS = ["id", "name", "challenges", "instance", "property", "checks", "pitfalls", "semantics", "origin", "drawing-parameters", "submitter", "added"];
+const TEST_KEYS = ["id", "name", "challenges", "instance", "property", "checks", "pitfalls", "semantics", "origin", "drawing-parameters", "submitter", "ai-assistance", "added"];
 function cleanedTests() {
 	return S.tests.map(t => {
 		const c = Object.fromEntries([...TEST_KEYS.filter(k => k in t), ...Object.keys(t).filter(k => !TEST_KEYS.includes(k))].map(k => [k, JSON.parse(JSON.stringify(t[k] ?? null))]));
@@ -1416,6 +1435,8 @@ function addTest() {
 	const submitter = (S.model && S.model.submitter && S.model.submitter.name) ? { name: S.model.submitter.name, email: S.model.submitter.email || "" } : { name: "", email: "" };
 	const t = { id: "", name: "", challenges: [], instance: inst ? inst.id : "", property: prop ? prop.name : "", checks: "", pitfalls: [], semantics: "",
 		origin: { description: "", url: "" }, submitter, added: S.info.today };
+	const ai = (S.model["ai-assistance"] || {}).submission;
+	if (ai) t["ai-assistance"] = { submission: [...ai] };
 	uniqueTestId(t);
 	S.tests.push(t);
 	saveTests();
@@ -1870,6 +1891,25 @@ document.addEventListener("change", e => {
 		el.checked ? set.add(el.value) : set.delete(el.value);
 		f.conversion.inputs = [...set];
 		save();
+	}
+	if (el.dataset.tai) {
+		const t = S.tests[Number(el.dataset.tai)];
+		if (el.checked) t["ai-assistance"] = { submission: [] };
+		else delete t["ai-assistance"];
+		S.testsChanged = true;
+		saveTests();
+		render();
+		$(`[data-tai="${el.dataset.tai}"]`).focus();
+		return;
+	}
+	if (el.dataset.ai) {
+		const ai = S.model["ai-assistance"] = S.model["ai-assistance"] || {};
+		if (el.checked) ai[el.dataset.ai] = [];
+		else delete ai[el.dataset.ai];
+		save();
+		render();
+		$(`[data-ai="${el.dataset.ai}"]`).focus();
+		return;
 	}
 	if (el.dataset.instFile !== undefined) {
 		const inst = S.model.instances[Number(el.dataset.instFile)];

@@ -31,13 +31,21 @@
 		}
 	],
 	"submitter": {
-		"name": "Claude Opus 5.5"
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
 	},
-	"source": "https://github.com/sjunges/parametric-Markov-models",
-	"description": "This model is based on the BRP model from the prism benchmark suite [1] and adapted as a pMC [2]. From the parametric Markov model collection [0] of the QComp 2023 parametric category.",
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.5",
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/3-540-44804-7_3",
+	"description": "The bounded retransmission protocol [0] of the PRISM benchmark suite [1] (see `brp´) as a parametric model [2]: it sends a file in `N´ chunks over two unreliable channels, and each chunk is retransmitted at most `MAX´ times. From the parametric Markov model collection [3] of the QComp 2023 parametric category.",
 	"references": [
-		"Marta Kwiatkowska, Gethin Norman and David Parker. The PRISM Benchmark Suite. QEST 2012.",
-		"Ernst Moritz Hahn, Holger Hermanns, Björn Wachter & Lijun Zhang, PARAM: A Model Checker for Parametric Markov Models, CAV 2010"
+		"https://doi.org/10.1109/QEST.2012.14",
+		"https://doi.org/10.1007/978-3-642-14295-6_56",
+		"https://github.com/sjunges/parametric-Markov-models"
 	],
 	"original": {
 		"language": "PRISM"
@@ -54,32 +62,32 @@
 			"name": "N",
 			"kind": "open",
 			"type": "integer",
-			"description": "Model constant N"
+			"description": "Number of chunks in a file"
 		},
 		{
 			"name": "MAX",
 			"kind": "open",
 			"type": "integer",
-			"description": "Model constant MAX"
+			"description": "Maximum number of retransmissions"
 		},
 		{
 			"name": "pL",
 			"kind": "symbolic",
 			"type": "real",
-			"description": "Symbolic parameter"
+			"description": "Reliability of the channel for acknowledgements"
 		},
 		{
 			"name": "pK",
 			"kind": "symbolic",
 			"type": "real",
-			"description": "Symbolic parameter"
+			"description": "Reliability of the channel for data"
 		}
 	],
 	"properties": [
 		{
 			"name": "solution",
 			"type": "prob-reach",
-			"description": "Solution function query for P=? [F \"target\"]",
+			"description": "Solution function: the probability that the sender does not report a successful transmission.",
 			"query": {
 				"kind": "solution-function",
 				"graph-preserving": true
@@ -93,7 +101,7 @@
 		{
 			"name": "feasibility",
 			"type": "prob-reach",
-			"description": "Feasibility query for P<=0.01 [F \"target\"]",
+			"description": "Feasibility query: the probability that the sender does not report a successful transmission is at most 0.01.",
 			"query": {
 				"kind": "feasibility",
 				"graph-preserving": true,

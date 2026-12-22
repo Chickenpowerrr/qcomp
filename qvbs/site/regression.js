@@ -324,13 +324,14 @@ function renderTest(t) {
 	const facts = [["Reference result", `<strong class="reg-value">${exactValueHtml(t.expected && t.expected.value)}</strong>${t.expected ? " " + medalBadge(t.expected.medal) : ""}`]];
 	if (pitfalls) facts.push(["Typical wrong answers", `<ul class="reg-pitfalls">${pitfalls}</ul>`]);
 	if (t.semantics) facts.push(["Convention", formatText(t.semantics)]);
-	facts.push(["Submitted by", person(t.submitter)]);
+	facts.push(["Submitted by", person(t.submitter) + aiMark(t["ai-assistance"], "submission")]);
 	if (origin) facts.push(["Origin", origin]);
+	const ai = m && m["ai-assistance"];
 	const modelFacts = [
 		["Model", t.collection === "benchmark" ? `<a class="mono" href="./#${encodeURIComponent(t.model)}">${esc(t.model)}</a> <span class="sub">of the benchmark set</span>`
 			: `<span class="mono">${esc(t.model)}</span>${m && m.name && m.name.toLowerCase() !== m.id ? ` <span class="sub">${esc(m.name)}</span>` : ""}`],
-		["Authors", (t["model-authors"] || []).map(person).join(", ")],
-		["Submitted by", t["model-submitter"] ? person(t["model-submitter"]) : `<span class="muted">No one yet</span>`],
+		["Authors", (t["model-authors"] || []).map(person).join(", ") + aiMark(ai, "authoring")],
+		["Submitted by", (t["model-submitter"] ? person(t["model-submitter"]) : `<span class="muted">No one yet</span>`) + aiMark(ai, "submission")],
 		["Instance", `<span class="mono">${esc(t.instance)}</span>${params ? ` with ${params}` : ""}`]];
 	const originals = originalLinks(t);
 	if (originals) modelFacts.push(["Original", originals]);

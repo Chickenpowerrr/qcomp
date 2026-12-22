@@ -14,15 +14,33 @@
 	],
 	"authors": [
 		{
-			"name": "Tobias Meggendorfer"
+			"name": "Krishnendu Chatterjee"
+		},
+		{
+			"name": "Joost-Pieter Katoen"
+		},
+		{
+			"name": "Maximilian Weininger"
+		},
+		{
+			"name": "Tobias Winkler"
 		}
 	],
 	"submitter": {
-		"name": "Claude Opus 5.5"
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
 	},
-	"source": "https://doi.org/10.5281/zenodo.7831409",
-	"description": "Turn-based stochastic game from the QComp 2023 stochastic games category [0], in PRISM-games format.",
-	"references": [],
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.5",
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/978-3-030-53291-8_21",
+	"description": "A robot (player 1) with faulty moves tries to reach and save a panicking human on a grid [0]. The human moves randomly with probability 0.5 and as player 2 chooses otherwise. Turning can damage the robot, which then loses half of its turns on average. From the QComp 2023 stochastic games category [1].",
+	"references": [
+		"https://doi.org/10.5281/zenodo.7831409"
+	],
 	"original": {
 		"language": "PRISM-games"
 	},
@@ -37,20 +55,20 @@
 			"name": "X_MAX",
 			"kind": "file",
 			"type": "integer",
-			"description": "Model parameter X_MAX"
+			"description": "Width of the grid"
 		},
 		{
 			"name": "Y_MAX",
 			"kind": "file",
 			"type": "integer",
-			"description": "Model parameter Y_MAX"
+			"description": "Height of the grid"
 		}
 	],
 	"properties": [
 		{
 			"name": "save",
 			"type": "prob-reach",
-			"description": "<<p1>> P>=1 [ F \"saved\" ]",
+			"description": "Whether the robot can save the human with probability 1.",
 			"coalition": [
 				"p1"
 			],

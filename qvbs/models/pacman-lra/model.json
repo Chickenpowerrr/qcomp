@@ -23,11 +23,20 @@
 		}
 	],
 	"submitter": {
-		"name": "Claude Opus 5.5"
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
 	},
-	"source": "https://doi.org/10.5281/zenodo.8219191",
-	"description": "A copy of `pacman´ modified for the long-run average rewards category of QComp 2023 [0]: it adds the reward structure used by the long-run average property. ",
-	"references": [],
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.5",
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://arxiv.org/abs/1807.06096",
+	"description": "A copy of `pacman´ [0], a small variant of the arcade game Pac-Man in which the ghosts behave randomly, based on observed behavior. From the long-run average rewards category of QComp 2023 [1], which added the reward structure.",
+	"references": [
+		"https://doi.org/10.5281/zenodo.8219191"
+	],
 	"original": {
 		"language": "PRISM"
 	},
@@ -43,14 +52,14 @@
 			"name": "MAXSTEPS",
 			"kind": "file",
 			"type": "integer",
-			"description": "MAXSTEPS (as in the QComp 2023 LRA benchmark)"
+			"description": "The planning horizon"
 		}
 	],
 	"properties": [
 		{
 			"name": "lra_default_max",
 			"type": "steady-state-reward",
-			"description": "Maximal long-run average of reward 'default'.",
+			"description": "Maximal long-run average of the reward: 1 while Pac-Man is at the position of a ghost.",
 			"shape": {
 				"measure": "long-run",
 				"opt": "max",

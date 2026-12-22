@@ -1,7 +1,7 @@
 {
 	"qvbs-schema": "model/2",
 	"id": "random-grid",
-	"name": "Random gridworld",
+	"name": "Random Gridworld",
 	"formalism": "mdp",
 	"version": 1,
 	"date": "2024-06-07",
@@ -17,11 +17,21 @@
 			"name": "Sebastian Junges"
 		}
 	],
-	"submitter": null,
-	"source": "https://github.com/sjunges/gridworld-by-storm/tree/master",
-	"description": "Grid world",
-	"references": [],
-	"notes": "hard for vi",
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/s10009-026-00848-y",
+	"description": "Three coordinates `x´, `y´ and `z´ between 1 and `N´, i.e. a position in a three-dimensional grid. In every step, one of them is increased or decreased: by one, by two with probability `pover´, or not at all with probability `pstay´. From the benchmarks of the revised practitioner's guide to MDP model checking algorithms [0]; the model is in its artifact [1].",
+	"references": [
+		"https://doi.org/10.5281/zenodo.14500423"
+	],
+	"notes": "Hard for value iteration",
 	"original": {
 		"language": "PRISM"
 	},
@@ -39,26 +49,26 @@
 		{
 			"name": "N",
 			"kind": "open",
-			"description": "N",
+			"description": "Size of the grid in each dimension",
 			"type": "positive integer"
 		},
 		{
 			"name": "pover",
 			"kind": "open",
-			"description": "pover",
+			"description": "Probability of moving two cells",
 			"type": "probability"
 		},
 		{
 			"name": "pstay",
 			"kind": "open",
-			"description": "pstay",
+			"description": "Probability of not moving",
 			"type": "probability"
 		}
 	],
 	"properties": [
 		{
 			"name": "prob_max",
-			"description": "",
+			"description": "The maximum probability of reaching the corner (`N´, `N´, `N´) without first visiting a cell with `x´ = `N´-1 or `y´ = `N´-2.",
 			"type": "prob-reach",
 			"shape": {
 				"measure": "probability",
@@ -69,7 +79,7 @@
 		},
 		{
 			"name": "time_min",
-			"description": "",
+			"description": "Minimum expected number of steps to reach the corner (`N´, `N´, `N´).",
 			"type": "exp-steps",
 			"shape": {
 				"measure": "expectation",
@@ -82,7 +92,7 @@
 		{
 			"name": "multi",
 			"type": "multi-objective",
-			"description": "The tradeoff between `goal_max´ and `time_min´.",
+			"description": "The tradeoff between `prob_max´ and `time_min´.",
 			"objectives": [
 				{
 					"property": "prob_max",

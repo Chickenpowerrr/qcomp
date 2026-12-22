@@ -23,11 +23,19 @@
 			"name": "Nick Hawes"
 		}
 	],
-	"submitter": null,
-	"source": "https://github.com/tquatmann/qcomp23-multi/tree/main/models/srv",
-	"description": "This model was part of the multi-objective benchmarking suite for QComp 2023 [0]. We consider a robot in a care home which has to make deliveries and entertain patients. See [1] for more details",
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1609/icaps.v27i1.13865",
+	"description": "This model was part of the multi-objective benchmarking suite for QComp 2023 [1]. A robot in a care home has to find out which of three residents want water and deliver it, and can interact with residents along the way; moves may be delayed. A variant of the scenario in [0].",
 	"references": [
-		"https://doi.org/10.1609/icaps.v27i1.13865"
+		"https://github.com/tquatmann/qcomp23-multi/tree/main/models/srv"
 	],
 	"notes": "QComp 2023 multi-objective benchmark",
 	"original": {
@@ -46,20 +54,20 @@
 		{
 			"name": "Unf",
 			"kind": "open",
-			"description": "0: Don't unfold any rewards, 1: Unfold the value rewards, 2: Unfold all rewards",
+			"description": "0: Don't unfold any rewards, 1: Unfold the time reward into the state space",
 			"type": "positive integer"
 		},
 		{
 			"name": "B",
 			"kind": "open",
-			"description": "Magnitude of reward bounds",
+			"description": "Time bound",
 			"type": "positive integer"
 		}
 	],
 	"properties": [
 		{
 			"name": "social",
-			"description": "The tradeoff between the minimising time spent, while maximising interaction.",
+			"description": "The tradeoff between minimising the time spent and maximising the number of interactions.",
 			"type": "multi-objective",
 			"objectives": [
 				{
@@ -91,7 +99,7 @@
 		},
 		{
 			"name": "performant",
-			"description": "The maximum probability of finishing the task, while staying in time bounds.",
+			"description": "The maximum probability of finishing the task within the time bound.",
 			"type": "prob-reach-reward-bounded",
 			"shape": {
 				"measure": "probability",
@@ -105,7 +113,7 @@
 		},
 		{
 			"name": "efficient_bounded",
-			"description": "The tradeoff between the maximum probability and interaction, while staying in time bounds.",
+			"description": "The tradeoff between maximising the probability of finishing the task and the number of interactions, both within the time bound.",
 			"type": "multi-objective",
 			"objectives": [
 				{
@@ -139,7 +147,7 @@
 		},
 		{
 			"name": "effective",
-			"description": "The maximum probability of finishing the task, without exceeding time.",
+			"description": "The maximum probability of finishing the task within the time bound (for `Unf´ = 1).",
 			"type": "prob-reach",
 			"shape": {
 				"measure": "probability",
@@ -150,7 +158,7 @@
 		},
 		{
 			"name": "efficient",
-			"description": "The tradeoff between maximising the probability of finishing the task and maximising interaction, before the time is exceeded.",
+			"description": "The tradeoff between maximising the probability of finishing the task and the number of interactions, before the time is exceeded (for `Unf´ = 1).",
 			"type": "multi-objective",
 			"objectives": [
 				{

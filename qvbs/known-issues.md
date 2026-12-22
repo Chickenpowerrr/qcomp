@@ -49,9 +49,9 @@ The QComp 2023 long-run average copy of `pacman` writes the ghost-move probabili
 
 ## Data inconsistencies
 
-### Models added in the rework have no submitter, and their authors are not checked (Import)
+### Models added in the rework have no submitter, and their authors were not checked (Import)
 
-The 65 models that are not in QVBS 1 were added during the QVBS 2 rework, but their `submitter` field named someone from the source the model came from: an author of the model, the maintainer of the collection, or the organiser of the QComp 2023 category. Those people did not submit the models to QVBS. For example, `refuel-pomdp` listed Alexander Bork as submitter (and as its only author), but the model was imported from the QComp 2023 POMDP category (https://github.com/moves-rwth/pomdp-collection) during the rework. The `authors` fields were filled in from the same sources and may be wrong in the same way.
+The 65 models that are not in QVBS 1 were added during the QVBS 2 rework, but their `submitter` field named someone from the source the model came from: an author of the model, the maintainer of the collection, or the organiser of the QComp 2023 category. Those people did not submit the models to QVBS. For example, `refuel-pomdp` listed Alexander Bork as submitter (and as its only author), but the model was imported from the QComp 2023 POMDP category (https://github.com/moves-rwth/pomdp-collection) during the rework. The `authors` fields were filled in from the same sources and were wrong in the same way for many models.
 
 | Origin (first `version-history` entry) | Submitter until 2026-12-08 | Models |
 |---|---|---|
@@ -70,10 +70,17 @@ The 78 models from QVBS 1 keep the submitter and authors recorded in QVBS 1. Fil
 
 - Found by the maintainers on 2026-12-07.
 - Done on 2026-12-08: the submitter of all 65 models is now `null` ("unclaimed"). The model page says "No one yet" and links to "Claiming a model" on the contributing page, where the person who made a model or maintains its collection can become its submitter. Searching the overview for "unclaimed" lists these models.
-- Still open: go over the 65 models by hand and compare `authors` with the original source (the paper in `source`, the collection's README or the QComp 2023 repository); correct them in a new model version. Also ask the people in the table above whether they want to claim their models.
 - Done on 2026-12-10: the 11 models from the multi-objective SMC artifact name Mark van Wijk as submitter again; the 28 imported from QComp 2023 (POMDP, stochastic games, LRA) and the parametric Markov model collection name Claude Opus 5.5, which imported them; the 18 from the Practitioner's Guide and the 8 "Initial version." models added to `benchmarks/` on master in November 2025 (`care-home`, `client-server`, `human-uav`, `mars-rover`, `network-virus`, `sensor-network`, `team-formation`, `wlan-mec`) stay unclaimed.
 - Done on 2026-12-11: the contributing page no longer has a "Claiming a model" section, and the model page no longer links to it; an unclaimed model just says "No one yet".
-- Status: submitters set or removed; authors not checked yet.
+- Done on 2026-12-22: the 28 models that named Claude Opus 5.5 as submitter now name Mark van Wijk, with Claude Opus 5.5 in `ai-assistance` (`submission`). The 7 regression models and the 11 regression tests were changed in the same way.
+- Done on 2026-12-22: the authors of `sensor` ("?" before) are those of the paper in its `source`, as for `sensor-network`, which has the same PRISM model; its submitter is Mark van Wijk.
+- Done on 2026-12-22: the authors of all 65 models were compared with the model files, the papers they cite and the collections they come from, and corrected in 29 models. Most had named the maintainer of the collection or the organiser of the category. The rule is as for `sensor`: the authors are those of the paper that introduced the model. Descriptions, parameters and properties were filled in as well, which `ai-assistance` (`submission`) states. This only changed metadata, so the model versions are the same.
+- `cs-nfail`, `mer-lra`, `sensors` and `client-server` are the files of the CAV 2012 artifact of Komuravelli et al. (http://www.cs.cmu.edu/~akomurav/projects/agar/AGAR.html), up to reward structures, comments and an open constant. The Mars rover case study first appeared in a paper by Feng, Kwiatkowska and Parker (FASE 2011): they are the authors of `mer`, but are not listed for `mer-lra`, whose description cites them.
+- Done on 2026-12-22: the 25 models that were still unclaimed name Mark van Wijk as submitter, with Claude Opus 5.6 in `ai-assistance` (`submission`). No model is unclaimed any more.
+- Done on 2026-12-22: the `source` of these models is the paper that introduced the model instead of a GitHub repository, a Zenodo artifact or a paper that only used it; the old links are in `references`. The parametric models have the same `source` as the model they are based on. The gridworlds (`avoid-mdp`, `evade-mdp`, `intercept-mdp`, `obstacle-mdp`, `refuel-mdp`, `refuel-pomdp`) come from "Enforcing Almost-Sure Reachability in POMDPs" (CAV 2021), so their authors are those of that paper.
+- `dice-game` was added to PRISM-games by David Parker on 2012-03-20 (commit a25d5e09) and is therefore listed as its author. No paper presents it, so its `source` is the file in the PRISM-games repository.
+- Still open: `random-grid` was listed as coming from gridworld-by-storm, but it is not in the current version of that repository, so its author is not confirmed. Its `source` is the revised practitioner's guide, whose artifact has the model; the text of that paper was not accessible to check. The authors of `busy-ring` and `larger-grid` are those of the Mungojerrie tool paper, since the example files name nobody. The last two parameters of the Premise models (`airportA`, `airportB`, `evadeI`, `evadeV`, `refuelA`, `refuelB`) are explained from the file names only.
+- Status: submitters set; authors and sources checked, with the open points above.
 
 ### State counts of QVBS 1 that differ from Storm 2.0 (QVBS 1)
 

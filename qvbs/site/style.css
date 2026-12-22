@@ -403,6 +403,16 @@ a.jb-open { text-decoration: none; }
 .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 12px 0 0; font-size: 14px; }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
+.ai-mark {
+	position: relative; font: inherit; font-size: 11px; font-weight: 600; line-height: 1.4; padding: 0 5px; margin-left: 4px;
+	border: 1px solid var(--border); border-radius: 5px; background: var(--surface-2); color: var(--muted); cursor: help;
+}
+.ai-mark:hover, .ai-mark:focus { color: var(--text); border-color: var(--accent); }
+.ai-mark:hover::after, .ai-mark:focus::after {
+	content: attr(data-tip); position: absolute; z-index: 5; left: var(--shift, 0); bottom: calc(100% + 5px); box-sizing: border-box; width: max-content; max-width: 240px;
+	padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text);
+	box-shadow: var(--shadow); font-size: 12.5px; font-weight: 400; text-align: left; overflow-wrap: anywhere; pointer-events: none;
+}
 .refs { margin: 0; padding-left: 0; list-style: none; }
 .refs li { overflow-wrap: anywhere; }
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }

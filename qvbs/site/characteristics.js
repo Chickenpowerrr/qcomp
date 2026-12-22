@@ -16,7 +16,7 @@ const RATE_TYPES = ["ctmc", "ma", "ctmdp"];
 /* All characteristics fields, in display order, with the section they are shown under and the model types they apply
  * to. The sections differ from the computation groups of scripts/qvbs_common.py (CHARACTERISTIC_GROUPS); DESIGN.md, "Characteristics",
  * says how each one is computed. */
-const STAT_GROUPS = ["Size", "Type-specific", "Shape", "Probabilities and rates", "Graph", "End components / BSCCs", "Rewards", "Convergence", "Symbolic"];
+const STAT_GROUPS = ["Size", "Type-specific", "Shape", "Probabilities and rates", "Components", "Rewards", "Convergence", "Symbolic"];
 const NONPARAM_TYPES = ["dtmc", "ctmc", "mdp", "ma"];
 const STAT_FIELDS = [
 	{ key: "states", label: "States", group: "Size", desc: "Reachable states" },
@@ -36,26 +36,26 @@ const STAT_FIELDS = [
 	{ key: "nondeterministic-states", label: "Nondet. states", group: "Shape", types: NONDET_TYPES, desc: "States with more than one choice" },
 	{ key: "mean-branching", label: "Mean branching", group: "Shape", real: true, desc: "Branches per choice on average (Markov chains: per state)" },
 	{ key: "max-branching", label: "Max. branching", group: "Shape", desc: "Most branches of one choice" },
+	{ key: "bfs-depth", label: "BFS depth", group: "Shape", desc: "Longest shortest path from an initial state: the levels of a breadth-first exploration" },
 	{ key: "min-nonzero-probability", label: "Min. probability", group: "Probabilities and rates", real: true, desc: "Smallest non-zero branch probability (CTMC: of the embedded DTMC); tiny values strain floating-point precision and slow convergence" },
 	{ key: "distinct-probabilities", label: "Distinct prob.", group: "Probabilities and rates", desc: "Number of distinct branch probabilities; few favour MTBDDs and exact arithmetic" },
 	{ key: "max-self-loop-probability", label: "Max. self-loop prob.", group: "Probabilities and rates", real: true, nearOne: true, desc: "Largest self-loop probability below 1 (CTMC: of the embedded DTMC), 0 if none; near 1, value iteration progresses slowly" },
 	{ key: "max-exit-rate", label: "Max. exit rate", group: "Probabilities and rates", real: true, types: RATE_TYPES, desc: "Largest exit rate, the uniformisation rate: time-bounded analysis takes about this × the time bound steps" },
 	{ key: "rate-ratio", label: "Rate ratio", group: "Probabilities and rates", real: true, types: RATE_TYPES, desc: "Largest exit rate divided by the smallest: how stiff the model is" },
-	{ key: "max-scc-size", label: "Largest SCC", group: "Graph", desc: "States in the largest strongly connected component: the largest block an SCC-by-SCC solver handles at once" },
-	{ key: "transient-cycle-states", label: "States on transient cycles", group: "Graph", desc: "States in SCCs that have a cycle and can be left; 0 means acyclic outside the bottom SCCs" },
-	{ key: "bfs-depth", label: "BFS depth", group: "Graph", desc: "Longest shortest path from an initial state: the levels of a breadth-first exploration" },
-	{ key: "nontrivial-mecs", label: "Nontrivial ECs/BSCCs", group: "End components / BSCCs", desc: "Maximal end components with at least 2 states (Markov chains: bottom SCCs)" },
-	{ key: "max-mec-size", label: "Largest EC/BSCC", group: "End components / BSCCs", desc: "States in the largest maximal end component (Markov chains: the largest bottom SCC)" },
-	{ key: "exitable-mecs", label: "Exitable ECs", group: "End components / BSCCs", types: NONDET_TYPES, desc: "Maximal end components that some choice leaves; value and interval iteration must treat them specially, e.g. by collapsing them" },
-	{ key: "states-in-exitable-mecs", label: "States in exitable ECs", group: "End components / BSCCs", types: NONDET_TYPES, desc: "States in maximal end components that some choice leaves" },
+	{ key: "max-scc-size", label: "Largest SCC", group: "Components", desc: "States in the largest strongly connected component: the largest block an SCC-by-SCC solver handles at once" },
+	{ key: "transient-cycle-states", label: "States on transient cycles", group: "Components", desc: "States in SCCs that have a cycle and can be left; 0 means acyclic outside the bottom SCCs" },
+	{ key: "nontrivial-mecs", label: "Nontrivial ECs/BSCCs", group: "Components", desc: "Maximal end components with at least 2 states (Markov chains: bottom SCCs)" },
+	{ key: "max-mec-size", label: "Largest EC/BSCC", group: "Components", desc: "States in the largest maximal end component (Markov chains: the largest bottom SCC)" },
+	{ key: "exitable-mecs", label: "Exitable ECs", group: "Components", types: NONDET_TYPES, desc: "Maximal end components that some choice leaves; value and interval iteration must treat them specially, e.g. by collapsing them" },
+	{ key: "states-in-exitable-mecs", label: "States in exitable ECs", group: "Components", types: NONDET_TYPES, desc: "States in maximal end components that some choice leaves" },
 	{ key: "rewards", label: "Reward structures", group: "Rewards", desc: "Reward structures in the built model" },
 	{ key: "reward-ratio", label: "Reward ratio", group: "Rewards", real: true, desc: "Largest ratio of largest to smallest non-zero value within one reward structure; large ratios make expected rewards numerically harder" },
 	{ key: "zero-reward-ec-states", label: "Zero-reward EC states", group: "Rewards", types: NONDET_TYPES, desc: "States in exitable end components where every state and choice has reward 0 (worst reward structure); they give expected-reward value iteration several fixed points" },
 	{ key: "transient-relaxation-time", label: "Transient relaxation time", group: "Convergence", real: true, types: ["dtmc", "ctmc"], desc: "1 / (1 − ρ), with ρ the spectral radius outside the bottom SCCs (CTMC: uniformised): reachability value iteration needs about this × ln(1/ε) steps. 1 if there are no such states or they are acyclic; — if ρ is within 10⁻¹² of 1" },
 	{ key: "bscc-relaxation-time", label: "BSCC relaxation time", group: "Convergence", real: true, types: ["dtmc", "ctmc"], desc: "1 / (1 − λ₂), with λ₂ the largest eigenvalue modulus below 1 in the bottom SCCs, roots of unity excluded (CTMC: uniformised): how fast the steady state is reached. 1 if all bottom SCCs are single states" },
 	{ key: "mixing-time", label: "Mixing time", group: "Convergence", types: ["dtmc", "ctmc"], desc: "Steps until the distribution from the initial states is within total variation distance 10⁻⁶ of its limit (CTMC: uniformised); — above 200,000 states or if a periodic bottom SCC is reached" },
-	{ key: "dd-variables", label: "DD variables", group: "Symbolic", types: NONPARAM_TYPES, desc: "Binary variables that encode a state in Storm's symbolic engine (from JANI files)" },
-	{ key: "mtbdd-nodes", label: "MTBDD nodes", group: "Symbolic", types: NONPARAM_TYPES, desc: "Nodes of the transition MTBDD in Storm's symbolic engine (default variable order; from JANI files); few nodes per branch favour symbolic tools" },
+	{ key: "dd-variables", label: "DD variables", group: "Symbolic", types: NONPARAM_TYPES, desc: "Binary variables that encode a state in Storm's symbolic engine" },
+	{ key: "mtbdd-nodes", label: "MTBDD nodes", group: "Symbolic", types: NONPARAM_TYPES, desc: "Nodes of the transition MTBDD in Storm's symbolic engine (default variable order); few nodes per branch favour symbolic tools" },
 ];
 const STAT_BY_KEY = Object.fromEntries(STAT_FIELDS.map(f => [f.key, f]));
 const TYPE_NAMES = { pmdp: "pMDP", mdp: "MDP", ma: "MA", ctmdp: "CTMDP", pta: "PTA", sta: "STA", pomdp: "POMDP", tsg: "TSG", imdp: "IMDP", dtmc: "DTMC", ctmc: "CTMC", pdtmc: "pDTMC" };

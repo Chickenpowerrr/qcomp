@@ -1,7 +1,7 @@
 {
 	"qvbs-schema": "model/2",
 	"id": "airport-mdp",
-	"name": "Airport gridworld",
+	"name": "Airport Gridworld",
 	"formalism": "mdp",
 	"version": 1,
 	"date": "2024-06-07",
@@ -15,13 +15,29 @@
 	"authors": [
 		{
 			"name": "Sebastian Junges"
+		},
+		{
+			"name": "Hazem Torfah"
+		},
+		{
+			"name": "Sanjit A. Seshia"
 		}
 	],
-	"submitter": null,
-	"source": "https://github.com/sjunges/gridworld-by-storm/tree/master",
-	"description": "Grid world",
-	"references": [],
-	"notes": "hard for vi",
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/978-3-030-81688-9_26",
+	"description": "The airport model of the Premise tool [1] as a fully observable MDP: a plane approaches the runway while a ground vehicle crosses it. In every round, the plane either comes one step closer or stays; the vehicle then moves with a probability that depends on the plane's distance. The noisy sensor for the vehicle's position is modelled as well. See [0] for more details.",
+	"references": [
+		"https://github.com/monitoring-MDPs/premise"
+	],
+	"notes": "Hard for value iteration",
 	"original": {
 		"language": "PRISM"
 	},
@@ -38,20 +54,20 @@
 		{
 			"name": "DMAX",
 			"kind": "open",
-			"description": "DMAX",
+			"description": "Number of distances of the plane to the runway",
 			"type": "positive integer"
 		},
 		{
 			"name": "PMAX",
 			"kind": "open",
-			"description": "PMAX",
+			"description": "Number of positions of the ground vehicle",
 			"type": "positive integer"
 		}
 	],
 	"properties": [
 		{
 			"name": "time_min",
-			"description": "",
+			"description": "Minimum expected number of steps until the plane has arrived and the ground vehicle has crossed the runway.",
 			"type": "exp-steps",
 			"shape": {
 				"measure": "expectation",

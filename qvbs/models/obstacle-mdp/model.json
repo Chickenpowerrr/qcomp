@@ -15,13 +15,29 @@
 	"authors": [
 		{
 			"name": "Sebastian Junges"
+		},
+		{
+			"name": "Nils Jansen"
+		},
+		{
+			"name": "Sanjit A. Seshia"
 		}
 	],
-	"submitter": null,
-	"source": "https://github.com/sjunges/gridworld-by-storm/tree/master",
-	"description": "Grid world",
-	"references": [],
-	"notes": "hard for vi",
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/978-3-030-81688-9_28",
+	"description": "A robot has to find the exit of an `N´x`N´ grid with five obstacles. It starts in one of four cells, chosen at random, and with probability 0.1 a move goes two cells instead of one. The property does not use the obstacles. A fully observable variant of the grid world Obstacle [0], based on its model in [1].",
+	"references": [
+		"https://github.com/sjunges/gridworld-by-storm/tree/master"
+	],
+	"notes": "Hard for value iteration",
 	"original": {
 		"language": "PRISM"
 	},
@@ -38,14 +54,14 @@
 		{
 			"name": "N",
 			"kind": "open",
-			"description": "N",
+			"description": "Width and height of the grid",
 			"type": "positive integer"
 		}
 	],
 	"properties": [
 		{
 			"name": "steps_min",
-			"description": "",
+			"description": "Minimum expected number of steps to reach the exit.",
 			"type": "exp-steps",
 			"shape": {
 				"measure": "expectation",

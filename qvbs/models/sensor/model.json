@@ -1,22 +1,36 @@
 {
 	"qvbs-schema": "model/2",
 	"id": "sensor",
-	"name": "sensor network",
+	"name": "Sensor Network",
 	"formalism": "mdp",
 	"version": 1,
 	"date": "2024-06-02",
 	"authors": [
 		{
-			"name": "?"
+			"name": "Anvesh Komuravelli"
+		},
+		{
+			"name": "Corina S. Păsăreanu"
+		},
+		{
+			"name": "Edmund M. Clarke"
 		}
 	],
-	"submitter": null,
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
 	"source": "https://doi.org/10.1007/978-3-642-31424-7_25",
-	"description": "Sensor Network",
+	"description": "`N´ sensors send data packets, and warning and error messages when they detect a problem, over an unreliable channel to a processor; a message gets through with probability 0.8. A stop message makes the processor crash with probability 0.05 if it still has data to process. The model is from [0] and is also used in [1].",
 	"references": [
 		"https://doi.org/10.1007/978-3-319-68167-2_25"
 	],
-	"notes": "Mecs",
+	"notes": "Many end components, which value iteration has to deal with. The PRISM model is the same as that of sensor-network, which has a multi-objective property.",
 	"original": {
 		"language": "PRISM"
 	},
@@ -39,7 +53,7 @@
 	"properties": [
 		{
 			"name": "max_success",
-			"description": "The maximal probability to successfully transfer data",
+			"description": "The maximum probability that the processor stops without a crash.",
 			"type": "prob-reach",
 			"shape": {
 				"measure": "probability",

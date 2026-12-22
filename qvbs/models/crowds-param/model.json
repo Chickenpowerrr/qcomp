@@ -23,14 +23,21 @@
 		}
 	],
 	"submitter": {
-		"name": "Claude Opus 5.5"
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
 	},
-	"source": "https://github.com/sjunges/parametric-Markov-models",
-	"description": "This model is based on the Crowds model from the prism benchmark suite [1] and adapted as a pMC [2]. From the parametric Markov model collection [0] of the QComp 2023 parametric category.",
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.5",
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1145/290163.290168",
+	"description": "The Crowds protocol for anonymous web browsing [0] from the PRISM benchmark suite [1] (see `crowds´) as a parametric model [2]: a message is routed randomly within a crowd to hide its sender. From the parametric Markov model collection [3] of the QComp 2023 parametric category.",
 	"references": [
-		"",
-		"Marta Kwiatkowska, Gethin Norman and David Parker. The PRISM Benchmark Suite. QEST 2012.",
-		"Ernst Moritz Hahn, Holger Hermanns, Björn Wachter & Lijun Zhang, PARAM: A Model Checker for Parametric Markov Models, CAV 2010"
+		"https://doi.org/10.1109/QEST.2012.14",
+		"https://doi.org/10.1007/978-3-642-14295-6_56",
+		"https://github.com/sjunges/parametric-Markov-models"
 	],
 	"original": {
 		"language": "PRISM"
@@ -47,32 +54,32 @@
 			"name": "pK",
 			"kind": "symbolic",
 			"type": "real",
-			"description": "Symbolic parameter"
+			"description": "Forwarding probability"
 		},
 		{
 			"name": "pL",
 			"kind": "symbolic",
 			"type": "real",
-			"description": "Symbolic parameter"
+			"description": "Probability that a crowd member is corrupt"
 		},
 		{
 			"name": "CrowdSize",
 			"kind": "open",
 			"type": "integer",
-			"description": "Model constant CrowdSize"
+			"description": "Number of good crowd members"
 		},
 		{
 			"name": "TotalRuns",
 			"kind": "open",
 			"type": "integer",
-			"description": "Model constant TotalRuns"
+			"description": "Number of protocol runs"
 		}
 	],
 	"properties": [
 		{
 			"name": "solution",
 			"type": "prob-reach",
-			"description": "Solution function query for P=? [F observe0>1 ]",
+			"description": "Solution function: the probability that the adversary observes the real sender more than once.",
 			"query": {
 				"kind": "solution-function",
 				"graph-preserving": true
@@ -86,7 +93,7 @@
 		{
 			"name": "feasibility",
 			"type": "prob-reach",
-			"description": "Feasibility query for P>0.9 [F observe0>1 ]",
+			"description": "Feasibility query: the probability that the adversary observes the real sender more than once is above 0.9.",
 			"query": {
 				"kind": "feasibility",
 				"graph-preserving": true,

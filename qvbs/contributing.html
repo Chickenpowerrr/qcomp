@@ -128,7 +128,8 @@ python -m http.server 8731                             <span class="c"># then op
 			<code>python qvbs/scripts/update_derived.py --models &lt;id&gt;</code> writes them, after every change to the model's files or properties. What most often needs care:
 		</p>
 		<ul>
-			<li><strong>Description.</strong> Explain every parameter, written as <code>`N´</code>. Cite each entry of <code>references</code> as <code>[1]</code>, <code>[2]</code>, …, and the <code>source</code> (where the model was first presented; prefer a DOI) as <code>[0]</code>.</li>
+			<li><strong>Description.</strong> Explain every parameter, written as <code>`N´</code>. Cite each entry of <code>references</code> as <code>[1]</code>, <code>[2]</code>, …, and the <code>source</code> (where the model was first presented; prefer a paper's DOI over a repository or an artifact) as <code>[0]</code>.</li>
+			<li id="ai"><strong>AI assistance.</strong> If AI helped to write the model (<code>authoring</code>) or to prepare the submission (<code>submission</code>), say so in <code>ai-assistance</code>, with the AI models used, e.g. <code>{"submission": ["Claude Opus 5.6"]}</code>. The model page then shows a small AI button next to the authors or the submitter.</li>
 			<li><strong>Parameters.</strong> <code>open</code> parameters are set by the tool; <code>file</code> parameters are hard-coded per file (<code>file-parameter-values</code>); <code>symbolic</code> ones stay symbols (parametric models only).</li>
 			<li><strong>Properties.</strong> List every property of the model files by its name there, with its <code>type</code> (see the schema), e.g. <code>prob-reach</code> or <code>exp-reward-time-bounded</code>.</li>
 			<li><strong>Files.</strong> <code>requires</code> is <code>jani</code> plus <code>jani:&lt;feature&gt;</code> for each entry of the file's JANI <code>features</code>, or <code>umb</code>. Record the source files in <code>original</code>, and in <code>conversion</code> the tool, its version and the exact command as run in the model folder, so that others can regenerate the file.</li>
@@ -186,7 +187,7 @@ python qvbs/scripts/compute_references.py --models &lt;id&gt;        <span class
 		<h2 id="regression">Regression tests</h2>
 		<p>
 			<a href="regression.html">Regression tests</a> check correctness. The best come from real bugs; tool authors who fixed one are especially welcome to add a test for it.
-			A test is an entry in <code>regression/tests.json</code> (<a href="schema/regression.schema.json">schema</a>), with you as its <code>submitter</code>.
+			A test is an entry in <code>regression/tests.json</code> (<a href="schema/regression.schema.json">schema</a>), with you as its <code>submitter</code> and, if AI helped you, <a href="#ai"><code>ai-assistance</code></a>.
 		</p>
 		<p>
 			<strong>With the <a href="#helper">helper</a></strong>, clone as in step 1, which also gets <code>regression/tests.json</code>.

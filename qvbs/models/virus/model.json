@@ -14,18 +14,34 @@
 	],
 	"authors": [
 		{
+			"name": "Marta Kwiatkowska"
+		},
+		{
 			"name": "Gethin Norman"
 		},
 		{
 			"name": "David Parker"
+		},
+		{
+			"name": "Maria Grazia Vigliotti"
 		}
 	],
 	"submitter": {
-		"name": "Claude Opus 5.5"
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
 	},
-	"source": "https://doi.org/10.5281/zenodo.8219191",
-	"description": "Benchmark of the long-run average rewards category of QComp 2023 [0]. The PRISM file starts with: virus example gxn/dxp 29/06/2007 network is grid of size N",
-	"references": [],
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.5",
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1016/j.tcs.2008.12.058",
+	"description": "A virus spreads through a network, a grid of `N´x`N´ nodes: an infected node attacks its neighbours, whose firewall detects the attack with some probability. This PRISM case study [1] is a simpler version of the model in [0]. In `network-virus´, infected nodes can also be cleaned. From the long-run average rewards category of QComp 2023 [2].",
+	"references": [
+		"http://www.prismmodelchecker.org/casestudies/virus.php",
+		"https://doi.org/10.5281/zenodo.8219191"
+	],
 	"original": {
 		"language": "PRISM"
 	},
@@ -41,14 +57,14 @@
 			"name": "N",
 			"kind": "file",
 			"type": "integer",
-			"description": "N (as in the QComp 2023 LRA benchmark)"
+			"description": "The width and height of the network"
 		}
 	],
 	"properties": [
 		{
 			"name": "lra_attacks_max",
 			"type": "steady-state-reward",
-			"description": "Maximal long-run average of reward 'attacks'.",
+			"description": "Maximal long-run average number of attacks per step.",
 			"shape": {
 				"measure": "long-run",
 				"opt": "max",

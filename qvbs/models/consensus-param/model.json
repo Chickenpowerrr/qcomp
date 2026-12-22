@@ -23,11 +23,21 @@
 		}
 	],
 	"submitter": {
-		"name": "Claude Opus 5.5"
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
 	},
-	"source": "https://github.com/sjunges/parametric-Markov-models",
-	"description": "Prism Benchmark Suite Consensus model, adapted as a parametric model. From the parametric Markov model collection [0] of the QComp 2023 parametric category.",
-	"references": [],
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.5",
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1016/0196-6774(90)90021-6",
+	"description": "The shared coin protocol of the randomised consensus protocol [0] from the PRISM benchmark suite [1] (see `consensus´) as a parametric model: the coins of the `N´ processes can be biased. From the parametric Markov model collection [2] of the QComp 2023 parametric category.",
+	"references": [
+		"https://doi.org/10.1109/QEST.2012.14",
+		"https://github.com/sjunges/parametric-Markov-models"
+	],
 	"original": {
 		"language": "PRISM"
 	},
@@ -43,32 +53,32 @@
 			"name": "N",
 			"kind": "file",
 			"type": "integer",
-			"description": "Hard-coded per file"
+			"description": "Number of processes"
 		},
 		{
 			"name": "K",
 			"kind": "open",
 			"type": "integer",
-			"description": "Model constant K"
+			"description": "Bounds on random walk"
 		},
 		{
 			"name": "p1",
 			"kind": "symbolic",
 			"type": "real",
-			"description": "Symbolic parameter"
+			"description": "Probability that the coin of process 1 shows tails"
 		},
 		{
 			"name": "p2",
 			"kind": "symbolic",
 			"type": "real",
-			"description": "Symbolic parameter"
+			"description": "Probability that the coin of process 2 shows tails"
 		}
 	],
 	"properties": [
 		{
 			"name": "feasibility",
 			"type": "exp-reward",
-			"description": "Feasibility query for R{\"steps\"}min=? [ F \"finished\" ]",
+			"description": "Feasibility query: the minimal expected number of steps until all processes have finished.",
 			"query": {
 				"kind": "feasibility",
 				"graph-preserving": true

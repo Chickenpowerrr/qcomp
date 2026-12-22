@@ -15,13 +15,29 @@
 	"authors": [
 		{
 			"name": "Sebastian Junges"
+		},
+		{
+			"name": "Nils Jansen"
+		},
+		{
+			"name": "Sanjit A. Seshia"
 		}
 	],
-	"submitter": null,
-	"source": "https://github.com/sjunges/gridworld-by-storm/tree/master",
-	"description": "Grid world",
-	"references": [],
-	"notes": "hard for vi",
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/978-3-030-81688-9_28",
+	"description": "A robot has to cross an `N´x`N´ grid from one corner to the opposite one without being detected by two agents that patrol a row each and move one or two cells at a time. An agent detects the robot within a distance of max(2, floor(`N´/4)) cells. A fully observable variant of the grid world Avoid [0], based on its model in [1].",
+	"references": [
+		"https://github.com/sjunges/gridworld-by-storm/tree/master"
+	],
+	"notes": "Hard for value iteration",
 	"original": {
 		"language": "PRISM"
 	},
@@ -39,20 +55,20 @@
 		{
 			"name": "N",
 			"kind": "open",
-			"description": "N",
+			"description": "Width and height of the grid",
 			"type": "positive integer"
 		},
 		{
 			"name": "slippery",
 			"kind": "open",
-			"description": "slippery",
+			"description": "Probability that a move of the robot fails and it stays where it is",
 			"type": "probability"
 		}
 	],
 	"properties": [
 		{
 			"name": "goal_max",
-			"description": "",
+			"description": "The maximum probability of reaching the target without being detected.",
 			"type": "prob-reach",
 			"shape": {
 				"measure": "probability",
@@ -63,7 +79,7 @@
 		},
 		{
 			"name": "time_min",
-			"description": "",
+			"description": "Minimum expected number of steps to reach the target, detected or not.",
 			"type": "exp-steps",
 			"shape": {
 				"measure": "expectation",

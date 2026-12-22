@@ -55,6 +55,15 @@
 				},
 				"drawing-parameters": { "type": "object", "description": "Values of the model's open parameters for the drawing of the model on the website, where the test's instance has too many states to draw (scripts/export_graphs.py). Tests of the same instance must give the same values." },
 				"submitter": { "$ref": "#/$defs/person", "description": "Who added the test and answers questions about it; not necessarily the submitter of the model, e.g. for a test of a benchmark instance." },
+				"ai-assistance": {
+					"type": "object",
+					"required": ["submission"],
+					"additionalProperties": false,
+					"description": "As for a model (model.schema.json): AI helped to prepare the test. Left out: none stated.",
+					"properties": {
+						"submission": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 }, "description": "The names of the AI models; empty if they are not known." }
+					}
+				},
 				"added": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
 			}
 		}

@@ -14,15 +14,38 @@
 	],
 	"authors": [
 		{
-			"name": "Tobias Meggendorfer"
+			"name": "Taolue Chen"
+		},
+		{
+			"name": "Vojtěch Forejt"
+		},
+		{
+			"name": "Marta Kwiatkowska"
+		},
+		{
+			"name": "David Parker"
+		},
+		{
+			"name": "Aistis Simaitis"
 		}
 	],
 	"submitter": {
-		"name": "Claude Opus 5.5"
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
 	},
-	"source": "https://doi.org/10.5281/zenodo.7831409",
-	"description": "Turn-based stochastic game from the QComp 2023 stochastic games category [0], in PRISM-games format.",
-	"references": [],
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.5",
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/978-3-642-28756-5_22",
+	"description": "The futures market investor of McIver and Morgan [1] as a stochastic game with `N´ investors [0], [2]. Every month, each investor decides whether to reserve shares, and the market may bar one investor from cashing in; the value of the shares goes up or down randomly. From the QComp 2023 stochastic games category [3].",
+	"references": [
+		"https://doi.org/10.1145/1182613.1182616",
+		"https://doi.org/10.1007/s10703-013-0183-7",
+		"https://doi.org/10.5281/zenodo.7831409"
+	],
 	"original": {
 		"language": "PRISM-games"
 	},
@@ -38,20 +61,20 @@
 			"name": "N",
 			"kind": "file",
 			"type": "integer",
-			"description": "Model parameter N"
+			"description": "Number of investors"
 		},
 		{
 			"name": "vmax",
 			"kind": "file",
 			"type": "integer",
-			"description": "Model parameter vmax"
+			"description": "Maximum value of the shares"
 		}
 	],
 	"properties": [
 		{
 			"name": "greater",
 			"type": "prob-reach",
-			"description": "<<investor1>> Pmax=? [ F (\"done1\"&v>5) ]",
+			"description": "The maximum probability that investor 1 can guarantee of having cashed in with the value of the shares above 5, then or later.",
 			"coalition": [
 				"investor1"
 			],

@@ -31,13 +31,21 @@
 		}
 	],
 	"submitter": {
-		"name": "Claude Opus 5.5"
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
 	},
-	"source": "https://github.com/sjunges/parametric-Markov-models",
-	"description": "This model is based on the NAND model from the prism benchmark suite and adapted as a pMC [2]. It is particularly interesting as the solution function is not monotonic. From the parametric Markov model collection [0] of the QComp 2023 parametric category.",
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.5",
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1109/TCAD.2005.852033",
+	"description": "NAND multiplexing, a technique for reliable computation with unreliable gates [0], from the PRISM benchmark suite [1] (see `nand´) as a parametric model [2]. It is particularly interesting as the solution function is not monotonic. From the parametric Markov model collection [3] of the QComp 2023 parametric category.",
 	"references": [
-		"Marta Kwiatkowska, Gethin Norman and David Parker. The PRISM Benchmark Suite. QEST 2012.",
-		"Ernst Moritz Hahn, Holger Hermanns, Björn Wachter & Lijun Zhang, PARAM: A Model Checker for Parametric Markov Models, CAV 2010"
+		"https://doi.org/10.1109/QEST.2012.14",
+		"https://doi.org/10.1007/978-3-642-14295-6_56",
+		"https://github.com/sjunges/parametric-Markov-models"
 	],
 	"original": {
 		"language": "PRISM"
@@ -55,32 +63,32 @@
 			"name": "N",
 			"kind": "open",
 			"type": "integer",
-			"description": "Model constant N"
+			"description": "Number of inputs in each bundle"
 		},
 		{
 			"name": "K",
 			"kind": "open",
 			"type": "integer",
-			"description": "Model constant K"
+			"description": "Number of restorative stages"
 		},
 		{
 			"name": "perr",
 			"kind": "symbolic",
 			"type": "real",
-			"description": "Symbolic parameter"
+			"description": "Probability that a NAND gate is faulty"
 		},
 		{
 			"name": "prob1",
 			"kind": "symbolic",
 			"type": "real",
-			"description": "Symbolic parameter"
+			"description": "Probability that an initial input is stimulated"
 		}
 	],
 	"properties": [
 		{
 			"name": "solution",
 			"type": "prob-reach",
-			"description": "Solution function query for P=? [F \"target\" ]",
+			"description": "Solution function: the probability that less than 10 percent of outputs are erroneous.",
 			"query": {
 				"kind": "solution-function",
 				"graph-preserving": true
@@ -94,7 +102,7 @@
 		{
 			"name": "feasibility",
 			"type": "prob-reach",
-			"description": "Feasibility query for P<=0.03 [F \"target\" ]",
+			"description": "Feasibility query: the probability that less than 10 percent of outputs are erroneous is at most 0.03.",
 			"query": {
 				"kind": "feasibility",
 				"graph-preserving": true,

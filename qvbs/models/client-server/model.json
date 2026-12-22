@@ -23,11 +23,20 @@
 			"name": "Edmund M. Clarke"
 		}
 	],
-	"submitter": null,
-	"source": "https://github.com/tquatmann/qcomp23-multi/tree/main/models/csn",
-	"description": "This model was part of the multi-objective benchmarking suite for QComp 2023 [0]. We consider a client-server protocol with a probabilistic mutual exclusion failure for clients. See [1] for more details",
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/978-3-642-31424-7_25",
+	"description": "This model was part of the multi-objective benchmarking suite for QComp 2023 [1]. A server gives `N´ clients mutually exclusive access to a resource. Every client can fail: with probability 0.1, it sends a cancel instead of its first request and then waits in vain for a grant. The model is from [0] and is also used in [2].",
 	"references": [
-		"https://doi.org/10.1007/978-3-642-31424-7_25"
+		"https://github.com/tquatmann/qcomp23-multi/tree/main/models/csn",
+		"https://doi.org/10.1007/978-3-319-68167-2_25"
 	],
 	"notes": "QComp 2023 multi-objective benchmark",
 	"original": {
@@ -51,7 +60,7 @@
 	"properties": [
 		{
 			"name": "qual1",
-			"description": "Whether it is possible to obtain at least as many grants for each client as given.",
+			"description": "Whether all clients can get at least a given long-run average number of grants.",
 			"type": "multi-objective",
 			"objectives": [
 				{
@@ -92,7 +101,7 @@
 		},
 		{
 			"name": "qual2",
-			"description": "Whether it is possible to obtain at least as many grants for each client as given.",
+			"description": "As `qual1´, with a higher bound for client 1.",
 			"type": "multi-objective",
 			"objectives": [
 				{
@@ -133,7 +142,7 @@
 		},
 		{
 			"name": "quant",
-			"description": "The maximum number of grants for client 1 given that each client needs at least as many clients as given.",
+			"description": "The maximum long-run average number of grants for client 1, given a lower bound for each other client.",
 			"type": "multi-objective",
 			"objectives": [
 				{
@@ -173,7 +182,7 @@
 		},
 		{
 			"name": "pareto",
-			"description": "The tradeoff between the grants for each client.",
+			"description": "The tradeoff between the long-run average numbers of grants of the clients.",
 			"type": "multi-objective",
 			"objectives": [
 				{

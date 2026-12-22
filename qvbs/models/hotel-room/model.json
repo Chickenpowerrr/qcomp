@@ -15,15 +15,25 @@
 	"authors": [
 		{
 			"name": "Sebastian Junges"
+		},
+		{
+			"name": "Matthijs T. J. Spaan"
 		}
 	],
 	"submitter": {
-		"name": "Claude Opus 5.5"
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
 	},
-	"source": "https://github.com/sjunges/parametric-Markov-models",
-	"description": "The model describes a slippery grid in which a bin must be emptied and the robot must return. From the parametric Markov model collection [0] of the QComp 2023 parametric category.",
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.5",
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/978-3-031-13185-1_6",
+	"description": "A robot has to empty a bin in a slippery room, a grid of `N´x`N´ cells, and return to the entrance [0]. From the parametric Markov model collection [1] of the QComp 2023 parametric category.",
 	"references": [
-		"Sebastian Junges and Matthijs Spaan, [*Abstraction-Refinement for Hierarchical Probabilistic Models*](https://doi.org/10.1007/978-3-031-13185-1_6), CAV 2022."
+		"https://github.com/sjunges/parametric-Markov-models"
 	],
 	"original": {
 		"language": "PRISM"
@@ -39,26 +49,26 @@
 			"name": "slippiness",
 			"kind": "symbolic",
 			"type": "real",
-			"description": "Symbolic parameter"
+			"description": "Probability that a move fails and the robot stays where it is"
 		},
 		{
 			"name": "mode",
 			"kind": "symbolic",
 			"type": "real",
-			"description": "Symbolic parameter"
+			"description": "Determines the position of the bin: with probability 1/(1+4*`mode´) it is not in the corner"
 		},
 		{
 			"name": "N",
 			"kind": "open",
 			"type": "integer",
-			"description": "Model constant N"
+			"description": "Width and height of the room"
 		}
 	],
 	"properties": [
 		{
 			"name": "feasibility",
 			"type": "exp-reward",
-			"description": "Feasibility query for Rmin=? [F \"done\"]",
+			"description": "Feasibility query: the minimal expected time until the bin is emptied and the robot is back.",
 			"query": {
 				"kind": "feasibility",
 				"graph-preserving": true
@@ -74,7 +84,7 @@
 		{
 			"name": "verification",
 			"type": "exp-reward",
-			"description": "Verification query for Rmin=? [F \"done\"]",
+			"description": "Verification query: the minimal expected time until the bin is emptied and the robot is back.",
 			"query": {
 				"kind": "verification",
 				"graph-preserving": true

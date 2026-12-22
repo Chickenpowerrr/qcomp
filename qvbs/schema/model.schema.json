@@ -27,7 +27,17 @@
 		},
 		"authors": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/person" } },
 		"submitter": { "anyOf": [{ "$ref": "#/$defs/person" }, { "type": "null" }], "description": "The person who submitted the model and answers questions about it. null: no one has claimed the model yet (see contributing.html#claim)." },
-		"source": { "type": "string", "description": "Where the model was first presented, preferably a DOI URL." },
+		"ai-assistance": {
+			"type": "object",
+			"minProperties": 1,
+			"additionalProperties": false,
+			"description": "Where AI was used, with the names of the AI models, e.g. [\"Claude Opus 5.6\"]; an empty list if they are not known. Left out: none stated.",
+			"properties": {
+				"authoring": { "$ref": "#/$defs/ai-models", "description": "AI helped to write the model itself." },
+				"submission": { "$ref": "#/$defs/ai-models", "description": "AI helped to prepare the submission, e.g. the conversion or model.json." }
+			}
+		},
+		"source": { "type": "string", "description": "Where the model was first presented: preferably a paper (as a DOI URL) rather than a repository or an artifact, which can go into the references." },
 		"description": { "type": "string", "description": "Uses [n] to cite references[n] and `X´ to typeset parameter names." },
 		"references": { "type": "array", "items": { "type": "string" } },
 		"notes": { "type": "string" },
@@ -171,6 +181,7 @@
 				"email": { "type": "string" }
 			}
 		},
+		"ai-models": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
 		"property-type": {
 			"type": "string",
 			"pattern": "^((prob-reach|exp-reward|exp-time|exp-steps|steady-state-prob|steady-state-reward)(-(time|step|reward)-(bounded|instant))?|multi-objective|pareto|ltl)$"
@@ -296,8 +307,8 @@
 				"observations": { "$ref": "#/$defs/count", "description": "Number of observations (POMDP)." },
 				"max-observation-size": { "$ref": "#/$defs/count", "description": "Largest number of states with the same observation (POMDP)." },
 				"players": { "$ref": "#/$defs/count", "description": "Number of players (stochastic games)." },
-				"clocks": { "type": "integer", "minimum": 0, "description": "Timed models: the number of clock variables of the model itself (not of its translation), read from its JANI file." },
-				"max-clock-constant": { "type": "integer", "minimum": 0, "description": "Timed models: the largest constant a clock is compared with in the instance (guards and invariants of the JANI file, with the parameter values), which bounds the clock values of the digital-clocks translation (0 to this + 1). Left out if a clock is compared with an expression over state variables or with another clock." },
+				"clocks": { "type": "integer", "minimum": 0, "description": "Timed models: the number of clock variables of the model itself (not of its translation)." },
+				"max-clock-constant": { "type": "integer", "minimum": 0, "description": "Timed models: the largest constant a clock is compared with in the guards and invariants of the instance, which bounds the clock values of the digital-clocks translation (0 to this + 1). Left out if a clock is compared with an expression over state variables or with another clock." },
 				"parameters": { "$ref": "#/$defs/count", "description": "Number of parameters in the built model (parametric models)." },
 				"parametric-branches": { "$ref": "#/$defs/count", "description": "Branches whose probability depends on a parameter (parametric models)." },
 				"initial-states": { "$ref": "#/$defs/count", "description": "Number of initial states." },
@@ -343,8 +354,8 @@
 				"transient-relaxation-time": { "type": "number", "minimum": 1, "description": "1 / (1 - ρ), in steps (DTMC; CTMC: of the uniformised chain), where ρ is the spectral radius of the transition matrix restricted to the states outside bottom SCCs: value iteration for reachability needs about this × ln(1/ε) steps; 1 if those states are acyclic or absent." },
 				"bscc-relaxation-time": { "type": "number", "minimum": 1, "description": "1 / (1 - λ2), in steps (DTMC; CTMC: of the uniformised chain), where λ2 is the largest eigenvalue modulus below 1 over the bottom SCCs (the roots of unity of periodic ones excluded): the time scale of convergence to the steady state inside them; 1 if there is none." },
 				"mixing-time": { "$ref": "#/$defs/count", "description": "Steps (CTMC: of the uniformised chain) until the distribution from the initial states is within total variation distance 1e-6 of its limit." },
-				"dd-variables": { "$ref": "#/$defs/count", "description": "Binary (DD) variables that encode a state in Storm's symbolic engine (row variables), for a JANI file." },
-				"mtbdd-nodes": { "$ref": "#/$defs/count", "description": "Nodes of the MTBDD of the transition matrix that Storm's symbolic engine (Sylvan, default variable order) builds from a JANI file." }
+				"dd-variables": { "$ref": "#/$defs/count", "description": "Binary (DD) variables that encode a state in Storm's symbolic engine (row variables)." },
+				"mtbdd-nodes": { "$ref": "#/$defs/count", "description": "Nodes of the MTBDD of the transition matrix that Storm's symbolic engine (Sylvan, default variable order) builds." }
 			}
 		},
 		"count": {

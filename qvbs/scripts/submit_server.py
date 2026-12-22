@@ -358,7 +358,7 @@ class Workspace:
 		draft["id"] = name
 		if copy_from:
 			src = self.work(copy_from).draft()
-			for k in ("authors", "submitter", "license", "source", "references", "groups", "original"):
+			for k in ("authors", "submitter", "ai-assistance", "license", "source", "references", "groups", "original"):
 				if src.get(k):
 					draft[k] = json.loads(json.dumps(src[k]))
 		folder = os.path.join(self.collection_dir(collection), name)

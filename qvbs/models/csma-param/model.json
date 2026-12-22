@@ -18,11 +18,21 @@
 		}
 	],
 	"submitter": {
-		"name": "Claude Opus 5.5"
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
 	},
-	"source": "https://github.com/sjunges/parametric-Markov-models",
-	"description": "Parametric Markov model. From the parametric Markov model collection [0] of the QComp 2023 parametric category.",
-	"references": [],
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.5",
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "http://www.cs.bilkent.edu.tr/~tugrul/CS518/Papers/802.3-2000.pdf",
+	"description": "The CSMA/CD protocol [0] of the PRISM benchmark suite [1] (see `csma´) as a parametric model: `N´ stations send a message over a shared channel and wait a random time after a collision. From the parametric Markov model collection [2] of the QComp 2023 parametric category.",
+	"references": [
+		"https://doi.org/10.1109/QEST.2012.14",
+		"https://github.com/sjunges/parametric-Markov-models"
+	],
 	"original": {
 		"language": "PRISM"
 	},
@@ -38,26 +48,26 @@
 			"name": "N",
 			"kind": "file",
 			"type": "integer",
-			"description": "Hard-coded per file"
+			"description": "Number of stations"
 		},
 		{
 			"name": "p1",
 			"kind": "symbolic",
 			"type": "real",
-			"description": "Symbolic parameter"
+			"description": "Probability that station 1 picks the first of the two backoff slots after its first collision"
 		},
 		{
 			"name": "p2",
 			"kind": "symbolic",
 			"type": "real",
-			"description": "Symbolic parameter"
+			"description": "Probability that station 2 picks the first of the two backoff slots after its first collision"
 		}
 	],
 	"properties": [
 		{
 			"name": "feasibility",
 			"type": "exp-reward",
-			"description": "Feasibility query for R{\"time\"}min=? [ F \"all_delivered\" ]",
+			"description": "Feasibility query: the minimal expected time until all messages are sent.",
 			"query": {
 				"kind": "feasibility",
 				"graph-preserving": true

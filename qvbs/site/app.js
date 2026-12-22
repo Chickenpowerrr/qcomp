@@ -516,7 +516,7 @@ function prepare(cat) {
 			if (c["rate-ratio"] > 1e4) structure["stiff"] = true;
 			if (c["max-scc-size"] > 1e4) structure["large-scc"] = true;
 		}
-		const search = [m.id, m.name, m.notes, m.challenge, m.original, m.formalism, m.unclaimed && "unclaimed", ...m.groups.map(groupName)].filter(Boolean).join(" ").toLowerCase();
+		const search = [m.id, m.name, m.notes, m.challenge, m.original, m.formalism, m.unclaimed && "unclaimed", m["ai-assistance"] && "ai-assisted", ...m.groups.map(groupName)].filter(Boolean).join(" ").toLowerCase();
 		return Object.assign({}, m, { _insts: insts, _min: min, _max: max, _inf: inf, _medals: medals, _refs: refs, _props: props, _ptypes: ptypes, _shapes: shapes, _shapeTokens: new Set(shapes.flatMap(s => shapeTokens(s))), _structure: structure, _search: search });
 	});
 	for (const m of S.models) {
@@ -1385,6 +1385,23 @@ function person(p) {
 	return p.email ? `<a href="mailto:${esc(p.email)}">${esc(p.name)}</a>` : esc(p.name);
 }
 
+/* A small "AI" button after the authors (part "authoring") or the submitter ("submission") if the model's ai-assistance
+ * (model.json) has that part; hovering over it or focusing it shows the AI models used. */
+function aiMark(assistance, part) {
+	const models = (assistance || {})[part];
+	if (!models) return "";
+	const tip = esc(models.length ? `AI-assisted: ${models.join(", ")}` : "AI-assisted (AI model not stated)");
+	return ` <button type="button" class="ai-mark" data-tip="${tip}" aria-label="${tip}">AI</button>`;
+}
+
+/* Keep the tooltip of an AI button on the page: move it left by what does not fit to the right of the button. */
+for (const type of ["pointerover", "focusin"]) document.addEventListener(type, e => {
+	const b = e.target.closest && e.target.closest(".ai-mark");
+	if (!b) return;
+	const room = document.documentElement.clientWidth - 8 - b.getBoundingClientRect().left;
+	b.style.setProperty("--shift", `${Math.min(0, room - parseFloat(getComputedStyle(b, "::after").width))}px`);
+});
+
 function modelHtml(m, full) {
 	const groupsByKind = {};
 	for (const g of m.groups) (groupsByKind[kindOf(g)] = groupsByKind[kindOf(g)] || []).push(g);
@@ -1393,8 +1410,8 @@ function modelHtml(m, full) {
 	).join(" &nbsp; ");
 
 	const facts = [];
-	facts.push(["Authors", full.authors.map(person).join(", ")]);
-	facts.push(["Submitted by", full.submitter ? person(full.submitter) : `<span class="muted">No one yet</span>`]);
+	facts.push(["Authors", full.authors.map(person).join(", ") + aiMark(full["ai-assistance"], "authoring")]);
+	facts.push(["Submitted by", (full.submitter ? person(full.submitter) : `<span class="muted">No one yet</span>`) + aiMark(full["ai-assistance"], "submission")]);
 	if (full.source) facts.push(["First presented in", `[0] ${linkify(full.source)}`]);
 	if ((full.references || []).length) facts.push(["References", `<ol class="refs">${full.references.map((r, i) => `<li>[${i + 1}] ${linkify(r)}</li>`).join("")}</ol>`]);
 	if (full.notes) facts.push(["Notes", esc(full.notes)]);

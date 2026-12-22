@@ -1,7 +1,7 @@
 {
 	"qvbs-schema": "model/2",
 	"id": "intercept-mdp",
-	"name": "intercept Gridworld",
+	"name": "Intercept Gridworld",
 	"formalism": "mdp",
 	"version": 1,
 	"date": "2024-06-04",
@@ -15,13 +15,29 @@
 	"authors": [
 		{
 			"name": "Sebastian Junges"
+		},
+		{
+			"name": "Nils Jansen"
+		},
+		{
+			"name": "Sanjit A. Seshia"
 		}
 	],
-	"submitter": null,
-	"source": "https://github.com/sjunges/gridworld-by-storm/tree/master",
-	"description": "Grid world",
-	"references": [],
-	"notes": "hard for vi",
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/978-3-030-81688-9_28",
+	"description": "The inverse of `evade-mdp´: on an `N´x`N´ grid, a robot has to meet an agent that moves randomly, before the agent leaves the grid through one of two exits. A fully observable variant of the grid world Intercept [0], based on its model in [1].",
+	"references": [
+		"https://github.com/sjunges/gridworld-by-storm/tree/master"
+	],
+	"notes": "Hard for value iteration",
 	"original": {
 		"language": "PRISM"
 	},
@@ -37,20 +53,20 @@
 		{
 			"name": "N",
 			"kind": "open",
-			"description": "N",
+			"description": "Width and height of the grid",
 			"type": "positive integer"
 		},
 		{
 			"name": "slippery",
 			"kind": "open",
-			"description": "slippery",
+			"description": "Probability that a move of the robot fails and it stays where it is",
 			"type": "probability"
 		}
 	],
 	"properties": [
 		{
 			"name": "time_min",
-			"description": "",
+			"description": "Minimum expected number of steps to meet the agent.",
 			"type": "exp-steps",
 			"shape": {
 				"measure": "expectation",

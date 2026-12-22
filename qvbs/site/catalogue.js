@@ -89,6 +89,7 @@ function buildCatalogue(groupsDoc, version, models, collection = "benchmark") {
 		s.groups = groups;
 		for (const k of ["notes", "challenge"]) if (m[k] !== undefined) s[k] = m[k];
 		if (m.submitter === null) s.unclaimed = true;
+		if (m["ai-assistance"]) s["ai-assistance"] = m["ai-assistance"];
 		s.parameters = m.parameters;
 		s.properties = m.properties;
 		s.instances = m.instances.map(i => i.id);
@@ -136,7 +137,7 @@ function buildRegression(testsDoc, groupsDoc, version, regressionModels, benchma
 		const summary = inst.properties.find(p => p.name === t.property);
 		if (!prop || !summary) continue;
 		const e = {};
-		for (const k of ["id", "name", "checks", "submitter"]) if (t[k] !== undefined) e[k] = t[k];
+		for (const k of ["id", "name", "checks", "submitter", "ai-assistance"]) if (t[k] !== undefined) e[k] = t[k];
 		e.challenges = expandGroups(t.challenges, groupById);
 		const characteristic = (inst.characteristics || []).find(c => c.states !== undefined);
 		Object.assign(e, { collection, model: model.id, "model-authors": full[model.id].authors, "model-submitter": full[model.id].submitter,

@@ -113,6 +113,17 @@ class FixtureTest(unittest.TestCase):
 		self.edit_model("toy", lambda m: m.update(submitter={"name": ""}))
 		self.assertError(self.check(deep=False), "submitter")
 
+	def test_ai_assistance(self):
+		stated = {"authoring": [], "submission": ["Claude Opus 5.6", "GPT-5"]}  # empty: the AI model is not known
+		self.edit_model("toy", lambda m: m.update({"ai-assistance": stated}))
+		self.assertEqual(self.check(deep=False).errors, [])
+		models = {m["id"]: m for m in load_json(os.path.join(self.root, "catalogue.json"))["models"]}
+		self.assertEqual(models["toy"]["ai-assistance"], stated)
+		self.assertNotIn("ai-assistance", models["explicit-toy"])
+		for wrong in ({}, {"submission": [""]}, {"submission": "Claude"}, {"review": ["Claude"]}):
+			self.edit_model("toy", lambda m: m.update({"ai-assistance": wrong}))
+			self.assertError(self.check(deep=False), "ai-assistance")
+
 	def test_translated_file(self):
 		umb = lambda m: next(f for f in m["files"] if f["file"] == "toy.0.5.umb")
 		# A UMB file of a PTA must be marked as a translation (UMB cannot represent clocks).
@@ -151,7 +162,7 @@ class FixtureTest(unittest.TestCase):
 			"checks": "...", "submitter": {"name": "Ann Tester"}, "added": "2026-12-10"}, **kw)
 		doc = {"qvbs-schema": "regression/1", "tests": [
 			test("a", "toy.0.5", pitfalls=[{"value": {"num": "1", "den": "4"}, "cause": "..."}]),
-			test("b", "explicit-toy")]}
+			test("b", "explicit-toy", **{"ai-assistance": {"submission": ["Claude Opus 5.6"]}})]}
 		write_json(path, doc)
 		build_catalogue.main(["--root", self.root])
 		self.assertEqual(self.check(deep=False).errors, [])
@@ -170,6 +181,7 @@ class FixtureTest(unittest.TestCase):
 		self.assertEqual((tests["a"]["challenges"], [g["id"] for g in reg["groups"]]), (["challenge:x"], ["challenge:x"]))
 		# Who made the test, and who made its model (here a benchmark model).
 		self.assertEqual(tests["a"]["submitter"], {"name": "Ann Tester"})
+		self.assertEqual((tests["a"].get("ai-assistance"), tests["b"]["ai-assistance"]), (None, {"submission": ["Claude Opus 5.6"]}))
 		toy = load_json(os.path.join(self.root, "models", "toy", "model.json"))
 		self.assertEqual((tests["a"]["model-authors"], tests["a"]["model-submitter"]), (toy["authors"], toy["submitter"]))
 
@@ -188,6 +200,7 @@ class FixtureTest(unittest.TestCase):
 		broken(lambda d: d["tests"][0].update(challenges=["suite:fixtures"]), "does not match '^challenge:'")
 		broken(lambda d: d["tests"].append(test("a", "toy.0.5")), "duplicate test id a")
 		broken(lambda d: d["tests"][0].pop("submitter"), "'submitter' is a required property")
+		broken(lambda d: d["tests"][0].update({"ai-assistance": {"authoring": []}}), "ai-assistance")
 		broken(lambda d: d["tests"][0].update({"drawing-parameters": {"nope": 1}}), "nope is not an open parameter of toy")
 		# Model ids are unique over both collections.
 		shutil.copytree(os.path.join(self.root, "models", "toy"), os.path.join(self.root, "regression", "models", "toy"))

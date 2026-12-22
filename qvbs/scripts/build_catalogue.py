@@ -74,6 +74,8 @@ def build(root, collection="benchmark"):
 				summary[k] = m[k]
 		if m["submitter"] is None:
 			summary["unclaimed"] = True
+		if "ai-assistance" in m:
+			summary["ai-assistance"] = m["ai-assistance"]
 		summary["parameters"] = m["parameters"]
 		summary["properties"] = m["properties"]  # each with its shape (update_derived.py)
 		summary["instances"] = [i["id"] for i in m["instances"]]
@@ -148,7 +150,7 @@ def build_regression(root, benchmark=None):
 		summary = next((p for p in inst["properties"] if p["name"] == t["property"]), None)
 		if prop is None or summary is None:
 			continue
-		e = {k: t[k] for k in ("id", "name", "checks", "submitter") if k in t}
+		e = {k: t[k] for k in ("id", "name", "checks", "submitter", "ai-assistance") if k in t}
 		e["challenges"] = expand_groups(t["challenges"], groups_by_id)
 		full = load_json(os.path.join(model_dir(model["id"], root, collection), "model.json"))
 		e.update({"collection": collection, "model": model["id"], "model-authors": full["authors"],

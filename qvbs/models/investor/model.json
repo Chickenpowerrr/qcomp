@@ -21,11 +21,21 @@
 		}
 	],
 	"submitter": {
-		"name": "Claude Opus 5.5"
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
 	},
-	"source": "https://doi.org/10.5281/zenodo.8219191",
-	"description": "Benchmark of the long-run average rewards category of QComp 2023 [0]. The PRISM file starts with: EXAMPLE: INVESTING IN THE FUTURES MARKET (McIver and Morgan 03)",
-	"references": [],
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.5",
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1145/1182613.1182616",
+	"description": "An investor in a futures market [0], also a PRISM case study [1]. Every month, the investor decides whether to reserve shares, which are cashed in a month later unless the market bars the investor; the market cannot do so two months in a row. The value of the shares, between 0 and 10, goes up or down randomly. From the long-run average rewards category of QComp 2023 [2].",
+	"references": [
+		"http://www.prismmodelchecker.org/casestudies/investor.php",
+		"https://doi.org/10.5281/zenodo.8219191"
+	],
 	"original": {
 		"language": "PRISM"
 	},
@@ -41,7 +51,7 @@
 		{
 			"name": "lra_payoff_max",
 			"type": "steady-state-reward",
-			"description": "Maximal long-run average of reward 'payoff'.",
+			"description": "Maximal long-run average of reward 'payoff': the value of the shares divided by 10, in every step after they are cashed in.",
 			"shape": {
 				"measure": "long-run",
 				"opt": "max",

@@ -1,7 +1,7 @@
 {
 	"qvbs-schema": "model/2",
 	"id": "manymecs",
-	"name": "Many Mecs",
+	"name": "Many MECs",
 	"formalism": "mdp",
 	"version": 1,
 	"date": "2024-06-07",
@@ -14,14 +14,33 @@
 	],
 	"authors": [
 		{
+			"name": "Jan Křetínský"
+		},
+		{
+			"name": "Emanuel Ramneantu"
+		},
+		{
+			"name": "Alexander Slivinskiy"
+		},
+		{
 			"name": "Maximilian Weininger"
 		}
 	],
-	"submitter": null,
-	"source": "https://doi.org/10.1007/978-3-031-19992-9_18",
-	"description": "MDP Variant of the Many Mecs Model from [0]. Handcrafted. Contains many small but non-trivial mecs.",
-	"references": [],
-	"notes": "mecs",
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.4204/eptcs.326.9",
+	"description": "The MDP variant of the handcrafted stochastic game MulMec [0], also used in [1]: a chain of `N´ small end components. Leaving one leads to the next with some probability and otherwise back to its start; leaving the last one ends the game.",
+	"references": [
+		"https://doi.org/10.1007/978-3-031-19992-9_18"
+	],
+	"notes": "Many small end components",
 	"original": {
 		"language": "PRISM"
 	},
@@ -37,14 +56,14 @@
 		{
 			"name": "N",
 			"kind": "open",
-			"description": "N",
+			"description": "Number of end components",
 			"type": "positive integer"
 		}
 	],
 	"properties": [
 		{
 			"name": "prob_max",
-			"description": "",
+			"description": "The maximum probability of winning.",
 			"type": "prob-reach",
 			"shape": {
 				"measure": "probability",

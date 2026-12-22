@@ -26,10 +26,19 @@
 			"name": "Maria Grazia Vigliotti"
 		}
 	],
-	"submitter": null,
-	"source": "https://github.com/tquatmann/qcomp23-multi/tree/main/models/sen",
-	"description": "This model was part of the multi-objective benchmarking suite for QComp 2023 [0]. We consider a network and model how a virus can spread through it. See [1] for more details",
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1016/j.tcs.2008.12.058",
+	"description": "This model was part of the multi-objective benchmarking suite for QComp 2023 [1]. A virus spreads through a network, a grid of `N´x`N´ nodes: an infected node attacks its neighbours, whose firewall detects the attack with some probability. Infected nodes can be cleaned. The PRISM case study [2] without cleaning (see `virus´) is a simpler version of the model in [0].",
 	"references": [
+		"https://github.com/tquatmann/qcomp23-multi/tree/main/models/vir",
 		"http://prismmodelchecker.org/casestudies/virus.php"
 	],
 	"notes": "QComp 2023 multi-objective benchmark",
@@ -55,7 +64,7 @@
 	"properties": [
 		{
 			"name": "qual1",
-			"description": "Whether it is possible to obtain a given presence of the virus given th minimum frequency of virus cleans.",
+			"description": "Whether a given long-run average number of infected nodes is possible with at least a given frequency of cleaning.",
 			"type": "multi-objective",
 			"objectives": [
 				{
@@ -87,7 +96,7 @@
 		},
 		{
 			"name": "qual2",
-			"description": "Whether it is possible to obtain a given presence of the virus given th minimum frequency of virus cleans.",
+			"description": "As `qual1´, with a higher number of infected nodes.",
 			"type": "multi-objective",
 			"objectives": [
 				{
@@ -119,7 +128,7 @@
 		},
 		{
 			"name": "quant",
-			"description": "The maximum presence of the virus given that the minimum frequency of virus cleans.",
+			"description": "The maximum long-run average number of infected nodes, given a minimum frequency of cleaning.",
 			"type": "multi-objective",
 			"objectives": [
 				{
@@ -150,7 +159,7 @@
 		},
 		{
 			"name": "pareto",
-			"description": "The tradeoff between maximising the spread of the virus through the network and maximising the cleaning of the virus.",
+			"description": "The tradeoff between maximising the long-run average number of infected nodes and the frequency of cleaning.",
 			"type": "multi-objective",
 			"objectives": [
 				{

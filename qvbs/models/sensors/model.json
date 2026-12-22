@@ -1,7 +1,7 @@
 {
 	"qvbs-schema": "model/2",
 	"id": "sensors",
-	"name": "Sensor Network with Acknowledgements",
+	"name": "Sensor Network (LRA variant)",
 	"formalism": "mdp",
 	"version": 1,
 	"date": "2026-11-10",
@@ -14,21 +14,31 @@
 	],
 	"authors": [
 		{
-			"name": "Kush Grover"
+			"name": "Anvesh Komuravelli"
 		},
 		{
-			"name": "Maximilian Weininger"
+			"name": "Corina S. Păsăreanu"
 		},
 		{
-			"name": "Jan Křetínský"
+			"name": "Edmund M. Clarke"
 		}
 	],
 	"submitter": {
-		"name": "Claude Opus 5.5"
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
 	},
-	"source": "https://doi.org/10.5281/zenodo.8219191",
-	"description": "Benchmark of the long-run average rewards category of QComp 2023 [0]. The PRISM file starts with: probability of successful send (from channel to processor)",
-	"references": [],
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.5",
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/978-3-642-31424-7_25",
+	"description": "A sensor sends data packets, and warning and error messages when it detects a problem, over an unreliable channel to a processor. The model is from [0] and is also used in [1]; it is that of `sensor´ with one sensor and with the size `K´ of a data packet as parameter. From the long-run average rewards category of QComp 2023 [2].",
+	"references": [
+		"https://doi.org/10.1007/978-3-319-68167-2_25",
+		"https://doi.org/10.5281/zenodo.8219191"
+	],
 	"original": {
 		"language": "PRISM"
 	},
@@ -44,14 +54,14 @@
 			"name": "K",
 			"kind": "open",
 			"type": "integer",
-			"description": "K (as in the QComp 2023 LRA benchmark)"
+			"description": "Number of chunks of work per data packet"
 		}
 	],
 	"properties": [
 		{
 			"name": "lra_default_max",
 			"type": "steady-state-reward",
-			"description": "Maximal long-run average of reward 'default'.",
+			"description": "Maximal long-run average number of processed chunks per step.",
 			"shape": {
 				"measure": "long-run",
 				"opt": "max",

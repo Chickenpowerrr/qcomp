@@ -14,21 +14,31 @@
 	],
 	"authors": [
 		{
-			"name": "Kush Grover"
+			"name": "Anvesh Komuravelli"
 		},
 		{
-			"name": "Maximilian Weininger"
+			"name": "Corina S. Păsăreanu"
 		},
 		{
-			"name": "Jan Křetínský"
+			"name": "Edmund M. Clarke"
 		}
 	],
 	"submitter": {
-		"name": "Claude Opus 5.5"
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
 	},
-	"source": "https://doi.org/10.5281/zenodo.8219191",
-	"description": "Benchmark of the long-run average rewards category of QComp 2023 [0]. The PRISM file starts with: (no comment)",
-	"references": [],
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.5",
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/978-3-642-31424-7_25",
+	"description": "A server gives `N´ clients mutually exclusive access to a resource. Every client can fail: with probability 0.1, it sends a cancel instead of its first request and then waits in vain for a grant. The model is from [0] and is also used in [1]; `client-server´ is the same model with multi-objective properties. From the long-run average rewards category of QComp 2023 [2].",
+	"references": [
+		"https://doi.org/10.1007/978-3-319-68167-2_25",
+		"https://doi.org/10.5281/zenodo.8219191"
+	],
 	"original": {
 		"language": "PRISM"
 	},
@@ -43,14 +53,14 @@
 			"name": "N",
 			"kind": "file",
 			"type": "integer",
-			"description": "N (as in the QComp 2023 LRA benchmark)"
+			"description": "Number of clients"
 		}
 	],
 	"properties": [
 		{
 			"name": "lra_grants_max",
 			"type": "steady-state-reward",
-			"description": "Maximal long-run average of reward 'grants'.",
+			"description": "Maximal long-run average number of grants per step.",
 			"shape": {
 				"measure": "long-run",
 				"opt": "max",

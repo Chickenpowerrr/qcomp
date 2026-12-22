@@ -1,7 +1,7 @@
 {
 	"qvbs-schema": "model/2",
 	"id": "airportA",
-	"name": "airportA",
+	"name": "Airport A (Premise)",
 	"formalism": "mdp",
 	"version": 1,
 	"date": "2022-10-05",
@@ -15,13 +15,27 @@
 	"authors": [
 		{
 			"name": "Sebastian Junges"
+		},
+		{
+			"name": "Hazem Torfah"
+		},
+		{
+			"name": "Sanjit A. Seshia"
 		}
 	],
-	"submitter": null,
-	"source": "https://github.com/sjunges/premise-mdp-benchmarks",
-	"description": "Set of challenging MDP model checking queries from the Premise tool (https://github.com/monitoring-MDPs/premise). We created a set of challenging benchmarks by scaling up the original benchmarks and filtering such that not all the standard configurations solved every benchmark within a second. This model only exists as an explicit state space: one UMB file per instance (exact values), converted from the original DRN file.",
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/978-3-030-81688-9_26",
+	"description": "From the Premise runtime monitoring tool [0]: a plane approaches the runway while a ground vehicle crosses it. The states are observed through noisy or partial sensors; each instance is the unrolling of the model along one sequence of observations. The instances were made by scaling up the benchmarks of [0] and keeping those that not all standard configurations solve within a second [1]. This model only exists as an explicit state space: one UMB file per instance (exact values), converted from the original DRN file.",
 	"references": [
-		"https://doi.org/10.1007/978-3-030-81688-9_26"
+		"https://github.com/sjunges/premise-mdp-benchmarks"
 	],
 	"notes": "Challenging",
 	"original": {
@@ -41,31 +55,31 @@
 		{
 			"name": "N0",
 			"kind": "file",
-			"description": "File parameter 0",
+			"description": "Number of possible readings of the position sensor",
 			"type": "integer"
 		},
 		{
 			"name": "N1",
 			"kind": "file",
-			"description": "File parameter 1",
+			"description": "Number of distances of the plane to the runway",
 			"type": "integer"
 		},
 		{
 			"name": "N2",
 			"kind": "file",
-			"description": "File parameter 2",
+			"description": "Number of positions of the ground vehicle",
 			"type": "integer"
 		},
 		{
 			"name": "N3",
 			"kind": "file",
-			"description": "File parameter 3",
+			"description": "Number of the observed run (inferred from the file names)",
 			"type": "integer"
 		},
 		{
 			"name": "N4",
 			"kind": "file",
-			"description": "File parameter 4",
+			"description": "Length of the observed run (inferred from the file names)",
 			"type": "integer"
 		}
 	],

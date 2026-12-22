@@ -14,15 +14,31 @@
 	],
 	"authors": [
 		{
-			"name": "Maximilian Weininger"
+			"name": "Anvesh Komuravelli"
+		},
+		{
+			"name": "Corina S. Păsăreanu"
+		},
+		{
+			"name": "Edmund M. Clarke"
 		}
 	],
 	"submitter": {
-		"name": "Claude Opus 5.5"
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
 	},
-	"source": "https://doi.org/10.5281/zenodo.8219191",
-	"description": "A copy of `mer´ modified for the long-run average rewards category of QComp 2023 [0]: it adds the reward structure used by the long-run average property. ",
-	"references": [],
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.5",
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/978-3-642-31424-7_25",
+	"description": "A resource arbiter from the flight software of JPL's Mars Exploration Rovers controls which of `N´ user threads may use the rover's communication and drive resources. The model is from [0]; the case study first appeared in [1], see `mer´ for that version with two users. From the long-run average rewards category of QComp 2023 [2], which added the reward structure.",
+	"references": [
+		"https://doi.org/10.1007/978-3-642-19811-3_2",
+		"https://doi.org/10.5281/zenodo.8219191"
+	],
 	"original": {
 		"language": "PRISM"
 	},
@@ -38,14 +54,14 @@
 			"name": "N",
 			"kind": "file",
 			"type": "integer",
-			"description": "N (as in the QComp 2023 LRA benchmark)"
+			"description": "Number of user threads"
 		}
 	],
 	"properties": [
 		{
 			"name": "lra_grants_max",
 			"type": "steady-state-reward",
-			"description": "Maximal long-run average of reward 'grants'.",
+			"description": "Maximal long-run average of reward 'grants', which counts the requests (2 each), denials, cancellations, rescinds and internal steps, but not the grants.",
 			"shape": {
 				"measure": "long-run",
 				"opt": "max",

@@ -14,17 +14,27 @@
 	],
 	"authors": [
 		{
-			"name": "Sebastian Junges"
+			"name": "Conrado Daws"
+		},
+		{
+			"name": "Ernst Moritz Hahn"
 		}
 	],
 	"submitter": {
-		"name": "Claude Opus 5.5"
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
 	},
-	"source": "https://github.com/sjunges/parametric-Markov-models",
-	"description": "This model is based on the Zeroconf model from the prism benchmark suite [1] and adapted as a pMC [2]. From the parametric Markov model collection [0] of the QComp 2023 parametric category.",
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.5",
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/978-3-540-31862-0_21",
+	"description": "A small abstract model of the IPv4 Zeroconf protocol by Daws [0], in the version of Hahn for the tool PARAM [1]: a new device picks a random address, sends `n´ probes to find out whether it is in use, and starts again after a reply. From the parametric Markov model collection [2] of the QComp 2023 parametric category.",
 	"references": [
-		"Marta Kwiatkowska, Gethin Norman and David Parker. The PRISM Benchmark Suite. QEST 2012.",
-		"Ernst Moritz Hahn, Holger Hermanns, Björn Wachter & Lijun Zhang, PARAM: A Model Checker for Parametric Markov Models, CAV 2010"
+		"https://doi.org/10.1007/978-3-642-14295-6_56",
+		"https://github.com/sjunges/parametric-Markov-models"
 	],
 	"original": {
 		"language": "PRISM"
@@ -41,26 +51,26 @@
 			"name": "pK",
 			"kind": "symbolic",
 			"type": "real",
-			"description": "Symbolic parameter"
+			"description": "Probability that a probe gets no reply although the address is in use"
 		},
 		{
 			"name": "pL",
 			"kind": "symbolic",
 			"type": "real",
-			"description": "Symbolic parameter"
+			"description": "Probability that the chosen address is already in use"
 		},
 		{
 			"name": "n",
 			"kind": "open",
 			"type": "integer",
-			"description": "Model constant n"
+			"description": "Number of probes"
 		}
 	],
 	"properties": [
 		{
 			"name": "solution",
 			"type": "prob-reach",
-			"description": "Solution function query for P=? [F s=n+1 ]",
+			"description": "Solution function: the probability of using an address that is already in use.",
 			"query": {
 				"kind": "solution-function",
 				"graph-preserving": true
@@ -74,7 +84,7 @@
 		{
 			"name": "feasibility",
 			"type": "prob-reach",
-			"description": "Feasibility query for P>=0.9 [F s=n+1 ]",
+			"description": "Feasibility query: the probability of using an address that is already in use is at least 0.9.",
 			"query": {
 				"kind": "feasibility",
 				"graph-preserving": true,

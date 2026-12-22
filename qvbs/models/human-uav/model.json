@@ -17,17 +17,29 @@
 			"name": "Lu Feng"
 		},
 		{
+			"name": "Clemens Wiltsche"
+		},
+		{
 			"name": "Laura Humphrey"
 		},
 		{
 			"name": "Ufuk Topcu"
 		}
 	],
-	"submitter": null,
-	"source": "https://github.com/tquatmann/qcomp23-multi/tree/main/models/uav",
-	"description": "This model was part of the multi-objective benchmarking suite for QComp 2023 [0]. We consider an unmanned aerial vehicle (UAV) that interacts with a human. The UAV performs road network surveillance. See [1] for more details",
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1145/2735960.2735973",
+	"description": "This model was part of the multi-objective benchmarking suite for QComp 2023 [1]. An unmanned aerial vehicle (UAV) surveys a road network together with a human operator, who analyses its images and suggests routes; the operator's accuracy drops with a high workload and fatigue. The mission is to visit three waypoints, and restricted operating zones should be avoided. See [0] and the PRISM case study [2] for more details.",
 	"references": [
-		"https://doi.org/10.1145/2735960.2735973"
+		"https://github.com/tquatmann/qcomp23-multi/tree/main/models/uav",
+		"http://www.prismmodelchecker.org/casestudies/human-uav.php"
 	],
 	"notes": "QComp 2023 multi-objective benchmark",
 	"original": {
@@ -45,26 +57,26 @@
 		{
 			"name": "Unf",
 			"kind": "open",
-			"description": "0: Don't unfold any rewards, 1: Unfold the value rewards, 2: Unfold all rewards",
+			"description": "0: Don't unfold any rewards, 1: Unfold the time reward into the state space",
 			"type": "positive integer"
 		},
 		{
 			"name": "B",
 			"kind": "open",
-			"description": "Magnitude of reward bounds",
+			"description": "Time bound",
 			"type": "positive integer"
 		},
 		{
 			"name": "COUNTER",
 			"kind": "open",
-			"description": "Fatigue threshold",
+			"description": "Number of images after which the operator is fatigued",
 			"type": "positive integer"
 		}
 	],
 	"properties": [
 		{
 			"name": "performant_bounded",
-			"description": "The maximum probability of success while staying in time bounds.",
+			"description": "The maximum probability of completing the mission within the time bound.",
 			"type": "prob-reach-reward-bounded",
 			"shape": {
 				"measure": "probability",
@@ -78,7 +90,7 @@
 		},
 		{
 			"name": "performant",
-			"description": "The maximum probability of success without exceeding time.",
+			"description": "The maximum probability of completing the mission within the time bound (for `Unf´ = 1).",
 			"type": "prob-reach",
 			"shape": {
 				"measure": "probability",
@@ -89,7 +101,7 @@
 		},
 		{
 			"name": "performant_safe_bounded",
-			"description": "The tradeoff between the maximum probability of success and minimising dangerous situations, while staying in time bounds.",
+			"description": "The tradeoff between maximising the probability of completing the mission and minimising the visits to restricted operating zones, both within the time bound.",
 			"type": "multi-objective",
 			"objectives": [
 				{
@@ -123,7 +135,7 @@
 		},
 		{
 			"name": "performant_safe",
-			"description": "The tradeoff between the maximum probability of success and minimising dangerous situations, without exceeding time.",
+			"description": "The tradeoff between maximising the probability of completing the mission within the time bound (for `Unf´ = 1) and minimising the visits to restricted operating zones.",
 			"type": "multi-objective",
 			"objectives": [
 				{

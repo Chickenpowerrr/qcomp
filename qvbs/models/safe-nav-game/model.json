@@ -14,15 +14,40 @@
 	],
 	"authors": [
 		{
-			"name": "Tobias Meggendorfer"
+			"name": "Sebastian Junges"
+		},
+		{
+			"name": "Nils Jansen"
+		},
+		{
+			"name": "Joost-Pieter Katoen"
+		},
+		{
+			"name": "Ufuk Topcu"
+		},
+		{
+			"name": "Ruohan Zhang"
+		},
+		{
+			"name": "Mary Hayhoe"
 		}
 	],
 	"submitter": {
-		"name": "Claude Opus 5.5"
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
 	},
-	"source": "https://doi.org/10.5281/zenodo.7831409",
-	"description": "Turn-based stochastic game from the QComp 2023 stochastic games category [0], in PRISM-games format.",
-	"references": [],
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.5",
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/978-3-319-99154-2_13",
+	"description": "A robot (player 1) crosses an 8x8 grid that a human crosses in the other direction [0]. The behaviour of the human is a generated MDP, based on a model learned from human data. The PRISM files were generated [1]. From the QComp 2023 stochastic games category [2].",
+	"references": [
+		"https://github.com/moves-rwth/human_factor_models",
+		"https://doi.org/10.5281/zenodo.7831409"
+	],
 	"original": {
 		"language": "PRISM-games"
 	},
@@ -37,14 +62,14 @@
 			"name": "variant",
 			"kind": "file",
 			"type": "in {A, B, C, D}",
-			"description": "Model parameter variant"
+			"description": "Feature configuration of the grid"
 		}
 	],
 	"properties": [
 		{
 			"name": "reach",
 			"type": "prob-reach",
-			"description": "<<1>> Pmax=? [ !\"crash\" U (\"robot_goal\" | \"human_goal\" | dl) ]",
+			"description": "The maximum probability that the robot can guarantee that, without a crash, it or the human reaches the other side or the model of the human ends.",
 			"coalition": [
 				"1"
 			],

@@ -15,15 +15,25 @@
 	"authors": [
 		{
 			"name": "Sebastian Junges"
+		},
+		{
+			"name": "Matthijs T. J. Spaan"
 		}
 	],
 	"submitter": {
-		"name": "Claude Opus 5.5"
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
 	},
-	"source": "https://github.com/sjunges/parametric-Markov-models",
-	"description": "The model describes routing through a network with four stations. Typical model instances In paper [1], the following combination is used. From the parametric Markov model collection [0] of the QComp 2023 parametric category.",
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.5",
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/978-3-031-13185-1_6",
+	"description": "`N´ packets are routed through a network of four stations [0]: from A via B or C to D. A station needs a random number of attempts to process a packet, and its buffers are bounded. [0] uses the instance `N´ = 8, `Z´ = 4, `M´ = 4. From the parametric Markov model collection [1] of the QComp 2023 parametric category.",
 	"references": [
-		"Sebastian Junges and Matthijs Spaan, [*Abstraction-Refinement for Hierarchical Probabilistic Models*](https://doi.org/10.1007/978-3-031-13185-1_6), CAV 2022."
+		"https://github.com/sjunges/parametric-Markov-models"
 	],
 	"original": {
 		"language": "PRISM"
@@ -39,50 +49,50 @@
 			"name": "N",
 			"kind": "open",
 			"type": "integer",
-			"description": "Model constant N"
+			"description": "Number of packets"
 		},
 		{
 			"name": "Z",
 			"kind": "open",
 			"type": "integer",
-			"description": "Model constant Z"
+			"description": "Size of the input buffers of stations B, C and D"
 		},
 		{
 			"name": "M",
 			"kind": "open",
 			"type": "integer",
-			"description": "Model constant M"
+			"description": "Size of the output buffers of stations A, B and C"
 		},
 		{
 			"name": "pA",
 			"kind": "symbolic",
 			"type": "real",
-			"description": "Symbolic parameter"
+			"description": "Probability, in percent, that station A processes a packet successfully"
 		},
 		{
 			"name": "pB",
 			"kind": "symbolic",
 			"type": "real",
-			"description": "Symbolic parameter"
+			"description": "Probability, in percent, that station B processes a packet successfully"
 		},
 		{
 			"name": "pC",
 			"kind": "symbolic",
 			"type": "real",
-			"description": "Symbolic parameter"
+			"description": "Probability, in percent, that station C processes a packet successfully"
 		},
 		{
 			"name": "pD",
 			"kind": "symbolic",
 			"type": "real",
-			"description": "Symbolic parameter"
+			"description": "Probability, in percent, that station D processes a packet successfully"
 		}
 	],
 	"properties": [
 		{
 			"name": "feasibility",
 			"type": "exp-reward",
-			"description": "Feasibility query for Rmin>=0.3 [F \"done\"]",
+			"description": "Feasibility query: the minimal expected time until D has processed all packets is at least 0.3.",
 			"query": {
 				"kind": "feasibility",
 				"graph-preserving": true,
@@ -100,7 +110,7 @@
 		{
 			"name": "verification",
 			"type": "exp-reward",
-			"description": "Verification query for Rmin>=0.3 [F \"done\"]",
+			"description": "Verification query: the minimal expected time until D has processed all packets is at least 0.3.",
 			"query": {
 				"kind": "verification",
 				"graph-preserving": true,
@@ -118,7 +128,7 @@
 		{
 			"name": "verification2",
 			"type": "exp-reward",
-			"description": "Verification query for Rmin<=0.2 [F \"done\"]",
+			"description": "Verification query: the minimal expected time until D has processed all packets is at most 0.2.",
 			"query": {
 				"kind": "verification",
 				"graph-preserving": true,
