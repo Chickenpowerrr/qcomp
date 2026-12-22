@@ -943,6 +943,9 @@ VIEWS.characteristics = () => {
 
 const MEDALS = { exact: "Gold", "interval-safe-rounding": "Gold", "interval-float": "Silver", analytical: "Bronze", claimed: "Bronze" };
 
+/* The medal of a method in its colour, as on the website; a method without one is named. */
+const medalHtml = method => MEDALS[method] ? `<span class="medal medal-${MEDALS[method].toLowerCase()}" title="${esc(`${MEDALS[method]}: ${method}`)}">${MEDALS[method]}</span>` : esc(method);
+
 /* A reference value as typed: a number, true/false, ∞, a rational a/b (exact), or an interval [l, u]. */
 function parseResultValue(text) {
 	const t = text.trim().replace(/\s+/g, " ");
@@ -986,14 +989,13 @@ VIEWS.references = () => {
 		const results = inst["reference-results"] || [];
 		const rows = results.map((r, j) => {
 			const base = `instances.${i}.reference-results.${j}`;
-			const medal = MEDALS[r.method];
-			if (r.run) return `<tr><td class="mono">${esc(r.property)}</td><td class="mono">${resultValueHtml(r.value)}</td><td>${esc(r.method)}${medal ? ` <span class="badge">${medal}</span>` : ""}</td>
+			if (r.run) return `<tr><td class="mono">${esc(r.property)}</td><td class="mono">${resultValueHtml(r.value)}</td><td>${medalHtml(r.method)}</td>
 				<td colspan="3">${esc([r.tool && r.tool.name, r.tool && r.tool.version].filter(Boolean).join(" "))}, ${esc(r.date || "")}; run <span class="mono">${esc(r.run)}</span></td>
 				<td><button type="button" class="linkbutton" data-remove="${base}">Remove</button></td></tr>`;
 			const editable = !(r.value && typeof r.value === "object" && ("points" in r.value || "function" in r.value));
 			return `<tr><td><select data-path="${base}.property" data-kind="text" aria-label="Property"><option value="">—</option>${props.map(n => `<option${n === r.property ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></td>
 				<td>${editable ? `<input data-path="${base}.value" data-kind="result" value="${esc(resultValueText(r.value))}" placeholder="0.25, 1/4, [0.24, 0.26], ∞" aria-label="Value">` : `<span class="mono">${esc(resultValueText(r.value))}</span> <span class="help">(edit in model.json)</span>`}</td>
-				<td><select data-path="${base}.method" data-kind="text" aria-label="Method"${r.method ? "" : ' class="invalid" title="Choose how the value was obtained: it decides the medal."'}><option value="">—</option>${methods.map(m => `<option${m === r.method ? " selected" : ""}>${esc(m)}</option>`).join("")}</select>${medal ? ` <span class="badge">${medal}</span>` : ""}</td>
+				<td><select data-path="${base}.method" data-kind="text" aria-label="Method"${r.method ? "" : ' class="invalid" title="Choose how the value was obtained: it decides the medal."'}><option value="">—</option>${methods.map(m => `<option${m === r.method ? " selected" : ""}>${esc(m)}</option>`).join("")}</select>${MEDALS[r.method] ? ` ${medalHtml(r.method)}` : ""}</td>
 				<td>${field(`${base}.tool.name`, { bare: true, placeholder: "Tool" })}</td>
 				<td>${field(`${base}.tool.version`, { bare: true, placeholder: "Version" })}</td>
 				<td>${field(`${base}.date`, { bare: true, pattern: defs().date.pattern, placeholder: "YYYY-MM-DD" })}</td>
@@ -1006,7 +1008,7 @@ VIEWS.references = () => {
 					${field(`${base}.note`, { label: "Note" })}</details></td></tr>`;
 		}).join("");
 		return `<h3 class="mono">${esc(inst.id)}</h3>
-			${rows ? `<div class="table-scroll"><table class="submit-table"><thead><tr><th>Property</th><th>Value</th><th>Method</th><th>Tool</th><th>Version</th><th>Date</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="muted">No reference results yet.</p>`}
+			${rows ? `<div class="table-scroll"><table class="submit-table"><thead><tr><th>Property</th><th>Value</th><th>${results.every(r => r.run) ? "Medal" : "Method"}</th><th>Tool</th><th>Version</th><th>Date</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="muted">No reference results yet.</p>`}
 			<p><button type="button" class="secondary" data-add-result="${i}">Add a reference result by hand</button></p>`;
 	}).join("");
 	return `<h1>Reference results</h1>

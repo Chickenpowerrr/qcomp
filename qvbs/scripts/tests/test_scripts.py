@@ -1399,6 +1399,13 @@ class SubmitHelperTest(unittest.TestCase):
 		self.assertEqual(self.work.draft()["instances"], model["instances"])
 		job.save_draft(self.work, edited, 1)  # one that has, and removed it
 		self.assertEqual(self.work.draft()["instances"][0]["reference-results"], [hand])
+		job.merge()  # nothing new: the page is not told
+		self.assertEqual(job.state["merges"], 1)
+		staged["instances"][0]["reference-results"].append({"property": "steps", "value": 3, "method": "exact", "run": run})
+		write_json(os.path.join(sdir, "model.json"), staged)
+		job.merge()  # a second result of the same instance: the page is told, although the number of instances is the same
+		self.assertEqual((job.state["merges"], job.state["merged"]["reference-results"]), (2, 1))
+		job.save_draft(self.work, edited, 2)
 		with open(os.path.join(sdir, "model.json"), "w") as f:  # stopped while writing: what was merged stays
 			f.write('{"id": ')
 		job.merge()

@@ -1604,6 +1604,7 @@ class Job:
 		self.state = {"kind": None, "running": False, "log": "", "returncode": None, "merged": None, "merges": 0}
 		self.proc = None
 		self.source = None  # merge_results' arguments for the last run
+		self.last = None  # what the last merge brought: the page is told (merges) when this changes
 
 	def start(self, space, stage, folder, kind, timeout, memory, sound=False):
 		with self.lock:
@@ -1627,6 +1628,7 @@ class Job:
 			self.state = {"kind": kind, "model": model["id"], "running": True, "started": time.time(), "cancelled": False, "log": "$ " + " ".join(cmd[1:]).replace(stage.root + os.sep, "") + "\n",
 				"returncode": None, "merged": None, "merges": 0}
 			base = load_json(os.path.join(stage.model_dir(model["id"], collection), "model.json"))
+			self.last = None
 			self.source = (work, stage, model["id"], collection, base) if kind in ("characteristics", "references") else None
 		threading.Thread(target=self.run, args=(stage, kind, cmd, collection), daemon=True).start()
 
@@ -1635,14 +1637,17 @@ class Job:
 		if self.source is None:
 			return
 		try:
+			_, stage, mid, collection, _ = self.source
+			staged = load_json(os.path.join(stage.model_dir(mid, collection), "model.json"))
 			counts = merge_results(*self.source)
 		except (OSError, ValueError):  # the script is writing (or was stopped while writing) its model.json: next time
 			return
 		with self.lock:
 			old = self.state["merged"] or {}
 			counts["files"] += old.get("files", 0)
-			if counts != old:
+			if staged != self.last:  # not the counts: a second property of an instance leaves them as they are
 				self.state["merges"] += 1
+			self.last = staged
 			self.state["merged"] = counts
 
 	def save_draft(self, work, model, seen):
