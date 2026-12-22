@@ -1309,7 +1309,11 @@ class SubmitHelperTest(unittest.TestCase):
 				f.write(text)
 			return self.s.prism_info(os.path.join(self.dir, "x.prism"))
 		self.assertEqual(info("// const int M;\nsmg\nconst int N;\nconst double p; const K; const int L = 3;\nconst bool b;"), {"formalism": "tsg",
-			"constants": [{"name": "N", "type": "integer"}, {"name": "p", "type": "real"}, {"name": "K", "type": "integer"}, {"name": "b", "type": "Boolean"}]})
+			"constants": [{"name": "N", "type": "integer"}, {"name": "p", "type": "real"}, {"name": "K", "type": "integer"}, {"name": "b", "type": "Boolean"}],
+			"fixed": [{"name": "L", "type": "integer", "value": 3}], "expressions": {}, "order": ["N", "p", "K", "L", "b"]})
+		self.assertEqual(info("mdp\nconst double p=0.10; const int M = 2*N; const bool b = false;")["fixed"],
+			[{"name": "p", "type": "real", "value": 0.1}, {"name": "b", "type": "Boolean", "value": False}])
+		self.assertEqual(info("mdp\nconst double p = 1/3;")["expressions"], {"p": "1/3"})
 		self.assertEqual(info("mdp\nmodule m\ns:[0..2];\n[a] s=0 -> 0.5:(s'=1) + 0.5:(s'=2);\nendmodule")["formalism"], "mdp")
 		self.assertEqual(info("mdp\nmodule m\ns:[0..2];\n[a] s=0 -> [0.2,0.4]:(s'=1) + [0.6,0.8]:(s'=2);\nendmodule")["formalism"], "imdp")
 		with self.assertRaisesRegex(ValueError, "no model type for interval MDPs.*make UMB files from the PRISM file"):
@@ -1377,7 +1381,7 @@ class SubmitHelperTest(unittest.TestCase):
 		mo = next(p for p in multi["properties"] if p["name"] == "goal_vs_steps")
 		self.assertEqual(mo["type"], "multi-objective")
 		self.assertEqual([o["direction"] for o in mo["objectives"]], ["max", "min"])
-		self.assertEqual(a["others"], [{"file": "toy.prism", "language": "PRISM", "original-of": "toy.jani", "prism": {"formalism": "mdp", "constants": []}}])
+		self.assertEqual(a["others"], [{"file": "toy.prism", "language": "PRISM", "originals-of": ["toy.jani", "toy.multi.jani"], "prism": {"formalism": "mdp", "constants": [], "fixed": [], "expressions": {}, "order": []}}])
 		with open(os.path.join(self.dir, "toy.0.5.umb"), "wb") as f:
 			f.write(b"x")
 		self.assertEqual(self.s.analyse(self.work)["umb"], [{"file": "toy.0.5.umb", "derived-from": "toy.jani"}])
@@ -1505,6 +1509,64 @@ class SubmitHelperTest(unittest.TestCase):
 			shutil.rmtree(stage.dir)
 		self.assertIn("model.json: no reference result yet: a submission needs at least one (step 6)", warnings)
 
+	def test_analyse_matches_originals(self):
+		"""An original belongs to the JANI files whose names start with its own; a UMB file to the JANI file it extends."""
+		for n in ("beb.3.modest", "beb.4.modest", "beb.3-4.umb.txt", "beb.3-4-3.umb", "notes.txt"):
+			open(os.path.join(self.dir, n), "w").close()
+		for n in ("beb.3-4.jani", "beb.3-5.jani", "beb.4-8.jani"):
+			shutil.copy(os.path.join(self.dir, "toy.jani"), os.path.join(self.dir, n))
+		a = self.s.analyse(self.work)
+		of = {o["file"]: o["originals-of"] for o in a["others"]}
+		self.assertEqual((of["beb.3.modest"], of["beb.4.modest"], of["notes.txt"]), (["beb.3-4.jani", "beb.3-5.jani"], ["beb.4-8.jani"], []))
+		self.assertEqual(a["umb"], [{"file": "beb.3-4-3.umb", "derived-from": "beb.3-4.jani"}])
+
+	def test_outdated_files(self):
+		for n, at in (("m.prism", 200), ("m.jani", 100), ("m.umb", 300)):
+			p = os.path.join(self.dir, n)
+			open(p, "w").close()
+			os.utime(p, (at, at))
+		made = {"environment": "Docker image qvbs-submit:1"}
+		model = {"files": [{"file": "m.jani", "conversion": dict(made, inputs=["m.prism"])}, {"file": "m.umb", "conversion": dict(made, inputs=["m.jani"])},
+			{"file": "m.jani", "conversion": {"inputs": ["m.prism"]}}]}
+		self.assertEqual(self.s.file_warnings(self.work, model), ["m.jani is older than m.prism, which it was made from: make it again (step 1)"])
+
+	def test_file_warnings(self):
+		model = {"parameters": [{"name": "N", "kind": "open"}], "instances": [{"id": "m.1", "files": ["a.umb", "b.umb"]}],
+			"files": [{"file": "a.umb", "format": "umb", "file-parameter-values": {"N": 1}}, {"file": "b.umb", "format": "umb"},
+				{"file": "m.jani", "format": "jani", "original": {"files": ["m.prism"]}}]}
+		w = self.s.file_warnings(self.work, model)
+		self.assertEqual(len(w), 3)
+		self.assertIn("several UMB files", w[0])
+		self.assertIn("no value for N", w[1])
+		self.assertIn("say how it was made", w[2])
+		self.assertEqual(len(self.s.file_warnings(self.work, model, ["m.jani"])), 2)
+
+	def test_made_while_away(self):
+		"""The record of a file that was made is kept until model.json has it; a file gets the time of its newest input as it
+		was at the start, so that an input replaced meanwhile is newer."""
+		src = os.path.join(self.dir, "toy.prism")
+		os.utime(src, (100, 100))
+
+		def run(work):
+			hidden, at = self.s.begin(work, ["toy.prism"], "x.jani")
+			self.assertNotIn(hidden, [f["name"] for f in work.files()])
+			self.assertEqual(self.space.unrecorded(".")["making"], ["x.jani"])
+			with self.assertRaises(ValueError):  # not twice at once
+				self.space.make(".", "x.jani", {}, run)
+			shutil.copyfile(os.path.join(self.dir, "toy.jani"), os.path.join(self.dir, hidden))
+			os.utime(src, (200, 200))  # replaced
+			self.s.finish(work, hidden, "x.jani", at)
+			return {"conversion": {"tool": "t"}, "files": work.files()}
+		self.space.make(".", "x.jani", {"model": "toy.prism"}, run)
+		times = {f["name"]: f["mtime"] for f in self.work.files()}
+		self.assertLess(times["x.jani"], times["toy.prism"])
+		d = self.space.unrecorded(".")
+		self.assertEqual((d["making"], [(m["file"], m["request"], m["result"]) for m in d["made"]]),
+			([], [("x.jani", {"model": "toy.prism"}, {"conversion": {"tool": "t"}})]))
+		with open(os.path.join(self.dir, "x.jani"), "a") as f:  # replaced by hand: the record is not of this file
+			f.write(" ")
+		self.assertEqual(self.space.unrecorded(".")["made"], [])
+
 	def test_analyse_lists_files(self):
 		with open(os.path.join(self.dir, "copied.prism"), "w", encoding="utf-8") as f:  # copied in outside the helper
 			f.write("dtmc\n")
@@ -1593,7 +1655,7 @@ class SubmitHelperTest(unittest.TestCase):
 			call("PUT", "/api/draft", _json.dumps(self.draft()).encode())
 			self.assertEqual(_json.loads(call("GET", "/api/draft"))["model"]["id"], "toy-submit")
 			files = _json.loads(call("POST", "/api/upload?name=extra.txt", b"hello"))["files"]
-			self.assertIn({"name": "extra.txt", "size": 5}, files)
+			self.assertIn(("extra.txt", 5), [(f["name"], f["size"]) for f in files])
 			with self.assertRaises(urllib.error.HTTPError) as e:
 				call("POST", "/api/upload?name=..%2Fescape.txt", b"x")
 			self.assertEqual(e.exception.code, 400)

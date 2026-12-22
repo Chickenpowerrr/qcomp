@@ -26,6 +26,7 @@ with a copy of each model folder), so the scripts run on it unchanged and see on
 
 import argparse
 import datetime
+import functools
 import http.server
 import io
 import json
@@ -63,7 +64,10 @@ PROPERTY_TYPES = ["prob-reach", "prob-reach-time-bounded", "prob-reach-step-boun
 JANI_FORMALISMS = {"dtmc": ["dtmc", "pdtmc"], "mdp": ["mdp", "pmdp"], "sta": ["sta", "pta"]}
 LOGICAL = {"∧", "∨", "¬", "⇒", "=", "≠", "<", "≤", ">", "≥"}
 NEW_GROUPS = "new-groups.json"
-STATE = ".submit-helper.json"  # clone mode: qvbs/<STATE> lists the helper's models, groups and tests (git-ignored)
+STATE = ".submit-helper.json"  # clone mode: qvbs/<STATE> lists the helper's models, groups and tests (git-ignored); both modes: STEP1
+STEP1 = "step1"  # in <STATE>, per model folder: the answers given in step 1 that model.json has no field for, and the files made
+STATE_LOCK = threading.RLock()
+MAKING = set()  # (model folder path, file name) of the conversions and exports that run
 REGRESSION = "regression.json"  # folder mode: the regression models (folders) and the new regression tests
 TESTS = "regression/tests.json"
 # The sparse checkout of the contributing guide: the shared files, both model lists and the tests, without any model
@@ -111,14 +115,14 @@ class Work:
 		write_json(self.draft_path(), model)
 
 	def files(self):
-		"""The files of the model folder (not model.json), with sizes; results/ files as 'results/<name>'."""
+		"""The files of the model folder (not model.json), with sizes and times (ms); results/ files as 'results/<name>'."""
 		out = []
 		for name in sorted(os.listdir(self.path)):
 			p = os.path.join(self.path, name)
 			if name.startswith(".") or name in HIDDEN:
 				continue
 			if os.path.isfile(p):
-				out.append({"name": name, "size": os.path.getsize(p)})
+				out.append({"name": name, "size": os.path.getsize(p), "mtime": os.stat(p).st_mtime_ns // 10**6})
 			elif name == "results":
 				out += [{"name": "results/" + r, "size": os.path.getsize(os.path.join(p, r))} for r in sorted(os.listdir(p))
 					if os.path.isfile(os.path.join(p, r))]
@@ -191,6 +195,19 @@ def splice_tests(text, drop_ids, tests):
 	return text[:m.end()] + (nl + body + nl + "\t" if items else "") + text[pos:]
 
 
+def locked(fn):
+	"""One change of the state file at a time (a conversion may finish meanwhile)."""
+	@functools.wraps(fn)
+	def run(*args, **kw):
+		with STATE_LOCK:
+			return fn(*args, **kw)
+	return run
+
+
+# Requests run in parallel: no file is read while it is being written.
+load_json, write_json = locked(load_json), locked(write_json)
+
+
 class Workspace:
 	"""The contributor's workspace: the model folders and the proposed new groups.
 
@@ -212,7 +229,7 @@ class Workspace:
 	# --- clone mode: the state file, the model list and the sparse checkout
 
 	def state_path(self):
-		return os.path.join(self.qvbs, STATE)
+		return os.path.join(self.qvbs if self.clone else self.path, STATE)
 
 	def state(self):
 		p = self.state_path()
@@ -222,10 +239,50 @@ class Workspace:
 			ids = set(tests)
 			tests = [t for t in load_json(self.tests_path()).get("tests", []) if t.get("id") in ids] if os.path.isfile(self.tests_path()) else []
 		return {"models": doc.get("models", []), "regression-models": doc.get("regression-models", []),
-			"new-groups": doc.get("new-groups", []), "tests": tests}
+			"new-groups": doc.get("new-groups", []), "tests": tests, STEP1: doc.get(STEP1, {})}
 
 	def save_state(self, state):
 		write_json(self.state_path(), state)
+
+	def step1(self, folder, change=None):
+		"""What the helper keeps of step 1 of a model: {"answers": {...}, "made": {file: record}}. change(d) edits it."""
+		with STATE_LOCK:
+			state = self.state()
+			d = dict({"answers": {}, "made": {}}, **state[STEP1].get(folder, {}))
+			if change:
+				before = json.dumps(d, sort_keys=True)
+				change(d)
+				if json.dumps(d, sort_keys=True) != before:
+					state[STEP1][folder] = d
+					self.save_state(state)
+			return d
+
+	def make(self, folder, output, request, run):
+		"""Run a conversion or export and keep its record until model.json has it: the page may be reloaded meanwhile."""
+		work = self.work(folder)
+		key = (work.path, output)
+		if key in MAKING:
+			raise ValueError("%s is being made already" % output)
+		MAKING.add(key)
+		try:
+			result = run(work)
+			times = {f["name"]: f.get("mtime") for f in work.files()}
+			self.step1(folder, lambda d: d["made"].update({output: {"request": request, "mtime": times.get(output),
+				"result": {k: v for k, v in result.items() if k not in ("files", "log")}}}))
+			return result
+		finally:
+			MAKING.discard(key)
+
+	def unrecorded(self, folder):
+		"""The files made here whose record model.json lacks (as they were made: not replaced since), and those being made."""
+		work = self.work(folder)
+		times = {f["name"]: f.get("mtime") for f in work.files()}
+		has = {f.get("file"): f.get("conversion") for f in work.draft().get("files", []) if isinstance(f, dict)}
+
+		def prune(d):
+			d["made"] = {n: x for n, x in d["made"].items() if times.get(n) == x["mtime"] and has.get(n) != x["result"].get("conversion")}
+		made = self.step1(folder, prune)["made"]
+		return {"made": [dict(x, file=n) for n, x in made.items()], "making": sorted(n for p, n in MAKING if p == work.path)}
 
 	def regression_doc(self):
 		"""Folder mode: regression.json, the folders of the regression models and the new tests."""
@@ -341,6 +398,7 @@ class Workspace:
 			out.append(e)
 		return out
 
+	@locked
 	def new_model(self, name, copy_from=None, collection="benchmark"):
 		"""A new model folder <name> with a draft whose id is <name>; with copy_from, the details models of one
 		contribution usually share (people, source, references, groups) are copied from that model. A
@@ -379,6 +437,7 @@ class Workspace:
 			self.save_regression_doc(doc)
 		return name
 
+	@locked
 	def delete_model(self, folder):
 		"""Delete a model: its folder is moved to the hidden folder .trash/<folder>.<time> of the workspace (the qvbs folder
 		in clone mode), from where it can be moved back by hand, and it leaves the model lists. The regression tests on its
@@ -414,6 +473,10 @@ class Workspace:
 			doc = self.regression_doc()
 			doc["models"] = [m for m in doc["models"] if m != folder]
 			self.save_regression_doc(doc)
+		if self.state()[STEP1].get(folder):
+			state = self.state()
+			del state[STEP1][folder]
+			self.save_state(state)
 		return os.path.relpath(dest, self.path).replace(os.sep, "/"), [t["id"] for t in gone]
 
 	# --- regression tests
@@ -422,6 +485,7 @@ class Workspace:
 		"""The regression tests of this workspace (in clone mode kept in the state file until their model is submitted)."""
 		return self.state()["tests"] if self.clone else self.regression_doc()["tests"]
 
+	@locked
 	def save_tests(self, tests):
 		"""Replace this workspace's tests. In clone mode they stay in the state file; submit_files writes a model's tests
 		into regression/tests.json."""
@@ -510,6 +574,7 @@ class Workspace:
 		p = os.path.join(self.path, NEW_GROUPS)
 		return load_json(p) if os.path.exists(p) else []
 
+	@locked
 	def save_new_groups(self, groups):
 		if not isinstance(groups, list) or not all(isinstance(g, dict) for g in groups):
 			raise ValueError("the new groups must be a list of objects")
@@ -666,7 +731,7 @@ def analyse_jani(path, formalism_hint=None):
 	features = [f for f in features if isinstance(f, str) and f] if isinstance(features, list) else []
 	consts = [{"name": c["name"], "type": constant_type(c)} for c in jani.get("constants", []) if "value" not in c]
 	# constants with a literal value: perhaps parameters hard-coded in this file (file parameters)
-	fixed = [{"name": c["name"], "value": c["value"]} for c in jani.get("constants", [])
+	fixed = [{"name": c["name"], "type": constant_type(c), "value": c["value"]} for c in jani.get("constants", [])
 		if isinstance(c.get("value"), (int, float, bool)) and c.get("name")]
 	props = []
 	for p in jani.get("properties", []):
@@ -678,7 +743,8 @@ def analyse_jani(path, formalism_hint=None):
 		props.append({"name": p["name"], "type": property_type(p.get("expression"), shape), "objectives": objectives,
 			"types": fitting_types(p.get("expression"), shape), "description": p.get("comment", "")})
 	return {"formalism": formalism, "formalisms": JANI_FORMALISMS.get(formalism, [formalism] if formalism in JANI_TYPES else []),
-		"requires": ["jani"] + ["jani:" + f for f in features], "constants": consts, "fixed": fixed, "properties": props,
+		"requires": ["jani"] + ["jani:" + f for f in features], "constants": consts, "fixed": fixed,
+		"order": [c["name"] for c in jani.get("constants", []) if c.get("name")], "properties": props,
 		"problems": jani_problems(jani)}
 
 
@@ -731,7 +797,7 @@ def draft_shapes(work, model):
 def analyse(work):
 	"""Suggestions from the files of the model folder: per JANI file what analyse_jani() finds (or the error), the UMB
 	files (with the JANI file they were probably exported from: the one whose name is the longest prefix of theirs, or
-	the only one), and the other files: the JANI file whose name an original shares, and the model type and undefined
+	the only one), and the other files: the JANI files whose names start with an original's, and the model type and
 	constants of a PRISM file."""
 	files = [f["name"] for f in work.files() if not f["name"].startswith("results/")]
 	out = {"jani": [], "umb": [], "others": []}
@@ -744,15 +810,20 @@ def analyse(work):
 	stems = {n[:-len(".jani")]: n for n in files if n.endswith(".jani")}
 	for name in files:
 		if name.endswith(".umb"):
-			prefixed = sorted((st for st in stems if name.startswith(st + ".")), key=len)
+			prefixed = sorted((st for st in stems if name.startswith((st + ".", st + "-"))), key=len)
 			src = stems[prefixed[-1]] if prefixed else next(iter(stems.values())) if len(stems) == 1 else None
 			out["umb"].append({"file": name, "derived-from": src})
-	for name in files:
-		if name.endswith(".jani") or name.endswith(".umb"):
-			continue
-		stem, ext = os.path.splitext(name)
+	others = [n for n in files if not n.endswith((".jani", ".umb"))]
+	originals = {}  # original -> its JANI files: per JANI file, the originals with the longest stem that its name starts with
+	for st, jani in stems.items():
+		near = {n: os.path.splitext(n)[0] for n in others if st == os.path.splitext(n)[0] or st.startswith(tuple(os.path.splitext(n)[0] + c for c in ".-_"))}
+		for n, o in near.items():
+			if len(o) == max(map(len, near.values())):
+				originals.setdefault(n, []).append(jani)
+	for name in others:
+		ext = os.path.splitext(name)[1]
 		other = {"file": name, "language": ORIGINAL_LANGUAGES.get(ext.lower()),
-			"original-of": stems.get(stem) or (next(iter(stems.values())) if len(stems) == 1 else None)}
+			"originals-of": originals.get(name) or (list(stems.values()) if len(stems) == 1 else [])}
 		if ext.lower() in (".props", ".pctl", ".prctl", ".csl"):
 			try:
 				other["descriptions"] = prism_property_comments(work.file_path(name))
@@ -795,12 +866,14 @@ UMB_FROM_JANI = ("dtmc", "ctmc", "mdp", "ma")
 UMB_FROM_PRISM = ("pomdp", "tsg", "imdp")
 FORMALISM_NAMES = {"pomdp": "POMDPs", "tsg": "stochastic games", "imdp": "interval MDPs", "idtmc": "interval DTMCs"}
 PRISM_INTERVAL = re.compile(r"(?:->|\+)\s*\[[^\[\]]*,[^\[\]]*\]\s*:")
-PRISM_CONSTANT = re.compile(r"\bconst\s+(?:(int|double|bool)\s+)?([A-Za-z_]\w*)\s*;")
+PRISM_CONSTANT = re.compile(r"\bconst\s+(?:(int|double|bool)\s+)?([A-Za-z_]\w*)\s*(?:=\s*([^;]*?)\s*)?;")
+PRISM_LITERAL = re.compile(r"-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?$|true$|false$")
 
 
 def prism_info(path):
 	"""What a PRISM file says about its model: its model type as in model.json ("formalism"; an MDP with intervals of
-	probabilities is an imdp, which PRISM and Storm call an mdp) and its undefined constants with their JANI types."""
+	probabilities is an imdp, which PRISM and Storm call an mdp), its undefined constants with their JANI types, those
+	fixed to a literal value (perhaps parameters hard-coded in this file), and the names of all in declaration order."""
 	with open(path, encoding="utf-8", errors="replace") as f:
 		text = re.sub(r"//[^\n]*", "", f.read())
 	kind = prism_model_type(path)
@@ -808,7 +881,36 @@ def prism_info(path):
 	if formalism in ("mdp", "dtmc") and PRISM_INTERVAL.search(text):
 		formalism = "i" + formalism
 	types = {"double": "real", "bool": "Boolean"}
-	return {"formalism": formalism, "constants": [{"name": n, "type": types.get(t, "integer")} for t, n in PRISM_CONSTANT.findall(text)]}
+	found = PRISM_CONSTANT.findall(text)
+	return {"formalism": formalism, "constants": [{"name": n, "type": types.get(t, "integer")} for t, n, v in found if not v],
+		"fixed": [{"name": n, "type": types.get(t, "integer"), "value": json.loads(v)} for t, n, v in found if PRISM_LITERAL.match(v)],
+		"expressions": {n: v for _, n, v in found if v and not PRISM_LITERAL.match(v)}, "order": [n for _, n, _ in found]}
+
+
+def begin(work, inputs, output):
+	"""Before making a file: a hidden name to write it to (so that an unfinished file is never listed), and the times of its
+	inputs, to see whether one is replaced meanwhile."""
+	return ".making-" + output, {n: os.stat(work.file_path(n)).st_mtime_ns for n in inputs if n}
+
+
+def finish(work, hidden, output, inputs):
+	"""Give the file its name. It is newer than its inputs, or older if one was replaced while it was made. Whole seconds:
+	a folder mounted in Docker may not keep more, and its clock may differ from the computer's."""
+	path, second = os.path.join(work.path, hidden), 10**9
+	now = {n: os.stat(work.file_path(n)).st_mtime_ns if os.path.isfile(work.file_path(n)) else None for n in inputs}
+	if now != inputs:
+		at = min(t for n, t in now.items() if t and t != inputs[n]) if any(t and t != inputs[n] for n, t in now.items()) else 2 * second
+		os.utime(path, ns=((at // second - 1) * second,) * 2)
+	elif os.stat(path).st_mtime_ns < max(inputs.values()):
+		os.utime(path, ns=((max(inputs.values()) // second + 1) * second,) * 2)
+	os.replace(path, work.file_path(output))
+
+
+def drop_hidden(work, hidden):
+	try:
+		os.remove(os.path.join(work.path, hidden))
+	except FileNotFoundError:
+		pass
 
 
 def converter():
@@ -855,18 +957,22 @@ def convert_prism(work, model, props="", constants="", output=""):
 	exe = converter()
 	if exe is None:
 		raise ValueError("storm-conv is not available here: start the helper with its Docker image (qvbs/submit/Dockerfile)")
+	hidden, at = begin(work, [model, props], output)
+	drop_hidden(work, hidden)
 	for compat in (False, True):  # PRISM compatibility mode only where Storm asks for it
 		cmd = conversion_command(model, props, constants, output, compat)
 		try:
-			p = subprocess.run([exe] + cmd[1:], cwd=work.path, capture_output=True, text=True, timeout=CONVERT_TIMEOUT)
+			p = subprocess.run([exe] + cmd[1:-1] + [hidden], cwd=work.path, capture_output=True, text=True, timeout=CONVERT_TIMEOUT)
 		except subprocess.TimeoutExpired:
 			raise ValueError("storm-conv did not finish within %d s" % CONVERT_TIMEOUT)
 		log = (p.stdout + p.stderr).strip()
 		fatal = [line for line in log.splitlines() if "ERROR" in line or "terminate" in line]
 		if not (fatal and "PRISM compatibility mode" in log):
 			break
-	if p.returncode != 0 or fatal or not os.path.isfile(work.file_path(output)):
+	if p.returncode != 0 or fatal or not os.path.isfile(os.path.join(work.path, hidden)):
+		drop_hidden(work, hidden)
 		raise ValueError("storm-conv failed: %s" % ((fatal or log.splitlines() or ["exit code %d" % p.returncode])[-1].strip()[:500]))
+	finish(work, hidden, output, at)
 	v = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=60)
 	version = re.search(r"(\d+\.\d+\.\d+[^\s,]*(?: \(dev\))?)", v.stdout)
 	record = {"tool": "Storm-conv", "url": "https://www.stormchecker.org", "command": " ".join(cmd),
@@ -936,18 +1042,22 @@ def make_umb(work, source, constants="", output="", props=""):
 	if not STORM_DIRECT or exe is None:
 		raise ValueError("Storm is not available here: start the helper with its Docker image (qvbs/submit/Dockerfile)")
 
+	hidden, at = begin(work, [source, props], output)
+	drop_hidden(work, hidden)
+
 	def run(cmd):
 		try:
-			p = subprocess.run([exe] + cmd[1:], cwd=work.path, capture_output=True, text=True, timeout=CONVERT_TIMEOUT)
+			p = subprocess.run([exe] + [hidden if x == output else x for x in cmd[1:]], cwd=work.path, capture_output=True, text=True, timeout=CONVERT_TIMEOUT)
 		except subprocess.TimeoutExpired:
 			raise ValueError("Storm did not finish within %d s" % CONVERT_TIMEOUT)
 		return p, compute_references.parse_storm(p.stdout, True)
 
 	export, read = umb_commands(source, constants, output, formalism=formalism)
 	original = "JANI file" if jani else "PRISM file"
-	target = work.file_path(output)
+	target = os.path.join(work.path, hidden)
 	p, built = run(export)
 	if p.returncode != 0 or not os.path.isfile(target):
+		drop_hidden(work, hidden)
 		raise ValueError("Storm could not export the UMB file: %s" % storm_message(p.stderr or p.stdout, p.returncode))
 	matched, unchecked, props_note = [], [], ""
 	if props:
@@ -982,6 +1092,7 @@ def make_umb(work, source, constants="", output="", props=""):
 		os.remove(target)
 		raise ValueError("the UMB file was not kept: read back with %s states and transitions instead of %s" % (
 			(back["states"], back["transitions"]), size))
+	finish(work, hidden, output, at)
 	check = umb_commands(source, constants, output, props if matched else "", formalism)[1]
 	record = {"tool": "Storm", "url": "https://www.stormchecker.org", "command": " ".join(map(shlex.quote, export)),
 		"inputs": [source] + ([props] if matched else []), "check": " ".join(map(shlex.quote, check))}
@@ -1171,7 +1282,7 @@ def _check(space, stage, folder):
 			warnings.append(w.replace(mine, ""))
 	for tid, why in sorted(stage.test_problems.items(), key=lambda x: str(x[0])):
 		test_errors.append("%s: test %s: %s" % (TESTS, tid, why))
-	warnings = draft_warnings(model) + warnings + front_warnings(model)
+	warnings = draft_warnings(model) + file_warnings(work, model, space.step1(folder)["answers"].get("hand", [])) + warnings + front_warnings(model)
 	if space.clone:  # the property shapes and file sizes, in the clone's model.json, ready to commit
 		try:
 			with DRAFT_LOCK:
@@ -1283,6 +1394,30 @@ def draft_warnings(model):
 		if not (p.get("type") or "").strip():
 			out.append("model.json: parameter %s has no type, e.g. positive integer (step 1)" % p.get("name", "?"))
 	return out + citation_warnings(model)
+
+
+def file_warnings(work, model, by_hand=()):
+	"""Files the helper made from a file that was changed since (by their times), UMB files without a value for a parameter,
+	files that do not say how they were made from their originals (by_hand: those said to be), and instances with two UMB files."""
+	times, out = {f["name"]: f.get("mtime", 0) for f in work.files()}, []
+	params = [p["name"] for p in model.get("parameters", []) if p.get("kind") != "symbolic"]
+	umb = {f.get("file") for f in model.get("files", []) if f.get("format") == "umb"}
+	for i in model.get("instances", []):
+		two = sorted(umb & set(i.get("files", [])))
+		if len(two) > 1:
+			out.append("model.json: instance %s has several UMB files (%s): a UMB file is one instance (step 1)" % (i.get("id"), ", ".join(two)))
+	for f in model.get("files", []):
+		if f.get("format") == "umb" and f.get("file"):
+			unset = [p for p in params if p not in f.get("file-parameter-values", {})]
+			if unset:
+				out.append("%s: no value for %s, although a UMB file fixes all parameters (step 1)" % (f["file"], ", ".join(unset)))
+		if not f.get("conversion") and f.get("file") not in by_hand and (f.get("derived-from") or (f.get("original") or {}).get("files")):
+			out.append("%s: say how it was made (step 1)" % f.get("file"))
+		c = f.get("conversion") or {}
+		newer = [n for n in c.get("inputs", []) if times.get(n, 0) > times.get(f.get("file"), 0)]
+		if "qvbs-submit" in c.get("environment", "") and f.get("file") in times and newer:
+			out.append("%s is older than %s, which it was made from: make it again (step 1)" % (f["file"], ", ".join(newer)))
+	return out
 
 
 def front_warnings(model, tol=1e-6):
@@ -1641,7 +1776,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
 				"models": self.space.models(), "today": datetime.date.today().isoformat()})
 		if path == "/api/draft":
 			work = self.work(query)
-			return self.reply(200, {"model": work.draft(), "files": work.files()})
+			folder = self.space.resolve(self.folder(query))
+			return self.reply(200, {"model": work.draft(), "files": work.files(), "answers": self.space.step1(folder)["answers"]})
 		if path == "/api/job":
 			return self.reply(200, self.job.status())
 		if path == "/api/tests":
@@ -1672,6 +1808,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
 					raise ValueError("not applied, this is not allowed: " + "; ".join(wrong[:8]))
 			self.job.save_draft(self.work(query), model, int((query.get("merges") or ["0"])[0]))
 			return self.reply(200, {"ok": True})
+		if path == "/api/answers":  # of step 1, without a field in model.json
+			answers = self.json_body()
+			self.space.step1(self.space.resolve(self.folder(query)), lambda d: d.update(answers=answers))
+			return self.reply(200, {"ok": True})
 		if path == "/api/groups":
 			self.space.save_new_groups(self.json_body())
 			return self.reply(200, {"groups": self.space.groups(mark=True)})
@@ -1688,22 +1828,28 @@ class Handler(http.server.BaseHTTPRequestHandler):
 			return self.reply(200, {"folder": folder, "models": self.space.models()})
 		if path == "/api/upload":
 			work = self.work(query)
-			target = work.file_path((query.get("name") or [""])[0])
-			with open(target, "wb") as f:
-				f.write(self.body())
-			return self.reply(200, {"files": work.files()})
+			target, data, same = work.file_path((query.get("name") or [""])[0]), self.body(), False
+			if os.path.isfile(target):
+				with open(target, "rb") as f:
+					same = f.read() == data
+			if not same:  # the same content again keeps its time: nothing made from it is outdated
+				with open(target, "wb") as f:
+					f.write(data)
+			return self.reply(200, {"files": work.files(), "same": same})
 		if path == "/api/submit-files":
 			return self.reply(200, {"paths": self.space.submit_files(self.folder(query))})
 		if path == "/api/analyse":
-			return self.reply(200, analyse(self.work(query)))
+			return self.reply(200, dict(analyse(self.work(query)), **self.space.unrecorded(self.space.resolve(self.folder(query)))))
 		if path == "/api/convert":
 			b = self.json_body()
-			return self.reply(200, convert_prism(self.work(query), str(b.get("model") or ""), str(b.get("props") or ""),
-				str(b.get("constants") or ""), str(b.get("output") or "")))
+			model, props, constants, output = (str(b.get(k) or "") for k in ("model", "props", "constants", "output"))
+			return self.reply(200, self.space.make(self.space.resolve(self.folder(query)), output, b,
+				lambda work: convert_prism(work, model, props, constants, output)))
 		if path == "/api/umb":
 			b = self.json_body()
-			return self.reply(200, make_umb(self.work(query), str(b.get("source") or ""), str(b.get("constants") or ""),
-				str(b.get("output") or ""), str(b.get("props") or "")))
+			source, props, constants, output = (str(b.get(k) or "") for k in ("source", "props", "constants", "output"))
+			return self.reply(200, self.space.make(self.space.resolve(self.folder(query)), output, b,
+				lambda work: make_umb(work, source, constants, output, props)))
 		if path == "/api/check":
 			return self.reply(200, check(self.space, self.stage, self.space.resolve(self.folder(query))))
 		if path == "/api/job/cancel":
