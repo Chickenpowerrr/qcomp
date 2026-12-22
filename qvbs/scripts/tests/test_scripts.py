@@ -1259,7 +1259,7 @@ class SubmitHelperTest(unittest.TestCase):
 		self.assertEqual(self.s.conversion_command("m.prism", "", "", "m.jani", compat=True), ["storm-conv", "--prism", "m.prism", "-pc", "--tojani", "m.jani"])
 
 	def test_draft_shapes(self):
-		"""Step 4 shows the shapes update_derived.py will write, also for an incomplete draft."""
+		"""Step 3 shows the shapes update_derived.py will write, also for an incomplete draft."""
 		d = self.draft()
 		self.assertEqual(self.s.draft_shapes(self.work, d)["goal"]["measure"], "probability")
 		self.assertEqual(self.s.draft_shapes(self.work, d)["goal"]["source"], "jani")
@@ -1496,14 +1496,14 @@ class SubmitHelperTest(unittest.TestCase):
 		self.assertEqual(len(self.s.draft_warnings(m)), 1)  # no reference result
 		m["instances"][0]["reference-results"] = [{"property": "goal", "value": 0.5}]
 		m["parameters"][0]["type"] = " "
-		self.assertEqual(self.s.draft_warnings(m), ["model.json: parameter p has no type, e.g. positive integer (step 3)"])
+		self.assertEqual(self.s.draft_warnings(m), ["model.json: parameter p has no type, e.g. positive integer (step 1)"])
 		self.work.save_draft(self.draft())
 		stage = self.s.Stage()
 		try:
 			warnings = self.s.check(self.space, stage, ".")["warnings"]
 		finally:
 			shutil.rmtree(stage.dir)
-		self.assertIn("model.json: no reference result yet: a submission needs at least one (step 7)", warnings)
+		self.assertIn("model.json: no reference result yet: a submission needs at least one (step 6)", warnings)
 
 	def test_analyse_lists_files(self):
 		with open(os.path.join(self.dir, "copied.prism"), "w", encoding="utf-8") as f:  # copied in outside the helper

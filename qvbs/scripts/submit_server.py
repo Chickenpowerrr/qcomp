@@ -14,10 +14,11 @@ DIR is the contributor's workspace, in one of two modes (class Workspace):
 Nothing is sent anywhere: the helper only reads and writes DIR, runs the QVBS scripts on a private staging copy, and
 offers the result as a .zip in both modes.
 
-Steps (one page each in qvbs/submit/): 1 files (with storm-conv for PRISM models, in the image), 2 metadata, 3 parameters and instances, 4 properties (filled in from the
-JANI files), 5 checks (update_derived.py and validate.py --deep on the staging copy), 6 characteristics and 7 reference
-results (compute_characteristics.py and compute_references.py; need Storm, i.e. the image), 8 preview (the website over the
-staging copy) and 9 export.
+Steps (one page each in qvbs/submit/): 1 files, parameters and instances (with
+storm-conv for PRISM models and UMB exports of instances, in the image), 2 metadata, 3 properties (filled in from the JANI
+files), 4 checks (update_derived.py and validate.py --deep on the staging copy), 5 characteristics and 6 reference results
+(compute_characteristics.py and compute_references.py; need Storm, i.e. the image), 7 preview (the website over the staging
+copy) and 8 export.
 
 The staging copy is a QVBS root of its own (schema, scripts, site, groups.json with the new groups, ... and models/<id>/
 with a copy of each model folder), so the scripts run on it unchanged and see only the new models.
@@ -90,7 +91,7 @@ class Work:
 		return load_json(self.draft_path()) if os.path.exists(self.draft_path()) else new_draft()
 
 	def save_draft(self, model):
-		"""Save the form's draft. The derived fields (update_derived.py) belong to the checks of step 5, which bring
+		"""Save the form's draft. The derived fields (update_derived.py) belong to the checks of step 4, which bring
 		them up to date: those already in the file are kept, whatever the form sends."""
 		if os.path.exists(self.draft_path()) and isinstance(model, dict):
 			old = load_json(self.draft_path())
@@ -445,7 +446,7 @@ class Workspace:
 
 	def model_tests(self, folder):
 		"""The workspace's tests that go with the model in folder: those on its instances, and for a regression model also
-		those on instances of no regression model of the workspace (e.g. of a benchmark model), as step 8 shows them."""
+		those on instances of no regression model of the workspace (e.g. of a benchmark model), as step 7 shows them."""
 		if self.collection(folder) != "regression":
 			return []
 		ids = [f for f in self.folders() if f != ROOT_MODEL and self.collection(f) == "regression"]
@@ -706,7 +707,7 @@ def prism_property_comments(path):
 
 def draft_shapes(work, model):
 	"""The shape of each named property of a draft, as update_derived.py will derive it (property_shapes.model_shapes),
-	for showing in step 4: from the property's JANI expression, or else from its type. A draft may be incomplete, so a
+	for showing in step 3: from the property's JANI expression, or else from its type. A draft may be incomplete, so a
 	property whose shape cannot be derived yet is left out."""
 	props = [p for p in model.get("properties", []) if isinstance(p, dict) and isinstance(p.get("name"), str) and p["name"]]
 	files = [f for f in model.get("files", []) if isinstance(f, dict) and f.get("format") == "jani" and isinstance(f.get("file"), str)
@@ -1242,7 +1243,7 @@ def draft_problems(work, model):
 		for n in [f.get("file")] + as_list((f.get("original") or {}).get("files")) + as_list((f.get("conversion") or {}).get("inputs")):
 			if isinstance(n, str) and n and n not in names:
 				out.append("model.json: names the file %s, which is not in the model folder (step 1)" % n)
-	for kind, step, items in (("parameter", 3, model.get("parameters")), ("property", 4, model.get("properties"))):
+	for kind, step, items in (("parameter", 1, model.get("parameters")), ("property", 3, model.get("properties"))):
 		seen = [x.get("name") for x in dicts(items) if x.get("name")]
 		for n in sorted(set(x for x in seen if seen.count(x) > 1)):
 			out.append("model.json: two %s entries are called %s (step %d)" % (kind, n, step))
@@ -1254,14 +1255,14 @@ def draft_problems(work, model):
 		for k, v in values.items():
 			t = params.get(k)
 			if t is None:
-				out.append("model.json: instance %s has a value for %s, which is not a parameter (step 3)" % (iid, k))
+				out.append("model.json: instance %s has a value for %s, which is not a parameter (step 1)" % (iid, k))
 			elif ("integer" in t and (isinstance(v, bool) or not isinstance(v, int))) or (
 					("real" in t or t == "probability") and (isinstance(v, bool) or not isinstance(v, (int, float)))) or (
 					t == "boolean" and not isinstance(v, bool)):
-				out.append("model.json: instance %s: %s is a %s, but its value is %s (step 3)" % (iid, k, t, json.dumps(v)))
+				out.append("model.json: instance %s: %s is a %s, but its value is %s (step 1)" % (iid, k, t, json.dumps(v)))
 		unset = [p for p in params if p not in values and p not in symbolic]
 		if unset:
-			out.append("model.json: instance %s has no value for %s (step 3)" % (iid, ", ".join(unset)))
+			out.append("model.json: instance %s has no value for %s (step 1)" % (iid, ", ".join(unset)))
 	for key in ("date",):
 		d = model.get(key)
 		if isinstance(d, str) and re.match(r"^\d{4}-\d{2}-\d{2}$", d):
@@ -1277,10 +1278,10 @@ def draft_warnings(model):
 	is tested), a type for every parameter, and citations that match the references."""
 	out = []
 	if not any(i.get("reference-results") for i in model.get("instances", [])):
-		out.append("model.json: no reference result yet: a submission needs at least one (step 7)")
+		out.append("model.json: no reference result yet: a submission needs at least one (step 6)")
 	for p in model.get("parameters", []):
 		if not (p.get("type") or "").strip():
-			out.append("model.json: parameter %s has no type, e.g. positive integer (step 3)" % p.get("name", "?"))
+			out.append("model.json: parameter %s has no type, e.g. positive integer (step 1)" % p.get("name", "?"))
 	return out + citation_warnings(model)
 
 
@@ -1309,7 +1310,7 @@ def front_warnings(model, tol=1e-6):
 	return out
 
 
-# ---------------------------------------------------------------- jobs (steps 6 and 7)
+# ---------------------------------------------------------------- jobs (steps 5 and 6)
 
 class Job:
 	"""One script run on the staging copy at a time, with its output. Each result goes into model.json as soon as the
@@ -1329,7 +1330,7 @@ class Job:
 				raise ValueError("another computation is still running")
 			result = check(space, stage, folder)
 			if result["errors"]:
-				raise ValueError("fix the errors of step 5 first: " + "; ".join(result["errors"][:3]))
+				raise ValueError("fix the errors of step 4 first: " + "; ".join(result["errors"][:3]))
 			work = space.work(folder)
 			model = work.draft()
 			script = {"characteristics": "compute_characteristics.py", "references": "compute_references.py",
@@ -1537,7 +1538,7 @@ def tools_available():
 
 
 def computable():
-	"""What the computations of steps 5 to 7 can do here, from the scripts' own tables: the model types each can handle,
+	"""What the computations of steps 4 to 6 can do here, from the scripts' own tables: the model types each can handle,
 	and per model type the property types that exact (Gold) and sound (Silver) runs cannot check. PTAs are analysed
 	through their digital-clocks MDP, which needs moconv of the Modest Toolset (not in the helper's image)."""
 	import check_bounds
@@ -1654,7 +1655,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 			return self.reply(200, export_zip(self.space, folder), "application/zip", {"Content-Disposition": 'attachment; filename="%s"' % name})
 		if path.startswith("/preview/"):
 			if not os.path.exists(self.stage.root):
-				return self.reply(404, {"error": "run the checks (step 5) first"}, "text/plain; charset=utf-8")
+				return self.reply(404, {"error": "run the checks (step 4) first"}, "text/plain; charset=utf-8")
 			return self.static(self.stage.root, path[len("/preview/"):] or "index.html")
 		return self.reply(404, {"error": "not found"})
 
