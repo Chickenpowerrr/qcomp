@@ -1258,6 +1258,22 @@ class SubmitHelperTest(unittest.TestCase):
 		self.assertNotIn("mine", [m["folder"] for m in self.space.models()])
 		self.assertEqual(self.s.conversion_command("m.prism", "", "", "m.jani", compat=True), ["storm-conv", "--prism", "m.prism", "-pc", "--tojani", "m.jani"])
 
+	def test_name_of_deleted_model(self):
+		"""The name of a deleted model is free, also when the page asked for that model while it was being deleted."""
+		self.space.new_model("again")
+		work = self.space.work("again")
+		self.space.delete_model("again")
+		late = self.s.Work(work.path)  # requests that came just before the deletion
+		late.draft()
+		self.assertFalse(os.path.exists(work.path))
+		with self.assertRaises(ValueError):
+			late.save_draft(self.draft())
+		self.assertFalse(os.path.exists(work.path))
+		os.makedirs(work.path)  # an empty folder left behind by an earlier version
+		self.assertEqual(self.space.new_model("again"), "again")
+		with self.assertRaises(ValueError):
+			self.space.new_model("again")
+
 	def test_draft_shapes(self):
 		"""Step 3 shows the shapes update_derived.py will write, also for an incomplete draft."""
 		d = self.draft()

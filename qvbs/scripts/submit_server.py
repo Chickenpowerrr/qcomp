@@ -85,8 +85,7 @@ class Work:
 	"""The contributor's model folder (DIR)."""
 
 	def __init__(self, path):
-		self.path = os.path.abspath(path)
-		os.makedirs(self.path, exist_ok=True)
+		self.path = os.path.abspath(path)  # not created here: the model may just have been deleted
 
 	def draft_path(self):
 		return os.path.join(self.path, "model.json")
@@ -112,7 +111,10 @@ class Work:
 			if isinstance(model.get("properties"), list):
 				model["properties"] = [dict({k: v for k, v in p.items() if k != "shape"}, shape=shapes[p.get("name")])
 					if isinstance(p, dict) and p.get("name") in shapes else p for p in model["properties"]]
-		write_json(self.draft_path(), model)
+		with STATE_LOCK:  # not while it is being deleted, nor after that
+			if not os.path.isdir(self.path):
+				raise ValueError("not saved: the model folder %s is gone (deleted?)" % os.path.basename(self.path))
+			write_json(self.draft_path(), model)
 
 	def files(self):
 		"""The files of the model folder (not model.json), with sizes and times (ms); results/ files as 'results/<name>'."""
@@ -202,6 +204,11 @@ def locked(fn):
 		with STATE_LOCK:
 			return fn(*args, **kw)
 	return run
+
+
+def in_use(path):
+	"""Whether something is there; an empty folder does not count (e.g. left behind when a model was deleted)."""
+	return os.path.exists(path) and not (os.path.isdir(path) and not os.listdir(path))
 
 
 # Requests run in parallel: no file is read while it is being written.
@@ -408,7 +415,7 @@ class Workspace:
 			raise ValueError("unknown kind of model %r" % collection)
 		if not FILE_NAME.match(name or "") or name == "results" or not re.match(load_schema("model")["$defs"]["identifier"]["pattern"], name):
 			raise ValueError("not an allowed model id: %r (letters, digits and _ . + - only)" % name)
-		if any(os.path.exists(os.path.join(self.collection_dir(c), name)) for c in COLLECTIONS) or any(m["id"] == name for m in self.models()):
+		if any(in_use(os.path.join(self.collection_dir(c), name)) for c in COLLECTIONS) or any(m["id"] == name for m in self.models()):
 			raise ValueError("there is already a model %r" % name)
 		if self.clone:
 			if not os.path.isfile(self.index_path(collection)):
@@ -424,7 +431,7 @@ class Workspace:
 				if src.get(k):
 					draft[k] = json.loads(json.dumps(src[k]))
 		folder = os.path.join(self.collection_dir(collection), name)
-		os.makedirs(folder)
+		os.makedirs(folder, exist_ok=True)  # it may be there, empty
 		Work(folder).save_draft(draft)
 		if self.clone:
 			state = self.state()
