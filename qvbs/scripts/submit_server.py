@@ -803,7 +803,7 @@ def prism_property_comments(path):
 
 def draft_shapes(work, model):
 	"""The shape of each named property of a draft, as update_derived.py will derive it (property_shapes.model_shapes),
-	for showing in step 3: from the property's JANI expression, or else from its type. A draft may be incomplete, so a
+	for showing in step 1: from the property's JANI expression, or else from its type. A draft may be incomplete, so a
 	property whose shape cannot be derived yet is left out."""
 	props = [p for p in model.get("properties", []) if isinstance(p, dict) and isinstance(p.get("name"), str) and p["name"]]
 	files = [f for f in model.get("files", []) if isinstance(f, dict) and f.get("format") == "jani" and isinstance(f.get("file"), str)
@@ -873,6 +873,7 @@ def analyse(work):
 
 CONSTANTS = re.compile(r"^[A-Za-z_]\w*=[^,=\s]+(,[A-Za-z_]\w*=[^,=\s]+)*$")
 CONVERT_TIMEOUT = 600
+COMPARE_SECONDS = 4  # for comparing the properties of a UMB file, on top of loading it
 # The PRISM model types storm-conv reads (Storm 2.0.0; tried one by one): any other first word is a parsing error.
 STORM_PRISM_TYPES = ("dtmc", "ctmc", "mdp", "ma", "pomdp", "pta", "smg")
 
@@ -921,19 +922,22 @@ class Stopped(ValueError):
 	"""The contributor stopped a conversion or export."""
 
 
-def run_tool(cmd, cwd):
-	"""Run a converter or Storm like subprocess.run, so that Workspace.stop_making can stop it."""
+def run_tool(cmd, cwd, timeout=CONVERT_TIMEOUT):
+	"""Run a converter or Storm like subprocess.run, so that Workspace.stop_making can stop it. The TimeoutExpired of one
+	that takes too long has what it printed."""
 	job = getattr(CURRENT, "job", None) or {"proc": None, "stopped": False}
 	with STATE_LOCK:
 		if job["stopped"]:
 			raise Stopped("stopped")
 		p = job["proc"] = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 	try:
-		out, err = p.communicate(timeout=CONVERT_TIMEOUT)
+		out, err = p.communicate(timeout=timeout)
 	except subprocess.TimeoutExpired:
 		p.kill()
-		p.communicate()
-		raise
+		out, err = p.communicate()
+		if job["stopped"]:
+			raise Stopped("stopped")
+		raise subprocess.TimeoutExpired(cmd, timeout, out, err)
 	finally:
 		with STATE_LOCK:
 			job["proc"] = None
@@ -1073,9 +1077,10 @@ def make_umb(work, source, constants="", output="", props=""):
 	"""Export an instance of the JANI file source (or of a PRISM file, for the model types JANI lacks: UMB_FROM_PRISM), with
 	its open constants set by constants, e.g. "N=3,K=2", with Storm as the UMB file output in the model folder, and read
 	it back: kept only if it has the same numbers of states and transitions.
-	With the PRISM property file props, the properties are checked on the UMB file too (it keeps the labels and reward
-	structures, not the variables): those with the same exact value as on the source are listed for the UMB file, and for
-	the model types that Storm builds but does not check, those that only use its labels and reward structures.
+	With the PRISM property file props, the properties that Storm reads on the UMB file (it keeps the labels and reward
+	structures, not the variables) are listed for it. Their exact values are compared with those on the source as far as
+	that takes seconds (COMPARE_SECONDS): one with another value is not listed. Exact values can take hours where building
+	the model takes no time, e.g. for a long-run average of an MDP, and the model is what the file is for.
 	Returns the conversion record, those properties and the folder's files."""
 	import compute_references
 	for name in [source, output] + ([props] if props else []):
@@ -1100,38 +1105,73 @@ def make_umb(work, source, constants="", output="", props=""):
 	hidden, at = begin(work, [source, props], output)
 	drop_hidden(work, hidden)
 
-	def run(cmd):
+	def run(cmd, timeout=None):
+		"""Storm's result and its parsed output; with a timeout, the result of a run that is cut off is None."""
 		try:
-			p = run_tool([exe] + [hidden if x == output else x for x in cmd[1:]], work.path)
-		except subprocess.TimeoutExpired:
-			raise ValueError("Storm did not finish within %d s" % CONVERT_TIMEOUT)
-		return p, compute_references.parse_storm(p.stdout, True)
+			p = run_tool([exe] + [hidden if x == output else x for x in cmd[1:]], work.path, timeout or CONVERT_TIMEOUT)
+		except subprocess.TimeoutExpired as e:
+			if timeout:
+				return None, compute_references.parse_storm(e.output or "", True), e.output or ""
+			raise ValueError("Storm did not finish within %d s: this instance is too large for an exact export here" % CONVERT_TIMEOUT)
+		return p, compute_references.parse_storm(p.stdout, True), p.stdout
 
 	export, read = umb_commands(source, constants, output, formalism=formalism)
 	original = "JANI file" if jani else "PRISM file"
 	target = os.path.join(work.path, hidden)
-	p, built = run(export)
+	start = time.time()
+	p, built, _ = run(export)
+	exported = time.time() - start
 	if p.returncode != 0 or not os.path.isfile(target):
 		drop_hidden(work, hidden)
 		raise ValueError("Storm could not export the UMB file: %s" % storm_message(p.stderr or p.stdout, p.returncode))
+	start = time.time()
+	p, back, _ = run(read)
+	loaded = time.time() - start
+	size = (built["states"], built["transitions"])
+	if p.returncode != 0 or (back["states"], back["transitions"]) != size or None in size:
+		os.remove(target)
+		raise ValueError("the UMB file was not kept: read back with %s states and transitions instead of %s" % (
+			(back["states"], back["transitions"]), size))
 	matched, unchecked, props_note = [], [], ""
 	if props:
-		p, back = run(umb_commands(source, constants, output, props, formalism)[1])
-		if p.returncode == 0:
-			# the same properties on the source, for comparison: the JANI file's own, or those of the property file
-			_, ref = run(export[:export.index("--exportbuild")] + (["--janiproperty"] if jani else ["--prop", props]))
-			matched = sorted(q for q, r in back["results"].items() if "value" in r and "value" in ref["results"].get(q, {})
-				and values_agree(r["value"], ref["results"][q]["value"]))
-			if not jani:  # nothing to compare: Storm gives no value on either file
-				unchecked = [q for q in readable_properties(p.stdout) if "value" not in back["results"][q] and "value" not in ref["results"].get(q, {})]
-			differ = sorted(q for q in back["results"] if q not in matched + unchecked)
+		compare = exported < COMPARE_SECONDS  # else the source takes long to build again, only for this
+		with open(work.file_path(props), encoding="utf-8", errors="replace") as f:
+			names = re.findall(r'^\s*"([^"\n]+)"\s*:', f.read(), re.M)
+		values, readable, late, rest, failed = {}, set(), set(), None, None
+		while rest is None or rest:  # the properties one after another: after one that takes too long, those behind it
+			p, back, text = run(umb_commands(source, constants, output, props, formalism)[1] + ([",".join(rest)] if rest else []),
+				2 * loaded + (COMPARE_SECONDS if compare else 1))
+			if p is not None and p.returncode != 0 and not (jani and any("value" in r for r in back["results"].values())):
+				failed = p if rest is None else None
+				break
+			readable.update(readable_properties(text))
+			values.update({q: r["value"] for q, r in back["results"].items() if "value" in r})
+			if p is not None:
+				late.update(q for q in back["results"] if q not in values and not jani)  # Storm does not check these types
+				break
+			late.update(q for q in back["results"] if q not in values)
+			left = [q for q in (names if rest is None else rest) if q not in back["results"]]
+			if not back["results"] or len(left) == len(names if rest is None else rest):
+				break
+			rest = left
+		if failed is None:
+			# the same properties on the source: the JANI file's own, or those of the property file
+			ref, differ, cut = {}, [], True
+			if compare and values:
+				cmd = export[:export.index("--exportbuild")] + (["--janiproperty"] if jani else ["--prop", props]) + (
+					[",".join(sorted(values))] if late else [])
+				p, res, _ = run(cmd, 2 * exported + COMPARE_SECONDS)
+				ref, cut = {q: r["value"] for q, r in res["results"].items() if "value" in r}, p is None
+			matched = sorted(q for q in values if q in ref and values_agree(values[q], ref[q]))
+			unchecked = sorted(q for q in readable if q in late or q in values and q not in ref and cut)
+			differ = sorted((set(values) | set(names if late else [])) - set(matched) - set(unchecked))
+			why = "Storm does not check them for %s" % FORMALISM_NAMES.get(formalism, formalism) if not jani else "their values were not compared: that takes too long"
 			props_note = "%s: %s" % (props, "; ".join(x for x in (
 				"the same exact values as the %s for %s" % (original, ", ".join(matched)) if matched else "",
-				"%s only use%s labels and reward structures of the file (Storm does not check them for %s)" % (", ".join(unchecked),
-					"s" if len(unchecked) == 1 else "", FORMALISM_NAMES.get(formalism, formalism)) if unchecked else "",
+				"%s only use%s labels and reward structures of the file (%s)" % (", ".join(unchecked), "s" if len(unchecked) == 1 else "", why) if unchecked else "",
 				"other values or none for %s" % ", ".join(differ) if differ else "") if x) or "no properties found")
 		else:
-			why = storm_message(p.stdout + p.stderr, p.returncode)
+			why = storm_message(failed.stdout + failed.stderr, failed.returncode)
 			consts = re.search(r"undefined constants? ([\w, ]+)", why)
 			if consts:
 				props_note = ("Storm could not check %s on the UMB file, so it has no properties: they use the constant(s) %s, "
@@ -1140,17 +1180,10 @@ def make_umb(work, source, constants="", output="", props=""):
 				props_note = ("Storm could not check %s on the UMB file, so it has no properties: UMB files keep the labels and "
 					"reward structures of the %s, not its variables, and these properties probably use variables%s" % (
 					props, original, "" if why.endswith("std::exception") or why.startswith("exit code") else " (Storm: %s)" % why[:300]))
-	if not matched + unchecked:
-		p, back = run(read)
-	size = (built["states"], built["transitions"])
-	if p.returncode != 0 or (back["states"], back["transitions"]) != size or None in size:
-		os.remove(target)
-		raise ValueError("the UMB file was not kept: read back with %s states and transitions instead of %s" % (
-			(back["states"], back["transitions"]), size))
 	finish(work, hidden, output, at)
-	check = umb_commands(source, constants, output, props if matched else "", formalism)[1]
+	check = umb_commands(source, constants, output, props if matched else "", formalism)[1] + ([",".join(matched)] if matched and unchecked else [])
 	record = {"tool": "Storm", "url": "https://www.stormchecker.org", "command": " ".join(map(shlex.quote, export)),
-		"inputs": [source] + ([props] if matched else []), "check": " ".join(map(shlex.quote, check))}
+		"inputs": [source] + ([props] if matched + unchecked else []), "check": " ".join(map(shlex.quote, check))}
 	if built["version"]:
 		record["version"] = built["version"]
 	if os.environ.get("QVBS_IMAGE"):
@@ -1281,10 +1314,9 @@ PLACES = [(re.compile(p), step) for p, step in (
 	(r"in the folder but not named|: (say how it was made|no value for)|is older than", "files"),
 	(r"^model\.json: (no model id|the id |id '|the model in folder|version|license|the date|no description|unknown group)|^groups\.json"
 		r"|instance id must|JANI type |(is|as) a translation", "model"),
-	(r"property \S+( is|: objective)|two property|duplicate property|lists unknown property", "properties"),
-	(r"file|instance|parameter|jani|JANI|features", "files"),
+	(r"file|instance|parameter|property|jani|JANI|features", "files"),
 )]
-SCHEMA_PLACES = {"files": "files", "parameters": "files", "instances": "files", "original": "files", "properties": "properties", "runs": "references"}
+SCHEMA_PLACES = {"files": "files", "parameters": "files", "instances": "files", "original": "files", "properties": "files", "runs": "references"}
 
 
 def place(message):
@@ -1559,7 +1591,7 @@ def front_warnings(model, tol=1e-6):
 	return out
 
 
-# ---------------------------------------------------------------- jobs (steps 4 and 5)
+# ---------------------------------------------------------------- jobs (steps 3 and 4)
 
 class Job:
 	"""One script run on the staging copy at a time, with its output. Each result goes into model.json as soon as the
@@ -1787,7 +1819,7 @@ def tools_available():
 
 
 def computable():
-	"""What the computations of steps 4 and 5 can do here, from the scripts' own tables: the model types each can handle,
+	"""What the computations of steps 3 and 4 can do here, from the scripts' own tables: the model types each can handle,
 	and per model type the property types that exact (Gold) and sound (Silver) runs cannot check. PTAs are analysed
 	through their digital-clocks MDP, which needs moconv of the Modest Toolset (not in the helper's image)."""
 	import check_bounds

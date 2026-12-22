@@ -14,9 +14,9 @@ const S = {
 	checkedAt: -1,      // S.edits when the last check started: another value means that the check is outdated
 	stuck: "",          // another reason for that: a value that is not saved, or a check that did not run
 	tried: "",          // the step whose problems kept the contributor from going on: they are marked
-	job: null,          // state of the running or last computation (steps 4, 5)
+	job: null,          // state of the running or last computation (steps 3, 4)
 	seenMerges: 0,      // how many times the job had added results to model.json when the page last read them
-	jobOptions: { timeout: {}, sound: false },  // what was entered in the forms of steps 4 and 5
+	jobOptions: { timeout: {}, sound: false },  // what was entered in the forms of steps 3 and 4
 	note: "",           // message shown above the current step
 	checking: false,    // a check is running
 	groupFilter: "",
@@ -35,6 +35,7 @@ const S = {
 	news: [],           // what readFiles() added ("+…") or updated, for the message
 	before: null,       // the instance whose values are being edited, as it was: {folder, i, inst}
 	makingUmb: "",      // the UMB file that is being made
+	umbStart: 0,        // when that started
 	umbTodo: new Set(), // the UMB files still to be made
 	answers: {},        // of step 1, without a field in model.json (/api/answers)
 	making: [],         // the files the server is making for this model, also those started before the page was reloaded
@@ -47,14 +48,14 @@ const S = {
 	suggested: {},      // the command suggested for a file, while it is not checked
 	umbErrors: {},      // UMB files that could not be made, with the reason
 	tests: [],          // the regression tests of this workspace (/api/tests)
-	shapes: { folder: null, byName: {} },  // the derived shape of each property (/api/shapes), shown in step 3
+	shapes: { folder: null, byName: {} },  // the derived shape of each property (/api/shapes), shown in step 1
 	badTestValues: {},  // "<test>.pitfalls.<j>.value" -> text typed that is not a value (not saved, kept on screen)
 };
 
 const STEPS = [  // the steps of every model; stepList() adds a regression model's tests
-	["files", "1. Files and instances"], ["model", "2. Model"], ["properties", "3. Properties"],
-	["characteristics", "4. Characteristics"], ["references", "5. Reference results"],
-	["preview", "6. Preview"], ["export", "7. Export"], ["json", "model.json"],
+	["files", "1. Files and instances"], ["model", "2. Model"],
+	["characteristics", "3. Characteristics"], ["references", "4. Reference results"],
+	["preview", "5. Preview"], ["export", "6. Export"], ["json", "model.json"],
 ];
 
 // ------------------------------------------------------------ helpers
@@ -67,11 +68,11 @@ const mq = (sep = "?") => S.folder === null ? "" : `${sep}model=${encodeURICompo
 const folderLabel = f => f === "." ? "(this folder)" : f;
 const cloneMode = () => S.info && S.info.mode === "clone";  // started in the top folder of a clone (submit_server.Workspace)
 const stepLabel = (k, label) => k === "export" && cloneMode() ? label.replace("Export", "Submit") : label;
-/* The steps of the selected model: a regression model has its tests as step 6, after its reference results. */
+/* The steps of the selected model: a regression model has its tests as step 5, after its reference results. */
 function stepList() {
 	if (!S.model || !isRegression()) return STEPS;
 	const at = STEPS.findIndex(([k]) => k === "preview");
-	return [...STEPS.slice(0, at), ["regtests", "6. Regression tests"], ["preview", "7. Preview"], ["export", "8. Export"], ["json", "model.json"]];
+	return [...STEPS.slice(0, at), ["regtests", "5. Regression tests"], ["preview", "6. Preview"], ["export", "7. Export"], ["json", "model.json"]];
 }
 const isStep = k => stepList().some(([x]) => x === k) || k === "newmodel";
 /* The regression model of this workspace a test is on (its id), or null. */
@@ -191,7 +192,7 @@ function save() {
 		try {
 			await putDraft();
 			$("#save-state").textContent = savedIn();
-			if (S.step === "properties") refreshShapes();
+			if (S.step === "files") refreshShapes();
 			const entry = S.models.find(m => m.folder === S.folder);
 			if (entry && (entry.id !== S.model.id || entry.name !== S.model.name)) { entry.id = S.model.id; entry.name = S.model.name; renderNav(); }
 		} catch (e) {
@@ -349,7 +350,7 @@ function render() {
 		history.replaceState(null, "", "#files");
 	}
 	renderNav();
-	if (S.step === "properties" && S.shapes.folder !== S.folder) refreshShapes();
+	if (S.step === "files" && !saveTimer) refreshShapes();
 	const note = S.note ? `<div class="note step-note" role="status"><div>${S.note}</div><button type="button" class="linkbutton" data-action="dismiss-note" aria-label="Dismiss the message">×</button></div>` : "";
 	const again = S.drawn === S.step + "|" + S.folder, el = document.activeElement;
 	const typing = again && el && el.closest("#step") && el.type !== "file" && (el.id || el.dataset.path) ? { id: el.id, path: el.dataset.path, value: el.value, at: el.selectionStart, to: el.selectionEnd, bad: el.classList.contains("invalid") } : null;
@@ -654,20 +655,26 @@ function shapeHtml(name) {
 	return `What it asks: <strong>${esc(shapeText(s))}</strong>${s.source === "type" ? " (from the type: no JANI file has this property)" : ""}`;
 }
 
-/* Fetch the derived shapes and show them in step 3, without redrawing the step (a field may have the focus). */
-let shapesRun = 0;
+/* Fetch the derived shapes, if the properties or files have changed, and show them without redrawing the step (a field
+ * may have the focus). */
+let shapesOf = "";
 async function refreshShapes() {
-	const run = ++shapesRun, folder = S.folder;
-	S.shapes.folder = folder;
+	const m = S.model, folder = S.folder;
+	const key = JSON.stringify([folder, m.formalism, m.properties.map(p => [p.name, p.type, p.objectives]), m.files.map(f => [f.file, f.properties]), S.files.map(f => f.mtime)]);
+	if (key === shapesOf || !m.properties.length) return;
+	shapesOf = key;
 	try {
 		const d = await api("GET", `/api/shapes${mq()}`);
-		if (run !== shapesRun || folder !== S.folder) return;
+		if (key !== shapesOf || folder !== S.folder) return;
 		S.shapes = { folder, byName: d.shapes };
-	} catch (e) { return; }
+	} catch (e) { shapesOf = ""; return; }
 	for (const el of document.querySelectorAll("[data-shape]")) el.innerHTML = shapeHtml(el.dataset.shape);
 }
 
-VIEWS.properties = () => {
+/* The properties of the files, in step 1: their names and types are read from them, like the parameters. */
+function propertiesHtml() {
+	const canAdd = S.model.files.some(f => f.format !== "jani" && !helperMade(f));  // e.g. a UMB file, which does not name its properties
+	if (!S.model.properties.length && !canAdd) return "";
 	const types = S.info.property_types;
 	const typeCell = (p, i, jp) => !jp || !jp.types.length ? field(`properties.${i}.type`, { bare: true, list: "prop-types", pattern: defs()["property-type"].pattern })
 		: jp.types.length === 1 ? `<code class="derived" title="From ${esc(jp.file)}">${esc(p.type)}</code>`
@@ -678,13 +685,12 @@ VIEWS.properties = () => {
 			<div class="help shape" data-shape="${esc(p.name)}">${shapeHtml(p.name)}</div>
 			${p.objectives ? `<div class="help">Objectives: ${p.objectives.map(o => esc([o.direction, o.property || o.description, o.bound].filter(Boolean).join(" "))).join("; ")} (edit them in model.json)</div>` : ""}</td>
 		<td>${jp ? "" : `<button type="button" class="linkbutton" data-remove="properties.${i}">Remove</button>`}</td></tr>`; }).join("");
-	return `<h1>Properties</h1>
-		<p class="help">Every property in the model files, by the name used there, with a one-sentence description. Names and types come from the JANI files and are shown, not edited. Under each description, <em>What it asks</em> is the property's shape, derived from the JANI file as the maintainers' scripts do: tools filter on it (e.g. on the types of the objectives of a multi-objective property), so check that it is what you meant. Where the JANI property leaves the type open, choose it:
-			an expected reward that is really a time or a number of steps is <code>exp-time</code> or <code>exp-steps</code>, and a long-run average of a 0/1 reward (e.g. unavailability) is <code>steady-state-prob</code>. Parametric queries, game coalitions and the details of multi-objective objectives can be added in the model.json step.</p>
+	return `<h2>Properties</h2>
+		<p class="help">Read from the files. Describe each one in a sentence, and check that <em>What it asks</em> is what you meant.${S.model.properties.some(p => ((janiProp(p.name) || {}).types || []).length > 1) ? " Choose the type where the file leaves it open: <code>exp-time</code> or <code>exp-steps</code> if a reward is a time or a number of steps, <code>steady-state-prob</code> for the long-run average of a 0/1 reward." : ""}</p>
 		<datalist id="prop-types">${types.map(t => `<option value="${t}">`).join("")}</datalist>
-		<table class="submit-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th><th></th></tr></thead><tbody>${rows}</tbody></table>
-		<p><button type="button" class="secondary" data-add="properties">Add a property</button></p>`;
-};
+		${rows ? `<table class="submit-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : ""}
+		${canAdd ? `<p><button type="button" class="secondary" data-add="properties">Add a property</button></p>` : ""}`;
+}
 
 // ------------------------------------------------------------ checks
 
@@ -801,13 +807,15 @@ function checkItem(msg) {
 		const req = /^'([\w-]+)' is a required property$/.exec(m[2]);
 		path = (m[1] ? m[1].split("/") : []).concat(req ? [req[1]] : []);
 		const what = req ? "is missing" : m[2].replace(/^'' should be non-empty$/, "is empty").replace(/^\[\] should be non-empty$/, "is empty: add at least one")
-			.replace(/^'' is not one of .*$/, "is not chosen").replace(/^'(.*)' does not match .*$/, "has the value '$1', which is not allowed here")
+			.replace(/^'' is not one of .*$/, "is not chosen").replace(/^'' does not match .*$/, "is not chosen").replace(/^'(.*)' does not match .*$/, "has the value '$1', which is not allowed here")
 			.replace(/^None is not of type 'integer'$/, "must be a whole number").replace(/^(.*) is not of type '(\w+)'$/, (x, v, t) => `is ${v}, but must be ${{ integer: "a whole number", number: "a number", string: "text", array: "a list", object: "an object", boolean: "true or false" }[t] || "a " + t}`)
 			.replace(/^(-?[\d.]+) is less than the minimum of (\S+)$/, "is $1, but must be at least $2").replace(/^(.*) is not valid under any of the given schemas$/, (x, v) => /^\{/.test(v) ? "is incomplete: fill in its fields" : `is ${v}, which is not allowed here (e.g. a negative number, or text where a number belongs)`)
 			.replace(/^Additional properties are not allowed \((.*) (was|were) unexpected\)$/, "has unknown fields: $1");
-		const where = path.map((k, i) => i === 0 ? FIELD_LABELS[k] || k : /^\d+$/.test(k) ? `#${Number(k) + 1}` : k).join(" › ");
+		const where = path.map((k, i) => i === 0 ? FIELD_LABELS[k] || k : /^\d+$/.test(k) ? i === 1 && ((S.model[path[0]] || [])[k] || {}).name || `#${Number(k) + 1}` : k).join(" › ");
 		text = where ? `${where} ${what}` : m[2];
-		if (path.length === 1 && what === "is empty: add at least one") text = `No ${where.toLowerCase()} yet: add at least one`;
+		if (path.length === 1 && what === "is empty: add at least one") text = path[0] === "properties" ? `No properties yet: ${umbPrism().length ? "they are read when a UMB file is made" : "add the property file, or a file that has them"}`
+			: path[0] === "files" && S.files.length ? `No JANI or UMB file yet${umbPrism().length ? ": make the UMB file of each instance" : ""}` : `No ${where.toLowerCase()} yet: add at least one`;
+		if (/^instances\/\d+\/files$/.test(path.join("/")) && what === "is empty: add at least one") text = `No file fits the values of the instance ${(S.model.instances[Number(path[1])] || {}).id}`;
 	}
 	if (/^model\.json: no description yet$/.test(msg)) { path = ["description"]; text = "Description is empty"; }
 	else if (!m) text = msg.replace(/^model\.json(?: (instance \S+))?: /, (x, inst) => inst ? `${inst}: ` : "").replace("parameters not set:", "no value for");
@@ -819,7 +827,7 @@ const fieldAt = path => document.querySelector(`#step [data-path="${CSS.escape(p
 /* Whether a regression model still has no test, which it is there for: shown where it is submitted. */
 function testsBeforeSubmit() {
 	return isRegression() && !S.tests.some(t => testOwner(t) === S.model.id || !testOwner(t))
-		? `<p class="note warn"><span class="bad">This regression model has no regression test:</span> a regression model is there for its tests. Write them in <a href="#regtests" data-step="regtests">step 6</a>.</p>` : "";
+		? `<p class="note warn"><span class="bad">This regression model has no regression test:</span> a regression model is there for its tests. Write them in <a href="#regtests" data-step="regtests">step 5</a>.</p>` : "";
 }
 
 /* Why Storm cannot do this computation for this model here (no model type, a model type it cannot handle), or "". */
@@ -1016,7 +1024,7 @@ VIEWS.preview = () => {
 	const page = isRegression() ? `/preview/regression.html${tests.length ? "#" + encodeURIComponent(tests[0].id) : ""}` : `/preview/index.html#${encodeURIComponent(S.model.id)}`;
 	return `<h1>Preview</h1>
 		<p class="help">${isRegression() ? "The regression tests page as it will appear on the website. The maintainers make the drawing of the model." : "The model page as it will appear on the website."}</p>
-		${isRegression() && !tests.length ? `<p class="note">No test uses this model yet: add one in <a href="#regtests" data-step="regtests">step 6</a>.</p>` : ""}
+		${isRegression() && !tests.length ? `<p class="note">No test uses this model yet: add one in <a href="#regtests" data-step="regtests">step 5</a>.</p>` : ""}
 		${ok ? `<p>${tests.length > 1 ? tests.map(t => `<a href="/preview/regression.html#${encodeURIComponent(t.id)}" target="_blank" rel="noopener">${esc(t.id)}</a>`).join(" ") : `<a href="${page}" target="_blank" rel="noopener">Open in a new tab</a>`}</p>
 		<iframe class="preview" src="${page}" title="Preview of the page"></iframe>` : S.check && fresh() ? "" : `<p class="status">Checking…</p>`}`;
 };
@@ -1039,7 +1047,7 @@ function submitView() {
 		<p>One submission is one model. This model is in your clone in <code>${modelsPath(coll)}/${esc(id)}/</code>; it goes into a pull request of its own.${others ? ` Your other model${others === 1 ? "" : "s"} stay${others === 1 ? "s" : ""} out of it: submit each one from its own Submit step, after this one.` : ""}</p>
 		${tests.length || coll === "regression" ? `<p class="help">The maintainers add the UMB files and the drawing of each regression model (<code>scripts/export_graphs.py</code>); the warnings about them are fine.</p>` : ""}
 		${testsBeforeSubmit()}
-		${S.model.instances.some(i => (i["reference-results"] || []).length) ? "" : `<p class="note warn">The model has no reference result yet. A submission needs at least one: compute them in step 5, or add values you obtained otherwise.</p>`}
+		${S.model.instances.some(i => (i["reference-results"] || []).length) ? "" : `<p class="note warn">The model has no reference result yet. A submission needs at least one: compute them in step 4, or add values you obtained otherwise.</p>`}
 		<h2>Open a pull request</h2>
 		<p>Nothing has been sent anywhere: the git commands are yours to run, in the top folder of your clone (in your own terminal, not in the helper), in your full name.</p>
 		<ol class="submit-flow">
@@ -1067,7 +1075,7 @@ function exportView() {
 		<p>The export is a .zip with <code>model.json</code> and every file it names, under <code>${modelsPath(collectionOf(S.folder))}/${esc(S.model.id || "…")}/</code>${used.length ? `, and <code>qvbs/groups.json</code> with the new groups the model uses (${used.map(g => `<code>${esc(g.id)}</code>`).join(", ")})` : ""}. Files in the folder that <code>model.json</code> does not name are left out.
 			${S.tests.length && isRegression() ? `The regression tests of this model are in <code>qvbs/regression/new-tests.json</code>, for adding to <code>qvbs/regression/tests.json</code>.` : ""}</p>
 		${testsBeforeSubmit()}
-		${S.model.instances.some(i => (i["reference-results"] || []).length) ? "" : `<p class="note warn">The model has no reference result yet. A submission needs at least one: compute them in step 5, or add values you obtained otherwise.</p>`}
+		${S.model.instances.some(i => (i["reference-results"] || []).length) ? "" : `<p class="note warn">The model has no reference result yet. A submission needs at least one: compute them in step 4, or add values you obtained otherwise.</p>`}
 		<p><a class="button primary" href="/api/export.zip${mq()}" download>Download this model</a></p>
 		<h2>Submitting</h2>
 		<p>Nothing has been sent anywhere: submitting is your step, as described in the contributing guide.</p>
@@ -1107,7 +1115,7 @@ function expectedOf(t) {
 	return { results, exact: results.find(r => r.method === "exact") };
 }
 
-/* Step 6 of a regression model: the tests on its instances. */
+/* Step 5 of a regression model: the tests on its instances. */
 VIEWS.regtests = () => {
 	const owner = S.model.id;
 	const challenges = S.info.groups.groups.filter(g => g.kind === "challenge");
@@ -1119,7 +1127,7 @@ VIEWS.regtests = () => {
 		const exp = expectedOf(t);
 		const expected = !t.instance ? "" : !own.includes(t.instance) ? ""
 			: !t.property ? "" : exp && exp.exact ? `<p class="help">Expected value: <strong>${resultValueHtml(exp.exact.value)}</strong>, the exact reference result of <code>${esc(t.instance)}</code> for <code>${esc(t.property)}</code>.</p>`
-			: `<p class="note warn">The expected value is the exact reference result of <code>${esc(t.instance)}</code> for <code>${esc(t.property)}</code>, and it has ${exp && exp.results.length ? "none that is exact" : "none yet"}.${exactUnsupported().includes(t.property) ? ` Storm cannot compute ${esc(t.property)} exactly (a time-bounded property of a ${esc(S.model.formalism.toUpperCase())}), and a sound (Silver) value is not enough for a test: enter an exact value derived by hand in step 5 (method <em>exact</em> or <em>analytic</em>), or choose another property.` : " Compute it in step 5 (Exact)."}</p>`;
+			: `<p class="note warn">The expected value is the exact reference result of <code>${esc(t.instance)}</code> for <code>${esc(t.property)}</code>, and it has ${exp && exp.results.length ? "none that is exact" : "none yet"}.${exactUnsupported().includes(t.property) ? ` Storm cannot compute ${esc(t.property)} exactly (a time-bounded property of a ${esc(S.model.formalism.toUpperCase())}), and a sound (Silver) value is not enough for a test: enter an exact value derived by hand in step 4 (method <em>exact</em> or <em>analytic</em>), or choose another property.` : " Compute it in step 4 (Exact)."}</p>`;
 		const gone = !testOwner(t) ? `<p class="note warn"><span class="bad">This test is on ${t.instance ? `<code>${esc(t.instance)}</code>, an instance of no regression model here` : "no instance"}:</span> choose an instance of this model above, or remove the test.</p>`
 			: t.instance && !own.includes(t.instance) ? `<p class="note warn"><span class="bad">This model has no instance <code>${esc(t.instance)}</code> (any more):</span> choose one of its instances above, or add the instance again in <a href="#files" data-step="files">step 1</a>.</p>` : "";
 		const twin = t.instance && t.property && S.tests.find(x => x !== t && x.instance === t.instance && x.property === t.property);
@@ -1161,7 +1169,7 @@ ${badPitfall}
 	const missing = cloneMode() && S.info.tests_missing ? `<p class="note warn">Your clone has no <code>qvbs/regression/tests.json</code>. In the top folder of the clone, run
 		<code>${esc(S.info.sparse_add)}</code> (this gets the shared files, the model lists and the tests, not the models), then reload this page.</p>` : "";
 	const where = `<h1>Regression tests</h1>
-		<p>The tests on the instances of this model. A regression test names an instance and a property; the expected value is the instance's exact reference result for the property (step 5).
+		<p>The tests on the instances of this model. A regression test names an instance and a property; the expected value is the instance's exact reference result for the property (step 4).
 			Write what the test checks and the typical wrong answers.</p>
 		${own.length ? "" : `<p class="note warn">This model has no instance yet: add one in <a href="#files" data-step="files">step 1</a> first.</p>`}`;
 	return `${where}${missing}

@@ -1317,6 +1317,32 @@ class SubmitHelperTest(unittest.TestCase):
 			with self.assertRaisesRegex(ValueError, message):
 				self.s.make_umb(self.work, *args)
 
+	def test_make_umb_slow_property(self):
+		"""A property whose exact value takes too long does not hold up the UMB file: it is listed without a comparison."""
+		from unittest import mock
+		with open(os.path.join(self.dir, "toy.props"), "w", encoding="utf-8") as f:
+			f.write('"slow": R{"r"}max=? [ LRA ];\n"goal": Pmax=? [ F "done" ];\n')
+		size = "Storm 2.0.0\nStates: \t2\nTransitions: \t3\nReward Models:  r\n   * done -> 1 item(s)\n"
+		slow = 'Model checking property "slow": R{"r"}max=? [LRA] ...\n'
+		goal = 'Model checking property "goal": Pmax=? [F "done"] ...\nResult (for initial states): 1/2\nTime for model checking: 0.1s.\n'
+		calls = []
+
+		def fake_run(cmd, cwd, timeout=None):
+			calls.append(cmd[-1])
+			if "--exportbuild" in cmd:
+				open(os.path.join(cwd, cmd[cmd.index("--exportbuild") + 1]), "w").close()
+			if cmd[-1] == "toy.props":
+				self.assertLess(timeout, 60)
+				raise subprocess.TimeoutExpired(cmd, timeout, size + slow, "")
+			return subprocess.CompletedProcess(cmd, 0, size + (goal if cmd[-1] == "goal" else ""), "")
+		with mock.patch.object(self.s, "run_tool", side_effect=fake_run), mock.patch.object(self.s, "STORM_DIRECT", True), \
+				mock.patch.object(self.s.shutil, "which", return_value="storm"):
+			r = self.s.make_umb(self.work, "toy.jani", "p=0.5", "t.umb", "toy.props")
+		self.assertEqual(calls[2:], ["toy.props", "goal", "goal"])  # the file again without the slow one, then the JANI file
+		self.assertEqual(r["properties"], ["goal", "slow"])
+		self.assertIn("the same exact values as the JANI file for goal; slow only uses labels", r["props-note"])
+		self.assertTrue(r["conversion"]["check"].endswith("--prop toy.props goal"))
+
 	def test_umb_from_prism(self):
 		"""POMDPs, games and interval MDPs have no JANI type: the helper recognises them, refuses to convert them, and makes
 		their UMB files from the PRISM file."""
@@ -1424,7 +1450,7 @@ class SubmitHelperTest(unittest.TestCase):
 			empty = self.s.check(self.space, stage, "empty")
 			self.assertIn("model.json: no model id yet", empty["errors"])
 			self.assertFalse(empty["staged"])
-			self.assertEqual({empty["steps"][e] for e in empty["errors"]}, {"files", "model", "properties"})
+			self.assertEqual({empty["steps"][e] for e in empty["errors"]}, {"files", "model"})
 		finally:
 			shutil.rmtree(stage.dir)
 		self.assertTrue(any("description" in e for e in errors), errors)
@@ -1447,11 +1473,11 @@ class SubmitHelperTest(unittest.TestCase):
 			by_step = {}
 			for e in result["errors"]:
 				by_step.setdefault(result["steps"][e], []).append(e)
-			self.assertEqual(by_step["files"], ["model.json: JANI file toy.jani must require 'jani'"])
+			self.assertEqual(len(by_step["files"]), 2, by_step)  # the type of the property, too
+			self.assertIn("model.json: JANI file toy.jani must require 'jani'", by_step["files"])
 			self.assertIn("model.json: unknown group domain:no-such-group", by_step["model"])
 			self.assertIn("model.json: no description yet", by_step["model"])
 			self.assertEqual(len(by_step["model"]), 4, by_step)  # and the name and the author
-			self.assertEqual(len(by_step["properties"]), 1, by_step)
 			m = self.draft()
 			del m["instances"][0]["parameters"]["p"]
 			self.work.save_draft(m)
@@ -1470,7 +1496,7 @@ class SubmitHelperTest(unittest.TestCase):
 				("model.json instance toy.1: reference result for unknown property x", "references"),
 				("model.json instance toy.1: run results/x.json does not exist", "references"),
 				("model.json: toy.jani has JANI type mdp, model formalism is dtmc", "model"),
-				("model.json: property a: objective b is not a property of this model", "properties"),
+				("model.json: property a: objective b is not a property of this model", "files"),
 				("model.json: toy.jani does not contain property a", "files"),
 				("catalogue.json (as built from the models): schema: something", "preview")):
 			self.assertEqual(self.s.place(message), step, message)

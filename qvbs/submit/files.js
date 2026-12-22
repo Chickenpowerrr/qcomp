@@ -26,7 +26,7 @@ const inputsOf = f => (f.conversion || {}).inputs || [];
 const valuesOf = f => f["file-parameter-values"] || {};
 const localFiles = () => S.model.files.filter(f => f.file);
 const entryOf = name => S.model.files.find(f => f.file === name);
-/* A file the helper made (Storm-conv in step 1, a UMB export in step 1 or 4): its conversion record names the helper's image. */
+/* A file the helper made (Storm-conv in step 1, a UMB export in step 1 or 3): its conversion record names the helper's image. */
 const helperMade = f => /qvbs-submit/.test((f.conversion || {}).environment || "");
 /* What the helper read in a PRISM file; and the PRISM files of model types without a JANI type, from which UMB files are made. */
 const prismInfo = file => ((S.analysis ? S.analysis.others : []).find(o => o.file === file) || {}).prism || { formalism: "", constants: [], fixed: [], order: [] };
@@ -457,7 +457,7 @@ const duplicate = inst => S.model.instances.find(i => i !== inst && complete(i) 
 /* Why the helper makes no UMB files of this model type. */
 function noUmb() {
 	const t = S.model.formalism;
-	return t === "pta" ? "For a PTA, step 4 makes the UMB files, of its digital-clocks translation, if the Modest Toolset is there."
+	return t === "pta" ? "For a PTA, step 3 makes the UMB files, of its digital-clocks translation, if the Modest Toolset is there."
 		: ["pdtmc", "pmdp"].includes(t) ? "Storm has no UMB export for parametric models."
 		: `Storm has no UMB export for ${esc(t)}${S.info.umb.prism.includes(t) ? " from JANI: add the PRISM file" : ""}. You can add UMB files made with another tool.`;
 }
@@ -502,6 +502,7 @@ async function makeUmbs(instances) {
 	const there = jobs.map(j => j.output).filter(n => S.files.some(f => f.name === n) && !(entryOf(n) && helperMade(entryOf(n))));
 	if (there.length && !confirm(`${there.join(", ")}: added by you. Replace with a new export?`)) return;
 	S.makingUmb = jobs[0].output;
+	S.umbStart = Date.now();
 	S.umbFolder = folder;
 	S.umbTodo = new Set(jobs.map(j => j.output));
 	try {
@@ -509,6 +510,7 @@ async function makeUmbs(instances) {
 		for (const j of jobs) {
 			if (!S.umbTodo.has(j.output)) continue;  // "Stop all"
 			S.makingUmb = j.output;
+			S.umbStart = Date.now();
 			delete S.umbErrors[j.output];
 			renderSoon();
 			try {
@@ -692,7 +694,7 @@ function filesView() {
 		<p class="help">A PRISM model with its property file is enough. You can also add JANI or UMB files, with the files they were made from.</p>
 		<div class="dropzone" id="dropzone"><input type="file" id="upload" multiple><label for="upload">Choose files</label> or drop them here.</div>
 		${S.files.length ? fileTable() : ""}
-		${S.files.length ? parametersHtml() + instancesHtml() : ""}`;
+		${S.files.length ? parametersHtml() + instancesHtml() + propertiesHtml() : ""}`;
 }
 
 /* How a PRISM model becomes a file that tools read, and what is needed for it. */
@@ -863,10 +865,17 @@ function instanceProblem(inst) {
 }
 const instanceIdCell = inst => `<span title="${esc((inst.files || []).join(", ") || "no files yet")}">${esc(autoInstanceId(inst))}</span>${instanceProblem(inst) ? `<div class="bad">${esc(instanceProblem(inst))}</div>` : ""}`;
 
+/* How long the export has been running; the exact numbers make it much slower than building the instance. */
+function umbTime() {
+	const s = Math.round((Date.now() - S.umbStart) / 1000);
+	return s < 3 ? "" : `${s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`}${s >= 15 ? ". Exact numbers take long for a large instance; the file is optional." : ""}`;
+}
+setInterval(() => { for (const el of document.querySelectorAll(".umb-time")) el.textContent = umbTime(); }, 1000);
+
 function umbCell(inst, i) {
 	const f = umbOf(inst), output = autoInstanceId(inst) + ".umb", error = S.umbErrors[output];
 	const states = f && (/(\d+) states/.exec((f.conversion || {}).note || "") || [])[1];
-	if (S.makingUmb === output || S.making.includes(output)) return `<span class="muted">Making…</span> <button type="button" class="linkbutton" data-stop-making="${esc(output)}" aria-label="Stop making ${esc(output)}">Stop</button>`;
+	if (S.makingUmb === output || S.making.includes(output)) return `<span class="muted">Making…${S.makingUmb === output ? ` <span class="umb-time">${umbTime()}</span>` : ""}</span> <button type="button" class="linkbutton" data-stop-making="${esc(output)}" aria-label="Stop making ${esc(output)}">Stop</button>`;
 	if (S.umbTodo.has(output)) return `<span class="muted">Waiting…</span>`;
 	const button = label => `<button type="button" class="secondary small" data-make-umb="${i}"${S.makingUmb || !needsUmb(inst) ? " disabled" : ""}${complete(inst) ? "" : ` title="Give the values first"`}>${label}</button>`;
 	if (f) return `<span title="${esc(f.file)}">✓ ${states ? `${Number(states).toLocaleString("en")} states` : "added"}</span>${outdated(f) ? ` <span class="badge">outdated</span> ${umbSourceOf(inst) ? button("Make again") : ""}` : ""}`;
