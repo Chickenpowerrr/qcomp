@@ -10,6 +10,8 @@ const S = {
 	step: "files",
 	check: null,        // result of the last check (step 5)
 	job: null,          // state of the running or last computation (steps 6, 7)
+	seenMerges: 0,      // how many times the job had added results to model.json when the page last read them
+	jobOptions: { timeout: {}, sound: false },  // what was entered in the forms of steps 5 to 7
 	note: "",           // message shown above the current step
 	checking: false,    // a check is running
 	groupFilter: "",
@@ -91,9 +93,17 @@ function parseValue(text) {
 	return t;
 }
 
+const LICENCE = "CC-BY-4.0";  // of every model in the benchmark set
+const licenceLink = `<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC-BY 4.0</a>`;
+
+/* What submitting means for the licence, shown where the model is described and where it is submitted. */
+const licenceNote = () => `<p class="note licence"><strong>By submitting this model, you agree that it is released under ${licenceLink}</strong>, like everything in the benchmark set: anyone may share and adapt the model, its files and its results, also commercially, as long as they credit the authors. Submit only what you have the right to release under this licence${S.step === "export" ? ", and confirm by email to the maintainers that you do" : ""}.</p>`;
+
 /* Drop empty optional fields before saving, so that an untouched field does not become "" in model.json. */
 function cleaned(model) {
 	const m = JSON.parse(JSON.stringify(model));
+	m.version = 1;
+	m.license = LICENCE;
 	for (const k of ["source", "notes", "challenge"]) if (m[k] === "") delete m[k];
 	m.parameters = (m.parameters || []).filter(p => p.name);  // a row added in step 3 whose name is not given yet
 	if (m.original && !m.original.language) delete m.original;
@@ -123,6 +133,11 @@ function cleaned(model) {
 			if (r.precision) { prune(r.precision); if (!Object.keys(r.precision).length) delete r.precision; }
 		}
 	}
+	if (m.runs) {  // the run of a result that was removed goes too
+		const named = new Set((m.instances || []).flatMap(i => (i["reference-results"] || []).map(x => x.run)));
+		m.runs = m.runs.filter(x => named.has(x.file));
+		if (!m.runs.length) delete m.runs;
+	}
 	const ai = m["ai-assistance"];
 	delete m["ai-assistance"];
 	if (!ai || !Object.keys(ai).length) return m;
@@ -134,6 +149,9 @@ function cleaned(model) {
 const savedIn = () => cloneMode() ? `Saved in ${modelsPath(collectionOf(S.folder))}/${S.folder}/model.json`
 	: `Saved in ${S.info.work}${S.folder === "." ? "" : "/" + S.folder}/model.json`;
 
+/* The merges the page has seen go along: the server then knows whether this draft lacks results computed since. */
+const putDraft = () => api("PUT", `/api/draft?merges=${S.seenMerges}${mq("&")}`, cleaned(S.model));
+
 let saveTimer = null;
 function save() {
 	syncLanguage();
@@ -142,7 +160,7 @@ function save() {
 	saveTimer = setTimeout(async () => {
 		saveTimer = null;
 		try {
-			await api("PUT", `/api/draft${mq()}`, cleaned(S.model));
+			await putDraft();
 			$("#save-state").textContent = savedIn();
 			if (S.step === "properties") refreshShapes();
 			const entry = S.models.find(m => m.folder === S.folder);
@@ -190,6 +208,8 @@ function syncLanguage(create = false) {
 
 async function reload() {
 	if (S.folder === null) { S.model = null; S.files = []; return; }
+	S.job = await api("GET", "/api/job");  // before the draft, which then has at least the results merged so far
+	S.seenMerges = S.job.merges;
 	const d = await api("GET", `/api/draft${mq()}`);
 	S.model = d.model;
 	S.files = d.files;
@@ -215,8 +235,13 @@ const janiConst = name => janiOk().find(j => j.constants.some(c => c.name === na
 /* The model types all JANI files allow (e.g. dtmc or pdtmc for a JANI dtmc); empty without JANI files. */
 function allowedFormalisms() {
 	const lists = janiOk().map(j => j.formalisms).filter(l => l && l.length);
-	return lists.length ? lists.reduce((a, b) => a.filter(x => b.includes(x))) : [];
+	if (lists.length) return lists.reduce((a, b) => a.filter(x => b.includes(x)));
+	return [...new Set(umbPrism().map(n => prismInfo(n).formalism))].slice(0, 1);  // a type that JANI does not have
 }
+/* What the helper read in a PRISM file: its model type and undefined constants; and the PRISM files of model types without
+ * a JANI type (e.g. POMDPs), from which UMB files are made directly. */
+const prismInfo = file => ((S.analysis ? S.analysis.others : []).find(o => o.file === file) || {}).prism || { formalism: "", constants: [] };
+const umbPrism = () => prismFiles().filter(n => S.info.umb.prism.includes(prismInfo(n).formalism));
 
 /* A value the files determine, shown instead of an input. */
 function shown(label, value, help) {
@@ -271,7 +296,8 @@ function renderNav() {
 		<span class="mono">${esc(m.id || folderLabel(m.folder))}</span>${m.collection === "regression" ? ` <span class="badge" title="A small model for regression tests, in qvbs/regression/models">regression model</span>` : ""}</button>${m.folder !== "." ? `<button type="button" class="nav-del" data-delete-model="${esc(m.folder)}" title="Delete the model ${esc(m.id || m.folder)}…" aria-label="Delete the model ${esc(m.id || m.folder)}">${trash}</button>` : ""}</div>`).join("");
 	const steps = S.model ? `<div class="nav-title">Steps for <span class="mono">${esc(S.model.id || folderLabel(S.folder))}</span></div>` + stepList().map(([k, label]) =>
 		`<button type="button" data-step="${k}"${k === S.step ? ' aria-current="step"' : ""}>${esc(stepLabel(k, label))}</button>`).join("") : "";
-	const list = $(".nav-models"), top = list ? list.scrollTop : 0;
+	const list = $(".nav-models"), top = list ? list.scrollTop : 0, navTop = $("#steps").scrollTop;
+	const focused = document.activeElement && document.activeElement.closest("#steps [data-step]");
 	// the model list scrolls on its own, so that the steps stay in view however many models there are
 	$("#steps").innerHTML = `<div class="nav-title">Models</div><div class="nav-models">${models}</div>
 		<button type="button" class="add" data-step="newmodel"${S.step === "newmodel" ? ' aria-current="step"' : ""}>+ New model</button>${steps}`;
@@ -279,6 +305,9 @@ function renderNav() {
 	box.scrollTop = top;
 	if (cur && (cur.offsetTop < box.scrollTop || cur.offsetTop + cur.offsetHeight > box.scrollTop + box.clientHeight))
 		box.scrollTop = cur.offsetTop - box.clientHeight / 2;  // the selected model in view
+	$("#steps").scrollTop = navTop;
+	const again = focused && $(`#steps [data-step="${focused.dataset.step}"]`);
+	if (again) again.focus({ preventScroll: true });
 }
 
 function render() {
@@ -328,7 +357,7 @@ VIEWS.newmodel = () => {
 	const warn = S.info.folder_warning ? `<p class="note warn">${esc(S.info.folder_warning)}</p>` : "";
 	const copy = S.models.length ? `<div class="field"><label for="nm-copy">Start from</label><select id="nm-copy">
 		<option value="" selected>an empty model</option>${S.models.map(m => `<option value="${esc(m.folder)}">a copy of the details of ${esc(m.id || folderLabel(m.folder))}</option>`).join("")}</select>
-		<div class="help">Copies the people, licence, source, references and groups, which models of one contribution (e.g. from one suite) usually share. Files, parameters, properties and instances are not copied.</div></div>` : "";
+		<div class="help">Copies the people, source, references and groups, which models of one contribution (e.g. from one suite) usually share. Files, parameters, properties and instances are not copied.</div></div>` : "";
 	const kind = S.newKind || "benchmark";
 	const where = cloneMode()
 		? `Each model gets the folder <code>${modelsPath(kind)}/&lt;id&gt;</code> of your clone, and its id is added to <code>${modelsPath(kind)}/index.json</code>; new groups go into <code>qvbs/groups.json</code>.`
@@ -362,17 +391,17 @@ VIEWS.files = () => {
 	const role = name => name.startsWith("results/") ? "reference run" : bad[name] ? `<span class="bad">not read: ${esc(bad[name])}. Fix the file and add it again (same name: it is replaced).</span>`
 		: listed.has(name) ? "model file" + (((janiOf(name) || {}).problems || []).length ? ` <span class="badge">not standard JANI: see below</span>` : "")
 		: originals.has(name) ? "original" : PRISM_PROPS.test(name) ? "property file"
-		: !S.model.files.length ? `not used yet <span class="help">(${PRISM_MODEL.test(name) && S.info.convert ? "convert it to JANI above, or add" : "add"} the JANI file made from it: this file is then its original)</span>`
+		: !S.model.files.length ? `not used yet <span class="help">(${umbPrism().includes(name) && S.info.storm ? "make UMB files from it above, or add" : PRISM_MODEL.test(name) && S.info.convert ? "convert it to JANI above, or add" : "add"} the ${umbPrism().includes(name) ? "UMB" : "JANI"} file made from it: this file is then its original)</span>`
 		: `not used yet <span class="help">(tick it below as an original file of a model file, or remove it)</span>`;
 	const rows = S.files.map(f => `<tr><td class="mono">${esc(f.name)}</td><td class="num">${fmtSize(f.size)}</td><td>${role(f.name)}</td>
 		<td>${f.name.startsWith("results/") ? "" : `<button type="button" class="linkbutton" data-delete-file="${esc(f.name)}">Remove</button>`}</td></tr>`).join("");
 	const janiNote = S.files.some(f => f.name.endsWith(".jani")) || prismFiles().length ? "" :
 		`<p class="note">Tools read JANI or UMB files. If you have a PRISM model, add it with its property file: the helper converts it to JANI.
-			UMB files (explicit state spaces) you can add here, or let the helper make them from the JANI file.</p>`;
+			UMB files (explicit state spaces) you can add here, or let the helper make them.</p>`;
 	const folderNote = S.info.folder_warning ? `<p class="note warn">${esc(S.info.folder_warning)}</p>` : "";
 	return `<h1>Files</h1>
 		${folderNote}
-		<p>Add the model files (JANI, or UMB for explicit-state models) and the original model (PRISM, Modest, …). The helper can make the JANI file from a PRISM model and UMB files from the JANI file (below). They are stored in ${cloneMode() ? `<code>${modelsPath(collectionOf(S.folder))}/${esc(S.folder)}</code> of your clone` : S.info.work === "/work" ? `${S.folder === "." ? "the folder" : `the subfolder <code>${esc(S.folder)}</code> of the folder`} in which you started the helper` : `<code>${esc(S.info.work + (S.folder === "." ? "" : "/" + S.folder))}</code>`}. ${cloneMode() ? "Submit only the files named in <code>model.json</code>: remove the others before you commit." : "Only the files named in <code>model.json</code> go into the export; other files in the folder are left out."} Name files after the model id; a file with hard-coded parameter values is named <code>&lt;id&gt;.&lt;value&gt;-&lt;value&gt;….jani</code>.</p>
+		<p class="help">Add the model files (JANI, or UMB for explicit-state models) and the original model (PRISM, Modest, …). The helper can make the JANI and UMB files from a PRISM model (below). They are stored in ${cloneMode() ? `<code>${modelsPath(collectionOf(S.folder))}/${esc(S.folder)}</code> of your clone` : S.info.work === "/work" ? `${S.folder === "." ? "the folder" : `the subfolder <code>${esc(S.folder)}</code> of the folder`} in which you started the helper` : `<code>${esc(S.info.work + (S.folder === "." ? "" : "/" + S.folder))}</code>`}. ${cloneMode() ? "Submit only the files named in <code>model.json</code>: remove the others before you commit." : "Only the files named in <code>model.json</code> go into the export; other files in the folder are left out."} Name files after the model id; a file with hard-coded parameter values is named <code>&lt;id&gt;.&lt;value&gt;-&lt;value&gt;….jani</code>.</p>
 		<div class="dropzone" id="dropzone">
 			<input type="file" id="upload" multiple>
 			<label for="upload">Choose files</label> or drop them here.
@@ -512,7 +541,7 @@ const propsFiles = () => S.files.map(f => f.name).filter(n => PRISM_PROPS.test(n
 
 /* The "Convert PRISM to JANI" form: storm-conv in the model folder (only in the helper's image). */
 function convertForm() {
-	const models = prismFiles();
+	const models = prismFiles().filter(n => !S.info.umb.no_jani.includes(prismInfo(n).formalism));
 	if (!models.length) return "";
 	const props = propsFiles();
 	const stem = models[0].replace(PRISM_MODEL, "");
@@ -527,8 +556,6 @@ function convertForm() {
 			<div class="field"><label for="cv-model">PRISM model</label>${sel("cv-model", models)}</div>
 			<div class="field"><label for="cv-props">Property file</label>${sel("cv-props", props, props.length ? "" : "none")}
 				${props.length ? "" : `<div class="help bad">No property file yet: without one, the JANI file has no properties. Add the PRISM property file (e.g. <code>model.props</code>) first.</div>`}</div>
-			<div class="field"><label for="cv-consts">Constants</label><input id="cv-consts" placeholder="e.g. N=3,K=2">
-				<div class="help">Only for values to hard-code in the JANI file (file parameters); leave the others open.</div></div>
 			<div class="field"><label for="cv-out">JANI file</label><input id="cv-out" value="${esc(out)}" data-pattern="^[A-Za-z0-9][A-Za-z0-9_.+-]*\\.jani$">
 				<div class="help">Named after the model id; with hard-coded values <code>&lt;id&gt;.&lt;value&gt;-&lt;value&gt;….jani</code>.</div></div>
 		</div>
@@ -539,7 +566,7 @@ function convertForm() {
 /* Run storm-conv, then fill in from the files and record the originals and the conversion of the new JANI file. */
 async function convert(body) {
 	const again = !!body;
-	body = body || { model: $("#cv-model").value, props: $("#cv-props").value, constants: $("#cv-consts").value.trim(), output: $("#cv-out").value.trim() };
+	body = body || { model: $("#cv-model").value, props: $("#cv-props").value, constants: "", output: $("#cv-out").value.trim() };
 	if (!body.output) { S.note = `<span class="bad">Give the name of the JANI file to write, e.g. ${esc((S.model.id || "model") + ".jani")}.</span>`; return render(); }
 	if (!again && S.files.some(f => f.name === body.output) && !confirm(`${body.output} exists. Replace it with the new conversion? Changes made to it by hand are lost.`)) return;
 	S.converting = true;
@@ -560,18 +587,8 @@ async function convert(body) {
 	if (f) {
 		f.original = { language: "PRISM", files: d.conversion.inputs.slice() };
 		f.conversion = d.conversion;
-		let hard = [];
-		if (body.constants) {  // the constants given are hard-coded in the new file: file parameters, with its values
-			const vals = Object.fromEntries(body.constants.split(",").map(kv => kv.split("=")).map(([k, v]) => [k.trim(), parseValue(v)]));
-			for (const k of Object.keys(vals)) {
-				const p = S.model.parameters.find(q => q.name === k);
-				if (!p) { S.model.parameters.splice(S.model.parameters.filter(q => q.kind === "file").length, 0, { name: k, kind: "file", type: "", description: "" }); hard.push(k); }  // file parameters first, as in <id>.<file values>-<open values>
-				else if (!janiConst(k) && p.kind !== "file") { p.kind = "file"; hard.push(k); }
-			}
-			f["file-parameter-values"] = vals;
-		}
+		if (body.constants) f["file-parameter-values"] = parseConstants(body.constants);  // converted again with the same values
 		save();
-		if (hard.length) S.note += ` ${esc(hard.join(", "))} ${hard.length > 1 ? "are" : "is"} hard-coded in ${esc(body.output)}: now a file parameter (step 3), with ${esc(body.constants)} as the file's value.`;
 	}
 	S.note = `Converted ${esc(body.model)}${body.props ? ` with ${esc(body.props)}` : ""} to ${esc(body.output)}${d.compat ? " in PRISM compatibility mode (<code>-pc</code>), which Storm-conv needs for this model (e.g. a CTMC with probabilistic commands, as PRISM allows)" : ""}, and filled in from the files. ${S.note}`;
 	render();
@@ -583,32 +600,48 @@ function reconvert(f) {
 	return convert({ model: c.inputs.find(n => PRISM_MODEL.test(n)), props: propsFiles()[0], constants: m ? m[1] : "", output: f.file });
 }
 
-/* The "Make UMB files" form: Storm exports an instance of a JANI file as an exact UMB file (only in the helper's image). */
-const UMB_TYPES = ["dtmc", "ctmc", "mdp"];
-const umbSources = () => S.model.files.filter(f => janiOf(f.file) && !janiOf(f.file).problems.length && f.format === "jani");
-const withoutUmb = () => S.model.instances.filter(inst => umbSources().some(f => (inst.files || []).includes(f.file))
+/* The "Make UMB files" form: Storm exports an instance as an exact UMB file (only in the helper's image), from a JANI file
+ * or, for the model types that JANI lacks, from the PRISM file. A source: its file, open constants, fixed values, originals. */
+function umbSources() {
+	const jani = S.info.umb.jani.includes(S.model.formalism) ? S.model.files.filter(f => f.format === "jani" && janiOf(f.file) && !janiOf(f.file).problems.length) : [];
+	return jani.map(f => ({ file: f.file, constants: janiOf(f.file).constants, fixed: f["file-parameter-values"] || {}, originals: (f.original || {}).files || [] }))
+		.concat(umbPrism().filter(n => prismInfo(n).formalism === S.model.formalism).map(n => ({ file: n, prism: true, constants: prismInfo(n).constants, fixed: {}, originals: [] })));
+}
+/* The source an instance's UMB file is made from: its JANI file, or the PRISM file. */
+const umbSourceOf = inst => umbSources().find(s => s.prism || (inst.files || []).includes(s.file));
+const withoutUmb = () => S.model.instances.filter(inst => umbSourceOf(inst)
 	&& !(inst.files || []).some(n => (S.model.files.find(f => f.file === n) || {}).format === "umb"));
 
+/* Why the helper makes no UMB files of this model type. */
+function noUmb() {
+	const t = S.model.formalism;
+	const why = t === "pta" ? "For a PTA, the characteristics step makes a UMB file of its digital-clocks translation, if the Modest Toolset is there."
+		: ["pdtmc", "pmdp"].includes(t) ? "Storm cannot export parametric models: UMB files with rational functions are not supported."
+		: `Storm has no UMB export for ${esc(t || "this model type")}${S.info.umb.prism.includes(t) ? " from JANI, which lacks this model type: add the PRISM file" : ""}.`;
+	return `${why} The helper makes them of: ${[...S.info.umb.jani, ...S.info.umb.prism].join(", ")}. You can add UMB files made with another tool.`;
+}
+
 function umbForm() {
-	const sources = umbSources();
-	if (!sources.length || !S.info.storm) return "";
+	if (!S.info.storm || !S.model.files.some(f => janiOf(f.file)) && !umbPrism().length) return "";
 	const legend = `<legend>Make UMB files</legend>`;
-	if (!UMB_TYPES.includes(S.model.formalism)) return `<fieldset class="filecard">${legend}<p class="help">The helper makes UMB files of DTMCs, CTMCs and MDPs${S.model.formalism === "pta" ? "; for a PTA, the characteristics step makes its digital-clocks translation" : ""}.</p></fieldset>`;
-	const src = S.model.files.find(f => f.file === S.umbJani) || sources[0];
-	const props = propsFiles(), own = props.filter(n => ((src.original || {}).files || []).includes(n));
-	const opens = (janiOf(src.file) || {}).constants || [];
+	const sources = umbSources();
+	if (!sources.length) return S.model.formalism && !S.info.umb.jani.includes(S.model.formalism) ? `<fieldset class="filecard">${legend}<p class="help">${noUmb()}</p></fieldset>` : "";
+	const src = sources.find(s => s.file === S.umbSource) || sources[0];
+	const kind = src.prism ? "PRISM" : "JANI";
+	const props = propsFiles(), own = props.filter(n => src.originals.includes(n));
+	const opens = src.constants;
 	const sel = (id, list, chosen, empty) => `<select id="${id}">${empty ? `<option value="">${empty}</option>` : ""}${list.map(n => `<option value="${esc(n)}"${n === chosen ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
 	const todo = withoutUmb();
 	const busy = S.makingUmb ? " disabled" : "";
 	return `<fieldset class="filecard">${legend}
-		<p class="help">A UMB file is an explicit state space: one instance, with all values fixed. This runs Storm (<code>storm --jani … --exact --buildfull --exportbuild ….umb</code>) in the model folder, reads the file back to check that it has the same numbers of states and transitions,
-			and records how it was made. With a PRISM property file, the properties whose exact values on the UMB file equal those of the JANI file are listed for it (UMB files keep labels and reward structures, not variables).</p>
+		<p class="help">A UMB file is an explicit state space: one instance, with all values fixed. This runs Storm (<code>storm --${src.prism ? "prism" : "jani"} … --exact --buildfull --exportbuild ….umb</code>) in the model folder, reads the file back to check that it has the same numbers of states and transitions,
+			and records how it was made. With a PRISM property file, ${src.prism ? "the properties that only use the file's labels and reward structures are listed for it (UMB files do not keep variables)" : "the properties whose exact values on the UMB file equal those of the JANI file are listed for it (UMB files keep labels and reward structures, not variables)"}.</p>
 		<div class="grid2">
-			<div class="field"><label for="umb-jani">JANI file</label>${sel("umb-jani", sources.map(f => f.file), src.file)}</div>
+			<div class="field"><label for="umb-source">${kind} file</label>${sel("umb-source", sources.map(s => s.file), src.file)}</div>
 			<div class="field"><label for="umb-props">Property file</label>${sel("umb-props", props, own[0] || props[0] || "", "none")}
 				<div class="help">Its properties are checked on the UMB file: only those over labels and rewards can be, not those over variables.</div></div>
 			${opens.length ? `<div class="field"><label for="umb-consts">Values</label><input id="umb-consts" placeholder="${esc(opens.map(c => `${c.name}=…`).join(","))}">
-				<div class="help">A value for each open constant of the JANI file: ${opens.map(c => `<code>${esc(c.name)}</code>`).join(", ")}.</div></div>` : ""}
+				<div class="help">A value for each open constant of the ${kind} file: ${opens.map(c => `<code>${esc(c.name)}</code>`).join(", ")}.</div></div>` : ""}
 			<div class="field"><label for="umb-out">UMB file</label><input id="umb-out" placeholder="${esc(opens.length ? `${S.model.id}.<value>….umb` : umbName(src, {}))}" data-pattern="^[A-Za-z0-9][A-Za-z0-9_.+-]*\\.umb$">
 				<div class="help">Leave empty for the instance id: <code>&lt;id&gt;.&lt;value&gt;-&lt;value&gt;….umb</code>.</div></div>
 		</div>
@@ -622,19 +655,25 @@ const constantString = vals => Object.entries(vals).map(([k, v]) => `${k}=${v}`)
 
 /* The UMB file of the instance with these values of the JANI file's open constants: named after its instance id. */
 function umbName(src, open) {
-	return autoInstanceId({ parameters: Object.assign({}, src["file-parameter-values"] || {}, open) }) + ".umb";
+	return autoInstanceId({ parameters: Object.assign({}, src.fixed, open) }) + ".umb";
 }
 
-/* Export one UMB file, then list it: derived from the JANI file, with all parameter values, how it was made, the
- * properties checked on it, and in the instances it fits. */
+/* Export one UMB file, then list it: derived from the JANI file (or with the PRISM files as its originals), with all
+ * parameter values, how it was made, the properties checked on it, and in the instances it fits. */
 async function makeUmb(src, open, output, props) {
-	const d = await api("POST", `/api/umb${mq()}`, { jani: src.file, constants: constantString(open), output, props });
+	const d = await api("POST", `/api/umb${mq()}`, { source: src.file, constants: constantString(open), output, props });
 	S.files = d.files;
 	await analyse(false, true);
 	const f = S.model.files.find(g => g.file === output);
 	if (!f) return;
-	const vals = Object.assign({}, src["file-parameter-values"] || {}, open);
-	f["derived-from"] = src.file;
+	const vals = Object.assign({}, src.fixed, open);
+	if (src.prism) {
+		delete f["derived-from"];
+		f.original = { language: S.model.formalism === "tsg" ? "PRISM-games" : "PRISM", files: [src.file].concat(d["property-file"] || []) };
+		const described = Object.assign({}, ...S.analysis.others.map(o => o.descriptions || {}));
+		d.newProperties = d.properties.filter(n => !S.model.properties.some(p => p.name === n));
+		for (const name of d.newProperties) S.model.properties.push({ name, type: "", description: described[name] || "" });
+	} else f["derived-from"] = src.file;
 	if (Object.keys(vals).length) f["file-parameter-values"] = vals; else delete f["file-parameter-values"];
 	f.conversion = d.conversion;
 	f.properties = d.properties;
@@ -654,21 +693,21 @@ async function makeUmb(src, open, output, props) {
 }
 
 async function makeUmbs(all) {
-	const form = { jani: $("#umb-jani").value, consts: ($("#umb-consts") || {}).value, out: $("#umb-out").value.trim(), props: $("#umb-props").value };
+	const form = { source: $("#umb-source").value, consts: ($("#umb-consts") || {}).value, out: $("#umb-out").value.trim(), props: $("#umb-props").value };
 	S.makingUmb = true;
 	render();
 	const made = [];
 	try {
 		await flushSave();
 		const jobs = all ? withoutUmb().map(inst => {
-			const src = umbSources().find(f => (inst.files || []).includes(f.file));
-			const fixed = src["file-parameter-values"] || {};
-			const open = Object.fromEntries(valued().filter(p => !(p.name in fixed)).map(p => [p.name, inst.parameters[p.name]]));
+			const chosen = umbSources().find(s => s.file === form.source);
+			const src = chosen.prism ? chosen : umbSourceOf(inst);
+			const open = Object.fromEntries(src.constants.map(c => [c.name, inst.parameters[c.name]]));
 			return [src, open, autoInstanceId(inst) + ".umb"];
 		}) : (() => {
-			const src = S.model.files.find(f => f.file === form.jani);
+			const src = umbSources().find(s => s.file === form.source);
 			const open = parseConstants(form.consts);
-			const missing = ((janiOf(src.file) || {}).constants || []).map(c => c.name).filter(n => open[n] === undefined || open[n] === "");
+			const missing = src.constants.map(c => c.name).filter(n => open[n] === undefined || open[n] === "");
 			const out = form.out || umbName(src, open);
 			if (missing.length) throw new Error(`Give a value for ${missing.join(" and ")} under Values, e.g. ${missing.map(n => `${n}=2`).join(",")}: a UMB file is one instance, with all values fixed.`);
 			if (S.files.some(f => f.name === out) && !confirm(`${out} exists. Replace it with a new export?`)) return [];  // not replaced: nothing to do
@@ -679,7 +718,7 @@ async function makeUmbs(all) {
 			S.note = `Making ${esc(output)}…`;
 			render();
 			const d = await makeUmb(src, open, output, props);
-			made.push(`${esc(output)} (${d.states} states, ${d.transitions} transitions${d.newInstance ? `; new instance ${esc(d.newInstance)} in step 3` : ""})${d["props-note"] ? `. Properties: ${esc(d["props-note"])}` : ""}`);
+			made.push(`${esc(output)} (${d.states} states, ${d.transitions} transitions${d.newInstance ? `; new instance ${esc(d.newInstance)} in step 3` : ""}${(d.newProperties || []).length ? `; new propert${d.newProperties.length === 1 ? "y" : "ies"} ${esc(d.newProperties.join(", "))}: give the type in step 4` : ""})${d["props-note"] ? `. Properties: ${esc(d["props-note"])}` : ""}`);
 		}
 		S.note = jobs.length ? `Made ${made.join("; ")}.` : "Not replaced: nothing was made.";
 	} catch (e) {
@@ -728,6 +767,21 @@ function aiPart(part, label) {
 		${models ? field(`ai-assistance.${part}`, AI_MODELS_FIELD) : ""}`;
 }
 
+/* Citations [n] without a reference, and references that the description does not cite. */
+function citationsHtml() {
+	const m = S.model, refs = m.references || [], problems = [];
+	const cited = text => [...new Set([...(text || "").matchAll(/\[(\d+)\]/g)].map(x => Number(x[1])))].sort((a, b) => a - b);
+	const filled = refs.map(r => !!r.trim());
+	for (const [where, text] of [["description", m.description], ["notes", m.notes]]) for (const n of cited(text)) {
+		if (n === 0 ? !(m.source || "").trim() : !filled[n - 1])
+			problems.push(`The ${where} cite${where === "notes" ? "" : "s"} [${n}], but ${n === 0 ? "<em>First presented in</em> is empty" : refs.length >= n ? `reference [${n}] is empty` : `there is no reference [${n}]`}.`);
+	}
+	const used = cited(m.description);
+	refs.forEach((r, i) => { if (filled[i] && !used.includes(i + 1)) problems.push(`Reference [${i + 1}] is not cited in the description.`); });
+	return problems.length ? `<div class="note warn">${problems.length === 1 ? problems[0] : `<ul>${problems.map(x => `<li>${x}</li>`).join("")}</ul>`}</div>`
+		: refs.some(r => r.trim()) ? `<p class="help">Every citation has its reference, and every reference is cited in the description.</p>` : "";
+}
+
 VIEWS.model = () => {
 	const p = topProp;
 	return `<h1>Model</h1>
@@ -739,27 +793,29 @@ VIEWS.model = () => {
 			${field("name", { label: "Name", required: true, help: "Title case, e.g. Bounded Retransmission Protocol." })}
 			${(() => {
 				const allowed = allowedFormalisms();
-				if (allowed.length === 1) return shown("Model type *", `<code>${esc(S.model.formalism)}</code>`, "From the JANI files.");
+				if (allowed.length === 1) return shown("Model type *", `<code>${esc(S.model.formalism)}</code>`, "From the model files.");
 				if (allowed.length > 1) return field("formalism", { label: "Model type", required: true, type: "select", options: allowed, help: `The JANI files allow these: ${allowed.join(" or ")}. `
 					+ (allowed.some(x => /^p(dtmc|mdp)$/.test(x)) ? "Choose the parametric type (pdtmc, pmdp) only if some parameters stay symbolic in the results, as with Storm-pars or PROPhESY (rational functions); otherwise the plain type." : "Choose the one that describes the model.") });
 				return field("formalism", { label: "Model type", required: true, type: "select", options: defs().formalism.enum, help: defs().formalism.description });
 			})()}
-			${field("license", { label: "Licence", required: true, help: p("license").description + " The benchmark set is distributed under CC-BY 4.0." })}
-			${field("version", { label: "Version", type: "int", help: "1 for a new model." })}
+			${shown("Licence", licenceLink, "The same for every model in the benchmark set.")}
+			${shown("Version", "1", "A new model has version 1.")}
 			${field("date", { label: "Date", pattern: defs().date.pattern, help: "YYYY-MM-DD" })}
 		</div>
+		${licenceNote()}
 		<h2>People</h2>
 		${S.model.authors.map((a, i) => `<div class="row">${field(`authors.${i}.name`, { label: `Author ${i + 1}`, required: i === 0 })}${field(`authors.${i}.email`, { label: "Email" })}
 			${S.model.authors.length > 1 ? `<button type="button" class="linkbutton" data-remove="authors.${i}">Remove</button>` : ""}</div>`).join("")}
 		<p><button type="button" class="secondary" data-add="authors">Add an author</button></p>
-		<div class="row">${field("submitter.name", { label: "Submitter", required: true, help: "You. Contributions are committed in this name." })}${field("submitter.email", { label: "Email", help: "Use the email address of your GitHub account." })}</div>
 		${aiPart("authoring", "AI helped to write the model")}
+		<div class="row">${field("submitter.name", { label: "Submitter", required: true, help: "You. Contributions are committed in this name." })}${field("submitter.email", { label: "Email", help: "Use the email address of your GitHub account." })}</div>
 		${aiPart("submission", "AI helped to prepare this submission")}
 		<h2>Description</h2>
 		${field("source", { label: "First presented in", help: p("source").description + " Cited as [0]." })}
 		${field("description", { label: "Description", required: true, type: "textarea", rows: 6, help: "Explain the system, and every parameter. Cite reference n as [n] (the source as [0]), and write parameter names as `N´ (a backtick, the name, an acute accent), e.g. \"The protocol of [0] for `N´ chunks\"." })}
 		${S.model.references.map((r, i) => `<div class="row">${field(`references.${i}`, { label: `Reference [${i + 1}]` })}<button type="button" class="linkbutton" data-remove="references.${i}">Remove</button></div>`).join("")}
 		<p><button type="button" class="secondary" data-add="references">Add a reference</button></p>
+		<div id="citations">${citationsHtml()}</div>
 		${field("notes", { label: "Notes", type: "textarea", rows: 3, help: "Optional remarks, e.g. what makes the model interesting or hard for tools (choose the matching challenges below)." })}
 		<h2>Groups</h2>
 		${groupsHtml()}
@@ -806,6 +862,55 @@ function groupsHtml() {
 		${kinds}${table}`;
 }
 
+/* The value of a parameter that the files of an instance fix, with the file (and another one that disagrees), or null. */
+function inherited(inst, name) {
+	const value = f => (f["file-parameter-values"] || {})[name];
+	const files = S.model.files.filter(f => (inst.files || []).includes(f.file) && value(f) !== undefined);
+	return files.length ? { value: value(files[0]), file: files[0].file, clash: (files.find(f => value(f) !== value(files[0])) || {}).file } : null;
+}
+
+/* Read the values of file parameters that a JANI file states itself, as a constant with a value; those given are kept. */
+function valuesFromConstants() {
+	const done = [];
+	for (const f of S.model.files) for (const c of (janiOf(f.file) || {}).fixed || []) {
+		const have = f["file-parameter-values"] || {};
+		if (have[c.name] !== undefined || typeof c.value === "object" || !S.model.parameters.some(p => p.name === c.name && p.kind === "file")) continue;
+		f["file-parameter-values"] = Object.assign({}, have, { [c.name]: c.value });
+		done.push(`${c.name}=${c.value} of ${f.file}`);
+	}
+	if (done.length) inheritValues();
+	return done;
+}
+
+/* Give each instance the parameter values of its files; its id follows. */
+function inheritValues() {
+	for (const inst of S.model.instances) {
+		inst.parameters = inst.parameters || {};
+		for (const p of valued()) { const h = inherited(inst, p.name); if (h) inst.parameters[p.name] = h.value; }
+		inst.id = autoInstanceId(inst);
+	}
+}
+
+/* The rows of the instances table: values the instance's files fix are shown, the others entered. */
+function instanceRows() {
+	const localFiles = S.model.files.filter(f => f.file);
+	const fromFiles = p => p.kind === "file" && localFiles.some(f => (f["file-parameter-values"] || {})[p.name] !== undefined);
+	const cell = (inst, i, p) => {
+		const v = inst.parameters[p.name], h = inherited(inst, p.name);
+		if (h) {
+			const why = h.clash ? `${h.file} and ${h.clash} have different values.` : valueProblem(p, h.value);
+			return `<td><span class="derived mono${why ? " bad" : ""}" title="${esc(why || `From ${h.file}`)}">${esc(h.value)}</span></td>`;
+		}
+		if (fromFiles(p) && v === undefined) return `<td class="muted" title="Hard-coded in the files: tick the file of this instance">choose a file</td>`;
+		const why = valueProblem(p, v);
+		return `<td><input data-path="instances.${i}.parameters.${esc(p.name)}" data-kind="value" value="${esc(v ?? "")}" size="6"${why ? ` class="invalid" title="${esc(why)}"` : ""}></td>`;
+	};
+	return S.model.instances.map((inst, i) => `<tr><td class="mono nowrap" id="inst-id-${i}">${esc(autoInstanceId(inst))}</td>
+		${valued().map(p => cell(inst, i, p)).join("")}
+		<td>${localFiles.filter(f => fitsInstance(f, inst) || (inst.files || []).includes(f.file)).map(f => `<label class="check"><input type="checkbox" data-inst-file="${i}" value="${esc(f.file)}"${(inst.files || []).includes(f.file) ? " checked" : ""}> ${esc(f.file)}</label>`).join(" ")}</td>
+		<td><button type="button" class="linkbutton" data-remove="instances.${i}">Remove</button></td></tr>`).join("");
+}
+
 /* The kinds a parameter that is an open constant of a JANI file can have: open, or in a parametric model also symbolic. */
 const janiKinds = () => ["pdtmc", "pmdp"].includes(S.model.formalism) ? ["open", "symbolic"] : ["open"];
 
@@ -824,10 +929,6 @@ VIEWS.instances = () => {
 		<td>${janiConst(p.name) ? "" : `<button type="button" class="linkbutton" data-remove="parameters.${i}">Remove</button>`}</td></tr>`;
 	const vparams = valued();
 	const localFiles = S.model.files.filter(f => f.file);
-	const irow = (inst, i) => `<tr><td class="mono nowrap" id="inst-id-${i}">${esc(autoInstanceId(inst))}</td>
-		${vparams.map(p => { const v = inst.parameters[p.name], why = valueProblem(p, v); return `<td><input data-path="instances.${i}.parameters.${esc(p.name)}" data-kind="value" value="${esc(v ?? "")}" size="6"${why ? ` class="invalid" title="${esc(why)}"` : ""}></td>`; }).join("")}
-		<td>${localFiles.filter(f => fitsInstance(f, inst) || (inst.files || []).includes(f.file)).map(f => `<label class="check"><input type="checkbox" data-inst-file="${i}" value="${esc(f.file)}"${(inst.files || []).includes(f.file) ? " checked" : ""}> ${esc(f.file)}</label>`).join(" ")}</td>
-		<td><button type="button" class="linkbutton" data-remove="instances.${i}">Remove</button></td></tr>`;
 	const fixing = localFiles.filter(f => fixedBy(f).length);
 	const nameVals = f => { const stem = f.file.replace(/(\.dc)?\.[^.]+$/, ""); return S.model.id && stem.startsWith(S.model.id + ".") ? stem.slice(S.model.id.length + 1).split("-").filter(Boolean) : []; };
 	const short = localFiles.filter(f => nameVals(f).length > fixedBy(f).length);
@@ -840,7 +941,7 @@ VIEWS.instances = () => {
 	const hint2 = hardcoded.length ? `<p class="note warn">${hardcoded.map(([f, cs]) => `<code>${esc(f.file)}</code> hard-codes ${cs.map(c => `<code>${esc(c.name)}=${esc(c.value)}</code>`).join(", ")}`).join("<br>")}.
 		Such a parameter is a <em>file</em> parameter: choose that kind above, and name the file after the values, e.g. <code>${esc(S.model.id)}.&lt;value&gt;.jani</code> (step 1). Or convert again without these constants, to keep them open.</p>` : "";
 	const fpTable = fixing.length ? `<h2>Parameter values of the files</h2>
-		<p class="help">A file parameter is hard-coded in each file, and a UMB file fixes all parameters: give the values of each file. <em>Fill in from the files</em> reads them from file names <code>&lt;id&gt;.&lt;value&gt;-&lt;value&gt;….&lt;ext&gt;</code>.</p>
+		<p class="help">A file parameter is hard-coded in each file, and a UMB file fixes all parameters: give the values of each file, once: the instances take them from their files. <em>Fill in from the files</em> reads them from the constants of a JANI file and from file names <code>&lt;id&gt;.&lt;value&gt;-&lt;value&gt;….&lt;ext&gt;</code>.</p>
 		<table class="submit-table"><thead><tr><th>File</th>${vparams.map(p => `<th>${esc(p.name)}</th>`).join("")}</tr></thead><tbody>
 		${S.model.files.map((f, i) => f.file && fixedBy(f).length ? `<tr><td class="mono">${esc(f.file)}</td>${vparams.map(p => fixedBy(f).includes(p)
 			? `<td><input data-path="files.${i}.file-parameter-values.${esc(p.name)}" data-kind="value" value="${esc((f["file-parameter-values"] || {})[p.name] ?? "")}" size="6"></td>`
@@ -857,8 +958,8 @@ VIEWS.instances = () => {
 		${hint}${hint2}
 		${fpTable}
 		<h2>Instances</h2>
-		<p class="help">One instance per full parameter valuation. Provide a few representative ones, from small to hard. The id follows from the values: ${esc(defs().instance.properties.id.description)} Only files whose values fit the instance are offered.</p>
-		<table class="submit-table"><thead><tr><th>Id</th>${vparams.map(p => `<th>${esc(p.name)}</th>`).join("")}<th>Files</th><th></th></tr></thead><tbody>${S.model.instances.map(irow).join("")}</tbody></table>
+		<p class="help">One instance per full parameter valuation. Provide a few representative ones, from small to hard. The id follows from the values: ${esc(defs().instance.properties.id.description)} Values that a file fixes come from the files ticked for the instance; only files that fit it are offered (untick its file to choose another).</p>
+		<table class="submit-table"><thead><tr><th>Id</th>${vparams.map(p => `<th>${esc(p.name)}</th>`).join("")}<th>Files</th><th></th></tr></thead><tbody id="instance-rows">${instanceRows()}</tbody></table>
 		<p><button type="button" class="secondary" data-add="instances">Add an instance</button>
 			<button type="button" class="secondary" data-action="instances-from-files">Fill in from the files</button></p>
 		<p class="help"><em>Fill in from the files</em> reads the values of the files from their names, adds an instance for each file that fixes all parameters, and links the files that fit each instance.</p>`;
@@ -1042,13 +1143,13 @@ function jobForm(kind, timeout, memory, extra = "") {
 	const none = !S.model.instances.length;
 	const elapsed = s => s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} s`;
 	return `<div class="row job-form">
-		<div class="field"><label for="t-${kind}">Time limit per run (s)</label><input id="t-${kind}" value="${timeout}" inputmode="numeric" size="6"></div>
+		<div class="field"><label for="t-${kind}">Time limit per run (s)</label><input id="t-${kind}" value="${esc(S.jobOptions.timeout[kind] ?? timeout)}" data-job-timeout="${kind}" inputmode="numeric" size="6"></div>
 		<input type="hidden" id="m-${kind}" value="${memory}">
 		${extra}
 		<button type="button" class="primary" data-job="${kind}"${running || none ? " disabled" : ""}>${mine ? "Running…" : "Start"}</button>
 		${running ? `<button type="button" class="secondary" data-action="cancel-job">Stop</button>` : ""}</div>
 		${none ? `<p class="help">Add an instance first (<a href="#instances" data-step="instances">step 3</a>).</p>`
-			: running ? `<p class="help" id="job-status">${mine ? "Running" : `Another computation is running (${esc(j.kind)} of ${esc(j.model)})`} for ${elapsed(j.elapsed || 0)}. Stop it to start another one; what it has finished is then not kept.</p>`
+			: running ? `<p class="help" id="job-status">${mine ? "Running" : `Another computation is running (${esc(j.kind)} of ${esc(j.model)})`} for ${elapsed(j.elapsed || 0)}. ${j.kind === "bounds" ? "Stop it to start another one." : "Each result is added to model.json as soon as it is computed, and stays there if you stop."}</p>`
 			: `<p class="help">A run that exceeds the time limit is skipped. Start small: once the small instances work, raise the limit for the larger ones, or leave those to the maintainers. Memory: the runs share the helper's container, whose limit you set when starting it (<code>docker run --memory 8g …</code>; without it, your computer's memory).</p>`}`;
 }
 
@@ -1059,10 +1160,12 @@ function jobLog(kind) {
 	const missing = !j.running && j.returncode === 0 && kind !== "bounds" && !idle ? notComputed(kind) : [];
 	// runs over the limits, e.g. "[1/1] bt3.1: timeout after 120 s"
 	const skipped = [...(j.log || "").matchAll(/^\[\d+\/\d+\] (.*?(?:timeout|out of memory|memory limit|killed).*)$/gim)].map(m => m[1].trim());
-	const done = !j.running ? j.cancelled ? `<p class="note">Stopped. Nothing of this run was added to model.json.</p>` : (j.returncode === 0 ? idle ? `<p class="note">Nothing to compute: every property of every instance already has a reference result. To compute one again (e.g. as Silver instead of Gold), remove its result in the table below first.</p>`
-		: j.merged && !j.merged.characteristics && !j.merged["reference-results"] && !j.merged.files && kind !== "bounds" ? `<p class="bad">Finished, but nothing was computed: see the log below for why (e.g. a timeout, a property Storm cannot check, or wrong values of the instance).</p>${missing.length ? `<p class="note warn">Without ${kind === "characteristics" ? "computed characteristics" : "a reference result"}: ${esc(missing.slice(0, 12).join(", "))}${missing.length > 12 ? ` and ${missing.length - 12} more` : ""}.</p>` : ""}`
-		: `<p class="good">Done.${j.merged ? ` Added to model.json: characteristics of ${j.merged.characteristics} instance(s), reference results of ${j.merged["reference-results"]} instance(s)${j.merged.files ? `, ${j.merged.files} file(s) (step 1)` : ""}.` : ""}</p>${missing.length ? `<p class="note warn">Still without ${kind === "characteristics" ? "computed characteristics" : "a reference result"}: ${esc(missing.slice(0, 12).join(", "))}${missing.length > 12 ? ` and ${missing.length - 12} more` : ""}. The log below says why (e.g. a timeout, or a property Storm cannot check); ${kind === "characteristics" ? "enter what you know by hand below" : "add values by hand below"}, or leave ${missing.length > 1 ? "them" : "it"} to the maintainers.</p>` : ""}${skipped.length ? `<p class="note warn">Skipped: ${esc(skipped.join("; "))}. Raise the time or memory limit and start again, or leave ${skipped.length > 1 ? "them" : "it"} to the maintainers.</p>` : ""}`
-		: `<p class="bad">The script ended with exit code ${j.returncode}.</p>`) : "";
+	const n = j.merged || {}, some = n.characteristics || n["reference-results"] || n.files;
+	const addedText = [n.characteristics ? `characteristics of ${n.characteristics} instance(s)` : "", n["reference-results"] ? `reference results of ${n["reference-results"]} instance(s)` : "", n.files ? `${n.files} file(s) (step 1)` : ""].filter(Boolean).join(", ");
+	const done = !j.running ? j.cancelled ? `<p class="note">Stopped.${kind === "bounds" ? "" : some ? ` Added to model.json before that: ${addedText}.` : " Nothing was computed yet."}</p>` : (j.returncode === 0 ? idle ? `<p class="note">Nothing to compute: every property of every instance already has a reference result. To compute one again (e.g. as Silver instead of Gold), remove its result in the table below first.</p>`
+		: j.merged && !some && kind !== "bounds" ? `<p class="bad">Finished, but nothing was computed: see the log below for why (e.g. a timeout, a property Storm cannot check, or wrong values of the instance).</p>${missing.length ? `<p class="note warn">Without ${kind === "characteristics" ? "computed characteristics" : "a reference result"}: ${esc(missing.slice(0, 12).join(", "))}${missing.length > 12 ? ` and ${missing.length - 12} more` : ""}.</p>` : ""}`
+		: `<p class="good">Done.${some ? ` Added to model.json: ${addedText}.` : ""}</p>${missing.length ? `<p class="note warn">Still without ${kind === "characteristics" ? "computed characteristics" : "a reference result"}: ${esc(missing.slice(0, 12).join(", "))}${missing.length > 12 ? ` and ${missing.length - 12} more` : ""}. The log below says why (e.g. a timeout, or a property Storm cannot check); ${kind === "characteristics" ? "enter what you know by hand below" : "add values by hand below"}, or leave ${missing.length > 1 ? "them" : "it"} to the maintainers.</p>` : ""}${skipped.length ? `<p class="note warn">Skipped: ${esc(skipped.join("; "))}. Raise the time or memory limit and start again, or leave ${skipped.length > 1 ? "them" : "it"} to the maintainers.</p>` : ""}`
+		: `<p class="bad">The script ended with exit code ${j.returncode}.${some ? ` Added to model.json before that: ${addedText}.` : ""}</p>`) : "";
 	return `${done}<pre class="job-log" id="job-log">${esc(j.log)}</pre>`;
 }
 
@@ -1176,7 +1279,7 @@ VIEWS.references = () => {
 	return `<h1>Reference results</h1>
 	<h2>Computed with Storm</h2>
 	<p class="help">Storm computes each property of each instance (<code>compute_references.py</code>): exactly (Gold) by default, or with a sound floating-point method (Silver) for what exact runs cannot do in time. The runs are stored in <code>results/</code> and linked from the results. Your values are proposals: the maintainers may recompute them on their server.</p>
-	${!S.info.storm ? stormMissing() : cannotCompute("references") || (exactUnsupported().length ? `<p class="note warn">Exact (Gold) runs cannot check ${esc(exactUnsupported().join(", "))} (time-bounded properties of ${esc(S.model.formalism.toUpperCase())}s): Storm's exact mode has no transient analysis. Run them with <em>Sound (Silver)</em>, or add values by hand.</p>` : "") + jobForm("references", 120, "8g", `<label class="check"><input type="checkbox" id="sound"> Sound (Silver) instead of exact</label>`) + jobLog("references")}
+	${!S.info.storm ? stormMissing() : cannotCompute("references") || (exactUnsupported().length ? `<p class="note warn">Exact (Gold) runs cannot check ${esc(exactUnsupported().join(", "))} (time-bounded properties of ${esc(S.model.formalism.toUpperCase())}s): Storm's exact mode has no transient analysis. Run them with <em>Sound (Silver)</em>, or add values by hand.</p>` : "") + jobForm("references", 120, "8g", `<label class="check"><input type="checkbox" id="sound"${S.jobOptions.sound ? " checked" : ""}> Sound (Silver) instead of exact</label>`) + jobLog("references")}
 	<h2>Per instance</h2>
 	<p class="help">Add values you obtained otherwise, e.g. with another tool or analytically. Write the value as a number, <code>true</code>/<code>false</code>, <code>∞</code>, an exact rational <code>1/4</code>, or an interval <code>[0.24, 0.26]</code>. Choose the method honestly: the medal follows from it (exact or safely rounded: Gold; sound floating point: Silver; analytical or claimed: Bronze; unsound iteration or simulation: none).</p>
 	${blocks || `<p class="muted">Add instances first (step 3).</p>`}`;
@@ -1219,6 +1322,7 @@ function submitView() {
 	const first = [...(m.outside_sparse ? [`git sparse-checkout add ${modelsPath(coll)}/${id}`] : []), `git switch -c ${branch} master`];
 	const last = done ? [`git add ${done.join(" ")}`, `git commit -m "Add the model ${id}${tests.length ? ` and ${tests.length === 1 ? "its regression test" : `its ${tests.length} regression tests`}` : ""}"`, `git push -u origin ${branch}`] : [];
 	return `<h1>Submit</h1>
+		${licenceNote()}
 		<p>One submission is one model. This model is in your clone in <code>${modelsPath(coll)}/${esc(id)}/</code>; it goes into a pull request of its own.${others ? ` Your other model${others === 1 ? "" : "s"} stay${others === 1 ? "s" : ""} out of it: submit each one from its own Submit step, after this one.` : ""}</p>
 		${tests.length || coll === "regression" ? `<p class="help">The maintainers add the UMB files and the drawing of each regression model (<code>scripts/export_graphs.py</code>); the check's warnings about them are fine.</p>` : ""}
 		${testsBeforeSubmit()}
@@ -1237,7 +1341,6 @@ function submitView() {
 			<li><p>Open the pull request on GitHub from the branch <code>${esc(branch)}</code> of your fork.</p></li>
 		</ol>
 		<p class="help">After a model is submitted, its folder is no longer in the working tree once you switch to another branch, so it leaves the list on the left; it is back when you switch to its branch, e.g. to answer review comments (then add it to the shared files again).</p>
-		<p>Everything in the benchmark set is redistributed under CC-BY 4.0: confirm by email to the maintainers that you have the right to release the model under this licence.</p>
 		<h2>Or email it</h2>
 		<p>Without a pull request, email the .zip to the maintainers, with your full name and the email address of your GitHub account.</p>
 		<p><a class="button" href="/api/export.zip${mq()}" download>Download this model</a></p>`;
@@ -1249,6 +1352,7 @@ function exportView() {
 	const used = S.newGroups.filter(g => S.model.groups.includes(g.id));
 	const named = S.models.filter(m => m.id);
 	return `<h1>Export</h1>
+		${licenceNote()}
 		<p>The export is a .zip with <code>model.json</code> and every file it names, under <code>${modelsPath(collectionOf(S.folder))}/${esc(S.model.id || "…")}/</code>${used.length ? `, and <code>qvbs/groups.json</code> with the new groups the model uses (${used.map(g => `<code>${esc(g.id)}</code>`).join(", ")})` : ""}. Files in the folder that <code>model.json</code> does not name are left out.
 			${S.tests.length && isRegression() ? `The regression tests of this model are in <code>qvbs/regression/new-tests.json</code>, for adding to <code>qvbs/regression/tests.json</code>.` : ""}</p>
 		${testsBeforeSubmit()}
@@ -1264,7 +1368,7 @@ function exportView() {
 		</ul>
 		<p>One submission is one model: ${named.length > 1 ? `submit your other models (${named.filter(m => m.folder !== S.folder).map(m => esc(m.id)).join(", ")}) each on their own, with a .zip of each from its own Export step.` : "submit further models each on their own."}
 			If your clone's <code>groups.json</code> changed since the helper was built, add the new groups to it by hand instead of replacing it.</p>
-		<p>Everything in the benchmark set is redistributed under CC-BY 4.0: confirm in your email to the maintainers that you have the right to release the models under this licence.</p>`;
+`;
 };
 
 /* ------------------------------------------------------------ regression tests (regression/tests.json) */
@@ -1513,6 +1617,12 @@ async function analyse(show = true, quiet = false) {
 			added.push(`property ${p.name}`);
 		}
 	}
+	for (const n of umbPrism()) for (const c of prismInfo(n).constants) {  // no JANI file has them: each UMB file fixes them
+		S.janiTypes[c.name] = c.type;
+		if (m.parameters.some(p => p.name === c.name)) continue;
+		m.parameters.push({ name: c.name, kind: "file", type: c.type === "Boolean" ? "Boolean" : "", description: "" });
+		added.push(`parameter ${c.name}`);
+	}
 	for (const u of a.umb || []) if (!m.files.some(f => f.file === u.file)) {
 		const f = { file: u.file, format: "umb", requires: ["umb"], properties: [] };
 		if (u["derived-from"]) f["derived-from"] = u["derived-from"];
@@ -1564,7 +1674,7 @@ async function flushSave() {
 	if (saveTimer) {
 		clearTimeout(saveTimer);
 		saveTimer = null;
-		await api("PUT", `/api/draft${mq()}`, cleaned(S.model));
+		await putDraft();
 		$("#save-state").textContent = savedIn();
 	}
 }
@@ -1576,6 +1686,7 @@ async function startJob(kind) {
 	const body = { kind, timeout: Number(t), memory: $(`#m-${kind}`).value.trim(), sound: !!($("#sound") || {}).checked };
 	try {
 		S.job = await api("POST", `/api/job${mq()}`, body);
+		S.seenMerges = 0;
 		S.note = "";
 	} catch (e) {
 		const blocked = /^fix the errors of step 5 first: (.*)$/s.exec(e.message);
@@ -1596,9 +1707,42 @@ async function pollJob() {
 	}
 	const status = $("#job-status");
 	if (status && S.job.running) { const s = S.job.elapsed || 0; status.firstChild.textContent = status.firstChild.textContent.replace(/for [^.]*\./, `for ${s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} s`}.`); }
-	if (S.job.running) return setTimeout(pollJob, 1000);
-	if (S.job.merged && S.model && S.job.model === S.model.id) { await reload(); S.check = null; }
+	const mine = S.model && S.job.model === S.model.id, running = S.job.running;
+	const pulled = mine && S.job.merges !== S.seenMerges && await pullResults().catch(() => false);
+	const typing = document.activeElement && document.activeElement.closest("#step input:not([type=checkbox]), #step textarea, #step select");
+	if (running) {
+		if (pulled && !typing && ["characteristics", "references"].includes(S.step)) render();
+		return setTimeout(pollJob, 1000);
+	}
+	if (mine && S.job.merges !== S.seenMerges) return setTimeout(pollJob, 500);  // an edit is being saved: read the results after it
 	render();
+}
+
+/* Take the results the job added to model.json into the form, next to what is being edited there. False if an edit is
+ * still to be saved: then later. */
+async function pullResults() {
+	const folder = S.folder, merges = S.job.merges;
+	await flushSave();
+	const d = await api("GET", `/api/draft${mq()}`);
+	if (folder !== S.folder || saveTimer) return false;
+	const m = S.model, same = { "reference-results": r => r.run && r.property, characteristics: c => c.note === COMPUTED && c.note };
+	const key = { "reference-results": r => r.property, characteristics: c => c.note };
+	for (const f of d.model.files || []) if (f.file && !m.files.some(g => g.file === f.file)) m.files.push(f);
+	for (const inst of d.model.instances || []) {
+		const mineInst = m.instances.find(i => autoInstanceId(i) === inst.id);
+		if (!mineInst) continue;
+		for (const k of Object.keys(same)) for (const x of (inst[k] || []).filter(same[k])) {
+			const list = mineInst[k] = mineInst[k] || [], at = list.findIndex(y => key[k](y) === key[k](x));
+			if (at < 0) list.push(x); else list[at] = x;
+		}
+		for (const n of inst.files || []) if (!(mineInst.files || []).includes(n)) mineInst.files = (mineInst.files || []).concat(n);
+	}
+	if (d.model.runs) m.runs = d.model.runs;
+	S.files = d.files;
+	S.knownFiles = new Set(S.files.map(f => f.name));
+	S.seenMerges = merges;
+	S.check = null;
+	return true;
 }
 
 async function upload(files) {
@@ -1660,7 +1804,7 @@ const sameValues = (a, b) => { const ka = Object.keys(a), kb = Object.keys(b); r
 /* Fill in the values of files from their names, add an instance for every file that fixes all parameters, and link
  * every file to the instances it fits (files that fix nothing, e.g. a JANI file with only open parameters, fit all). */
 function instancesFromFiles() {
-	const m = S.model, all = valued(), done = [];
+	const m = S.model, all = valued(), done = valuesFromConstants().map(x => `the value ${x}`);
 	if (!all.length) return "The model has no parameters: add one instance without values.";
 	for (const f of m.files.filter(f => f.file)) {
 		const want = fixedBy(f), have = f["file-parameter-values"] || {};
@@ -1746,7 +1890,7 @@ async function createModel() {
 		S.models = d.models;
 		await selectModel(d.folder, "files");
 		const kind = S.newKind || "benchmark";
-		S.note = `Created the ${kind === "regression" ? "regression " : ""}model ${esc(name)} in the folder ${esc(d.folder)}${copyFrom ? `, with the people, licence, source, references and groups of ${esc(copyFrom)} (change them in step 2)` : ""}. Add its files.`;
+		S.note = `Created the ${kind === "regression" ? "regression " : ""}model ${esc(name)} in the folder ${esc(d.folder)}${copyFrom ? `, with the people, source, references and groups of ${esc(copyFrom)} (change them in step 2)` : ""}. Add its files.`;
 		render();
 	} catch (e) {
 		const better = slug(name);
@@ -1779,8 +1923,9 @@ const TEMPLATES = {
 	references: () => "",
 	parameters: () => ({ name: "", kind: "file", type: "", description: "" }),
 	properties: () => ({ name: "", type: "", description: "" }),
-	instances: () => {  // with the first JANI file, and the values it hard-codes
-		const f = S.model.files.find(g => g.file && g.format === "jani");
+	instances: () => {  // with the only JANI file, or the first one that hard-codes nothing; else the contributor chooses the file
+		const jani = S.model.files.filter(g => g.file && g.format === "jani");
+		const f = jani.length === 1 ? jani[0] : jani.find(g => !Object.keys(g["file-parameter-values"] || {}).length);
 		return { id: "", parameters: Object.assign({}, (f || {})["file-parameter-values"] || {}), files: f ? [f.file] : [] };
 	},
 };
@@ -1803,6 +1948,8 @@ document.addEventListener("input", e => {
 		return;
 	}
 	if (el.id === "nm-id") return markValidity(el);
+	if (el.dataset.jobTimeout) { S.jobOptions.timeout[el.dataset.jobTimeout] = el.value; return; }
+	if (el.id === "sound") { S.jobOptions.sound = el.checked; return; }
 	if (el.dataset.ngroup) {
 		const [i, key] = el.dataset.ngroup.split(".");
 		const ng = S.newGroups[Number(i)];
@@ -1840,6 +1987,11 @@ document.addEventListener("input", e => {
 		el.classList.toggle("invalid", !!why);
 		el.title = why;
 	}
+	if (/^files\.\d+\.file-parameter-values\./.test(el.dataset.path) && $("#instance-rows")) {
+		inheritValues();
+		$("#instance-rows").innerHTML = instanceRows();
+	}
+	if (/^(description|notes|source|references\.\d+)$/.test(el.dataset.path) && $("#citations")) $("#citations").innerHTML = citationsHtml();
 	if (el.dataset.path === "id") for (const i of S.model.instances) i.id = autoInstanceId(i);
 	save();
 });
@@ -1847,7 +1999,7 @@ document.addEventListener("input", e => {
 document.addEventListener("change", e => {
 	const el = e.target;
 	if (el.id === "upload") return upload([...el.files]);
-	if (el.id === "umb-jani") { S.umbJani = el.value; return render(); }
+	if (el.id === "umb-source") { S.umbSource = el.value; return render(); }
 	if (el.dataset.lang !== undefined) {  // the original language of a file: a language group, none, or another one
 		const i = Number(el.dataset.lang), f = S.model.files[i];
 		if (el.value === "__other") S.otherLanguage.add(i); else S.otherLanguage.delete(i);
@@ -1915,8 +2067,16 @@ document.addEventListener("change", e => {
 		const inst = S.model.instances[Number(el.dataset.instFile)];
 		const set = new Set(inst.files || []);
 		el.checked ? set.add(el.value) : set.delete(el.value);
+		const had = valued().filter(p => p.kind === "file" && inherited(inst, p.name));
 		inst.files = [...set];
+		for (const p of had) if (!inherited(inst, p.name)) delete inst.parameters[p.name];  // unticked: any file can be chosen again
+		inheritValues();
 		save();
+		const again = [el.dataset.instFile, el.value];
+		$("#instance-rows").innerHTML = instanceRows();
+		const box = [...document.querySelectorAll("[data-inst-file]")].find(x => x.dataset.instFile === again[0] && x.value === again[1]);
+		if (box) box.focus();
+		return;
 	}
 	if (/^files\.\d+\.original\.language$/.test(el.dataset.path || "")) { syncLanguage(true); save(); }
 	if (el.dataset.addStat && el.value) {  // a characteristic entered by hand: an empty row to fill in
@@ -1926,8 +2086,9 @@ document.addEventListener("change", e => {
 		if (input) input.focus();
 		return;
 	}
+	if (/^parameters\.\d+\.kind$/.test(el.dataset.path || "") && valuesFromConstants().length) save();
 	if (el.tagName === "SELECT" && el.dataset.path) render();
-	else if (/^parameters\.\d+\.name$/.test(el.dataset.path || "")) render();  // its columns (values of files, instances) appear
+	else if (/^parameters\.\d+\.name$/.test(el.dataset.path || "")) { if (valuesFromConstants().length) save(); render(); }  // its columns (values of files, instances) appear
 });
 
 document.addEventListener("click", async e => {
@@ -2101,7 +2262,7 @@ async function init() {
 	}
 	const fromHash = location.hash.slice(1);
 	if (isStep(fromHash)) S.step = fromHash;
-	S.job = await api("GET", "/api/job");
+	if (!S.job) S.job = await api("GET", "/api/job");
 	render();
 	if (S.job.running) pollJob();
 }

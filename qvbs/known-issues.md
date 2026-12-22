@@ -123,6 +123,16 @@ Since 2026-12-09 the characteristics of a PTA are those of its digital-clocks MD
 
 The `version-history` entry of 2021-02-17 has no version number. The migration set it to 2.
 
+### Descriptions that cite a reference that is not listed (QVBS 1)
+
+Four descriptions cite a number beyond their `references`. The text and the references are the same in QVBS 1, so the mistake is not from the migration. Found on 2026-12-22 with the submission helper's new citation check; not corrected, since the intended papers are for the submitters to confirm.
+
+| Model | Cited | Listed | Probably meant |
+|---|---|---|---|
+| `csma-pta`, `csma_abst-pta` | [3], "the timed automata model given in [3]" | [1], [2] | a paper that is not listed; the source [0] is the IEEE 802.3 standard |
+| `firewire_abst-pta` | [3], "probabilistic I/O automata models presented in [3]" | [1], [2] | perhaps the source [0] |
+| `eajs` | [2], "quantile computation engines in [1] and [2]" | [1] | perhaps [0] and [1] |
+
 ### `repudiation_malicious`: unknown CPU (QVBS 1)
 
 The runs `PRISM.20.deadline.2020-02-29.json` and `PRISM.20.eventually.2020-02-29.json` use the CPU "Intel Core i7-920", which is not in `cpu-data.json`, so their times cannot be compared with other runs.
@@ -243,6 +253,10 @@ Storm with `--exact` (as run by `scripts/compute_references.py --multi-objective
 - Found in the `--multi-objective` server run of 2026-12-04 (`reports/references-failures.json`, variant `exact`).
 - The cause has not been investigated (no smaller reproduction yet); it may be worth reporting to the Storm developers.
 - Status: the two properties keep only their claimed (Bronze) front; they have no exact result.
+
+### storm-conv: model types that JANI does not have
+
+Found on 2026-12-22 with Storm 2.0.0. `storm-conv` converts a PRISM interval MDP without a warning to an ordinary MDP with only the lower bounds of the intervals (`[0.2,0.4]` becomes 1/5), which is another model. POMDPs and stochastic games get the model type `undefined`. The submission helper refuses all three and makes UMB files from the PRISM file instead. The PRISM files in the repository contain no interval models.
 
 ### mcsta: rewards and reward bounds (AI-generated)
 

@@ -130,12 +130,15 @@ class Work:
 		return os.path.join(self.path, name)
 
 
+LICENSE = "CC-BY-4.0"  # of every model in the benchmark set
+
+
 def new_draft():
 	today = datetime.date.today().isoformat()
 	return {"qvbs-schema": "model/2", "id": "", "name": "", "formalism": "", "version": 1, "date": today,
 		"version-history": [{"version": 1, "date": today, "notes": "Initial version."}],
 		"authors": [{"name": "", "email": ""}], "submitter": {"name": "", "email": ""}, "source": "", "description": "",
-		"references": [], "groups": [], "license": "CC-BY-4.0", "parameters": [], "properties": [], "files": [], "instances": []}
+		"references": [], "groups": [], "license": LICENSE, "parameters": [], "properties": [], "files": [], "instances": []}
 
 
 # ---------------------------------------------------------------- regression/tests.json, edited as text
@@ -339,7 +342,7 @@ class Workspace:
 
 	def new_model(self, name, copy_from=None, collection="benchmark"):
 		"""A new model folder <name> with a draft whose id is <name>; with copy_from, the details models of one
-		contribution usually share (people, licence, source, references, groups) are copied from that model. A
+		contribution usually share (people, source, references, groups) are copied from that model. A
 		regression model (collection "regression") is a model for regression tests. In clone mode the folder is
 		qvbs/models/<name> (qvbs/regression/models/<name>); its id goes into that folder's index.json when it is submitted."""
 		if collection not in COLLECTIONS:
@@ -358,7 +361,7 @@ class Workspace:
 		draft["id"] = name
 		if copy_from:
 			src = self.work(copy_from).draft()
-			for k in ("authors", "submitter", "ai-assistance", "license", "source", "references", "groups", "original"):
+			for k in ("authors", "submitter", "ai-assistance", "source", "references", "groups", "original"):
 				if src.get(k):
 					draft[k] = json.loads(json.dumps(src[k]))
 		folder = os.path.join(self.collection_dir(collection), name)
@@ -727,7 +730,8 @@ def draft_shapes(work, model):
 def analyse(work):
 	"""Suggestions from the files of the model folder: per JANI file what analyse_jani() finds (or the error), the UMB
 	files (with the JANI file they were probably exported from: the one whose name is the longest prefix of theirs, or
-	the only one), and original files that share a JANI file's name."""
+	the only one), and the other files: the JANI file whose name an original shares, and the model type and undefined
+	constants of a PRISM file."""
 	files = [f["name"] for f in work.files() if not f["name"].startswith("results/")]
 	out = {"jani": [], "umb": [], "others": []}
 	for name in files:
@@ -753,6 +757,11 @@ def analyse(work):
 				other["descriptions"] = prism_property_comments(work.file_path(name))
 			except OSError:
 				pass
+		if ext.lower() in (".prism", ".pm", ".nm", ".sm"):
+			try:
+				other["prism"] = prism_info(work.file_path(name))
+			except OSError:
+				pass
 		out["others"].append(other)
 	out["files"] = work.files()  # the folder as it is now, also with files copied into it outside the helper
 	return out
@@ -774,6 +783,31 @@ def prism_model_type(path):
 			if words:
 				return words[0]
 	return None
+
+
+# What JANI and UMB call the PRISM model types whose name differs; and the types Storm exports as an exact UMB file
+# (Storm 2.0.0, tried one by one): from a JANI file, or from the PRISM file for those without a JANI model type.
+# Not: PTAs (made through their digital-clocks MDP), CTMDPs (not read) and parametric models ("Export of rational
+# functions to UMB is not supported").
+PRISM_FORMALISMS = {"smg": "tsg"}
+UMB_FROM_JANI = ("dtmc", "ctmc", "mdp", "ma")
+UMB_FROM_PRISM = ("pomdp", "tsg", "imdp")
+FORMALISM_NAMES = {"pomdp": "POMDPs", "tsg": "stochastic games", "imdp": "interval MDPs", "idtmc": "interval DTMCs"}
+PRISM_INTERVAL = re.compile(r"(?:->|\+)\s*\[[^\[\]]*,[^\[\]]*\]\s*:")
+PRISM_CONSTANT = re.compile(r"\bconst\s+(?:(int|double|bool)\s+)?([A-Za-z_]\w*)\s*;")
+
+
+def prism_info(path):
+	"""What a PRISM file says about its model: its model type as in model.json ("formalism"; an MDP with intervals of
+	probabilities is an imdp, which PRISM and Storm call an mdp) and its undefined constants with their JANI types."""
+	with open(path, encoding="utf-8", errors="replace") as f:
+		text = re.sub(r"//[^\n]*", "", f.read())
+	kind = prism_model_type(path)
+	formalism = PRISM_FORMALISMS.get(kind, kind)
+	if formalism in ("mdp", "dtmc") and PRISM_INTERVAL.search(text):
+		formalism = "i" + formalism
+	types = {"double": "real", "bool": "Boolean"}
+	return {"formalism": formalism, "constants": [{"name": n, "type": types.get(t, "integer")} for t, n in PRISM_CONSTANT.findall(text)]}
 
 
 def converter():
@@ -813,6 +847,10 @@ def convert_prism(work, model, props="", constants="", output=""):
 			"type %s. A model in a language that extends PRISM (e.g. sha, with continuous variables and invariants) needs a "
 			"converter for that language: add the JANI file it makes, with this file as its original." % (
 				model, "the model type %s" % kind if kind else "nothing", ", ".join(STORM_PRISM_TYPES[:-1]) + " and " + STORM_PRISM_TYPES[-1]))
+	formalism = prism_info(work.file_path(model))["formalism"]
+	if formalism in FORMALISM_NAMES:  # Storm-conv writes them, but as "undefined", or with only the lower bounds of the intervals
+		raise ValueError("JANI has no model type for %s, so %s cannot be converted to JANI%s" % (FORMALISM_NAMES[formalism], model,
+			": make UMB files from the PRISM file instead" if formalism in UMB_FROM_PRISM else ""))
 	exe = converter()
 	if exe is None:
 		raise ValueError("storm-conv is not available here: start the helper with its Docker image (qvbs/submit/Dockerfile)")
@@ -849,27 +887,45 @@ def storm_message(output, returncode):
 	return text.strip().rstrip(".") or errors[-1]
 
 
-def umb_commands(jani, constants, output, props=""):
-	"""Storm's command lines (lists) that export a JANI instance as an exact, xz-compressed UMB file and read it back."""
-	export = ["storm", "--jani", jani] + (["--constants", constants] if constants else []) + [
-		"--exact", "--buildfull", "--exportbuild", output, "--compression", "xz"]
-	read = ["storm", "--explicit-umb", output, "--exact"] + (["--prop", props] if props else [])
+def umb_commands(source, constants, output, props="", formalism=""):
+	"""Storm's command lines (lists) that export an instance of a JANI or PRISM file as an exact, xz-compressed UMB file and
+	read it back. Storm needs the choice labels of a POMDP."""
+	labels = ["--buildchoicelab"] if formalism == "pomdp" else []
+	export = ["storm", "--jani" if source.endswith(".jani") else "--prism", source] + (["--constants", constants] if constants else []) + [
+		"--exact", "--buildfull"] + labels + ["--exportbuild", output, "--compression", "xz"]
+	read = ["storm", "--explicit-umb", output, "--exact"] + labels + (["--prop", props] if props else [])
 	return export, read
 
 
-def make_umb(work, jani, constants="", output="", props=""):
-	"""Export an instance of the JANI file jani (open constants set by constants, e.g. "N=3,K=2") with Storm as the UMB
-	file output in the model folder, and read it back: kept only if it has the same numbers of states and transitions.
+def readable_properties(output):
+	"""The properties in Storm's output that only use labels and reward structures the model has: a tool can check them on
+	the UMB file, also where Storm cannot check any property of the model type (POMDPs, games, interval MDPs)."""
+	known = set(re.findall(r"^\s+\* (\S+) -> \d+ item", output, re.M))
+	for line in re.findall(r"^Reward Models:\s*(.*)$", output, re.M):
+		known.update(x.strip() for x in line.split(","))
+	return sorted(name for name, text in re.findall(r'^Model checking property "([^"]+)": (.*?) \.\.\.\s*$', output, re.M)
+		if set(re.findall(r'"([^"]+)"', text)) <= known)
+
+
+def make_umb(work, source, constants="", output="", props=""):
+	"""Export an instance of the JANI file source (or of a PRISM file, for the model types JANI lacks: UMB_FROM_PRISM), with
+	its open constants set by constants, e.g. "N=3,K=2", with Storm as the UMB file output in the model folder, and read
+	it back: kept only if it has the same numbers of states and transitions.
 	With the PRISM property file props, the properties are checked on the UMB file too (it keeps the labels and reward
-	structures, not the variables): those with the same exact value as the JANI property of that name are listed for
-	the UMB file. Returns the conversion record, those properties and the folder's files."""
+	structures, not the variables): those with the same exact value as on the source are listed for the UMB file, and for
+	the model types that Storm builds but does not check, those that only use its labels and reward structures.
+	Returns the conversion record, those properties and the folder's files."""
 	import compute_references
-	for name in [jani, output] + ([props] if props else []):
+	for name in [source, output] + ([props] if props else []):
 		work.file_path(name)  # ValueError for names that are not plain file names
 	if not output.endswith(".umb"):
 		raise ValueError("the UMB file's name must end with .umb")
-	if not jani.endswith(".jani") or not os.path.isfile(work.file_path(jani)):
-		raise ValueError("there is no JANI file %s in the model folder" % jani)
+	jani = source.endswith(".jani")
+	if not source.endswith((".jani", ".prism", ".pm", ".nm", ".sm")) or not os.path.isfile(work.file_path(source)):
+		raise ValueError("there is no JANI or PRISM file %s in the model folder" % source)
+	formalism = "" if jani else prism_info(work.file_path(source))["formalism"]
+	if not jani and formalism not in UMB_FROM_PRISM:
+		raise ValueError("%s is a %s model: convert it to JANI first, and make the UMB file from the JANI file" % (source, formalism))
 	if props and not os.path.isfile(work.file_path(props)):
 		raise ValueError("there is no file %s in the model folder" % props)
 	constants = (constants or "").replace(" ", "")
@@ -886,50 +942,56 @@ def make_umb(work, jani, constants="", output="", props=""):
 			raise ValueError("Storm did not finish within %d s" % CONVERT_TIMEOUT)
 		return p, compute_references.parse_storm(p.stdout, True)
 
-	export, read = umb_commands(jani, constants, output)
+	export, read = umb_commands(source, constants, output, formalism=formalism)
+	original = "JANI file" if jani else "PRISM file"
 	target = work.file_path(output)
 	p, built = run(export)
 	if p.returncode != 0 or not os.path.isfile(target):
 		raise ValueError("Storm could not export the UMB file: %s" % storm_message(p.stderr or p.stdout, p.returncode))
-	matched, props_note = [], ""
+	matched, unchecked, props_note = [], [], ""
 	if props:
-		p, back = run(umb_commands(jani, constants, output, props)[1])
+		p, back = run(umb_commands(source, constants, output, props, formalism)[1])
 		if p.returncode == 0:
-			_, ref = run(export[:-6] + ["--exact", "--janiproperty"])  # the JANI file's own properties, for comparison
+			# the same properties on the source, for comparison: the JANI file's own, or those of the property file
+			_, ref = run(export[:export.index("--exportbuild")] + (["--janiproperty"] if jani else ["--prop", props]))
 			matched = sorted(q for q, r in back["results"].items() if "value" in r and "value" in ref["results"].get(q, {})
 				and values_agree(r["value"], ref["results"][q]["value"]))
-			differ = sorted(q for q in back["results"] if q not in matched)
+			if not jani:  # nothing to compare: Storm gives no value on either file
+				unchecked = [q for q in readable_properties(p.stdout) if "value" not in back["results"][q] and "value" not in ref["results"].get(q, {})]
+			differ = sorted(q for q in back["results"] if q not in matched + unchecked)
 			props_note = "%s: %s" % (props, "; ".join(x for x in (
-				"the same exact values as the JANI file for %s" % ", ".join(matched) if matched else "",
+				"the same exact values as the %s for %s" % (original, ", ".join(matched)) if matched else "",
+				"%s only use%s labels and reward structures of the file (Storm does not check them for %s)" % (", ".join(unchecked),
+					"s" if len(unchecked) == 1 else "", FORMALISM_NAMES.get(formalism, formalism)) if unchecked else "",
 				"other values or none for %s" % ", ".join(differ) if differ else "") if x) or "no properties found")
 		else:
 			why = storm_message(p.stdout + p.stderr, p.returncode)
 			consts = re.search(r"undefined constants? ([\w, ]+)", why)
 			if consts:
 				props_note = ("Storm could not check %s on the UMB file, so it has no properties: they use the constant(s) %s, "
-					"which a UMB file cannot be given (only the JANI file can)" % (props, consts.group(1).strip()))
+					"which a UMB file cannot be given (only the %s can)" % (props, consts.group(1).strip(), original))
 			else:
 				props_note = ("Storm could not check %s on the UMB file, so it has no properties: UMB files keep the labels and "
-					"reward structures of the JANI file, not its variables, and these properties probably use variables%s" % (
-					props, "" if why.endswith("std::exception") or why.startswith("exit code") else " (Storm: %s)" % why[:300]))
-	if not matched:
+					"reward structures of the %s, not its variables, and these properties probably use variables%s" % (
+					props, original, "" if why.endswith("std::exception") or why.startswith("exit code") else " (Storm: %s)" % why[:300]))
+	if not matched + unchecked:
 		p, back = run(read)
 	size = (built["states"], built["transitions"])
 	if p.returncode != 0 or (back["states"], back["transitions"]) != size or None in size:
 		os.remove(target)
 		raise ValueError("the UMB file was not kept: read back with %s states and transitions instead of %s" % (
 			(back["states"], back["transitions"]), size))
-	check = umb_commands(jani, constants, output, props if matched else "")[1]
+	check = umb_commands(source, constants, output, props if matched else "", formalism)[1]
 	record = {"tool": "Storm", "url": "https://www.stormchecker.org", "command": " ".join(map(shlex.quote, export)),
-		"inputs": [jani] + ([props] if matched else []), "check": " ".join(map(shlex.quote, check))}
+		"inputs": [source] + ([props] if matched else []), "check": " ".join(map(shlex.quote, check))}
 	if built["version"]:
 		record["version"] = built["version"]
 	if os.environ.get("QVBS_IMAGE"):
 		record["environment"] = "Docker image " + os.environ["QVBS_IMAGE"]
 	record["note"] = ("Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it "
-		"back: %d states and %d transitions, as built from the JANI file%s." % (size[0], size[1],
-		"; with the PRISM property file %s, the same exact values as the JANI file for %s" % (props, ", ".join(matched)) if matched else ""))
-	return {"conversion": record, "properties": matched, "property-file": props if matched else None, "props-note": props_note,
+		"back: %d states and %d transitions, as built from the %s%s." % (size[0], size[1], original,
+		"; with the PRISM property file %s, the same exact values as the %s for %s" % (props, original, ", ".join(matched)) if matched else ""))
+	return {"conversion": record, "properties": sorted(matched + unchecked), "property-file": props if matched + unchecked else None, "props-note": props_note,
 		"states": size[0], "transitions": size[1], "files": work.files()}
 
 
@@ -1066,6 +1128,7 @@ def _check(space, stage, folder):
 		same = [m["folder"] for m in space.models() if m["id"] == model["id"] and m["folder"] != folder]
 		if same:
 			errors.append("model.json: the model in folder %s has the same id %s" % (same[0], model["id"]))
+	errors += ["model.json: " + p + " (step 2)" for p in fixed_problems(model)]
 	if errors:
 		return {"errors": errors, "warnings": warnings, "staged": False}
 	jsonschema_errors = []
@@ -1110,7 +1173,8 @@ def _check(space, stage, folder):
 	warnings = draft_warnings(model) + warnings + front_warnings(model)
 	if space.clone:  # the property shapes and file sizes, in the clone's model.json, ready to commit
 		try:
-			update_derived.update(model["id"], space.qvbs, collection)
+			with DRAFT_LOCK:
+				update_derived.update(model["id"], space.qvbs, collection)
 		except Exception:  # noqa: BLE001 -- e.g. a JANI file that does not parse: validate.py reported it
 			pass
 	listed = referenced_files(model)
@@ -1136,6 +1200,33 @@ def structural_errors(model):
 		if e.validator in ("anyOf", "oneOf") and any(c.validator in ("required", "minLength", "minItems") for c in e.context):
 			continue
 		out.append("%s: %s" % ("/".join(map(str, e.path)) or "the file", e.message[:200]))
+	return out
+
+
+def fixed_problems(model):
+	"""The fields that are the same for every new model, where the file has another value."""
+	out = []
+	if model.get("version", 1) != 1:
+		out.append("version: a new model has version 1")
+	if model.get("license", LICENSE) != LICENSE:
+		out.append("license: every model is released under %s" % LICENSE)
+	return out
+
+
+def citation_warnings(model):
+	"""Citations [n] in the description and the notes without a reference n (or [0] without a source), and references that
+	the description does not cite."""
+	refs = [r for r in model.get("references") or [] if isinstance(r, str) and r.strip()]
+	cited = {key: {int(n) for n in re.findall(r"\[(\d+)\]", str(model.get(key) or ""))} for key in ("description", "notes")}
+	out = []
+	for key, numbers in cited.items():
+		for n in sorted(numbers):
+			if n > len(refs) or (n == 0 and not model.get("source")):
+				out.append("model.json: the %s [%d], but there is no %s (step 2)" % ("notes cite" if key == "notes" else "description cites", n, "reference %d" % n if n else
+					"source (First presented in)"))
+	for n in range(1, len(refs) + 1):
+		if n not in cited["description"]:
+			out.append("model.json: reference [%d] is not cited in the description (step 2)" % n)
 	return out
 
 
@@ -1183,14 +1274,14 @@ def draft_problems(work, model):
 
 def draft_warnings(model):
 	"""What the contributing guide asks for and the schema does not: at least one reference result (a submitted model
-	is tested), and a type for every parameter."""
+	is tested), a type for every parameter, and citations that match the references."""
 	out = []
 	if not any(i.get("reference-results") for i in model.get("instances", [])):
 		out.append("model.json: no reference result yet: a submission needs at least one (step 7)")
 	for p in model.get("parameters", []):
 		if not (p.get("type") or "").strip():
 			out.append("model.json: parameter %s has no type, e.g. positive integer (step 3)" % p.get("name", "?"))
-	return out
+	return out + citation_warnings(model)
 
 
 def front_warnings(model, tol=1e-6):
@@ -1221,12 +1312,16 @@ def front_warnings(model, tol=1e-6):
 # ---------------------------------------------------------------- jobs (steps 6 and 7)
 
 class Job:
-	"""One script run on the staging copy at a time, with its output; afterwards its results go back into model.json."""
+	"""One script run on the staging copy at a time, with its output. Each result goes into model.json as soon as the
+	script has written it, so that a stopped run keeps what it finished."""
+
+	PROGRESS = re.compile(r"^\[\d+/\d+\] ")  # the scripts print such a line after each run, once its results are written
 
 	def __init__(self):
 		self.lock = threading.Lock()
-		self.state = {"kind": None, "running": False, "log": "", "returncode": None, "merged": None}
+		self.state = {"kind": None, "running": False, "log": "", "returncode": None, "merged": None, "merges": 0}
 		self.proc = None
+		self.source = None  # merge_results' arguments for the last run
 
 	def start(self, space, stage, folder, kind, timeout, memory, sound=False):
 		with self.lock:
@@ -1248,28 +1343,55 @@ class Job:
 				if sound:
 					cmd.append("--sound")
 			self.state = {"kind": kind, "model": model["id"], "running": True, "started": time.time(), "cancelled": False, "log": "$ " + " ".join(cmd[1:]).replace(stage.root + os.sep, "") + "\n",
-				"returncode": None, "merged": None}
-		threading.Thread(target=self.run, args=(work, stage, kind, cmd, model["id"], collection), daemon=True).start()
+				"returncode": None, "merged": None, "merges": 0}
+			base = load_json(os.path.join(stage.model_dir(model["id"], collection), "model.json"))
+			self.source = (work, stage, model["id"], collection, base) if kind in ("characteristics", "references") else None
+		threading.Thread(target=self.run, args=(stage, kind, cmd, collection), daemon=True).start()
 
-	def run(self, work, stage, kind, cmd, mid, collection="benchmark"):
+	def merge(self):
+		"""Bring what the script has computed so far into model.json."""
+		if self.source is None:
+			return
+		try:
+			counts = merge_results(*self.source)
+		except (OSError, ValueError):  # the script is writing (or was stopped while writing) its model.json: next time
+			return
+		with self.lock:
+			old = self.state["merged"] or {}
+			counts["files"] += old.get("files", 0)
+			if counts != old:
+				self.state["merges"] += 1
+			self.state["merged"] = counts
+
+	def save_draft(self, work, model, seen):
+		"""Save the page's draft. A page that has not yet seen the last results of the run (seen: the number of merges it
+		knows of) would drop them, so they are added again."""
+		with DRAFT_LOCK:
+			work.save_draft(model)
+		if self.source is not None and self.source[0].path == work.path and seen < self.state["merges"]:
+			self.merge()
+
+	def run(self, stage, kind, cmd, collection="benchmark"):
 		# in a session of its own, so that cancel() also stops the workers and Storm it started
 		p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=stage.root, start_new_session=True)
 		self.proc = p
 		for line in p.stdout:
 			with self.lock:
 				self.state["log"] = (self.state["log"] + line.replace(stage.root + os.sep, ""))[-200000:]
+			if self.PROGRESS.match(line):
+				self.merge()
 		p.wait()
 		report = os.path.join(stage.root, "reports", ("regression-" if collection == "regression" else "") + "bounds-check-report.md")
 		if kind == "bounds" and os.path.isfile(report):  # the report is in the staging copy, out of the contributor's reach
 			with open(report, encoding="utf-8") as f, self.lock:
 				self.state["log"] += "\n" + f.read().replace(stage.root + os.sep, "")
 		self.proc = None
-		merged = merge_results(work, stage, mid, collection) if kind in ("characteristics", "references") and p.returncode == 0 else None
+		self.merge()
 		with self.lock:
-			self.state.update(running=False, returncode=p.returncode, merged=merged)
+			self.state.update(running=False, returncode=p.returncode)
 
 	def cancel(self):
-		"""Stop the running script with everything it started; what it finished is not merged."""
+		"""Stop the running script with everything it started; what it finished stays in model.json."""
 		with self.lock:
 			p = self.proc
 			if not self.state["running"] or p is None:
@@ -1305,42 +1427,64 @@ class Job:
 		return out
 
 
-def merge_results(work, stage, mid, collection="benchmark"):
-	"""Copy what the scripts added on the staging copy (characteristics, reference results, reference runs and their
-	files, and model files the scripts made, e.g. the digital-clocks translations of PTAs) into the draft, per instance
-	id, so that edits made in the meantime are kept."""
+DRAFT_LOCK = threading.RLock()  # model.json: the page's autosave and the results of a run
+
+
+def merge_results(work, stage, mid, collection="benchmark", base=None):
+	"""Copy what a script added on the staging copy since base, the staged model.json at its start (characteristics,
+	reference results, reference runs and their files, and model files the scripts made, e.g. the digital-clocks
+	translations of PTAs), into the draft, so that edits made in the meantime are kept. Returns the number of instances
+	with new characteristics and with new reference results, and of files added now."""
 	sdir = stage.model_dir(mid, collection)
 	staged = load_json(os.path.join(sdir, "model.json"))
-	model = work.draft()
+	before = {i["id"]: i for i in (base or {}).get("instances", [])}
 	by_id = {i["id"]: i for i in staged.get("instances", [])}
 	counts = {"characteristics": 0, "reference-results": 0, "files": 0}
-	listed = {f.get("file") for f in model.get("files", [])}
-	new_files = [f for f in staged.get("files", []) if f.get("file") and f["file"] not in listed and FILE_NAME.match(f["file"])
-		and os.path.isfile(os.path.join(sdir, f["file"]))]
-	for f in new_files:
-		shutil.copyfile(os.path.join(sdir, f["file"]), work.file_path(f["file"]))
-		if STORM_DIRECT and os.environ.get("QVBS_IMAGE") and f.get("conversion"):  # Storm ran in the helper's image
-			f["conversion"]["environment"] = "Docker image " + os.environ["QVBS_IMAGE"]
-		model.setdefault("files", []).append(f)
-		counts["files"] += 1
-	added = {f["file"] for f in new_files}
-	for inst in model.get("instances", []):
-		s = by_id.get(inst["id"])
-		if not s:
-			continue
-		for key in ("characteristics", "reference-results"):
-			if s.get(key) and s.get(key) != inst.get(key):
+	# a new entry replaces the draft's entry of the same property, or the same tool's characteristics
+	same = {"reference-results": lambda r: r.get("property"),
+		"characteristics": lambda c: (c.get("note"), None if c.get("note") else c.get("tool"))}
+	with DRAFT_LOCK:
+		model = work.draft()
+		listed = {f.get("file") for f in model.get("files", [])}
+		new_files = [f for f in staged.get("files", []) if f.get("file") and f["file"] not in listed and FILE_NAME.match(f["file"])
+			and f not in (base or {}).get("files", []) and os.path.isfile(os.path.join(sdir, f["file"]))]
+		for f in new_files:
+			shutil.copyfile(os.path.join(sdir, f["file"]), work.file_path(f["file"]))
+			if STORM_DIRECT and os.environ.get("QVBS_IMAGE") and f.get("conversion"):  # Storm ran in the helper's image
+				f["conversion"]["environment"] = "Docker image " + os.environ["QVBS_IMAGE"]
+			model.setdefault("files", []).append(f)
+			counts["files"] += 1
+		added = {f["file"] for f in new_files}
+		for inst in model.get("instances", []):
+			s = by_id.get(inst["id"])
+			if not s:
+				continue
+			for key in same:
+				new = [x for x in s.get(key, []) if x not in before.get(inst["id"], {}).get(key, [])]
+				if not new:
+					continue
 				counts[key] += 1
-				inst[key] = s[key]
-		inst["files"] = inst.get("files", []) + [n for n in s.get("files", []) if n in added and n not in inst.get("files", [])]
-	if staged.get("runs"):
-		model["runs"] = staged["runs"]
-	results = os.path.join(stage.model_dir(mid, collection), "results")
-	if os.path.isdir(results):
-		os.makedirs(os.path.join(work.path, "results"), exist_ok=True)
-		for name in os.listdir(results):
-			shutil.copyfile(os.path.join(results, name), os.path.join(work.path, "results", name))
-	work.save_draft(model)
+				entries = inst.setdefault(key, [])
+				for x in new:
+					at = next((k for k, y in enumerate(entries) if same[key](y) == same[key](x)), len(entries))
+					entries[at:at + 1] = [x]
+			inst["files"] = inst.get("files", []) + [n for n in s.get("files", []) if n in added and n not in inst.get("files", [])]
+		runs = staged.get("runs", [])
+		dropped = [r for r in (base or {}).get("runs", []) if r not in runs]  # a better result replaced theirs
+		kept = [r for r in model.get("runs", []) if r not in runs and r not in dropped]
+		if runs or kept:
+			model["runs"] = kept + runs
+		names = set()
+		for run in runs:  # not a file the script was still writing when it was stopped
+			name = os.path.basename(run["file"])
+			names.add(name)
+			log = load_json(os.path.join(sdir, "results", name)).get("log")
+			if log:
+				names.add(os.path.basename(log))
+		for name in sorted(names):
+			os.makedirs(os.path.join(work.path, "results"), exist_ok=True)
+			shutil.copyfile(os.path.join(sdir, "results", name), os.path.join(work.path, "results", name))
+		work.save_draft(model)
 	return counts
 
 
@@ -1487,7 +1631,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
 			return self.static(os.path.join(QVBS_ROOT, "site"), path[len("/site/"):])
 		if path == "/api/info":
 			return self.reply(200, {"schema": load_schema("model"), "groups": self.space.groups(mark=True),
-				"storm": tools_available(), "computable": computable(), "convert": converter() is not None, "work": self.space.path, "folder_warning": self.space.folder_warning(),
+				"storm": tools_available(), "computable": computable(), "convert": converter() is not None,
+				"umb": {"jani": UMB_FROM_JANI, "prism": UMB_FROM_PRISM, "no_jani": sorted(FORMALISM_NAMES)}, "work": self.space.path, "folder_warning": self.space.folder_warning(),
 				"mode": self.space.mode(), "property_types": PROPERTY_TYPES, "sparse_add": SPARSE_ADD, "index_missing": self.space.clone and not os.path.isfile(self.space.index_path()),
 				"regression_index_missing": self.space.clone and not os.path.isfile(self.space.index_path("regression")),
 				"tests_missing": self.space.clone and not os.path.isfile(self.space.tests_path()),
@@ -1521,10 +1666,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
 				raise ValueError("model.json must be a JSON object")
 			self.space.check_id(self.folder(query), model)
 			if query.get("editor"):  # the whole file, typed by hand: only what a draft may still lack is allowed
-				wrong = structural_errors(model)
+				wrong = structural_errors(model) + fixed_problems(model)
 				if wrong:
-					raise ValueError("not applied, the schema does not allow this: " + "; ".join(wrong[:8]))
-			self.work(query).save_draft(model)
+					raise ValueError("not applied, this is not allowed: " + "; ".join(wrong[:8]))
+			self.job.save_draft(self.work(query), model, int((query.get("merges") or ["0"])[0]))
 			return self.reply(200, {"ok": True})
 		if path == "/api/groups":
 			self.space.save_new_groups(self.json_body())
@@ -1556,7 +1701,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 				str(b.get("constants") or ""), str(b.get("output") or "")))
 		if path == "/api/umb":
 			b = self.json_body()
-			return self.reply(200, make_umb(self.work(query), str(b.get("jani") or ""), str(b.get("constants") or ""),
+			return self.reply(200, make_umb(self.work(query), str(b.get("source") or ""), str(b.get("constants") or ""),
 				str(b.get("output") or ""), str(b.get("props") or "")))
 		if path == "/api/check":
 			return self.reply(200, check(self.space, self.stage, self.space.resolve(self.folder(query))))

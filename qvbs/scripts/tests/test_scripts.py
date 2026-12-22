@@ -1295,11 +1295,78 @@ class SubmitHelperTest(unittest.TestCase):
 		self.assertEqual(export, ["storm", "--jani", "toy.jani", "--constants", "p=0.5", "--exact", "--buildfull", "--exportbuild",
 			"toy.0.5.umb", "--compression", "xz"])
 		self.assertEqual(read, ["storm", "--explicit-umb", "toy.0.5.umb", "--exact", "--prop", "toy.props"])
-		for args, message in [(("toy.jani", "", "toy.jani"), "must end with .umb"), (("toy.prism", "", "t.umb"), "no JANI file"),
+		for args, message in [(("toy.jani", "", "toy.jani"), "must end with .umb"), (("toy.txt", "", "t.umb"), "no JANI or PRISM file"), (("toy.prism", "", "t.umb"), "is a mdp model: convert it to JANI first"),
 				(("toy.jani", "p=0.5", "t.umb", "missing.props"), "no file missing.props"), (("toy.jani", "p 0.5", "t.umb"), "constants"),
 				(("toy.jani", "", "../t.umb"), "")]:
 			with self.assertRaisesRegex(ValueError, message):
 				self.s.make_umb(self.work, *args)
+
+	def test_umb_from_prism(self):
+		"""POMDPs, games and interval MDPs have no JANI type: the helper recognises them, refuses to convert them, and makes
+		their UMB files from the PRISM file."""
+		def info(text):
+			with open(os.path.join(self.dir, "x.prism"), "w", encoding="utf-8") as f:
+				f.write(text)
+			return self.s.prism_info(os.path.join(self.dir, "x.prism"))
+		self.assertEqual(info("// const int M;\nsmg\nconst int N;\nconst double p; const K; const int L = 3;\nconst bool b;"), {"formalism": "tsg",
+			"constants": [{"name": "N", "type": "integer"}, {"name": "p", "type": "real"}, {"name": "K", "type": "integer"}, {"name": "b", "type": "Boolean"}]})
+		self.assertEqual(info("mdp\nmodule m\ns:[0..2];\n[a] s=0 -> 0.5:(s'=1) + 0.5:(s'=2);\nendmodule")["formalism"], "mdp")
+		self.assertEqual(info("mdp\nmodule m\ns:[0..2];\n[a] s=0 -> [0.2,0.4]:(s'=1) + [0.6,0.8]:(s'=2);\nendmodule")["formalism"], "imdp")
+		with self.assertRaisesRegex(ValueError, "no model type for interval MDPs.*make UMB files from the PRISM file"):
+			self.s.convert_prism(self.work, "x.prism", "", "", "x.jani")
+		export, read = self.s.umb_commands("p.prism", "", "p.umb", "p.props", "pomdp")
+		self.assertEqual(export, ["storm", "--prism", "p.prism", "--exact", "--buildfull", "--buildchoicelab", "--exportbuild", "p.umb", "--compression", "xz"])
+		self.assertEqual(read, ["storm", "--explicit-umb", "p.umb", "--exact", "--buildchoicelab", "--prop", "p.props"])
+		out = ('Reward Models:  steps\nState Labels: \t2 labels\n   * init -> 1 item(s)\n   * goal -> 3 item(s)\n'
+			'Model checking property "a": Pmax=? [F "goal"] ...\nERROR\nModel checking property "b": Pmax=? [F "bad"] ...\n'
+			'Model checking property "c": R[exp]{"steps"}min=? [F "goal"] ...\n')
+		self.assertEqual(self.s.readable_properties(out), ["a", "c"])
+
+	def test_merge_during_a_run(self):
+		"""Results go into the draft as they are computed: only what is new since the start, without a result entered by
+		hand meanwhile being lost, without files of an unfinished run, and again if a page saves an older draft."""
+		base = self.draft()
+		self.work.save_draft(base)
+		sdir = tempfile.mkdtemp()
+		self.addCleanup(shutil.rmtree, sdir)
+		stage = type("Stage", (), {"model_dir": lambda _, mid, collection="benchmark": sdir})()
+		run = "results/r.json"
+		staged = dict(self.draft(), runs=[{"file": run, "instance": "toy-submit.0.5"}])
+		staged["instances"][0]["reference-results"] = [{"property": "goal", "value": 0.5, "method": "exact", "run": run}]
+		write_json(os.path.join(sdir, "model.json"), staged)
+		write_json(os.path.join(sdir, "results", "r.json"), {"log": "r.txt"})
+		for name in ("r.txt", "unfinished.txt"):
+			with open(os.path.join(sdir, "results", name), "w") as f:
+				f.write("log")
+		edited = self.draft()
+		hand = {"property": "steps", "value": 2, "method": "claimed"}
+		edited["instances"][0]["reference-results"] = [hand]
+		job = self.s.Job()
+		job.source = (self.work, stage, "toy-submit", "benchmark", base)
+		job.save_draft(self.work, edited, 0)
+		job.merge()
+		self.assertEqual((job.state["merges"], job.state["merged"]), (1, {"characteristics": 0, "reference-results": 1, "files": 0}))
+		model = self.work.draft()
+		self.assertEqual([r["property"] for r in model["instances"][0]["reference-results"]], ["steps", "goal"])
+		self.assertEqual(model["runs"], staged["runs"])
+		self.assertEqual(sorted(os.listdir(os.path.join(self.dir, "results"))), ["r.json", "r.txt"])
+		job.save_draft(self.work, edited, 0)  # a page that has not seen the result yet
+		self.assertEqual(self.work.draft()["instances"], model["instances"])
+		job.save_draft(self.work, edited, 1)  # one that has, and removed it
+		self.assertEqual(self.work.draft()["instances"][0]["reference-results"], [hand])
+		with open(os.path.join(sdir, "model.json"), "w") as f:  # stopped while writing: what was merged stays
+			f.write('{"id": ')
+		job.merge()
+		self.assertEqual(self.work.draft()["instances"][0]["reference-results"], [hand])
+
+	def test_fixed_fields_and_citations(self):
+		d = self.draft()
+		self.assertEqual((self.s.fixed_problems(d), self.s.citation_warnings(d)), ([], []))
+		self.assertEqual(len(self.s.fixed_problems(dict(d, version=2, license="MIT"))), 2)
+		self.assertEqual(self.s.citation_warnings(dict(d, description="From [1] and [3].", notes="See [0].", references=["A", "B"])), [
+			"model.json: the description cites [3], but there is no reference 3 (step 2)",
+			"model.json: the notes cite [0], but there is no source (First presented in) (step 2)",
+			"model.json: reference [2] is not cited in the description (step 2)"])
 
 	def test_analyse(self):
 		a = self.s.analyse(self.work)
@@ -1310,7 +1377,7 @@ class SubmitHelperTest(unittest.TestCase):
 		mo = next(p for p in multi["properties"] if p["name"] == "goal_vs_steps")
 		self.assertEqual(mo["type"], "multi-objective")
 		self.assertEqual([o["direction"] for o in mo["objectives"]], ["max", "min"])
-		self.assertEqual(a["others"], [{"file": "toy.prism", "language": "PRISM", "original-of": "toy.jani"}])
+		self.assertEqual(a["others"], [{"file": "toy.prism", "language": "PRISM", "original-of": "toy.jani", "prism": {"formalism": "mdp", "constants": []}}])
 		with open(os.path.join(self.dir, "toy.0.5.umb"), "wb") as f:
 			f.write(b"x")
 		self.assertEqual(self.s.analyse(self.work)["umb"], [{"file": "toy.0.5.umb", "derived-from": "toy.jani"}])
