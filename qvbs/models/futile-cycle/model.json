@@ -31,20 +31,20 @@
 		]
 	},
 	"source": "https://doi.org/10.1073/pnas.0406841102",
-	"description": "Samoilov, Plyasunov and Arkin [0] show that noise in the number of active enzyme molecules can make an enzymatic futile cycle switch between two states, although the deterministic model has only one steady state. A substrate is modified by a forward enzyme E and restored by a backward enzyme, both through an enzyme-substrate complex; a driver molecule N converts into E and back (reaction scheme restated in [1], rate constants and initial numbers in [2]). `M´ is the system size in tenths of the published one (M = 10: 2000 substrate molecules, 20 E, 10 N, 50 backward enzymes). `DRIVER´ switches the driver on or off. The high state is reached when at least `HIGH´ substrate molecules are modified. All substrate starts unmodified. The properties ask for the probability of reaching the high state within `T´ time units (the sources give no unit) and of being in it at time `T´, and for the expected share of the time until `T´ that is spent in it.",
+	"description": "An enzymatic futile cycle, in which one enzyme modifies a substrate and another restores it. Samoilov et al. [0] show that noise in the number of active enzyme molecules can make it switch between two states. `M´ is the system size, `DRIVER´ switches the source of this noise on or off, `HIGH´ is the number of modified molecules that counts as switched, and `T´ a time bound. The reaction scheme is that restated in [1], with rate constants from [2].",
 	"references": [
 		"https://arxiv.org/abs/q-bio/0512046",
 		"https://arxiv.org/abs/1206.1098"
 	],
-	"notes": "New model written from the reaction scheme and constants restated in [1] and [2]; no existing model code was used. The rate constants and initial numbers of [2] agree with the caption of Fig. 3 of [0] (open version: PMC548975), up to the names of the constants. Modelling decisions and assumptions: system size scaled by M/10 (molecule numbers times M/10, second-order rate constants divided by M/10); the stochastic rate of N + N -> N + E is k5 n (n-1) / V, with which the initial numbers E = 20, N = 10 of [2] nearly balance the driver reactions (1000 against 1004); start state with all substrate unmodified ([0] and [2] start with the substrate in the other form); HIGH and T are ours. [2] calls the constants dimensionless and [0] gives no time unit, so T has no unit either. All molecule numbers are bounded by conservation laws, so there is no artificial truncation. Choice of HIGH: for M = 10 the mean-field equations, with n (n-1) for the driver, have about 140 free X* in equilibrium (N about 3), and about 290 when the driver has run out of N, which is then restored only slowly (rate 0.2 per free E). HIGH = 200 (10% of the substrate) lies between the two, and every instance uses the same fraction, HIGH = 20 M. Effect of the driver: for M = 1, HIGH = 20, T = 0.01 Storm and PRISM give high_by_T = 0.0231 without and 0.0767 with the driver, and high_at_T = 0.0013 and 0.0384. This fits the claim of [0] but does not isolate the noise: with the driver, more forward enzyme is active on average (up to 3M instead of 2M), whereas [0, Fig. 4] varies the average amount of enzyme. No published number for these properties was found. States (without the absorbing states of high_by_T): 3555, 11850, 121352, 519640, 3477656, 12536172 and 49731936, from the conservation laws; the tools confirm the first five. Values of high_by_T from Storm: 0.636 for M = 2, 0.677 for M = 3, and 0.638 for M = 4, HIGH = 80, T = 0.05 (not an instance; 90 s), so it is not expected to be close to 0 or 1 for M = 5 to 10; these were not solved. The chain is very stiff (exit rates up to about 2e6 for M = 1, growing linearly with M). For high_by_T the states with X* >= HIGH are absorbing, which removes the fastest rates and most states; high_at_T and high_share need all states and are far harder: 60 s and 106 s for M = 2, HIGH = 40, T = 0.01 with Storm. For M = 10 we estimate hours for high_by_T and days for the other two on one core. Long-run averages were not solved by Storm within 100 s for M = 1, so none are asked. AI-generated: the model and this description were written by Claude (Anthropic).",
-	"challenge": "Stiff CTMC: reaction rates span seven orders of magnitude, so uniformisation needs very many steps; the state space grows with the fourth power of the system size.",
+	"notes": "HIGH and T are our own, and all substrate starts unmodified, unlike in [0] and [2].",
 	"original": {
 		"language": "PRISM"
 	},
 	"groups": [
 		"challenge:long-time-bounds",
 		"domain:biology",
-		"language:prism"
+		"language:prism",
+		"suite:ai-modelled"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [

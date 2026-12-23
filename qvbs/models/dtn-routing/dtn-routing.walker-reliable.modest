@@ -1,0 +1,2415 @@
+// Modest model (2 copies) for contact plan in walker-12leo-1gs-10gt-24hrs-contact-plan-truncated.txt
+// Created with cp2modest in 2019-12-17
+
+const int NODES = 23;
+const int COPIES = 2;
+
+action sync;
+
+transient int(0..NODES) dest1, dest2, dest3, dest4, dest5, dest6, dest7, dest8, dest9, dest10, dest11, dest12, dest13, dest14, dest15, dest16, dest17, dest18, dest19, dest20, dest21, dest22, dest23;
+transient int(0..COPIES) data1, data2, data3, data4, data5, data6, data7, data8, data9, data10, data11, data12, data13, data14, data15, data16, data17, data18, data19, data20, data21, data22, data23;
+transient int(0..NODES) ack1, ack2, ack3, ack4, ack5, ack6, ack7, ack8, ack9, ack10, ack11, ack12, ack13, ack14, ack15, ack16, ack17, ack18, ack19, ack20, ack21, ack22, ack23;
+
+action snd1to12_1, snd1to12_2, rcv1to12;
+action snd1to13_1, snd1to13_2, rcv1to13;
+action snd1to14_1, snd1to14_2, rcv1to14;
+action snd1to15_1, snd1to15_2, rcv1to15;
+action snd1to16_1, snd1to16_2, rcv1to16;
+action snd1to17_1, snd1to17_2, rcv1to17;
+action snd1to18_1, snd1to18_2, rcv1to18;
+action snd1to19_1, snd1to19_2, rcv1to19;
+action snd1to20_1, snd1to20_2, rcv1to20;
+action snd1to21_1, snd1to21_2, rcv1to21;
+action snd1to22_1, snd1to22_2, rcv1to22;
+action snd1to23_1, snd1to23_2, rcv1to23;
+action snd2to12_1, snd2to12_2, rcv2to12;
+action snd2to13_1, snd2to13_2, rcv2to13;
+action snd2to14_1, snd2to14_2, rcv2to14;
+action snd2to15_1, snd2to15_2, rcv2to15;
+action snd2to16_1, snd2to16_2, rcv2to16;
+action snd2to17_1, snd2to17_2, rcv2to17;
+action snd2to18_1, snd2to18_2, rcv2to18;
+action snd2to19_1, snd2to19_2, rcv2to19;
+action snd2to20_1, snd2to20_2, rcv2to20;
+action snd2to21_1, snd2to21_2, rcv2to21;
+action snd2to22_1, snd2to22_2, rcv2to22;
+action snd2to23_1, snd2to23_2, rcv2to23;
+action snd3to12_1, snd3to12_2, rcv3to12;
+action snd3to13_1, snd3to13_2, rcv3to13;
+action snd3to14_1, snd3to14_2, rcv3to14;
+action snd3to15_1, snd3to15_2, rcv3to15;
+action snd3to16_1, snd3to16_2, rcv3to16;
+action snd3to17_1, snd3to17_2, rcv3to17;
+action snd3to18_1, snd3to18_2, rcv3to18;
+action snd3to19_1, snd3to19_2, rcv3to19;
+action snd3to20_1, snd3to20_2, rcv3to20;
+action snd3to21_1, snd3to21_2, rcv3to21;
+action snd3to22_1, snd3to22_2, rcv3to22;
+action snd3to23_1, snd3to23_2, rcv3to23;
+action snd4to12_1, snd4to12_2, rcv4to12;
+action snd4to13_1, snd4to13_2, rcv4to13;
+action snd4to14_1, snd4to14_2, rcv4to14;
+action snd4to15_1, snd4to15_2, rcv4to15;
+action snd4to16_1, snd4to16_2, rcv4to16;
+action snd4to17_1, snd4to17_2, rcv4to17;
+action snd4to18_1, snd4to18_2, rcv4to18;
+action snd4to19_1, snd4to19_2, rcv4to19;
+action snd4to20_1, snd4to20_2, rcv4to20;
+action snd4to21_1, snd4to21_2, rcv4to21;
+action snd4to22_1, snd4to22_2, rcv4to22;
+action snd4to23_1, snd4to23_2, rcv4to23;
+action snd5to12_1, snd5to12_2, rcv5to12;
+action snd5to13_1, snd5to13_2, rcv5to13;
+action snd5to14_1, snd5to14_2, rcv5to14;
+action snd5to15_1, snd5to15_2, rcv5to15;
+action snd5to16_1, snd5to16_2, rcv5to16;
+action snd5to17_1, snd5to17_2, rcv5to17;
+action snd5to18_1, snd5to18_2, rcv5to18;
+action snd5to19_1, snd5to19_2, rcv5to19;
+action snd5to20_1, snd5to20_2, rcv5to20;
+action snd5to21_1, snd5to21_2, rcv5to21;
+action snd5to22_1, snd5to22_2, rcv5to22;
+action snd5to23_1, snd5to23_2, rcv5to23;
+action snd6to12_1, snd6to12_2, rcv6to12;
+action snd6to13_1, snd6to13_2, rcv6to13;
+action snd6to14_1, snd6to14_2, rcv6to14;
+action snd6to15_1, snd6to15_2, rcv6to15;
+action snd6to16_1, snd6to16_2, rcv6to16;
+action snd6to17_1, snd6to17_2, rcv6to17;
+action snd6to18_1, snd6to18_2, rcv6to18;
+action snd6to19_1, snd6to19_2, rcv6to19;
+action snd6to20_1, snd6to20_2, rcv6to20;
+action snd6to21_1, snd6to21_2, rcv6to21;
+action snd6to22_1, snd6to22_2, rcv6to22;
+action snd6to23_1, snd6to23_2, rcv6to23;
+action snd7to12_1, snd7to12_2, rcv7to12;
+action snd7to13_1, snd7to13_2, rcv7to13;
+action snd7to14_1, snd7to14_2, rcv7to14;
+action snd7to15_1, snd7to15_2, rcv7to15;
+action snd7to16_1, snd7to16_2, rcv7to16;
+action snd7to17_1, snd7to17_2, rcv7to17;
+action snd7to18_1, snd7to18_2, rcv7to18;
+action snd7to19_1, snd7to19_2, rcv7to19;
+action snd7to20_1, snd7to20_2, rcv7to20;
+action snd7to21_1, snd7to21_2, rcv7to21;
+action snd7to22_1, snd7to22_2, rcv7to22;
+action snd7to23_1, snd7to23_2, rcv7to23;
+action snd8to12_1, snd8to12_2, rcv8to12;
+action snd8to13_1, snd8to13_2, rcv8to13;
+action snd8to14_1, snd8to14_2, rcv8to14;
+action snd8to15_1, snd8to15_2, rcv8to15;
+action snd8to16_1, snd8to16_2, rcv8to16;
+action snd8to17_1, snd8to17_2, rcv8to17;
+action snd8to18_1, snd8to18_2, rcv8to18;
+action snd8to19_1, snd8to19_2, rcv8to19;
+action snd8to20_1, snd8to20_2, rcv8to20;
+action snd8to21_1, snd8to21_2, rcv8to21;
+action snd8to22_1, snd8to22_2, rcv8to22;
+action snd8to23_1, snd8to23_2, rcv8to23;
+action snd9to12_1, snd9to12_2, rcv9to12;
+action snd9to13_1, snd9to13_2, rcv9to13;
+action snd9to14_1, snd9to14_2, rcv9to14;
+action snd9to15_1, snd9to15_2, rcv9to15;
+action snd9to16_1, snd9to16_2, rcv9to16;
+action snd9to17_1, snd9to17_2, rcv9to17;
+action snd9to18_1, snd9to18_2, rcv9to18;
+action snd9to19_1, snd9to19_2, rcv9to19;
+action snd9to20_1, snd9to20_2, rcv9to20;
+action snd9to21_1, snd9to21_2, rcv9to21;
+action snd9to22_1, snd9to22_2, rcv9to22;
+action snd9to23_1, snd9to23_2, rcv9to23;
+action snd10to12_1, snd10to12_2, rcv10to12;
+action snd10to13_1, snd10to13_2, rcv10to13;
+action snd10to14_1, snd10to14_2, rcv10to14;
+action snd10to15_1, snd10to15_2, rcv10to15;
+action snd10to16_1, snd10to16_2, rcv10to16;
+action snd10to17_1, snd10to17_2, rcv10to17;
+action snd10to18_1, snd10to18_2, rcv10to18;
+action snd10to19_1, snd10to19_2, rcv10to19;
+action snd10to20_1, snd10to20_2, rcv10to20;
+action snd10to21_1, snd10to21_2, rcv10to21;
+action snd10to22_1, snd10to22_2, rcv10to22;
+action snd10to23_1, snd10to23_2, rcv10to23;
+action snd11to12_1, snd11to12_2, rcv11to12;
+action snd11to13_1, snd11to13_2, rcv11to13;
+action snd11to14_1, snd11to14_2, rcv11to14;
+action snd11to15_1, snd11to15_2, rcv11to15;
+action snd11to16_1, snd11to16_2, rcv11to16;
+action snd11to17_1, snd11to17_2, rcv11to17;
+action snd11to18_1, snd11to18_2, rcv11to18;
+action snd11to19_1, snd11to19_2, rcv11to19;
+action snd11to20_1, snd11to20_2, rcv11to20;
+action snd11to21_1, snd11to21_2, rcv11to21;
+action snd11to22_1, snd11to22_2, rcv11to22;
+action snd11to23_1, snd11to23_2, rcv11to23;
+action snd12to1_1, snd12to1_2, rcv12to1;
+action snd12to2_1, snd12to2_2, rcv12to2;
+action snd12to3_1, snd12to3_2, rcv12to3;
+action snd12to4_1, snd12to4_2, rcv12to4;
+action snd12to5_1, snd12to5_2, rcv12to5;
+action snd12to6_1, snd12to6_2, rcv12to6;
+action snd12to7_1, snd12to7_2, rcv12to7;
+action snd12to8_1, snd12to8_2, rcv12to8;
+action snd12to9_1, snd12to9_2, rcv12to9;
+action snd12to10_1, snd12to10_2, rcv12to10;
+action snd12to11_1, snd12to11_2, rcv12to11;
+action snd13to1_1, snd13to1_2, rcv13to1;
+action snd13to2_1, snd13to2_2, rcv13to2;
+action snd13to3_1, snd13to3_2, rcv13to3;
+action snd13to4_1, snd13to4_2, rcv13to4;
+action snd13to5_1, snd13to5_2, rcv13to5;
+action snd13to6_1, snd13to6_2, rcv13to6;
+action snd13to7_1, snd13to7_2, rcv13to7;
+action snd13to8_1, snd13to8_2, rcv13to8;
+action snd13to9_1, snd13to9_2, rcv13to9;
+action snd13to10_1, snd13to10_2, rcv13to10;
+action snd13to11_1, snd13to11_2, rcv13to11;
+action snd14to1_1, snd14to1_2, rcv14to1;
+action snd14to2_1, snd14to2_2, rcv14to2;
+action snd14to3_1, snd14to3_2, rcv14to3;
+action snd14to4_1, snd14to4_2, rcv14to4;
+action snd14to5_1, snd14to5_2, rcv14to5;
+action snd14to6_1, snd14to6_2, rcv14to6;
+action snd14to7_1, snd14to7_2, rcv14to7;
+action snd14to8_1, snd14to8_2, rcv14to8;
+action snd14to9_1, snd14to9_2, rcv14to9;
+action snd14to10_1, snd14to10_2, rcv14to10;
+action snd14to11_1, snd14to11_2, rcv14to11;
+action snd15to1_1, snd15to1_2, rcv15to1;
+action snd15to2_1, snd15to2_2, rcv15to2;
+action snd15to3_1, snd15to3_2, rcv15to3;
+action snd15to4_1, snd15to4_2, rcv15to4;
+action snd15to5_1, snd15to5_2, rcv15to5;
+action snd15to6_1, snd15to6_2, rcv15to6;
+action snd15to7_1, snd15to7_2, rcv15to7;
+action snd15to8_1, snd15to8_2, rcv15to8;
+action snd15to9_1, snd15to9_2, rcv15to9;
+action snd15to10_1, snd15to10_2, rcv15to10;
+action snd15to11_1, snd15to11_2, rcv15to11;
+action snd16to1_1, snd16to1_2, rcv16to1;
+action snd16to2_1, snd16to2_2, rcv16to2;
+action snd16to3_1, snd16to3_2, rcv16to3;
+action snd16to4_1, snd16to4_2, rcv16to4;
+action snd16to5_1, snd16to5_2, rcv16to5;
+action snd16to6_1, snd16to6_2, rcv16to6;
+action snd16to7_1, snd16to7_2, rcv16to7;
+action snd16to8_1, snd16to8_2, rcv16to8;
+action snd16to9_1, snd16to9_2, rcv16to9;
+action snd16to10_1, snd16to10_2, rcv16to10;
+action snd16to11_1, snd16to11_2, rcv16to11;
+action snd17to1_1, snd17to1_2, rcv17to1;
+action snd17to2_1, snd17to2_2, rcv17to2;
+action snd17to3_1, snd17to3_2, rcv17to3;
+action snd17to4_1, snd17to4_2, rcv17to4;
+action snd17to5_1, snd17to5_2, rcv17to5;
+action snd17to6_1, snd17to6_2, rcv17to6;
+action snd17to7_1, snd17to7_2, rcv17to7;
+action snd17to8_1, snd17to8_2, rcv17to8;
+action snd17to9_1, snd17to9_2, rcv17to9;
+action snd17to10_1, snd17to10_2, rcv17to10;
+action snd17to11_1, snd17to11_2, rcv17to11;
+action snd18to1_1, snd18to1_2, rcv18to1;
+action snd18to2_1, snd18to2_2, rcv18to2;
+action snd18to3_1, snd18to3_2, rcv18to3;
+action snd18to4_1, snd18to4_2, rcv18to4;
+action snd18to5_1, snd18to5_2, rcv18to5;
+action snd18to6_1, snd18to6_2, rcv18to6;
+action snd18to7_1, snd18to7_2, rcv18to7;
+action snd18to8_1, snd18to8_2, rcv18to8;
+action snd18to9_1, snd18to9_2, rcv18to9;
+action snd18to10_1, snd18to10_2, rcv18to10;
+action snd18to11_1, snd18to11_2, rcv18to11;
+action snd19to1_1, snd19to1_2, rcv19to1;
+action snd19to2_1, snd19to2_2, rcv19to2;
+action snd19to3_1, snd19to3_2, rcv19to3;
+action snd19to4_1, snd19to4_2, rcv19to4;
+action snd19to5_1, snd19to5_2, rcv19to5;
+action snd19to6_1, snd19to6_2, rcv19to6;
+action snd19to7_1, snd19to7_2, rcv19to7;
+action snd19to8_1, snd19to8_2, rcv19to8;
+action snd19to9_1, snd19to9_2, rcv19to9;
+action snd19to10_1, snd19to10_2, rcv19to10;
+action snd19to11_1, snd19to11_2, rcv19to11;
+action snd20to1_1, snd20to1_2, rcv20to1;
+action snd20to2_1, snd20to2_2, rcv20to2;
+action snd20to3_1, snd20to3_2, rcv20to3;
+action snd20to4_1, snd20to4_2, rcv20to4;
+action snd20to5_1, snd20to5_2, rcv20to5;
+action snd20to6_1, snd20to6_2, rcv20to6;
+action snd20to7_1, snd20to7_2, rcv20to7;
+action snd20to8_1, snd20to8_2, rcv20to8;
+action snd20to9_1, snd20to9_2, rcv20to9;
+action snd20to10_1, snd20to10_2, rcv20to10;
+action snd20to11_1, snd20to11_2, rcv20to11;
+action snd21to1_1, snd21to1_2, rcv21to1;
+action snd21to2_1, snd21to2_2, rcv21to2;
+action snd21to3_1, snd21to3_2, rcv21to3;
+action snd21to4_1, snd21to4_2, rcv21to4;
+action snd21to5_1, snd21to5_2, rcv21to5;
+action snd21to6_1, snd21to6_2, rcv21to6;
+action snd21to7_1, snd21to7_2, rcv21to7;
+action snd21to8_1, snd21to8_2, rcv21to8;
+action snd21to9_1, snd21to9_2, rcv21to9;
+action snd21to10_1, snd21to10_2, rcv21to10;
+action snd21to11_1, snd21to11_2, rcv21to11;
+action snd22to1_1, snd22to1_2, rcv22to1;
+action snd22to2_1, snd22to2_2, rcv22to2;
+action snd22to3_1, snd22to3_2, rcv22to3;
+action snd22to4_1, snd22to4_2, rcv22to4;
+action snd22to5_1, snd22to5_2, rcv22to5;
+action snd22to6_1, snd22to6_2, rcv22to6;
+action snd22to7_1, snd22to7_2, rcv22to7;
+action snd22to8_1, snd22to8_2, rcv22to8;
+action snd22to9_1, snd22to9_2, rcv22to9;
+action snd22to10_1, snd22to10_2, rcv22to10;
+action snd22to11_1, snd22to11_2, rcv22to11;
+action snd23to1_1, snd23to1_2, rcv23to1;
+action snd23to2_1, snd23to2_2, rcv23to2;
+action snd23to3_1, snd23to3_2, rcv23to3;
+action snd23to4_1, snd23to4_2, rcv23to4;
+action snd23to5_1, snd23to5_2, rcv23to5;
+action snd23to6_1, snd23to6_2, rcv23to6;
+action snd23to7_1, snd23to7_2, rcv23to7;
+action snd23to8_1, snd23to8_2, rcv23to8;
+action snd23to9_1, snd23to9_2, rcv23to9;
+action snd23to10_1, snd23to10_2, rcv23to10;
+action snd23to11_1, snd23to11_2, rcv23to11;
+
+transient bool success;
+property PmaxSuccess = Pmax(<> success);
+
+process Node1(int(0..COPIES) copies)
+{
+   alt { // slot 0 (4691,4827): communicate with 16
+   :: when(copies >= 1) snd1to16_1; sync palt { :0.5: {= data1 = 1, dest1 = 16, 2: copies -= ack16 == 1 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd1to16_2; sync palt { :0.5: {= data1 = 2, dest1 = 16, 2: copies -= ack16 == 1 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv16to1; sync {= 1: copies += dest16 == 1 ? data16 : 0, 1: ack1 = 16 =}
+   };
+   alt { // slot 1 (4827,4926): communicate with 16
+   :: when(copies >= 1) snd1to16_1; sync palt { :0.5: {= data1 = 1, dest1 = 16, 2: copies -= ack16 == 1 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd1to16_2; sync palt { :0.5: {= data1 = 2, dest1 = 16, 2: copies -= ack16 == 1 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv16to1; sync {= 1: copies += dest16 == 1 ? data16 : 0, 1: ack1 = 16 =}
+   };
+   alt { // slot 2 (4926,4976): communicate with 16
+   :: when(copies >= 1) snd1to16_1; sync palt { :0.5: {= data1 = 1, dest1 = 16, 2: copies -= ack16 == 1 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd1to16_2; sync palt { :0.5: {= data1 = 2, dest1 = 16, 2: copies -= ack16 == 1 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv16to1; sync {= 1: copies += dest16 == 1 ? data16 : 0, 1: ack1 = 16 =}
+   };
+   alt { // slot 3 (4976,4978): communicate with 16
+   :: when(copies >= 1) snd1to16_1; sync palt { :0.5: {= data1 = 1, dest1 = 16, 2: copies -= ack16 == 1 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd1to16_2; sync palt { :0.5: {= data1 = 2, dest1 = 16, 2: copies -= ack16 == 1 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv16to1; sync {= 1: copies += dest16 == 1 ? data16 : 0, 1: ack1 = 16 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 16 (6082,6114): communicate with 19
+   :: when(copies >= 1) snd1to19_1; sync palt { :0.5: {= data1 = 1, dest1 = 19, 2: copies -= ack19 == 1 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd1to19_2; sync palt { :0.5: {= data1 = 2, dest1 = 19, 2: copies -= ack19 == 1 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv19to1; sync {= 1: copies += dest19 == 1 ? data19 : 0, 1: ack1 = 19 =}
+   };
+   alt { // slot 17 (6114,6231): communicate with 19
+   :: when(copies >= 1) snd1to19_1; sync palt { :0.5: {= data1 = 1, dest1 = 19, 2: copies -= ack19 == 1 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd1to19_2; sync palt { :0.5: {= data1 = 2, dest1 = 19, 2: copies -= ack19 == 1 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv19to1; sync {= 1: copies += dest19 == 1 ? data19 : 0, 1: ack1 = 19 =}
+   };
+   alt { // slot 18 (6231,6343): communicate with 19
+   :: when(copies >= 1) snd1to19_1; sync palt { :0.5: {= data1 = 1, dest1 = 19, 2: copies -= ack19 == 1 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd1to19_2; sync palt { :0.5: {= data1 = 2, dest1 = 19, 2: copies -= ack19 == 1 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv19to1; sync {= 1: copies += dest19 == 1 ? data19 : 0, 1: ack1 = 19 =}
+   };
+   alt { // slot 19 (6343,6356): communicate with 19
+   :: when(copies >= 1) snd1to19_1; sync palt { :0.5: {= data1 = 1, dest1 = 19, 2: copies -= ack19 == 1 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd1to19_2; sync palt { :0.5: {= data1 = 2, dest1 = 19, 2: copies -= ack19 == 1 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv19to1; sync {= 1: copies += dest19 == 1 ? data19 : 0, 1: ack1 = 19 =}
+   };
+   alt { // slot 20 (6356,6381): communicate with 19
+   :: when(copies >= 1) snd1to19_1; sync palt { :0.5: {= data1 = 1, dest1 = 19, 2: copies -= ack19 == 1 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd1to19_2; sync palt { :0.5: {= data1 = 2, dest1 = 19, 2: copies -= ack19 == 1 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv19to1; sync {= 1: copies += dest19 == 1 ? data19 : 0, 1: ack1 = 19 =}
+   };
+   alt { // slot 21 (6381,6428): communicate with 19
+   :: when(copies >= 1) snd1to19_1; sync palt { :0.5: {= data1 = 1, dest1 = 19, 2: copies -= ack19 == 1 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd1to19_2; sync palt { :0.5: {= data1 = 2, dest1 = 19, 2: copies -= ack19 == 1 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv19to1; sync {= 1: copies += dest19 == 1 ? data19 : 0, 1: ack1 = 19 =}
+   };
+   alt { // slot 22 (6428,6432): communicate with 19
+   :: when(copies >= 1) snd1to19_1; sync palt { :0.5: {= data1 = 1, dest1 = 19, 2: copies -= ack19 == 1 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd1to19_2; sync palt { :0.5: {= data1 = 2, dest1 = 19, 2: copies -= ack19 == 1 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv19to1; sync {= 1: copies += dest19 == 1 ? data19 : 0, 1: ack1 = 19 =}
+   };
+   alt { // slot 23 (6432,6449): communicate with 19
+   :: when(copies >= 1) snd1to19_1; sync palt { :0.5: {= data1 = 1, dest1 = 19, 2: copies -= ack19 == 1 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd1to19_2; sync palt { :0.5: {= data1 = 2, dest1 = 19, 2: copies -= ack19 == 1 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv19to1; sync {= 1: copies += dest19 == 1 ? data19 : 0, 1: ack1 = 19 =}
+   };
+   alt { // slot 24 (6449,6460): communicate with 19
+   :: when(copies >= 1) snd1to19_1; sync palt { :0.5: {= data1 = 1, dest1 = 19, 2: copies -= ack19 == 1 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd1to19_2; sync palt { :0.5: {= data1 = 2, dest1 = 19, 2: copies -= ack19 == 1 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv19to1; sync {= 1: copies += dest19 == 1 ? data19 : 0, 1: ack1 = 19 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 36 (7511,7551): communicate with 18
+   :: when(copies >= 1) snd1to18_1; sync palt { :0.5: {= data1 = 1, dest1 = 18, 2: copies -= ack18 == 1 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd1to18_2; sync palt { :0.5: {= data1 = 2, dest1 = 18, 2: copies -= ack18 == 1 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv18to1; sync {= 1: copies += dest18 == 1 ? data18 : 0, 1: ack1 = 18 =}
+   };
+   alt { // slot 37 (7551,7656): communicate with 18
+   :: when(copies >= 1) snd1to18_1; sync palt { :0.5: {= data1 = 1, dest1 = 18, 2: copies -= ack18 == 1 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd1to18_2; sync palt { :0.5: {= data1 = 2, dest1 = 18, 2: copies -= ack18 == 1 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv18to1; sync {= 1: copies += dest18 == 1 ? data18 : 0, 1: ack1 = 18 =}
+   };
+   alt { // slot 38 (7656,7667): communicate with 18
+   :: when(copies >= 1) snd1to18_1; sync palt { :0.5: {= data1 = 1, dest1 = 18, 2: copies -= ack18 == 1 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd1to18_2; sync palt { :0.5: {= data1 = 2, dest1 = 18, 2: copies -= ack18 == 1 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv18to1; sync {= 1: copies += dest18 == 1 ? data18 : 0, 1: ack1 = 18 =}
+   };
+   alt { // slot 39 (7667,7791): communicate with 18
+   :: when(copies >= 1) snd1to18_1; sync palt { :0.5: {= data1 = 1, dest1 = 18, 2: copies -= ack18 == 1 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd1to18_2; sync palt { :0.5: {= data1 = 2, dest1 = 18, 2: copies -= ack18 == 1 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv18to1; sync {= 1: copies += dest18 == 1 ? data18 : 0, 1: ack1 = 18 =}
+   };
+   alt { // slot 40 (7791,7885): communicate with 18
+   :: when(copies >= 1) snd1to18_1; sync palt { :0.5: {= data1 = 1, dest1 = 18, 2: copies -= ack18 == 1 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd1to18_2; sync palt { :0.5: {= data1 = 2, dest1 = 18, 2: copies -= ack18 == 1 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv18to1; sync {= 1: copies += dest18 == 1 ? data18 : 0, 1: ack1 = 18 =}
+   };
+   alt { // slot 41 (7885,7897): communicate with 18
+   :: when(copies >= 1) snd1to18_1; sync palt { :0.5: {= data1 = 1, dest1 = 18, 2: copies -= ack18 == 1 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd1to18_2; sync palt { :0.5: {= data1 = 2, dest1 = 18, 2: copies -= ack18 == 1 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv18to1; sync {= 1: copies += dest18 == 1 ? data18 : 0, 1: ack1 = 18 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync
+}
+
+process Node2(int(0..COPIES) copies)
+{
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 5 (5035,5135): communicate with 16
+   :: when(copies >= 1) snd2to16_1; sync palt { :0.5: {= data2 = 1, dest2 = 16, 2: copies -= ack16 == 2 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd2to16_2; sync palt { :0.5: {= data2 = 2, dest2 = 16, 2: copies -= ack16 == 2 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv16to2; sync {= 1: copies += dest16 == 2 ? data16 : 0, 1: ack2 = 16 =}
+   };
+   alt { // slot 6 (5135,5293): communicate with 16
+   :: when(copies >= 1) snd2to16_1; sync palt { :0.5: {= data2 = 1, dest2 = 16, 2: copies -= ack16 == 2 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd2to16_2; sync palt { :0.5: {= data2 = 2, dest2 = 16, 2: copies -= ack16 == 2 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv16to2; sync {= 1: copies += dest16 == 2 ? data16 : 0, 1: ack2 = 16 =}
+   };
+   alt { // slot 7 (5293,5326): communicate with 16
+   :: when(copies >= 1) snd2to16_1; sync palt { :0.5: {= data2 = 1, dest2 = 16, 2: copies -= ack16 == 2 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd2to16_2; sync palt { :0.5: {= data2 = 2, dest2 = 16, 2: copies -= ack16 == 2 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv16to2; sync {= 1: copies += dest16 == 2 ? data16 : 0, 1: ack2 = 16 =}
+   };
+   alt { // slot 8 (5326,5377): communicate with 16
+   :: when(copies >= 1) snd2to16_1; sync palt { :0.5: {= data2 = 1, dest2 = 16, 2: copies -= ack16 == 2 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd2to16_2; sync palt { :0.5: {= data2 = 2, dest2 = 16, 2: copies -= ack16 == 2 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv16to2; sync {= 1: copies += dest16 == 2 ? data16 : 0, 1: ack2 = 16 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 24 (6449,6460): communicate with 19
+   :: when(copies >= 1) snd2to19_1; sync palt { :0.5: {= data2 = 1, dest2 = 19, 2: copies -= ack19 == 2 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd2to19_2; sync palt { :0.5: {= data2 = 2, dest2 = 19, 2: copies -= ack19 == 2 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv19to2; sync {= 1: copies += dest19 == 2 ? data19 : 0, 1: ack2 = 19 =}
+   };
+   alt { // slot 25 (6460,6466): communicate with 19
+   :: when(copies >= 1) snd2to19_1; sync palt { :0.5: {= data2 = 1, dest2 = 19, 2: copies -= ack19 == 2 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd2to19_2; sync palt { :0.5: {= data2 = 2, dest2 = 19, 2: copies -= ack19 == 2 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv19to2; sync {= 1: copies += dest19 == 2 ? data19 : 0, 1: ack2 = 19 =}
+   };
+   alt { // slot 26 (6466,6730): communicate with 19
+   :: when(copies >= 1) snd2to19_1; sync palt { :0.5: {= data2 = 1, dest2 = 19, 2: copies -= ack19 == 2 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd2to19_2; sync palt { :0.5: {= data2 = 2, dest2 = 19, 2: copies -= ack19 == 2 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv19to2; sync {= 1: copies += dest19 == 2 ? data19 : 0, 1: ack2 = 19 =}
+   };
+   alt { // slot 27 (6730,6763): communicate with 19
+   :: when(copies >= 1) snd2to19_1; sync palt { :0.5: {= data2 = 1, dest2 = 19, 2: copies -= ack19 == 2 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd2to19_2; sync palt { :0.5: {= data2 = 2, dest2 = 19, 2: copies -= ack19 == 2 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv19to2; sync {= 1: copies += dest19 == 2 ? data19 : 0, 1: ack2 = 19 =}
+   };
+   alt { // slot 28 (6763,6825): communicate with 19
+   :: when(copies >= 1) snd2to19_1; sync palt { :0.5: {= data2 = 1, dest2 = 19, 2: copies -= ack19 == 2 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd2to19_2; sync palt { :0.5: {= data2 = 2, dest2 = 19, 2: copies -= ack19 == 2 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv19to2; sync {= 1: copies += dest19 == 2 ? data19 : 0, 1: ack2 = 19 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 43 (7912,7967): communicate with 18
+   :: when(copies >= 1) snd2to18_1; sync palt { :0.5: {= data2 = 1, dest2 = 18, 2: copies -= ack18 == 2 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd2to18_2; sync palt { :0.5: {= data2 = 2, dest2 = 18, 2: copies -= ack18 == 2 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv18to2; sync {= 1: copies += dest18 == 2 ? data18 : 0, 1: ack2 = 18 =}
+   };
+   alt { // slot 44 (7967,8167): communicate with 18
+   :: when(copies >= 1) snd2to18_1; sync palt { :0.5: {= data2 = 1, dest2 = 18, 2: copies -= ack18 == 2 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd2to18_2; sync palt { :0.5: {= data2 = 2, dest2 = 18, 2: copies -= ack18 == 2 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv18to2; sync {= 1: copies += dest18 == 2 ? data18 : 0, 1: ack2 = 18 =}
+   };
+   alt { // slot 45 (8167,8199): communicate with 18
+   :: when(copies >= 1) snd2to18_1; sync palt { :0.5: {= data2 = 1, dest2 = 18, 2: copies -= ack18 == 2 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd2to18_2; sync palt { :0.5: {= data2 = 2, dest2 = 18, 2: copies -= ack18 == 2 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv18to2; sync {= 1: copies += dest18 == 2 ? data18 : 0, 1: ack2 = 18 =}
+   };
+   alt { // slot 46 (8199,8222): communicate with 18
+   :: when(copies >= 1) snd2to18_1; sync palt { :0.5: {= data2 = 1, dest2 = 18, 2: copies -= ack18 == 2 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd2to18_2; sync palt { :0.5: {= data2 = 2, dest2 = 18, 2: copies -= ack18 == 2 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv18to2; sync {= 1: copies += dest18 == 2 ? data18 : 0, 1: ack2 = 18 =}
+   };
+   sync;
+   sync;
+   sync
+}
+
+process Node3(int(0..COPIES) copies)
+{
+   sync;
+   alt { // slot 1 (4827,4926): communicate with 13
+   :: when(copies >= 1) snd3to13_1; sync palt { :0.5: {= data3 = 1, dest3 = 13, 2: copies -= ack13 == 3 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd3to13_2; sync palt { :0.5: {= data3 = 2, dest3 = 13, 2: copies -= ack13 == 3 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv13to3; sync {= 1: copies += dest13 == 3 ? data13 : 0, 1: ack3 = 13 =}
+   };
+   alt { // slot 2 (4926,4976): communicate with 13
+   :: when(copies >= 1) snd3to13_1; sync palt { :0.5: {= data3 = 1, dest3 = 13, 2: copies -= ack13 == 3 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd3to13_2; sync palt { :0.5: {= data3 = 2, dest3 = 13, 2: copies -= ack13 == 3 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv13to3; sync {= 1: copies += dest13 == 3 ? data13 : 0, 1: ack3 = 13 =}
+   };
+   alt { // slot 3 (4976,4978): communicate with 13
+   :: when(copies >= 1) snd3to13_1; sync palt { :0.5: {= data3 = 1, dest3 = 13, 2: copies -= ack13 == 3 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd3to13_2; sync palt { :0.5: {= data3 = 2, dest3 = 13, 2: copies -= ack13 == 3 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv13to3; sync {= 1: copies += dest13 == 3 ? data13 : 0, 1: ack3 = 13 =}
+   };
+   alt { // slot 4 (4978,5035): communicate with 13
+   :: when(copies >= 1) snd3to13_1; sync palt { :0.5: {= data3 = 1, dest3 = 13, 2: copies -= ack13 == 3 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd3to13_2; sync palt { :0.5: {= data3 = 2, dest3 = 13, 2: copies -= ack13 == 3 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv13to3; sync {= 1: copies += dest13 == 3 ? data13 : 0, 1: ack3 = 13 =}
+   };
+   alt { // slot 5 (5035,5135): communicate with 13
+   :: when(copies >= 1) snd3to13_1; sync palt { :0.5: {= data3 = 1, dest3 = 13, 2: copies -= ack13 == 3 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd3to13_2; sync palt { :0.5: {= data3 = 2, dest3 = 13, 2: copies -= ack13 == 3 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv13to3; sync {= 1: copies += dest13 == 3 ? data13 : 0, 1: ack3 = 13 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 21 (6381,6428): communicate with 12
+   :: when(copies >= 1) snd3to12_1; sync palt { :0.5: {= data3 = 1, dest3 = 12, 2: copies -= ack12 == 3 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd3to12_2; sync palt { :0.5: {= data3 = 2, dest3 = 12, 2: copies -= ack12 == 3 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv12to3; sync {= 1: copies += dest12 == 3 ? data12 : 0, 1: ack3 = 12 =}
+   };
+   alt { // slot 22 (6428,6432): communicate with 12
+   :: when(copies >= 1) snd3to12_1; sync palt { :0.5: {= data3 = 1, dest3 = 12, 2: copies -= ack12 == 3 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd3to12_2; sync palt { :0.5: {= data3 = 2, dest3 = 12, 2: copies -= ack12 == 3 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv12to3; sync {= 1: copies += dest12 == 3 ? data12 : 0, 1: ack3 = 12 =}
+   };
+   alt { // slot 23 (6432,6449): communicate with 12
+   :: when(copies >= 1) snd3to12_1; sync palt { :0.5: {= data3 = 1, dest3 = 12, 2: copies -= ack12 == 3 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd3to12_2; sync palt { :0.5: {= data3 = 2, dest3 = 12, 2: copies -= ack12 == 3 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv12to3; sync {= 1: copies += dest12 == 3 ? data12 : 0, 1: ack3 = 12 =}
+   };
+   alt { // slot 24 (6449,6460): communicate with 12
+   :: when(copies >= 1) snd3to12_1; sync palt { :0.5: {= data3 = 1, dest3 = 12, 2: copies -= ack12 == 3 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd3to12_2; sync palt { :0.5: {= data3 = 2, dest3 = 12, 2: copies -= ack12 == 3 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv12to3; sync {= 1: copies += dest12 == 3 ? data12 : 0, 1: ack3 = 12 =}
+   };
+   alt { // slot 25 (6460,6466): communicate with 12
+   :: when(copies >= 1) snd3to12_1; sync palt { :0.5: {= data3 = 1, dest3 = 12, 2: copies -= ack12 == 3 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd3to12_2; sync palt { :0.5: {= data3 = 2, dest3 = 12, 2: copies -= ack12 == 3 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv12to3; sync {= 1: copies += dest12 == 3 ? data12 : 0, 1: ack3 = 12 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync
+}
+
+process Node4(int(0..COPIES) copies)
+{
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync
+}
+
+process Node5(int(0..COPIES) copies)
+{
+   with(success == (copies != 0))
+   {
+      sync;
+      sync;
+      sync;
+      alt { // slot 3 (4976,4978): communicate with 17
+      :: when(copies >= 1) snd5to17_1; sync palt { :0.5: {= data5 = 1, dest5 = 17, 2: copies -= ack17 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to17_2; sync palt { :0.5: {= data5 = 2, dest5 = 17, 2: copies -= ack17 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv17to5; sync {= 1: copies += dest17 == 5 ? data17 : 0, 1: ack5 = 17 =}
+      };
+      alt { // slot 4 (4978,5035): communicate with 17
+      :: when(copies >= 1) snd5to17_1; sync palt { :0.5: {= data5 = 1, dest5 = 17, 2: copies -= ack17 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to17_2; sync palt { :0.5: {= data5 = 2, dest5 = 17, 2: copies -= ack17 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv17to5; sync {= 1: copies += dest17 == 5 ? data17 : 0, 1: ack5 = 17 =}
+      };
+      alt { // slot 5 (5035,5135): communicate with 17
+      :: when(copies >= 1) snd5to17_1; sync palt { :0.5: {= data5 = 1, dest5 = 17, 2: copies -= ack17 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to17_2; sync palt { :0.5: {= data5 = 2, dest5 = 17, 2: copies -= ack17 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv17to5; sync {= 1: copies += dest17 == 5 ? data17 : 0, 1: ack5 = 17 =}
+      };
+      alt { // slot 6 (5135,5293): communicate with 17
+      :: when(copies >= 1) snd5to17_1; sync palt { :0.5: {= data5 = 1, dest5 = 17, 2: copies -= ack17 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to17_2; sync palt { :0.5: {= data5 = 2, dest5 = 17, 2: copies -= ack17 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv17to5; sync {= 1: copies += dest17 == 5 ? data17 : 0, 1: ack5 = 17 =}
+      };
+      alt { // slot 7 (5293,5326): communicate with 17
+      :: when(copies >= 1) snd5to17_1; sync palt { :0.5: {= data5 = 1, dest5 = 17, 2: copies -= ack17 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to17_2; sync palt { :0.5: {= data5 = 2, dest5 = 17, 2: copies -= ack17 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv17to5; sync {= 1: copies += dest17 == 5 ? data17 : 0, 1: ack5 = 17 =}
+      };
+      sync;
+      sync;
+      sync;
+      sync;
+      alt { // slot 12 (5738,5753): communicate with 13
+      :: when(copies >= 1) snd5to13_1; sync palt { :0.5: {= data5 = 1, dest5 = 13, 2: copies -= ack13 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to13_2; sync palt { :0.5: {= data5 = 2, dest5 = 13, 2: copies -= ack13 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv13to5; sync {= 1: copies += dest13 == 5 ? data13 : 0, 1: ack5 = 13 =}
+      };
+      alt { // slot 13 (5753,5855): communicate with 13
+      :: when(copies >= 1) snd5to13_1; sync palt { :0.5: {= data5 = 1, dest5 = 13, 2: copies -= ack13 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to13_2; sync palt { :0.5: {= data5 = 2, dest5 = 13, 2: copies -= ack13 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv13to5; sync {= 1: copies += dest13 == 5 ? data13 : 0, 1: ack5 = 13 =}
+      };
+      alt { // slot 14 (5855,5973): communicate with 13
+      :: when(copies >= 1) snd5to13_1; sync palt { :0.5: {= data5 = 1, dest5 = 13, 2: copies -= ack13 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to13_2; sync palt { :0.5: {= data5 = 2, dest5 = 13, 2: copies -= ack13 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv13to5; sync {= 1: copies += dest13 == 5 ? data13 : 0, 1: ack5 = 13 =}
+      };
+      alt { // slot 15 (5973,6082): communicate with 13
+      :: when(copies >= 1) snd5to13_1; sync palt { :0.5: {= data5 = 1, dest5 = 13, 2: copies -= ack13 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to13_2; sync palt { :0.5: {= data5 = 2, dest5 = 13, 2: copies -= ack13 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv13to5; sync {= 1: copies += dest13 == 5 ? data13 : 0, 1: ack5 = 13 =}
+      };
+      alt { // slot 16 (6082,6114): communicate with 13
+      :: when(copies >= 1) snd5to13_1; sync palt { :0.5: {= data5 = 1, dest5 = 13, 2: copies -= ack13 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to13_2; sync palt { :0.5: {= data5 = 2, dest5 = 13, 2: copies -= ack13 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv13to5; sync {= 1: copies += dest13 == 5 ? data13 : 0, 1: ack5 = 13 =}
+      };
+      sync;
+      sync;
+      sync;
+      sync;
+      sync;
+      alt { // slot 22 (6428,6432): communicate with 16
+      :: when(copies >= 1) snd5to16_1; sync palt { :0.5: {= data5 = 1, dest5 = 16, 2: copies -= ack16 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to16_2; sync palt { :0.5: {= data5 = 2, dest5 = 16, 2: copies -= ack16 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv16to5; sync {= 1: copies += dest16 == 5 ? data16 : 0, 1: ack5 = 16 =}
+      };
+      alt { // slot 23 (6432,6449): communicate with 16
+      :: when(copies >= 1) snd5to16_1; sync palt { :0.5: {= data5 = 1, dest5 = 16, 2: copies -= ack16 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to16_2; sync palt { :0.5: {= data5 = 2, dest5 = 16, 2: copies -= ack16 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv16to5; sync {= 1: copies += dest16 == 5 ? data16 : 0, 1: ack5 = 16 =}
+      };
+      alt { // slot 24 (6449,6460): communicate with 16
+      :: when(copies >= 1) snd5to16_1; sync palt { :0.5: {= data5 = 1, dest5 = 16, 2: copies -= ack16 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to16_2; sync palt { :0.5: {= data5 = 2, dest5 = 16, 2: copies -= ack16 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv16to5; sync {= 1: copies += dest16 == 5 ? data16 : 0, 1: ack5 = 16 =}
+      };
+      alt { // slot 25 (6460,6466): communicate with 16
+      :: when(copies >= 1) snd5to16_1; sync palt { :0.5: {= data5 = 1, dest5 = 16, 2: copies -= ack16 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to16_2; sync palt { :0.5: {= data5 = 2, dest5 = 16, 2: copies -= ack16 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv16to5; sync {= 1: copies += dest16 == 5 ? data16 : 0, 1: ack5 = 16 =}
+      };
+      alt { // slot 26 (6466,6730): communicate with 16
+      :: when(copies >= 1) snd5to16_1; sync palt { :0.5: {= data5 = 1, dest5 = 16, 2: copies -= ack16 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to16_2; sync palt { :0.5: {= data5 = 2, dest5 = 16, 2: copies -= ack16 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv16to5; sync {= 1: copies += dest16 == 5 ? data16 : 0, 1: ack5 = 16 =}
+      };
+      alt { // slot 27 (6730,6763): communicate with 16
+      :: when(copies >= 1) snd5to16_1; sync palt { :0.5: {= data5 = 1, dest5 = 16, 2: copies -= ack16 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to16_2; sync palt { :0.5: {= data5 = 2, dest5 = 16, 2: copies -= ack16 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv16to5; sync {= 1: copies += dest16 == 5 ? data16 : 0, 1: ack5 = 16 =}
+      };
+      sync;
+      sync;
+      sync;
+      alt { // slot 31 (7175,7275): communicate with 12
+      :: when(copies >= 1) snd5to12_1; sync palt { :0.5: {= data5 = 1, dest5 = 12, 2: copies -= ack12 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to12_2; sync palt { :0.5: {= data5 = 2, dest5 = 12, 2: copies -= ack12 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv12to5; sync {= 1: copies += dest12 == 5 ? data12 : 0, 1: ack5 = 12 =}
+      };
+      alt { // slot 32 (7275,7292): communicate with 12
+      :: when(copies >= 1) snd5to12_1; sync palt { :0.5: {= data5 = 1, dest5 = 12, 2: copies -= ack12 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to12_2; sync palt { :0.5: {= data5 = 2, dest5 = 12, 2: copies -= ack12 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv12to5; sync {= 1: copies += dest12 == 5 ? data12 : 0, 1: ack5 = 12 =}
+      };
+      alt { // slot 33 (7292,7390): communicate with 12
+      :: when(copies >= 1) snd5to12_1; sync palt { :0.5: {= data5 = 1, dest5 = 12, 2: copies -= ack12 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to12_2; sync palt { :0.5: {= data5 = 2, dest5 = 12, 2: copies -= ack12 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv12to5; sync {= 1: copies += dest12 == 5 ? data12 : 0, 1: ack5 = 12 =}
+      };
+      alt { // slot 34 (7390,7402): communicate with 12
+      :: when(copies >= 1) snd5to12_1; sync palt { :0.5: {= data5 = 1, dest5 = 12, 2: copies -= ack12 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to12_2; sync palt { :0.5: {= data5 = 2, dest5 = 12, 2: copies -= ack12 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv12to5; sync {= 1: copies += dest12 == 5 ? data12 : 0, 1: ack5 = 12 =}
+      };
+      alt { // slot 35 (7402,7511): communicate with 12
+      :: when(copies >= 1) snd5to12_1; sync palt { :0.5: {= data5 = 1, dest5 = 12, 2: copies -= ack12 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to12_2; sync palt { :0.5: {= data5 = 2, dest5 = 12, 2: copies -= ack12 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv12to5; sync {= 1: copies += dest12 == 5 ? data12 : 0, 1: ack5 = 12 =}
+      };
+      alt { // slot 36 (7511,7551): communicate with 12
+      :: when(copies >= 1) snd5to12_1; sync palt { :0.5: {= data5 = 1, dest5 = 12, 2: copies -= ack12 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to12_2; sync palt { :0.5: {= data5 = 2, dest5 = 12, 2: copies -= ack12 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv12to5; sync {= 1: copies += dest12 == 5 ? data12 : 0, 1: ack5 = 12 =}
+      };
+      sync;
+      sync;
+      sync;
+      sync;
+      alt { // slot 41 (7885,7897): communicate with 19
+      :: when(copies >= 1) snd5to19_1; sync palt { :0.5: {= data5 = 1, dest5 = 19, 2: copies -= ack19 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to19_2; sync palt { :0.5: {= data5 = 2, dest5 = 19, 2: copies -= ack19 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv19to5; sync {= 1: copies += dest19 == 5 ? data19 : 0, 1: ack5 = 19 =}
+      };
+      alt { // slot 42 (7897,7912): communicate with 19
+      :: when(copies >= 1) snd5to19_1; sync palt { :0.5: {= data5 = 1, dest5 = 19, 2: copies -= ack19 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to19_2; sync palt { :0.5: {= data5 = 2, dest5 = 19, 2: copies -= ack19 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv19to5; sync {= 1: copies += dest19 == 5 ? data19 : 0, 1: ack5 = 19 =}
+      };
+      alt { // slot 43 (7912,7967): communicate with 19
+      :: when(copies >= 1) snd5to19_1; sync palt { :0.5: {= data5 = 1, dest5 = 19, 2: copies -= ack19 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to19_2; sync palt { :0.5: {= data5 = 2, dest5 = 19, 2: copies -= ack19 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv19to5; sync {= 1: copies += dest19 == 5 ? data19 : 0, 1: ack5 = 19 =}
+      };
+      alt { // slot 44 (7967,8167): communicate with 19
+      :: when(copies >= 1) snd5to19_1; sync palt { :0.5: {= data5 = 1, dest5 = 19, 2: copies -= ack19 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to19_2; sync palt { :0.5: {= data5 = 2, dest5 = 19, 2: copies -= ack19 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv19to5; sync {= 1: copies += dest19 == 5 ? data19 : 0, 1: ack5 = 19 =}
+      };
+      alt { // slot 45 (8167,8199): communicate with 19
+      :: when(copies >= 1) snd5to19_1; sync palt { :0.5: {= data5 = 1, dest5 = 19, 2: copies -= ack19 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to19_2; sync palt { :0.5: {= data5 = 2, dest5 = 19, 2: copies -= ack19 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv19to5; sync {= 1: copies += dest19 == 5 ? data19 : 0, 1: ack5 = 19 =}
+      };
+      sync;
+      sync;
+      sync;
+      alt { // slot 49 (8612,8642): communicate with 15
+      :: when(copies >= 1) snd5to15_1; sync palt { :0.5: {= data5 = 1, dest5 = 15, 2: copies -= ack15 == 5 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+      :: when(copies >= 2) snd5to15_2; sync palt { :0.5: {= data5 = 2, dest5 = 15, 2: copies -= ack15 == 5 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+      :: rcv15to5; sync {= 1: copies += dest15 == 5 ? data15 : 0, 1: ack5 = 15 =}
+      };
+      stop // done, only in goal node
+   }
+}
+
+process Node6(int(0..COPIES) copies)
+{
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 11 (5736,5738): communicate with 13
+   :: when(copies >= 1) snd6to13_1; sync palt { :0.5: {= data6 = 1, dest6 = 13, 2: copies -= ack13 == 6 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd6to13_2; sync palt { :0.5: {= data6 = 2, dest6 = 13, 2: copies -= ack13 == 6 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv13to6; sync {= 1: copies += dest13 == 6 ? data13 : 0, 1: ack6 = 13 =}
+   };
+   alt { // slot 12 (5738,5753): communicate with 13
+   :: when(copies >= 1) snd6to13_1; sync palt { :0.5: {= data6 = 1, dest6 = 13, 2: copies -= ack13 == 6 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd6to13_2; sync palt { :0.5: {= data6 = 2, dest6 = 13, 2: copies -= ack13 == 6 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv13to6; sync {= 1: copies += dest13 == 6 ? data13 : 0, 1: ack6 = 13 =}
+   };
+   alt { // slot 13 (5753,5855): communicate with 13
+   :: when(copies >= 1) snd6to13_1; sync palt { :0.5: {= data6 = 1, dest6 = 13, 2: copies -= ack13 == 6 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd6to13_2; sync palt { :0.5: {= data6 = 2, dest6 = 13, 2: copies -= ack13 == 6 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv13to6; sync {= 1: copies += dest13 == 6 ? data13 : 0, 1: ack6 = 13 =}
+   };
+   alt { // slot 14 (5855,5973): communicate with 13
+   :: when(copies >= 1) snd6to13_1; sync palt { :0.5: {= data6 = 1, dest6 = 13, 2: copies -= ack13 == 6 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd6to13_2; sync palt { :0.5: {= data6 = 2, dest6 = 13, 2: copies -= ack13 == 6 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv13to6; sync {= 1: copies += dest13 == 6 ? data13 : 0, 1: ack6 = 13 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 30 (7163,7175): communicate with 12
+   :: when(copies >= 1) snd6to12_1; sync palt { :0.5: {= data6 = 1, dest6 = 12, 2: copies -= ack12 == 6 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd6to12_2; sync palt { :0.5: {= data6 = 2, dest6 = 12, 2: copies -= ack12 == 6 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv12to6; sync {= 1: copies += dest12 == 6 ? data12 : 0, 1: ack6 = 12 =}
+   };
+   alt { // slot 31 (7175,7275): communicate with 12
+   :: when(copies >= 1) snd6to12_1; sync palt { :0.5: {= data6 = 1, dest6 = 12, 2: copies -= ack12 == 6 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd6to12_2; sync palt { :0.5: {= data6 = 2, dest6 = 12, 2: copies -= ack12 == 6 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv12to6; sync {= 1: copies += dest12 == 6 ? data12 : 0, 1: ack6 = 12 =}
+   };
+   alt { // slot 32 (7275,7292): communicate with 12
+   :: when(copies >= 1) snd6to12_1; sync palt { :0.5: {= data6 = 1, dest6 = 12, 2: copies -= ack12 == 6 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd6to12_2; sync palt { :0.5: {= data6 = 2, dest6 = 12, 2: copies -= ack12 == 6 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv12to6; sync {= 1: copies += dest12 == 6 ? data12 : 0, 1: ack6 = 12 =}
+   };
+   alt { // slot 33 (7292,7390): communicate with 12
+   :: when(copies >= 1) snd6to12_1; sync palt { :0.5: {= data6 = 1, dest6 = 12, 2: copies -= ack12 == 6 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd6to12_2; sync palt { :0.5: {= data6 = 2, dest6 = 12, 2: copies -= ack12 == 6 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv12to6; sync {= 1: copies += dest12 == 6 ? data12 : 0, 1: ack6 = 12 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 48 (8586,8612): communicate with 15
+   :: when(copies >= 1) snd6to15_1; sync palt { :0.5: {= data6 = 1, dest6 = 15, 2: copies -= ack15 == 6 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd6to15_2; sync palt { :0.5: {= data6 = 2, dest6 = 15, 2: copies -= ack15 == 6 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv15to6; sync {= 1: copies += dest15 == 6 ? data15 : 0, 1: ack6 = 15 =}
+   };
+   alt { // slot 49 (8612,8642): communicate with 15
+   :: when(copies >= 1) snd6to15_1; sync palt { :0.5: {= data6 = 1, dest6 = 15, 2: copies -= ack15 == 6 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd6to15_2; sync palt { :0.5: {= data6 = 2, dest6 = 15, 2: copies -= ack15 == 6 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv15to6; sync {= 1: copies += dest15 == 6 ? data15 : 0, 1: ack6 = 15 =}
+   }
+}
+
+process Node7(int(0..COPIES) copies)
+{
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync
+}
+
+process Node8(int(0..COPIES) copies)
+{
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 10 (5444,5736): communicate with 18
+   :: when(copies >= 1) snd8to18_1; sync palt { :0.5: {= data8 = 1, dest8 = 18, 2: copies -= ack18 == 8 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd8to18_2; sync palt { :0.5: {= data8 = 2, dest8 = 18, 2: copies -= ack18 == 8 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv18to8; sync {= 1: copies += dest18 == 8 ? data18 : 0, 1: ack8 = 18 =}
+   };
+   alt { // slot 11 (5736,5738): communicate with 18
+   :: when(copies >= 1) snd8to18_1; sync palt { :0.5: {= data8 = 1, dest8 = 18, 2: copies -= ack18 == 8 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd8to18_2; sync palt { :0.5: {= data8 = 2, dest8 = 18, 2: copies -= ack18 == 8 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv18to8; sync {= 1: copies += dest18 == 8 ? data18 : 0, 1: ack8 = 18 =}
+   };
+   alt { // slot 12 (5738,5753): communicate with 18
+   :: when(copies >= 1) snd8to18_1; sync palt { :0.5: {= data8 = 1, dest8 = 18, 2: copies -= ack18 == 8 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd8to18_2; sync palt { :0.5: {= data8 = 2, dest8 = 18, 2: copies -= ack18 == 8 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv18to8; sync {= 1: copies += dest18 == 8 ? data18 : 0, 1: ack8 = 18 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync
+}
+
+process Node9(int(0..COPIES) copies)
+{
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 19 (6343,6356): communicate with 12
+   :: when(copies >= 1) snd9to12_1; sync palt { :0.5: {= data9 = 1, dest9 = 12, 2: copies -= ack12 == 9 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd9to12_2; sync palt { :0.5: {= data9 = 2, dest9 = 12, 2: copies -= ack12 == 9 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv12to9; sync {= 1: copies += dest12 == 9 ? data12 : 0, 1: ack9 = 12 =}
+   };
+   alt { // slot 20 (6356,6381): communicate with 12
+   :: when(copies >= 1) snd9to12_1; sync palt { :0.5: {= data9 = 1, dest9 = 12, 2: copies -= ack12 == 9 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd9to12_2; sync palt { :0.5: {= data9 = 2, dest9 = 12, 2: copies -= ack12 == 9 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv12to9; sync {= 1: copies += dest12 == 9 ? data12 : 0, 1: ack9 = 12 =}
+   };
+   alt { // slot 21 (6381,6428): communicate with 12
+   :: when(copies >= 1) snd9to12_1; sync palt { :0.5: {= data9 = 1, dest9 = 12, 2: copies -= ack12 == 9 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd9to12_2; sync palt { :0.5: {= data9 = 2, dest9 = 12, 2: copies -= ack12 == 9 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv12to9; sync {= 1: copies += dest12 == 9 ? data12 : 0, 1: ack9 = 12 =}
+   };
+   alt { // slot 22 (6428,6432): communicate with 12
+   :: when(copies >= 1) snd9to12_1; sync palt { :0.5: {= data9 = 1, dest9 = 12, 2: copies -= ack12 == 9 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd9to12_2; sync palt { :0.5: {= data9 = 2, dest9 = 12, 2: copies -= ack12 == 9 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv12to9; sync {= 1: copies += dest12 == 9 ? data12 : 0, 1: ack9 = 12 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 38 (7656,7667): communicate with 15
+   :: when(copies >= 1) snd9to15_1; sync palt { :0.5: {= data9 = 1, dest9 = 15, 2: copies -= ack15 == 9 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd9to15_2; sync palt { :0.5: {= data9 = 2, dest9 = 15, 2: copies -= ack15 == 9 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv15to9; sync {= 1: copies += dest15 == 9 ? data15 : 0, 1: ack9 = 15 =}
+   };
+   alt { // slot 39 (7667,7791): communicate with 15
+   :: when(copies >= 1) snd9to15_1; sync palt { :0.5: {= data9 = 1, dest9 = 15, 2: copies -= ack15 == 9 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd9to15_2; sync palt { :0.5: {= data9 = 2, dest9 = 15, 2: copies -= ack15 == 9 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv15to9; sync {= 1: copies += dest15 == 9 ? data15 : 0, 1: ack9 = 15 =}
+   };
+   alt { // slot 40 (7791,7885): communicate with 15
+   :: when(copies >= 1) snd9to15_1; sync palt { :0.5: {= data9 = 1, dest9 = 15, 2: copies -= ack15 == 9 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd9to15_2; sync palt { :0.5: {= data9 = 2, dest9 = 15, 2: copies -= ack15 == 9 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv15to9; sync {= 1: copies += dest15 == 9 ? data15 : 0, 1: ack9 = 15 =}
+   };
+   alt { // slot 41 (7885,7897): communicate with 15
+   :: when(copies >= 1) snd9to15_1; sync palt { :0.5: {= data9 = 1, dest9 = 15, 2: copies -= ack15 == 9 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd9to15_2; sync palt { :0.5: {= data9 = 2, dest9 = 15, 2: copies -= ack15 == 9 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv15to9; sync {= 1: copies += dest15 == 9 ? data15 : 0, 1: ack9 = 15 =}
+   };
+   alt { // slot 42 (7897,7912): communicate with 15
+   :: when(copies >= 1) snd9to15_1; sync palt { :0.5: {= data9 = 1, dest9 = 15, 2: copies -= ack15 == 9 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd9to15_2; sync palt { :0.5: {= data9 = 2, dest9 = 15, 2: copies -= ack15 == 9 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv15to9; sync {= 1: copies += dest15 == 9 ? data15 : 0, 1: ack9 = 15 =}
+   };
+   alt { // slot 43 (7912,7967): communicate with 15
+   :: when(copies >= 1) snd9to15_1; sync palt { :0.5: {= data9 = 1, dest9 = 15, 2: copies -= ack15 == 9 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd9to15_2; sync palt { :0.5: {= data9 = 2, dest9 = 15, 2: copies -= ack15 == 9 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv15to9; sync {= 1: copies += dest15 == 9 ? data15 : 0, 1: ack9 = 15 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync
+}
+
+process Node10(int(0..COPIES) copies)
+{
+   sync;
+   sync;
+   alt { // slot 2 (4926,4976): communicate with 17
+   :: when(copies >= 1) snd10to17_1; sync palt { :0.5: {= data10 = 1, dest10 = 17, 2: copies -= ack17 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to17_2; sync palt { :0.5: {= data10 = 2, dest10 = 17, 2: copies -= ack17 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv17to10; sync {= 1: copies += dest17 == 10 ? data17 : 0, 1: ack10 = 17 =}
+   };
+   alt { // slot 3 (4976,4978): communicate with 17
+   :: when(copies >= 1) snd10to17_1; sync palt { :0.5: {= data10 = 1, dest10 = 17, 2: copies -= ack17 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to17_2; sync palt { :0.5: {= data10 = 2, dest10 = 17, 2: copies -= ack17 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv17to10; sync {= 1: copies += dest17 == 10 ? data17 : 0, 1: ack10 = 17 =}
+   };
+   alt { // slot 4 (4978,5035): communicate with 17
+   :: when(copies >= 1) snd10to17_1; sync palt { :0.5: {= data10 = 1, dest10 = 17, 2: copies -= ack17 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to17_2; sync palt { :0.5: {= data10 = 2, dest10 = 17, 2: copies -= ack17 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv17to10; sync {= 1: copies += dest17 == 10 ? data17 : 0, 1: ack10 = 17 =}
+   };
+   alt { // slot 5 (5035,5135): communicate with 17
+   :: when(copies >= 1) snd10to17_1; sync palt { :0.5: {= data10 = 1, dest10 = 17, 2: copies -= ack17 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to17_2; sync palt { :0.5: {= data10 = 2, dest10 = 17, 2: copies -= ack17 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv17to10; sync {= 1: copies += dest17 == 10 ? data17 : 0, 1: ack10 = 17 =}
+   };
+   alt { // slot 6 (5135,5293): communicate with 17
+   :: when(copies >= 1) snd10to17_1; sync palt { :0.5: {= data10 = 1, dest10 = 17, 2: copies -= ack17 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to17_2; sync palt { :0.5: {= data10 = 2, dest10 = 17, 2: copies -= ack17 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv17to10; sync {= 1: copies += dest17 == 10 ? data17 : 0, 1: ack10 = 17 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 14 (5855,5973): communicate with 13
+   :: when(copies >= 1) snd10to13_1; sync palt { :0.5: {= data10 = 1, dest10 = 13, 2: copies -= ack13 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to13_2; sync palt { :0.5: {= data10 = 2, dest10 = 13, 2: copies -= ack13 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv13to10; sync {= 1: copies += dest13 == 10 ? data13 : 0, 1: ack10 = 13 =}
+   };
+   alt { // slot 15 (5973,6082): communicate with 13
+   :: when(copies >= 1) snd10to13_1; sync palt { :0.5: {= data10 = 1, dest10 = 13, 2: copies -= ack13 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to13_2; sync palt { :0.5: {= data10 = 2, dest10 = 13, 2: copies -= ack13 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv13to10; sync {= 1: copies += dest13 == 10 ? data13 : 0, 1: ack10 = 13 =}
+   };
+   alt { // slot 16 (6082,6114): communicate with 13
+   :: when(copies >= 1) snd10to13_1; sync palt { :0.5: {= data10 = 1, dest10 = 13, 2: copies -= ack13 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to13_2; sync palt { :0.5: {= data10 = 2, dest10 = 13, 2: copies -= ack13 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv13to10; sync {= 1: copies += dest13 == 10 ? data13 : 0, 1: ack10 = 13 =}
+   };
+   alt { // slot 17 (6114,6231): communicate with 13
+   :: when(copies >= 1) snd10to13_1; sync palt { :0.5: {= data10 = 1, dest10 = 13, 2: copies -= ack13 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to13_2; sync palt { :0.5: {= data10 = 2, dest10 = 13, 2: copies -= ack13 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv13to10; sync {= 1: copies += dest13 == 10 ? data13 : 0, 1: ack10 = 13 =}
+   };
+   sync;
+   sync;
+   alt { // slot 20 (6356,6381): communicate with 16
+   :: when(copies >= 1) snd10to16_1; sync palt { :0.5: {= data10 = 1, dest10 = 16, 2: copies -= ack16 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to16_2; sync palt { :0.5: {= data10 = 2, dest10 = 16, 2: copies -= ack16 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv16to10; sync {= 1: copies += dest16 == 10 ? data16 : 0, 1: ack10 = 16 =}
+   };
+   alt { // slot 21 (6381,6428): communicate with 16
+   :: when(copies >= 1) snd10to16_1; sync palt { :0.5: {= data10 = 1, dest10 = 16, 2: copies -= ack16 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to16_2; sync palt { :0.5: {= data10 = 2, dest10 = 16, 2: copies -= ack16 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv16to10; sync {= 1: copies += dest16 == 10 ? data16 : 0, 1: ack10 = 16 =}
+   };
+   alt { // slot 22 (6428,6432): communicate with 16
+   :: when(copies >= 1) snd10to16_1; sync palt { :0.5: {= data10 = 1, dest10 = 16, 2: copies -= ack16 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to16_2; sync palt { :0.5: {= data10 = 2, dest10 = 16, 2: copies -= ack16 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv16to10; sync {= 1: copies += dest16 == 10 ? data16 : 0, 1: ack10 = 16 =}
+   };
+   alt { // slot 23 (6432,6449): communicate with 16
+   :: when(copies >= 1) snd10to16_1; sync palt { :0.5: {= data10 = 1, dest10 = 16, 2: copies -= ack16 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to16_2; sync palt { :0.5: {= data10 = 2, dest10 = 16, 2: copies -= ack16 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv16to10; sync {= 1: copies += dest16 == 10 ? data16 : 0, 1: ack10 = 16 =}
+   };
+   alt { // slot 24 (6449,6460): communicate with 16
+   :: when(copies >= 1) snd10to16_1; sync palt { :0.5: {= data10 = 1, dest10 = 16, 2: copies -= ack16 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to16_2; sync palt { :0.5: {= data10 = 2, dest10 = 16, 2: copies -= ack16 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv16to10; sync {= 1: copies += dest16 == 10 ? data16 : 0, 1: ack10 = 16 =}
+   };
+   alt { // slot 25 (6460,6466): communicate with 16
+   :: when(copies >= 1) snd10to16_1; sync palt { :0.5: {= data10 = 1, dest10 = 16, 2: copies -= ack16 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to16_2; sync palt { :0.5: {= data10 = 2, dest10 = 16, 2: copies -= ack16 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv16to10; sync {= 1: copies += dest16 == 10 ? data16 : 0, 1: ack10 = 16 =}
+   };
+   alt { // slot 26 (6466,6730): communicate with 16
+   :: when(copies >= 1) snd10to16_1; sync palt { :0.5: {= data10 = 1, dest10 = 16, 2: copies -= ack16 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to16_2; sync palt { :0.5: {= data10 = 2, dest10 = 16, 2: copies -= ack16 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv16to10; sync {= 1: copies += dest16 == 10 ? data16 : 0, 1: ack10 = 16 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 33 (7292,7390): communicate with 12
+   :: when(copies >= 1) snd10to12_1; sync palt { :0.5: {= data10 = 1, dest10 = 12, 2: copies -= ack12 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to12_2; sync palt { :0.5: {= data10 = 2, dest10 = 12, 2: copies -= ack12 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv12to10; sync {= 1: copies += dest12 == 10 ? data12 : 0, 1: ack10 = 12 =}
+   };
+   alt { // slot 34 (7390,7402): communicate with 12
+   :: when(copies >= 1) snd10to12_1; sync palt { :0.5: {= data10 = 1, dest10 = 12, 2: copies -= ack12 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to12_2; sync palt { :0.5: {= data10 = 2, dest10 = 12, 2: copies -= ack12 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv12to10; sync {= 1: copies += dest12 == 10 ? data12 : 0, 1: ack10 = 12 =}
+   };
+   alt { // slot 35 (7402,7511): communicate with 12
+   :: when(copies >= 1) snd10to12_1; sync palt { :0.5: {= data10 = 1, dest10 = 12, 2: copies -= ack12 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to12_2; sync palt { :0.5: {= data10 = 2, dest10 = 12, 2: copies -= ack12 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv12to10; sync {= 1: copies += dest12 == 10 ? data12 : 0, 1: ack10 = 12 =}
+   };
+   alt { // slot 36 (7511,7551): communicate with 12
+   :: when(copies >= 1) snd10to12_1; sync palt { :0.5: {= data10 = 1, dest10 = 12, 2: copies -= ack12 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to12_2; sync palt { :0.5: {= data10 = 2, dest10 = 12, 2: copies -= ack12 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv12to10; sync {= 1: copies += dest12 == 10 ? data12 : 0, 1: ack10 = 12 =}
+   };
+   alt { // slot 37 (7551,7656): communicate with 12
+   :: when(copies >= 1) snd10to12_1; sync palt { :0.5: {= data10 = 1, dest10 = 12, 2: copies -= ack12 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to12_2; sync palt { :0.5: {= data10 = 2, dest10 = 12, 2: copies -= ack12 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv12to10; sync {= 1: copies += dest12 == 10 ? data12 : 0, 1: ack10 = 12 =}
+   };
+   alt { // slot 38 (7656,7667): communicate with 12
+   :: when(copies >= 1) snd10to12_1; sync palt { :0.5: {= data10 = 1, dest10 = 12, 2: copies -= ack12 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to12_2; sync palt { :0.5: {= data10 = 2, dest10 = 12, 2: copies -= ack12 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv12to10; sync {= 1: copies += dest12 == 10 ? data12 : 0, 1: ack10 = 12 =}
+   };
+   sync;
+   alt { // slot 40 (7791,7885): communicate with 19
+   :: when(copies >= 1) snd10to19_1; sync palt { :0.5: {= data10 = 1, dest10 = 19, 2: copies -= ack19 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to19_2; sync palt { :0.5: {= data10 = 2, dest10 = 19, 2: copies -= ack19 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv19to10; sync {= 1: copies += dest19 == 10 ? data19 : 0, 1: ack10 = 19 =}
+   };
+   alt { // slot 41 (7885,7897): communicate with 19
+   :: when(copies >= 1) snd10to19_1; sync palt { :0.5: {= data10 = 1, dest10 = 19, 2: copies -= ack19 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to19_2; sync palt { :0.5: {= data10 = 2, dest10 = 19, 2: copies -= ack19 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv19to10; sync {= 1: copies += dest19 == 10 ? data19 : 0, 1: ack10 = 19 =}
+   };
+   alt { // slot 42 (7897,7912): communicate with 19
+   :: when(copies >= 1) snd10to19_1; sync palt { :0.5: {= data10 = 1, dest10 = 19, 2: copies -= ack19 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to19_2; sync palt { :0.5: {= data10 = 2, dest10 = 19, 2: copies -= ack19 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv19to10; sync {= 1: copies += dest19 == 10 ? data19 : 0, 1: ack10 = 19 =}
+   };
+   alt { // slot 43 (7912,7967): communicate with 19
+   :: when(copies >= 1) snd10to19_1; sync palt { :0.5: {= data10 = 1, dest10 = 19, 2: copies -= ack19 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to19_2; sync palt { :0.5: {= data10 = 2, dest10 = 19, 2: copies -= ack19 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv19to10; sync {= 1: copies += dest19 == 10 ? data19 : 0, 1: ack10 = 19 =}
+   };
+   alt { // slot 44 (7967,8167): communicate with 19
+   :: when(copies >= 1) snd10to19_1; sync palt { :0.5: {= data10 = 1, dest10 = 19, 2: copies -= ack19 == 10 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd10to19_2; sync palt { :0.5: {= data10 = 2, dest10 = 19, 2: copies -= ack19 == 10 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv19to10; sync {= 1: copies += dest19 == 10 ? data19 : 0, 1: ack10 = 19 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync
+}
+
+process Node11(int(0..COPIES) copies)
+{
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 32 (7275,7292): communicate with 16
+   :: when(copies >= 1) snd11to16_1; sync palt { :0.5: {= data11 = 1, dest11 = 16, 2: copies -= ack16 == 11 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd11to16_2; sync palt { :0.5: {= data11 = 2, dest11 = 16, 2: copies -= ack16 == 11 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv16to11; sync {= 1: copies += dest16 == 11 ? data16 : 0, 1: ack11 = 16 =}
+   };
+   alt { // slot 33 (7292,7390): communicate with 16
+   :: when(copies >= 1) snd11to16_1; sync palt { :0.5: {= data11 = 1, dest11 = 16, 2: copies -= ack16 == 11 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd11to16_2; sync palt { :0.5: {= data11 = 2, dest11 = 16, 2: copies -= ack16 == 11 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv16to11; sync {= 1: copies += dest16 == 11 ? data16 : 0, 1: ack11 = 16 =}
+   };
+   alt { // slot 34 (7390,7402): communicate with 16
+   :: when(copies >= 1) snd11to16_1; sync palt { :0.5: {= data11 = 1, dest11 = 16, 2: copies -= ack16 == 11 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd11to16_2; sync palt { :0.5: {= data11 = 2, dest11 = 16, 2: copies -= ack16 == 11 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv16to11; sync {= 1: copies += dest16 == 11 ? data16 : 0, 1: ack11 = 16 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync
+}
+
+process Node12(int(0..COPIES) copies)
+{
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 19 (6343,6356): communicate with 9
+   :: when(copies >= 1) snd12to9_1; sync palt { :0.5: {= data12 = 1, dest12 = 9, 2: copies -= ack9 == 12 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd12to9_2; sync palt { :0.5: {= data12 = 2, dest12 = 9, 2: copies -= ack9 == 12 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv9to12; sync {= 1: copies += dest9 == 12 ? data9 : 0, 1: ack12 = 9 =}
+   };
+   alt { // slot 20 (6356,6381): communicate with 9
+   :: when(copies >= 1) snd12to9_1; sync palt { :0.5: {= data12 = 1, dest12 = 9, 2: copies -= ack9 == 12 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd12to9_2; sync palt { :0.5: {= data12 = 2, dest12 = 9, 2: copies -= ack9 == 12 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv9to12; sync {= 1: copies += dest9 == 12 ? data9 : 0, 1: ack12 = 9 =}
+   };
+   alt { // slot 21 (6381,6428): communicate with 9
+   :: when(copies >= 1) snd12to9_1; sync palt { :0.5: {= data12 = 1, dest12 = 9, 2: copies -= ack9 == 12 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd12to9_2; sync palt { :0.5: {= data12 = 2, dest12 = 9, 2: copies -= ack9 == 12 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv9to12; sync {= 1: copies += dest9 == 12 ? data9 : 0, 1: ack12 = 9 =}
+   };
+   alt { // slot 22 (6428,6432): communicate with 9
+   :: when(copies >= 1) snd12to9_1; sync palt { :0.5: {= data12 = 1, dest12 = 9, 2: copies -= ack9 == 12 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd12to9_2; sync palt { :0.5: {= data12 = 2, dest12 = 9, 2: copies -= ack9 == 12 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv9to12; sync {= 1: copies += dest9 == 12 ? data9 : 0, 1: ack12 = 9 =}
+   };
+   alt { // slot 23 (6432,6449): communicate with 3
+   :: when(copies >= 1) snd12to3_1; sync palt { :0.5: {= data12 = 1, dest12 = 3, 2: copies -= ack3 == 12 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd12to3_2; sync palt { :0.5: {= data12 = 2, dest12 = 3, 2: copies -= ack3 == 12 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv3to12; sync {= 1: copies += dest3 == 12 ? data3 : 0, 1: ack12 = 3 =}
+   };
+   alt { // slot 24 (6449,6460): communicate with 3
+   :: when(copies >= 1) snd12to3_1; sync palt { :0.5: {= data12 = 1, dest12 = 3, 2: copies -= ack3 == 12 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd12to3_2; sync palt { :0.5: {= data12 = 2, dest12 = 3, 2: copies -= ack3 == 12 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv3to12; sync {= 1: copies += dest3 == 12 ? data3 : 0, 1: ack12 = 3 =}
+   };
+   alt { // slot 25 (6460,6466): communicate with 3
+   :: when(copies >= 1) snd12to3_1; sync palt { :0.5: {= data12 = 1, dest12 = 3, 2: copies -= ack3 == 12 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd12to3_2; sync palt { :0.5: {= data12 = 2, dest12 = 3, 2: copies -= ack3 == 12 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv3to12; sync {= 1: copies += dest3 == 12 ? data3 : 0, 1: ack12 = 3 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 30 (7163,7175): communicate with 6
+   :: when(copies >= 1) snd12to6_1; sync palt { :0.5: {= data12 = 1, dest12 = 6, 2: copies -= ack6 == 12 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd12to6_2; sync palt { :0.5: {= data12 = 2, dest12 = 6, 2: copies -= ack6 == 12 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv6to12; sync {= 1: copies += dest6 == 12 ? data6 : 0, 1: ack12 = 6 =}
+   };
+   alt { // slot 31 (7175,7275): communicate with 6
+   :: when(copies >= 1) snd12to6_1; sync palt { :0.5: {= data12 = 1, dest12 = 6, 2: copies -= ack6 == 12 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd12to6_2; sync palt { :0.5: {= data12 = 2, dest12 = 6, 2: copies -= ack6 == 12 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv6to12; sync {= 1: copies += dest6 == 12 ? data6 : 0, 1: ack12 = 6 =}
+   };
+   alt { // slot 32 (7275,7292): communicate with 6
+   :: when(copies >= 1) snd12to6_1; sync palt { :0.5: {= data12 = 1, dest12 = 6, 2: copies -= ack6 == 12 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd12to6_2; sync palt { :0.5: {= data12 = 2, dest12 = 6, 2: copies -= ack6 == 12 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv6to12; sync {= 1: copies += dest6 == 12 ? data6 : 0, 1: ack12 = 6 =}
+   };
+   alt { // slot 33 (7292,7390): communicate with 6
+   :: when(copies >= 1) snd12to6_1; sync palt { :0.5: {= data12 = 1, dest12 = 6, 2: copies -= ack6 == 12 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd12to6_2; sync palt { :0.5: {= data12 = 2, dest12 = 6, 2: copies -= ack6 == 12 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv6to12; sync {= 1: copies += dest6 == 12 ? data6 : 0, 1: ack12 = 6 =}
+   };
+   alt { // slot 34 (7390,7402): communicate with 5
+   :: when(copies >= 1) snd12to5_1; sync palt { :0.5: {= data12 = 1, dest12 = 5, 2: copies -= ack5 == 12 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd12to5_2; sync palt { :0.5: {= data12 = 2, dest12 = 5, 2: copies -= ack5 == 12 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv5to12; sync {= 1: copies += dest5 == 12 ? data5 : 0, 1: ack12 = 5 =}
+   };
+   alt { // slot 35 (7402,7511): communicate with 5
+   :: when(copies >= 1) snd12to5_1; sync palt { :0.5: {= data12 = 1, dest12 = 5, 2: copies -= ack5 == 12 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd12to5_2; sync palt { :0.5: {= data12 = 2, dest12 = 5, 2: copies -= ack5 == 12 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv5to12; sync {= 1: copies += dest5 == 12 ? data5 : 0, 1: ack12 = 5 =}
+   };
+   alt { // slot 36 (7511,7551): communicate with 5
+   :: when(copies >= 1) snd12to5_1; sync palt { :0.5: {= data12 = 1, dest12 = 5, 2: copies -= ack5 == 12 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd12to5_2; sync palt { :0.5: {= data12 = 2, dest12 = 5, 2: copies -= ack5 == 12 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv5to12; sync {= 1: copies += dest5 == 12 ? data5 : 0, 1: ack12 = 5 =}
+   };
+   alt { // slot 37 (7551,7656): communicate with 10
+   :: when(copies >= 1) snd12to10_1; sync palt { :0.5: {= data12 = 1, dest12 = 10, 2: copies -= ack10 == 12 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd12to10_2; sync palt { :0.5: {= data12 = 2, dest12 = 10, 2: copies -= ack10 == 12 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv10to12; sync {= 1: copies += dest10 == 12 ? data10 : 0, 1: ack12 = 10 =}
+   };
+   alt { // slot 38 (7656,7667): communicate with 10
+   :: when(copies >= 1) snd12to10_1; sync palt { :0.5: {= data12 = 1, dest12 = 10, 2: copies -= ack10 == 12 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd12to10_2; sync palt { :0.5: {= data12 = 2, dest12 = 10, 2: copies -= ack10 == 12 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv10to12; sync {= 1: copies += dest10 == 12 ? data10 : 0, 1: ack12 = 10 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync
+}
+
+process Node13(int(0..COPIES) copies)
+{
+   sync;
+   alt { // slot 1 (4827,4926): communicate with 3
+   :: when(copies >= 1) snd13to3_1; sync palt { :0.5: {= data13 = 1, dest13 = 3, 2: copies -= ack3 == 13 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd13to3_2; sync palt { :0.5: {= data13 = 2, dest13 = 3, 2: copies -= ack3 == 13 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv3to13; sync {= 1: copies += dest3 == 13 ? data3 : 0, 1: ack13 = 3 =}
+   };
+   alt { // slot 2 (4926,4976): communicate with 3
+   :: when(copies >= 1) snd13to3_1; sync palt { :0.5: {= data13 = 1, dest13 = 3, 2: copies -= ack3 == 13 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd13to3_2; sync palt { :0.5: {= data13 = 2, dest13 = 3, 2: copies -= ack3 == 13 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv3to13; sync {= 1: copies += dest3 == 13 ? data3 : 0, 1: ack13 = 3 =}
+   };
+   alt { // slot 3 (4976,4978): communicate with 3
+   :: when(copies >= 1) snd13to3_1; sync palt { :0.5: {= data13 = 1, dest13 = 3, 2: copies -= ack3 == 13 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd13to3_2; sync palt { :0.5: {= data13 = 2, dest13 = 3, 2: copies -= ack3 == 13 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv3to13; sync {= 1: copies += dest3 == 13 ? data3 : 0, 1: ack13 = 3 =}
+   };
+   alt { // slot 4 (4978,5035): communicate with 3
+   :: when(copies >= 1) snd13to3_1; sync palt { :0.5: {= data13 = 1, dest13 = 3, 2: copies -= ack3 == 13 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd13to3_2; sync palt { :0.5: {= data13 = 2, dest13 = 3, 2: copies -= ack3 == 13 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv3to13; sync {= 1: copies += dest3 == 13 ? data3 : 0, 1: ack13 = 3 =}
+   };
+   alt { // slot 5 (5035,5135): communicate with 3
+   :: when(copies >= 1) snd13to3_1; sync palt { :0.5: {= data13 = 1, dest13 = 3, 2: copies -= ack3 == 13 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd13to3_2; sync palt { :0.5: {= data13 = 2, dest13 = 3, 2: copies -= ack3 == 13 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv3to13; sync {= 1: copies += dest3 == 13 ? data3 : 0, 1: ack13 = 3 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 11 (5736,5738): communicate with 6
+   :: when(copies >= 1) snd13to6_1; sync palt { :0.5: {= data13 = 1, dest13 = 6, 2: copies -= ack6 == 13 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd13to6_2; sync palt { :0.5: {= data13 = 2, dest13 = 6, 2: copies -= ack6 == 13 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv6to13; sync {= 1: copies += dest6 == 13 ? data6 : 0, 1: ack13 = 6 =}
+   };
+   alt { // slot 12 (5738,5753): communicate with 6
+   :: when(copies >= 1) snd13to6_1; sync palt { :0.5: {= data13 = 1, dest13 = 6, 2: copies -= ack6 == 13 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd13to6_2; sync palt { :0.5: {= data13 = 2, dest13 = 6, 2: copies -= ack6 == 13 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv6to13; sync {= 1: copies += dest6 == 13 ? data6 : 0, 1: ack13 = 6 =}
+   };
+   alt { // slot 13 (5753,5855): communicate with 6
+   :: when(copies >= 1) snd13to6_1; sync palt { :0.5: {= data13 = 1, dest13 = 6, 2: copies -= ack6 == 13 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd13to6_2; sync palt { :0.5: {= data13 = 2, dest13 = 6, 2: copies -= ack6 == 13 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv6to13; sync {= 1: copies += dest6 == 13 ? data6 : 0, 1: ack13 = 6 =}
+   };
+   alt { // slot 14 (5855,5973): communicate with 6
+   :: when(copies >= 1) snd13to6_1; sync palt { :0.5: {= data13 = 1, dest13 = 6, 2: copies -= ack6 == 13 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd13to6_2; sync palt { :0.5: {= data13 = 2, dest13 = 6, 2: copies -= ack6 == 13 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv6to13; sync {= 1: copies += dest6 == 13 ? data6 : 0, 1: ack13 = 6 =}
+   };
+   alt { // slot 15 (5973,6082): communicate with 5
+   :: when(copies >= 1) snd13to5_1; sync palt { :0.5: {= data13 = 1, dest13 = 5, 2: copies -= ack5 == 13 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd13to5_2; sync palt { :0.5: {= data13 = 2, dest13 = 5, 2: copies -= ack5 == 13 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv5to13; sync {= 1: copies += dest5 == 13 ? data5 : 0, 1: ack13 = 5 =}
+   };
+   alt { // slot 16 (6082,6114): communicate with 5
+   :: when(copies >= 1) snd13to5_1; sync palt { :0.5: {= data13 = 1, dest13 = 5, 2: copies -= ack5 == 13 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd13to5_2; sync palt { :0.5: {= data13 = 2, dest13 = 5, 2: copies -= ack5 == 13 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv5to13; sync {= 1: copies += dest5 == 13 ? data5 : 0, 1: ack13 = 5 =}
+   };
+   alt { // slot 17 (6114,6231): communicate with 10
+   :: when(copies >= 1) snd13to10_1; sync palt { :0.5: {= data13 = 1, dest13 = 10, 2: copies -= ack10 == 13 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd13to10_2; sync palt { :0.5: {= data13 = 2, dest13 = 10, 2: copies -= ack10 == 13 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv10to13; sync {= 1: copies += dest10 == 13 ? data10 : 0, 1: ack13 = 10 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync
+}
+
+process Node14(int(0..COPIES) copies)
+{
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync
+}
+
+process Node15(int(0..COPIES) copies)
+{
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 38 (7656,7667): communicate with 9
+   :: when(copies >= 1) snd15to9_1; sync palt { :0.5: {= data15 = 1, dest15 = 9, 2: copies -= ack9 == 15 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd15to9_2; sync palt { :0.5: {= data15 = 2, dest15 = 9, 2: copies -= ack9 == 15 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv9to15; sync {= 1: copies += dest9 == 15 ? data9 : 0, 1: ack15 = 9 =}
+   };
+   alt { // slot 39 (7667,7791): communicate with 9
+   :: when(copies >= 1) snd15to9_1; sync palt { :0.5: {= data15 = 1, dest15 = 9, 2: copies -= ack9 == 15 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd15to9_2; sync palt { :0.5: {= data15 = 2, dest15 = 9, 2: copies -= ack9 == 15 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv9to15; sync {= 1: copies += dest9 == 15 ? data9 : 0, 1: ack15 = 9 =}
+   };
+   alt { // slot 40 (7791,7885): communicate with 9
+   :: when(copies >= 1) snd15to9_1; sync palt { :0.5: {= data15 = 1, dest15 = 9, 2: copies -= ack9 == 15 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd15to9_2; sync palt { :0.5: {= data15 = 2, dest15 = 9, 2: copies -= ack9 == 15 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv9to15; sync {= 1: copies += dest9 == 15 ? data9 : 0, 1: ack15 = 9 =}
+   };
+   alt { // slot 41 (7885,7897): communicate with 9
+   :: when(copies >= 1) snd15to9_1; sync palt { :0.5: {= data15 = 1, dest15 = 9, 2: copies -= ack9 == 15 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd15to9_2; sync palt { :0.5: {= data15 = 2, dest15 = 9, 2: copies -= ack9 == 15 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv9to15; sync {= 1: copies += dest9 == 15 ? data9 : 0, 1: ack15 = 9 =}
+   };
+   alt { // slot 42 (7897,7912): communicate with 9
+   :: when(copies >= 1) snd15to9_1; sync palt { :0.5: {= data15 = 1, dest15 = 9, 2: copies -= ack9 == 15 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd15to9_2; sync palt { :0.5: {= data15 = 2, dest15 = 9, 2: copies -= ack9 == 15 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv9to15; sync {= 1: copies += dest9 == 15 ? data9 : 0, 1: ack15 = 9 =}
+   };
+   alt { // slot 43 (7912,7967): communicate with 9
+   :: when(copies >= 1) snd15to9_1; sync palt { :0.5: {= data15 = 1, dest15 = 9, 2: copies -= ack9 == 15 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd15to9_2; sync palt { :0.5: {= data15 = 2, dest15 = 9, 2: copies -= ack9 == 15 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv9to15; sync {= 1: copies += dest9 == 15 ? data9 : 0, 1: ack15 = 9 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 48 (8586,8612): communicate with 6
+   :: when(copies >= 1) snd15to6_1; sync palt { :0.5: {= data15 = 1, dest15 = 6, 2: copies -= ack6 == 15 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd15to6_2; sync palt { :0.5: {= data15 = 2, dest15 = 6, 2: copies -= ack6 == 15 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv6to15; sync {= 1: copies += dest6 == 15 ? data6 : 0, 1: ack15 = 6 =}
+   };
+   alt { // slot 49 (8612,8642): communicate with 6
+   :: when(copies >= 1) snd15to6_1; sync palt { :0.5: {= data15 = 1, dest15 = 6, 2: copies -= ack6 == 15 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd15to6_2; sync palt { :0.5: {= data15 = 2, dest15 = 6, 2: copies -= ack6 == 15 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv6to15; sync {= 1: copies += dest6 == 15 ? data6 : 0, 1: ack15 = 6 =}
+   }
+}
+
+process Node16(int(0..COPIES) copies)
+{
+   alt { // slot 0 (4691,4827): communicate with 1
+   :: when(copies >= 1) snd16to1_1; sync palt { :0.5: {= data16 = 1, dest16 = 1, 2: copies -= ack1 == 16 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd16to1_2; sync palt { :0.5: {= data16 = 2, dest16 = 1, 2: copies -= ack1 == 16 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv1to16; sync {= 1: copies += dest1 == 16 ? data1 : 0, 1: ack16 = 1 =}
+   };
+   alt { // slot 1 (4827,4926): communicate with 1
+   :: when(copies >= 1) snd16to1_1; sync palt { :0.5: {= data16 = 1, dest16 = 1, 2: copies -= ack1 == 16 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd16to1_2; sync palt { :0.5: {= data16 = 2, dest16 = 1, 2: copies -= ack1 == 16 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv1to16; sync {= 1: copies += dest1 == 16 ? data1 : 0, 1: ack16 = 1 =}
+   };
+   alt { // slot 2 (4926,4976): communicate with 1
+   :: when(copies >= 1) snd16to1_1; sync palt { :0.5: {= data16 = 1, dest16 = 1, 2: copies -= ack1 == 16 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd16to1_2; sync palt { :0.5: {= data16 = 2, dest16 = 1, 2: copies -= ack1 == 16 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv1to16; sync {= 1: copies += dest1 == 16 ? data1 : 0, 1: ack16 = 1 =}
+   };
+   alt { // slot 3 (4976,4978): communicate with 1
+   :: when(copies >= 1) snd16to1_1; sync palt { :0.5: {= data16 = 1, dest16 = 1, 2: copies -= ack1 == 16 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd16to1_2; sync palt { :0.5: {= data16 = 2, dest16 = 1, 2: copies -= ack1 == 16 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv1to16; sync {= 1: copies += dest1 == 16 ? data1 : 0, 1: ack16 = 1 =}
+   };
+   sync;
+   alt { // slot 5 (5035,5135): communicate with 2
+   :: when(copies >= 1) snd16to2_1; sync palt { :0.5: {= data16 = 1, dest16 = 2, 2: copies -= ack2 == 16 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd16to2_2; sync palt { :0.5: {= data16 = 2, dest16 = 2, 2: copies -= ack2 == 16 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv2to16; sync {= 1: copies += dest2 == 16 ? data2 : 0, 1: ack16 = 2 =}
+   };
+   alt { // slot 6 (5135,5293): communicate with 2
+   :: when(copies >= 1) snd16to2_1; sync palt { :0.5: {= data16 = 1, dest16 = 2, 2: copies -= ack2 == 16 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd16to2_2; sync palt { :0.5: {= data16 = 2, dest16 = 2, 2: copies -= ack2 == 16 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv2to16; sync {= 1: copies += dest2 == 16 ? data2 : 0, 1: ack16 = 2 =}
+   };
+   alt { // slot 7 (5293,5326): communicate with 2
+   :: when(copies >= 1) snd16to2_1; sync palt { :0.5: {= data16 = 1, dest16 = 2, 2: copies -= ack2 == 16 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd16to2_2; sync palt { :0.5: {= data16 = 2, dest16 = 2, 2: copies -= ack2 == 16 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv2to16; sync {= 1: copies += dest2 == 16 ? data2 : 0, 1: ack16 = 2 =}
+   };
+   alt { // slot 8 (5326,5377): communicate with 2
+   :: when(copies >= 1) snd16to2_1; sync palt { :0.5: {= data16 = 1, dest16 = 2, 2: copies -= ack2 == 16 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd16to2_2; sync palt { :0.5: {= data16 = 2, dest16 = 2, 2: copies -= ack2 == 16 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv2to16; sync {= 1: copies += dest2 == 16 ? data2 : 0, 1: ack16 = 2 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 20 (6356,6381): communicate with 10
+   :: when(copies >= 1) snd16to10_1; sync palt { :0.5: {= data16 = 1, dest16 = 10, 2: copies -= ack10 == 16 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd16to10_2; sync palt { :0.5: {= data16 = 2, dest16 = 10, 2: copies -= ack10 == 16 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv10to16; sync {= 1: copies += dest10 == 16 ? data10 : 0, 1: ack16 = 10 =}
+   };
+   alt { // slot 21 (6381,6428): communicate with 10
+   :: when(copies >= 1) snd16to10_1; sync palt { :0.5: {= data16 = 1, dest16 = 10, 2: copies -= ack10 == 16 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd16to10_2; sync palt { :0.5: {= data16 = 2, dest16 = 10, 2: copies -= ack10 == 16 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv10to16; sync {= 1: copies += dest10 == 16 ? data10 : 0, 1: ack16 = 10 =}
+   };
+   alt { // slot 22 (6428,6432): communicate with 10
+   :: when(copies >= 1) snd16to10_1; sync palt { :0.5: {= data16 = 1, dest16 = 10, 2: copies -= ack10 == 16 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd16to10_2; sync palt { :0.5: {= data16 = 2, dest16 = 10, 2: copies -= ack10 == 16 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv10to16; sync {= 1: copies += dest10 == 16 ? data10 : 0, 1: ack16 = 10 =}
+   };
+   alt { // slot 23 (6432,6449): communicate with 10
+   :: when(copies >= 1) snd16to10_1; sync palt { :0.5: {= data16 = 1, dest16 = 10, 2: copies -= ack10 == 16 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd16to10_2; sync palt { :0.5: {= data16 = 2, dest16 = 10, 2: copies -= ack10 == 16 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv10to16; sync {= 1: copies += dest10 == 16 ? data10 : 0, 1: ack16 = 10 =}
+   };
+   alt { // slot 24 (6449,6460): communicate with 10
+   :: when(copies >= 1) snd16to10_1; sync palt { :0.5: {= data16 = 1, dest16 = 10, 2: copies -= ack10 == 16 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd16to10_2; sync palt { :0.5: {= data16 = 2, dest16 = 10, 2: copies -= ack10 == 16 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv10to16; sync {= 1: copies += dest10 == 16 ? data10 : 0, 1: ack16 = 10 =}
+   };
+   alt { // slot 25 (6460,6466): communicate with 10
+   :: when(copies >= 1) snd16to10_1; sync palt { :0.5: {= data16 = 1, dest16 = 10, 2: copies -= ack10 == 16 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd16to10_2; sync palt { :0.5: {= data16 = 2, dest16 = 10, 2: copies -= ack10 == 16 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv10to16; sync {= 1: copies += dest10 == 16 ? data10 : 0, 1: ack16 = 10 =}
+   };
+   alt { // slot 26 (6466,6730): communicate with 10
+   :: when(copies >= 1) snd16to10_1; sync palt { :0.5: {= data16 = 1, dest16 = 10, 2: copies -= ack10 == 16 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd16to10_2; sync palt { :0.5: {= data16 = 2, dest16 = 10, 2: copies -= ack10 == 16 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv10to16; sync {= 1: copies += dest10 == 16 ? data10 : 0, 1: ack16 = 10 =}
+   };
+   alt { // slot 27 (6730,6763): communicate with 5
+   :: when(copies >= 1) snd16to5_1; sync palt { :0.5: {= data16 = 1, dest16 = 5, 2: copies -= ack5 == 16 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd16to5_2; sync palt { :0.5: {= data16 = 2, dest16 = 5, 2: copies -= ack5 == 16 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv5to16; sync {= 1: copies += dest5 == 16 ? data5 : 0, 1: ack16 = 5 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 32 (7275,7292): communicate with 11
+   :: when(copies >= 1) snd16to11_1; sync palt { :0.5: {= data16 = 1, dest16 = 11, 2: copies -= ack11 == 16 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd16to11_2; sync palt { :0.5: {= data16 = 2, dest16 = 11, 2: copies -= ack11 == 16 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv11to16; sync {= 1: copies += dest11 == 16 ? data11 : 0, 1: ack16 = 11 =}
+   };
+   alt { // slot 33 (7292,7390): communicate with 11
+   :: when(copies >= 1) snd16to11_1; sync palt { :0.5: {= data16 = 1, dest16 = 11, 2: copies -= ack11 == 16 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd16to11_2; sync palt { :0.5: {= data16 = 2, dest16 = 11, 2: copies -= ack11 == 16 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv11to16; sync {= 1: copies += dest11 == 16 ? data11 : 0, 1: ack16 = 11 =}
+   };
+   alt { // slot 34 (7390,7402): communicate with 11
+   :: when(copies >= 1) snd16to11_1; sync palt { :0.5: {= data16 = 1, dest16 = 11, 2: copies -= ack11 == 16 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd16to11_2; sync palt { :0.5: {= data16 = 2, dest16 = 11, 2: copies -= ack11 == 16 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv11to16; sync {= 1: copies += dest11 == 16 ? data11 : 0, 1: ack16 = 11 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync
+}
+
+process Node17(int(0..COPIES) copies)
+{
+   sync;
+   sync;
+   alt { // slot 2 (4926,4976): communicate with 10
+   :: when(copies >= 1) snd17to10_1; sync palt { :0.5: {= data17 = 1, dest17 = 10, 2: copies -= ack10 == 17 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd17to10_2; sync palt { :0.5: {= data17 = 2, dest17 = 10, 2: copies -= ack10 == 17 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv10to17; sync {= 1: copies += dest10 == 17 ? data10 : 0, 1: ack17 = 10 =}
+   };
+   alt { // slot 3 (4976,4978): communicate with 10
+   :: when(copies >= 1) snd17to10_1; sync palt { :0.5: {= data17 = 1, dest17 = 10, 2: copies -= ack10 == 17 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd17to10_2; sync palt { :0.5: {= data17 = 2, dest17 = 10, 2: copies -= ack10 == 17 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv10to17; sync {= 1: copies += dest10 == 17 ? data10 : 0, 1: ack17 = 10 =}
+   };
+   alt { // slot 4 (4978,5035): communicate with 10
+   :: when(copies >= 1) snd17to10_1; sync palt { :0.5: {= data17 = 1, dest17 = 10, 2: copies -= ack10 == 17 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd17to10_2; sync palt { :0.5: {= data17 = 2, dest17 = 10, 2: copies -= ack10 == 17 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv10to17; sync {= 1: copies += dest10 == 17 ? data10 : 0, 1: ack17 = 10 =}
+   };
+   alt { // slot 5 (5035,5135): communicate with 10
+   :: when(copies >= 1) snd17to10_1; sync palt { :0.5: {= data17 = 1, dest17 = 10, 2: copies -= ack10 == 17 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd17to10_2; sync palt { :0.5: {= data17 = 2, dest17 = 10, 2: copies -= ack10 == 17 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv10to17; sync {= 1: copies += dest10 == 17 ? data10 : 0, 1: ack17 = 10 =}
+   };
+   alt { // slot 6 (5135,5293): communicate with 10
+   :: when(copies >= 1) snd17to10_1; sync palt { :0.5: {= data17 = 1, dest17 = 10, 2: copies -= ack10 == 17 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd17to10_2; sync palt { :0.5: {= data17 = 2, dest17 = 10, 2: copies -= ack10 == 17 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv10to17; sync {= 1: copies += dest10 == 17 ? data10 : 0, 1: ack17 = 10 =}
+   };
+   alt { // slot 7 (5293,5326): communicate with 5
+   :: when(copies >= 1) snd17to5_1; sync palt { :0.5: {= data17 = 1, dest17 = 5, 2: copies -= ack5 == 17 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd17to5_2; sync palt { :0.5: {= data17 = 2, dest17 = 5, 2: copies -= ack5 == 17 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv5to17; sync {= 1: copies += dest5 == 17 ? data5 : 0, 1: ack17 = 5 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync
+}
+
+process Node18(int(0..COPIES) copies)
+{
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 10 (5444,5736): communicate with 8
+   :: when(copies >= 1) snd18to8_1; sync palt { :0.5: {= data18 = 1, dest18 = 8, 2: copies -= ack8 == 18 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd18to8_2; sync palt { :0.5: {= data18 = 2, dest18 = 8, 2: copies -= ack8 == 18 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv8to18; sync {= 1: copies += dest8 == 18 ? data8 : 0, 1: ack18 = 8 =}
+   };
+   alt { // slot 11 (5736,5738): communicate with 8
+   :: when(copies >= 1) snd18to8_1; sync palt { :0.5: {= data18 = 1, dest18 = 8, 2: copies -= ack8 == 18 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd18to8_2; sync palt { :0.5: {= data18 = 2, dest18 = 8, 2: copies -= ack8 == 18 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv8to18; sync {= 1: copies += dest8 == 18 ? data8 : 0, 1: ack18 = 8 =}
+   };
+   alt { // slot 12 (5738,5753): communicate with 8
+   :: when(copies >= 1) snd18to8_1; sync palt { :0.5: {= data18 = 1, dest18 = 8, 2: copies -= ack8 == 18 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd18to8_2; sync palt { :0.5: {= data18 = 2, dest18 = 8, 2: copies -= ack8 == 18 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv8to18; sync {= 1: copies += dest8 == 18 ? data8 : 0, 1: ack18 = 8 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 36 (7511,7551): communicate with 1
+   :: when(copies >= 1) snd18to1_1; sync palt { :0.5: {= data18 = 1, dest18 = 1, 2: copies -= ack1 == 18 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd18to1_2; sync palt { :0.5: {= data18 = 2, dest18 = 1, 2: copies -= ack1 == 18 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv1to18; sync {= 1: copies += dest1 == 18 ? data1 : 0, 1: ack18 = 1 =}
+   };
+   alt { // slot 37 (7551,7656): communicate with 1
+   :: when(copies >= 1) snd18to1_1; sync palt { :0.5: {= data18 = 1, dest18 = 1, 2: copies -= ack1 == 18 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd18to1_2; sync palt { :0.5: {= data18 = 2, dest18 = 1, 2: copies -= ack1 == 18 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv1to18; sync {= 1: copies += dest1 == 18 ? data1 : 0, 1: ack18 = 1 =}
+   };
+   alt { // slot 38 (7656,7667): communicate with 1
+   :: when(copies >= 1) snd18to1_1; sync palt { :0.5: {= data18 = 1, dest18 = 1, 2: copies -= ack1 == 18 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd18to1_2; sync palt { :0.5: {= data18 = 2, dest18 = 1, 2: copies -= ack1 == 18 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv1to18; sync {= 1: copies += dest1 == 18 ? data1 : 0, 1: ack18 = 1 =}
+   };
+   alt { // slot 39 (7667,7791): communicate with 1
+   :: when(copies >= 1) snd18to1_1; sync palt { :0.5: {= data18 = 1, dest18 = 1, 2: copies -= ack1 == 18 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd18to1_2; sync palt { :0.5: {= data18 = 2, dest18 = 1, 2: copies -= ack1 == 18 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv1to18; sync {= 1: copies += dest1 == 18 ? data1 : 0, 1: ack18 = 1 =}
+   };
+   alt { // slot 40 (7791,7885): communicate with 1
+   :: when(copies >= 1) snd18to1_1; sync palt { :0.5: {= data18 = 1, dest18 = 1, 2: copies -= ack1 == 18 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd18to1_2; sync palt { :0.5: {= data18 = 2, dest18 = 1, 2: copies -= ack1 == 18 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv1to18; sync {= 1: copies += dest1 == 18 ? data1 : 0, 1: ack18 = 1 =}
+   };
+   alt { // slot 41 (7885,7897): communicate with 1
+   :: when(copies >= 1) snd18to1_1; sync palt { :0.5: {= data18 = 1, dest18 = 1, 2: copies -= ack1 == 18 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd18to1_2; sync palt { :0.5: {= data18 = 2, dest18 = 1, 2: copies -= ack1 == 18 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv1to18; sync {= 1: copies += dest1 == 18 ? data1 : 0, 1: ack18 = 1 =}
+   };
+   sync;
+   alt { // slot 43 (7912,7967): communicate with 2
+   :: when(copies >= 1) snd18to2_1; sync palt { :0.5: {= data18 = 1, dest18 = 2, 2: copies -= ack2 == 18 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd18to2_2; sync palt { :0.5: {= data18 = 2, dest18 = 2, 2: copies -= ack2 == 18 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv2to18; sync {= 1: copies += dest2 == 18 ? data2 : 0, 1: ack18 = 2 =}
+   };
+   alt { // slot 44 (7967,8167): communicate with 2
+   :: when(copies >= 1) snd18to2_1; sync palt { :0.5: {= data18 = 1, dest18 = 2, 2: copies -= ack2 == 18 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd18to2_2; sync palt { :0.5: {= data18 = 2, dest18 = 2, 2: copies -= ack2 == 18 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv2to18; sync {= 1: copies += dest2 == 18 ? data2 : 0, 1: ack18 = 2 =}
+   };
+   alt { // slot 45 (8167,8199): communicate with 2
+   :: when(copies >= 1) snd18to2_1; sync palt { :0.5: {= data18 = 1, dest18 = 2, 2: copies -= ack2 == 18 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd18to2_2; sync palt { :0.5: {= data18 = 2, dest18 = 2, 2: copies -= ack2 == 18 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv2to18; sync {= 1: copies += dest2 == 18 ? data2 : 0, 1: ack18 = 2 =}
+   };
+   alt { // slot 46 (8199,8222): communicate with 2
+   :: when(copies >= 1) snd18to2_1; sync palt { :0.5: {= data18 = 1, dest18 = 2, 2: copies -= ack2 == 18 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd18to2_2; sync palt { :0.5: {= data18 = 2, dest18 = 2, 2: copies -= ack2 == 18 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv2to18; sync {= 1: copies += dest2 == 18 ? data2 : 0, 1: ack18 = 2 =}
+   };
+   sync;
+   sync;
+   sync
+}
+
+process Node19(int(0..COPIES) copies)
+{
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 16 (6082,6114): communicate with 1
+   :: when(copies >= 1) snd19to1_1; sync palt { :0.5: {= data19 = 1, dest19 = 1, 2: copies -= ack1 == 19 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd19to1_2; sync palt { :0.5: {= data19 = 2, dest19 = 1, 2: copies -= ack1 == 19 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv1to19; sync {= 1: copies += dest1 == 19 ? data1 : 0, 1: ack19 = 1 =}
+   };
+   alt { // slot 17 (6114,6231): communicate with 1
+   :: when(copies >= 1) snd19to1_1; sync palt { :0.5: {= data19 = 1, dest19 = 1, 2: copies -= ack1 == 19 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd19to1_2; sync palt { :0.5: {= data19 = 2, dest19 = 1, 2: copies -= ack1 == 19 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv1to19; sync {= 1: copies += dest1 == 19 ? data1 : 0, 1: ack19 = 1 =}
+   };
+   alt { // slot 18 (6231,6343): communicate with 1
+   :: when(copies >= 1) snd19to1_1; sync palt { :0.5: {= data19 = 1, dest19 = 1, 2: copies -= ack1 == 19 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd19to1_2; sync palt { :0.5: {= data19 = 2, dest19 = 1, 2: copies -= ack1 == 19 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv1to19; sync {= 1: copies += dest1 == 19 ? data1 : 0, 1: ack19 = 1 =}
+   };
+   alt { // slot 19 (6343,6356): communicate with 1
+   :: when(copies >= 1) snd19to1_1; sync palt { :0.5: {= data19 = 1, dest19 = 1, 2: copies -= ack1 == 19 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd19to1_2; sync palt { :0.5: {= data19 = 2, dest19 = 1, 2: copies -= ack1 == 19 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv1to19; sync {= 1: copies += dest1 == 19 ? data1 : 0, 1: ack19 = 1 =}
+   };
+   alt { // slot 20 (6356,6381): communicate with 1
+   :: when(copies >= 1) snd19to1_1; sync palt { :0.5: {= data19 = 1, dest19 = 1, 2: copies -= ack1 == 19 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd19to1_2; sync palt { :0.5: {= data19 = 2, dest19 = 1, 2: copies -= ack1 == 19 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv1to19; sync {= 1: copies += dest1 == 19 ? data1 : 0, 1: ack19 = 1 =}
+   };
+   alt { // slot 21 (6381,6428): communicate with 1
+   :: when(copies >= 1) snd19to1_1; sync palt { :0.5: {= data19 = 1, dest19 = 1, 2: copies -= ack1 == 19 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd19to1_2; sync palt { :0.5: {= data19 = 2, dest19 = 1, 2: copies -= ack1 == 19 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv1to19; sync {= 1: copies += dest1 == 19 ? data1 : 0, 1: ack19 = 1 =}
+   };
+   alt { // slot 22 (6428,6432): communicate with 1
+   :: when(copies >= 1) snd19to1_1; sync palt { :0.5: {= data19 = 1, dest19 = 1, 2: copies -= ack1 == 19 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd19to1_2; sync palt { :0.5: {= data19 = 2, dest19 = 1, 2: copies -= ack1 == 19 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv1to19; sync {= 1: copies += dest1 == 19 ? data1 : 0, 1: ack19 = 1 =}
+   };
+   alt { // slot 23 (6432,6449): communicate with 1
+   :: when(copies >= 1) snd19to1_1; sync palt { :0.5: {= data19 = 1, dest19 = 1, 2: copies -= ack1 == 19 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd19to1_2; sync palt { :0.5: {= data19 = 2, dest19 = 1, 2: copies -= ack1 == 19 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv1to19; sync {= 1: copies += dest1 == 19 ? data1 : 0, 1: ack19 = 1 =}
+   };
+   alt { // slot 24 (6449,6460): communicate with 1
+   :: when(copies >= 1) snd19to1_1; sync palt { :0.5: {= data19 = 1, dest19 = 1, 2: copies -= ack1 == 19 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd19to1_2; sync palt { :0.5: {= data19 = 2, dest19 = 1, 2: copies -= ack1 == 19 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv1to19; sync {= 1: copies += dest1 == 19 ? data1 : 0, 1: ack19 = 1 =}
+   };
+   alt { // slot 25 (6460,6466): communicate with 2
+   :: when(copies >= 1) snd19to2_1; sync palt { :0.5: {= data19 = 1, dest19 = 2, 2: copies -= ack2 == 19 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd19to2_2; sync palt { :0.5: {= data19 = 2, dest19 = 2, 2: copies -= ack2 == 19 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv2to19; sync {= 1: copies += dest2 == 19 ? data2 : 0, 1: ack19 = 2 =}
+   };
+   alt { // slot 26 (6466,6730): communicate with 2
+   :: when(copies >= 1) snd19to2_1; sync palt { :0.5: {= data19 = 1, dest19 = 2, 2: copies -= ack2 == 19 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd19to2_2; sync palt { :0.5: {= data19 = 2, dest19 = 2, 2: copies -= ack2 == 19 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv2to19; sync {= 1: copies += dest2 == 19 ? data2 : 0, 1: ack19 = 2 =}
+   };
+   alt { // slot 27 (6730,6763): communicate with 2
+   :: when(copies >= 1) snd19to2_1; sync palt { :0.5: {= data19 = 1, dest19 = 2, 2: copies -= ack2 == 19 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd19to2_2; sync palt { :0.5: {= data19 = 2, dest19 = 2, 2: copies -= ack2 == 19 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv2to19; sync {= 1: copies += dest2 == 19 ? data2 : 0, 1: ack19 = 2 =}
+   };
+   alt { // slot 28 (6763,6825): communicate with 2
+   :: when(copies >= 1) snd19to2_1; sync palt { :0.5: {= data19 = 1, dest19 = 2, 2: copies -= ack2 == 19 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd19to2_2; sync palt { :0.5: {= data19 = 2, dest19 = 2, 2: copies -= ack2 == 19 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv2to19; sync {= 1: copies += dest2 == 19 ? data2 : 0, 1: ack19 = 2 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   alt { // slot 40 (7791,7885): communicate with 10
+   :: when(copies >= 1) snd19to10_1; sync palt { :0.5: {= data19 = 1, dest19 = 10, 2: copies -= ack10 == 19 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd19to10_2; sync palt { :0.5: {= data19 = 2, dest19 = 10, 2: copies -= ack10 == 19 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv10to19; sync {= 1: copies += dest10 == 19 ? data10 : 0, 1: ack19 = 10 =}
+   };
+   alt { // slot 41 (7885,7897): communicate with 10
+   :: when(copies >= 1) snd19to10_1; sync palt { :0.5: {= data19 = 1, dest19 = 10, 2: copies -= ack10 == 19 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd19to10_2; sync palt { :0.5: {= data19 = 2, dest19 = 10, 2: copies -= ack10 == 19 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv10to19; sync {= 1: copies += dest10 == 19 ? data10 : 0, 1: ack19 = 10 =}
+   };
+   alt { // slot 42 (7897,7912): communicate with 10
+   :: when(copies >= 1) snd19to10_1; sync palt { :0.5: {= data19 = 1, dest19 = 10, 2: copies -= ack10 == 19 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd19to10_2; sync palt { :0.5: {= data19 = 2, dest19 = 10, 2: copies -= ack10 == 19 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv10to19; sync {= 1: copies += dest10 == 19 ? data10 : 0, 1: ack19 = 10 =}
+   };
+   alt { // slot 43 (7912,7967): communicate with 10
+   :: when(copies >= 1) snd19to10_1; sync palt { :0.5: {= data19 = 1, dest19 = 10, 2: copies -= ack10 == 19 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd19to10_2; sync palt { :0.5: {= data19 = 2, dest19 = 10, 2: copies -= ack10 == 19 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv10to19; sync {= 1: copies += dest10 == 19 ? data10 : 0, 1: ack19 = 10 =}
+   };
+   alt { // slot 44 (7967,8167): communicate with 10
+   :: when(copies >= 1) snd19to10_1; sync palt { :0.5: {= data19 = 1, dest19 = 10, 2: copies -= ack10 == 19 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd19to10_2; sync palt { :0.5: {= data19 = 2, dest19 = 10, 2: copies -= ack10 == 19 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv10to19; sync {= 1: copies += dest10 == 19 ? data10 : 0, 1: ack19 = 10 =}
+   };
+   alt { // slot 45 (8167,8199): communicate with 5
+   :: when(copies >= 1) snd19to5_1; sync palt { :0.5: {= data19 = 1, dest19 = 5, 2: copies -= ack5 == 19 ? 1 : 0 =} :0.5: {= /* lost */ =} }
+   :: when(copies >= 2) snd19to5_2; sync palt { :0.5: {= data19 = 2, dest19 = 5, 2: copies -= ack5 == 19 ? 2 : 0 =} :0.5: {= /* lost */ =} }
+   :: rcv5to19; sync {= 1: copies += dest5 == 19 ? data5 : 0, 1: ack19 = 5 =}
+   };
+   sync;
+   sync;
+   sync;
+   sync
+}
+
+process Node20(int(0..COPIES) copies)
+{
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync
+}
+
+process Node21(int(0..COPIES) copies)
+{
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync
+}
+
+process Node22(int(0..COPIES) copies)
+{
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync
+}
+
+process Node23(int(0..COPIES) copies)
+{
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync;
+   sync
+}
+
+par {
+:: Node1(2)
+:: Node2(0)
+:: Node3(0)
+:: Node4(0)
+:: Node5(0)
+:: Node6(0)
+:: Node7(0)
+:: Node8(0)
+:: Node9(0)
+:: Node10(0)
+:: Node11(0)
+:: Node12(0)
+:: Node13(0)
+:: Node14(0)
+:: Node15(0)
+:: Node16(0)
+:: Node17(0)
+:: Node18(0)
+:: Node19(0)
+:: Node20(0)
+:: Node21(0)
+:: Node22(0)
+:: Node23(0)
+}

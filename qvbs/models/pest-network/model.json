@@ -31,18 +31,18 @@
 		]
 	},
 	"source": "https://doi.org/10.1073/pnas.1016846108",
-	"description": "Chadès et al. [0] asked where to spend limited effort when a pest, disease or invasive species spreads over a small network of places and is hard to detect. Each of the `N´ nodes is infected or susceptible. Every year an infected node infects each susceptible neighbour with some probability, and it recovers with a high probability if it is managed and a low one otherwise. The manager may manage one node, survey one node or do nothing each year. They never see the infection directly: each year an infected node is detected with a low probability, or a higher one if it was surveyed, and there are no false detections. All nodes are infected at the start. The programme lasts `T´ years, after which it is revealed whether any infection is left. `TOPOLOGY´ is one of the network motifs of [0]: line, star (node 1 is the centre), island (a ring) or cluster (all nodes connected). The dynamics, actions and observations are those of [0]; the probabilities are estimated from a figure of [0] and the costs are our assumptions. Two properties ask for the minimal expected cost and the minimal expected number of infected node-years; the third asks for the maximal probability of eradication. There is one PRISM file per topology and size, written by generate.py, and one UMB file per instance.",
+	"description": "A pest or disease spreads at random over a network of `N´ places and is hard to detect. Each year the manager manages one place, surveys one place or does nothing, without seeing which places are infected. `TOPOLOGY´ is the shape of the network and `T´ the number of years. The problem is that of Chadès et al. [0]. The related model `tiger-survey´, with subpopulations without spread, is based on an earlier paper of the same group [1].",
 	"references": [
 		"https://doi.org/10.1073/pnas.0805265105"
 	],
-	"notes": "New model written from the description in [0]. The parameter table of [0] is in a supplement that was not available to us. The probabilities (infection 0.05 per infected neighbour, recovery 0.7 if managed, detection 0.7 surveyed and 0.1 otherwise) are our estimates from the beliefs plotted in Fig. 4 of [0]; the recovery without management (0.001) is our assumption, since that figure shows no visible decline; the costs (10 per infected node and year, 5 for management) are our assumptions; [0] states that a survey costs half as much as management and that surveying raises the detection probability. The finite horizon follows the POMDP formulation of [0]; the values of T are ours. All nodes change simultaneously, based on the infections at the start of the year (as in [0], Methods); managing a susceptible node has no effect. A year is split into a decision, the change of all nodes and one observation step per node, which keeps the branching small and changes no values because the manager has no choice in between. With these values the update rules of the model give the plotted beliefs for the first management (0.72), the two following years (0.71, 0.70) and the second management (0.91) of node 1; [0] publishes no optimal costs to compare with. The model tiger-survey is based on an earlier paper of the same group [1] and has independent subpopulations without spread; here the nodes infect each other. AI-generated: the model and this description were written by Claude (Anthropic).",
-	"challenge": "Finite-horizon POMDP whose belief space has dimension 2^N and does not factorise, because the nodes infect each other; symmetric topologies (star, island, cluster) offer symmetry reduction. The instance with N = 7 (128 hidden configurations, 15 actions) is a stretch instance.",
+	"notes": "The probabilities are our estimates from a figure of [0]. The costs and horizons are our own.",
 	"original": {
 		"language": "PRISM"
 	},
 	"groups": [
 		"domain:ecology",
-		"language:prism"
+		"language:prism",
+		"suite:ai-modelled"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -55,7 +55,7 @@
 		{
 			"name": "N",
 			"kind": "file",
-			"type": "integer in [3, 7]",
+			"type": "positive integer",
 			"description": "Number of nodes"
 		},
 		{

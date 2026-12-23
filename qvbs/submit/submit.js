@@ -132,7 +132,7 @@ function cleaned(model) {
 	const m = JSON.parse(JSON.stringify(model));
 	m.version = 1;
 	m.license = LICENCE;
-	for (const k of ["source", "notes", "challenge"]) if (m[k] === "") delete m[k];
+	for (const k of ["source", "notes"]) if (m[k] === "") delete m[k];
 	m.parameters = (m.parameters || []).filter(p => p.name);  // a row added in step 1 whose name is not given yet
 	if (m.original && !m.original.language) delete m.original;
 	for (const a of m.authors || []) if (a.email === "") delete a.email;
@@ -532,10 +532,10 @@ function aiPart(part, label) {
 		${models ? field(`ai-assistance.${part}`, AI_MODELS_FIELD) : ""}`;
 }
 
-/* Citations [n] without a reference, and references that the description does not cite. */
+/* Citations [n] or [n, m] without a reference, and references that the description does not cite. */
 function citationsHtml() {
 	const m = S.model, refs = m.references || [], problems = [];
-	const cited = text => [...new Set([...(text || "").matchAll(/\[(\d+)\]/g)].map(x => Number(x[1])))].sort((a, b) => a - b);
+	const cited = text => [...new Set([...(text || "").matchAll(/\[(\d+(?:, ?\d+)*)\]/g)].flatMap(x => x[1].split(",").map(Number)))].sort((a, b) => a - b);
 	const filled = refs.map(r => !!r.trim());
 	for (const [where, text] of [["description", m.description], ["notes", m.notes]]) for (const n of cited(text)) {
 		if (n === 0 ? !(m.source || "").trim() : !filled[n - 1])

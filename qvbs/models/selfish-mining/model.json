@@ -31,20 +31,19 @@
 		]
 	},
 	"source": "https://doi.org/10.1007/978-3-662-54970-4_30",
-	"description": "A miner who controls a share `ALPHA´ of the hash power of a proof-of-work blockchain such as Bitcoin may withhold the blocks it finds and publish them strategically, so that blocks of honest miners are orphaned and its own share of the agreed chain exceeds `ALPHA´. Eyal and Sirer [1] introduced this selfish-mining attack and its strategy SM1. Sapirshtein, Sompolinsky and Zohar [0] (preprint: [2]) cast the attacker's choices as a decision process whose states record the lengths of the attacker's private branch and of the public branch since the last fork and whether a tie race can be started or is ongoing; its actions are adopt, override, match and wait. This model implements that decision process as an MDP: each step is the discovery of one block, by the attacker with probability `ALPHA´. `GAMMA´ is the share of the honest miners that build on the attacker's branch during a tie. Both branches are truncated at length `TMAX´, as in [0]; unlike [0], which allows only adopt at the truncation, the attacker here may adopt or override there. Since [0] maximises a long-run ratio, which is not a standard MDP objective, the model instead counts the agreed blocks and ends once `K´ blocks have been agreed; the attacker maximises the expected number of its blocks among these first `K´. Divided by `K´, this approaches the optimal relative revenue of [0] as `K´ and `TMAX´ grow. The first property asks for this maximum. The second asks for the maximal probability that, before `K´ blocks are agreed, the attacker gets ahead of a public branch of at least `DEPTH´ blocks, so that overriding it orphans blocks that already had `DEPTH´ confirmations.",
+	"description": "A Bitcoin miner with a share `ALPHA´ of the hash power withholds blocks and publishes them strategically to gain more than its share, the selfish-mining attack of Eyal and Sirer [1]. After each block the attacker chooses to adopt, override, match or wait, the decision process of Sapirshtein et al. [0]. `GAMMA´ is the share of honest miners building on the attacker's branch in a tie, `TMAX´ truncates the branches, `K´ is the number of agreed blocks analysed and `DEPTH´ a length of public branch to override.",
 	"references": [
-		"https://doi.org/10.1007/978-3-662-45472-5_28",
-		"https://arxiv.org/abs/1507.06183"
+		"https://doi.org/10.1007/978-3-662-45472-5_28"
 	],
-	"notes": "New model written from the description in [0] (Table 1 there gives the transitions and rewards); no existing model code was used. Differences to [0]: at the truncation max(a,h)=TMAX the attacker may adopt or override, whereas [0, Sect. 4.2] allows only adopt; a finite horizon of K agreed blocks instead of a long-run ratio objective; adopt only when the public branch is non-empty (otherwise a strategy could avoid agreeing on any block); rewards of the tie-breaking outcome are given in expectation on the action. Cross-check: for ALPHA=0.35, GAMMA=0, TMAX=20, K=400 the maximal share is 0.37047, against 0.37077 for the epsilon-optimal policy (TMAX=95, long-run ratio) and 0.36650 for SM1 in Table 2 of [0]; for ALPHA=0.25 it is 0.254, honest mining (0.25) plus a small end effect of the finite horizon. The property deep_override is our addition (a double-spending question); it counts only overriding, not winning a tie race, and the values of DEPTH are our choice. AI-generated: the model and this description were written by Claude (Anthropic).",
-	"challenge": "Large, highly nondeterministic MDP whose optimal strategy is far from obvious (it differs from the published SM1 heuristic). The state space grows with TMAX^2 * K.",
+	"notes": "Unlike [0], which maximises a long-run revenue ratio, the model counts the first K agreed blocks, and allows override at the truncation.",
 	"original": {
 		"language": "PRISM"
 	},
 	"groups": [
 		"domain:protocol",
 		"domain:security",
-		"language:prism"
+		"language:prism",
+		"suite:ai-modelled"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [

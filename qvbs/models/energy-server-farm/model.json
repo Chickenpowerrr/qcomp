@@ -31,19 +31,18 @@
 		]
 	},
 	"source": "https://doi.org/10.1109/ITC.2015.19",
-	"description": "Servers that are switched off when there is little work save energy, but need a setup time (at full power) before they can serve again. Maccio and Down [0] study when a controller should switch servers on and off. `N´ servers share one queue; each is off, in setup, idle or busy. Jobs arrive with rate `N´ and are served with rate 2 per server; a setup takes on average 1/`GAMMA´ time units, switching off is immediate. After every arrival, departure and completed setup the controller switches any number of servers on or off; if `INTERRUPT´ is true, it can also switch off servers in setup. The cost per time unit is the number of jobs in the system plus 15 times the power, where a server needs power 1 when busy or in setup, 0.8 when idle and 0 when off; these values are based on [1], where the same authors solve the single-server case. The queue is truncated at `B´ jobs. The system starts with a backlog of `START´ jobs and all servers off. The properties ask for the minimal long-run average cost, the minimal expected cost until the backlog is cleared, the maximal probability of clearing it before the system is full, and the minimal probability that the system becomes full within 2 time units. In contrast to the CTMC model server-farm-setup, which evaluates given switching policies, the policy is not fixed here but is what has to be optimised.",
+	"description": "Servers that are switched off when there is little work save energy, but need a setup time at full power before they can serve again. `N´ servers share a queue of at most `B´ jobs, which arrive and are served at random. After every event the controller switches servers on or off to balance waiting jobs against power; if `INTERRUPT´ is true, it can also switch off servers in setup. `GAMMA´ is the setup rate and `START´ the initial backlog. The model follows Maccio and Down [0], with cost values based on their single-server study [1].",
 	"references": [
 		"https://doi.org/10.1109/MASCOTS.2013.11"
 	],
-	"notes": "New model written from the prose and equations of [0, 1]; no existing model code was used. From [0]: server modes, events, actions, interruptible variant, order of the powers. From [1]: arrival rate 1, service rate 2, the setup rates, idle power 0.8 and weight 15 (Sect. V, Figs. 2 and 3, for one stream of jobs routed to two separate servers; there also setup power 0.8, but [0] requires more than idle, hence 1 here). Our assumptions: N, B, START, the time bound and an arrival rate of N. START lies near B minus the growth of the backlog in the fluid limit while the servers are being set up (1.53 N jobs for GAMMA = 0.2, 0.31 N for GAMMA = 1), so that the two probabilities stay away from 0 and 1: full_in_2 is 0.402 for N = 20 and 0.744 for N = 50. The number of servers to switch is chosen one by one through immediate actions; within one decision servers are switched either on or off, not both, which by Theorem 1 of [0] loses nothing for the average cost. An arrival to a full queue is lost but triggers a decision. The effect of B: with all servers off the queue stays full at cost B per time unit, so B must exceed the average cost with servers (about 9 to 10 per server; 12 for N = 1); with the B used here, doubling B changes average_cost by less than 10^-6 (relative; N = 1, 5 and 10). clear_cost does depend on B, because START is close to B and lost jobs cost nothing: without truncation it is 6649 instead of 6561 for the first instance, and 2575 instead of 2343 for the second one with B = 120. Cross-checks (Storm; restricted variants are not included): (1) for N = 1 and GAMMA = 1 the minimal average cost is 12.125, exactly the closed form of [1], Eqs. (8) and (10), for switching off when idle (alpha to infinity) and on when k = 3 jobs are waiting, which is the best k (k = 2: 12.333, k = 4: 12.2; never switching off: 14.5). (2) Theorem 6 of [0] is confirmed for N = 5 and 10 and GAMMA = 0.2 and 1: with interruptible setups, always switching on all servers or none (bulk setup) costs nothing extra, whereas without interruption it increases the cost (e.g. 48.765 versus 47.534 for N = 5, GAMMA = 1). (3) Theorem 5 of [0] (it is suboptimal to switch off a server while there are at least as many jobs as servers on) does not hold in this model, although the model meets its assumptions except for the truncation at B. Without interruption, forbidding such switch-offs increases the minimal average cost slightly: for GAMMA = 1 from 30.0390 to 30.0488 (N = 3), from 47.5339 to 47.5428 (N = 5) and from 90.5588 to 90.5699 (N = 10); the largest increase found was 0.063% (N = 3, GAMMA = 0.5). No increase was found for N = 1 and 2, for N = 3 with GAMMA = 3, and for N = 5 with idle power 0.3 or 0.01. These differences are far larger than the numerical error (about 10^-6, relative) and do not depend on B. For N = 3, GAMMA = 1, B = 60, one fixed policy that switches off the third server at 3 jobs, evaluated as a CTMC, costs 30.03901 according to PRISM and to Storm with exact arithmetic. A reason why this is possible: the mean number of busy servers equals the load N/2 under every stable policy, so that the average cost is, up to a constant, jobs + 12 servers on + 15 servers in setup; switching off a busy server thus saves as much as switching off an idle one, if servers that stay on do its work in time in which they would otherwise be idle. We have not examined how this relates to the proof in [0]; a difference between our reading of the model and [0] cannot be excluded. average_cost is a long-run average, which only Storm supports here. The number of states is roughly 2 B N^2; the instance with N = 200 (estimated 1.6*10^8 states) was not built here, and no property was checked for N = 100 (2.0*10^7 states). AI-generated: the model and this description were written by Claude (Anthropic).",
-	"challenge": "Markov automaton with a decision after every event and chains of up to N+1 immediate decisions; rates range from GAMMA to about 3N, the long-run average cost converges slowly, and the optimal thresholds depend on the number of servers in setup.",
+	"notes": "N, B, START and the arrival rate are our own.",
 	"original": {
 		"language": "PRISM-MA"
 	},
 	"groups": [
-		"challenge:long-run-averages",
 		"domain:performance",
-		"language:prism-ma"
+		"language:prism-ma",
+		"suite:ai-modelled"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -163,8 +162,9 @@
 		}
 	],
 	"file-sizes": {
+		"analytical-results.md": 2113,
 		"energy-server-farm.jani": 26282,
-		"energy-server-farm.prism": 3544,
+		"energy-server-farm.prism": 3533,
 		"energy-server-farm.props": 508
 	},
 	"instances": [
@@ -179,6 +179,19 @@
 			},
 			"files": [
 				"energy-server-farm.jani"
+			],
+			"reference-results": [
+				{
+					"property": "clear_before_full",
+					"value": {
+						"num": "633825300114114700748351602688",
+						"den": "1267650600228229401496703205375",
+						"approx": 0.5
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Switching on all servers at once is optimal (coupling argument), which leaves birth-death chains; see analytical-results.md"
+				}
 			]
 		},
 		{
@@ -192,6 +205,19 @@
 			},
 			"files": [
 				"energy-server-farm.jani"
+			],
+			"reference-results": [
+				{
+					"property": "clear_before_full",
+					"value": {
+						"num": "26876942426092390381915546505166846662232268808713037356728891481359387024260580126682754029892980226811693796582983234870236222800778469689030358363370509526826945298271851567944191420352281660987514820049805422030583771683747807589076165622231734135579519644907534478819280765295292880859190218849317168010045986809421804914806665876563313821745152",
+						"den": "111926542393159068566668906656158147401315969610680814626685855750858376081621277378903673894356458479373754873280081727204691808979389552818280480455143779861993406055350982098770382899111235879248743225969024913862393139558138558668271144560986662255107194758021072406091281754208013812432337911010633157265502855974562318607244325049567294421876713",
+						"approx": 0.24013019478152936
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Switching on all servers at once is optimal (coupling argument), which leaves birth-death chains; see analytical-results.md"
+				}
 			]
 		},
 		{
@@ -205,6 +231,18 @@
 			},
 			"files": [
 				"energy-server-farm.jani"
+			],
+			"reference-results": [
+				{
+					"property": "clear_before_full",
+					"value": 0.24853695737479098,
+					"method": "analytical",
+					"precision": {
+						"relative": 1e-12
+					},
+					"date": "2026-12-23",
+					"note": "Switching on all servers at once is optimal (coupling argument), which leaves birth-death chains; see analytical-results.md"
+				}
 			]
 		},
 		{
@@ -218,6 +256,18 @@
 			},
 			"files": [
 				"energy-server-farm.jani"
+			],
+			"reference-results": [
+				{
+					"property": "clear_before_full",
+					"value": 0.267868231730507,
+					"method": "analytical",
+					"precision": {
+						"relative": 1e-12
+					},
+					"date": "2026-12-23",
+					"note": "Switching on all servers at once is optimal (coupling argument), which leaves birth-death chains; see analytical-results.md"
+				}
 			]
 		},
 		{
@@ -231,6 +281,18 @@
 			},
 			"files": [
 				"energy-server-farm.jani"
+			],
+			"reference-results": [
+				{
+					"property": "clear_before_full",
+					"value": 0.2555099548245069,
+					"method": "analytical",
+					"precision": {
+						"relative": 1e-12
+					},
+					"date": "2026-12-23",
+					"note": "Switching on all servers at once is optimal (coupling argument), which leaves birth-death chains; see analytical-results.md"
+				}
 			]
 		},
 		{
@@ -244,6 +306,18 @@
 			},
 			"files": [
 				"energy-server-farm.jani"
+			],
+			"reference-results": [
+				{
+					"property": "clear_before_full",
+					"value": 0.19919897558347033,
+					"method": "analytical",
+					"precision": {
+						"relative": 1e-12
+					},
+					"date": "2026-12-23",
+					"note": "Switching on all servers at once is optimal (coupling argument), which leaves birth-death chains; see analytical-results.md"
+				}
 			]
 		},
 		{
@@ -257,6 +331,18 @@
 			},
 			"files": [
 				"energy-server-farm.jani"
+			],
+			"reference-results": [
+				{
+					"property": "clear_before_full",
+					"value": 0.23082365667500532,
+					"method": "analytical",
+					"precision": {
+						"relative": 1e-12
+					},
+					"date": "2026-12-23",
+					"note": "Switching on all servers at once is optimal (coupling argument), which leaves birth-death chains; see analytical-results.md"
+				}
 			]
 		}
 	]

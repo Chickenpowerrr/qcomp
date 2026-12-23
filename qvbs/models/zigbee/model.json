@@ -1,0 +1,351 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "zigbee",
+	"name": "IEEE 802.15.4 (ZigBee) CSMA-CA",
+	"formalism": "mdp",
+	"version": 1,
+	"date": "2026-12-23",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-23",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Matthias Fruth"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1109/ISOLA.2006.34",
+	"references": [
+		"https://www.prismmodelchecker.org/papers/matthias-fruth-phd.pdf",
+		"https://www.prismmodelchecker.org/casestudies/zigbee.php"
+	],
+	"description": "The unslotted CSMA-CA contention resolution protocol of the IEEE 802.15.4 standard (ZigBee) [0]. Two stations start to send a data frame over a shared channel at the same time, and back off for a random time whenever the channel is busy. `VARIANT´ selects whether transmissions are acknowledged and limited, `BE_MIN´ is the first backoff exponent, and `data1´ and `data2´ are the frame lengths. The model is the one in Appendix B of [1]; results are in [2].",
+	"notes": "This is the digital clocks model of a PTA, with a time unit of 20 symbols.",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:protocol",
+		"language:prism",
+		"suite:prism-case-studies"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "VARIANT",
+			"kind": "file",
+			"type": "limited, unlimited or noack",
+			"description": "With acknowledgements and at most 4 further backoffs and 3 retransmissions, without these limits, or without acknowledgements and limits"
+		},
+		{
+			"name": "BE_MIN",
+			"kind": "open",
+			"type": "integer in [0, 5]",
+			"description": "First backoff exponent (macMinBE)"
+		},
+		{
+			"name": "data1",
+			"kind": "open",
+			"type": "integer in [6, 54]",
+			"description": "Length of the data frame of station 1 in time units"
+		},
+		{
+			"name": "data2",
+			"kind": "open",
+			"type": "integer in [6, 54]",
+			"description": "Length of the data frame of station 2 in time units"
+		}
+	],
+	"properties": [
+		{
+			"name": "success",
+			"type": "prob-reach",
+			"description": "The minimum probability that both stations complete their transmissions.",
+			"shape": {
+				"measure": "probability",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "collisions",
+			"type": "exp-reward",
+			"description": "The maximum expected number of collisions until both stations have completed their transmissions.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "time",
+			"type": "exp-reward",
+			"description": "The maximum expected time in milliseconds (at 20 kbit/s) until both stations have completed their transmissions.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "zigbee.limited.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"success"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"zigbee.limited.prism",
+					"zigbee.limited.props"
+				]
+			},
+			"file-parameter-values": {
+				"VARIANT": "limited"
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism zigbee.limited.prism --prop zigbee.limited.props --tojani zigbee.limited.jani",
+				"inputs": [
+					"zigbee.limited.prism",
+					"zigbee.limited.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		},
+		{
+			"file": "zigbee.unlimited.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"collisions",
+				"time"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"zigbee.unlimited.prism",
+					"zigbee.unlimited.props"
+				]
+			},
+			"file-parameter-values": {
+				"VARIANT": "unlimited"
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism zigbee.unlimited.prism --prop zigbee.unlimited.props --tojani zigbee.unlimited.jani",
+				"inputs": [
+					"zigbee.unlimited.prism",
+					"zigbee.unlimited.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		},
+		{
+			"file": "zigbee.noack.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:functions"
+			],
+			"properties": [
+				"collisions",
+				"time"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"zigbee.noack.prism",
+					"zigbee.noack.props"
+				]
+			},
+			"file-parameter-values": {
+				"VARIANT": "noack"
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism zigbee.noack.prism --prop zigbee.noack.props --tojani zigbee.noack.jani",
+				"inputs": [
+					"zigbee.noack.prism",
+					"zigbee.noack.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		}
+	],
+	"file-sizes": {
+		"zigbee.limited.jani": 250667,
+		"zigbee.limited.prism": 7885,
+		"zigbee.limited.props": 32,
+		"zigbee.noack.jani": 211587,
+		"zigbee.noack.prism": 7042,
+		"zigbee.noack.props": 86,
+		"zigbee.unlimited.jani": 239159,
+		"zigbee.unlimited.prism": 7574,
+		"zigbee.unlimited.props": 86
+	},
+	"instances": [
+		{
+			"id": "zigbee.limited-3-6-6",
+			"parameters": {
+				"VARIANT": "limited",
+				"BE_MIN": 3,
+				"data1": 6,
+				"data2": 6
+			},
+			"files": [
+				"zigbee.limited.jani"
+			]
+		},
+		{
+			"id": "zigbee.limited-3-30-30",
+			"parameters": {
+				"VARIANT": "limited",
+				"BE_MIN": 3,
+				"data1": 30,
+				"data2": 30
+			},
+			"files": [
+				"zigbee.limited.jani"
+			]
+		},
+		{
+			"id": "zigbee.limited-3-54-54",
+			"parameters": {
+				"VARIANT": "limited",
+				"BE_MIN": 3,
+				"data1": 54,
+				"data2": 54
+			},
+			"files": [
+				"zigbee.limited.jani"
+			]
+		},
+		{
+			"id": "zigbee.limited-3-6-54",
+			"parameters": {
+				"VARIANT": "limited",
+				"BE_MIN": 3,
+				"data1": 6,
+				"data2": 54
+			},
+			"files": [
+				"zigbee.limited.jani"
+			]
+		},
+		{
+			"id": "zigbee.limited-2-30-30",
+			"parameters": {
+				"VARIANT": "limited",
+				"BE_MIN": 2,
+				"data1": 30,
+				"data2": 30
+			},
+			"files": [
+				"zigbee.limited.jani"
+			]
+		},
+		{
+			"id": "zigbee.unlimited-3-6-6",
+			"parameters": {
+				"VARIANT": "unlimited",
+				"BE_MIN": 3,
+				"data1": 6,
+				"data2": 6
+			},
+			"files": [
+				"zigbee.unlimited.jani"
+			]
+		},
+		{
+			"id": "zigbee.unlimited-3-54-54",
+			"parameters": {
+				"VARIANT": "unlimited",
+				"BE_MIN": 3,
+				"data1": 54,
+				"data2": 54
+			},
+			"files": [
+				"zigbee.unlimited.jani"
+			]
+		},
+		{
+			"id": "zigbee.unlimited-1-30-30",
+			"parameters": {
+				"VARIANT": "unlimited",
+				"BE_MIN": 1,
+				"data1": 30,
+				"data2": 30
+			},
+			"files": [
+				"zigbee.unlimited.jani"
+			]
+		},
+		{
+			"id": "zigbee.noack-3-54-54",
+			"parameters": {
+				"VARIANT": "noack",
+				"BE_MIN": 3,
+				"data1": 54,
+				"data2": 54
+			},
+			"files": [
+				"zigbee.noack.jani"
+			],
+			"reference-results": [
+				{
+					"property": "collisions",
+					"value": 0.125,
+					"method": "claimed",
+					"date": "2026-12-23",
+					"note": "Published: Table 5.3, p. 95 (https://www.prismmodelchecker.org/papers/matthias-fruth-phd.pdf)"
+				},
+				{
+					"property": "time",
+					"value": 123.1,
+					"method": "claimed",
+					"precision": {
+						"absolute": 0.05
+					},
+					"date": "2026-12-23",
+					"note": "Published: Table 5.3, p. 95 (https://www.prismmodelchecker.org/papers/matthias-fruth-phd.pdf)"
+				}
+			]
+		}
+	]
+}

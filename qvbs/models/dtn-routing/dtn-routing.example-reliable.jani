@@ -1,0 +1,2707 @@
+﻿{
+	"jani-version": 1,
+	"name": "dtn-routing.example-reliable",
+	"type": "mdp",
+	"features": [ "derived-operators" ],
+	"actions": [
+		{
+			"name": "snd1to2_1"
+		},
+		{
+			"name": "snd1to2_2"
+		},
+		{
+			"name": "rcv2to1"
+		},
+		{
+			"name": "sync"
+		},
+		{
+			"name": "snd1to3_1"
+		},
+		{
+			"name": "snd1to3_2"
+		},
+		{
+			"name": "rcv3to1"
+		},
+		{
+			"name": "snd1to4_1"
+		},
+		{
+			"name": "snd1to4_2"
+		},
+		{
+			"name": "rcv4to1"
+		},
+		{
+			"name": "snd2to1_1"
+		},
+		{
+			"name": "snd2to1_2"
+		},
+		{
+			"name": "rcv1to2"
+		},
+		{
+			"name": "snd2to3_1"
+		},
+		{
+			"name": "snd2to3_2"
+		},
+		{
+			"name": "rcv3to2"
+		},
+		{
+			"name": "snd3to2_1"
+		},
+		{
+			"name": "snd3to2_2"
+		},
+		{
+			"name": "rcv2to3"
+		},
+		{
+			"name": "snd3to1_1"
+		},
+		{
+			"name": "snd3to1_2"
+		},
+		{
+			"name": "rcv1to3"
+		},
+		{
+			"name": "snd3to4_1"
+		},
+		{
+			"name": "snd3to4_2"
+		},
+		{
+			"name": "rcv4to3"
+		},
+		{
+			"name": "snd4to3_1"
+		},
+		{
+			"name": "snd4to3_2"
+		},
+		{
+			"name": "rcv3to4"
+		},
+		{
+			"name": "snd4to1_1"
+		},
+		{
+			"name": "snd4to1_2"
+		},
+		{
+			"name": "rcv1to4"
+		}
+	],
+	"variables": [
+		{
+			"name": "dest1",
+			"type": {
+				"kind": "bounded",
+				"base": "int",
+				"lower-bound": 0,
+				"upper-bound": 4
+			},
+			"transient": true,
+			"initial-value": 0
+		},
+		{
+			"name": "dest2",
+			"type": {
+				"kind": "bounded",
+				"base": "int",
+				"lower-bound": 0,
+				"upper-bound": 4
+			},
+			"transient": true,
+			"initial-value": 0
+		},
+		{
+			"name": "dest3",
+			"type": {
+				"kind": "bounded",
+				"base": "int",
+				"lower-bound": 0,
+				"upper-bound": 4
+			},
+			"transient": true,
+			"initial-value": 0
+		},
+		{
+			"name": "dest4",
+			"type": {
+				"kind": "bounded",
+				"base": "int",
+				"lower-bound": 0,
+				"upper-bound": 4
+			},
+			"transient": true,
+			"initial-value": 0
+		},
+		{
+			"name": "data1",
+			"type": {
+				"kind": "bounded",
+				"base": "int",
+				"lower-bound": 0,
+				"upper-bound": 2
+			},
+			"transient": true,
+			"initial-value": 0
+		},
+		{
+			"name": "data2",
+			"type": {
+				"kind": "bounded",
+				"base": "int",
+				"lower-bound": 0,
+				"upper-bound": 2
+			},
+			"transient": true,
+			"initial-value": 0
+		},
+		{
+			"name": "data3",
+			"type": {
+				"kind": "bounded",
+				"base": "int",
+				"lower-bound": 0,
+				"upper-bound": 2
+			},
+			"transient": true,
+			"initial-value": 0
+		},
+		{
+			"name": "data4",
+			"type": {
+				"kind": "bounded",
+				"base": "int",
+				"lower-bound": 0,
+				"upper-bound": 2
+			},
+			"transient": true,
+			"initial-value": 0
+		},
+		{
+			"name": "ack1",
+			"type": {
+				"kind": "bounded",
+				"base": "int",
+				"lower-bound": 0,
+				"upper-bound": 4
+			},
+			"transient": true,
+			"initial-value": 0
+		},
+		{
+			"name": "ack2",
+			"type": {
+				"kind": "bounded",
+				"base": "int",
+				"lower-bound": 0,
+				"upper-bound": 4
+			},
+			"transient": true,
+			"initial-value": 0
+		},
+		{
+			"name": "ack3",
+			"type": {
+				"kind": "bounded",
+				"base": "int",
+				"lower-bound": 0,
+				"upper-bound": 4
+			},
+			"transient": true,
+			"initial-value": 0
+		},
+		{
+			"name": "ack4",
+			"type": {
+				"kind": "bounded",
+				"base": "int",
+				"lower-bound": 0,
+				"upper-bound": 4
+			},
+			"transient": true,
+			"initial-value": 0
+		},
+		{
+			"name": "success",
+			"type": "bool",
+			"transient": true,
+			"initial-value": false
+		}
+	],
+	"properties": [ {
+		"name": "PmaxSuccess",
+		"expression": {
+			"op": "filter",
+			"fun": "max",
+			"values": {
+				"op": "Pmax",
+				"exp": {
+					"op": "F",
+					"exp": "success"
+				}
+			},
+			"states": {
+				"op": "initial"
+			}
+		}
+	} ],
+	"automata": [
+		{
+			"name": "Node1",
+			"locations": [
+				{
+					"name": "loc_1"
+				},
+				{
+					"name": "loc_17"
+				},
+				{
+					"name": "loc_19"
+				},
+				{
+					"name": "loc_20"
+				},
+				{
+					"name": "loc_35"
+				},
+				{
+					"name": "loc_36"
+				},
+				{
+					"name": "loc_37"
+				},
+				{
+					"name": "loc_48"
+				},
+				{
+					"name": "loc_0"
+				},
+				{
+					"name": "loc_45"
+				},
+				{
+					"name": "loc_41"
+				},
+				{
+					"name": "loc_34"
+				},
+				{
+					"name": "loc_33"
+				},
+				{
+					"name": "loc_16"
+				},
+				{
+					"name": "loc_15"
+				}
+			],
+			"initial-locations": [ "loc_1" ],
+			"variables": [ {
+				"name": "copies",
+				"type": {
+					"kind": "bounded",
+					"base": "int",
+					"lower-bound": 0,
+					"upper-bound": 2
+				},
+				"initial-value": 2
+			} ],
+			"edges": [
+				{
+					"location": "loc_1",
+					"action": "snd1to2_1",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "copies",
+							"right": 1
+						}
+					},
+					"destinations": [ {
+						"location": "loc_15"
+					} ]
+				},
+				{
+					"location": "loc_1",
+					"action": "snd1to2_2",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "copies",
+							"right": 2
+						}
+					},
+					"destinations": [ {
+						"location": "loc_16"
+					} ]
+				},
+				{
+					"location": "loc_1",
+					"action": "rcv2to1",
+					"destinations": [ {
+						"location": "loc_17"
+					} ]
+				},
+				{
+					"location": "loc_17",
+					"action": "sync",
+					"destinations": [ {
+						"location": "loc_19",
+						"assignments": [
+							{
+								"ref": "copies",
+								"value": {
+									"op": "+",
+									"left": "copies",
+									"right": {
+										"op": "ite",
+										"if": {
+											"op": "=",
+											"left": "dest2",
+											"right": 1
+										},
+										"then": "data2",
+										"else": 0
+									}
+								},
+								"index": 1
+							},
+							{
+								"ref": "ack1",
+								"value": 2,
+								"index": 1
+							}
+						]
+					} ]
+				},
+				{
+					"location": "loc_19",
+					"action": "sync",
+					"destinations": [ {
+						"location": "loc_20"
+					} ]
+				},
+				{
+					"location": "loc_20",
+					"action": "snd1to3_1",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "copies",
+							"right": 1
+						}
+					},
+					"destinations": [ {
+						"location": "loc_33"
+					} ]
+				},
+				{
+					"location": "loc_20",
+					"action": "snd1to3_2",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "copies",
+							"right": 2
+						}
+					},
+					"destinations": [ {
+						"location": "loc_34"
+					} ]
+				},
+				{
+					"location": "loc_20",
+					"action": "rcv3to1",
+					"destinations": [ {
+						"location": "loc_35"
+					} ]
+				},
+				{
+					"location": "loc_35",
+					"action": "sync",
+					"destinations": [ {
+						"location": "loc_36",
+						"assignments": [
+							{
+								"ref": "copies",
+								"value": {
+									"op": "+",
+									"left": "copies",
+									"right": {
+										"op": "ite",
+										"if": {
+											"op": "=",
+											"left": "dest3",
+											"right": 1
+										},
+										"then": "data3",
+										"else": 0
+									}
+								},
+								"index": 1
+							},
+							{
+								"ref": "ack1",
+								"value": 3,
+								"index": 1
+							}
+						]
+					} ]
+				},
+				{
+					"location": "loc_36",
+					"action": "sync",
+					"destinations": [ {
+						"location": "loc_37"
+					} ]
+				},
+				{
+					"location": "loc_37",
+					"action": "snd1to4_1",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "copies",
+							"right": 1
+						}
+					},
+					"destinations": [ {
+						"location": "loc_41"
+					} ]
+				},
+				{
+					"location": "loc_37",
+					"action": "snd1to4_2",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "copies",
+							"right": 2
+						}
+					},
+					"destinations": [ {
+						"location": "loc_45"
+					} ]
+				},
+				{
+					"location": "loc_37",
+					"action": "rcv4to1",
+					"destinations": [ {
+						"location": "loc_48"
+					} ]
+				},
+				{
+					"location": "loc_48",
+					"action": "sync",
+					"destinations": [ {
+						"location": "loc_0",
+						"assignments": [
+							{
+								"ref": "copies",
+								"value": {
+									"op": "+",
+									"left": "copies",
+									"right": {
+										"op": "ite",
+										"if": {
+											"op": "=",
+											"left": "dest4",
+											"right": 1
+										},
+										"then": "data4",
+										"else": 0
+									}
+								},
+								"index": 1
+							},
+							{
+								"ref": "ack1",
+								"value": 4,
+								"index": 1
+							}
+						]
+					} ]
+				},
+				{
+					"location": "loc_45",
+					"action": "sync",
+					"destinations": [
+						{
+							"location": "loc_0",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "data1",
+									"value": 2
+								},
+								{
+									"ref": "dest1",
+									"value": 4
+								},
+								{
+									"ref": "copies",
+									"value": {
+										"op": "-",
+										"left": "copies",
+										"right": {
+											"op": "ite",
+											"if": {
+												"op": "=",
+												"left": "ack4",
+												"right": 1
+											},
+											"then": 2,
+											"else": 0
+										}
+									},
+									"index": 2
+								}
+							]
+						},
+						{
+							"location": "loc_0",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 9,
+									"right": 10
+								}
+							}
+						}
+					]
+				},
+				{
+					"location": "loc_41",
+					"action": "sync",
+					"destinations": [
+						{
+							"location": "loc_0",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "data1",
+									"value": 1
+								},
+								{
+									"ref": "dest1",
+									"value": 4
+								},
+								{
+									"ref": "copies",
+									"value": {
+										"op": "-",
+										"left": "copies",
+										"right": {
+											"op": "ite",
+											"if": {
+												"op": "=",
+												"left": "ack4",
+												"right": 1
+											},
+											"then": 1,
+											"else": 0
+										}
+									},
+									"index": 2
+								}
+							]
+						},
+						{
+							"location": "loc_0",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 9,
+									"right": 10
+								}
+							}
+						}
+					]
+				},
+				{
+					"location": "loc_34",
+					"action": "sync",
+					"destinations": [
+						{
+							"location": "loc_36",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 2
+								}
+							},
+							"assignments": [
+								{
+									"ref": "data1",
+									"value": 2
+								},
+								{
+									"ref": "dest1",
+									"value": 3
+								},
+								{
+									"ref": "copies",
+									"value": {
+										"op": "-",
+										"left": "copies",
+										"right": {
+											"op": "ite",
+											"if": {
+												"op": "=",
+												"left": "ack3",
+												"right": 1
+											},
+											"then": 2,
+											"else": 0
+										}
+									},
+									"index": 2
+								}
+							]
+						},
+						{
+							"location": "loc_36",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 2
+								}
+							}
+						}
+					]
+				},
+				{
+					"location": "loc_33",
+					"action": "sync",
+					"destinations": [
+						{
+							"location": "loc_36",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 2
+								}
+							},
+							"assignments": [
+								{
+									"ref": "data1",
+									"value": 1
+								},
+								{
+									"ref": "dest1",
+									"value": 3
+								},
+								{
+									"ref": "copies",
+									"value": {
+										"op": "-",
+										"left": "copies",
+										"right": {
+											"op": "ite",
+											"if": {
+												"op": "=",
+												"left": "ack3",
+												"right": 1
+											},
+											"then": 1,
+											"else": 0
+										}
+									},
+									"index": 2
+								}
+							]
+						},
+						{
+							"location": "loc_36",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 2
+								}
+							}
+						}
+					]
+				},
+				{
+					"location": "loc_16",
+					"action": "sync",
+					"destinations": [
+						{
+							"location": "loc_19",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 9,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "data1",
+									"value": 2
+								},
+								{
+									"ref": "dest1",
+									"value": 2
+								},
+								{
+									"ref": "copies",
+									"value": {
+										"op": "-",
+										"left": "copies",
+										"right": {
+											"op": "ite",
+											"if": {
+												"op": "=",
+												"left": "ack2",
+												"right": 1
+											},
+											"then": 2,
+											"else": 0
+										}
+									},
+									"index": 2
+								}
+							]
+						},
+						{
+							"location": "loc_19",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 10
+								}
+							}
+						}
+					]
+				},
+				{
+					"location": "loc_15",
+					"action": "sync",
+					"destinations": [
+						{
+							"location": "loc_19",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 9,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "data1",
+									"value": 1
+								},
+								{
+									"ref": "dest1",
+									"value": 2
+								},
+								{
+									"ref": "copies",
+									"value": {
+										"op": "-",
+										"left": "copies",
+										"right": {
+											"op": "ite",
+											"if": {
+												"op": "=",
+												"left": "ack2",
+												"right": 1
+											},
+											"then": 1,
+											"else": 0
+										}
+									},
+									"index": 2
+								}
+							]
+						},
+						{
+							"location": "loc_19",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 10
+								}
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Node2",
+			"locations": [
+				{
+					"name": "loc_1"
+				},
+				{
+					"name": "loc_17"
+				},
+				{
+					"name": "loc_19"
+				},
+				{
+					"name": "loc_34"
+				},
+				{
+					"name": "loc_35"
+				},
+				{
+					"name": "loc_36"
+				},
+				{
+					"name": "loc_18"
+				},
+				{
+					"name": "loc_0"
+				},
+				{
+					"name": "loc_33"
+				},
+				{
+					"name": "loc_32"
+				},
+				{
+					"name": "loc_16"
+				},
+				{
+					"name": "loc_15"
+				}
+			],
+			"initial-locations": [ "loc_1" ],
+			"variables": [ {
+				"name": "copies",
+				"type": {
+					"kind": "bounded",
+					"base": "int",
+					"lower-bound": 0,
+					"upper-bound": 2
+				},
+				"initial-value": 0
+			} ],
+			"edges": [
+				{
+					"location": "loc_1",
+					"action": "snd2to1_1",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "copies",
+							"right": 1
+						}
+					},
+					"destinations": [ {
+						"location": "loc_15"
+					} ]
+				},
+				{
+					"location": "loc_1",
+					"action": "snd2to1_2",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "copies",
+							"right": 2
+						}
+					},
+					"destinations": [ {
+						"location": "loc_16"
+					} ]
+				},
+				{
+					"location": "loc_1",
+					"action": "rcv1to2",
+					"destinations": [ {
+						"location": "loc_17"
+					} ]
+				},
+				{
+					"location": "loc_17",
+					"action": "sync",
+					"destinations": [ {
+						"location": "loc_19",
+						"assignments": [
+							{
+								"ref": "copies",
+								"value": {
+									"op": "+",
+									"left": "copies",
+									"right": {
+										"op": "ite",
+										"if": {
+											"op": "=",
+											"left": "dest1",
+											"right": 2
+										},
+										"then": "data1",
+										"else": 0
+									}
+								},
+								"index": 1
+							},
+							{
+								"ref": "ack2",
+								"value": 1,
+								"index": 1
+							}
+						]
+					} ]
+				},
+				{
+					"location": "loc_19",
+					"action": "snd2to3_1",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "copies",
+							"right": 1
+						}
+					},
+					"destinations": [ {
+						"location": "loc_32"
+					} ]
+				},
+				{
+					"location": "loc_19",
+					"action": "snd2to3_2",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "copies",
+							"right": 2
+						}
+					},
+					"destinations": [ {
+						"location": "loc_33"
+					} ]
+				},
+				{
+					"location": "loc_19",
+					"action": "rcv3to2",
+					"destinations": [ {
+						"location": "loc_34"
+					} ]
+				},
+				{
+					"location": "loc_34",
+					"action": "sync",
+					"destinations": [ {
+						"location": "loc_35",
+						"assignments": [
+							{
+								"ref": "copies",
+								"value": {
+									"op": "+",
+									"left": "copies",
+									"right": {
+										"op": "ite",
+										"if": {
+											"op": "=",
+											"left": "dest3",
+											"right": 2
+										},
+										"then": "data3",
+										"else": 0
+									}
+								},
+								"index": 1
+							},
+							{
+								"ref": "ack2",
+								"value": 3,
+								"index": 1
+							}
+						]
+					} ]
+				},
+				{
+					"location": "loc_35",
+					"action": "sync",
+					"destinations": [ {
+						"location": "loc_36"
+					} ]
+				},
+				{
+					"location": "loc_36",
+					"action": "sync",
+					"destinations": [ {
+						"location": "loc_18"
+					} ]
+				},
+				{
+					"location": "loc_18",
+					"action": "sync",
+					"destinations": [ {
+						"location": "loc_0"
+					} ]
+				},
+				{
+					"location": "loc_33",
+					"action": "sync",
+					"destinations": [
+						{
+							"location": "loc_35",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 9,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "data2",
+									"value": 2
+								},
+								{
+									"ref": "dest2",
+									"value": 3
+								},
+								{
+									"ref": "copies",
+									"value": {
+										"op": "-",
+										"left": "copies",
+										"right": {
+											"op": "ite",
+											"if": {
+												"op": "=",
+												"left": "ack3",
+												"right": 2
+											},
+											"then": 2,
+											"else": 0
+										}
+									},
+									"index": 2
+								}
+							]
+						},
+						{
+							"location": "loc_35",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 10
+								}
+							}
+						}
+					]
+				},
+				{
+					"location": "loc_32",
+					"action": "sync",
+					"destinations": [
+						{
+							"location": "loc_35",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 9,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "data2",
+									"value": 1
+								},
+								{
+									"ref": "dest2",
+									"value": 3
+								},
+								{
+									"ref": "copies",
+									"value": {
+										"op": "-",
+										"left": "copies",
+										"right": {
+											"op": "ite",
+											"if": {
+												"op": "=",
+												"left": "ack3",
+												"right": 2
+											},
+											"then": 1,
+											"else": 0
+										}
+									},
+									"index": 2
+								}
+							]
+						},
+						{
+							"location": "loc_35",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 10
+								}
+							}
+						}
+					]
+				},
+				{
+					"location": "loc_16",
+					"action": "sync",
+					"destinations": [
+						{
+							"location": "loc_19",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 9,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "data2",
+									"value": 2
+								},
+								{
+									"ref": "dest2",
+									"value": 1
+								},
+								{
+									"ref": "copies",
+									"value": {
+										"op": "-",
+										"left": "copies",
+										"right": {
+											"op": "ite",
+											"if": {
+												"op": "=",
+												"left": "ack1",
+												"right": 2
+											},
+											"then": 2,
+											"else": 0
+										}
+									},
+									"index": 2
+								}
+							]
+						},
+						{
+							"location": "loc_19",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 10
+								}
+							}
+						}
+					]
+				},
+				{
+					"location": "loc_15",
+					"action": "sync",
+					"destinations": [
+						{
+							"location": "loc_19",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 9,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "data2",
+									"value": 1
+								},
+								{
+									"ref": "dest2",
+									"value": 1
+								},
+								{
+									"ref": "copies",
+									"value": {
+										"op": "-",
+										"left": "copies",
+										"right": {
+											"op": "ite",
+											"if": {
+												"op": "=",
+												"left": "ack1",
+												"right": 2
+											},
+											"then": 1,
+											"else": 0
+										}
+									},
+									"index": 2
+								}
+							]
+						},
+						{
+							"location": "loc_19",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 10
+								}
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Node3",
+			"locations": [
+				{
+					"name": "loc_1"
+				},
+				{
+					"name": "loc_4"
+				},
+				{
+					"name": "loc_19"
+				},
+				{
+					"name": "loc_20"
+				},
+				{
+					"name": "loc_35"
+				},
+				{
+					"name": "loc_36"
+				},
+				{
+					"name": "loc_51"
+				},
+				{
+					"name": "loc_3"
+				},
+				{
+					"name": "loc_0"
+				},
+				{
+					"name": "loc_50"
+				},
+				{
+					"name": "loc_49"
+				},
+				{
+					"name": "loc_34"
+				},
+				{
+					"name": "loc_33"
+				},
+				{
+					"name": "loc_18"
+				},
+				{
+					"name": "loc_17"
+				}
+			],
+			"initial-locations": [ "loc_1" ],
+			"variables": [ {
+				"name": "copies",
+				"type": {
+					"kind": "bounded",
+					"base": "int",
+					"lower-bound": 0,
+					"upper-bound": 2
+				},
+				"initial-value": 0
+			} ],
+			"edges": [
+				{
+					"location": "loc_1",
+					"action": "sync",
+					"destinations": [ {
+						"location": "loc_4"
+					} ]
+				},
+				{
+					"location": "loc_4",
+					"action": "snd3to2_1",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "copies",
+							"right": 1
+						}
+					},
+					"destinations": [ {
+						"location": "loc_17"
+					} ]
+				},
+				{
+					"location": "loc_4",
+					"action": "snd3to2_2",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "copies",
+							"right": 2
+						}
+					},
+					"destinations": [ {
+						"location": "loc_18"
+					} ]
+				},
+				{
+					"location": "loc_4",
+					"action": "rcv2to3",
+					"destinations": [ {
+						"location": "loc_19"
+					} ]
+				},
+				{
+					"location": "loc_19",
+					"action": "sync",
+					"destinations": [ {
+						"location": "loc_20",
+						"assignments": [
+							{
+								"ref": "copies",
+								"value": {
+									"op": "+",
+									"left": "copies",
+									"right": {
+										"op": "ite",
+										"if": {
+											"op": "=",
+											"left": "dest2",
+											"right": 3
+										},
+										"then": "data2",
+										"else": 0
+									}
+								},
+								"index": 1
+							},
+							{
+								"ref": "ack3",
+								"value": 2,
+								"index": 1
+							}
+						]
+					} ]
+				},
+				{
+					"location": "loc_20",
+					"action": "snd3to1_1",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "copies",
+							"right": 1
+						}
+					},
+					"destinations": [ {
+						"location": "loc_33"
+					} ]
+				},
+				{
+					"location": "loc_20",
+					"action": "snd3to1_2",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "copies",
+							"right": 2
+						}
+					},
+					"destinations": [ {
+						"location": "loc_34"
+					} ]
+				},
+				{
+					"location": "loc_20",
+					"action": "rcv1to3",
+					"destinations": [ {
+						"location": "loc_35"
+					} ]
+				},
+				{
+					"location": "loc_35",
+					"action": "sync",
+					"destinations": [ {
+						"location": "loc_36",
+						"assignments": [
+							{
+								"ref": "copies",
+								"value": {
+									"op": "+",
+									"left": "copies",
+									"right": {
+										"op": "ite",
+										"if": {
+											"op": "=",
+											"left": "dest1",
+											"right": 3
+										},
+										"then": "data1",
+										"else": 0
+									}
+								},
+								"index": 1
+							},
+							{
+								"ref": "ack3",
+								"value": 1,
+								"index": 1
+							}
+						]
+					} ]
+				},
+				{
+					"location": "loc_36",
+					"action": "snd3to4_1",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "copies",
+							"right": 1
+						}
+					},
+					"destinations": [ {
+						"location": "loc_49"
+					} ]
+				},
+				{
+					"location": "loc_36",
+					"action": "snd3to4_2",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "copies",
+							"right": 2
+						}
+					},
+					"destinations": [ {
+						"location": "loc_50"
+					} ]
+				},
+				{
+					"location": "loc_36",
+					"action": "rcv4to3",
+					"destinations": [ {
+						"location": "loc_51"
+					} ]
+				},
+				{
+					"location": "loc_51",
+					"action": "sync",
+					"destinations": [ {
+						"location": "loc_3",
+						"assignments": [
+							{
+								"ref": "copies",
+								"value": {
+									"op": "+",
+									"left": "copies",
+									"right": {
+										"op": "ite",
+										"if": {
+											"op": "=",
+											"left": "dest4",
+											"right": 3
+										},
+										"then": "data4",
+										"else": 0
+									}
+								},
+								"index": 1
+							},
+							{
+								"ref": "ack3",
+								"value": 4,
+								"index": 1
+							}
+						]
+					} ]
+				},
+				{
+					"location": "loc_3",
+					"action": "sync",
+					"destinations": [ {
+						"location": "loc_0"
+					} ]
+				},
+				{
+					"location": "loc_50",
+					"action": "sync",
+					"destinations": [
+						{
+							"location": "loc_3",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 2
+								}
+							},
+							"assignments": [
+								{
+									"ref": "data3",
+									"value": 2
+								},
+								{
+									"ref": "dest3",
+									"value": 4
+								},
+								{
+									"ref": "copies",
+									"value": {
+										"op": "-",
+										"left": "copies",
+										"right": {
+											"op": "ite",
+											"if": {
+												"op": "=",
+												"left": "ack4",
+												"right": 3
+											},
+											"then": 2,
+											"else": 0
+										}
+									},
+									"index": 2
+								}
+							]
+						},
+						{
+							"location": "loc_3",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 2
+								}
+							}
+						}
+					]
+				},
+				{
+					"location": "loc_49",
+					"action": "sync",
+					"destinations": [
+						{
+							"location": "loc_3",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 2
+								}
+							},
+							"assignments": [
+								{
+									"ref": "data3",
+									"value": 1
+								},
+								{
+									"ref": "dest3",
+									"value": 4
+								},
+								{
+									"ref": "copies",
+									"value": {
+										"op": "-",
+										"left": "copies",
+										"right": {
+											"op": "ite",
+											"if": {
+												"op": "=",
+												"left": "ack4",
+												"right": 3
+											},
+											"then": 1,
+											"else": 0
+										}
+									},
+									"index": 2
+								}
+							]
+						},
+						{
+							"location": "loc_3",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 2
+								}
+							}
+						}
+					]
+				},
+				{
+					"location": "loc_34",
+					"action": "sync",
+					"destinations": [
+						{
+							"location": "loc_36",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 2
+								}
+							},
+							"assignments": [
+								{
+									"ref": "data3",
+									"value": 2
+								},
+								{
+									"ref": "dest3",
+									"value": 1
+								},
+								{
+									"ref": "copies",
+									"value": {
+										"op": "-",
+										"left": "copies",
+										"right": {
+											"op": "ite",
+											"if": {
+												"op": "=",
+												"left": "ack1",
+												"right": 3
+											},
+											"then": 2,
+											"else": 0
+										}
+									},
+									"index": 2
+								}
+							]
+						},
+						{
+							"location": "loc_36",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 2
+								}
+							}
+						}
+					]
+				},
+				{
+					"location": "loc_33",
+					"action": "sync",
+					"destinations": [
+						{
+							"location": "loc_36",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 2
+								}
+							},
+							"assignments": [
+								{
+									"ref": "data3",
+									"value": 1
+								},
+								{
+									"ref": "dest3",
+									"value": 1
+								},
+								{
+									"ref": "copies",
+									"value": {
+										"op": "-",
+										"left": "copies",
+										"right": {
+											"op": "ite",
+											"if": {
+												"op": "=",
+												"left": "ack1",
+												"right": 3
+											},
+											"then": 1,
+											"else": 0
+										}
+									},
+									"index": 2
+								}
+							]
+						},
+						{
+							"location": "loc_36",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 2
+								}
+							}
+						}
+					]
+				},
+				{
+					"location": "loc_18",
+					"action": "sync",
+					"destinations": [
+						{
+							"location": "loc_20",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 9,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "data3",
+									"value": 2
+								},
+								{
+									"ref": "dest3",
+									"value": 2
+								},
+								{
+									"ref": "copies",
+									"value": {
+										"op": "-",
+										"left": "copies",
+										"right": {
+											"op": "ite",
+											"if": {
+												"op": "=",
+												"left": "ack2",
+												"right": 3
+											},
+											"then": 2,
+											"else": 0
+										}
+									},
+									"index": 2
+								}
+							]
+						},
+						{
+							"location": "loc_20",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 10
+								}
+							}
+						}
+					]
+				},
+				{
+					"location": "loc_17",
+					"action": "sync",
+					"destinations": [
+						{
+							"location": "loc_20",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 9,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "data3",
+									"value": 1
+								},
+								{
+									"ref": "dest3",
+									"value": 2
+								},
+								{
+									"ref": "copies",
+									"value": {
+										"op": "-",
+										"left": "copies",
+										"right": {
+											"op": "ite",
+											"if": {
+												"op": "=",
+												"left": "ack2",
+												"right": 3
+											},
+											"then": 1,
+											"else": 0
+										}
+									},
+									"index": 2
+								}
+							]
+						},
+						{
+							"location": "loc_20",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 10
+								}
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Node4",
+			"locations": [
+				{
+					"name": "loc_1",
+					"transient-values": [ {
+						"ref": "success",
+						"value": {
+							"op": "≠",
+							"left": "copies",
+							"right": 0
+						}
+					} ]
+				},
+				{
+					"name": "loc_6",
+					"transient-values": [ {
+						"ref": "success",
+						"value": {
+							"op": "≠",
+							"left": "copies",
+							"right": 0
+						}
+					} ]
+				},
+				{
+					"name": "loc_8",
+					"transient-values": [ {
+						"ref": "success",
+						"value": {
+							"op": "≠",
+							"left": "copies",
+							"right": 0
+						}
+					} ]
+				},
+				{
+					"name": "loc_10",
+					"transient-values": [ {
+						"ref": "success",
+						"value": {
+							"op": "≠",
+							"left": "copies",
+							"right": 0
+						}
+					} ]
+				},
+				{
+					"name": "loc_28",
+					"transient-values": [ {
+						"ref": "success",
+						"value": {
+							"op": "≠",
+							"left": "copies",
+							"right": 0
+						}
+					} ]
+				},
+				{
+					"name": "loc_30",
+					"transient-values": [ {
+						"ref": "success",
+						"value": {
+							"op": "≠",
+							"left": "copies",
+							"right": 0
+						}
+					} ]
+				},
+				{
+					"name": "loc_48",
+					"transient-values": [ {
+						"ref": "success",
+						"value": {
+							"op": "≠",
+							"left": "copies",
+							"right": 0
+						}
+					} ]
+				},
+				{
+					"name": "loc_50",
+					"transient-values": [ {
+						"ref": "success",
+						"value": {
+							"op": "≠",
+							"left": "copies",
+							"right": 0
+						}
+					} ]
+				},
+				{
+					"name": "loc_47",
+					"transient-values": [ {
+						"ref": "success",
+						"value": {
+							"op": "≠",
+							"left": "copies",
+							"right": 0
+						}
+					} ]
+				},
+				{
+					"name": "loc_46",
+					"transient-values": [ {
+						"ref": "success",
+						"value": {
+							"op": "≠",
+							"left": "copies",
+							"right": 0
+						}
+					} ]
+				},
+				{
+					"name": "loc_27",
+					"transient-values": [ {
+						"ref": "success",
+						"value": {
+							"op": "≠",
+							"left": "copies",
+							"right": 0
+						}
+					} ]
+				},
+				{
+					"name": "loc_26",
+					"transient-values": [ {
+						"ref": "success",
+						"value": {
+							"op": "≠",
+							"left": "copies",
+							"right": 0
+						}
+					} ]
+				}
+			],
+			"initial-locations": [ "loc_1" ],
+			"variables": [ {
+				"name": "copies",
+				"type": {
+					"kind": "bounded",
+					"base": "int",
+					"lower-bound": 0,
+					"upper-bound": 2
+				},
+				"initial-value": 0
+			} ],
+			"edges": [
+				{
+					"location": "loc_1",
+					"action": "sync",
+					"destinations": [ {
+						"location": "loc_6"
+					} ]
+				},
+				{
+					"location": "loc_6",
+					"action": "sync",
+					"destinations": [ {
+						"location": "loc_8"
+					} ]
+				},
+				{
+					"location": "loc_8",
+					"action": "sync",
+					"destinations": [ {
+						"location": "loc_10"
+					} ]
+				},
+				{
+					"location": "loc_10",
+					"action": "snd4to3_1",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "copies",
+							"right": 1
+						}
+					},
+					"destinations": [ {
+						"location": "loc_26"
+					} ]
+				},
+				{
+					"location": "loc_10",
+					"action": "snd4to3_2",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "copies",
+							"right": 2
+						}
+					},
+					"destinations": [ {
+						"location": "loc_27"
+					} ]
+				},
+				{
+					"location": "loc_10",
+					"action": "rcv3to4",
+					"destinations": [ {
+						"location": "loc_28"
+					} ]
+				},
+				{
+					"location": "loc_28",
+					"action": "sync",
+					"destinations": [ {
+						"location": "loc_30",
+						"assignments": [
+							{
+								"ref": "copies",
+								"value": {
+									"op": "+",
+									"left": "copies",
+									"right": {
+										"op": "ite",
+										"if": {
+											"op": "=",
+											"left": "dest3",
+											"right": 4
+										},
+										"then": "data3",
+										"else": 0
+									}
+								},
+								"index": 1
+							},
+							{
+								"ref": "ack4",
+								"value": 3,
+								"index": 1
+							}
+						]
+					} ]
+				},
+				{
+					"location": "loc_30",
+					"action": "snd4to1_1",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "copies",
+							"right": 1
+						}
+					},
+					"destinations": [ {
+						"location": "loc_46"
+					} ]
+				},
+				{
+					"location": "loc_30",
+					"action": "snd4to1_2",
+					"guard": {
+						"exp": {
+							"op": "≥",
+							"left": "copies",
+							"right": 2
+						}
+					},
+					"destinations": [ {
+						"location": "loc_47"
+					} ]
+				},
+				{
+					"location": "loc_30",
+					"action": "rcv1to4",
+					"destinations": [ {
+						"location": "loc_48"
+					} ]
+				},
+				{
+					"location": "loc_48",
+					"action": "sync",
+					"destinations": [ {
+						"location": "loc_50",
+						"assignments": [
+							{
+								"ref": "copies",
+								"value": {
+									"op": "+",
+									"left": "copies",
+									"right": {
+										"op": "ite",
+										"if": {
+											"op": "=",
+											"left": "dest1",
+											"right": 4
+										},
+										"then": "data1",
+										"else": 0
+									}
+								},
+								"index": 1
+							},
+							{
+								"ref": "ack4",
+								"value": 1,
+								"index": 1
+							}
+						]
+					} ]
+				},
+				{
+					"location": "loc_47",
+					"action": "sync",
+					"destinations": [
+						{
+							"location": "loc_50",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "data4",
+									"value": 2
+								},
+								{
+									"ref": "dest4",
+									"value": 1
+								},
+								{
+									"ref": "copies",
+									"value": {
+										"op": "-",
+										"left": "copies",
+										"right": {
+											"op": "ite",
+											"if": {
+												"op": "=",
+												"left": "ack1",
+												"right": 4
+											},
+											"then": 2,
+											"else": 0
+										}
+									},
+									"index": 2
+								}
+							]
+						},
+						{
+							"location": "loc_50",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 9,
+									"right": 10
+								}
+							}
+						}
+					]
+				},
+				{
+					"location": "loc_46",
+					"action": "sync",
+					"destinations": [
+						{
+							"location": "loc_50",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 10
+								}
+							},
+							"assignments": [
+								{
+									"ref": "data4",
+									"value": 1
+								},
+								{
+									"ref": "dest4",
+									"value": 1
+								},
+								{
+									"ref": "copies",
+									"value": {
+										"op": "-",
+										"left": "copies",
+										"right": {
+											"op": "ite",
+											"if": {
+												"op": "=",
+												"left": "ack1",
+												"right": 4
+											},
+											"then": 1,
+											"else": 0
+										}
+									},
+									"index": 2
+								}
+							]
+						},
+						{
+							"location": "loc_50",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 9,
+									"right": 10
+								}
+							}
+						}
+					]
+				},
+				{
+					"location": "loc_27",
+					"action": "sync",
+					"destinations": [
+						{
+							"location": "loc_30",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 2
+								}
+							},
+							"assignments": [
+								{
+									"ref": "data4",
+									"value": 2
+								},
+								{
+									"ref": "dest4",
+									"value": 3
+								},
+								{
+									"ref": "copies",
+									"value": {
+										"op": "-",
+										"left": "copies",
+										"right": {
+											"op": "ite",
+											"if": {
+												"op": "=",
+												"left": "ack3",
+												"right": 4
+											},
+											"then": 2,
+											"else": 0
+										}
+									},
+									"index": 2
+								}
+							]
+						},
+						{
+							"location": "loc_30",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 2
+								}
+							}
+						}
+					]
+				},
+				{
+					"location": "loc_26",
+					"action": "sync",
+					"destinations": [
+						{
+							"location": "loc_30",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 2
+								}
+							},
+							"assignments": [
+								{
+									"ref": "data4",
+									"value": 1
+								},
+								{
+									"ref": "dest4",
+									"value": 3
+								},
+								{
+									"ref": "copies",
+									"value": {
+										"op": "-",
+										"left": "copies",
+										"right": {
+											"op": "ite",
+											"if": {
+												"op": "=",
+												"left": "ack3",
+												"right": 4
+											},
+											"then": 1,
+											"else": 0
+										}
+									},
+									"index": 2
+								}
+							]
+						},
+						{
+							"location": "loc_30",
+							"probability": {
+								"exp": {
+									"op": "/",
+									"left": 1,
+									"right": 2
+								}
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"system": {
+		"elements": [
+			{
+				"automaton": "Node1"
+			},
+			{
+				"automaton": "Node2"
+			},
+			{
+				"automaton": "Node3"
+			},
+			{
+				"automaton": "Node4"
+			}
+		],
+		"syncs": [
+			{
+				"synchronise": [
+					"snd1to2_1",
+					null,
+					null,
+					null
+				],
+				"result": "snd1to2_1"
+			},
+			{
+				"synchronise": [
+					"snd1to2_2",
+					null,
+					null,
+					null
+				],
+				"result": "snd1to2_2"
+			},
+			{
+				"synchronise": [
+					"rcv2to1",
+					null,
+					null,
+					null
+				],
+				"result": "rcv2to1"
+			},
+			{
+				"synchronise": [
+					"snd1to3_1",
+					null,
+					null,
+					null
+				],
+				"result": "snd1to3_1"
+			},
+			{
+				"synchronise": [
+					"snd1to3_2",
+					null,
+					null,
+					null
+				],
+				"result": "snd1to3_2"
+			},
+			{
+				"synchronise": [
+					"rcv3to1",
+					null,
+					null,
+					null
+				],
+				"result": "rcv3to1"
+			},
+			{
+				"synchronise": [
+					"snd1to4_1",
+					null,
+					null,
+					null
+				],
+				"result": "snd1to4_1"
+			},
+			{
+				"synchronise": [
+					"snd1to4_2",
+					null,
+					null,
+					null
+				],
+				"result": "snd1to4_2"
+			},
+			{
+				"synchronise": [
+					"rcv4to1",
+					null,
+					null,
+					null
+				],
+				"result": "rcv4to1"
+			},
+			{
+				"synchronise": [
+					null,
+					"snd2to1_1",
+					null,
+					null
+				],
+				"result": "snd2to1_1"
+			},
+			{
+				"synchronise": [
+					null,
+					"snd2to1_2",
+					null,
+					null
+				],
+				"result": "snd2to1_2"
+			},
+			{
+				"synchronise": [
+					null,
+					"rcv1to2",
+					null,
+					null
+				],
+				"result": "rcv1to2"
+			},
+			{
+				"synchronise": [
+					null,
+					"snd2to3_1",
+					null,
+					null
+				],
+				"result": "snd2to3_1"
+			},
+			{
+				"synchronise": [
+					null,
+					"snd2to3_2",
+					null,
+					null
+				],
+				"result": "snd2to3_2"
+			},
+			{
+				"synchronise": [
+					null,
+					"rcv3to2",
+					null,
+					null
+				],
+				"result": "rcv3to2"
+			},
+			{
+				"synchronise": [
+					null,
+					null,
+					"snd3to2_1",
+					null
+				],
+				"result": "snd3to2_1"
+			},
+			{
+				"synchronise": [
+					null,
+					null,
+					"snd3to2_2",
+					null
+				],
+				"result": "snd3to2_2"
+			},
+			{
+				"synchronise": [
+					null,
+					null,
+					"rcv2to3",
+					null
+				],
+				"result": "rcv2to3"
+			},
+			{
+				"synchronise": [
+					null,
+					null,
+					"snd3to1_1",
+					null
+				],
+				"result": "snd3to1_1"
+			},
+			{
+				"synchronise": [
+					null,
+					null,
+					"snd3to1_2",
+					null
+				],
+				"result": "snd3to1_2"
+			},
+			{
+				"synchronise": [
+					null,
+					null,
+					"rcv1to3",
+					null
+				],
+				"result": "rcv1to3"
+			},
+			{
+				"synchronise": [
+					null,
+					null,
+					"snd3to4_1",
+					null
+				],
+				"result": "snd3to4_1"
+			},
+			{
+				"synchronise": [
+					null,
+					null,
+					"snd3to4_2",
+					null
+				],
+				"result": "snd3to4_2"
+			},
+			{
+				"synchronise": [
+					null,
+					null,
+					"rcv4to3",
+					null
+				],
+				"result": "rcv4to3"
+			},
+			{
+				"synchronise": [
+					null,
+					null,
+					null,
+					"snd4to3_1"
+				],
+				"result": "snd4to3_1"
+			},
+			{
+				"synchronise": [
+					null,
+					null,
+					null,
+					"snd4to3_2"
+				],
+				"result": "snd4to3_2"
+			},
+			{
+				"synchronise": [
+					null,
+					null,
+					null,
+					"rcv3to4"
+				],
+				"result": "rcv3to4"
+			},
+			{
+				"synchronise": [
+					null,
+					null,
+					null,
+					"snd4to1_1"
+				],
+				"result": "snd4to1_1"
+			},
+			{
+				"synchronise": [
+					null,
+					null,
+					null,
+					"snd4to1_2"
+				],
+				"result": "snd4to1_2"
+			},
+			{
+				"synchronise": [
+					null,
+					null,
+					null,
+					"rcv1to4"
+				],
+				"result": "rcv1to4"
+			},
+			{
+				"synchronise": [
+					"sync",
+					"sync",
+					"sync",
+					"sync"
+				],
+				"result": "sync"
+			}
+		]
+	}
+}

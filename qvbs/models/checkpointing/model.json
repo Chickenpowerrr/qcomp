@@ -31,20 +31,19 @@
 		]
 	},
 	"source": "https://doi.org/10.1016/j.future.2004.11.016",
-	"description": "Long computations on supercomputers are interrupted by failures (20 to 1000 per year, depending on the system, i.e. a mean time between failures of about 9 hours to 18 days [2]) and are protected by checkpoints: after a failure the computation restarts from the last checkpoint and the work done since is lost. Writing a checkpoint costs time, so checkpoints should be neither too frequent nor too rare; Young [1] and Daly [0] derived approximations of the optimal interval between periodic checkpoints. In this MDP the scheduler decides after every tick of computation whether to write a checkpoint, so that non-periodic strategies are possible (for instance no checkpoint shortly before the end). Time is discrete with ticks of 5 minutes; in every tick a failure happens with probability 1/`MTBF´, also while writing a checkpoint (which then is lost) or restarting. A job needs `WORK´ ticks of computation (from one day to 90 days in the instances), a checkpoint takes `D´ ticks and a restart `RESTART´ ticks. The properties ask for the minimal expected completion time and for the maximal probability to complete the job within `TB´ ticks.",
+	"description": "A long computation on a supercomputer, needing `WORK´ time steps, is interrupted by random failures with a mean time between them of `MTBF´. After a failure it restarts from the last checkpoint, which takes `RESTART´ steps. The scheduler decides after every step whether to write a checkpoint, which takes `D´ steps. Young [1] and Daly [0] derived approximations of the optimal interval between periodic checkpoints; here other strategies are possible too. See [2] for failure rates of real systems.",
 	"references": [
 		"https://doi.org/10.1145/361147.361115",
 		"https://doi.org/10.1109/tdsc.2009.4"
 	],
-	"notes": "New model written from the problem descriptions in [0, 1]; no existing model code was used. The parameter values are our assumptions: MTBF 8 hours (near the worst system of [2]) or 4 hours (outside the range reported there), checkpoints of 5 or 10 minutes, restarts of 10 or 20 minutes, jobs of 1 to 90 days. Failures are memoryless here, a simplification: [2] reports Weibull-distributed times between failures with decreasing hazard rate. Cross-check (computed separately): for WORK = 288, D = 1, RESTART = 2, MTBF = 96 the best periodic strategy checkpoints every 12 ticks with expected completion time 341.93, close to the continuous-time approximations of Daly (13.2 ticks) and Young (13.9 ticks); the optimal strategy of the MDP is slightly better, 341.71. The number of states grows with WORK^2 (about 4*10^6 for a week, 7*10^8 for 90 days by extrapolation). AI-generated: the model and this description were written by Claude (Anthropic).",
-	"challenge": "State space quadratic in the length of the job; reward-bounded reachability with large bounds.",
+	"notes": "The parameter values are our own. Failures are memoryless here, unlike the Weibull-distributed times reported in [2].",
 	"original": {
 		"language": "PRISM"
 	},
 	"groups": [
-		"challenge:reward-bounded",
 		"domain:dependability",
-		"language:prism"
+		"language:prism",
+		"suite:ai-modelled"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -141,6 +140,7 @@
 		}
 	],
 	"file-sizes": {
+		"analytical-results.md": 4561,
 		"checkpointing.jani": 22409,
 		"checkpointing.prism": 3000,
 		"checkpointing.props": 186
@@ -157,6 +157,29 @@
 			},
 			"files": [
 				"checkpointing.jani"
+			],
+			"reference-results": [
+				{
+					"property": "time",
+					"value": {
+						"num": "1428770692839276121228502293002387456",
+						"den": "4181203352191774128676605224609375",
+						"approx": 341.71279712820444
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Closed form for checkpoints at equal distances, minimised over their number; see analytical-results.md"
+				},
+				{
+					"property": "deadline",
+					"value": 0.9068608732693405,
+					"method": "analytical",
+					"precision": {
+						"relative": 1e-12
+					},
+					"date": "2026-12-23",
+					"note": "Recursion over the work and the time left at the checkpoints; see analytical-results.md"
+				}
 			]
 		},
 		{
@@ -170,6 +193,29 @@
 			},
 			"files": [
 				"checkpointing.jani"
+			],
+			"reference-results": [
+				{
+					"property": "time",
+					"value": {
+						"num": "25112283324805213495445938152407040",
+						"den": "58865291743879485307462723645583",
+						"approx": 426.60594351706857
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Closed form for checkpoints at equal distances, minimised over their number; see analytical-results.md"
+				},
+				{
+					"property": "deadline",
+					"value": 0.09671498512405587,
+					"method": "analytical",
+					"precision": {
+						"relative": 1e-12
+					},
+					"date": "2026-12-23",
+					"note": "Recursion over the work and the time left at the checkpoints; see analytical-results.md"
+				}
 			]
 		},
 		{
@@ -183,6 +229,29 @@
 			},
 			"files": [
 				"checkpointing.jani"
+			],
+			"reference-results": [
+				{
+					"property": "time",
+					"value": {
+						"num": "5013187095129461769004246909168091136",
+						"den": "4181203352191774128676605224609375",
+						"approx": 1198.9818893887484
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Closed form for checkpoints at equal distances, minimised over their number; see analytical-results.md"
+				},
+				{
+					"property": "deadline",
+					"value": 0.18178637490538846,
+					"method": "analytical",
+					"precision": {
+						"relative": 1e-12
+					},
+					"date": "2026-12-23",
+					"note": "Recursion over the work and the time left at the checkpoints; see analytical-results.md"
+				}
 			]
 		},
 		{
@@ -196,6 +265,29 @@
 			},
 			"files": [
 				"checkpointing.jani"
+			],
+			"reference-results": [
+				{
+					"property": "time",
+					"value": {
+						"num": "21118191180687472480262157380714496",
+						"den": "8802533373035313955108642578125",
+						"approx": 2399.1037904358936
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Closed form for checkpoints at equal distances, minimised over their number; see analytical-results.md"
+				},
+				{
+					"property": "deadline",
+					"value": 0.0637997999420569,
+					"method": "analytical",
+					"precision": {
+						"relative": 1e-12
+					},
+					"date": "2026-12-23",
+					"note": "Recursion over the work and the time left at the checkpoints; see analytical-results.md"
+				}
 			]
 		},
 		{
@@ -209,6 +301,19 @@
 			},
 			"files": [
 				"checkpointing.jani"
+			],
+			"reference-results": [
+				{
+					"property": "time",
+					"value": {
+						"num": "20067277489729896994130845065142665216",
+						"den": "4181203352191774128676605224609375",
+						"approx": 4799.4024206478
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Closed form for checkpoints at equal distances, minimised over their number; see analytical-results.md"
+				}
 			]
 		},
 		{
@@ -222,6 +327,19 @@
 			},
 			"files": [
 				"checkpointing.jani"
+			],
+			"reference-results": [
+				{
+					"property": "time",
+					"value": {
+						"num": "43007083969368740644364081376681787392",
+						"den": "4181203352191774128676605224609375",
+						"approx": 10285.814954880048
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Closed form for checkpoints at equal distances, minimised over their number; see analytical-results.md"
+				}
 			]
 		},
 		{
@@ -235,6 +353,19 @@
 			},
 			"files": [
 				"checkpointing.jani"
+			],
+			"reference-results": [
+				{
+					"property": "time",
+					"value": {
+						"num": "1358220434422303933211927495958921216",
+						"den": "44012666865176569775543212890625",
+						"approx": 30859.76222669994
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Closed form for checkpoints at equal distances, minimised over their number; see analytical-results.md"
+				}
 			]
 		}
 	]

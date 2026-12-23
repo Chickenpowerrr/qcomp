@@ -4,18 +4,23 @@
 	"name": "Task Graph with a Faulty Processor",
 	"formalism": "pta",
 	"version": 1,
-	"date": "2026-12-22",
+	"date": "2026-12-23",
 	"version-history": [
 		{
 			"version": 1,
-			"date": "2026-12-22",
+			"date": "2026-12-23",
 			"notes": "Initial version."
 		}
 	],
 	"authors": [
 		{
-			"name": "Mark van Wijk",
-			"email": "mark.vanwijk@utwente.nl"
+			"name": "Gethin Norman"
+		},
+		{
+			"name": "David Parker"
+		},
+		{
+			"name": "Jeremy Sproston"
 		}
 	],
 	"submitter": {
@@ -23,65 +28,51 @@
 		"email": "mark.vanwijk@utwente.nl"
 	},
 	"ai-assistance": {
-		"authoring": [
-			"Claude Opus 5.6"
-		],
 		"submission": [
 			"Claude Opus 5.6"
 		]
 	},
 	"source": "https://doi.org/10.1007/s10703-012-0177-x",
-	"description": "An arithmetic expression is evaluated on processors with different speeds and powers, after the case study of Norman et al. [0], who extend an example from [1]. The expression is given as a task graph of additions and multiplications; a scheduler decides which task, once its operands are ready, starts on which idle processor, and may also leave processors idle. Processor 1 is fast but consumes much energy, processor 2 is slow and frugal. With `RANDOM´ = 1, an operation that normally takes k picoseconds takes k-1, k or k+1 with equal probability, which the scheduler finds out only as time passes. With `P3´ = 1 there is a third processor, faster than processor 2 at the same power, but each of its operations fails with probability `FAIL´, and then the task must be scheduled again. `TASKS´ selects the task graph by its number of tasks: 6 is the expression D(C(A+B)) + ((A+B)+CD) of [0]; the others are our additions: 7 and 15 are the inner products of two vectors of length 4 and 8, 12 is the product of two 2x2 matrices, and 14 the determinant of a 3x3 matrix. The properties ask for the minimum expected time and the minimum expected energy until all tasks are done, and for the maximum probability that they are done within `DEADLINE´ picoseconds.",
 	"references": [
-		"https://doi.org/10.1145/1995376.1995396"
+		"https://doi.org/10.1145/1995376.1995396",
+		"https://www.prismmodelchecker.org/casestudies/task_graph.php"
 	],
-	"notes": "New model from the text and figures of [0]; the PRISM model of its authors was not opened. Execution times, powers, random durations and the failing processor are from [0]; the larger task graphs, the deadline property and the combination of random durations with the failing processor are ours. Cross-check with [0] (6 tasks; run separately, only the second case is an instance): fixed times without processor 3 give 12 ps and 1.3200 nJ, as in [0]; random times 12.226 ps and 1.3201 nJ, as in [0]; fixed times with processor 3 give 10 ps and 1.08 nJ for FAIL = 0, 11.29 ps and 1.446 nJ for FAIL = 0.3, and 12 ps and 1.62 nJ for FAIL = 1, which agrees with the curves in Fig. 9 of [0]. FAIL has no effect if P3 = 0 (written as 0). An idle processor 3 consumes energy too, as Fig. 9 of [0] implies. The clocks of idle processors run on, as in [0], which enlarges the digital-clocks state space. For the deadline property, mcsta gives matching lower and upper bounds with interval iteration only: its other algorithms do not support time bounds and fall back to value iteration, which has no upper bound but 1. The values agree with PRISM's digital clocks engine on both instances with 6 tasks. The model task-graph-game uses the same expression and the same processors 1 and 2 in a stochastic game; it is a port of a published model, with which this one shares no code. The two largest instances (12-1-1 and 15-1-1) were not built within 330 s and 3 GB; about 1e7 to 3e7 states are expected, because processor 3 multiplies the number of states by 9 to 24 on the graphs with 6 and 14 tasks (estimate). AI-generated: the model and this description were written by Claude (Anthropic).",
-	"challenge": "Scheduling with many equivalent orders of independent tasks (symmetry) and nondeterministic idling: the optimal schedule depends on observed durations and failures. The state space grows exponentially with the width of the task graph.",
+	"description": "An arithmetic expression, given as a graph of six tasks [1], is evaluated on processors with different speeds and powers. A scheduler decides which task starts on which idle processor. The third processor fails with probability `p´, and the task must then be scheduled again. The model is the PRISM case study [2] of Norman et al. [0].",
+	"notes": "The energy does not include the third processor, unlike in the graphs of [2].",
 	"original": {
 		"language": "PRISM"
 	},
 	"groups": [
 		"domain:scheduling",
-		"language:prism"
+		"family:task-graph",
+		"language:prism",
+		"suite:prism-case-studies"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
 		{
-			"name": "TASKS",
-			"kind": "file",
-			"type": "6, 7, 12, 14 or 15",
-			"description": "Number of tasks, which selects the task graph"
-		},
-		{
-			"name": "RANDOM",
+			"name": "p",
 			"kind": "open",
-			"type": "0 or 1",
-			"description": "Random execution times"
-		},
-		{
-			"name": "P3",
-			"kind": "open",
-			"type": "0 or 1",
-			"description": "With the faulty processor"
-		},
-		{
-			"name": "FAIL",
-			"kind": "open",
-			"type": "real in 0..1",
-			"description": "Failure probability of the faulty processor"
-		},
-		{
-			"name": "DEADLINE",
-			"kind": "open",
-			"type": "positive integer",
-			"description": "Deadline in picoseconds (property deadline)"
+			"type": "probability",
+			"description": "Probability that the third processor fails"
 		}
 	],
 	"properties": [
 		{
+			"name": "complete",
+			"type": "prob-reach",
+			"description": "The maximum probability that all tasks are completed.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
 			"name": "time",
 			"type": "exp-time",
-			"description": "The minimum expected time in picoseconds until all tasks are done.",
+			"description": "The minimum expected time in picoseconds to complete all tasks.",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -93,7 +84,7 @@
 		{
 			"name": "energy",
 			"type": "exp-reward",
-			"description": "The minimum expected energy in nanojoules until all tasks are done.",
+			"description": "The minimum expected energy in nanojoules to complete all tasks.",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -101,316 +92,99 @@
 				"query": "value",
 				"source": "jani"
 			}
-		},
-		{
-			"name": "deadline",
-			"type": "prob-reach-time-bounded",
-			"description": "The maximum probability that all tasks are done within the deadline.",
-			"shape": {
-				"measure": "probability",
-				"bounds": [
-					"time"
-				],
-				"opt": "max",
-				"query": "value",
-				"source": "jani"
-			}
 		}
 	],
 	"files": [
 		{
-			"file": "task-graph-faulty.12.jani",
+			"file": "task-graph-faulty.jani",
 			"format": "jani",
 			"requires": [
 				"jani",
 				"jani:derived-operators"
 			],
 			"properties": [
+				"complete",
 				"time",
-				"energy",
-				"deadline"
+				"energy"
 			],
 			"original": {
 				"language": "PRISM",
 				"files": [
-					"task-graph-faulty.12.prism",
-					"task-graph-faulty.props",
-					"generate.py"
+					"task-graph-faulty.prism",
+					"task-graph-faulty.props"
 				]
 			},
 			"conversion": {
 				"tool": "Storm-conv",
 				"url": "https://www.stormchecker.org",
-				"command": "storm-conv --prism task-graph-faulty.12.prism --prop task-graph-faulty.props --tojani task-graph-faulty.12.jani",
+				"command": "storm-conv --prism task-graph-faulty.prism --prop task-graph-faulty.props --tojani task-graph-faulty.jani",
 				"inputs": [
-					"task-graph-faulty.12.prism",
+					"task-graph-faulty.prism",
 					"task-graph-faulty.props"
 				],
 				"version": "2.0.0",
-				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
-			},
-			"file-parameter-values": {
-				"TASKS": 12
-			}
-		},
-		{
-			"file": "task-graph-faulty.14.jani",
-			"format": "jani",
-			"requires": [
-				"jani",
-				"jani:derived-operators"
-			],
-			"properties": [
-				"time",
-				"energy",
-				"deadline"
-			],
-			"original": {
-				"language": "PRISM",
-				"files": [
-					"task-graph-faulty.14.prism",
-					"task-graph-faulty.props",
-					"generate.py"
-				]
-			},
-			"conversion": {
-				"tool": "Storm-conv",
-				"url": "https://www.stormchecker.org",
-				"command": "storm-conv --prism task-graph-faulty.14.prism --prop task-graph-faulty.props --tojani task-graph-faulty.14.jani",
-				"inputs": [
-					"task-graph-faulty.14.prism",
-					"task-graph-faulty.props"
-				],
-				"version": "2.0.0",
-				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
-			},
-			"file-parameter-values": {
-				"TASKS": 14
-			}
-		},
-		{
-			"file": "task-graph-faulty.15.jani",
-			"format": "jani",
-			"requires": [
-				"jani",
-				"jani:derived-operators"
-			],
-			"properties": [
-				"time",
-				"energy",
-				"deadline"
-			],
-			"original": {
-				"language": "PRISM",
-				"files": [
-					"task-graph-faulty.15.prism",
-					"task-graph-faulty.props",
-					"generate.py"
-				]
-			},
-			"conversion": {
-				"tool": "Storm-conv",
-				"url": "https://www.stormchecker.org",
-				"command": "storm-conv --prism task-graph-faulty.15.prism --prop task-graph-faulty.props --tojani task-graph-faulty.15.jani",
-				"inputs": [
-					"task-graph-faulty.15.prism",
-					"task-graph-faulty.props"
-				],
-				"version": "2.0.0",
-				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
-			},
-			"file-parameter-values": {
-				"TASKS": 15
-			}
-		},
-		{
-			"file": "task-graph-faulty.6.jani",
-			"format": "jani",
-			"requires": [
-				"jani",
-				"jani:derived-operators"
-			],
-			"properties": [
-				"time",
-				"energy",
-				"deadline"
-			],
-			"original": {
-				"language": "PRISM",
-				"files": [
-					"task-graph-faulty.6.prism",
-					"task-graph-faulty.props",
-					"generate.py"
-				]
-			},
-			"conversion": {
-				"tool": "Storm-conv",
-				"url": "https://www.stormchecker.org",
-				"command": "storm-conv --prism task-graph-faulty.6.prism --prop task-graph-faulty.props --tojani task-graph-faulty.6.jani",
-				"inputs": [
-					"task-graph-faulty.6.prism",
-					"task-graph-faulty.props"
-				],
-				"version": "2.0.0",
-				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
-			},
-			"file-parameter-values": {
-				"TASKS": 6
-			}
-		},
-		{
-			"file": "task-graph-faulty.7.jani",
-			"format": "jani",
-			"requires": [
-				"jani",
-				"jani:derived-operators"
-			],
-			"properties": [
-				"time",
-				"energy",
-				"deadline"
-			],
-			"original": {
-				"language": "PRISM",
-				"files": [
-					"task-graph-faulty.7.prism",
-					"task-graph-faulty.props",
-					"generate.py"
-				]
-			},
-			"conversion": {
-				"tool": "Storm-conv",
-				"url": "https://www.stormchecker.org",
-				"command": "storm-conv --prism task-graph-faulty.7.prism --prop task-graph-faulty.props --tojani task-graph-faulty.7.jani",
-				"inputs": [
-					"task-graph-faulty.7.prism",
-					"task-graph-faulty.props"
-				],
-				"version": "2.0.0",
-				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
-			},
-			"file-parameter-values": {
-				"TASKS": 7
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
 			}
 		}
 	],
 	"file-sizes": {
-		"generate.py": 6189,
-		"task-graph-faulty.12.jani": 450196,
-		"task-graph-faulty.12.prism": 17745,
-		"task-graph-faulty.14.jani": 524580,
-		"task-graph-faulty.14.prism": 20273,
-		"task-graph-faulty.15.jani": 561151,
-		"task-graph-faulty.15.prism": 21358,
-		"task-graph-faulty.6.jani": 233346,
-		"task-graph-faulty.6.prism": 10894,
-		"task-graph-faulty.7.jani": 269221,
-		"task-graph-faulty.7.prism": 11994,
-		"task-graph-faulty.props": 312
+		"task-graph-faulty.jani": 82956,
+		"task-graph-faulty.prism": 4622,
+		"task-graph-faulty.props": 307
 	},
 	"instances": [
 		{
-			"id": "task-graph-faulty.6-1-0-0-12",
+			"id": "task-graph-faulty.0.1",
 			"parameters": {
-				"TASKS": 6,
-				"RANDOM": 1,
-				"P3": 0,
-				"FAIL": 0,
-				"DEADLINE": 12
+				"p": 0.1
 			},
 			"files": [
-				"task-graph-faulty.6.jani"
+				"task-graph-faulty.jani"
 			]
 		},
 		{
-			"id": "task-graph-faulty.6-1-1-0.3-11",
+			"id": "task-graph-faulty.0.25",
 			"parameters": {
-				"TASKS": 6,
-				"RANDOM": 1,
-				"P3": 1,
-				"FAIL": 0.3,
-				"DEADLINE": 11
+				"p": 0.25
 			},
 			"files": [
-				"task-graph-faulty.6.jani"
+				"task-graph-faulty.jani"
+			],
+			"reference-results": [
+				{
+					"property": "time",
+					"value": 11.0625,
+					"method": "claimed",
+					"date": "2026-12-23",
+					"note": "Published: section on the faulty processor, failure probability 0.25 (https://www.prismmodelchecker.org/casestudies/task_graph.php)"
+				}
 			]
 		},
 		{
-			"id": "task-graph-faulty.7-1-1-0.3-11",
+			"id": "task-graph-faulty.0.5",
 			"parameters": {
-				"TASKS": 7,
-				"RANDOM": 1,
-				"P3": 1,
-				"FAIL": 0.3,
-				"DEADLINE": 11
+				"p": 0.5
 			},
 			"files": [
-				"task-graph-faulty.7.jani"
+				"task-graph-faulty.jani"
 			]
 		},
 		{
-			"id": "task-graph-faulty.15-1-0-0-30",
+			"id": "task-graph-faulty.0.75",
 			"parameters": {
-				"TASKS": 15,
-				"RANDOM": 1,
-				"P3": 0,
-				"FAIL": 0,
-				"DEADLINE": 30
+				"p": 0.75
 			},
 			"files": [
-				"task-graph-faulty.15.jani"
+				"task-graph-faulty.jani"
 			]
 		},
 		{
-			"id": "task-graph-faulty.14-0-1-0.3-22",
+			"id": "task-graph-faulty.0.9",
 			"parameters": {
-				"TASKS": 14,
-				"RANDOM": 0,
-				"P3": 1,
-				"FAIL": 0.3,
-				"DEADLINE": 22
+				"p": 0.9
 			},
 			"files": [
-				"task-graph-faulty.14.jani"
-			]
-		},
-		{
-			"id": "task-graph-faulty.14-1-1-0.3-22",
-			"parameters": {
-				"TASKS": 14,
-				"RANDOM": 1,
-				"P3": 1,
-				"FAIL": 0.3,
-				"DEADLINE": 22
-			},
-			"files": [
-				"task-graph-faulty.14.jani"
-			]
-		},
-		{
-			"id": "task-graph-faulty.12-1-1-0.3-22",
-			"parameters": {
-				"TASKS": 12,
-				"RANDOM": 1,
-				"P3": 1,
-				"FAIL": 0.3,
-				"DEADLINE": 22
-			},
-			"files": [
-				"task-graph-faulty.12.jani"
-			]
-		},
-		{
-			"id": "task-graph-faulty.15-1-1-0.3-22",
-			"parameters": {
-				"TASKS": 15,
-				"RANDOM": 1,
-				"P3": 1,
-				"FAIL": 0.3,
-				"DEADLINE": 22
-			},
-			"files": [
-				"task-graph-faulty.15.jani"
+				"task-graph-faulty.jani"
 			]
 		}
 	]

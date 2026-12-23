@@ -1,12 +1,12 @@
 # Changes to existing models in the Practitioner's Guide artifact
 
-Comparison of `benchmarks/` (QVBS 1) with the copy in the artifact's `reproduce.zip` (https://doi.org/10.5281/zenodo.14500423),
+Comparison of `benchmarks/` (QVBS 1.0) with the copy in the artifact's `reproduce.zip` (https://doi.org/10.5281/zenodo.14500423),
 ignoring line endings and the `results/` folders. **None of these changes have been applied to QVBS 2.**
 
 **Conclusion: there is nothing to apply.** The artifact contains an *older* copy of the existing models, not fixes:
-- `ftwc`, `polling-system`, `reentrant-queues`, `pacman` and `brp-pta` are at a lower version in the artifact (2018) than in QVBS 1 (2020–2022).
-- The `index.json` differences in `cluster`, `leader_sync`, `oscillators`, `consensus`, `firewire`, `firewire_abst` and `wlan` are things QVBS 1 already corrected: Boolean results as strings instead of JSON booleans (fixed in QVBS 1 on 2022-08-31), swapped interval bounds in `cluster`, and the `firewire_abst` property comment (fixed 2022-08-31).
-- `zeroconf`/`zeroconf_dl` refer to result files with the old capitalisation (`True` instead of `true`), which QVBS 1 renamed.
+- `ftwc`, `polling-system`, `reentrant-queues`, `pacman` and `brp-pta` are at a lower version in the artifact (2018) than in QVBS 1.0 (2020–2022).
+- The `index.json` differences in `cluster`, `leader_sync`, `oscillators`, `consensus`, `firewire`, `firewire_abst` and `wlan` are things QVBS 1.0 already corrected: Boolean results as strings instead of JSON booleans (fixed in QVBS 1.0 on 2022-08-31), swapped interval bounds in `cluster`, and the `firewire_abst` property comment (fixed 2022-08-31).
+- `zeroconf`/`zeroconf_dl` refer to result files with the old capitalisation (`True` instead of `true`), which QVBS 1.0 renamed.
 - The only new files are `converted_*.jani`: PTAs and MAs converted to MDPs for the paper's experiments. They could be added later as derived files if wanted.
 
 ## ctmc/cluster

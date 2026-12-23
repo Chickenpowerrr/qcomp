@@ -31,17 +31,15 @@
 		]
 	},
 	"source": "https://doi.org/10.1016/j.peva.2010.07.004",
-	"description": "Gandhi, Harchol-Balter and Adan [0] study a server farm (data centre, call centre or production line) in which servers that are switched off to save power need a setup time, during which they use full power, before they can serve again. `K´ servers share one queue; jobs arrive with rate `K´/2 and have mean size 1 s; a setup takes on average 1/`ALPHA´ s. The policy is given by `THRESHOLD´ and `STAG´: ON/IDLE (THRESHOLD = K, never switch off), ON/OFF (THRESHOLD = 0), staggered boot up (THRESHOLD = 0 and STAG, at most one server in setup) and ON/IDLE(t) (switch an idle server off only if more than t = THRESHOLD servers are on or idle). A server draws 240 W when serving or in setup, 150 W when idle and nothing when off. The properties ask for the long-run mean number of jobs and power consumption, the probability of a backlog of `BACKLOG´ jobs within `T´ seconds from an empty system, and the energy used in that time. `CAPACITY´ bounds the number of jobs.",
+	"description": "A server farm in which servers that are switched off to save power need a setup time, at full power, before they can serve again, as studied by Gandhi et al. [0]. `K´ servers share a queue of at most `CAPACITY´ jobs, which arrive and are served at random. `THRESHOLD´ is the number of servers that are never switched off, `STAG´ allows at most one server in setup, and `ALPHA´ is the setup rate. `BACKLOG´ is a number of jobs that counts as a backlog within `T´ seconds.",
 	"references": [],
-	"notes": "New model written from the prose and equations of [0]; no existing model code was used. Assumptions: the queue is truncated at CAPACITY (arrivals are then lost), and the system starts empty with THRESHOLD servers idle. The load per server 0.5, the setup rates and the powers are values used in [0]; BACKLOG and T are ours. Cross-check (K=30, ALPHA=0.1 unless stated, values obtained with Storm and PRISM): for ON/IDLE and for ON/OFF/STAG (ALPHA 0.1 and 1) the long-run mean number of jobs and the power agree with the closed forms of Sects. 3 and 4 of [0] (mean response time of staggered boot up = that of ON/IDLE plus 1/ALPHA); for ON/OFF the values agree with Figs. 10-11 of [0] as far as they can be read off, and THRESHOLD = 17 (the best threshold reported in [0]) saves more than 20% power against both ON/OFF and ON/IDLE, as stated there. For ON/OFF, BACKLOG is 2.043 K (rounded up), the first peak of the number of jobs in the fluid limit (K to infinity, start empty, load 0.5, ALPHA = 0.1), reached after about 8 s, so that backlog_in_T with T = 20 stays away from 0 and 1; it was 0.62 to 0.70 for K = 30 to 500 (Storm). For the two other policies it was chosen by trial. THRESHOLD = 57 for K = 100 is our choice, the best threshold 17 of [0] for K = 30 scaled up. CAPACITY is 3K for ON/OFF with K >= 300 and for K = 100: with ALPHA = 0.1 the tail of the queue of ON/OFF decays by the factor 5/6 per job for every K (Sect. 7 of [0]). It is 200 for ON/OFF with K = 30 and 2000 for staggered boot up, whose queue decays much more slowly (factor 15/15.1). The three largest instances were not solved here; for THRESHOLD = 0 the number of states is (K+1)(CAPACITY+1) - K(K+1)/2, about 2.5e6, 2.3e7 and 2.5e8 for K = 1000, 3000 and 10000. K = 10000 is a stretch instance: we estimate that explicit-state tools need about 100 GB of memory or more for it. AI-generated: the model and this description were written by Claude (Anthropic).",
-	"challenge": "Two-dimensional CTMC whose size grows with the number of servers times the capacity; long-run properties need many iterations when setup times are long, and the transient properties need uniformisation with a rate proportional to the number of servers.",
 	"original": {
 		"language": "PRISM"
 	},
 	"groups": [
-		"challenge:long-run-averages",
 		"domain:performance",
-		"language:prism"
+		"language:prism",
+		"suite:ai-modelled"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [

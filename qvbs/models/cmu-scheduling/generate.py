@@ -31,6 +31,8 @@ const double RHO;   // total load, RHO < 1 (our assumption)
 
 
 def generate(k):
+	if not 1 <= k <= len(CLASSES):
+		raise SystemExit("K = %d: add the parameters of more classes to CLASSES first (now %d)" % (k, len(CLASSES)))
 	cls = CLASSES[:k]
 	t = HEADER.replace("{K}", str(k))
 	for i, (c, mu) in enumerate(cls, 1):

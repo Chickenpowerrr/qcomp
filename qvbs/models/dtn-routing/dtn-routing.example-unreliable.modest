@@ -1,0 +1,110 @@
+const int NODES = 4; // number of nodes
+const int COPIES = 2; // maximum number of copies of frame in network
+
+action sync;
+
+transient int(0..NODES) dest1, dest2, dest3, dest4; // destX: target node of copies just sent by node X
+transient int(0..COPIES) data1, data2, data3, data4; // dataX: number of copies just sent by node X
+
+// For every pair that can communicate, label the communications with actions
+// (would not be necessary for the model since we don't synchronise on actions, but is helpful for debugging and schedule extraction) 
+action snd1to2_1, snd1to2_2, rcv1to2;
+action snd1to3_1, snd1to3_2, rcv1to3;
+action snd1to4_1, snd1to4_2, rcv1to4;
+action snd2to1_1, snd2to1_2, rcv2to1;
+action snd2to3_1, snd2to3_2, rcv2to3;
+action snd3to1_1, snd3to1_2, rcv3to1;
+action snd3to2_1, snd3to2_2, rcv3to2;
+action snd3to4_1, snd3to4_2, rcv3to4;
+action snd4to1_1, snd4to1_2, rcv4to1;
+action snd4to3_1, snd4to3_2, rcv4to3;
+
+transient bool success;
+property PmaxSuccess = Pmax(<> success);
+
+process Node1(int(0..COPIES) copies)
+{
+   alt { // slot 0: communicate with 2
+   :: when(copies >= 1) snd1to2_1; sync palt { :0.9: {= data1 = 1, dest1 = 2, copies -= 1 =} :0.1: {= copies -= 1 =} }
+   :: when(copies >= 2) snd1to2_2; sync palt { :0.9: {= data1 = 2, dest1 = 2, copies -= 2 =} :0.1: {= copies -= 2 =} }
+   :: rcv2to1; sync {= 1: copies += dest2 == 1 ? data2 : 0 =}
+   };
+   sync;
+   alt { // slot 2: communicate with 3
+   :: when(copies >= 1) snd1to3_1; sync palt { :0.5: {= data1 = 1, dest1 = 3, copies -= 1 =} :0.5: {= copies -= 1 =} }
+   :: when(copies >= 2) snd1to3_2; sync palt { :0.5: {= data1 = 2, dest1 = 3, copies -= 2 =} :0.5: {= copies -= 2 =} }
+   :: rcv3to1; sync {= 1: copies += dest3 == 1 ? data3 : 0 =}
+   };
+   sync;
+   alt { // slot 4: communicate with 4
+   :: when(copies >= 1) snd1to4_1; sync palt { :0.1: {= data1 = 1, dest1 = 4, copies -= 1 =} :0.9: {= copies -= 1 =} }
+   :: when(copies >= 2) snd1to4_2; sync palt { :0.1: {= data1 = 2, dest1 = 4, copies -= 2 =} :0.9: {= copies -= 2 =} }
+   :: rcv4to1; sync {= 1: copies += dest4 == 1 ? data4 : 0 =}
+   }
+}
+
+process Node2(int(0..COPIES) copies)
+{
+   alt { // slot 0: communicate with 1
+   :: when(copies >= 1) snd2to1_1; sync palt { :0.9: {= data2 = 1, dest2 = 1, copies -= 1 =} :0.1: {= copies -= 1 =} }
+   :: when(copies >= 2) snd2to1_2; sync palt { :0.9: {= data2 = 2, dest2 = 1, copies -= 2 =} :0.1: {= copies -= 2 =} }
+   :: rcv1to2; sync {= 1: copies += dest1 == 2 ? data1 : 0 =}
+   };
+   alt { // slot 1: communicate with 3
+   :: when(copies >= 1) snd2to3_1; sync palt { :0.9: {= data2 = 1, dest2 = 3, copies -= 1 =} :0.1: {= copies -= 1 =} }
+   :: when(copies >= 2) snd2to3_2; sync palt { :0.9: {= data2 = 2, dest2 = 3, copies -= 2 =} :0.1: {= copies -= 2 =} }
+   :: rcv3to2; sync {= 1: copies += dest3 == 2 ? data3 : 0 =}
+   };
+   sync;
+   sync;
+   sync
+}
+
+process Node3(int(0..COPIES) copies)
+{
+   sync;
+   alt { // slot 1: communicate with 2
+   :: when(copies >= 1) snd3to2_1; sync palt { :0.9: {= data3 = 1, dest3 = 2, copies -= 1 =} :0.1: {= copies -= 1 =} }
+   :: when(copies >= 2) snd3to2_2; sync palt { :0.9: {= data3 = 2, dest3 = 2, copies -= 2 =} :0.1: {= copies -= 2 =} }
+   :: rcv2to3; sync {= 1: copies += dest2 == 3 ? data2 : 0 =}
+   };
+   alt { // slot 2: communicate with 1
+   :: when(copies >= 1) snd3to1_1; sync palt { :0.5: {= data3 = 1, dest3 = 1, copies -= 1 =} :0.5: {= copies -= 1 =} }
+   :: when(copies >= 2) snd3to1_2; sync palt { :0.5: {= data3 = 2, dest3 = 1, copies -= 2 =} :0.5: {= copies -= 2 =} }
+   :: rcv1to3; sync {= 1: copies += dest1 == 3 ? data1 : 0 =}
+   };
+   alt { // slot 3: communicate with 4
+   :: when(copies >= 1) snd3to4_1; sync palt { :0.5: {= data3 = 1, dest3 = 4, copies -= 1 =} :0.5: {= copies -= 1 =} }
+   :: when(copies >= 2) snd3to4_2; sync palt { :0.5: {= data3 = 2, dest3 = 4, copies -= 2 =} :0.5: {= copies -= 2 =} }
+   :: rcv4to3; sync {= 1: copies += dest4 == 3 ? data4 : 0 =}
+   };
+   sync
+}
+
+process Node4(int(0..COPIES) copies)
+{
+   with(success == (copies != 0))
+   {
+      sync;
+      sync;
+      sync;
+      alt { // slot 3: communicate with 3
+      :: when(copies >= 1) snd4to3_1; sync palt { :0.5: {= data4 = 1, dest4 = 3, copies -= 1 =} :0.5: {= copies -= 1 =} }
+      :: when(copies >= 2) snd4to3_2; sync palt { :0.5: {= data4 = 2, dest4 = 3, copies -= 2 =} :0.5: {= copies -= 2 =} }
+      :: rcv3to4; sync {= 1: copies += dest3 == 4 ? data3 : 0 =}
+      };
+      alt { // slot 4: communicate with 1
+      :: when(copies >= 1) snd4to1_1; sync palt { :0.1: {= data4 = 1, dest4 = 1, copies -= 1 =} :0.9: {= copies -= 1 =} }
+      :: when(copies >= 2) snd4to1_2; sync palt { :0.1: {= data4 = 2, dest4 = 1, copies -= 2 =} :0.9: {= copies -= 2 =} }
+      :: rcv1to4; sync {= 1: copies += dest1 == 4 ? data1 : 0 =}
+      };
+      stop // done, only in goal node
+   }
+}
+
+par {
+:: Node1(2)
+:: Node2(0)
+:: Node3(0)
+:: Node4(0)
+}

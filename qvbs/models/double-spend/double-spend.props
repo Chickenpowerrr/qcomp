@@ -4,8 +4,8 @@
 // Expected number of blocks (of both branches, without the pre-mined one) until the attack is over, as a function of q
 "duration": R{"blocks"}=? [ F "over" ];
 
-// Is the attack unprofitable for all q in the region (see model.json), i.e. is the expected loss at least the gain K*v?
+// Is the attack unprofitable for all q in [0.3, 0.4], i.e. is the expected loss at least the gain K*v?
 "safe_payment": R{"loss"}>=K*v [ F "over" ];
 
-// Is the expected number of blocks at most Bblocks for all q in the region around one half (see model.json)?
+// Is the expected number of blocks at most Bblocks for all q in [0.2, 0.5]?
 "decided_quickly": R{"blocks"}<=Bblocks [ F "over" ];

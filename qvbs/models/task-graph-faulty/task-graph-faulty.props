@@ -1,6 +1,8 @@
-// minimum expected time (ps) until all tasks are done
-"time": R{"time"}min=? [ F "complete" ];
-// minimum expected energy (nJ) until all tasks are done
-"energy": R{"energy"}min=? [ F "complete" ];
-// maximum probability that all tasks are done within the deadline
-"deadline": Pmax=? [ F<=DEADLINE "complete" ];
+// scheduler can complete all tasks (max probability all tasks complete equals 1)
+"complete": Pmax=?[F "tasks_complete" ];
+
+// min expected time to complete all tasks
+"time": R{"time"}min=?[F "tasks_complete" ];
+
+// min expected energy to complete all tasks
+"energy": R{"energy"}min=?[F "tasks_complete" ];

@@ -8,7 +8,7 @@ Usage: python qvbs/scripts/compute_characteristics.py [--models a,b] [--instance
 For each selected instance with a local JANI or UMB file and a formalism Storm can build (dtmc, ctmc, mdp, ma,
 pdtmc, pmdp, pomdp, tsg) or translate (pta, see below), runs scripts/characteristics_worker.py inside the Docker image and adds one entry to the instance's
 'characteristics' in model.json, marked with note "compute_characteristics.py". Existing entries from other
-sources (e.g. the QVBS 1 state counts) are kept. Each result is saved as soon as it is computed, so
+sources (e.g. the QVBS 1.0 state counts) are kept. Each result is saved as soon as it is computed, so
 the script can be interrupted and simply run again: instances that already have statistics are
 skipped (unless --recompute), and so are earlier failures recorded in reports/characteristics-failures.json
 (unless --retry-failed). To redo everything in a way that can be resumed, use --older-than with the day the run
@@ -66,7 +66,7 @@ import threading
 
 from qvbs_common import (QVBS_ROOT, REPORTS_DIR, model_dir, collection_path, report_path, add_collection_option, use_collection, load_json, write_json, write_report, model_ids, constant_string, known_states,
 	local_files, run_in_docker, add_resource_options, setup_resources, measured_text, memory_bytes, error_line, CHARACTERISTIC_GROUPS,
-	CHARACTERISTIC_FORMALISMS, characteristic_group, values_agree)
+	CHARACTERISTIC_FORMALISMS, characteristic_group, values_agree, STORM_WRONG)
 import update_derived
 import compute_references
 
@@ -407,7 +407,7 @@ def add_umb_file(model, inst, jani, conversion, properties=(), props_file=None):
 def pick_file(model, inst):
 	"""The local file to build the instance from: a plain JANI file (not an extension sibling) if there is one,
 	otherwise an explicit-state UMB file."""
-	best = local_files(model, inst)
+	best = [f for f in local_files(model, inst) if f["file"] not in STORM_WRONG]
 	return best[0]["file"] if best else None
 
 

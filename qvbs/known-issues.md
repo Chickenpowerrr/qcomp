@@ -3,7 +3,7 @@
 Problems found in the models of the benchmark set that are not fixed yet. This file is maintained by hand: add an entry when a check or a user finds a problem, and remove it (or move it to "Resolved") when a new model version fixes it. Fixing a model file means a new model version with a `version-history` entry.
 
 Each entry says where the problem comes from:
-- **QVBS 1**: the problem was already in the benchmark set before the QVBS 2 rework (`benchmarks/`), and was carried over unchanged.
+- **QVBS 1.0**: the problem was already in the benchmark set before the QVBS 2 rework (`benchmarks/`), and was carried over unchanged.
 - **Import**: the problem is in a source that was imported during the rework.
 - **AI-generated**: the problem is in one of the models written by Claude that are being added since 2026-12-22.
 
@@ -11,7 +11,7 @@ The generated reports have the raw output of the checks: `reports/migration-repo
 
 ## Model errors
 
-### `boxworld`: probabilities do not sum to 1 (QVBS 1)
+### `boxworld`: probabilities do not sum to 1 (QVBS 1.0)
 
 The PPDDL source sends a truck to a wrong city with probability 0.2, split evenly over 3 cities (1/15 each), and to the right city with probability 0.8. The JANI files (converted with ppddl2jani in 2018) use rounded decimals instead of these fractions:
 
@@ -32,7 +32,7 @@ From the parametric collection (author Sebastian Junges). The weather updates `x
 
 - Status: not imported. A likely fix is widening the ranges to `[-1..MAXX+1]`; the author should confirm what the model intends.
 
-### `zenotravel`: rounded probabilities, one edge does not sum to 1 (QVBS 1)
+### `zenotravel`: rounded probabilities, one edge does not sum to 1 (QVBS 1.0)
 
 Like `boxworld`, converted from PPDDL with ppddl2jani in 2018. The PPDDL source uses the exact probability 1/15 (zooming), which the JANI files write as 0.0666667 (with 0.9333333 for the other branch): those edges sum to 1, but the probability differs from the source by about 3·10⁻⁸. In `zenotravel.10-5-3.jani`, one edge has 0.0666667 and 0.93333333 (an extra digit), which sums to 1.00000003; Storm rejects that file with `--explchecks` ("Probabilities do not sum to one for edge").
 
@@ -52,13 +52,13 @@ The QComp 2023 long-run average copy of `pacman` writes the ghost-move probabili
 
 ### Models added in the rework have no submitter, and their authors were not checked (Import)
 
-The 65 models that are not in QVBS 1 were added during the QVBS 2 rework, but their `submitter` field named someone from the source the model came from: an author of the model, the maintainer of the collection, or the organiser of the QComp 2023 category. Those people did not submit the models to QVBS. For example, `refuel-pomdp` listed Alexander Bork as submitter (and as its only author), but the model was imported from the QComp 2023 POMDP category (https://github.com/moves-rwth/pomdp-collection) during the rework. The `authors` fields were filled in from the same sources and were wrong in the same way for many models.
+The 65 models that are not in QVBS 1.0 were added during the QVBS 2 rework, but their `submitter` field named someone from the source the model came from: an author of the model, the maintainer of the collection, or the organiser of the QComp 2023 category. Those people did not submit the models to QVBS. For example, `refuel-pomdp` listed Alexander Bork as submitter (and as its only author), but the model was imported from the QComp 2023 POMDP category (https://github.com/moves-rwth/pomdp-collection) during the rework. The `authors` fields were filled in from the same sources and were wrong in the same way for many models.
 
 | Origin (first `version-history` entry) | Submitter until 2026-12-08 | Models |
 |---|---|---|
 | Imported from the QComp 2023 POMDP category | Alexander Bork | `grid-avoid-pomdp`, `grid-pomdp`, `refuel-pomdp` |
 | Imported from the QComp 2023 stochastic games category | Tobias Meggendorfer | `avoid-game`, `bigmec-game`, `dice-game`, `hallway-human-game`, `investors-game`, `manymecs-game`, `safe-nav-game` |
-| Imported from the QComp 2023 LRA category | Kush Grover | `busy-ring`, `cs-nfail`, `investor`, `larger-grid`, `mer-lra`, `pacman-lra`, `sensors`, `virus` |
+| Imported from the QComp 2023 LRA category | Kush Grover | `busy-ring`, `investor`, `larger-grid`, `mer-lra`, `pacman-lra`, `sensors`, `virus` |
 | Imported from the parametric Markov model collection | Sebastian Junges | `brp-param`, `consensus-param`, `crowds-param`, `csma-param`, `egl-param`, `herman-param`, `hotel-room`, `nand-param`, `routing`, `zeroconf-param` |
 | Imported from the multi-objective SMC artifact | Mark van Wijk | `breakable-bottles`, `deep-sea-treasure`, `deep-sea-treasure-probabilistic`, `fruit-tree-2`, `fruit-tree-6`, `puddle-world-barto-big`, `puddle-world-barto-small`, `puddle-world-hansen`, `puddle-world-ring`, `puddle-world-river`, `puddle-world-tiny` |
 | "Initial version." | Tim Quatmann | `airport-mdp`, `avoid-mdp`, `bigmec`, `consensus-mec`, `evade-mdp`, `intercept-mdp`, `manymecs`, `mer`, `obstacle-mdp`, `random-grid`, `refuel-mdp` |
@@ -67,7 +67,7 @@ The 65 models that are not in QVBS 1 were added during the QVBS 2 rework, but th
 | "Initial version." | Michaela Klauck | `wlan-mec` |
 | no `version-history` | "?" | `sensor` (authors "?" too) |
 
-The 78 models from QVBS 1 keep the submitter and authors recorded in QVBS 1. Files added to them during the rework (for example `*.multi.jani` siblings and UMB files) do not record who added them.
+The 78 models from QVBS 1.0 keep the submitter and authors recorded in QVBS 1.0. Files added to them during the rework (for example `*.multi.jani` siblings and UMB files) do not record who added them.
 
 - Found by the maintainers on 2026-12-07.
 - Done on 2026-12-08: the submitter of all 65 models is now `null` ("unclaimed"). The model page says "No one yet" and links to "Claiming a model" on the contributing page, where the person who made a model or maintains its collection can become its submitter. Searching the overview for "unclaimed" lists these models.
@@ -76,18 +76,19 @@ The 78 models from QVBS 1 keep the submitter and authors recorded in QVBS 1. Fil
 - Done on 2026-12-22: the 28 models that named Claude Opus 5.5 as submitter now name Mark van Wijk, with Claude Opus 5.5 in `ai-assistance` (`submission`). The 7 regression models and the 11 regression tests were changed in the same way.
 - Done on 2026-12-22: the authors of `sensor` ("?" before) are those of the paper in its `source`, as for `sensor-network`, which has the same PRISM model; its submitter is Mark van Wijk.
 - Done on 2026-12-22: the authors of all 65 models were compared with the model files, the papers they cite and the collections they come from, and corrected in 29 models. Most had named the maintainer of the collection or the organiser of the category. The rule is as for `sensor`: the authors are those of the paper that introduced the model. Descriptions, parameters and properties were filled in as well, which `ai-assistance` (`submission`) states. This only changed metadata, so the model versions are the same.
-- `cs-nfail`, `mer-lra`, `sensors` and `client-server` are the files of the CAV 2012 artifact of Komuravelli et al. (http://www.cs.cmu.edu/~akomurav/projects/agar/AGAR.html), up to reward structures, comments and an open constant. The Mars rover case study first appeared in a paper by Feng, Kwiatkowska and Parker (FASE 2011): they are the authors of `mer`, but are not listed for `mer-lra`, whose description cites them.
+- `mer-lra`, `sensors` and `client-server` (which includes the former `cs-nfail`) are the files of the CAV 2012 artifact of Komuravelli et al. (http://www.cs.cmu.edu/~akomurav/projects/agar/AGAR.html), up to reward structures, comments and an open constant. The Mars rover case study first appeared in a paper by Feng, Kwiatkowska and Parker (FASE 2011): they are the authors of `mer`, but are not listed for `mer-lra`, whose description cites them.
 - Done on 2026-12-22: the 25 models that were still unclaimed name Mark van Wijk as submitter, with Claude Opus 5.6 in `ai-assistance` (`submission`). No model is unclaimed any more.
 - Done on 2026-12-22: the `source` of these models is the paper that introduced the model instead of a GitHub repository, a Zenodo artifact or a paper that only used it; the old links are in `references`. The parametric models have the same `source` as the model they are based on. The gridworlds (`avoid-mdp`, `evade-mdp`, `intercept-mdp`, `obstacle-mdp`, `refuel-mdp`, `refuel-pomdp`) come from "Enforcing Almost-Sure Reachability in POMDPs" (CAV 2021), so their authors are those of that paper.
 - `dice-game` was added to PRISM-games by David Parker on 2012-03-20 (commit a25d5e09) and is therefore listed as its author. No paper presents it, so its `source` is the file in the PRISM-games repository.
+- Done on 2026-12-23: the version history of 15 models from the Practitioner's Guide artifact (`airport-mdp`, `bigmec`, `consensus-mec`, `manymecs`, `mer`, `evade-mdp`, `intercept-mdp`, `obstacle-mdp`, `refuel-mdp`, `airportA`, `airportB`, `evadeI`, `evadeV`, `refuelA`, `refuelB`) had the date (2022 or 2024) and the text "Initial version." of the artifact, as if they had been in QVBS then. Version 1 now has the date of the import, 2026-11-30, and says where the model was imported from.
 - Still open: `random-grid` was listed as coming from gridworld-by-storm, but it is not in the current version of that repository, so its author is not confirmed. Its `source` is the revised practitioner's guide, whose artifact has the model; the text of that paper was not accessible to check. The authors of `busy-ring` and `larger-grid` are those of the Mungojerrie tool paper, since the example files name nobody. The last two parameters of the Premise models (`airportA`, `airportB`, `evadeI`, `evadeV`, `refuelA`, `refuelB`) are explained from the file names only.
 - Status: submitters set; authors and sources checked, with the open points above.
 
-### State counts of QVBS 1 that differ from Storm 2.0 (QVBS 1)
+### State counts of QVBS 1.0 that differ from Storm 2.0 (QVBS 1.0)
 
-For 29 instances, the state count recorded in QVBS 1 (tool "Storm") differs from the number of states Storm 2.0.0 builds from the same JANI file with `--buildfull`. The largest differences:
+For 29 instances, the state count recorded in QVBS 1.0 (tool "Storm") differs from the number of states Storm 2.0.0 builds from the same JANI file with `--buildfull`. The largest differences:
 
-| Instance | Storm 2.0.0 | QVBS 1 |
+| Instance | Storm 2.0.0 | QVBS 1.0 |
 |---|---|---|
 | `hecs.false-1-1` | 5,155,917 | 42,773 |
 | `tireworld.25` | 819,150 | 196,560 |
@@ -98,14 +99,14 @@ For 29 instances, the state count recorded in QVBS 1 (tool "Storm") differs from
 
 The others are in `blocksworld`, `cdrive`, `crowds`, `dpm`, `elevators`, `exploding-blocksworld` and `ftwc`; the full list is in `reports/characteristics-report.md` ("State counts that differ from earlier Storm entries").
 
-- The cause has not been investigated. Possible causes: QVBS 1 counted states of a model built for a specific property (Storm then cuts the state space), built from the original PRISM file instead of the JANI file, or used an older Storm with different semantics. An instance with a 100× difference (`hecs.false-1-1`) may also have wrong parameter values in QVBS 1.
-- Both counts are kept as separate `characteristics` entries of the instance: the QVBS 1 entry (tool "Storm", no version) and the computed entry (stormpy 2.0.0).
+- The cause has not been investigated. Possible causes: QVBS 1.0 counted states of a model built for a specific property (Storm then cuts the state space), built from the original PRISM file instead of the JANI file, or used an older Storm with different semantics. An instance with a 100× difference (`hecs.false-1-1`) may also have wrong parameter values in QVBS 1.0.
+- Both counts are kept as separate `characteristics` entries of the instance: the QVBS 1.0 entry (tool "Storm", no version) and the computed entry (stormpy 2.0.0).
 
-### PTA state counts depend on the digital-clocks translation (QVBS 1)
+### PTA state counts depend on the digital-clocks translation (QVBS 1.0)
 
-Since 2026-12-09 the characteristics of a PTA are those of its digital-clocks MDP, made by `moconv` (Modest Toolset v3.1.315) and built by Storm 2.0.0 (DESIGN.md, "Characteristics"). Its state counts differ from the ones QVBS 1 recorded for mcsta, which explored the digital-clocks semantics itself:
+Since 2026-12-09 the characteristics of a PTA are those of its digital-clocks MDP, made by `moconv` (Modest Toolset v3.1.315) and built by Storm 2.0.0 (DESIGN.md, "Characteristics"). Its state counts differ from the ones QVBS 1.0 recorded for mcsta, which explored the digital-clocks semantics itself:
 
-| Instance | `moconv` + Storm 2.0.0 | QVBS 1, mcsta | QVBS 1, Storm |
+| Instance | `moconv` + Storm 2.0.0 | QVBS 1.0, mcsta | QVBS 1.0, Storm |
 |---|---|---|---|
 | `zeroconf-pta.*` (3) | 519 | 498 | |
 | `firewire_abst-pta.30-*` (5) | 7,691 | 6,020 | |
@@ -115,17 +116,17 @@ Since 2026-12-09 the characteristics of a PTA are those of its digital-clocks MD
 - The cause has not been investigated. Possible causes: the translation adds variables (`moconv` adds `global_time_reward` and `time`), or mcsta reduces the state space while exploring (e.g. by merging states or leaving out ones with only urgent steps).
 - All counts are kept as separate `characteristics` entries, so neither is lost; the computed entry says which translation it describes.
 
-### `wlan-large`: JANI type differs from the model type (QVBS 1)
+### `wlan-large`: JANI type differs from the model type (QVBS 1.0)
 
-`wlan-large.jani` (and its sibling `wlan-large.multi.jani`) declare the JANI type `sta`, while QVBS 1 lists the model as a `pta`. The model has formalism `pta` in QVBS 2. Either the JANI type should be `pta`, or the model uses something that a PTA does not allow.
+`wlan-large.jani` (and its sibling `wlan-large.multi.jani`) declare the JANI type `sta`, while QVBS 1.0 lists the model as a `pta`. The model has formalism `pta` in QVBS 2. Either the JANI type should be `pta`, or the model uses something that a PTA does not allow.
 
-### `csma_abst-pta`: version-history entry without a version (QVBS 1)
+### `csma_abst-pta`: version-history entry without a version (QVBS 1.0)
 
 The `version-history` entry of 2021-02-17 has no version number. The migration set it to 2.
 
-### Descriptions that cite a reference that is not listed (QVBS 1)
+### Descriptions that cite a reference that is not listed (QVBS 1.0)
 
-Four descriptions cite a number beyond their `references`. The text and the references are the same in QVBS 1, so the mistake is not from the migration. Found on 2026-12-22 with the submission helper's new citation check; not corrected, since the intended papers are for the submitters to confirm.
+Four descriptions cite a number beyond their `references`. The text and the references are the same in QVBS 1.0, so the mistake is not from the migration. Found on 2026-12-22 with the submission helper's new citation check; not corrected, since the intended papers are for the submitters to confirm.
 
 | Model | Cited | Listed | Probably meant |
 |---|---|---|---|
@@ -133,7 +134,7 @@ Four descriptions cite a number beyond their `references`. The text and the refe
 | `firewire_abst-pta` | [3], "probabilistic I/O automata models presented in [3]" | [1], [2] | perhaps the source [0] |
 | `eajs` | [2], "quantile computation engines in [1] and [2]" | [1] | perhaps [0] and [1] |
 
-### `repudiation_malicious`: unknown CPU (QVBS 1)
+### `repudiation_malicious`: unknown CPU (QVBS 1.0)
 
 The runs `PRISM.20.deadline.2020-02-29.json` and `PRISM.20.eventually.2020-02-29.json` use the CPU "Intel Core i7-920", which is not in `cpu-data.json`, so their times cannot be compared with other runs.
 
@@ -143,7 +144,7 @@ The multi-objective property `multi_pos` (from the FM 2026 artifact, https://doi
 
 | Instance | `cost_min` | `time_min` | `multi_pos` |
 |---|---|---|---|
-| `wlan-mec.1-0` | 7625 (certified) | 1325 (certified) | (7625, 1325), exact |
+| `wlan-mec.1-0` (removed on 2026-12-23) | 7625 (certified) | 1325 (certified) | (7625, 1325), exact |
 | `wlan-mec.2-0` | none yet (7625 when checked by hand, see below) | none yet | (0, 0), exact |
 | `wlan-mec.3-0` | 7625 | 1325 | (0, 0), exact and sound |
 | `wlan-mec.4-0` | 7625 | 1325 | (0, 0), exact and sound |
@@ -167,7 +168,7 @@ Checked with Storm 2.0.0 (`--exact`, COL=0) on `wlan-mec.2.prism` on 2026-12-07:
 This is a difference between the two kinds of query within one tool, not between tools: every result for this model comes from Storm, and no other tool has checked it. The FM 2026 artifact (Storm 1.11.1 (dev), sound) also gives (0, 0) for 3-0 and 4-0. The artifact's (7625, 1325) that was earlier listed for 2-0 was computed on `wlan-mec.1.jani` (see "Resolved" below).
 
 - Found when merging the `--multi-objective` server run on 2026-12-06 (`reports/references-report.md`, "Disagreements").
-- To decide: which semantics the property means. Under the infinite semantics (the one of `cost_min` and `time_min`) the front is (7625, 1325), and mcsta would reject the property, because the goal might not be reached; under the cumulative semantics it is (0, 0). Also open: whether `wlan-mec.1` should get the `mecs` module like the other files.
+- To decide: which semantics the property means. Under the infinite semantics (the one of `cost_min` and `time_min`) the front is (7625, 1325), and mcsta would reject the property, because the goal might not be reached; under the cumulative semantics it is (0, 0). Decided on 2026-12-23: `wlan-mec.1` does not get the `mecs` module; it was the same model as `wlan.1`, so its instance and files were removed (model version 2).
 - `wlan-mec.2-0` has no stored reference result for `cost_min` and `time_min` yet: `python qvbs/scripts/compute_references.py --instances wlan-mec.2-0 --properties cost_min,time_min` computes them (exact).
 - Status: not resolved; the exact results are kept as reference results for now. Part of the broader question in "Semantics of expected rewards and multi-objective queries" below.
 
@@ -188,45 +189,79 @@ This is a difference between the two kinds of query within one tool, not between
 
 ### Issues per model (AI-generated)
 
-"Differs from the paper" is the reading of Claude, explained in the `notes` of the model; the model was kept as it is on purpose, so do not correct it before reading them. For the 18 models that are not listed, only the issues above are known.
+Possible mistakes in the papers are the reading of Claude and have their own section below; the models were kept as they are on purpose. For the 18 models that are not listed, only the issues above are known.
 
 | Model | Issues |
 |---|---|
 | `admission-control` | The main source could not be read in full; the model relies partly on abstracts, restatements or a second source. mcsta ignores the rewards of `revenue`, and its interval for `income_until_loss` may be wrong (below). |
 | `airline-revenue` | Reviewed only once. The fares and the network size are our own, so no value can be compared with a published one. |
-| `ambulance-dispatch-priority` | Differs from the paper: its Tables 4(a) and 4(b) do not seem consistent with each other. mcsta ignores the rewards of `utility_rate`. |
+| `ambulance-dispatch-priority` | Possible mistake in the paper (below). mcsta ignores the rewards of `utility_rate`. |
 | `blackjack` | Reviewed only once. |
 | `ble-discovery` | Related to `bluetooth`, but a different model. |
 | `boarding-school-flu` | N = 763 has about 3·10¹¹ states: meant to be out of reach of explicit methods. |
 | `bold-play` | The main source could not be read in full; the model relies partly on abstracts, restatements or a second source. |
 | `call-blending` | The main source could not be read in full; the model relies partly on abstracts, restatements or a second source. |
-| `can-bus-faults` | Reviewed only once. Differs from the paper: it reports 0.0416, an upper bound; the model gives 0.0174. |
+| `can-bus-faults` | Reviewed only once. Possible mistake in the paper (below). |
 | `checkpointing` | The main source could not be read in full; the model relies partly on abstracts, restatements or a second source. Do not use mcsta for `deadline` (reward-bounded). |
 | `circadian-clock` | The bounds use `ceil` of a decimal product, which floating-point and exact tools can round differently (OMEGA = 0.07 gave 211 or 210 and was removed). Check this for every new instance. |
-| `dns-amplification-game` | Differs from the paper: the defences in its Table I do not seem to follow from its equations. |
+| `dns-amplification-game` | Replaced on 2026-12-23 by the model of Deshpande's thesis (Appendix C), completed where the listing leaves out parts. The thesis states no licence: ask the authors before publishing it under CC-BY 4.0. For the attacker's first payoff, the most profitable attack (75 zombies, answered by FTR) is that of Table 8.1 of the thesis. Table 8.2 (second payoff) is only partly reproduced: for `rdf` = 0.99 and `retries` = 2 we also get 100 zombies and RDR, but for `retries` = 6 the defender prefers AGF (thesis: RDR or AGR), and for 0.9 and 2 we get 60 zombies and AGF instead of 25 and FTR. |
+| `gossip-shuffle` | Replaced on 2026-12-23 by the model of Bakhshi's thesis (Fig. 5.11, for 3 nodes; the others are generated in the same way). The thesis states no licence: ask the authors before publishing it under CC-BY 4.0. |
 | `double-spend` | Related to `bitcoin-attack`, but a different model. |
-| `dtn-routing` | Reviewed only once. Do not use mcsta for `maxfrugal` (reward-bounded). |
-| `energy-server-farm` | The notes make a claim about Theorem 5 of the paper that a person has to check before the model is published. |
-| `fishery-pomdp` | Reviewed only once. Differs from the paper: equation 4 is printed without the remaining stock, which the model includes. PRISM ran out of memory on the UMB file, but solves the PRISM source. |
+| `dtn-routing` | Replaced on 2026-12-23 by the Modest models of D'Argenio, Fraire and Hartmanns (dataset, CC BY 4.0). Do not use Storm 2.0.0 for the reliable models (see "Tool problems"). |
+| `energy-server-farm` | Possible mistake in the paper (below). |
+| `fishery-pomdp` | Reviewed only once. Possible mistake in the paper (below). PRISM ran out of memory on the UMB file, but solves the PRISM source. |
 | `futile-cycle` | Only has time-bounded properties: compute its results with `--sound`, not `--exact`. |
 | `group-testing` | mcsta returned 1 for `budget` (reward-bounded), which is wrong. |
-| `honeybee-defence` | Differs from the paper: its supporting text seems to swap two numbers. |
 | `kofn-maintenance` | Checked with one tool only. Storm's bounds for N = 4 are far apart; the notes compare them with the published bounds. |
 | `lorawan-class-a` | The path-loss source was chosen because it reproduces a published figure, and only a restatement of it was read. |
 | `lost-sales` | The main source could not be read in full; the model relies partly on abstracts, restatements or a second source. |
 | `pest-network` | The paper's parameter table was not accessible: the probabilities are estimates from a plot. PRISM ran out of memory on the UMB file, but solves the PRISM source. |
-| `prostate-surveillance` | Reviewed only once. Differs from the paper: the model fits its Fig. 2 but not its Fig. 4, which seem to contradict each other. |
+| `prostate-surveillance` | Reviewed only once. Possible mistake in the paper (below). |
 | `raft-election` | mcsta returned 1 for `within` (reward-bounded), which is wrong. |
 | `raid-reliability` | The main source could not be read in full; the model relies partly on abstracts, restatements or a second source. |
-| `reed-frost` | Differs from the paper: it states 0.98 for R0 = 3, but its own equation gives 0.940. |
+| `reed-frost` | Possible mistake in the paper (below). |
 | `rock-sample` | Checked with one tool only. The bounds are wide: for 5-5, `collectall`, the gap is over 90 % of the upper bound. |
 | `selfish-mining` | Related to `bitcoin-attack`, but a different model. |
 | `task-graph-game` | A port from the PRISM Benchmark Suite (CC-BY 4.0): keep the attribution in the header, the notes and the authors. |
 | `tiger-survey` | The main source could not be read in full; the model relies partly on abstracts, restatements or a second source. The bounds are wide: for 2-100, `lastseen`, the gap is over 90 % of the upper bound. |
-| `trust-user-centric-game` | Differs from the paper: its Figs. 1a and 1c do not seem to agree for alpha = 0.5. |
 | `urban-driving-game` | Reviewed only once. The street map is invented, because the paper does not publish its maps. |
-| `wolf-culling` | Reviewed only once. Differs from the paper: its policy does not seem to follow from equation 9 taken literally, which the model does. |
-| `zigbee-pta` | The main source could not be read in full; the model relies partly on abstracts, restatements or a second source. |
+| `wolf-culling` | Reviewed only once. Possible mistake in the paper (below). |
+| `zigbee` | With acknowledgements, the code in the thesis gives slightly other values than its graphs: for frames of 54 time units a success probability of 0.38 instead of about 0.35, and an expected time of 152 ms instead of about 162 ms. The table without acknowledgements and the graph of the collisions agree. |
+
+### Possible mistakes in papers (to check by hand, for our paper)
+
+Where a published statement does not fit our own calculations. All of this was found by Claude, and nobody has checked it by hand yet: a misreading of the paper on our side is always possible. Only this file records it (decided 2026-12-23): the models' pages, notes and files make no claims about mistakes, and where a published value belongs to one of our instances, it is the reference result (method `claimed`), also if it differs from our calculation.
+
+**Published values that are reference results although we calculate something else.** An exact computation will replace them and then disagree with them:
+
+| Instance and property | Published | Our calculation |
+|---|---|---|
+| `pig-dice-game.50-6-0` `winFirst` | 0.54615051, announced as exact (https://arxiv.org/abs/1808.06707, Table 1). For target 10, the table has 0.70942388. | 0.54615084 (two ways); for target 10 0.70942432 (exact fractions). The published digits seem right up to the sixth. |
+| `csma_abst-pta.1-3000` `deadline_max` | 0.999985 (PRISM Benchmark Suite, comment in `deadline_max.pctl`); the PRISM case study page has 0.999988 | 0.99999048. Both published values look like those of an iteration that stopped too early. |
+| `invasive-monitoring.1-20-0` `mincost` | 108 (rounded) | 109.25 (small MDP, Storm) |
+
+**Theorems and equations**
+
+- **`energy-server-farm`**: Theorem 5 of Maccio and Down (ITC 27, 2015, https://doi.org/10.1109/ITC.2015.19; also Theorem 5.5 of Maccio's PhD thesis, McMaster University 2017, proof on pp. 157-159) says that it is suboptimal to switch off a server while there are at least as many jobs as servers on.
+  - In our model, forbidding such decisions increases the minimal long-run average cost: from 30.0390 to 30.0488 for 3 servers, from 47.5339 to 47.5428 for 5 and from 90.5588 to 90.5699 for 10 (setup rate 1, no interruption of setups). With interruption it is 29.7798 instead of 29.7854 for 3 servers. The largest increase found was 0.063 % (3 servers, setup rate 0.5). There was none for 1 and 2 servers, for 3 servers with setup rate 3, and for 5 servers with idle power 0.3 or 0.01.
+  - For 3 servers, the optimal policy switches off a server in the state with 3 servers on and 3 jobs. This fixed policy costs 30.03901 according to PRISM and to Storm in exact arithmetic, and our own value iteration, written separately from the model, gives the same optimum. The numbers do not depend on the bound on the queue.
+  - The last step of the proof in the thesis uses that a system with more jobs cannot do as well as one with fewer jobs. In our calculation, 3 servers on with 3 jobs has a lower relative value than with 2 jobs, since an idle server costs power without doing work.
+  - To check: whether our model meets all assumptions of the theorem (apart from the bounded queue), and the proof itself.
+- **`fishery-pomdp`**: equation 4 of Memarzadeh and Boettiger (open version) is printed as r s (1 - s/K), without the remaining stock s. The maximum sustainable yield r K/4 at K/2 that the paper states, and stocks above K/2 in its Fig. 1, need s + r s (1 - s/K), which the model uses. The authors' code has it too (https://github.com/boettiger-lab/pomdp-intro, appendixA.Rmd), so it is a misprint.
+- **`honeybee-defence`**: Eq. (1) of the paper seems to swap the columns for 0 and 2 stings, compared with items (i) to (iv) on the same page. The reference results follow the items.
+- **`reed-frost`**: the preprint states a final size of 0.98 for R0 = 3, but the root of its equation (2) is 0.940 (0.98 belongs to R0 = 4), and that equation is printed without a minus sign. Our model has 0.941 for 100 individuals.
+
+**Tables and figures**
+
+- **`ambulance-dispatch-priority`** (Albert, https://doi.org/10.1080/01605682.2022.2139646, read in the preprint https://arxiv.org/abs/2202.09387): for 3 calls per hour, always sending the closest ambulance loses 0.15 % of the utility in Table 4(a) and 0.26 % in Table 4(b), although (b) compares with a more restricted optimum and cannot have a larger loss. We get 0.20 to 0.37 % (depending on how ties are broken) for (a). For 6 to 15 calls per hour, Table 4(a) lies within our ranges. Table 6 of the preprint seems to have the headings of Model U and Model PL exchanged.
+- **`invasive-monitoring`** (Haight and Polasky, https://doi.org/10.1016/j.reseneeco.2010.04.005): without monitoring the paper has an expected cost of 142, and with monitoring at cost 4 about 141 (Figs. 4 and 2). In our model a fixed schedule without any observation already costs 135.0, and Storm's lower bounds converge to about 126.2. The paper rounds beliefs to 20 classes and calls its algorithm approximate, which may explain this. The value of 141 is therefore not a reference result. Also, Sect. 4.2 describes monitoring as showing the level at the start of the year, but Eq. (1) uses the level after the yearly change; only the former fits the published 108 (109.25, against 98.7).
+- **`prostate-surveillance`** (Li, Denton and Morgan): our model fits Fig. 2 and Table 5, but not the mean numbers of biopsies in Fig. 4. For yearly biopsies from one year after the diagnosis we get 11.6, 7.6, 8.7 and 10.1 for the four centres, the figure has about 10.2, 6.7, 8.1 and 9.0. Fig. 2 itself implies about 12.5, 8.5, 9.6 and 11.0 for biopsies from the diagnosis on, which does not fit Fig. 4 either.
+- **`wolf-culling`** (Marescot et al., https://doi.org/10.1111/2041-210x.12082): the published policy (a threshold of 200 wolves, 50 wolves removed) does not follow from equation 9 taken literally, where the next population must lie in the range. It does follow if only its mean must lie in the range.
+- **`can-bus-faults`**: the paper reports 0.0416, an upper bound; our model gives 0.0174. This need not be a contradiction.
+- **DNS amplification attack** (Deshpande et al., https://doi.org/10.1109/EDCC.2014.37): the defences in Table I did not seem to follow from the equations of the paper. This concerns our former model of `dns-amplification-game`; for the present one see the table above.
+- **`kanban`**: the throughputs in Table 1 of the cited ICASE report (https://ntrs.nasa.gov/citations/20040110963) for N = 1 to 5 are about 1.43 times ours, while the numbers of tokens agree. Deavours and Sanders (1998) have our values.
+- **`task-graph-faulty`**: the energy graphs of the PRISM case study seem to include the third processor (0.76 nJ for a failure probability of 0.25), which the reward structure of the model does not.
+- **PRISM case study pages**: on the FireWire page, the table for the short wire is headed "long wire"; the Bluetooth page gives both 5.177 s and 5.1569 s for the same worst case.
 
 ## Open questions
 
@@ -253,6 +288,14 @@ Storm with `--exact` (as run by `scripts/compute_references.py --multi-objective
 - Found in the `--multi-objective` server run of 2026-12-04 (`reports/references-failures.json`, variant `exact`).
 - The cause has not been investigated (no smaller reproduction yet); it may be worth reporting to the Storm developers.
 - Status: the two properties keep only their claimed (Bronze) front; they have no exact result.
+
+### Storm 2.0.0: variables another automaton sets in the same step (`dtn-routing`)
+
+Found on 2026-12-23. In the reliable models of `dtn-routing`, the receiver sets a transient variable `ack` (assignment index 1) and the sender reads it in the same synchronised step (index 2). Storm 2.0.0 gives 0.50725 for `dtn-routing.example-reliable`, and builds 366 states. The authors' result, mcsta (on the Modest and the JANI file) and our own calculation give 0.505. The calculation gives exactly 0.50725 if the acknowledgement is ignored, so Storm seems not to see the new value of `ack`. The unreliable models have no such variable, and Storm agrees there (0.493 and 0.4375).
+
+- No other JANI file of the set reads a transient variable of another automaton this way (all files with assignment indices were checked).
+- `STORM_WRONG` in `scripts/qvbs_common.py` keeps the scripts from computing references and characteristics of these two files with Storm. Remove it when a fixed Storm version is used.
+- Not reported to the Storm developers yet.
 
 ### storm-conv: model types that JANI does not have
 
@@ -298,14 +341,14 @@ Characteristics of PTAs (2026-12-09) come from their digital-clocks MDPs. Not co
 
 `wlan-mec.1.prism` says `// this means that MAX_BACKOFF IS 2` (the same comment as in `wlan-mec.2.prism`), but sets `MAX_BACKOFF = 1` and has no `mecs` module. The sources named this file's instance "2-0", and the imports filed their results under `wlan-mec.2-0`: the certified `cost_min` and `time_min` of the reachcert artifact (computed with `storm --prism wlan-mec.1.prism`), and the FM 2026 artifact's `multi_pos` front (7625, 1325) (computed with `wlan-mec.1.jani`; replaced on 2026-12-06). This made it look as if the FM 2026 artifact and Storm 2.0.0 disagreed on 2-0. The Practitioner's Guide artifact also listed `wlan-mec.1.jani` with MAX_BACKOFF 2 (`reports/import-pguide-report.md`), so its `cost_min` and `time_min` for 2-0 (replaced by the certified ones on 2-0 on 2026-12-03) probably came from file 1 as well. The certified results now belong to `wlan-mec.1-0` (they replace its Gold results of the same values, and the run `Storm.exact.1-0.2026-12-03.json` that computed them was removed), and `wlan-mec.2-0` has no `cost_min` and `time_min` results until they are computed on its own file. The other files' comments match their `MAX_BACKOFF`.
 
-### `sms`: Boolean parameter written as "1false"/"1true" (QVBS 1, fixed 2026-12-01)
+### `sms`: Boolean parameter written as "1false"/"1true" (QVBS 1.0, fixed 2026-12-01)
 
-For the instances with A = 10, 11 and 12, QVBS 1 gave the Boolean parameter R as the strings "1false" and "1true" (the JANI files and their names were right). R is now false/true, and the instance ids changed from `sms.10-1false` to `sms.10-false` and so on (model version 2).
+For the instances with A = 10, 11 and 12, QVBS 1.0 gave the Boolean parameter R as the strings "1false" and "1true" (the JANI files and their names were right). R is now false/true, and the instance ids changed from `sms.10-1false` to `sms.10-false` and so on (model version 2).
 
-### `repudiation_malicious`: wrong reference value for `eventually` (QVBS 1, fixed 2026-11-30)
+### `repudiation_malicious`: wrong reference value for `eventually` (QVBS 1.0, fixed 2026-11-30)
 
-QVBS 1 recorded [0.001072402434, 0.001072402634] for `eventually` at T=20. The PRISM run it comes from (`PRISM.20.eventually.2020-02-29.json`) computed [0.10565798458017008, 0.10565798500782994] (the final bounds in its log), which also matches the comment in the PRISM property file (0.105658) and is just above the time-bounded value for T=20, as it must be. The reference result now has the bounds from the log.
+QVBS 1.0 recorded [0.001072402434, 0.001072402634] for `eventually` at T=20. The PRISM run it comes from (`PRISM.20.eventually.2020-02-29.json`) computed [0.10565798458017008, 0.10565798500782994] (the final bounds in its log), which also matches the comment in the PRISM property file (0.105658) and is just above the time-bounded value for T=20, as it must be. The reference result now has the bounds from the log.
 
-### Tool runs linked to the wrong reference results, or to none (QVBS 1, fixed 2026-11-30)
+### Tool runs linked to the wrong reference results, or to none (QVBS 1.0, fixed 2026-11-30)
 
 The migration linked each reference result to the first run of the same tool, so 6 results pointed to a run that did not compute them (`cluster` ×2, `majority`, `mapk_cascade`, `speed-ind`, `tireworld`), with that run's command and date. Seven runs could not be linked to a single instance because they leave a time bound unset. All reference results are now linked by value: the 6 point to the run whose output is the value, and the runs without a time bound (`dpm` 4-4, 4-6, 4-8 and `erlang` 5000-100) are the reference runs of the instances whose values they computed. Runs that computed no reference result, including the other unlinked ones, were removed (only reference runs are stored).

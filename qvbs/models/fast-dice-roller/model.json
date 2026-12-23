@@ -31,17 +31,16 @@
 		]
 	},
 	"source": "https://arxiv.org/abs/1304.1916",
-	"description": "Simulations and randomised algorithms need uniformly random integers in a range {0, ..., `N´-1}, while the source of randomness supplies random bits. Lumbroso's Fast Dice Roller [0] is a short algorithm for this that wastes few bits: it keeps a range and a value that is uniform within the range, doubles both with each coin flip, and when the range reaches `N´ either returns the value or, if the value is too large, subtracts `N´ from both and continues, so that no randomness is thrown away. Each step of the DTMC is one coin flip. The properties ask for the probability of the result 0 (1/`N´, since the result is uniform [0, Thm. 1]), the expected number of coin flips (log2 `N´ plus a small periodic toll [0, Thm. 2] that is 0 when `N´ is a power of two [0, Fig. 3]), and the probability to finish within `STEPS´ flips. `N´ = 46656 = 6^6 corresponds to rolling six dice at once, the trick of [0, Thm. 3] to approach the information-theoretic optimum.",
+	"description": "Lumbroso's Fast Dice Roller [0] is a short algorithm that draws a uniformly random integer between 0 and `N´-1 from random coin flips while wasting few of them. It doubles a range with every flip and, when the range reaches `N´, either returns a value or keeps the unused randomness and continues. Each step of the model is one coin flip, and `STEPS´ is a bound on the number of flips.",
 	"references": [],
-	"notes": "New model written from the pseudocode and analysis in [0]; no existing model code was used. The comparisons of each loop iteration are folded into the flip transition. Cross-checks: the result 0 has probability exactly 1/N; the expected number of flips is exactly 6 for N = 64 and 11/3 for a die (N = 6), the optimum of Knuth and Yao for a fair die; for N = 1000 and N = 10000 it is (rounded) 10.151 and 14.598, i.e. log2 N plus a toll between 0 and 2, the bounds of Knuth and Yao quoted in [0, eq. (12)]. The number of states is at most quadratic in N; it depends on the multiplicative order of 2 modulo the odd part of N. The instances are N = 6^j (j dice at once) and N = 10^6; N = 10^6 (about 6*10^9 states by counting the reachable ranges) is a stretch instance beyond explicit-state methods. The values of N and STEPS are our choice. AI-generated: the model and this description were written by Claude (Anthropic).",
-	"challenge": "The state space can grow quadratically with N (depending on the multiplicative order of 2 modulo the odd part of N) while the model has a very small symbolic description.",
 	"original": {
 		"language": "PRISM"
 	},
 	"groups": [
 		"challenge:small-symbolic-representation",
 		"domain:synthetic",
-		"language:prism"
+		"language:prism",
+		"suite:ai-modelled"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -129,6 +128,7 @@
 		}
 	],
 	"file-sizes": {
+		"analytical-results.md": 3124,
 		"fast-dice-roller.jani": 18285,
 		"fast-dice-roller.prism": 2051,
 		"fast-dice-roller.props": 272
@@ -142,6 +142,41 @@
 			},
 			"files": [
 				"fast-dice-roller.jani"
+			],
+			"reference-results": [
+				{
+					"property": "p_first",
+					"value": {
+						"num": "1",
+						"den": "6",
+						"approx": 0.16666666666666666
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "The algorithm draws uniformly, so the probability is 1/N; see analytical-results.md"
+				},
+				{
+					"property": "flips",
+					"value": {
+						"num": "11",
+						"den": "3",
+						"approx": 3.6666666666666665
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Series over the residues of 2^k modulo N (Lumbroso); see analytical-results.md"
+				},
+				{
+					"property": "within",
+					"value": {
+						"num": "3",
+						"den": "4",
+						"approx": 0.75
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Series over the residues of 2^k modulo N (Lumbroso); see analytical-results.md"
+				}
 			]
 		},
 		{
@@ -152,6 +187,41 @@
 			},
 			"files": [
 				"fast-dice-roller.jani"
+			],
+			"reference-results": [
+				{
+					"property": "p_first",
+					"value": {
+						"num": "1",
+						"den": "216",
+						"approx": 0.004629629629629629
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "The algorithm draws uniformly, so the probability is 1/N; see analytical-results.md"
+				},
+				{
+					"property": "flips",
+					"value": {
+						"num": "491",
+						"den": "57",
+						"approx": 8.614035087719298
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Series over the residues of 2^k modulo N (Lumbroso); see analytical-results.md"
+				},
+				{
+					"property": "within",
+					"value": {
+						"num": "27",
+						"den": "32",
+						"approx": 0.84375
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Series over the residues of 2^k modulo N (Lumbroso); see analytical-results.md"
+				}
 			]
 		},
 		{
@@ -162,6 +232,41 @@
 			},
 			"files": [
 				"fast-dice-roller.jani"
+			],
+			"reference-results": [
+				{
+					"property": "p_first",
+					"value": {
+						"num": "1",
+						"den": "1296",
+						"approx": 0.0007716049382716049
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "The algorithm draws uniformly, so the probability is 1/N; see analytical-results.md"
+				},
+				{
+					"property": "flips",
+					"value": {
+						"num": "57398066",
+						"den": "4971027",
+						"approx": 11.546520668666655
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Series over the residues of 2^k modulo N (Lumbroso); see analytical-results.md"
+				},
+				{
+					"property": "within",
+					"value": {
+						"num": "81",
+						"den": "128",
+						"approx": 0.6328125
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Series over the residues of 2^k modulo N (Lumbroso); see analytical-results.md"
+				}
 			]
 		},
 		{
@@ -172,6 +277,41 @@
 			},
 			"files": [
 				"fast-dice-roller.jani"
+			],
+			"reference-results": [
+				{
+					"property": "p_first",
+					"value": {
+						"num": "1",
+						"den": "7776",
+						"approx": 0.0001286008230452675
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "The algorithm draws uniformly, so the probability is 1/N; see analytical-results.md"
+				},
+				{
+					"property": "flips",
+					"value": {
+						"num": "396765869237891403948173",
+						"den": "29850020237398251227313",
+						"approx": 13.291979907631507
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Series over the residues of 2^k modulo N (Lumbroso); see analytical-results.md"
+				},
+				{
+					"property": "within",
+					"value": {
+						"num": "243",
+						"den": "256",
+						"approx": 0.94921875
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Series over the residues of 2^k modulo N (Lumbroso); see analytical-results.md"
+				}
 			]
 		},
 		{
@@ -182,6 +322,41 @@
 			},
 			"files": [
 				"fast-dice-roller.jani"
+			],
+			"reference-results": [
+				{
+					"property": "p_first",
+					"value": {
+						"num": "1",
+						"den": "46656",
+						"approx": 2.143347050754458e-05
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "The algorithm draws uniformly, so the probability is 1/N; see analytical-results.md"
+				},
+				{
+					"property": "flips",
+					"value": {
+						"num": "975275689281427981422160721062160997019592346204566544016079583619461824",
+						"den": "58167804601757508792865761341330650726830745576152064464908846133090363",
+						"approx": 16.766589283515103
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Series over the residues of 2^k modulo N (Lumbroso); see analytical-results.md"
+				},
+				{
+					"property": "within",
+					"value": {
+						"num": "3645",
+						"den": "4096",
+						"approx": 0.889892578125
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Series over the residues of 2^k modulo N (Lumbroso); see analytical-results.md"
+				}
 			]
 		},
 		{
@@ -192,6 +367,41 @@
 			},
 			"files": [
 				"fast-dice-roller.jani"
+			],
+			"reference-results": [
+				{
+					"property": "p_first",
+					"value": {
+						"num": "1",
+						"den": "279936",
+						"approx": 3.5722450845907635e-06
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "The algorithm draws uniformly, so the probability is 1/N; see analytical-results.md"
+				},
+				{
+					"property": "flips",
+					"value": {
+						"num": "76922741811256873295765666154450850300161512976825652161906040603183722755258358366076058620582502859690736818842879658750589573213755002089503216260831218730542557138853203865427156650432455213688385362807428927880703",
+						"den": "3873818873399475304456939426892493639713791374281999347988205666478318011469408093149346942380288061688474438269251024112651984726856503357512418502725577649424960344969432264159989125504394413887184306555328573889897",
+						"approx": 19.857082719965483
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Series over the residues of 2^k modulo N (Lumbroso); see analytical-results.md"
+				},
+				{
+					"property": "within",
+					"value": {
+						"num": "6561",
+						"den": "8192",
+						"approx": 0.8009033203125
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Series over the residues of 2^k modulo N (Lumbroso); see analytical-results.md"
+				}
 			]
 		},
 		{
@@ -202,6 +412,41 @@
 			},
 			"files": [
 				"fast-dice-roller.jani"
+			],
+			"reference-results": [
+				{
+					"property": "p_first",
+					"value": {
+						"num": "1",
+						"den": "1000000",
+						"approx": 1e-06
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "The algorithm draws uniformly, so the probability is 1/N; see analytical-results.md"
+				},
+				{
+					"property": "flips",
+					"value": {
+						"num": "17749093855600939738827230889440438885427454843238348791922498752905421843240722267631457687606491812977801301039452135361164181347171825747741393644732695299767031885183384586889785148564995137540642488529850081666618711444974688252904381050809195463057275703256963251158597694264752390022440435171336585383237196218437114701349374923581496893555637150331426542749409874208347613365742710027167975612197605804422319559691982483957159900699588941531816200563710314206198879022513285484464552565234951982065804648597720004643897264424512276060358175474890252692418661627931078733953423364392979160161146174597109164459167646236511551058201167035824747479232331682755636354655845896194129938183195043071289249892429519198723724335402486776201108828667637132112870945572494866031280971160305899419741261726633461876111037034655374233753983125359347401063222762121199351749080872100599938660839517151000289757386021481503626750980193428207486178589037204762701625187389930116295727006538626507639050724330527116736500512512559273162280588454017798580807890799447101336193201756964002796344929765757286013573974569916770444954540545742702120026608647575963534897957003651425760894460116945218557169824202316925326051551461806973503473722947020478797079609670912716702024362294009849441083207692667529233455389729896733907610863182050166054683492769787431607785000006484327264528834401502283094076912646299338203454318114021017149417871238426754136259364865980373800045418028823479167814081772885319493149353344338632336611048221734096054325570451430367071178916483976865061361280852010416298725205261289505770662555685850675051914466939119802458225936558838374543895795120119271542829296028460342021887544769938553261332268535394639684677114070411052674099061512579878933241340130485669938719417650587227232526820656221127656180440863207869348373822856796023319017592651595156795135968",
+						"den": "876239603621125623277551659824003343536503090634169398883654559404332568415292259006141233445649418809057843279894097605969390412474547290572855443365540133213026496582615841397398922432257564148277547924327199304093547690285092418691209853292590534215690259792222253667582807680474047475132771781801807964308208573360777529775118285181860034764208959911241987789015624846917439124139252610499208931002639874894484935344695691357266166046044319015667785734150942868911449604497740337012943345038845935125730856555435806041038908999700647481847888872977202558853705260337342874334543670772958872140113083870602940927972003147954218774439443646873219581197254803997770941860166778694705977989349466197934564454407021625805694756018762364769045401813423747310076745396807831713791782835865062743884289629379596805759203370684440055690733229922168469817361277577291968069192643363514064621070635688652287174935190137329709370916951781726777440404273985064471456906072278923220005943061954803825015749026932323475985469725991608123656799820288094144747771569403714991243118520074584469281758657975069459390126708454777993058255512922821201861550309350283153321351232339955237372419404626702951465620552098673198050200468930126202370758202336551691781567602175775596214650329142290582922657995844709104119729191620338603719310874608931023917245242047928573964271964786293048089097368145090518596896006148494372341648923615837693995857219703429364434810859760999331013117064629075213730123838718411728310984505420624213844847337327789934321092338056692272285688593532512767035895205481267952795249984339734579870321985661302547725586780380642008030853459981861739513798423421695096142117530270619871986249843731406137796502663023151373494535576030650704991356895703710687432102975198483217908513239322586207959825393666734355608666821509984688929083432978836773147876686875269687666205",
+						"approx": 20.255982247608397
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Series over the residues of 2^k modulo N (Lumbroso); see analytical-results.md"
+				},
+				{
+					"property": "within",
+					"value": {
+						"num": "15625",
+						"den": "16384",
+						"approx": 0.95367431640625
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Series over the residues of 2^k modulo N (Lumbroso); see analytical-results.md"
+				}
 			]
 		}
 	]

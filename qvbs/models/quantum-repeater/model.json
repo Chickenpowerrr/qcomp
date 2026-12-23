@@ -31,18 +31,16 @@
 		]
 	},
 	"source": "https://doi.org/10.1038/s41534-023-00713-9",
-	"description": "A chain of `N´ quantum network nodes in which neighbours can generate entangled links and repeaters join two links into a longer one by an entanglement swap; the aim is a link between the two end nodes [0, 1]. Every node has one qubit per side. In each time slot, all links age by one, every pair of neighbours with free qubits generates a link with probability `PGEN´, and a chosen set of the nodes that hold two links swaps. A swap succeeds with probability `PSWAP´, otherwise both links are lost; the new link has the age of the older one. Links of age `TCUT´ are discarded because their quality has become too low. An early swap frees qubits for new links, but makes a young link as old as its partner. With `WAIT´ = true the nodes may postpone swaps, and the strategy knows the state of the whole chain; with `WAIT´ = false every possible swap is performed at once, the swap-asap policy to which the paper compares. The properties ask for the minimal expected number of time slots until the end nodes share a link, for the minimal expected number of elementary links that are generated until then, and for the maximal probability to have the end-to-end link within `DEADLINE´ time slots.",
-	"references": [
-		"https://arxiv.org/abs/2207.06533"
-	],
-	"notes": "New model written from the description in [0, 1]; the code of the authors was not used. One time slot is exactly 3 steps of the model: ageing and link generation, choice of the swaps, swaps and cutoff. The set of swaps is chosen before the outcome of any swap is known. If several nodes in a row swap, all their links are lost as soon as one swap fails, as in [0, Fig. 7]. One PRISM file per number of nodes is written by generate.py. The deadline DEADLINE and the property on the generated links are our additions; PGEN = 0.5 for N = 8 lies within the range 0.3 to 0.9 that the paper uses in the comparisons with swap-asap, and chains with more than 6 nodes and these cutoffs are beyond its experiments. Cross-check with [0]: swap-asap for N = 5, PGEN = 0.9, TCUT = 2, PSWAP = 0.5 takes 9.347 slots (published 9.35). Relative advantage of the optimal strategy over swap-asap (WAIT = false against true): N = 5, PGEN = 0.3, TCUT = 2, PSWAP = 1: 14.654 against 13.923, 5.25% (published 5.25%); the same with PSWAP = 0.5: 101.18 against 95.50, 5.95% (5.9%); N = 5, PGEN = 0.9, TCUT = 6, PSWAP = 0.5: 9.306 against 8.223, 13.2% (13.2%); PGEN = 0.3, TCUT = 2, PSWAP = 0.5: 1.74% for N = 4 (1.74%) and 12.3% for N = 6 (12.3%). The instance with N = 8 and TCUT = 5 did not fit in 3 GB here; extrapolated from the smaller ones it has several 10^7 states. AI-generated: the model and this description were written by Claude (Anthropic).",
-	"challenge": "State space that grows exponentially with the number of nodes and polynomially with the cutoff; synchronous probabilistic branching of all nodes; many failed attempts before the goal is reached, so that value iteration converges slowly for long chains.",
+	"description": "A chain of `N´ quantum network nodes, in which neighbours generate entangled links with probability `PGEN´ and repeaters join two links into a longer one by a swap that succeeds with probability `PSWAP´ [0]. The aim is a link between the two end nodes. Links of age `TCUT´ are discarded. In every time slot the strategy chooses which nodes swap; with `WAIT´ = false every possible swap is performed at once (swap-asap). `DEADLINE´ is a number of time slots.",
+	"references": [],
 	"original": {
 		"language": "PRISM"
 	},
 	"groups": [
 		"domain:protocol",
-		"language:prism"
+		"family:quantum-repeater",
+		"language:prism",
+		"suite:ai-modelled"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -351,6 +349,18 @@
 			},
 			"files": [
 				"quantum-repeater.5.jani"
+			],
+			"reference-results": [
+				{
+					"property": "delivery_time",
+					"value": 9.35,
+					"method": "claimed",
+					"precision": {
+						"absolute": 0.005
+					},
+					"date": "2026-12-23",
+					"note": "Published: section Results (https://arxiv.org/abs/2207.06533)"
+				}
 			]
 		},
 		{

@@ -4,12 +4,12 @@
 	"name": "Refuel A (Premise)",
 	"formalism": "mdp",
 	"version": 1,
-	"date": "2022-10-05",
+	"date": "2026-11-30",
 	"version-history": [
 		{
 			"version": 1,
-			"date": "2022-10-05",
-			"notes": "Initial version."
+			"date": "2026-11-30",
+			"notes": "Imported from the artifact of the Revised Practitioner's Guide."
 		}
 	],
 	"authors": [
@@ -33,7 +33,7 @@
 		]
 	},
 	"source": "https://doi.org/10.1007/978-3-030-81688-9_26",
-	"description": "From the Premise runtime monitoring tool [0]: a robot moves on a grid with charging cells and may run out of energy. The states are observed through noisy or partial sensors; each instance is the unrolling of the model along one sequence of observations. The instances were made by scaling up the benchmarks of [0] and keeping those that not all standard configurations solve within a second [1]. This model only exists as an explicit state space: one UMB file per instance (exact values), converted from the original DRN file.",
+	"description": "From the Premise runtime monitoring tool [0]: a robot moves on a grid with charging cells and may run out of energy, seen through noisy or partial sensors. Each instance is the model unrolled along one sequence of observations, scaled up from the benchmarks of [0] as described in [1]. It only exists as an explicit state space, converted from the original DRN file.",
 	"references": [
 		"https://github.com/sjunges/premise-mdp-benchmarks"
 	],
@@ -55,25 +55,25 @@
 			"name": "N0",
 			"kind": "file",
 			"description": "Width and height of the grid",
-			"type": "integer"
+			"type": "positive integer"
 		},
 		{
 			"name": "N1",
 			"kind": "file",
 			"description": "Energy of the full battery",
-			"type": "integer"
+			"type": "positive integer"
 		},
 		{
 			"name": "N2",
 			"kind": "file",
 			"description": "Number of the observed run (inferred from the file names)",
-			"type": "integer"
+			"type": "non-negative integer"
 		},
 		{
 			"name": "N3",
 			"kind": "file",
 			"description": "Length of the observed run (inferred from the file names)",
-			"type": "integer"
+			"type": "positive integer"
 		}
 	],
 	"properties": [

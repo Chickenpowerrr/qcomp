@@ -80,7 +80,7 @@ METHOD_MEDAL = {
 
 
 def load_json(path):
-	"""Load JSON, tolerating a UTF-8 byte order mark (several QVBS 1 files have one) and gzip compression (*.gz)."""
+	"""Load JSON, tolerating a UTF-8 byte order mark (several QVBS 1.0 files have one) and gzip compression (*.gz)."""
 	opener = gzip.open if path.endswith(".gz") else open
 	with opener(path, "rt", encoding="utf-8-sig") as f:
 		return json.load(f)
@@ -157,6 +157,11 @@ def known_states(inst):
 		return math.inf
 	nums = [v for v in vals if isinstance(v, int)]
 	return max(nums) if nums else None
+
+
+# JANI files that Storm 2.0.0 builds wrongly (known-issues.md, "variables another automaton sets in the same step"):
+# nothing is computed from them.
+STORM_WRONG = {"dtn-routing.example-reliable.jani", "dtn-routing.walker-reliable.jani"}
 
 
 def local_files(model, inst, formats=("jani", "umb"), prop=None):

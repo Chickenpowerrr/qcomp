@@ -1,21 +1,32 @@
 {
 	"qvbs-schema": "model/2",
 	"id": "honeybee-defence",
-	"name": "Collective Defence of Honeybees (Parametric)",
+	"name": "Honeybee Mass Stinging (Parametric)",
 	"formalism": "pdtmc",
 	"version": 1,
-	"date": "2026-12-22",
+	"date": "2026-12-23",
 	"version-history": [
 		{
 			"version": 1,
-			"date": "2026-12-22",
+			"date": "2026-12-23",
 			"notes": "Initial version."
 		}
 	],
 	"authors": [
 		{
-			"name": "Mark van Wijk",
-			"email": "mark.vanwijk@utwente.nl"
+			"name": "Tatjana Petrov"
+		},
+		{
+			"name": "Matej Hajnal"
+		},
+		{
+			"name": "Julia Klein"
+		},
+		{
+			"name": "David Šafránek"
+		},
+		{
+			"name": "Morgane Nouvian"
 		}
 	],
 	"submitter": {
@@ -23,18 +34,16 @@
 		"email": "mark.vanwijk@utwente.nl"
 	},
 	"ai-assistance": {
-		"authoring": [
-			"Claude Sonnet 5.6"
-		],
 		"submission": [
 			"Claude Opus 5.6"
 		]
 	},
 	"source": "https://doi.org/10.1371/journal.pcbi.1010305",
-	"description": "A group of `n´ honeybees attacks a fake predator [0]. A bee can sting only once and every sting releases alarm pheromone, which recruits further bees. A bee stings unprovoked with probability r0, and with k stings around it has stung with probability rk, which does not decrease with k. The attack ends when nobody new is recruited. In this parametric Markov chain the symbolic parameter `p0´ is r0, and the conditional probability that a bee which ignored the first l-1 units of pheromone reacts to unit l is `p1´, `p2´, `p3´ or `p4´, divided by (n-1)/4, depending on the quarter of 1..n-1 in which l lies; for `n´ = 5 this is a one-to-one reparametrisation of r0..r4 of [0]. The first two properties ask for the probability of a mass attack (at least half of the group stings; it depends on p0, p1 and p2 only) and for the expected number of stings (all five parameters) as functions of the parameters. The third asks whether a mass attack has probability at least `Bhigh´ for some parameter values in the region p0 in [0.05, 0.1], p1..p4 in [0.1, 0.3]. The fourth asks whether the probability of a weak response (at least one but at most a quarter of the bees sting) is at most `Bfew´ for all p0 in [0.01, 0.2] and p1..p4 in [0.4, 0.8]; for `n´ from 7 to 120 this probability is not monotone in p0 within the region.",
-	"references": [],
-	"notes": "New model written from the description in [0] and its supporting text S1; the authors' model files were not opened. Modelling decisions: the paper lets all remaining bees react at once to the number of stings so far; here the units of pheromone and the bees are processed one after the other, which gives the same distribution of the final number of stings and keeps every probability linear in one parameter. Reducing the n free parameters of the paper to five (p0 and one per quarter of the pheromone units) and dividing by the width (n-1)/4 of a quarter are our assumptions; the latter lets one unit of pheromone have less effect in a larger group, in the direction of the negative social effect found in [0]. The regions, the thresholds of the two events (half and a quarter of the group) and the bounds Bhigh and Bfew are ours, the bounds chosen such that the answers differ between instances. [0] studies groups of up to 15 bees, so the instances with n >= 30 are an extrapolation of ours. An attack that ends with fewer than n/2 stings has processed only units in the first two quarters, so the region queries have irrelevant dimensions (p3 and p4 for can_escalate; p3, p4 and, unless 4 divides n, p2 for rarely_weak), which a tool may or may not detect. can_escalate increases in every parameter, so the upper corner of its region decides it. For n = 240 the probability of a weak response is largest at p0 = 0.01 (checked at sample values), so there rarely_weak does not exercise the non-monotonicity. Solution functions are meant for n <= 15; the instances from n = 30 on (5.5k to 2.4 million states) are meant for the region queries. Cross-check (with Storm, on a variant with one constant conditional probability per unit, not part of the benchmark): for the optimised agnostic parameter point of S1 for n = 10 (r = 0.1341, 0.2159, 0.2379, 0.3019, 0.4167, 0.4167, 0.4167, 0.5094, 0.5094, 0.7241) the probabilities of 0..10 stings are 0.2370, 0.1502, 0.2044, 0.1178, 0.0512, 0.0985, 0.0847, 0.0248, 0.0228, 0.0043, 0.0043, which S1 reports as 0.2371, 0.1501, 0.2045, 0.1178, 0.0512, 0.0985, 0.0847, 0.0248, 0.0228, 0.0043, 0.0043; the differences of 0.0001 come from the rounding of r. For the linear model of S1 the distribution also agrees to within 0.0001, but only with r0 = 0.1385 and increment 0.0566: S1 prints the two numbers in the opposite order. The models of [0] also differ in that their state records each bee. Observed here (Storm, 1.25 to 3 GB): solution functions of mass_attack up to n = 15 and of stings up to n = 10; region query can_escalate up to n = 120 (303k states, about 12 s); region query rarely_weak up to n = 30 (about 10 s), not decided within 30 s for n = 60 and 120, where the bound is close to the maximum over the region (not tried for n = 240). For n >= 60 the values of Bfew are set from the probability at sample points, not from a region check. AI-generated: the model and this description were written by Claude (Anthropic).",
-	"challenge": "Solution functions in three (mass_attack) and five (stings) parameters whose degree grows with n although the state space stays small, so that elimination is limited by polynomial arithmetic; region verification of a non-monotone probability, which needs region refinement; state spaces of up to millions of states for parameter lifting.",
+	"references": [
+		"https://doi.org/10.5281/zenodo.6600766"
+	],
+	"description": "A group of `n´ honeybees attacks a predator [0]. A bee can sting only once, and every sting releases alarm pheromone that can recruit further bees. In every step, all bees that have not reacted to the present amount of pheromone decide at the same time whether to sting. `r_0´ to `r_14´ are the probabilities to sting at the different amounts of pheromone. The model files are those of [1].",
+	"notes": "The parameters must satisfy `r_0´ ≤ `r_1´ ≤ … ≤ `r_14´. In [1], the file for 15 bees calls them `r_00´ to `r_14´.",
 	"original": {
 		"language": "PRISM"
 	},
@@ -46,58 +55,120 @@
 	"parameters": [
 		{
 			"name": "n",
-			"kind": "open",
-			"type": "integer >= 5",
-			"description": "Number of bees in the group"
+			"kind": "file",
+			"type": "integer in {2, 3, 5, 7, 10, 15}",
+			"description": "Number of bees"
 		},
 		{
-			"name": "p0",
+			"name": "r_0",
 			"kind": "symbolic",
-			"type": "real in (0, 1)",
+			"type": "real",
 			"description": "Probability that a bee stings unprovoked"
 		},
 		{
-			"name": "p1",
+			"name": "r_1",
 			"kind": "symbolic",
-			"type": "real in (0, 1)",
-			"description": "Response to a unit of pheromone in the first quarter"
+			"type": "real",
+			"description": "Probability that a bee stings after 1 sting (n > 1)"
 		},
 		{
-			"name": "p2",
+			"name": "r_2",
 			"kind": "symbolic",
-			"type": "real in (0, 1)",
-			"description": "Response to a unit of pheromone in the second quarter"
+			"type": "real",
+			"description": "Probability that a bee stings after 2 stings (n > 2)"
 		},
 		{
-			"name": "p3",
+			"name": "r_3",
 			"kind": "symbolic",
-			"type": "real in (0, 1)",
-			"description": "Response to a unit of pheromone in the third quarter"
+			"type": "real",
+			"description": "Probability that a bee stings after 3 stings (n > 3)"
 		},
 		{
-			"name": "p4",
+			"name": "r_4",
 			"kind": "symbolic",
-			"type": "real in (0, 1)",
-			"description": "Response to a unit of pheromone in the last quarter"
+			"type": "real",
+			"description": "Probability that a bee stings after 4 stings (n > 4)"
 		},
 		{
-			"name": "Bhigh",
-			"kind": "open",
-			"type": "real in [0, 1]",
-			"description": "Bound on the probability of a mass attack"
+			"name": "r_5",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Probability that a bee stings after 5 stings (n > 5)"
 		},
 		{
-			"name": "Bfew",
-			"kind": "open",
-			"type": "real in [0, 1]",
-			"description": "Bound on the probability of a weak response"
+			"name": "r_6",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Probability that a bee stings after 6 stings (n > 6)"
+		},
+		{
+			"name": "r_7",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Probability that a bee stings after 7 stings (n > 7)"
+		},
+		{
+			"name": "r_8",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Probability that a bee stings after 8 stings (n > 8)"
+		},
+		{
+			"name": "r_9",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Probability that a bee stings after 9 stings (n > 9)"
+		},
+		{
+			"name": "r_10",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Probability that a bee stings after 10 stings (n > 10)"
+		},
+		{
+			"name": "r_11",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Probability that a bee stings after 11 stings (n > 11)"
+		},
+		{
+			"name": "r_12",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Probability that a bee stings after 12 stings (n > 12)"
+		},
+		{
+			"name": "r_13",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Probability that a bee stings after 13 stings (n > 13)"
+		},
+		{
+			"name": "r_14",
+			"kind": "symbolic",
+			"type": "real",
+			"description": "Probability that a bee stings after 14 stings (n > 14)"
 		}
 	],
 	"properties": [
 		{
-			"name": "mass_attack",
+			"name": "none",
 			"type": "prob-reach",
-			"description": "The probability that at least half of the group stings, as a function of p0, p1 and p2 (p3 and p4 cannot influence it).",
+			"description": "The probability that no bee stings.",
+			"query": {
+				"kind": "solution-function",
+				"graph-preserving": true
+			},
+			"shape": {
+				"measure": "probability",
+				"query": "solution-function",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "all",
+			"type": "prob-reach",
+			"description": "The probability that all bees sting.",
 			"query": {
 				"kind": "solution-function",
 				"graph-preserving": true
@@ -111,7 +182,7 @@
 		{
 			"name": "stings",
 			"type": "exp-reward",
-			"description": "The expected number of stings, as a function of p0..p4.",
+			"description": "The expected number of stings.",
 			"query": {
 				"kind": "solution-function",
 				"graph-preserving": true
@@ -122,210 +193,313 @@
 				"query": "solution-function",
 				"source": "jani"
 			}
-		},
-		{
-			"name": "can_escalate",
-			"type": "prob-reach",
-			"description": "Are there values in the region of low probabilities for which a mass attack has probability at least Bhigh?",
-			"query": {
-				"kind": "feasibility",
-				"threshold": ">= Bhigh",
-				"region": {
-					"p0": [
-						0.05,
-						0.1
-					],
-					"p1": [
-						0.1,
-						0.3
-					],
-					"p2": [
-						0.1,
-						0.3
-					],
-					"p3": [
-						0.1,
-						0.3
-					],
-					"p4": [
-						0.1,
-						0.3
-					]
-				},
-				"graph-preserving": true
-			},
-			"shape": {
-				"measure": "probability",
-				"query": "feasibility",
-				"bound": "≥ Bhigh",
-				"source": "jani"
-			}
-		},
-		{
-			"name": "rarely_weak",
-			"type": "prob-reach",
-			"description": "Is the probability of a weak response at most Bfew for all values in the region of higher probabilities?",
-			"query": {
-				"kind": "verification",
-				"threshold": "<= Bfew",
-				"region": {
-					"p0": [
-						0.01,
-						0.2
-					],
-					"p1": [
-						0.4,
-						0.8
-					],
-					"p2": [
-						0.4,
-						0.8
-					],
-					"p3": [
-						0.4,
-						0.8
-					],
-					"p4": [
-						0.4,
-						0.8
-					]
-				},
-				"graph-preserving": true
-			},
-			"shape": {
-				"measure": "probability",
-				"query": "verification",
-				"bound": "≤ Bfew",
-				"source": "jani"
-			}
 		}
 	],
 	"files": [
 		{
-			"file": "honeybee-defence.jani",
+			"file": "honeybee-defence.2.jani",
 			"format": "jani",
 			"requires": [
 				"jani",
-				"jani:derived-operators"
+				"jani:derived-operators",
+				"jani:state-exit-rewards"
 			],
 			"properties": [
-				"mass_attack",
-				"stings",
-				"can_escalate",
-				"rarely_weak"
+				"none",
+				"all",
+				"stings"
 			],
 			"original": {
 				"language": "PRISM",
 				"files": [
-					"honeybee-defence.prism",
-					"honeybee-defence.props"
+					"honeybee-defence.2.prism",
+					"honeybee-defence.2.props"
 				]
+			},
+			"file-parameter-values": {
+				"n": 2
 			},
 			"conversion": {
 				"tool": "Storm-conv",
 				"url": "https://www.stormchecker.org",
-				"command": "storm-conv --prism honeybee-defence.prism --prop honeybee-defence.props --tojani honeybee-defence.jani",
-				"inputs": [
-					"honeybee-defence.prism",
-					"honeybee-defence.props"
-				],
 				"version": "2.0.0",
-				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
+				"environment": "Docker image movesrwth/stormpy:2.0.0",
+				"command": "storm-conv --prism honeybee-defence.2.prism --prop honeybee-defence.2.props --tojani honeybee-defence.2.jani",
+				"inputs": [
+					"honeybee-defence.2.prism",
+					"honeybee-defence.2.props"
+				]
+			}
+		},
+		{
+			"file": "honeybee-defence.3.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"none",
+				"all",
+				"stings"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"honeybee-defence.3.prism",
+					"honeybee-defence.3.props"
+				]
+			},
+			"file-parameter-values": {
+				"n": 3
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"version": "2.0.0",
+				"environment": "Docker image movesrwth/stormpy:2.0.0",
+				"command": "storm-conv --prism honeybee-defence.3.prism --prop honeybee-defence.3.props --tojani honeybee-defence.3.jani",
+				"inputs": [
+					"honeybee-defence.3.prism",
+					"honeybee-defence.3.props"
+				]
+			}
+		},
+		{
+			"file": "honeybee-defence.5.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"none",
+				"all",
+				"stings"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"honeybee-defence.5.prism",
+					"honeybee-defence.5.props"
+				]
+			},
+			"file-parameter-values": {
+				"n": 5
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"version": "2.0.0",
+				"environment": "Docker image movesrwth/stormpy:2.0.0",
+				"command": "storm-conv --prism honeybee-defence.5.prism --prop honeybee-defence.5.props --tojani honeybee-defence.5.jani",
+				"inputs": [
+					"honeybee-defence.5.prism",
+					"honeybee-defence.5.props"
+				]
+			}
+		},
+		{
+			"file": "honeybee-defence.7.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"none",
+				"all",
+				"stings"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"honeybee-defence.7.prism",
+					"honeybee-defence.7.props"
+				]
+			},
+			"file-parameter-values": {
+				"n": 7
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"version": "2.0.0",
+				"environment": "Docker image movesrwth/stormpy:2.0.0",
+				"command": "storm-conv --prism honeybee-defence.7.prism --prop honeybee-defence.7.props --tojani honeybee-defence.7.jani",
+				"inputs": [
+					"honeybee-defence.7.prism",
+					"honeybee-defence.7.props"
+				]
+			}
+		},
+		{
+			"file": "honeybee-defence.10.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"none",
+				"all",
+				"stings"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"honeybee-defence.10.prism",
+					"honeybee-defence.10.props"
+				]
+			},
+			"file-parameter-values": {
+				"n": 10
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"version": "2.0.0",
+				"environment": "Docker image movesrwth/stormpy:2.0.0",
+				"command": "storm-conv --prism honeybee-defence.10.prism --prop honeybee-defence.10.props --tojani honeybee-defence.10.jani",
+				"inputs": [
+					"honeybee-defence.10.prism",
+					"honeybee-defence.10.props"
+				]
+			}
+		},
+		{
+			"file": "honeybee-defence.15.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators",
+				"jani:state-exit-rewards"
+			],
+			"properties": [
+				"none",
+				"all",
+				"stings"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"honeybee-defence.15.prism",
+					"honeybee-defence.15.props"
+				]
+			},
+			"file-parameter-values": {
+				"n": 15
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"version": "2.0.0",
+				"environment": "Docker image movesrwth/stormpy:2.0.0",
+				"command": "storm-conv --prism honeybee-defence.15.prism --prop honeybee-defence.15.props --tojani honeybee-defence.15.jani",
+				"inputs": [
+					"honeybee-defence.15.prism",
+					"honeybee-defence.15.props"
+				]
 			}
 		}
 	],
 	"file-sizes": {
-		"honeybee-defence.jani": 37896,
-		"honeybee-defence.prism": 4448,
-		"honeybee-defence.props": 570
+		"honeybee-defence.10.jani": 2146120,
+		"honeybee-defence.10.prism": 62399,
+		"honeybee-defence.10.props": 222,
+		"honeybee-defence.15.jani": 9161807,
+		"honeybee-defence.15.prism": 268334,
+		"honeybee-defence.15.props": 302,
+		"honeybee-defence.2.jani": 31719,
+		"honeybee-defence.2.prism": 1888,
+		"honeybee-defence.2.props": 110,
+		"honeybee-defence.3.jani": 67108,
+		"honeybee-defence.3.prism": 2900,
+		"honeybee-defence.3.props": 124,
+		"honeybee-defence.5.jani": 239242,
+		"honeybee-defence.5.prism": 7791,
+		"honeybee-defence.5.props": 152,
+		"honeybee-defence.7.jani": 654939,
+		"honeybee-defence.7.prism": 19706,
+		"honeybee-defence.7.props": 180
 	},
 	"instances": [
 		{
-			"id": "honeybee-defence.5-0.25-0.06",
+			"id": "honeybee-defence.2",
 			"parameters": {
-				"n": 5,
-				"Bhigh": 0.25,
-				"Bfew": 0.06
+				"n": 2
 			},
 			"files": [
-				"honeybee-defence.jani"
+				"honeybee-defence.2.jani"
+			],
+			"reference-results": [
+				{
+					"property": "none",
+					"value": {
+						"function": "(1-r_0)^2"
+					},
+					"method": "claimed",
+					"date": "2026-12-23",
+					"note": "Published: p. 7, item (iv) (https://doi.org/10.1371/journal.pcbi.1010305)"
+				},
+				{
+					"property": "all",
+					"value": {
+						"function": "r_0^2+2*r_0*(r_1-r_0)"
+					},
+					"method": "claimed",
+					"date": "2026-12-23",
+					"note": "Published: p. 7, items (i) and (ii) and Eq. (1) (https://doi.org/10.1371/journal.pcbi.1010305)"
+				}
 			]
 		},
 		{
-			"id": "honeybee-defence.7-0.35-0.055",
+			"id": "honeybee-defence.3",
 			"parameters": {
-				"n": 7,
-				"Bhigh": 0.35,
-				"Bfew": 0.055
+				"n": 3
 			},
 			"files": [
-				"honeybee-defence.jani"
+				"honeybee-defence.3.jani"
 			]
 		},
 		{
-			"id": "honeybee-defence.10-0.35-0.12",
+			"id": "honeybee-defence.5",
 			"parameters": {
-				"n": 10,
-				"Bhigh": 0.35,
-				"Bfew": 0.12
+				"n": 5
 			},
 			"files": [
-				"honeybee-defence.jani"
+				"honeybee-defence.5.jani"
 			]
 		},
 		{
-			"id": "honeybee-defence.15-0.4-0.11",
+			"id": "honeybee-defence.7",
 			"parameters": {
-				"n": 15,
-				"Bhigh": 0.4,
-				"Bfew": 0.11
+				"n": 7
 			},
 			"files": [
-				"honeybee-defence.jani"
+				"honeybee-defence.7.jani"
 			]
 		},
 		{
-			"id": "honeybee-defence.30-0.45-0.2",
+			"id": "honeybee-defence.10",
 			"parameters": {
-				"n": 30,
-				"Bhigh": 0.45,
-				"Bfew": 0.2
+				"n": 10
 			},
 			"files": [
-				"honeybee-defence.jani"
+				"honeybee-defence.10.jani"
 			]
 		},
 		{
-			"id": "honeybee-defence.60-0.52-0.17",
+			"id": "honeybee-defence.15",
 			"parameters": {
-				"n": 60,
-				"Bhigh": 0.52,
-				"Bfew": 0.17
+				"n": 15
 			},
 			"files": [
-				"honeybee-defence.jani"
-			]
-		},
-		{
-			"id": "honeybee-defence.120-0.53-0.2",
-			"parameters": {
-				"n": 120,
-				"Bhigh": 0.53,
-				"Bfew": 0.2
-			},
-			"files": [
-				"honeybee-defence.jani"
-			]
-		},
-		{
-			"id": "honeybee-defence.240-0.6-0.1",
-			"parameters": {
-				"n": 240,
-				"Bhigh": 0.6,
-				"Bfew": 0.1
-			},
-			"files": [
-				"honeybee-defence.jani"
+				"honeybee-defence.15.jani"
 			]
 		}
 	]

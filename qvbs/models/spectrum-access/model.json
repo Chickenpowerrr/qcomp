@@ -31,25 +31,23 @@
 		]
 	},
 	"source": "https://doi.org/10.1109/TIT.2008.920248",
-	"description": "Chen, Zhao and Swami [0] (open version: [1]) study a radio without a licence that looks for transmission opportunities in `N´ channels owned by primary users. Each channel is a Markov chain that is busy or idle in every slot. In each of `T´ slots the radio chooses one channel, senses it with an imperfect detector and transmits if the channel is sensed as idle. A miss detection leads to a collision with the primary user, a false alarm wastes an opportunity. The radio only observes whether its transmission is acknowledged; without an acknowledgement it does not know whether the channel was busy or the detector raised a false alarm. The detector works at the operating point that [0] proves to be optimal when the collision probability is limited to 0.05, so the decision left is which channel to sense. The first property asks for the maximal expected number of successful slots, the second for the maximal probability of at least `Q´ successful slots (`Q´ also bounds a counter in the model), and the third for the maximal probability that the last slot is successful, for which the earlier slots only serve to collect information. `N´ = 3 with `T´ = 10 is the example of [0]. There is one PRISM file per `N´, written by generate.py, and one UMB file per instance.",
-	"references": [
-		"https://arxiv.org/abs/cs/0702158"
-	],
-	"notes": "New model written from the description and the parameter values in [0, 1]; no existing model code was used. Section, equation and figure numbers refer to the open version [1]. Transition probabilities of channels 1 to 3, T = 10, the bandwidth of 1, the collision limit of 0.05 and the stationary initial distribution are from Sect. IV-F. The false alarm probability 0.0887 is calculated from Eq. (20) for the energy detector of Fig. 6 (10 measurements, noise power 0 dB, primary signal power 5 dB) at the miss detection probability 0.05. By Theorem 2 the optimal access policy at this point is to trust the sensing outcome, so the constrained POMDP of the paper becomes the unconstrained one of Sect. IV-E. Our additions: more than three channels (transition probabilities are our assumption; each channel is idle half of the time in the long run, like those of the paper), the quota with its counter, and the property on the last slot. The channels change one after the other before the choice of the slot; the radio learns nothing in between, so this changes no value. Cross-checks: for N = 3 and T = 1 Storm returns 0.4556 = 0.5 * (1 - 0.0887), the value by hand. For N = 3 and T = 10 the paper plots a normalised throughput of about 0.54 (Fig. 6, read from the plot; Fig. 7 gives 0.27 = 0.54 / 2 for the same detector). Storm's bounds are 0.533 (belief unfolding, not complete) and 0.547 (belief discretisation, resolution 32), which agrees. The other points of the curve in Fig. 6 (another operating point changes only the probability of an acknowledgement, by Eq. (15) and (20)) agree as well, up to the accuracy of reading a plot: for the miss detection probabilities 0.01, 0.02 and 0.1 Storm's bounds are 0.351 and 0.361, 0.438 and 0.450, and 0.265 and 0.274, and the plot shows about 0.354, 0.443 and 0.262. For N = 2, T = 3, Q = 2 the lower bounds are exact: an MDP that fixes the observation-based policy before the first random event has the same optimal values. For T = 8 the unfolding is complete and gives 0.541. The default bounds at resolution 4 are much wider. AI-generated: the model and this description were written by Claude (Anthropic).",
-	"challenge": "Finite-horizon POMDP with 2^N hidden configurations; the channels are independent, so the belief is a product of N numbers, which general POMDP tools do not exploit. Large instances are hard because of the number of reachable beliefs, not because of the number of states.",
+	"description": "A radio without a licence looks for transmission opportunities in `N´ channels owned by primary users, each randomly busy or idle in every time slot. In each of `T´ slots it chooses a channel, senses it with an imperfect detector and transmits if the channel seems idle. It only observes whether the transmission is acknowledged. `Q´ is a quota of successful slots. The problem is that of Chen et al. [0], with the detector at the operating point they prove optimal.",
+	"references": [],
+	"notes": "More than three channels, their transition probabilities, the quota and the property on the last slot are our own.",
 	"original": {
 		"language": "PRISM"
 	},
 	"groups": [
 		"domain:protocol",
-		"language:prism"
+		"language:prism",
+		"suite:ai-modelled"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
 		{
 			"name": "N",
 			"kind": "file",
-			"type": "integer in [2, 8]",
+			"type": "positive integer",
 			"description": "Number of channels"
 		},
 		{
@@ -409,6 +407,7 @@
 		}
 	],
 	"file-sizes": {
+		"analytical-results.md": 1951,
 		"generate.py": 5163,
 		"spectrum-access.2-3-2.umb": 1528,
 		"spectrum-access.2.prism": 5070,
@@ -434,6 +433,41 @@
 			},
 			"files": [
 				"spectrum-access.2-3-2.umb"
+			],
+			"reference-results": [
+				{
+					"property": "throughput",
+					"value": {
+						"num": "4944645710672183633817",
+						"den": "3125000000000000000000",
+						"approx": 1.5822866274150988
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Recursion over the beliefs about the channels; see analytical-results.md"
+				},
+				{
+					"property": "quota",
+					"value": {
+						"num": "1310104210105093604427",
+						"den": "2500000000000000000000",
+						"approx": 0.5240416840420374
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Recursion over the beliefs about the channels; see analytical-results.md"
+				},
+				{
+					"property": "lastslot",
+					"value": {
+						"num": "290100718774923",
+						"den": "500000000000000",
+						"approx": 0.580201437549846
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Recursion over the beliefs about the channels; see analytical-results.md"
+				}
 			]
 		},
 		{
@@ -445,6 +479,41 @@
 			},
 			"files": [
 				"spectrum-access.3-5-3.umb"
+			],
+			"reference-results": [
+				{
+					"property": "throughput",
+					"value": {
+						"num": "2626782284735069189699180754051450081",
+						"den": "976562500000000000000000000000000000",
+						"approx": 2.6898250595687108
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Recursion over the beliefs about the channels; see analytical-results.md"
+				},
+				{
+					"property": "quota",
+					"value": {
+						"num": "43202491872526436751777355293754801611",
+						"den": "78125000000000000000000000000000000000",
+						"approx": 0.5529918959683384
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Recursion over the beliefs about the channels; see analytical-results.md"
+				},
+				{
+					"property": "lastslot",
+					"value": {
+						"num": "365501352848619737505577072881",
+						"den": "625000000000000000000000000000",
+						"approx": 0.5848021645577915
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Recursion over the beliefs about the channels; see analytical-results.md"
+				}
 			]
 		},
 		{
@@ -456,6 +525,38 @@
 			},
 			"files": [
 				"spectrum-access.3-10-6.umb"
+			],
+			"reference-results": [
+				{
+					"property": "throughput",
+					"value": 5.418466592878043,
+					"method": "analytical",
+					"precision": {
+						"relative": 1e-12
+					},
+					"date": "2026-12-23",
+					"note": "Recursion over the beliefs about the channels; see analytical-results.md"
+				},
+				{
+					"property": "quota",
+					"value": 0.49461603039576946,
+					"method": "analytical",
+					"precision": {
+						"relative": 1e-12
+					},
+					"date": "2026-12-23",
+					"note": "Recursion over the beliefs about the channels; see analytical-results.md"
+				},
+				{
+					"property": "lastslot",
+					"value": 0.584802164557792,
+					"method": "analytical",
+					"precision": {
+						"relative": 1e-12
+					},
+					"date": "2026-12-23",
+					"note": "Recursion over the beliefs about the channels; see analytical-results.md"
+				}
 			]
 		},
 		{

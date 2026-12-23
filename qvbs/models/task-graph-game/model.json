@@ -40,20 +40,21 @@
 		]
 	},
 	"source": "https://doi.org/10.1007/978-3-030-31175-9_22",
-	"description": "Kwiatkowska, Norman and Parker [0] introduced turn-based probabilistic timed games and, as a case study, scheduled the six additions and multiplications of the expression D×(C×(A+B))+((A+B)+(C×D)) on two processors; the task graph is due to Bouyer et al. [1]. Processor 1 is faster but uses more power when it is active than processor 2. The scheduler assigns tasks to free processors at the start and whenever a task ends or fails. The environment is the opponent: it decides how long each task runs, up to a longest execution time, and when faults hit a busy processor, at most `K1´ on processor 1 and at most `K2´ on processor 2. A fault makes the running task fail with probability `p´; the task must then be started again. The model uses integer time steps (digital clocks), which [0] proves sufficient for this class of games. It is a port of the PRISM-games model in the PRISM Benchmark Suite [2, 3] by the authors of [0], extended by a global clock with the deadline `DEADLINE´. The properties ask for the least expected time and energy that the scheduler can guarantee, for the probability with which it can guarantee to finish by the deadline, and for the idle processor time that the environment can enforce.",
+	"description": "A turn-based probabilistic timed game in which a scheduler assigns the six tasks of an arithmetic expression to two processors with different speeds and powers, the case study of Kwiatkowska et al. [0] with the task graph of [1]. The environment decides how long tasks run and when faults hit, at most `K1´ and `K2´ times per processor; a fault makes a task fail with probability `p´. `DEADLINE´ is a time limit for all tasks. It is taken from the PRISM Benchmark Suite [2, 3].",
 	"references": [
 		"https://doi.org/10.1145/1995376.1995396",
 		"https://github.com/prismmodelchecker/prism-benchmarks",
 		"https://doi.org/10.1109/QEST.2012.14"
 	],
-	"notes": "Port of task_graph6.prism from the PRISM Benchmark Suite [2], which is distributed under CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/) according to its README (checked on 2026-12-22); authors: M. Kwiatkowska, G. Norman and D. Parker. Changes: a global clock with a deadline and the properties deadline and idle are new; every choice has a named action that belongs to a player; the scheduler cannot pass the turn while both processors are idle, because then no task would ever finish; clocks of idle processors stand still; an unused clock was removed and names and comments were changed. Task graph, execution times and power values are those of [0, Sect. 5]. The deadlines and the combinations of parameters are our choice; [0] varies p between 0 and 1 and uses equal numbers of faults in Fig. 9. For the instance with K2 = 0, processor 2 is free of faults. Cross-check with the original model of [2]: PRISM-games computes the same time and energy for both models on the instances with K1 = 1 and K2 = 0, K1 = K2 = 1, 2 and (time only) 4. Cross-check with [0]: for K1 = K2 = 1 and p = 1 the expected time is 18, the only value printed in the text of [0] (18.0); the values for K1 = K2 = 1 and 2 with p = 0.5 and for K1 = K2 = 2 and 4 with p = 0.3 agree with the curves in Fig. 9 as far as they can be read. The instance with p = 1 is not included, because p = 1 removes the probabilities. The properties deadline and idle have no published values. The numbers of states cannot be compared with those of the suite (467638 for K1 = K2 = 10) because of the global clock. AI-generated: the model and this description were written by Claude (Anthropic).",
-	"challenge": "Alternating game with many zero-time choices: starvation of time steps by the environment is impossible only because tasks and faults are bounded. The model is acyclic before completion, so that the difficulty is its size and the quality of the strategies: the best assignment depends on when and where earlier tasks were completed.",
+	"notes": "Port of task_graph6.prism of the PRISM Benchmark Suite [2] by M. Kwiatkowska, G. Norman and D. Parker, CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/), with changes such as a deadline.",
 	"original": {
 		"language": "PRISM-games"
 	},
 	"groups": [
 		"domain:scheduling",
-		"language:prism-games"
+		"family:task-graph",
+		"language:prism-games",
+		"suite:ai-modelled"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [

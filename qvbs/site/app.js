@@ -2,7 +2,7 @@
  * Reads models/index.json and the model.json of every model listed there, and combines them as
  * scripts/build_catalogue.py does (site/catalogue.js); a model page uses the model.json already loaded.
  * Routing: index.html?<filters> shows the overview, index.html#<model id> a model
- * (the same anchors QVBS 1 used). No libraries, no build step. */
+ * (the same anchors QVBS 1.0 used). No libraries, no build step. */
 "use strict";
 
 // ------------------------------------------------------------ constants
@@ -221,14 +221,16 @@ function linkify(s) {
 	return isUrl(s) ? `<a href="${esc(s)}">${esc(s)}</a>` : esc(s);
 }
 
-/* Description markup: `X´ is a parameter name, [0] cites the source, [n] the n-th reference. */
+/* Description markup: `X´ is a parameter name, [0] cites the source, [n] the n-th reference, [0, 1] several of them. */
 function formatText(text, model) {
 	let html = esc(text).replace(/`([^´`]*)´/g, "<code>$1</code>");
 	if (model) {
-		html = html.replace(/\[(\d+)\]/g, (all, n) => {
+		const link = (n, label) => {
 			const target = n === "0" ? model.source : (model.references || [])[Number(n) - 1];
-			return target && isUrl(target) ? `<a href="${esc(target)}">[${n}]</a>` : all;
-		});
+			return target && isUrl(target) ? `<a href="${esc(target)}">${label}</a>` : label;
+		};
+		html = html.replace(/\[(\d+)\]/g, (all, n) => link(n, all))
+			.replace(/\[(\d+(?:, ?\d+)+)\]/g, (all, ns) => `[${ns.split(/, ?/).map(n => link(n, n)).join(", ")}]`);
 	}
 	return html;
 }
@@ -516,7 +518,7 @@ function prepare(cat) {
 			if (c["rate-ratio"] > 1e4) structure["stiff"] = true;
 			if (c["max-scc-size"] > 1e4) structure["large-scc"] = true;
 		}
-		const search = [m.id, m.name, m.notes, m.challenge, m.original, m.formalism, m.unclaimed && "unclaimed", m["ai-assistance"] && "ai-assisted", ...m.groups.map(groupName)].filter(Boolean).join(" ").toLowerCase();
+		const search = [m.id, m.name, m.notes, m.original, m.formalism, m.unclaimed && "unclaimed", m["ai-assistance"] && "ai-assisted", ...m.groups.map(groupName)].filter(Boolean).join(" ").toLowerCase();
 		return Object.assign({}, m, { _insts: insts, _min: min, _max: max, _inf: inf, _medals: medals, _refs: refs, _props: props, _ptypes: ptypes, _shapes: shapes, _shapeTokens: new Set(shapes.flatMap(s => shapeTokens(s))), _structure: structure, _search: search });
 	});
 	for (const m of S.models) {
@@ -1414,8 +1416,7 @@ function modelHtml(m, full) {
 	facts.push(["Submitted by", (full.submitter ? person(full.submitter) : `<span class="muted">No one yet</span>`) + aiMark(full["ai-assistance"], "submission")]);
 	if (full.source) facts.push(["First presented in", `[0] ${linkify(full.source)}`]);
 	if ((full.references || []).length) facts.push(["References", `<ol class="refs">${full.references.map((r, i) => `<li>[${i + 1}] ${linkify(r)}</li>`).join("")}</ol>`]);
-	if (full.notes) facts.push(["Notes", esc(full.notes)]);
-	if (full.challenge) facts.push(["Challenge", esc(full.challenge)]);
+	if (full.notes) facts.push(["Notes", formatText(full.notes, full)]);
 	facts.push(["License", esc(full.license)]);
 
 	const params = full.parameters.length ? `<div class="table-scroll"><table>
@@ -1434,7 +1435,7 @@ function modelHtml(m, full) {
 		<tbody>${full.files.map((f, i) => fileRow(m, f, i)).join("")}</tbody>
 	</table></div>`;
 
-	const history = (full["version-history"] || []).slice().reverse().map(h => `<li><strong>v${h.version}</strong> <span class="muted">${esc(h.date)}</span> – ${esc(h.notes)}</li>`).join("");
+	const history = (full["version-history"] || []).slice().reverse().map(h => `<li><strong>v${h.version}</strong> <span class="muted">${esc(h.date)}</span> – ${formatText(h.notes || "")}</li>`).join("");
 	const runCount = (full.runs || []).length;
 
 	return `
@@ -1642,7 +1643,7 @@ function instanceDetailHtml(m, inst, cinst, full) {
 			const frac = `${r.value.num}/${r.value.den}`;
 			extra = frac.length < 60 ? ` <span class="sub mono">= ${esc(frac)}</span>` : `<details><summary class="sub">exact value (${r.value.num.length} / ${r.value.den.length} digits)</summary><div class="exact">${esc(frac)}</div></details>`;
 		}
-		return `<div class="result-line">${parts.join(" · ")}${extra}${r.note ? ` <span class="sub">(${esc(r.note)})</span>` : ""}</div>`;
+		return `<div class="result-line">${parts.join(" · ")}${extra}${r.note ? ` <span class="sub">(${esc(r.note).replace("analytical-results.md", `<a href="${m.path}/analytical-results.md">derivation</a>`)})</span>` : ""}</div>`;
 	}).join("");
 	return `<h3>Stored files</h3>
 		<ul>${files}</ul>

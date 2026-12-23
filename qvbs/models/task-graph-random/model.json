@@ -1,0 +1,158 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "task-graph-random",
+	"name": "Task Graph with Random Execution Times",
+	"formalism": "pta",
+	"version": 1,
+	"date": "2026-12-23",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-23",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Gethin Norman"
+		},
+		{
+			"name": "David Parker"
+		},
+		{
+			"name": "Jeremy Sproston"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/s10703-012-0177-x",
+	"references": [
+		"https://doi.org/10.1145/1995376.1995396",
+		"https://www.prismmodelchecker.org/casestudies/task_graph.php"
+	],
+	"description": "An arithmetic expression, given as a graph of six tasks [1], is evaluated on processors with different speeds and powers. A scheduler decides which task starts on which idle processor. A task that normally takes k picoseconds takes k−1, k or k+1, each with probability 1/3. The model is the PRISM case study [2] of Norman et al. [0].",
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:scheduling",
+		"family:task-graph",
+		"language:prism",
+		"suite:prism-case-studies"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [],
+	"properties": [
+		{
+			"name": "complete",
+			"type": "prob-reach",
+			"description": "The maximum probability that all tasks are completed.",
+			"shape": {
+				"measure": "probability",
+				"opt": "max",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "time",
+			"type": "exp-time",
+			"description": "The minimum expected time in picoseconds to complete all tasks.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		},
+		{
+			"name": "energy",
+			"type": "exp-reward",
+			"description": "The minimum expected energy in nanojoules to complete all tasks.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"opt": "min",
+				"query": "value",
+				"source": "jani"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "task-graph-random.jani",
+			"format": "jani",
+			"requires": [
+				"jani",
+				"jani:derived-operators"
+			],
+			"properties": [
+				"complete",
+				"time",
+				"energy"
+			],
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"task-graph-random.prism",
+					"task-graph-random.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm-conv",
+				"url": "https://www.stormchecker.org",
+				"command": "storm-conv --prism task-graph-random.prism --prop task-graph-random.props --tojani task-graph-random.jani",
+				"inputs": [
+					"task-graph-random.prism",
+					"task-graph-random.props"
+				],
+				"version": "2.0.0",
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		}
+	],
+	"file-sizes": {
+		"task-graph-random.jani": 86870,
+		"task-graph-random.prism": 4531,
+		"task-graph-random.props": 307
+	},
+	"instances": [
+		{
+			"id": "task-graph-random",
+			"parameters": {},
+			"files": [
+				"task-graph-random.jani"
+			],
+			"reference-results": [
+				{
+					"property": "time",
+					"value": 12.226,
+					"method": "claimed",
+					"precision": {
+						"absolute": 0.0005
+					},
+					"date": "2026-12-23",
+					"note": "Published: section \"Random Task Execution Times\" (https://www.prismmodelchecker.org/casestudies/task_graph.php)"
+				},
+				{
+					"property": "energy",
+					"value": 1.3201,
+					"method": "claimed",
+					"precision": {
+						"absolute": 5e-05
+					},
+					"date": "2026-12-23",
+					"note": "Published: section \"Random Task Execution Times\" (https://www.prismmodelchecker.org/casestudies/task_graph.php)"
+				}
+			]
+		}
+	]
+}

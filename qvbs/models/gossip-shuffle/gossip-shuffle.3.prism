@@ -1,0 +1,59 @@
+// Nondeterministic PRISM model of the shuffle algorithm for 3 nodes.
+//
+// R. Bakhshi, Gossiping Models, PhD thesis, VU Amsterdam, 2011, Sect. 5.3 and Fig. 5.11 (which has the model for 3 nodes).
+// Written by generate.py. Compared to the figure: "mdp" instead of the old keyword "nondeterministic", and
+// parentheses around the update of the action done.
+mdp
+
+const int c = 100; // size of the cache of a node
+const int s = 50; // number of items in an exchange
+const int n = 500; // number of different items
+const int N = 3; // number of nodes
+const int k; // number of rounds, for the properties
+
+// Does node i have item d?
+global n1 : bool init true;
+global n2 : bool init false;
+global n3 : bool init false;
+
+// p<after><before>: probability of an exchange, where the digits say if the initiator and the contacted node have item d
+formula p0000 = 1;
+formula p0101 = (c-s)/c;
+formula p1001 = (s/c)*(n-c)/(n-s);
+formula p1101 = (s/c)*(c-s)/(n-s);
+formula p0110 = (s/c)*(n-c)/(n-s);
+formula p1010 = (c-s)/c;
+formula p1110 = (s/c)*(c-s)/(n-s);
+formula p0111 = (s/c)*((c-s)/c)*((n-c)/(n-s));
+formula p1011 = (s/c)*((c-s)/c)*((n-c)/(n-s));
+formula p1111 = 1-2*(s/c)*((c-s)/c)*((n-c)/(n-s));
+
+module node1
+	sent1 : bool init false;
+	[] !sent1 & !n1 ->
+		1/(2)*(!n2?p0000:0) : (n1'=false) & (n2'=false) & (sent1'=true) +
+		1/(2)*(n2?p0101:0) : (n1'=false) & (n2'=true) & (sent1'=true) +
+		1/(2)*(n2?p1001:0) : (n1'=true) & (n2'=false) & (sent1'=true) +
+		1/(2)*(n2?p1101:0) : (n1'=true) & (n2'=true) & (sent1'=true) +
+		1/(2)*(!n3?p0000:0) : (n1'=false) & (n3'=false) & (sent1'=true) +
+		1/(2)*(n3?p0101:0) : (n1'=false) & (n3'=true) & (sent1'=true) +
+		1/(2)*(n3?p1001:0) : (n1'=true) & (n3'=false) & (sent1'=true) +
+		1/(2)*(n3?p1101:0) : (n1'=true) & (n3'=true) & (sent1'=true);
+	[] !sent1 & n1 ->
+		1/(2)*(!n2?p0110:0) : (n1'=false) & (n2'=true) & (sent1'=true) +
+		1/(2)*(!n2?p1010:0) : (n1'=true) & (n2'=false) & (sent1'=true) +
+		1/(2)*(!n2?p1110:0) : (n1'=true) & (n2'=true) & (sent1'=true) +
+		1/(2)*(n2?p0111:0) : (n1'=false) & (n2'=true) & (sent1'=true) +
+		1/(2)*(n2?p1011:0) : (n1'=true) & (n2'=false) & (sent1'=true) +
+		1/(2)*(n2?p1111:0) : (n1'=true) & (n2'=true) & (sent1'=true) +
+		1/(2)*(!n3?p0110:0) : (n1'=false) & (n3'=true) & (sent1'=true) +
+		1/(2)*(!n3?p1010:0) : (n1'=true) & (n3'=false) & (sent1'=true) +
+		1/(2)*(!n3?p1110:0) : (n1'=true) & (n3'=true) & (sent1'=true) +
+		1/(2)*(n3?p0111:0) : (n1'=false) & (n3'=true) & (sent1'=true) +
+		1/(2)*(n3?p1011:0) : (n1'=true) & (n3'=false) & (sent1'=true) +
+		1/(2)*(n3?p1111:0) : (n1'=true) & (n3'=true) & (sent1'=true);
+	[done] sent1 -> (sent1'=false);
+endmodule
+
+module node2 = node1 [sent1=sent2, sent2=sent1, sent3=sent3, n1=n2, n2=n1, n3=n3] endmodule
+module node3 = node1 [sent1=sent3, sent2=sent1, sent3=sent2, n1=n3, n2=n1, n3=n2] endmodule

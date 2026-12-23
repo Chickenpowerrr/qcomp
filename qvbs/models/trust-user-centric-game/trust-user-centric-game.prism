@@ -1,134 +1,234 @@
-// Reputation and virtual currency in a user-centric network with three providers (turn-based stochastic game)
-// Source: M. Kwiatkowska, D. Parker, A. Simaitis. Strategic Analysis of Trust Models for User-Centric Networks. SR 2013,
-// EPTCS 112, 53-59, doi:10.4204/EPTCS.112.10 ("the paper"). The cooperation mechanism is due to Bogliolo et al. (2012).
-//
-// A requester obtains K services from three providers. Provider i accepts a request if a weighted sum of its own trust in
-// the requester (direct trust) and the average trust reported by the other providers is high enough. An accepted request
-// may be cancelled. After the delivery the requester pays or not, which raises or lowers the trust; the price decreases
-// with the trust (Sect. 2.1). Then the provider decides whether to share its new trust value (Sect. 3.2).
-//
-// Modelling decisions:
-// - The price uses the trust after the payment: the paper does not state this, but its costs in Fig. 2a require it (the
-//   cheapest payment at initial trust 5 costs 4, the price at trust 6).
-// - Indirect trust is the average over the other providers that have shared a value, which happens after the first
-//   service at the earliest; before any value is shared it is the initial trust. The paper is not explicit; this was
-//   inferred from its figures: counting unknown providers with the initial trust gives other costs for 11 and 13 services.
-// - Without sharing, the other providers keep using the last shared value. The first value may be withheld as well (our
-//   assumption: in the paper, Sect. 2.1, a provider shares when it encounters a requester for the first time).
-// - A request that would be refused is not made, because it changes nothing.
-// - PRICING=1 uses the trust after the payment as well, and the direct trust of the other providers (our reading; it
-//   agrees with the strategies in Fig. 3b and 3c of the paper, which has no cost values for this scheme).
-// Our additions: different cancellation probabilities, the counters requests and spent, and the reward structure "effort".
-// Written for the Quantitative Verification Benchmark Set by Claude Opus 5.6, from the descriptions in the
-// publications above; no code of other models was used.
+// Trust models for user-centric networks from
+// M. Kwiatkowska, D. Parker and A. Simaitis
+// Strategic analysis of trust models for user-centric networks. 
+// In: Proc. SR’13. EPTCS, vol. 112, pp. 53–60 (2013)
+// (have simplified the reward structures)
 
+// originally based on the trust model of
+// A. Bogliolo, P. Polidori, A. Aldini, W. Moreira, P. Mendes, M. Yildiz, C. Ballester, and J.-M. Seigneur. 
+// Virtual Currency and Reputation-Based Cooperation Incentives in User-Centric Networks. 
+// In: Proc. IWCMC-2012, Cyprus, 2012
+
+// turn-based stochastic game
 smg
 
-const int K; // number of services the requester needs (1 to 20 in the paper)
-const int BUDGET; // virtual currency that the requester wants to spend at most (our addition)
-const int TD; // trust units lost by not paying (paper, Fig. 1: 1, 2, or reset to 0, which is TD=10 here)
-const int PRICING; // 0: price by own trust (paper, Sect. 2.1); 1: plus the largest difference of trust (paper, Sect. 3.3)
-const int SHARE = 1; // 1: providers choose whether to share (paper, Sect. 3.2); 0: they always share (paper, Sect. 2), an MDP
+const int K; // number of services
+const int td; // trust model
 
-const int MAXREQ = K+2; // number of requests the requester wants to make at most (our assumption)
-const int TMAX = 10; // largest trust (paper, Sect. 2.2)
-const int NONE = 11; // stands for: no value shared yet
-const int TINIT = 5; // initial trust (paper, Sect. 2.2)
-const int THRESHOLD = 5; // service trust threshold st (paper, Sect. 2.2)
-const int WD = 8; // weight of direct trust in tenths: alpha=0.8 (paper, Sect. 2.2)
+// trust level aliases (moved here from below, because Storm needs this)
+const int level = 10;
+const int null = 0;
+const int low = 2;
+const int med = 5;
+const int high = 8;
+const int top = 10;
 
-// Probability that a provider cancels an accepted request: 0.05 for all providers in the paper (Sect. 2.2). Different
-// values for providers 2 and 3 are our assumption, so that the choice of the provider matters more
-const double c1 = 0.05;
-const double c2 = 0.1;
-const double c3 = 0.2;
+// model parameters
+const double alpha_all = 0.8; // recommendation influence parameter
+const int st_init_all = med; // initial service trust for all providers
+const int reduct_all = td; // trust decrease for all providers
+const bool hide_all = false; // allow information hiding
+const double cancel = 0.05; // probability to cancel fair request
+const bool init_know_all = true; // sharing of initial trust
+const double die_prob = 0; // probability provider dies after serving a request
+const int cmax = 10; // maximum service cost 
+const int cmin = 2; // minimum service cost
 
-player requester
-	[request1], [request2], [request3], [pay], [refuse], [over]
-endplayer
+// probability to share information
+formula rev_prob = know21&(trust11>trust21) | know31&(trust11>trust31) ? 0 : 1;
 
-player providers
-	[share], [keep]
-endplayer
+module requester1
 
-// Indirect trust of each provider times 2: twice the average of the values that the two others have shared
-formula indirect1 = s2=NONE ? (s3=NONE ? 2*TINIT : 2*s3) : (s3=NONE ? 2*s2 : s2+s3);
-formula indirect2 = s1=NONE ? (s3=NONE ? 2*TINIT : 2*s3) : (s3=NONE ? 2*s1 : s1+s3);
-formula indirect3 = s1=NONE ? (s2=NONE ? 2*TINIT : 2*s2) : (s2=NONE ? 2*s1 : s1+s2);
-// Trust level of each provider times 20: 20*(0.8*direct + 0.2*indirect)
-formula level1 = 2*WD*t1 + (10-WD)*indirect1;
-formula level2 = 2*WD*t2 + (10-WD)*indirect2;
-formula level3 = 2*WD*t3 + (10-WD)*indirect3;
-formula accept1 = level1>=20*THRESHOLD;
-formula accept2 = level2>=20*THRESHOLD;
-formula accept3 = level3>=20*THRESHOLD;
+	x1 : [0..43] init 0;  // states of the module
+	//ns1 : [0..K] init 0; // number of requested services
+	ps1 : [0..K] init 0; // number of payed services
+	nps1 : [0..K] init 0; // number of unpayed services
 
-formula served = services=K;
-formula stuck = phase=0 & !served & !accept1 & !accept2 & !accept3; // no provider will ever accept again
-formula ready = phase=0 & !served;
+	unpaid1 : bool init false;
 
-formula trust = who=1 ? t1 : (who=2 ? t2 : t3); // direct trust of the current provider
-formula paid_trust = min(trust+1,TMAX); // paying: trust +1 (paper, Sect. 2.1)
-formula unpaid_trust = max(trust-TD,0);
-// Price: Cmin + (Cmax-Cmin)/T0*(T0-trust) below T0, else Cmin, with Cmin=2, Cmax=10, T0=8 (paper, Sect. 2)
-formula base_price = paid_trust<8 ? 10-paid_trust : 2;
-// PRICING=1 adds the largest difference between the trust of this provider and of another one (paper, Sect. 3.3)
-formula other1 = who=1 ? t2 : t1; // direct trust of the two other providers
-formula other2 = who=3 ? t2 : t3;
-formula difference = max(paid_trust-other1,other1-paid_trust,paid_trust-other2,other2-paid_trust);
-formula price = base_price + (PRICING=1 ? difference : 0);
+	// choose service provider
+	[try11] x1=0 & (y1+y2+y3=0) & ps1+nps1 < K -> (x1'=11) & (unpaid1'=false);
+	[try21] x1=0 & (y1+y2+y3=0) & ps1+nps1 < K -> (x1'=21) & (unpaid1'=false);
+	[try31] x1=0 & (y1+y2+y3=0) & ps1+nps1 < K -> (x1'=31) & (unpaid1'=false);
+	// or buy the service off-market
+	[buy] x1=0 & (y1+y2+y3=0) -> (x1'=41) & (unpaid1'=false);
+	
+	// finished sending requests
+	[] x1=0 & (y1+y2+y3=0) & (ps1+nps1=K) -> (x1'=1) & (unpaid1'=false);
+	[] x1=1 -> true;
 
-module network
-	phase : [0..2] init 0; // 0: requester chooses a provider, 1: service delivered, 2: provider decides on sharing
-	who : [0..3] init 0; // current provider, 0 in phase 0
-	services : [0..K] init 0; // services obtained
-	// Direct trust of each provider in the requester, and the value last shared with the others
-	t1 : [0..TMAX] init TINIT;
-	t2 : [0..TMAX] init TINIT;
-	t3 : [0..TMAX] init TINIT;
-	s1 : [0..NONE] init NONE;
-	s2 : [0..NONE] init NONE;
-	s3 : [0..NONE] init NONE;
-	requests : [0..MAXREQ+1] init 0; // accepted requests, including cancelled ones; MAXREQ+1 means too many
-	spent : [0..BUDGET+1] init 0; // currency spent; BUDGET+1 means too much
+	// reply from first requester and then decide to pay or not
+	[accept11] x1=11 -> (x1'=12);
+	[refuse11] x1=11 -> (x1'=13);
+	[pay11] x1=12 -> (x1'=0) & (ps1'=min(K,ps1+1));
+	[nopay11] x1=12 -> (x1'=0) & (nps1'=min(K,nps1+1)) & (unpaid1'=true); 
+	[] x1=13 -> (x1'=0);
+	// reply from second requester and then decide to pay or not
+	[accept21] x1=21 -> (x1'=22);
+	[refuse21] x1=21 -> (x1'=23);
+	[pay21] x1=22 -> (x1'=0) & (ps1'=min(K,ps1+1));
+	[nopay21] x1=22 -> (x1'=0) & (nps1'=min(K,nps1+1)) & (unpaid1'=true); 
+	[] x1=23 -> (x1'=0);
+	// reply from third requester and then decide to pay or not
+	[accept31] x1=31 -> (x1'=32);
+	[refuse31] x1=31 -> (x1'=33);
+	[pay31] x1=32 -> (x1'=0) & (ps1'=min(K,ps1+1));
+	[nopay31] x1=32 -> (x1'=0) & (nps1'=min(K,nps1+1)) & (unpaid1'=true); 
+	[] x1=33 -> (x1'=0);
+	// finish paying off-market
+	[] x1=41 -> (x1'=0) & (ps1'=min(K,ps1+1));
 
-	[request1] ready & accept1 -> c1 : (requests'=min(requests+1,MAXREQ+1))
-		+ 1-c1 : (requests'=min(requests+1,MAXREQ+1))&(phase'=1)&(who'=1);
-	[request2] ready & accept2 -> c2 : (requests'=min(requests+1,MAXREQ+1))
-		+ 1-c2 : (requests'=min(requests+1,MAXREQ+1))&(phase'=1)&(who'=2);
-	[request3] ready & accept3 -> c3 : (requests'=min(requests+1,MAXREQ+1))
-		+ 1-c3 : (requests'=min(requests+1,MAXREQ+1))&(phase'=1)&(who'=3);
-
-	[pay] phase=1 -> (phase'=2)&(services'=services+1)&(spent'=min(spent+price,BUDGET+1))
-		&(t1'=who=1?paid_trust:t1)&(t2'=who=2?paid_trust:t2)&(t3'=who=3?paid_trust:t3);
-	[refuse] phase=1 -> (phase'=2)&(services'=services+1)
-		&(t1'=who=1?unpaid_trust:t1)&(t2'=who=2?unpaid_trust:t2)&(t3'=who=3?unpaid_trust:t3);
-
-	[share] phase=2 -> (phase'=0)&(who'=0)&(s1'=who=1?t1:s1)&(s2'=who=2?t2:s2)&(s3'=who=3?t3:s3);
-	// Keeping the new value secret is a different choice only if it differs from the last shared value
-	[keep] phase=2 & SHARE=1 & trust!=(who=1?s1:(who=2?s2:s3)) -> (phase'=0)&(who'=0);
-
-	[over] phase=0 & (served | stuck) -> true;
 endmodule
 
-// Price paid for the services
+label "finished" = x1=1; // requester finished
+
+// factor alpha of the cost formula
+const double alpha1 = alpha_all;
+const double alpha2 = alpha_all; 
+const double alpha3 = alpha_all;
+// trust formula
+formula trusteq1 = min(top, !know21 & !know31 ? trust11 : floor(alpha1*trust11 + (1-alpha1)*recommend));
+formula recommend = ((know21 ? trust21 : 0) + (know31 ? trust31 : 0)) / ((know21 ? 1 : 0) + (know31 ? 1 : 0));
+
+// initial knowledge parameters
+const bool init_know11 = init_know_all;
+const bool init_know21 = init_know_all;
+const bool init_know31 = init_know_all;
+
+// initial trust parameters
+const int dt_init1 = st_init_all; // dispositional trust
+const int st_init1 = st_init_all; // service trust level 
+const int trust_init1 = dt_init1; // initial trust
+const int tth_init1 = high; // trust threshold (see the cost formula)
+
+const int dt_init2 = st_init_all;
+const int st_init2 = st_init_all;
+const int trust_init2 = dt_init2; 
+const int tth_init2 = high;
+
+const int dt_init3 = st_init_all;
+const int st_init3 = st_init_all;
+const int trust_init3 = dt_init3; 
+const int tth_init3 = high;
+
+
+// trust reduction rates (0:NULL; 1:-1; 2:-2)
+const int reduct1 = reduct_all;
+const int reduct2 = reduct_all;
+const int reduct3 = reduct_all;
+
+// enable information withholding
+// info about requester 1
+const bool hide11 = hide_all;
+const bool hide21 = hide_all;
+const bool hide31 = hide_all; 
+
+module provider1
+
+	alive1 : bool init true;
+
+	y1 : [0..4] init 0; // states of the module
+	st1 : [0..level] init st_init1; // service trust level
+	dt1 : [0..level] init dt_init1; // dispositional trust
+	tth1 : [0..level] init tth_init1; // trust threshold (see the cost formula)
+
+	trust11 : [0..level] init trust_init1; // trust towards the requester
+	know11: bool init init_know11; // interaction flag
+
+	// initiate connection with requester
+	[try11] alive1 & (y1=0) -> ((trusteq1 < st1) ? 1 : 0) + ((trusteq1 < st1) ? 0 : 1) * cancel : (y1'=4) 
+                            +  (1-(((trusteq1 < st1) ? 1 : 0) + ((trusteq1 < st1) ? 0 : 1) * cancel)) : (y1'=3);
+	[try11] !alive1 & y1=0 -> (y1'=4);
+
+	// accept or refuse requester1
+	[accept11] (y1=3) & (trusteq1 >= st1) -> (y1'=1);  
+	//[refuse11] (y1=4) & (trusteq1 < st1) -> (y1'=0); 
+	[refuse11] (y1=4) -> (y1'=0); 
+
+	// settle payment with requester1
+	[pay11] (y1=1) -> (y1'=2) & (trust11' = (trust11 < top ? trust11+1 : top));
+	[nopay11] (reduct1=1) & (y1=1) -> (y1'=2) & (trust11' = (trust11 > null ? trust11-1 : null));
+	[nopay11] (reduct1=2) &(y1=1) -> (y1'=2) & (trust11' = (trust11 > null ? trust11-2 : null));
+	[nopay11] (reduct1=0) & (y1=1) -> (y1'=2) & (trust11'=null);
+
+	// decide to reveal info about requester to other providers or not
+	[reveal11] (y1=2) ->  (1-die_prob) * rev_prob : (y1'=0) & (know11'=true) 
+	                    + (1-die_prob) * (1-rev_prob) : (y1'=0) & (know11'=false)
+			            + die_prob : (y1'=0) & (alive1'=false) & (trust11'=trust_init1) & (know11'=false);
+	[notreveal11] hide11 & (y1=2) -> (y1'=0) & (know11'=false);
+
+endmodule
+
+module provider2 = provider1 [y1=y2, st1=st2, dt1=dt2, tth1=tth2, trust11=trust21, know11=know21, alive1=alive2,
+                               alpha1=alpha2, trust21=trust11, know21=know11, // renaming parameters trust formula
+                               dt_init1=dt_init2, st_init1=st_init2, 
+                               trust_init1=trust_init2, tth_init1=tth_init2, try11=try21, init_know11=init_know21,                              
+                               accept11=accept21, refuse11=refuse21, pay11=pay21, nopay11=nopay21,
+			                   reduct1=reduct2, reveal11=reveal21, notreveal11=notreveal21,
+			                   hide11=hide21]
+endmodule
+
+module provider3 = provider1 [y1=y3, st1=st3, dt1=dt3, tth1=tth3, trust11=trust31, know11=know31, alive1=alive3,
+                               alpha1=alpha3, trust31=trust11, know31=know11, // renaming parameters trust formula 
+                               dt_init1=dt_init3, st_init1=st_init3, 
+                               trust_init1=trust_init3, tth_init1=tth_init3,try11=try31, init_know11=init_know31,                                 
+                               accept11=accept31, refuse11=refuse31, pay11=pay31, nopay11=nopay31,
+                               reduct1=reduct3, reveal11=reveal31, notreveal11=notreveal31,
+                               hide11=hide31]
+endmodule
+
+
+// highest price in the market
+formula max_price = max((trust11 < tth1) ? cmin + ceil(((cmax - cmin) / tth1) * (tth1 - trust11)) : cmin, 
+			(trust21 < tth2) ? cmin + ceil(((cmax - cmin) / tth2) * (tth2 - trust21)) : cmin,
+ 			(trust31 < tth3) ? cmin + ceil(((cmax - cmin) / tth3) * (tth3 - trust31)) : cmin);
+//formula max_price = cmax;
+
+// maximum difference between trust
+// changed to action reward
+formula max_diff = max(max(trust11-trust21,trust21-trust11), max(trust11-trust31,trust31-trust11), max(trust21-trust31,trust31-trust21));
+
+//  cost of obtaining services
 rewards "cost"
-	[pay] true : price;
+	!unpaid1 & y1=2 : (trust11 < tth1) ? cmin + ceil(((cmax - cmin) / tth1) * (tth1 - trust11)) : cmin; 
+	!unpaid1 & y2=2 : (trust21 < tth2) ? cmin + ceil(((cmax - cmin) / tth2) * (tth2 - trust21)) : cmin;
+	!unpaid1 & y3=2 : (trust31 < tth3) ? cmin + ceil(((cmax - cmin) / tth3) * (tth3 - trust31)) : cmin;
+	x1=41 : max_price;
 endrewards
 
-// Services that are not paid
-rewards "unpaid"
-	[refuse] true : 1;
+// obtain an paid service
+rewards "payed"
+	!unpaid1 & y1=2 : 1;
+	!unpaid1 & y2=2 : 1;
+	!unpaid1 & y3=2 : 1;
+endrewards
+// obtain an unpaid service
+rewards "nopayed"
+	unpaid1 & y1=2 : 1;
+	unpaid1 & y2=2 : 1;
+	unpaid1 & y3=2 : 1;
+endrewards
+// total services
+rewards "accepted"
+	[accept11] true : 1;
+	[accept21] true : 1;
+	[accept31] true : 1;
 endrewards
 
-// Price plus one unit per request, for the time it takes (our addition)
-rewards "effort"
-	[pay] true : price;
-	[request1] true : 1;
-	[request2] true : 1;
-	[request3] true : 1;
-endrewards
+// players (moved to the end of the file, because Storm needs this)
+player requester1
+requester1, [pay11], [nopay11], [pay21], [nopay21], [pay31], [nopay31], [try11], [try21], [try31], [buy]
+endplayer
 
-label "served" = phase=0 & served;
-label "first_requests" = phase=0 & (stuck | requests>=K); // K requests accepted (or no provider accepts any more)
-label "good_deal" = phase=0 & served & requests<=MAXREQ & spent<=BUDGET;
+player provider1
+provider1, [accept11], [refuse11], [reveal11], [notreveal11]
+endplayer
+
+player provider2
+provider2, [accept21], [refuse21], [reveal21], [notreveal21]
+endplayer
+
+player provider3
+provider3, [accept31], [refuse31], [reveal31], [notreveal31]
+endplayer
+

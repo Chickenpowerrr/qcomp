@@ -3,13 +3,18 @@
 	"id": "wlan-mec",
 	"name": "IEEE 802.11 Wireless LAN",
 	"formalism": "mdp",
-	"version": 1,
-	"date": "2018-10-11",
+	"version": 2,
+	"date": "2026-12-23",
 	"version-history": [
 		{
 			"version": 1,
 			"date": "2018-10-11",
 			"notes": "Initial version."
+		},
+		{
+			"version": 2,
+			"date": "2026-12-23",
+			"notes": "Removed the instance with MAX_BACKOFF = 1, which had no extra MECs and was the same as `wlan.1-0´."
 		}
 	],
 	"authors": [
@@ -36,7 +41,7 @@
 		]
 	},
 	"source": "https://doi.org/10.1007/3-540-45605-8_11",
-	"description": "This is a PRISM case study [1]. We consider an MDP representing the IEEE 802.11 Wireless LAN which models two stations colliding - trying to send messages at the same time over one channel - and then entering the randomised exponential backoff procedure. The timing constraints (values of parameters not listed here) of the model correspond to the Frequency Hopping Spread Spectrum (FHSS) physical layer, rounded by a factor of 50 (i.e. 1 time unit equals 50 μs) to reduce complexity. We used the integer semantics given in [0]. `COL´ is the maximum number of collisions, `MAX_BACKOFF´ the maximum backoff counter and `TRANS_TIME_MAX/MIN´ the transition times.  See [2] for more details",
+	"description": "This is a PRISM case study [1], with artificially introduced MECs. We consider an MDP representing the IEEE 802.11 Wireless LAN which models two stations colliding - trying to send messages at the same time over one channel - and then entering the randomised exponential backoff procedure. The timing constraints (values of parameters not listed here) of the model correspond to the Frequency Hopping Spread Spectrum (FHSS) physical layer, rounded by a factor of 50 (i.e. 1 time unit equals 50 μs) to reduce complexity. We used the integer semantics given in [0]. `COL´ is the maximum number of collisions, `MAX_BACKOFF´ the maximum backoff counter and `TRANS_TIME_MAX/MIN´ the transition times.  See [2] for more details",
 	"references": [
 		"https://doi.org/10.1109/QEST.2012.14",
 		"http://www.prismmodelchecker.org/casestudies/wlan.php"
@@ -66,7 +71,7 @@
 			"name": "COL",
 			"kind": "open",
 			"description": "Maximum collision counter",
-			"type": "integer"
+			"type": "non-negative integer"
 		}
 	],
 	"properties": [
@@ -128,35 +133,6 @@
 		}
 	],
 	"files": [
-		{
-			"file": "wlan-mec.1.jani",
-			"format": "jani",
-			"requires": [
-				"jani",
-				"jani:derived-operators",
-				"jani:functions"
-			],
-			"properties": [
-				"cost_min",
-				"time_min"
-			],
-			"file-parameter-values": {
-				"MAX_BACKOFF": 1
-			},
-			"original": {
-				"language": "PRISM",
-				"files": [
-					"wlan-mec.1.prism",
-					"wlan-mec.props"
-				]
-			},
-			"conversion": {
-				"tool": "Storm-conv",
-				"version": "1.2.4 (dev)",
-				"url": "http://www.stormchecker.org",
-				"command": "storm-conv --prism wlan-mec.1.prism --tojani wlan-mec.1.jani --prop wlan-mec.props"
-			}
-		},
 		{
 			"file": "wlan-mec.2.jani",
 			"format": "jani",
@@ -274,26 +250,6 @@
 			}
 		},
 		{
-			"file": "wlan-mec.1.multi.jani",
-			"format": "jani",
-			"requires": [
-				"jani",
-				"jani:derived-operators",
-				"jani:functions",
-				"jani:multi-objective-properties"
-			],
-			"properties": [
-				"cost_min",
-				"time_min",
-				"multi_pos"
-			],
-			"file-parameter-values": {
-				"MAX_BACKOFF": 1
-			},
-			"derived-from": "wlan-mec.1.jani",
-			"note": "wlan-mec.1.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
-		},
-		{
 			"file": "wlan-mec.2.multi.jani",
 			"format": "jani",
 			"requires": [
@@ -372,28 +328,6 @@
 			},
 			"derived-from": "wlan-mec.5.jani",
 			"note": "wlan-mec.5.jani plus multi-objective properties from the FM 2026 artifact (https://doi.org/10.5281/zenodo.18604532)."
-		},
-		{
-			"file": "wlan-mec.1-0.umb",
-			"format": "umb",
-			"requires": [
-				"umb"
-			],
-			"properties": [],
-			"file-parameter-values": {
-				"MAX_BACKOFF": 1,
-				"COL": 0
-			},
-			"derived-from": "wlan-mec.1.jani",
-			"conversion": {
-				"tool": "Storm",
-				"version": "2.0.0",
-				"url": "https://www.stormchecker.org",
-				"command": "storm --jani wlan-mec.1.jani --constants COL=0 --exact --buildfull --exportbuild wlan-mec.1-0.umb --compression xz",
-				"environment": "Docker image qvbs-characteristics:2",
-				"check": "storm --explicit-umb wlan-mec.1-0.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
-			}
 		},
 		{
 			"file": "wlan-mec.2-0.umb",
@@ -485,10 +419,6 @@
 		}
 	],
 	"file-sizes": {
-		"wlan-mec.1-0.umb": 21364,
-		"wlan-mec.1.jani": 443806,
-		"wlan-mec.1.multi.jani": 181032,
-		"wlan-mec.1.prism": 8601,
 		"wlan-mec.2-0.umb": 977852,
 		"wlan-mec.2.jani": 465712,
 		"wlan-mec.2.multi.jani": 190539,
@@ -510,160 +440,6 @@
 		"wlan-mec.props": 218
 	},
 	"instances": [
-		{
-			"id": "wlan-mec.1-0",
-			"parameters": {
-				"MAX_BACKOFF": 1,
-				"COL": 0
-			},
-			"files": [
-				"wlan-mec.1.jani",
-				"wlan-mec.1.multi.jani",
-				"wlan-mec.1-0.umb"
-			],
-			"characteristics": [
-				{
-					"tool": "Storm",
-					"version": "stormpy 2.0.0",
-					"date": "2026-12-02",
-					"note": "compute_characteristics.py",
-					"states": 8625,
-					"choices": 11356,
-					"branches": 16196,
-					"initial-states": 1,
-					"mean-choices": 1.31664,
-					"mean-branching": 1.42621,
-					"max-choices": 3,
-					"nondeterministic-states": 2688,
-					"max-branching": 16,
-					"min-nonzero-probability": 0.0625,
-					"distinct-probabilities": 3,
-					"max-self-loop-probability": 0.0,
-					"max-scc-size": 1614,
-					"transient-cycle-states": 1614,
-					"bfs-depth": 69,
-					"nontrivial-mecs": 0,
-					"max-mec-size": 1,
-					"exitable-mecs": 0,
-					"states-in-exitable-mecs": 0,
-					"rewards": 3,
-					"reward-ratio": 2000.0,
-					"reward-ranges": [
-						{
-							"name": "collisions",
-							"max": 1.0,
-							"negative": false,
-							"min": 1.0,
-							"ratio": 1.0
-						},
-						{
-							"name": "cost",
-							"max": 100000.0,
-							"negative": false,
-							"min": 50.0,
-							"ratio": 2000.0
-						},
-						{
-							"name": "time",
-							"max": 50.0,
-							"negative": false,
-							"min": 50.0,
-							"ratio": 1.0
-						}
-					]
-				}
-			],
-			"reference-results": [
-				{
-					"property": "cost_min",
-					"value": 7625,
-					"method": "exact",
-					"tool": {
-						"name": "Storm",
-						"version": "1.9.0 (reachcert)",
-						"variant": [
-							"exact",
-							"certificate",
-							"ex-pi",
-							"topological"
-						],
-						"command": "storm --prism wlan-mec.1.prism --prop wlan-mec.props cost_min --constants COL=0 --certificate --exact --cert:method ex-pi --cert:topological --exportbuild certificates/wlan-mec.2-0.cost_min_topoexpi.cem --exportresult certificates/wlan-mec.2-0.cost_min_topoexpi.txt --timemem"
-					},
-					"date": "2024-10-09",
-					"certificate": {
-						"format": "reachcert",
-						"checker": {
-							"name": "Cert (reachcert)",
-							"version": "TACAS 2025 artifact",
-							"url": "https://doi.org/10.5281/zenodo.14626585",
-							"verified": true
-						},
-						"log": {
-							"url": "https://zenodo.org/records/14626586",
-							"description": "reachcert/original/logs/cert.topoexpi.wlan-mec.2-0.cost_min.run1.log in reachcert.zip; Storm's log is reachcert/original/logs/Storm.exprt-topoexpi.wlan-mec.2-0.cost_min.run1.log. The certificate and the exported model are not in the artifact."
-						}
-					},
-					"note": "import_reachcert.py: certified for the explicit model Storm built from the PRISM file wlan-mec.1.prism; Cert took 0.1 s. Moved from wlan-mec.2-0 on 2026-12-08: the certificate artifact named this file MAX_BACKOFF 2."
-				},
-				{
-					"property": "time_min",
-					"value": 1325,
-					"method": "exact",
-					"tool": {
-						"name": "Storm",
-						"version": "1.9.0 (reachcert)",
-						"variant": [
-							"exact",
-							"certificate",
-							"ex-pi",
-							"topological"
-						],
-						"command": "storm --prism wlan-mec.1.prism --prop wlan-mec.props time_min --constants COL=0 --certificate --exact --cert:method ex-pi --cert:topological --exportbuild certificates/wlan-mec.2-0.time_min_topoexpi.cem --exportresult certificates/wlan-mec.2-0.time_min_topoexpi.txt --timemem"
-					},
-					"date": "2024-10-09",
-					"certificate": {
-						"format": "reachcert",
-						"checker": {
-							"name": "Cert (reachcert)",
-							"version": "TACAS 2025 artifact",
-							"url": "https://doi.org/10.5281/zenodo.14626585",
-							"verified": true
-						},
-						"log": {
-							"url": "https://zenodo.org/records/14626586",
-							"description": "reachcert/original/logs/cert.topoexpi.wlan-mec.2-0.time_min.run1.log in reachcert.zip; Storm's log is reachcert/original/logs/Storm.exprt-topoexpi.wlan-mec.2-0.time_min.run1.log. The certificate and the exported model are not in the artifact."
-						}
-					},
-					"note": "import_reachcert.py: certified for the explicit model Storm built from the PRISM file wlan-mec.1.prism; Cert took 0.1 s. Moved from wlan-mec.2-0 on 2026-12-08: the certificate artifact named this file MAX_BACKOFF 2."
-				},
-				{
-					"property": "multi_pos",
-					"value": {
-						"points": [
-							[
-								7625.0,
-								1325.0
-							]
-						]
-					},
-					"method": "exact",
-					"precision": {
-						"absolute": 1e-06
-					},
-					"tool": {
-						"name": "Storm",
-						"version": "2.0.0",
-						"variant": [
-							"exact"
-						],
-						"command": "storm --jani wlan-mec.1.multi.jani --janiproperty multi_pos --constants COL=0 --exact --multiobjective:precision 1e-6 abs --timemem"
-					},
-					"date": "2026-12-04",
-					"run": "results/Storm.exact.multi.1-0.multi_pos.2026-12-04.json",
-					"note": "compute_references.py"
-				}
-			]
-		},
 		{
 			"id": "wlan-mec.2-0",
 			"parameters": {
@@ -1038,10 +814,6 @@
 		{
 			"file": "results/Storm.sound.5-0.time_min.2026-12-03.json",
 			"instance": "wlan-mec.5-0"
-		},
-		{
-			"file": "results/Storm.exact.multi.1-0.multi_pos.2026-12-04.json",
-			"instance": "wlan-mec.1-0"
 		},
 		{
 			"file": "results/Storm.exact.multi.2-0.multi_pos.2026-12-04.json",

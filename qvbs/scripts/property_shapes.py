@@ -2,7 +2,7 @@
 
 Usage: python qvbs/scripts/property_shapes.py [--root DIR]
 
-The 'type' of a property in model.json is one string from the QVBS 1 vocabulary (prob-reach, exp-reward-time-bounded,
+The 'type' of a property in model.json is one string from the QVBS 1.0 vocabulary (prob-reach, exp-reward-time-bounded,
 multi-objective, ...). Its shape describes the same property along separate dimensions:
 
   measure     probability | expectation | long-run | ltl | multi-objective

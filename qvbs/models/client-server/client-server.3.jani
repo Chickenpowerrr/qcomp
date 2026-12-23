@@ -222,35 +222,6 @@
                         {
                             "assignments": [
                                 {
-                                    "comment": "s <- 1",
-                                    "ref": "s",
-                                    "value": 1
-                                },
-                                {
-                                    "comment": "i <- 1",
-                                    "ref": "i",
-                                    "value": 1
-                                }
-                            ],
-                            "location": "l"
-                        }
-                    ],
-                    "guard": {
-                        "comment": "(s = 0)",
-                        "exp": {
-                            "left": "s",
-                            "op": "=",
-                            "right": 0
-                        }
-                    },
-                    "location": "l"
-                },
-                {
-                    "action": "client1_request",
-                    "destinations": [
-                        {
-                            "assignments": [
-                                {
                                     "comment": "s <- 3",
                                     "ref": "s",
                                     "value": 3
@@ -275,9 +246,21 @@
                     "location": "l"
                 },
                 {
-                    "action": "client2_cancel",
+                    "action": "client1_request",
                     "destinations": [
                         {
+                            "assignments": [
+                                {
+                                    "comment": "s <- 1",
+                                    "ref": "s",
+                                    "value": 1
+                                },
+                                {
+                                    "comment": "i <- 1",
+                                    "ref": "i",
+                                    "value": 1
+                                }
+                            ],
                             "location": "l"
                         }
                     ],
@@ -287,6 +270,31 @@
                             "left": "s",
                             "op": "=",
                             "right": 0
+                        }
+                    },
+                    "location": "l"
+                },
+                {
+                    "action": "client2_cancel",
+                    "destinations": [
+                        {
+                            "location": "l"
+                        }
+                    ],
+                    "guard": {
+                        "comment": "((s = 2) & (i != 2))",
+                        "exp": {
+                            "left": {
+                                "left": "s",
+                                "op": "=",
+                                "right": 2
+                            },
+                            "op": "∧",
+                            "right": {
+                                "left": "i",
+                                "op": "≠",
+                                "right": 2
+                            }
                         }
                     },
                     "location": "l"
@@ -336,19 +344,11 @@
                         }
                     ],
                     "guard": {
-                        "comment": "((s = 2) & (i != 2))",
+                        "comment": "(s = 0)",
                         "exp": {
-                            "left": {
-                                "left": "s",
-                                "op": "=",
-                                "right": 2
-                            },
-                            "op": "∧",
-                            "right": {
-                                "left": "i",
-                                "op": "≠",
-                                "right": 2
-                            }
+                            "left": "s",
+                            "op": "=",
+                            "right": 0
                         }
                     },
                     "location": "l"
@@ -1650,6 +1650,23 @@
                 }
             },
             "name": "pareto"
+        },
+        {
+            "expression": {
+                "fun": "values",
+                "op": "filter",
+                "states": {
+                    "op": "initial"
+                },
+                "values": {
+                    "accumulate": [
+                        "steps"
+                    ],
+                    "exp": "grants",
+                    "op": "Smax"
+                }
+            },
+            "name": "lra_grants_max"
         }
     ],
     "restrict-initial": {

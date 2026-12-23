@@ -31,32 +31,32 @@
 		]
 	},
 	"source": "https://doi.org/10.1016/j.peva.2024.102446",
-	"description": "Confirmed uplink transmissions of class-A devices in LoRaWAN, a wide-area network for low-power sensors, after the model of Chen et al. [0]. `NODES´ devices with the same frequency and spreading factor (SF12) each want to deliver one packet of `BYTES´ bytes to a gateway. A device waits a random preparation time of at most one airtime and sends without listening first. Packets that overlap can destroy each other: depending on the time between their starts, only the later one, only the earlier one or both can survive, and the survivor must be 6 dB stronger. One and two seconds after its packet, the device opens a receive window in which the gateway may acknowledge the packet, if the duty cycle of that downlink channel permits it. A device without an acknowledgement waits until its own duty cycle of 1% permits another transmission, and gives up after `K´ transmissions. Device 1 is 500 m from the gateway, the others 1000 m; [0] does not list the loss probabilities; here they follow from the path loss model of [1] with the parameters restated in [2], which is our choice. The other devices wake up at arbitrary times, at most `OFF´ receiver lock times (98.304 ms each) after device 1; this is the main nondeterministic choice. With `OFF´ = 0 all start together, as in [0], and only the order of simultaneous events is nondeterministic. `GRAN´ is the number of time units per lock time: durations are rounded to this grid. The properties ask for the minimum and maximum probability that all packets are acknowledged, the maximum probability of this for the last device, which is far from the gateway, the maximum expected number of transmissions, and the maximum expected time until all devices have finished.",
+	"description": "Confirmed transmissions of class-A devices in LoRaWAN, a network for low-power sensors, after Chen et al. [0]. `NODES´ devices each want to deliver a packet of `BYTES´ bytes to a gateway, retrying up to `K´ times. Overlapping packets can destroy each other, and a duty cycle limits how often devices and gateway may send. The other devices wake up at arbitrary times up to `OFF´ after the first, and `GRAN´ sets the time resolution.",
 	"references": [
 		"https://doi.org/10.1109/ITST.2015.7377400",
 		"https://doi.org/10.3390/s23031695"
 	],
-	"notes": "New model from the text, equations and automaton figures of [0]; the PRISM model of its authors was not seen. From [0]: the locations of a device, the airtime formula (25.25 symbols for 5 bytes, 30.25 for 10 bytes), the lock time of 3 symbols, the collision rules, the duty cycles, the preparation time and the distances. Not in [0], thus our choice: the loss and capture probabilities, computed from the RSSI formula of [0] with a threshold of -136 dBm (Table 1 of [0]), a transmit power of 14 dBm (our assumption) and the path loss model of [1] for a car in Oulu: 128.95 dB at 1 km, exponent 2.32, normal shadowing with a standard deviation of 7.8 dB (values as restated in Table 3 of [2]; [1] itself was not opened), drawn independently for each packet. [0] does not list its parameters: it cites three path loss studies and refers to an earlier paper of its authors (ICC 2022, doi:10.1109/ICC45855.2022.9838364) for the path loss model and the transmission power, and to another source for the receiver sensitivities; we have not read these two. We chose [1] because the results then come close to Fig. 8 of [0]. The parameters were thus selected with this figure, and the comparison below is a calibration, not an independent check. Also ours: acknowledgements as long and as reliable as packets; and the wake-up times (`OFF´ > 0), which are fixed before any random draw. Different from [0]: the outcome of a collision is drawn once for both packets, while the two receivers of [0] draw independently. The gateway can receive while it sends, as in [0]. Nondeterminism: the wake-up times and the order of events at the same time point; the latter is a worst or best case, matters less on a finer grid, and is the only one if OFF = 0. The range between the minimum and the maximum probability comes mainly from the wake-up times (for 2-5-1 and K = 2 the maximum grows from 0.458 with OFF = 0 to 0.835 with OFF = 8, while the minimum stays at 0.413). The preparation time is uniform on the grid points, a discretisation of the continuous choice in [0]. A device gives up directly after its last receive window, as in the text of [0]; Fig. 6 of [0] waits for the duty cycle first. Rounding: with GRAN = 1, the time unit of [0], the airtime of 5 bytes is 8 instead of 8.42 units and a second 10 instead of 10.17; with GRAN = 3 it is 25 instead of 25.25 and 31 instead of 30.5; GRAN = 12 would be exact except for the second. Comparison with Fig. 8 of [0], with which the path loss source was selected (5 bytes, OFF = 0, values read off the plots with about 0.005 accuracy; only 2-5-1-2-0 is an instance, the other cases were run separately): for K = 2 all packets are delivered with probability 0.435 and that of the far device with 0.472, against 0.417 to 0.433 and at most 0.471 here with GRAN = 3, and 0.413 to 0.458 and at most 0.496 with GRAN = 1; for K = 1 the far device has about 0.09, against 0.0892 here (GRAN = 1); for K = 4 all are delivered with 0.811, against 0.791 to 0.829 here (GRAN = 1). For 10 bytes and K = 4 the figure has about 0.800, against 0.785 to 0.816 here (GRAN = 1). So the agreement is good but not exact, and the published value for all packets at K = 2 is slightly above our interval for GRAN = 3. The state counts differ from Table 3 of [0] (26987 for K = 1), where clocks were removed by hand. K = 1 is left out, because each device then transmits exactly once and, with OFF = 0 and two devices, the minimum and maximum probabilities that all packets are acknowledged coincide. For GRAN = 3, mcsta warns that some probabilities do not sum up to 1; this is a rounding error of about 10^-16 in 26 equal probabilities. Not built within the limits: roughly 5e7 states are expected for 2-5-3-4-8 (extrapolated from the smaller instances). AI-generated: the model and this description were written by Claude (Anthropic).",
-	"challenge": "Long duty-cycle waits (hundreds of time units) next to short collision windows give large digital-clocks state spaces that grow with the time resolution, the number of transmissions and the number of devices.",
+	"notes": "Reconstructed from [0], which describes the model but does not give its code. The loss probabilities are not given in [0]. Ours use the path loss model of [1], with values restated in [2], chosen to come close to Fig. 8 of [0].",
 	"original": {
 		"language": "PRISM"
 	},
 	"groups": [
 		"domain:protocol",
-		"language:prism"
+		"language:prism",
+		"suite:ai-modelled"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
 		{
 			"name": "NODES",
 			"kind": "file",
-			"type": "2 or 3",
+			"type": "integer >= 2",
 			"description": "Number of devices"
 		},
 		{
 			"name": "BYTES",
 			"kind": "file",
-			"type": "5 or 10",
+			"type": "positive integer",
 			"description": "Payload size (bytes)"
 		},
 		{
@@ -68,7 +68,7 @@
 		{
 			"name": "K",
 			"kind": "open",
-			"type": "integer in 2..8",
+			"type": "integer >= 2",
 			"description": "Maximal number of transmissions per packet"
 		},
 		{

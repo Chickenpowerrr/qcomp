@@ -4,12 +4,12 @@
 	"name": "Mars Exploration Rovers Resource Arbiter",
 	"formalism": "mdp",
 	"version": 1,
-	"date": "2024-06-07",
+	"date": "2026-11-30",
 	"version-history": [
 		{
 			"version": 1,
-			"date": "2024-06-07",
-			"notes": "Initial version."
+			"date": "2026-11-30",
+			"notes": "Imported from the artifact of the Revised Practitioner's Guide."
 		}
 	],
 	"authors": [
@@ -33,7 +33,7 @@
 		]
 	},
 	"source": "https://doi.org/10.1007/978-3-642-19811-3_2",
-	"description": "A module of the flight software of JPL's Mars Exploration Rovers (MER), modelled probabilistically in [0]: a resource arbiter controls which of two user threads may use the rover's communication and drive resources. Communication has priority over driving: when communication is requested while the rover drives, the arbiter rescinds the drive permission. With probability `p´ = 0.2 this goes wrong and communication is granted while driving is still permitted, which can happen at most `n´ times. The property asks for the maximal probability that the arbiter violates mutual exclusion of communication and driving. Used as a benchmark in [1].",
+	"description": "A module of the flight software of JPL's Mars Exploration Rovers (MER) [0]: a resource arbiter controls which of two user threads may use the rover's communication and drive resources. Communication has priority, but with probability `p´ = 0.2 it is granted while driving is still permitted, which can happen at most `n´ times. Used as a benchmark in [1].",
 	"references": [
 		"https://doi.org/10.1007/978-3-319-96145-3_36"
 	],

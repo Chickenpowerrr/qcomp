@@ -69,9 +69,8 @@ def build(root, collection="benchmark"):
 		if "original" in m:
 			summary["original"] = m["original"]["language"]
 		summary["groups"] = groups
-		for k in ("notes", "challenge"):
-			if k in m:
-				summary[k] = m[k]
+		if "notes" in m:
+			summary["notes"] = m["notes"]
 		if m["submitter"] is None:
 			summary["unclaimed"] = True
 		if "ai-assistance" in m:

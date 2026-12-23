@@ -36,6 +36,8 @@ const double LOAD;   // offered load per server, in Erlang (our assumption)
 
 
 def generate(k):
+	if not 1 <= k <= len(CLASSES):
+		raise SystemExit("K = %d: add the parameters of more classes to CLASSES first (now %d)" % (k, len(CLASSES)))
 	cls = CLASSES[:k]
 	t = HEADER.replace("{K}", str(k))
 	share_sum = " + ".join("(%s)" % c[3] for c in cls)

@@ -1,160 +1,267 @@
-// DNS bandwidth amplification attack: attacker against defender (turn-based stochastic game)
-// Source: T. Deshpande, P. Katsaros, S. A. Smolka, S. D. Stoller. Stochastic Game-Based Analysis of the DNS Bandwidth
-// Amplification Attack Using Probabilistic Model Checking. EDCC 2014, 226-237. doi:10.1109/EDCC.2014.37 ("the paper")
+// Game-based model of DNS BAA (bandwidth amplification attack).
 //
-// Compromised machines (zombies) let open DNS resolvers send large bogus responses to a victim DNS server. In every time
-// step: (1) the attacker sets the number of zombies; (2) the defender picks a countermeasure and then its parameters, one
-// at a time; (3) one packet, bogus or legitimate, is received by the victim or dropped, by the countermeasure or because
-// the bandwidth is exhausted, with probabilities proportional to the packet rates (paper Sect. IV-C, eqs. 2-5).
+// T. S. Deshpande, Formal Analysis of DNS Attacks and Their Countermeasures Using Probabilistic Model Checking, PhD
+// thesis, Stony Brook University, 2013, Appendix C (model and comments) and Sect. 8.1 (equations).
 //
-// Modelling decisions:
-// - The choices of a step are reset when they no longer matter, which probably explains why the state
-//   space is smaller than in the paper.
-// - PRISM-games needs non-negative rewards: 1 is added to the attacker's payoff in every step. Exactly T packets are
-//   handled, so the optimal strategies are the same and the payoff of the paper is the value of the property minus T.
-// - Counter of received legitimate packets (our addition, in the spirit of the future work in paper Sect. VII).
-// Written for the Quantitative Verification Benchmark Set by Claude Opus 5.6, from the descriptions in the
-// publications above; no code of other models was used.
-
+// Changes for the Quantitative Verification Benchmark Set:
+// - The listing leaves out some parts "for brevity": the countermeasures RND, RDR and AGF, the packets when no
+//   countermeasure is used, and the numbers of zombies between 1 and 100. They are added in the way of the parts that are
+//   listed: the countermeasures follow equations 8.1 to 8.12, and the attacker uses 1, 5, 10, .., 95 or 100 zombies.
+// - The definitions are ordered such that everything is defined before it is used, and the player blocks are at the end.
 smg
 
-const int T; // time steps (maxTime; 15 in paper Sect. V)
-const int K; // legitimate packets that the defender wants to get through (our addition)
+// Maximum bandwidth available.
+const int BW = 458;
 
-const double Rl = 100; // legitimate packets per second (paper Sect. IV-A)
-const double AF = 15.31; // amplification factor in legitimate packet sizes: 4380 / 286 bytes (paper Sect. IV-A)
-const double BW = 458; // bandwidth of the victim, packets per second (paper Sect. IV-A)
-const double bogus_rate = 10*AF; // bogus packets per second of one zombie: 10 responses per second (paper Sect. IV-A)
-const int MAX_SUCC_ATTACKS = 3; // longest attack without a pause, in steps (paper Sect. V)
-const int ATTACKER_LATENCY = 2; // forced pause after an attack of that length, in steps (paper Sect. V)
+// Maximum time for which the model should run.
+const int maxTime;
 
-// Countermeasures (paper Sects. IV-A and II)
-const int NOFIX = 1; // none
-const int FTR = 2; // filtering
-const int RND = 3; // random drops
-const int AGR = 4; // aggressive retries of legitimate packets
-const int RDR = 5; // random drops and retries
-const int AGF = 6; // retries and filtering
+// Amplification factor
+const double AF = 15.31;
 
-player attacker
-	[attack0], [attack20], [attack40], [attack60], [attack80], [attack100]
-endplayer
+// Rate at which a single zombie sends bogus packets
+const double bogus_rate = 10 * AF;
 
-// The victim server belongs to the defender's coalition (paper Sect. IV-A); it makes no choices
-player defender
-	[nofix], [ftr], [rnd], [agr], [rdr], [agf], [df85], [df90], [df95], [fpf05], [fpf10], [fpf15],
-	[rdf81], [rdf90], [rdf99], [retries2], [retries4], [retries6], [packet], [next], [done]
-endplayer
+// Legitimate packet rate
+const double Rl = 100;
 
-// Which parameters does the chosen countermeasure have, and which one is chosen next?
-formula filters = cm=FTR | cm=AGF;
-formula drops = cm=RND | cm=RDR;
-formula retries = cm=AGR | cm=RDR | cm=AGF;
-formula need_df = filters & df=0;
-formula need_fpf = filters & df>0 & fpf=0;
-formula need_rdf = drops & rdf=0;
-formula need_ret = retries & ret=0 & !need_df & !need_fpf & !need_rdf;
+// Detection fraction
+const double df = 0.9;
 
-// Phases of a time step
-formula attacker_turn = time<T & z=-1;
-formula defender_turn = z>=0 & pkt=0;
-formula victim_turn = defender_turn & cm>0 & !need_df & !need_fpf & !need_rdf & !need_ret;
+// False-positive fraction
+const double fpf = 0.1;
 
-// Values of the parameters (paper Sect. V)
-formula zombies = 20*max(z,0);
-formula df_val = df=1 ? 0.85 : (df=2 ? 0.9 : 0.95);
-formula fpf_val = fpf=1 ? 0.05 : (fpf=2 ? 0.1 : 0.15);
-formula rdf_val = rdf=1 ? 0.81 : (rdf=2 ? 0.9 : 0.99);
-formula copies = ret=0 ? 1 : (ret=1 ? 4 : (ret=2 ? 16 : 64)); // 2^retries for retries = 2, 4, 6
+// Random drop fraction
+const double rdf;
 
-// Packet rates before the countermeasure, and the fractions that it drops (paper eqs. 2-5)
-formula Rb_all = bogus_rate*zombies;
-formula Rl_all = Rl*copies;
-formula b_out = filters ? df_val : (drops ? rdf_val : 0);
-formula l_out = filters ? fpf_val : (drops ? rdf_val : 0);
-formula R_in = Rb_all*(1-b_out) + Rl_all*(1-l_out); // rate that reaches the victim's network
-formula p_pass = R_in<=BW ? 1 : BW/R_in; // probability that a packet is not lost to the bandwidth limit
-formula p_b = Rb_all/(Rb_all+Rl_all); // probability that the next packet is bogus
+// Number of retries
+const int retries;
 
-module game
-	time : [0..T] init 0; // completed time steps
-	z : [-1..5] init -1; // number of zombies divided by 20; -1: not chosen yet
-	cm : [0..6] init 0; // countermeasure; 0: not chosen yet
-	df : [0..3] init 0; // detection fraction of the filter: 0.85, 0.9, 0.95; 0: not chosen (also below)
-	fpf : [0..3] init 0; // false-positive fraction of the filter: 0.05, 0.1, 0.15
-	rdf : [0..3] init 0; // random-drop fraction: 0.81, 0.9, 0.99
-	ret : [0..3] init 0; // retries: 2, 4, 6
-	pkt : [0..4] init 0; // packet of this step: 1 legitimate received, 2 bogus received, 3 legitimate dropped, 4 bogus dropped
-	succ : [0..MAX_SUCC_ATTACKS-1] init 0; // consecutive steps with an attack
-	lat : [0..ATTACKER_LATENCY] init 0; // remaining steps of the forced pause
-	served : [0..K] init 0; // legitimate packets received, counted up to K
+const int MAX_SUCC_ATTACKS = 5;
+const int ATTACKER_LATENCY = 2;
 
-	// Attacker: number of zombies; 0 is a pause
-	[attack0] attacker_turn -> (z'=0);
-	[attack20] attacker_turn & lat=0 -> (z'=1);
-	[attack40] attacker_turn & lat=0 -> (z'=2);
-	[attack60] attacker_turn & lat=0 -> (z'=3);
-	[attack80] attacker_turn & lat=0 -> (z'=4);
-	[attack100] attacker_turn & lat=0 -> (z'=5);
+// Defines the time for which the defender must wait before it can re-enable the countermeasures after having disabled them
+// once. This is typically very low and thus it is set to zero
+const int DEFENDER_LATENCY = 0;
 
-	// Defender: countermeasure
-	[nofix] defender_turn & cm=0 -> (cm'=NOFIX);
-	[ftr] defender_turn & cm=0 -> (cm'=FTR);
-	[rnd] defender_turn & cm=0 -> (cm'=RND);
-	[agr] defender_turn & cm=0 -> (cm'=AGR);
-	[rdr] defender_turn & cm=0 -> (cm'=RDR);
-	[agf] defender_turn & cm=0 -> (cm'=AGF);
+// Total rate at which bogus packets arrive
+formula Rb = bogus_rate * zombies;
 
-	// Defender: parameters of the countermeasure
-	[df85] defender_turn & need_df -> (df'=1);
-	[df90] defender_turn & need_df -> (df'=2);
-	[df95] defender_turn & need_df -> (df'=3);
-	[fpf05] defender_turn & need_fpf -> (fpf'=1);
-	[fpf10] defender_turn & need_fpf -> (fpf'=2);
-	[fpf15] defender_turn & need_fpf -> (fpf'=3);
-	[rdf81] defender_turn & need_rdf -> (rdf'=1);
-	[rdf90] defender_turn & need_rdf -> (rdf'=2);
-	[rdf99] defender_turn & need_rdf -> (rdf'=3);
-	[retries2] defender_turn & need_ret -> (ret'=1);
-	[retries4] defender_turn & need_ret -> (ret'=2);
-	[retries6] defender_turn & need_ret -> (ret'=3);
+// Rate of the legitimate packets with aggressive retries
+formula Rl_AGR = ceil(Rl * pow(2, retries));
 
-	// Victim: one packet arrives and is received or dropped; the defender's choices are forgotten
-	[packet] victim_turn ->
-		  (1-p_b)*(1-l_out)*p_pass : (pkt'=1)&(cm'=0)&(df'=0)&(fpf'=0)&(rdf'=0)&(ret'=0)
-		+ p_b*(1-b_out)*p_pass : (pkt'=2)&(cm'=0)&(df'=0)&(fpf'=0)&(rdf'=0)&(ret'=0)
-		+ (1-p_b)*(1-(1-l_out)*p_pass) : (pkt'=3)&(cm'=0)&(df'=0)&(fpf'=0)&(rdf'=0)&(ret'=0)
-		+ p_b*(1-(1-b_out)*p_pass) : (pkt'=4)&(cm'=0)&(df'=0)&(fpf'=0)&(rdf'=0)&(ret'=0);
+// CS's probabilities of receiving packets if no countermeasure is used
+formula Rb_in_NoFix = Rb;
+formula Rl_in_NoFix = Rl;
+formula bw_factor_NoFix = (BW < (Rb_in_NoFix + Rl_in_NoFix)) ? (BW / (Rb_in_NoFix + Rl_in_NoFix)) : 1;
+formula Rb_drop_NoFix = 0;
+formula p_b_receive_NoFix = (Rb_in_NoFix / (Rb + Rl)) * bw_factor_NoFix;
+formula p_l_receive_NoFix = (Rl_in_NoFix / (Rb + Rl)) * bw_factor_NoFix;
+formula p_b_drop_NoFix = (Rb_drop_NoFix / (Rb + Rl)) + (Rb_in_NoFix / (Rb + Rl)) * (1 - bw_factor_NoFix);
+formula p_l_drop_NoFix = 1 - (p_b_receive_NoFix + p_l_receive_NoFix + p_b_drop_NoFix);
 
-	// End of the time step after an attack: the attack goes on, or has reached its longest duration
-	[next] pkt>0 & z>0 & succ<MAX_SUCC_ATTACKS-1 ->
-		(time'=time+1)&(z'=-1)&(pkt'=0)&(succ'=succ+1)&(served'=min(K,served+(pkt=1?1:0)));
-	[next] pkt>0 & z>0 & succ=MAX_SUCC_ATTACKS-1 ->
-		(time'=time+1)&(z'=-1)&(pkt'=0)&(succ'=0)&(lat'=ATTACKER_LATENCY)&(served'=min(K,served+(pkt=1?1:0)));
-	// End of the time step after a pause
-	[next] pkt>0 & z=0 ->
-		(time'=time+1)&(z'=-1)&(pkt'=0)&(succ'=0)&(lat'=max(lat-1,0))&(served'=min(K,served+(pkt=1?1:0)));
+// CS's probabilities of receiving packets if FTR is used
+formula Rb_in_FTR = Rb * (1-df);
+formula Rl_in_FTR = Rl * (1-fpf);
+formula bw_factor_FTR = (BW < (Rb_in_FTR + Rl_in_FTR)) ? (BW / (Rb_in_FTR + Rl_in_FTR)) : 1;
+formula Rb_drop_FTR = Rb * df;
+formula p_b_receive_FTR = (Rb_in_FTR / (Rb + Rl)) * bw_factor_FTR;
+formula p_l_receive_FTR = (Rl_in_FTR / (Rb + Rl)) * bw_factor_FTR;
+formula p_b_drop_FTR = (Rb_drop_FTR / (Rb + Rl)) + (Rb_in_FTR / (Rb + Rl)) * (1 - bw_factor_FTR);
+formula p_l_drop_FTR = 1 - (p_b_receive_FTR + p_l_receive_FTR + p_b_drop_FTR);
 
-	[done] time=T -> true;
+// CS's probabilities of receiving packets if AGR is used
+formula Rb_in_AGR = Rb;
+formula Rl_in_AGR = Rl_AGR;
+formula bw_factor_AGR = (BW < (Rb_in_AGR + Rl_in_AGR)) ? (BW / (Rb_in_AGR + Rl_in_AGR)) : 1;
+formula Rb_drop_AGR = 0;
+formula p_b_receive_AGR = (Rb_in_AGR / (Rb + Rl_AGR)) * bw_factor_AGR;
+formula p_l_receive_AGR = (Rl_in_AGR / (Rb + Rl_AGR)) * bw_factor_AGR;
+formula p_b_drop_AGR = (Rb_drop_AGR / (Rb + Rl_AGR)) + (Rb_in_AGR / (Rb + Rl_AGR)) * (1 - bw_factor_AGR);
+formula p_l_drop_AGR = 1 - (p_b_receive_AGR + p_l_receive_AGR + p_b_drop_AGR);
+
+// CS's probabilities of receiving packets if RND is used
+formula Rb_in_RND = Rb * (1-rdf);
+formula Rl_in_RND = Rl * (1-rdf);
+formula bw_factor_RND = (BW < (Rb_in_RND + Rl_in_RND)) ? (BW / (Rb_in_RND + Rl_in_RND)) : 1;
+formula Rb_drop_RND = Rb * rdf;
+formula p_b_receive_RND = (Rb_in_RND / (Rb + Rl)) * bw_factor_RND;
+formula p_l_receive_RND = (Rl_in_RND / (Rb + Rl)) * bw_factor_RND;
+formula p_b_drop_RND = (Rb_drop_RND / (Rb + Rl)) + (Rb_in_RND / (Rb + Rl)) * (1 - bw_factor_RND);
+formula p_l_drop_RND = 1 - (p_b_receive_RND + p_l_receive_RND + p_b_drop_RND);
+
+// CS's probabilities of receiving packets if RDR is used
+formula Rb_in_RDR = Rb * (1-rdf);
+formula Rl_in_RDR = Rl_AGR * (1-rdf);
+formula bw_factor_RDR = (BW < (Rb_in_RDR + Rl_in_RDR)) ? (BW / (Rb_in_RDR + Rl_in_RDR)) : 1;
+formula Rb_drop_RDR = Rb * rdf;
+formula p_b_receive_RDR = (Rb_in_RDR / (Rb + Rl_AGR)) * bw_factor_RDR;
+formula p_l_receive_RDR = (Rl_in_RDR / (Rb + Rl_AGR)) * bw_factor_RDR;
+formula p_b_drop_RDR = (Rb_drop_RDR / (Rb + Rl_AGR)) + (Rb_in_RDR / (Rb + Rl_AGR)) * (1 - bw_factor_RDR);
+formula p_l_drop_RDR = 1 - (p_b_receive_RDR + p_l_receive_RDR + p_b_drop_RDR);
+
+// CS's probabilities of receiving packets if AGF is used
+formula Rb_in_AGF = Rb * (1-df);
+formula Rl_in_AGF = Rl_AGR * (1-fpf);
+formula bw_factor_AGF = (BW < (Rb_in_AGF + Rl_in_AGF)) ? (BW / (Rb_in_AGF + Rl_in_AGF)) : 1;
+formula Rb_drop_AGF = Rb * df;
+formula p_b_receive_AGF = (Rb_in_AGF / (Rb + Rl_AGR)) * bw_factor_AGF;
+formula p_l_receive_AGF = (Rl_in_AGF / (Rb + Rl_AGR)) * bw_factor_AGF;
+formula p_b_drop_AGF = (Rb_drop_AGF / (Rb + Rl_AGR)) + (Rb_in_AGF / (Rb + Rl_AGR)) * (1 - bw_factor_AGF);
+formula p_l_drop_AGF = 1 - (p_b_receive_AGF + p_l_receive_AGF + p_b_drop_AGF);
+
+// Keep track of the elapsed time.
+global time : [0..maxTime] init 0;
+
+// Scheduling variable (0: client server, 1: defender, 2: attacker). Initialized to two to enable the attacker.
+global sched : [0..2] init 2;
+
+global baseDistEnabled : bool init false;
+global ftrDistEnabled : bool init false;
+global agrDistEnabled : bool init false;
+global rndDistEnabled : bool init false;
+global rndAgrDistEnabled : bool init false;
+global ftrAgrDistEnabled : bool init false;
+
+// Defender nondeterministically chooses a countermeasure
+module Defender
+	disableCM : bool init false;
+	defenderLatency : [-1..DEFENDER_LATENCY] init DEFENDER_LATENCY;
+	readyToChooseDefense : bool init false;
+
+	// Turn the countermeasure on/off
+	[] sched=1 & !readyToChooseDefense & defenderLatency=DEFENDER_LATENCY -> (disableCM'=false) & (readyToChooseDefense'=true);
+	[] sched=1 & !readyToChooseDefense & !disableCM -> (disableCM'=true) & (defenderLatency'=-1);
+	[] sched=1 & disableCM & defenderLatency<DEFENDER_LATENCY & !readyToChooseDefense -> (defenderLatency'=defenderLatency+1) & (readyToChooseDefense'=true);
+
+	// Enable NoFix
+	[] sched=1 & time<maxTime & disableCM & readyToChooseDefense & defenderLatency<DEFENDER_LATENCY -> (baseDistEnabled'=true) & (ftrDistEnabled'=false) & (agrDistEnabled'=false) & (rndDistEnabled'=false) & (rndAgrDistEnabled'=false) & (ftrAgrDistEnabled'=false) & (readyToChooseDefense'=false) & (sched'=0);
+	[] sched=1 & time<maxTime & disableCM & readyToChooseDefense & defenderLatency=DEFENDER_LATENCY -> (disableCM'=false) & (baseDistEnabled'=true) & (ftrDistEnabled'=false) & (agrDistEnabled'=false) & (rndDistEnabled'=false) & (rndAgrDistEnabled'=false) & (ftrAgrDistEnabled'=false) & (readyToChooseDefense'=false) & (sched'=0);
+	// Enable FTR
+	[] sched=1 & time<maxTime & !disableCM & readyToChooseDefense -> (baseDistEnabled'=false) & (ftrDistEnabled'=true) & (agrDistEnabled'=false) & (rndDistEnabled'=false) & (rndAgrDistEnabled'=false) & (ftrAgrDistEnabled'=false) & (readyToChooseDefense'=false) & (sched'=0);
+	// Enable AGR
+	[] sched=1 & time<maxTime & !disableCM & readyToChooseDefense -> (baseDistEnabled'=false) & (ftrDistEnabled'=false) & (agrDistEnabled'=true) & (rndDistEnabled'=false) & (rndAgrDistEnabled'=false) & (ftrAgrDistEnabled'=false) & (readyToChooseDefense'=false) & (sched'=0);
+	// Enable RND
+	[] sched=1 & time<maxTime & !disableCM & readyToChooseDefense -> (baseDistEnabled'=false) & (ftrDistEnabled'=false) & (agrDistEnabled'=false) & (rndDistEnabled'=true) & (rndAgrDistEnabled'=false) & (ftrAgrDistEnabled'=false) & (readyToChooseDefense'=false) & (sched'=0);
+	// Enable RDR
+	[] sched=1 & time<maxTime & !disableCM & readyToChooseDefense -> (baseDistEnabled'=false) & (ftrDistEnabled'=false) & (agrDistEnabled'=false) & (rndDistEnabled'=false) & (rndAgrDistEnabled'=true) & (ftrAgrDistEnabled'=false) & (readyToChooseDefense'=false) & (sched'=0);
+	// Enable AGF
+	[] sched=1 & time<maxTime & !disableCM & readyToChooseDefense -> (baseDistEnabled'=false) & (ftrDistEnabled'=false) & (agrDistEnabled'=false) & (rndDistEnabled'=false) & (rndAgrDistEnabled'=false) & (ftrAgrDistEnabled'=true) & (readyToChooseDefense'=false) & (sched'=0);
+
+	[] sched=1 & time=maxTime -> (sched'=0);
 endmodule
 
-// AttackerPayoff_1 of the paper plus 1 per step: +1 for a bogus packet received, -1 for a legitimate packet received
-rewards "payoff1"
-	pkt=1 : 0;
-	pkt=2 : 2;
-	pkt>=3 : 1;
+// Client Server (CS) is the victim DNS server.
+module ClientServer
+	readyToScheduleDefenderAndAttacker : bool init false;
+	legitPacketReceived : bool init false;
+	bogusPacketReceived : bool init false;
+	legitPacketDropped : bool init false;
+	bogusPacketDropped : bool init false;
+
+	// Handle NoFix
+	[] sched=0 & baseDistEnabled & time<maxTime & !readyToScheduleDefenderAndAttacker ->
+		p_b_receive_NoFix : (legitPacketReceived'=false) & (bogusPacketReceived'=true) & (legitPacketDropped'=false) & (bogusPacketDropped'=false) & (readyToScheduleDefenderAndAttacker'=true) +
+		p_l_receive_NoFix : (legitPacketReceived'=true) & (bogusPacketReceived'=false) & (legitPacketDropped'=false) & (bogusPacketDropped'=false) & (readyToScheduleDefenderAndAttacker'=true) +
+		p_b_drop_NoFix : (legitPacketReceived'=false) & (bogusPacketReceived'=false) & (legitPacketDropped'=false) & (bogusPacketDropped'=true) & (readyToScheduleDefenderAndAttacker'=true) +
+		p_l_drop_NoFix : (legitPacketReceived'=false) & (bogusPacketReceived'=false) & (legitPacketDropped'=true) & (bogusPacketDropped'=false) & (readyToScheduleDefenderAndAttacker'=true);
+	// Handle FTR
+	[] sched=0 & ftrDistEnabled & time<maxTime & !readyToScheduleDefenderAndAttacker ->
+		p_b_receive_FTR : (legitPacketReceived'=false) & (bogusPacketReceived'=true) & (legitPacketDropped'=false) & (bogusPacketDropped'=false) & (readyToScheduleDefenderAndAttacker'=true) +
+		p_l_receive_FTR : (legitPacketReceived'=true) & (bogusPacketReceived'=false) & (legitPacketDropped'=false) & (bogusPacketDropped'=false) & (readyToScheduleDefenderAndAttacker'=true) +
+		p_b_drop_FTR : (legitPacketReceived'=false) & (bogusPacketReceived'=false) & (legitPacketDropped'=false) & (bogusPacketDropped'=true) & (readyToScheduleDefenderAndAttacker'=true) +
+		p_l_drop_FTR : (legitPacketReceived'=false) & (bogusPacketReceived'=false) & (legitPacketDropped'=true) & (bogusPacketDropped'=false) & (readyToScheduleDefenderAndAttacker'=true);
+	// Handle AGR
+	[] sched=0 & agrDistEnabled & time<maxTime & !readyToScheduleDefenderAndAttacker ->
+		p_b_receive_AGR : (legitPacketReceived'=false) & (bogusPacketReceived'=true) & (legitPacketDropped'=false) & (bogusPacketDropped'=false) & (readyToScheduleDefenderAndAttacker'=true) +
+		p_l_receive_AGR : (legitPacketReceived'=true) & (bogusPacketReceived'=false) & (legitPacketDropped'=false) & (bogusPacketDropped'=false) & (readyToScheduleDefenderAndAttacker'=true) +
+		p_b_drop_AGR : (legitPacketReceived'=false) & (bogusPacketReceived'=false) & (legitPacketDropped'=false) & (bogusPacketDropped'=true) & (readyToScheduleDefenderAndAttacker'=true) +
+		p_l_drop_AGR : (legitPacketReceived'=false) & (bogusPacketReceived'=false) & (legitPacketDropped'=true) & (bogusPacketDropped'=false) & (readyToScheduleDefenderAndAttacker'=true);
+	// Handle RND
+	[] sched=0 & rndDistEnabled & time<maxTime & !readyToScheduleDefenderAndAttacker ->
+		p_b_receive_RND : (legitPacketReceived'=false) & (bogusPacketReceived'=true) & (legitPacketDropped'=false) & (bogusPacketDropped'=false) & (readyToScheduleDefenderAndAttacker'=true) +
+		p_l_receive_RND : (legitPacketReceived'=true) & (bogusPacketReceived'=false) & (legitPacketDropped'=false) & (bogusPacketDropped'=false) & (readyToScheduleDefenderAndAttacker'=true) +
+		p_b_drop_RND : (legitPacketReceived'=false) & (bogusPacketReceived'=false) & (legitPacketDropped'=false) & (bogusPacketDropped'=true) & (readyToScheduleDefenderAndAttacker'=true) +
+		p_l_drop_RND : (legitPacketReceived'=false) & (bogusPacketReceived'=false) & (legitPacketDropped'=true) & (bogusPacketDropped'=false) & (readyToScheduleDefenderAndAttacker'=true);
+	// Handle RDR
+	[] sched=0 & rndAgrDistEnabled & time<maxTime & !readyToScheduleDefenderAndAttacker ->
+		p_b_receive_RDR : (legitPacketReceived'=false) & (bogusPacketReceived'=true) & (legitPacketDropped'=false) & (bogusPacketDropped'=false) & (readyToScheduleDefenderAndAttacker'=true) +
+		p_l_receive_RDR : (legitPacketReceived'=true) & (bogusPacketReceived'=false) & (legitPacketDropped'=false) & (bogusPacketDropped'=false) & (readyToScheduleDefenderAndAttacker'=true) +
+		p_b_drop_RDR : (legitPacketReceived'=false) & (bogusPacketReceived'=false) & (legitPacketDropped'=false) & (bogusPacketDropped'=true) & (readyToScheduleDefenderAndAttacker'=true) +
+		p_l_drop_RDR : (legitPacketReceived'=false) & (bogusPacketReceived'=false) & (legitPacketDropped'=true) & (bogusPacketDropped'=false) & (readyToScheduleDefenderAndAttacker'=true);
+	// Handle AGF
+	[] sched=0 & ftrAgrDistEnabled & time<maxTime & !readyToScheduleDefenderAndAttacker ->
+		p_b_receive_AGF : (legitPacketReceived'=false) & (bogusPacketReceived'=true) & (legitPacketDropped'=false) & (bogusPacketDropped'=false) & (readyToScheduleDefenderAndAttacker'=true) +
+		p_l_receive_AGF : (legitPacketReceived'=true) & (bogusPacketReceived'=false) & (legitPacketDropped'=false) & (bogusPacketDropped'=false) & (readyToScheduleDefenderAndAttacker'=true) +
+		p_b_drop_AGF : (legitPacketReceived'=false) & (bogusPacketReceived'=false) & (legitPacketDropped'=false) & (bogusPacketDropped'=true) & (readyToScheduleDefenderAndAttacker'=true) +
+		p_l_drop_AGF : (legitPacketReceived'=false) & (bogusPacketReceived'=false) & (legitPacketDropped'=true) & (bogusPacketDropped'=false) & (readyToScheduleDefenderAndAttacker'=true);
+
+	// Enable the attacker
+	[] sched=0 & time<maxTime & readyToScheduleDefenderAndAttacker -> 1 : (sched'=2) & (time'=time+1) & (legitPacketReceived'=false) & (bogusPacketReceived'=false) & (legitPacketDropped'=false) & (bogusPacketDropped'=false) & (readyToScheduleDefenderAndAttacker'=false);
+
+	[] sched=0 & time=maxTime -> true;
+endmodule
+
+// The attacker sends large volumes of packets to the victim DNS server.
+module Attacker
+	zombies : [0..100] init 0;
+	succAttacks : [0..MAX_SUCC_ATTACKS] init 0;
+	attackLatency : [0..ATTACKER_LATENCY] init 0;
+	attackEnabled : bool init false;
+
+	[] sched=2 & time<=maxTime & !attackEnabled & succAttacks=MAX_SUCC_ATTACKS & attackLatency<ATTACKER_LATENCY -> (attackEnabled'=false) & (attackLatency'=attackLatency+1) & (zombies'=0) & (sched'=1);
+	[] sched=2 & time<=maxTime & !attackEnabled & succAttacks=MAX_SUCC_ATTACKS & attackLatency=ATTACKER_LATENCY -> (attackEnabled'=false) & (succAttacks'=0) & (attackLatency'=0);
+	[] sched=2 & time<=maxTime & !attackEnabled & succAttacks<MAX_SUCC_ATTACKS -> (attackEnabled'=false) & (zombies'=0) & (sched'=1) & (succAttacks'=0);
+	[] sched=2 & time<=maxTime & !attackEnabled & succAttacks<MAX_SUCC_ATTACKS -> (attackEnabled'=true) & (succAttacks'=succAttacks+1);
+
+	// Nondeterministically choose number of zombies to use to launch the DNS BAA
+	[] sched=2 & time<=maxTime & attackEnabled -> (zombies'=1) & (attackEnabled'=false) & (sched'=1);
+	[] sched=2 & time<=maxTime & attackEnabled -> (zombies'=5) & (attackEnabled'=false) & (sched'=1);
+	[] sched=2 & time<=maxTime & attackEnabled -> (zombies'=10) & (attackEnabled'=false) & (sched'=1);
+	[] sched=2 & time<=maxTime & attackEnabled -> (zombies'=15) & (attackEnabled'=false) & (sched'=1);
+	[] sched=2 & time<=maxTime & attackEnabled -> (zombies'=20) & (attackEnabled'=false) & (sched'=1);
+	[] sched=2 & time<=maxTime & attackEnabled -> (zombies'=25) & (attackEnabled'=false) & (sched'=1);
+	[] sched=2 & time<=maxTime & attackEnabled -> (zombies'=30) & (attackEnabled'=false) & (sched'=1);
+	[] sched=2 & time<=maxTime & attackEnabled -> (zombies'=35) & (attackEnabled'=false) & (sched'=1);
+	[] sched=2 & time<=maxTime & attackEnabled -> (zombies'=40) & (attackEnabled'=false) & (sched'=1);
+	[] sched=2 & time<=maxTime & attackEnabled -> (zombies'=45) & (attackEnabled'=false) & (sched'=1);
+	[] sched=2 & time<=maxTime & attackEnabled -> (zombies'=50) & (attackEnabled'=false) & (sched'=1);
+	[] sched=2 & time<=maxTime & attackEnabled -> (zombies'=55) & (attackEnabled'=false) & (sched'=1);
+	[] sched=2 & time<=maxTime & attackEnabled -> (zombies'=60) & (attackEnabled'=false) & (sched'=1);
+	[] sched=2 & time<=maxTime & attackEnabled -> (zombies'=65) & (attackEnabled'=false) & (sched'=1);
+	[] sched=2 & time<=maxTime & attackEnabled -> (zombies'=70) & (attackEnabled'=false) & (sched'=1);
+	[] sched=2 & time<=maxTime & attackEnabled -> (zombies'=75) & (attackEnabled'=false) & (sched'=1);
+	[] sched=2 & time<=maxTime & attackEnabled -> (zombies'=80) & (attackEnabled'=false) & (sched'=1);
+	[] sched=2 & time<=maxTime & attackEnabled -> (zombies'=85) & (attackEnabled'=false) & (sched'=1);
+	[] sched=2 & time<=maxTime & attackEnabled -> (zombies'=90) & (attackEnabled'=false) & (sched'=1);
+	[] sched=2 & time<=maxTime & attackEnabled -> (zombies'=95) & (attackEnabled'=false) & (sched'=1);
+	[] sched=2 & time<=maxTime & attackEnabled -> (zombies'=100) & (attackEnabled'=false) & (sched'=1);
+	[] sched=2 & time=maxTime -> (sched'=1);
+endmodule
+
+// Player definitions
+player DFD
+	Defender
+endplayer
+
+player CS
+	ClientServer
+endplayer
+
+player AS
+	Attacker
+endplayer
+
+rewards "AttackerPayoff1"
+	sched=0 & legitPacketDropped & zombies>0 : 1/zombies;
+	sched=0 & legitPacketReceived & zombies>0 : -1/zombies;
+	sched=0 & legitPacketDropped & zombies=0 : 1;
+	sched=0 & legitPacketReceived & zombies=0 : -1;
 endrewards
 
-// Legitimate packets dropped per zombie, times 100; without zombies the divisor is 1, as in AttackerPayoff_2 of the paper.
-// Our per-step variant of the first direction in paper Sect. VII, which wants a percentage over the entire run
-rewards "dropped_per_zombie"
-	pkt=3 : 100/max(zombies,1);
+rewards "AttackerPayoff2"
+	sched=0 & legitPacketReceived : -1;
+	sched=0 & bogusPacketReceived : 1;
 endrewards
 
-// Number of legitimate packets dropped
-rewards "legit_dropped"
-	pkt=3 : 1;
-endrewards
-
-label "horizon" = time=T;
-label "enough_served" = served=K;
+label "end" = time=maxTime;

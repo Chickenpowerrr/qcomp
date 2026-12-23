@@ -41,7 +41,6 @@
 		"description": { "type": "string", "description": "Uses [n] to cite references[n] and `X´ to typeset parameter names." },
 		"references": { "type": "array", "items": { "type": "string" } },
 		"notes": { "type": "string" },
-		"challenge": { "type": "string" },
 		"original": {
 			"type": "object",
 			"required": ["language"],
@@ -59,7 +58,7 @@
 				"properties": {
 					"name": { "type": "string", "minLength": 1 },
 					"kind": { "enum": ["open", "file", "symbolic"], "description": "open: a constant left undefined in the file, set by the tool; file: hard-coded per file; symbolic: a parameter of a parametric model that stays a variable (e.g. of the solution function)." },
-					"type": { "type": "string", "description": "Free text, e.g. 'positive integer', 'in {30, 360}', 'Boolean'." },
+					"type": { "type": "string", "description": "The values the parameter can take, not just those of the instances. Free text, e.g. 'positive integer', 'real in (0, 1)', 'Boolean'." },
 					"description": { "type": "string" }
 				}
 			}
@@ -465,7 +464,7 @@
 						}
 					}
 				},
-				"note": { "type": "string", "description": "Free text; for migrated results the QVBS 1 note (e.g. 'Storm/exact')." },
+				"note": { "type": "string", "description": "Free text; for migrated results the QVBS 1.0 note (e.g. 'Storm/exact')." },
 				"needs-review": { "type": "string", "description": "Why the method classification is uncertain. Remove once a maintainer has checked it." }
 			}
 		}

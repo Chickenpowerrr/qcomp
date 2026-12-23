@@ -1,0 +1,146 @@
+// IEEE 802.15.4 CSMA-CA contention resolution protocol, unslotted mode
+// Matthias Fruth, Formal Methods for the Analysis of Wireless Network Protocols, PhD thesis, University of Oxford, 2011,
+// Appendix B.1. Copied from the thesis, with this choice of the variants in its comments:
+// fixed data frame lengths, no acknowledgements, no limit on backoffs (noBOlimit_noack)
+// Left out: the module for the global time, which only properties with a deadline need.
+// One time unit is a backoff period of 20 symbols, 1 ms at 20 kbit/s.
+
+mdp
+const int ACK_TIMEOUT = 6; // macAckWaitDuration
+const int ACK = 5; // 11 octets
+const int BACKOFF_PERIOD = 1; // aUnitBackoffPeriod
+const int DATA_MAX = 54; // aMaxPHYPacketSize
+const int TURNAROUND = 1; // aTurnaroundTime
+const int VULN = 1; // vulnerable period
+const int TIME_MAX = DATA_MAX+1;
+const int BE_MIN; // macMinBE
+const int BE_MAX = 5; // aMaxBE
+const int data1; // data frame lengths
+const int data2;
+
+module channel
+// 0 nothing being sent, 1 being sent correctly, 2 being sent garbled
+c1 : [0..2];
+c2 : [0..2];
+[time] true -> true;
+[send1] c1=0 & c2=0 -> (c1'=1);
+[send2] c2=0 & c1=0 -> (c2'=1);
+[send1] c1=0 & c2>0 -> (c1'=2) & (c2'=2);
+[send2] c2=0 & c1>0 -> (c1'=2) & (c2'=2);
+[finish1] c1>0 -> (c1'=0);
+[finish2] c2>0 -> (c2'=0);
+endmodule
+
+formula busy = c1>0 | c2>0;
+formula free = c1=0 & c2=0;
+
+module node1
+
+x1 : [0..TIME_MAX];
+// 1 set backoff counter, 2 backoff, 3 vulnerable, 4 failure, 5 transmit, 6 wait for acknowledgement,
+// 7 transmit acknowledgement, 8 no acknowledgement received, 9 done
+s1 : [1..9];
+be1 : [0..BE_MAX] init BE_MIN;
+backoff1 : [0..floor(func(pow,2,BE_MAX))-1];
+
+// uniformly set backoff counter
+
+// backoff exponent 0
+[] s1=1 & be1=0 -> (s1'=2) & (x1'=0) & (backoff1'=0);
+// backoff exponent 1
+[] s1=1 & be1=1 -> 1/2 : (s1'=2) & (x1'=0) & (backoff1'=0)
+
+                           + 1/2 : (s1'=2) & (x1'=0) & (backoff1'=1);
+// backoff exponent 2
+[] s1=1 & be1=2 -> 1/4 : (s1'=2) & (x1'=0) & (backoff1'=0)
+
+                           + 1/4 : (s1'=2) & (x1'=0) & (backoff1'=1)
+                           + 1/4 : (s1'=2) & (x1'=0) & (backoff1'=2)
+                           + 1/4 : (s1'=2) & (x1'=0) & (backoff1'=3);
+// backoff exponent 3
+[] s1=1 & be1=3 -> 1/8 : (s1'=2) & (x1'=0) & (backoff1'=0)
+                           + 1/8 : (s1'=2) & (x1'=0) & (backoff1'=1)
+                           + 1/8 : (s1'=2) & (x1'=0) & (backoff1'=2)
+                           + 1/8 : (s1'=2) & (x1'=0) & (backoff1'=3)
+                           + 1/8 : (s1'=2) & (x1'=0) & (backoff1'=4)
+                           + 1/8 : (s1'=2) & (x1'=0) & (backoff1'=5)
+                           + 1/8 : (s1'=2) & (x1'=0) & (backoff1'=6)
+                           + 1/8 : (s1'=2) & (x1'=0) & (backoff1'=7);
+// backoff exponent 4
+[] s1=1 & be1=4 -> 1/16 : (s1'=2) & (x1'=0) & (backoff1'=0)
+                           + 1/16 : (s1'=2) & (x1'=0) & (backoff1'=1)
+                           + 1/16 : (s1'=2) & (x1'=0) & (backoff1'=2)
+                           + 1/16 : (s1'=2) & (x1'=0) & (backoff1'=3)
+                           + 1/16 : (s1'=2) & (x1'=0) & (backoff1'=4)
+                           + 1/16 : (s1'=2) & (x1'=0) & (backoff1'=5)
+                           + 1/16 : (s1'=2) & (x1'=0) & (backoff1'=6)
+                           + 1/16 : (s1'=2) & (x1'=0) & (backoff1'=7)
+                           + 1/16 : (s1'=2) & (x1'=0) & (backoff1'=8)
+                           + 1/16 : (s1'=2) & (x1'=0) & (backoff1'=9)
+                           + 1/16 : (s1'=2) & (x1'=0) & (backoff1'=10)
+                           + 1/16 : (s1'=2) & (x1'=0) & (backoff1'=11)
+                           + 1/16 : (s1'=2) & (x1'=0) & (backoff1'=12)
+                           + 1/16 : (s1'=2) & (x1'=0) & (backoff1'=13)
+                           + 1/16 : (s1'=2) & (x1'=0) & (backoff1'=14)
+                           + 1/16 : (s1'=2) & (x1'=0) & (backoff1'=15);
+// backoff exponent 5
+[] s1=1 & be1=5 -> 1/32 : (s1'=2) & (x1'=0) & (backoff1'=0)
+
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=1)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=2)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=3)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=4)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=5)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=6)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=7)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=8)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=9)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=10)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=11)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=12)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=13)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=14)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=15)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=16)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=17)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=18)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=19)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=20)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=21)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=22)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=23)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=24)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=25)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=26)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=27)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=28)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=29)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=30)
+                           + 1/32 : (s1'=2) & (x1'=0) & (backoff1'=31);
+
+// backoff
+[time] s1=2 & x1<BACKOFF_PERIOD & backoff1>0 -> (x1'=min(x1+1,TIME_MAX));
+[] s1=2 & x1=BACKOFF_PERIOD & backoff1>0 -> (x1'=0) & (backoff1'=backoff1-1);
+[] s1=2 & backoff1=0 -> (s1'=3);
+// vulnerable: channel assessment and turnaround
+[time] s1=3 & x1<VULN & free -> (x1'=min(x1+1,TIME_MAX));
+[] s1=3 & busy -> (s1'=1) & (x1'=0) & (be1'=min(be1+1,BE_MAX));
+[send1] s1=3 & x1=VULN -> (s1'=5) & (x1'=0);
+// failure
+[] s1=4 -> true;
+// transmit
+[time] s1=5 & x1<data1 -> (x1'=min(x1+1,TIME_MAX));
+[finish1] s1=5 & x1>=data1 -> (s1'=9);
+// done
+[time] s1=9 -> true;
+endmodule
+module node2=node1[backoff1=backoff2,be1=be2,c1=c2,c2=c1,data1=data2,finish1=finish2,s1=s2,send1=send2,x1=x2] endmodule
+
+rewards "time"
+[time] true : 1;
+endrewards
+rewards "collisions"
+[send1] c1=0 & c2>0 : 1;
+[send2] c2=0 & c1>0 : 1;
+endrewards
+label "done" = s1=9 & s2=9;

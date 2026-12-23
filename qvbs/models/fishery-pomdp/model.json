@@ -31,19 +31,17 @@
 		]
 	},
 	"source": "https://doi.org/10.1086/702704",
-	"description": "Memarzadeh and Boettiger [0] (open version [1]) study how to manage a fishery when the size of the fish stock is only known from noisy surveys. Every year a survey gives an estimate of the hidden stock, then the manager sets a quota. If the quota is not smaller than the stock, the stock collapses for ever; otherwise the remaining stock grows logistically with random fluctuations. The stock and the surveys are rounded to a grid: `M´ is the number of grid steps per carrying capacity, and quotas and surveys are multiples of `H´ grid steps. `SM´ is the relative standard deviation of the survey, 0.1 or 0.15 as in [0]. The programme lasts `T´ years and starts with an unfished stock. Property maxcatch asks for the maximal expected discounted catch, the objective of [0], in units of the carrying capacity. The other two ask for the maximal probability of a total catch of at least `B´ times `H´ grid steps, without a collapse of the stock (maxtarget) or with at least half the carrying capacity left at the end (maxhealthy). There is one PRISM file per combination of `M´, `H´ and `SM´, written by generate.py, and one UMB file per instance.",
-	"references": [
-		"https://arxiv.org/abs/1812.11184"
-	],
-	"notes": "New model written from the text and equations of [1]; the R package and the supplementary code of the authors were not used. From [0]: the order survey, harvest, recruitment, logistic growth with r = 0.75, normally distributed multiplicative recruitment noise with standard deviation 0.15 (eqn 4) and survey noise of 0.1 or 0.15 (eqn 1), the collapse if the quota is not smaller than the stock, the catch min(x,h) as utility and the discount factor 0.95. Two points of [1] are ambiguous: eqn 4 is printed without the remaining stock itself, i.e. as r*s*(1-s/K), but the stated maximum sustainable yield r*K/4 at K/2 requires s+r*s*(1-s/K), which we use; Fig. 1 of [1] confirms it, because the mean stock grows there from about 0.17 K to above 0.5 K, while r*s*(1-s/K) never exceeds 0.1875 K; and the noise is multiplicative in eqns 1 and 4 but additive in the later summary, where we follow the equations. Our assumptions: the grids, stocks above 1.5 carrying capacities (1.6 for `M´ = 5) counted as that limit, outcomes with a probability below 0.0001 left out, a finite horizon, a start at the carrying capacity (the simulations in Fig. 1 of [1] start at about 0.17 K), quotas of at most the last survey, and the two probability properties with the targets `B´, chosen per instance. The sum of the quotas is observable, but the actual catch is not, so a collapse is only noticed at the next survey, which then finds nothing (in most files a very small stock can, rarely or often depending on the grid, also give the survey 0); the final stock is revealed after the last year. The truncation hardly matters: for 3 years on the coarsest grid, limits of 1.5 and 2.0 change the probabilities by about 0.000002, a limit of 1.2 by up to 0.003. Cross-checks: with almost no noise and 10 grid steps, 5 years give 1.649228, equal to the hand calculation 0.7+0.2*(0.95+0.95^2+0.95^3)+0.5*0.95^4. With 16 grid steps and no discounting, a sixth year adds 0.1875, exactly the maximum sustainable yield r*K/4 stated in [0]. The net present values of [0] (about 2.5 to 2.6 for the POMDP policy in Fig. 2) belong to another start and a much longer horizon and cannot be compared directly. On the smallest instance Storm's two bounds differ by less than 0.006 and the grid values of PRISM lie between them. From 5 years on the bounds of a short run are wide for the two probabilities (0.61 to 0.95 for maxtarget with 1801 states), but still within 4 to 6 percent for maxcatch with 1801 and 6256 states. AI-generated: the model and this description were written by Claude (Anthropic).",
-	"challenge": "The belief space has as many dimensions as there are hidden stock levels, from 9 to 61, and every survey has several outcomes, so the number of reachable beliefs explodes with the horizon, although the instances have at most about 400000 states. Harvesting also changes the hidden state, so quotas trade catch now against the risk of an irreversible collapse.",
+	"description": "A fishery is managed while the size of the fish stock is only known from noisy yearly surveys. After each survey the manager sets a catch quota; a quota not smaller than the stock makes it collapse for ever, and otherwise the stock grows with random fluctuations. `M´ and `H´ set the grid of stocks and quotas, `SM´ is the survey noise, `T´ the number of years and `B´ a target for the total catch. The model follows Memarzadeh and Boettiger [0].",
+	"references": [],
+	"notes": "Grids, initial stock and horizon are our own, so values cannot be compared with [0].",
 	"original": {
 		"language": "PRISM"
 	},
 	"groups": [
 		"domain:ecology",
 		"domain:planning",
-		"language:prism"
+		"language:prism",
+		"suite:ai-modelled"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -62,7 +60,7 @@
 		{
 			"name": "SM",
 			"kind": "file",
-			"type": "0.1 or 0.15",
+			"type": "positive real",
 			"description": "Relative standard deviation of the survey"
 		},
 		{
@@ -483,21 +481,21 @@
 	],
 	"file-sizes": {
 		"fishery-pomdp.10-1-0.1-5-11.umb": 41272,
-		"fishery-pomdp.10-1-0.1.prism": 14326,
+		"fishery-pomdp.10-1-0.1.prism": 14150,
 		"fishery-pomdp.20-2-0.15-10-20.umb": 301688,
-		"fishery-pomdp.20-2-0.15.prism": 34277,
+		"fishery-pomdp.20-2-0.15.prism": 34101,
 		"fishery-pomdp.40-2-0.15-10-40.umb": 2813700,
-		"fishery-pomdp.40-2-0.15.prism": 114434,
+		"fishery-pomdp.40-2-0.15.prism": 114258,
 		"fishery-pomdp.40-4-0.15-20-38.umb": 2214896,
-		"fishery-pomdp.40-4-0.15.prism": 97408,
+		"fishery-pomdp.40-4-0.15.prism": 97232,
 		"fishery-pomdp.5-1-0.1-2-4.umb": 4172,
 		"fishery-pomdp.5-1-0.1-3-5.umb": 6128,
-		"fishery-pomdp.5-1-0.1.prism": 7291,
+		"fishery-pomdp.5-1-0.1.prism": 7115,
 		"fishery-pomdp.5-1-0.15-3-5.umb": 6872,
 		"fishery-pomdp.5-1-0.15-5-6.umb": 11348,
-		"fishery-pomdp.5-1-0.15.prism": 7698,
+		"fishery-pomdp.5-1-0.15.prism": 7522,
 		"fishery-pomdp.props": 409,
-		"generate.py": 5589
+		"generate.py": 5413
 	},
 	"instances": [
 		{

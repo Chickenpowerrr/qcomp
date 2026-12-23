@@ -13,8 +13,7 @@ HEADER = """// Monitoring and treating an invasive species with imperfect inform
 // - The discount factor 0.95 of [0] is a stopping probability: after the decision of each year the programme ends with
 //   probability 0.05. The expected total cost is then the expected discounted cost of [0].
 // - What the manager learns during a year is the level at its start, before the yearly change. [0] Sect. 4.2 describes it
-//   like this, and the published expected cost of 108 is then matched within about one percent (see model.json). Eq. (1) of [0]
-//   uses the new level instead, which gives a clearly lower cost.
+//   like this.
 // - A year is split into steps to keep the branching small: decision, then one step per site in which the impression
 //   of its level is received and the level changes. This does not change the values: the manager has no choice in between.
 // - The programme ends in one of two observable states, so that the final result is known once it is over.

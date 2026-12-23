@@ -31,7 +31,7 @@ multi-objective queries; those fail and are left to --sound. Each property gets 
 (building the state space included). With --benchexec (the intended use, on the server) BenchExec runs it on CPU
 cores of its own, limits it (--timeout CPU seconds, --memory without swap) and measures time and memory.
 
-Each run that computed a value is stored as a reference run in the model's results/ folder, in the QVBS 1 format
+Each run that computed a value is stored as a reference run in the model's results/ folder, in the QVBS 1.0 format
 (schema/run.schema.json): <Tool>.<variant>.<parameter values>.<property>.<date>.json with Storm's log beside it (.txt), listed in
 model.json 'runs'. Its values go into the instance's reference-results with note "compute_references.py". Each
 property of an instance keeps one reference result: a new value replaces the earlier one unless that one is better
@@ -62,7 +62,7 @@ from fractions import Fraction
 
 from qvbs_common import (QVBS_ROOT, REPORTS_DIR, MEDALS, model_dir, report_path, add_collection_option, use_collection, load_json, write_json, write_report, model_ids, constant_string,
 	known_states, local_files, medal_of, values_agree, best_result, run_in_docker, docker, add_resource_options, setup_resources,
-	measured_text, memory_bytes, error_line, sound_interval, is_probability)
+	measured_text, memory_bytes, error_line, sound_interval, is_probability, STORM_WRONG)
 import update_derived
 
 # movesrwth/stormpy:2.0.0 (with the Storm command line) + BenchExec; QVBS_IMAGE names the submission helper's image
@@ -228,7 +228,8 @@ def jobs_of(model, args, failures):
 				continue
 			if types[prop] in unsupported or (getattr(args, "multi_objective", False) and types[prop] not in MULTI_TYPES):
 				continue
-			files = [f for f in local_files(model, inst, ("jani",), prop) if not UNSUPPORTED_REQUIRES & set(f["requires"])]
+			files = [f for f in local_files(model, inst, ("jani",), prop)
+				if not UNSUPPORTED_REQUIRES & set(f["requires"]) and f["file"] not in STORM_WRONG]
 			if files and wanted(model, inst, prop, args, failures):
 				jobs.append((inst, files[0]["file"], [prop]))
 	return jobs
@@ -255,7 +256,7 @@ def run_name(model, inst, jani, variant, props, date):
 
 
 def run_record(model, inst, jani, variant, date, command, parsed, measured, system, submitter, log):
-	"""The reference run in the QVBS 1 format (schema/run.schema.json)."""
+	"""The reference run in the QVBS 1.0 format (schema/run.schema.json)."""
 	time = measured["walltime"] if measured else parsed["walltime"]
 	memory = (measured or {}).get("memory") or parsed["memory"]
 	done = [(p, r) for p, r in parsed["results"].items() if "value" in r]

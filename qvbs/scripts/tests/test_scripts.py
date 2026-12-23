@@ -629,7 +629,7 @@ class InstanceHelperTest(unittest.TestCase):
 		from qvbs_common import size_means
 		self.assertEqual(size_means({"states": 4, "choices": 6, "branches": 9}), {"mean-choices": 1.5, "mean-branching": 1.5})
 		self.assertEqual(size_means({"states": 3, "branches": 7}), {"mean-branching": 2.33333})  # a Markov chain
-		self.assertEqual(size_means({"states": "∞"}), {})  # QVBS 1 entries without counts
+		self.assertEqual(size_means({"states": "∞"}), {})  # QVBS 1.0 entries without counts
 
 	def test_characteristic_groups_cover_the_schema(self):
 		from qvbs_common import CHARACTERISTIC_GROUPS, load_schema

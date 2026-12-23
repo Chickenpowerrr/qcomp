@@ -1,8 +1,3 @@
-// probability that every node has had the item within T gossip steps (after its insertion)
-"covered_by_T": P=? [ F<=T+1 "covered" ];
-// probability that the item disappears before every node has had it
-"lost_before_covered": P=? [ !"covered" U "lost" ];
-// expected number of gossip steps until every node has had the item or it is gone
-"gossips_to_end": R{"gossips"}=? [ F "done" ];
-// expected number of copies after T gossip steps
-"replicas_at_T": R{"replicas"}=? [ I=T+1 ];
+// The probability that node 2 has had item d within the first k rounds; a round has N+1 transitions
+"maxcoverage": Pmax=? [ true U<=k*(N+1) n2 ];
+"mincoverage": Pmin=? [ true U<=k*(N+1) n2 ];

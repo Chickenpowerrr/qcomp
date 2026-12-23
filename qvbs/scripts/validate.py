@@ -231,9 +231,14 @@ class Checker:
 				self.check_same_jani_model(where, mdir, src, f["file"])
 		if self.deep:
 			symbolic = [p["name"] for p in m["parameters"] if p["kind"] == "symbolic"]
+			seen = set()
 			for f in m["files"]:
 				if f["format"] == "jani" and "file" in f:
-					self.check_jani(where, mdir, f, m["formalism"], symbolic)
+					seen |= self.check_jani(where, mdir, f, m["formalism"], symbolic)
+			if seen:  # a file may lack parameters, e.g. when their number depends on the size of the model
+				for p in symbolic:
+					if p not in seen:
+						self.error(where, "symbolic parameter %s is in none of the JANI files" % p)
 			self.check_exact(where, mdir, m)
 		return files
 
@@ -279,7 +284,7 @@ class Checker:
 			unset = [p for p in params if p not in inst["parameters"] and p not in symbolic]
 			if unset:
 				self.warn(iw, "parameters not set: %s" % ", ".join(unset))
-			# Values must fit the declared type (QVBS 1 once had "1false" for a Boolean).
+			# Values must fit the declared type (QVBS 1.0 once had "1false" for a Boolean).
 			for k, v in inst["parameters"].items():
 				t = ptypes.get(k, "")
 				if t == "boolean" and not isinstance(v, bool):
@@ -350,6 +355,8 @@ class Checker:
 			self.error(where, "%s is derived from %s but its model part differs (in: %s)" % (derived, src, ", ".join(diff)))
 
 	def check_jani(self, where, mdir, f, formalism, symbolic):
+		"""Returns the undefined constants of a parametric model (an empty set for other models)."""
+		undefined = set()
 		jani = load_json(os.path.join(mdir, f["file"]))
 		names = {p["name"] for p in jani.get("properties", [])}
 		for p in f["properties"]:
@@ -359,7 +366,7 @@ class Checker:
 		if formalism in JANI_TYPE_OF:
 			undefined = {c["name"] for c in jani.get("constants", []) if "value" not in c}
 			for p in symbolic:
-				if p not in undefined:
+				if any(c["name"] == p and "value" in c for c in jani.get("constants", [])):
 					self.error(where, "%s: symbolic parameter %s is not an undefined constant" % (f["file"], p))
 			formalism = JANI_TYPE_OF[formalism]
 		if (formalism, jtype) in JANI_MORE_GENERAL:
@@ -371,6 +378,7 @@ class Checker:
 				self.error(where, "%s: features has an entry that is not a feature name: %s" % (f["file"], json.dumps(feat)))
 			elif "jani:" + feat not in f["requires"]:
 				self.error(where, "%s uses JANI feature %s but 'requires' lacks jani:%s" % (f["file"], feat, feat))
+		return undefined
 
 	def check_link(self, where, url):
 		try:

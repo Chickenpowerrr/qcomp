@@ -87,7 +87,7 @@ function buildCatalogue(groupsDoc, version, models, collection = "benchmark") {
 		const s = { id: m.id, name: m.name, formalism: m.formalism, version: m.version, date: m.date, path };
 		if (m.original) s.original = m.original.language;
 		s.groups = groups;
-		for (const k of ["notes", "challenge"]) if (m[k] !== undefined) s[k] = m[k];
+		if (m.notes !== undefined) s.notes = m.notes;
 		if (m.submitter === null) s.unclaimed = true;
 		if (m["ai-assistance"]) s["ai-assistance"] = m["ai-assistance"];
 		s.parameters = m.parameters;

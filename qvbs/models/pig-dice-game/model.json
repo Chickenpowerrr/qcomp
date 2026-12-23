@@ -31,16 +31,15 @@
 		]
 	},
 	"source": "https://cupola.gettysburg.edu/csfac/4/",
-	"description": "Pig is a jeopardy dice game whose optimal play was first computed by Neller and Presser [0]. Two players take turns. In a turn, a player rolls a die with `SIDES´ sides, and after each roll chooses to roll again or to hold. A roll of 1 ends the turn without points; any other roll is added to the turn total. Holding adds the turn total to the player's score. The first player to reach `TARGET´ points wins (100 in [0]). With `SIDES´ = 2 the model is Piglet, the coin version of [0], in doubled units: Piglet with goal g is `TARGET´ = 2g. With `HOLD´ = 0 both players choose freely; with `HOLD´ = n > 0 player 2 follows the rule of thumb of holding as soon as the turn total is at least n (20 in [0]) or enough to win. Player 2 then has no choices left, so these instances are Markov decision processes written as games. The properties ask for the optimal winning probability of the starting player, for its probability to win while the opponent has less than half of the target, and for the expected number of turns when one player wants to shorten the game and the other, if it plays freely, wants to prolong it, or the other way round.",
+	"description": "Pig is a jeopardy dice game for two players, whose optimal play was computed by Neller and Presser [0]. In a turn, a player rolls a die with `SIDES´ sides and after each roll chooses to roll again or to hold, which adds the turn total to the score; a roll of 1 ends the turn without points. The first to reach `TARGET´ points wins. With `HOLD´ = 0 both players choose freely; otherwise player 2 holds at a turn total of `HOLD´, which gives a Markov decision process.",
 	"references": [],
-	"notes": "New model written from the rules and equations in [0]; no existing model code was used. A turn must start with a roll, as in the prose of [0]; the equations of [0] also allow holding at turn total 0. The published values are still reproduced, and the expected number of turns needs this rule to be finite. The parameters are those of [0]; targets other than 100 and Piglet's goals 2 and 10, and the properties winClear, turnsShort and turnsLong, are our additions. For HOLD = 0, turnsLong mirrors turnsShort: by symmetry it equals turnsShort evaluated in the state where player 2 is to move at 0-0. It is a new question only for HOLD > 0. Cross-checks with [0] (PRISM-games, value iteration without error bounds): Piglet with goal 2 gives 0.571427 (4/7 in [0]); target 100 gives 0.530589 for two optimal players (0.5306 in [0]) and 0.587366 against an opponent who holds at 20 (58.74% in [0]). [0] counts 505000 equations for target 100 because it uses the symmetry of the players; this model keeps the players apart and has about twice as many states. AI-generated: the model and this description were written by Claude (Anthropic).",
-	"challenge": "Cyclic game: rolls of 1 lead back to earlier states, so the values cannot be computed in one backward pass, although the sum of the scores never decreases (many small strongly connected components).",
 	"original": {
 		"language": "PRISM-games"
 	},
 	"groups": [
 		"domain:synthetic",
-		"language:prism-games"
+		"language:prism-games",
+		"suite:ai-modelled"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
@@ -53,7 +52,7 @@
 		{
 			"name": "SIDES",
 			"kind": "file",
-			"type": "2 or 6",
+			"type": "integer in [2, 6]",
 			"description": "Sides of the die: 6 for Pig, 2 for Piglet in doubled units"
 		},
 		{
@@ -386,6 +385,7 @@
 		}
 	],
 	"file-sizes": {
+		"analytical-results.md": 2020,
 		"pig-dice-game.100-6-0.umb": 4559672,
 		"pig-dice-game.100-6-20.umb": 1561076,
 		"pig-dice-game.20-2-0.umb": 8300,
@@ -405,6 +405,52 @@
 			},
 			"files": [
 				"pig-dice-game.4-2-0.umb"
+			],
+			"reference-results": [
+				{
+					"property": "winFirst",
+					"value": {
+						"num": "4",
+						"den": "7",
+						"approx": 0.5714285714285714
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Solved by hand: with target 4 there are only 8 positions at the start of a turn; see analytical-results.md"
+				},
+				{
+					"property": "winClear",
+					"value": {
+						"num": "2",
+						"den": "5",
+						"approx": 0.4
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Solved by hand: with target 4 there are only 8 positions at the start of a turn; see analytical-results.md"
+				},
+				{
+					"property": "turnsShort",
+					"value": {
+						"num": "112",
+						"den": "25",
+						"approx": 4.48
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Solved by hand: with target 4 there are only 8 positions at the start of a turn; see analytical-results.md"
+				},
+				{
+					"property": "turnsLong",
+					"value": {
+						"num": "116",
+						"den": "25",
+						"approx": 4.64
+					},
+					"method": "analytical",
+					"date": "2026-12-23",
+					"note": "Solved by hand: with target 4 there are only 8 positions at the start of a turn; see analytical-results.md"
+				}
 			]
 		},
 		{
@@ -438,6 +484,18 @@
 			},
 			"files": [
 				"pig-dice-game.50-6-0.umb"
+			],
+			"reference-results": [
+				{
+					"property": "winFirst",
+					"value": 0.54615051,
+					"method": "claimed",
+					"precision": {
+						"absolute": 5e-09
+					},
+					"date": "2026-12-23",
+					"note": "Published: Table 1, target 50 (https://arxiv.org/abs/1808.06707)"
+				}
 			]
 		},
 		{
@@ -449,6 +507,18 @@
 			},
 			"files": [
 				"pig-dice-game.100-6-20.umb"
+			],
+			"reference-results": [
+				{
+					"property": "winFirst",
+					"value": 0.5874,
+					"method": "claimed",
+					"precision": {
+						"absolute": 5e-05
+					},
+					"date": "2026-12-23",
+					"note": "Published: Neller and Presser 2004, p. 35, section before \"Conclusions\" (http://cs.gettysburg.edu/~tneller/papers/pig.zip)"
+				}
 			]
 		},
 		{
@@ -460,6 +530,18 @@
 			},
 			"files": [
 				"pig-dice-game.100-6-0.umb"
+			],
+			"reference-results": [
+				{
+					"property": "winFirst",
+					"value": 0.5306,
+					"method": "claimed",
+					"precision": {
+						"absolute": 5e-05
+					},
+					"date": "2026-12-23",
+					"note": "Published: Neller and Presser 2004 (UMAP Journal 25(1)), p. 35, section before \"Conclusions\" (http://cs.gettysburg.edu/~tneller/papers/pig.zip)"
+				}
 			]
 		}
 	]

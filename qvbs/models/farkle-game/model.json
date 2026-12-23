@@ -31,23 +31,23 @@
 		]
 	},
 	"source": "https://doi.org/10.1007/978-3-319-71649-7_6",
-	"description": "Farkle (also Dix Mille or Ten Thousand) is a jeopardy dice game; Busche and Neller [0] computed optimal play for two players. In a turn, a player rolls all `DICE´ dice and must set aside at least one scoring combination: a one (100 points), a five (50 points), or three equal dice (1000 points for ones, otherwise 100 times the face value). Then the player either banks the points of this turn or rolls the remaining dice to win more. A roll without any combination ends the turn and its points are lost. If all dice have been set aside, all of them may be rolled again. The first player to reach `GOAL´ points wins. Player 2 starts with `KOMI´ points to compensate for moving second. Both numbers are given in units of 50 points, so that the game in [0], to 10000 points with 6 dice, has `GOAL´ = 200, and the fairest compensation found there, 200 points, is `KOMI´ = 4. The properties ask for the probability that the starting player wins under optimal play, for the largest probability with which player 2 can win while player 1 has not banked anything, and for the expected number of turns when one player wants to shorten the game and the other wants to prolong it, or the other way round.",
+	"description": "Farkle is a jeopardy dice game for two players. In a turn, a player rolls `DICE´ dice, sets aside scoring dice and then either banks the points of the turn or rolls the remaining dice to win more; a roll without a score loses the points of the turn. The first player to reach `GOAL´ points wins, and player 2 starts with `KOMI´ points to compensate for moving second, both in units of 50 points. The rules follow Busche and Neller [0], who computed optimal play.",
 	"references": [],
-	"notes": "New model written from the rules, Table 1 and the equations in [0]; no existing model code was used. generate.py lists the outcomes of a roll: rolls that allow the same set of scorings are merged, and a roll with only one possible scoring is scored in the same step. All scorings are kept, also dominated ones, because they matter for the length of the game. The goals, the compensation points for these goals and the smaller numbers of dice are our assumption; the game of [0] with GOAL = 200 needs far more states than an explicit model file can hold (the number grows roughly with the cube of GOAL, so more than 10^8 are expected). The properties shutout, turnsShort and turnsLong are our additions. Cross-check with [0]: the win probability published there, 0.536953 for GOAL = 200, is out of reach. Instead the lists of rolls and scorings were tested on one turn of a single player: a temporary copy of the model with GOAL = 200, in which the game ends after the first turn and the banked points are the reward, gives a maximal expected 446.571 points per turn, as in [0, Sect. 4] (446.57144). The win probabilities have not been compared with published numbers, because [0] gives them only for GOAL = 200. The two-player part was checked on the case DICE = 2, GOAL = 2, KOMI = 0, which can be solved by hand from the equations of [0] and in which banking, rolling on and choosing a scoring all occur: win = 27/43, shutout = 44/179, turnsShort = 2.69346 and turnsLong = 2.85771. PRISM-games computes the same values on the file written by generate.py 2. This case is too small to be an instance. AI-generated: the model and this description were written by Claude (Anthropic).",
-	"challenge": "Two kinds of decisions (what to set aside, whether to continue) and up to 139 classes of rolls with a choice, so that states have many successors. The game is cyclic: turns without points lead back to earlier states, hence values cannot be computed in one backward pass.",
+	"notes": "The goals, compensation points and smaller numbers of dice are our own; the game of [0] is far too large.",
 	"original": {
 		"language": "PRISM-games"
 	},
 	"groups": [
 		"domain:synthetic",
-		"language:prism-games"
+		"language:prism-games",
+		"suite:ai-modelled"
 	],
 	"license": "CC-BY-4.0",
 	"parameters": [
 		{
 			"name": "DICE",
 			"kind": "file",
-			"type": "integer from 1 to 6",
+			"type": "positive integer",
 			"description": "Number of dice (6 in the paper)"
 		},
 		{
