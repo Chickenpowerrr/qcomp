@@ -37,7 +37,6 @@
 	"references": [
 		"https://github.com/sjunges/premise-mdp-benchmarks"
 	],
-	"notes": "Challenging",
 	"original": {
 		"language": "DRN"
 	},
@@ -66,20 +65,20 @@
 		{
 			"name": "N2",
 			"kind": "file",
-			"description": "Number of the observed run (inferred from the file names)",
+			"description": "Number of the observed run",
 			"type": "non-negative integer"
 		},
 		{
 			"name": "N3",
 			"kind": "file",
-			"description": "Length of the observed run (inferred from the file names)",
+			"description": "Length of the observed run",
 			"type": "positive integer"
 		}
 	],
 	"properties": [
 		{
 			"name": "MaxGoal",
-			"description": "The maximal probability to finally reach a goal state.",
+			"description": "The maximal probability, given the observations, that the robot runs out of energy soon after the observed run.",
 			"type": "prob-reach",
 			"shape": {
 				"measure": "probability",
@@ -284,6 +283,66 @@
 	},
 	"instances": [
 		{
+			"id": "refuelA.25-100-3-900",
+			"parameters": {
+				"N0": 25,
+				"N1": 100,
+				"N2": 3,
+				"N3": 900
+			},
+			"files": [
+				"refuelA.25-100-3-900.umb"
+			],
+			"reference-results": [
+				{
+					"property": "MaxGoal",
+					"value": {
+						"num": "908181818181819",
+						"den": "2000000000000000",
+						"approx": 0.4540909090909095
+					},
+					"method": "exact",
+					"tool": {
+						"name": "Storm",
+						"version": "1.9.0",
+						"variant": [
+							"exact"
+						]
+					},
+					"date": "2025-03-07",
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.lp-mecq-topo-soplex-exact, Storm.pi-mecq-topo-exactlu, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.rs-topo-mecq-exact, Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact."
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-02",
+					"note": "compute_characteristics.py",
+					"states": 3357,
+					"choices": 12791,
+					"branches": 17734,
+					"initial-states": 1,
+					"mean-choices": 3.81025,
+					"mean-branching": 1.38644,
+					"max-choices": 4,
+					"nondeterministic-states": 3322,
+					"max-branching": 3,
+					"min-nonzero-probability": 0.0015,
+					"distinct-probabilities": 51,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 3351,
+					"transient-cycle-states": 3351,
+					"bfs-depth": 901,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 3351,
+					"exitable-mecs": 1,
+					"states-in-exitable-mecs": 3351,
+					"rewards": 0
+				}
+			]
+		},
+		{
 			"id": "refuelA.25-100-11-800",
 			"parameters": {
 				"N0": 25,
@@ -339,66 +398,6 @@
 					"max-mec-size": 2991,
 					"exitable-mecs": 1,
 					"states-in-exitable-mecs": 2991,
-					"rewards": 0
-				}
-			]
-		},
-		{
-			"id": "refuelA.30-70-16-600",
-			"parameters": {
-				"N0": 30,
-				"N1": 70,
-				"N2": 16,
-				"N3": 600
-			},
-			"files": [
-				"refuelA.30-70-16-600.umb"
-			],
-			"reference-results": [
-				{
-					"property": "MaxGoal",
-					"value": {
-						"num": "90819",
-						"den": "200000",
-						"approx": 0.454095
-					},
-					"method": "exact",
-					"tool": {
-						"name": "Storm",
-						"version": "1.9.0",
-						"variant": [
-							"exact"
-						]
-					},
-					"date": "2025-03-07",
-					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-soplex-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.rs-topo-mecq-exact, Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact."
-				}
-			],
-			"characteristics": [
-				{
-					"tool": "Storm",
-					"version": "stormpy 2.0.0",
-					"date": "2026-12-02",
-					"note": "compute_characteristics.py",
-					"states": 2268,
-					"choices": 8694,
-					"branches": 12047,
-					"initial-states": 1,
-					"mean-choices": 3.83333,
-					"mean-branching": 1.38567,
-					"max-choices": 4,
-					"nondeterministic-states": 2231,
-					"max-branching": 3,
-					"min-nonzero-probability": 0.0015,
-					"distinct-probabilities": 55,
-					"max-self-loop-probability": 0.0,
-					"max-scc-size": 2262,
-					"transient-cycle-states": 2262,
-					"bfs-depth": 601,
-					"nontrivial-mecs": 1,
-					"max-mec-size": 2262,
-					"exitable-mecs": 1,
-					"states-in-exitable-mecs": 2262,
 					"rewards": 0
 				}
 			]
@@ -464,23 +463,23 @@
 			]
 		},
 		{
-			"id": "refuelA.25-100-3-900",
+			"id": "refuelA.30-70-16-600",
 			"parameters": {
-				"N0": 25,
-				"N1": 100,
-				"N2": 3,
-				"N3": 900
+				"N0": 30,
+				"N1": 70,
+				"N2": 16,
+				"N3": 600
 			},
 			"files": [
-				"refuelA.25-100-3-900.umb"
+				"refuelA.30-70-16-600.umb"
 			],
 			"reference-results": [
 				{
 					"property": "MaxGoal",
 					"value": {
-						"num": "908181818181819",
-						"den": "2000000000000000",
-						"approx": 0.4540909090909095
+						"num": "90819",
+						"den": "200000",
+						"approx": 0.454095
 					},
 					"method": "exact",
 					"tool": {
@@ -491,7 +490,7 @@
 						]
 					},
 					"date": "2025-03-07",
-					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.lp-mecq-topo-soplex-exact, Storm.pi-mecq-topo-exactlu, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.rs-topo-mecq-exact, Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact."
+					"note": "From the Revised Practitioner's Guide artifact (https://doi.org/10.5281/zenodo.14500423); obtained with the exact configurations Storm.lp-mecq-topo-soplex-exact, Storm.pi-mecq-topo-exactlu, Storm.vi2pi-mecq-topo-exactlu, Storm.lp-mecq-topo-z3-exact, Storm.pi-exactlu, Storm.vi2pi-exactlu, Storm.rs-mecq-topo-exact, Storm.vi2lp-soplex-exact, Storm.vi2lp-mecq-topo-soplex-exact, Storm.vi2lp-soplex-exactnobnds, Storm.rs-topo-mecq-exact, Storm.vi2pi-topo-exactlu, Storm.vi2lp-topo-mecq-soplex-exact."
 				}
 			],
 			"characteristics": [
@@ -500,25 +499,25 @@
 					"version": "stormpy 2.0.0",
 					"date": "2026-12-02",
 					"note": "compute_characteristics.py",
-					"states": 3357,
-					"choices": 12791,
-					"branches": 17734,
+					"states": 2268,
+					"choices": 8694,
+					"branches": 12047,
 					"initial-states": 1,
-					"mean-choices": 3.81025,
-					"mean-branching": 1.38644,
+					"mean-choices": 3.83333,
+					"mean-branching": 1.38567,
 					"max-choices": 4,
-					"nondeterministic-states": 3322,
+					"nondeterministic-states": 2231,
 					"max-branching": 3,
 					"min-nonzero-probability": 0.0015,
-					"distinct-probabilities": 51,
+					"distinct-probabilities": 55,
 					"max-self-loop-probability": 0.0,
-					"max-scc-size": 3351,
-					"transient-cycle-states": 3351,
-					"bfs-depth": 901,
+					"max-scc-size": 2262,
+					"transient-cycle-states": 2262,
+					"bfs-depth": 601,
 					"nontrivial-mecs": 1,
-					"max-mec-size": 3351,
+					"max-mec-size": 2262,
 					"exitable-mecs": 1,
-					"states-in-exitable-mecs": 3351,
+					"states-in-exitable-mecs": 2262,
 					"rewards": 0
 				}
 			]

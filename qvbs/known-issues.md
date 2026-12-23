@@ -48,6 +48,13 @@ The QComp 2023 long-run average copy of `pacman` writes the ghost-move probabili
 - Fix: write 0.28, then add its property to `pacman` like the other LRA copies (a `pacman.lra.jani` sibling) and recompute the results.
 - Status: not fixed yet.
 
+### `hallway-human-game`: probable typo in a move of the robot (Import)
+
+If the robot looks south and slips to the east, `hallway_human.prism` sets `x'=min(y+1,Y_MAX-1)`. The moves in the other directions suggest that `x'=min(x+1,X_MAX-1)` was meant, so the robot can jump to another column. The human's moves north are bounded by `X_MAX` instead of `Y_MAX`, which makes no difference because all instances have square grids.
+
+- Found on 2026-12-23. `save` is true with either version for 5x5 and 10x10 (own calculation).
+- Status: kept as is, since this is the version used in QComp 2023. Not reported to the authors.
+
 ## Data inconsistencies
 
 ### Models added in the rework have no submitter, and their authors were not checked (Import)
@@ -81,7 +88,7 @@ The 78 models from QVBS 1.0 keep the submitter and authors recorded in QVBS 1.0.
 - Done on 2026-12-22: the `source` of these models is the paper that introduced the model instead of a GitHub repository, a Zenodo artifact or a paper that only used it; the old links are in `references`. The parametric models have the same `source` as the model they are based on. The gridworlds (`avoid-mdp`, `evade-mdp`, `intercept-mdp`, `obstacle-mdp`, `refuel-mdp`, `refuel-pomdp`) come from "Enforcing Almost-Sure Reachability in POMDPs" (CAV 2021), so their authors are those of that paper.
 - `dice-game` was added to PRISM-games by David Parker on 2012-03-20 (commit a25d5e09) and is therefore listed as its author. No paper presents it, so its `source` is the file in the PRISM-games repository.
 - Done on 2026-12-23: the version history of 15 models from the Practitioner's Guide artifact (`airport-mdp`, `bigmec`, `consensus-mec`, `manymecs`, `mer`, `evade-mdp`, `intercept-mdp`, `obstacle-mdp`, `refuel-mdp`, `airportA`, `airportB`, `evadeI`, `evadeV`, `refuelA`, `refuelB`) had the date (2022 or 2024) and the text "Initial version." of the artifact, as if they had been in QVBS then. Version 1 now has the date of the import, 2026-11-30, and says where the model was imported from.
-- Still open: `random-grid` was listed as coming from gridworld-by-storm, but it is not in the current version of that repository, so its author is not confirmed. Its `source` is the revised practitioner's guide, whose artifact has the model; the text of that paper was not accessible to check. The authors of `busy-ring` and `larger-grid` are those of the Mungojerrie tool paper, since the example files name nobody. The last two parameters of the Premise models (`airportA`, `airportB`, `evadeI`, `evadeV`, `refuelA`, `refuelB`) are explained from the file names only.
+- Still open: `random-grid` was listed as coming from gridworld-by-storm, but it is not in the current version of that repository, so its author is not confirmed. Its `source` is the revised practitioner's guide, whose artifact has the model; the text of that paper was not accessible to check. The authors of `busy-ring` and `larger-grid` are those of the Mungojerrie tool paper, since the example files name nobody. The last two parameters of the Premise models (`airportA`, `airportB`, `evadeI`, `evadeV`, `refuelA`, `refuelB`) are explained from the file names, which fit how the tool numbers its runs. The horizon of the risk in `evadeI`, `evadeV`, `refuelA` and `refuelB` is 12 steps in the experiments of the paper; it is not documented for these larger instances, so the models say "soon".
 - Status: submitters set; authors and sources checked, with the open points above.
 
 ### State counts of QVBS 1.0 that differ from Storm 2.0 (QVBS 1.0)
@@ -209,7 +216,7 @@ Possible mistakes in the papers are the reading of Claude and have their own sec
 | `double-spend` | Related to `bitcoin-attack`, but a different model. |
 | `dtn-routing` | Replaced on 2026-12-23 by the Modest models of D'Argenio, Fraire and Hartmanns (dataset, CC BY 4.0). Do not use Storm 2.0.0 for the reliable models (see "Tool problems"). |
 | `energy-server-farm` | Possible mistake in the paper (below). |
-| `fishery-pomdp` | Reviewed only once. Possible mistake in the paper (below). PRISM ran out of memory on the UMB file, but solves the PRISM source. |
+| `fishery-pomdp` | Possible mistake in the paper (below). PRISM ran out of memory on the UMB file, but solves the PRISM source. |
 | `futile-cycle` | Only has time-bounded properties: compute its results with `--sound`, not `--exact`. |
 | `group-testing` | mcsta returned 1 for `budget` (reward-bounded), which is wrong. |
 | `kofn-maintenance` | Checked with one tool only. Storm's bounds for N = 4 are far apart; the notes compare them with the published bounds. |
@@ -277,6 +284,15 @@ Our FM 2026 paper (A. Hartmanns, T. Quatmann, M. van Wijk: Tools and Algorithms 
 - Consequences: reference values can only be compared with a tool's result under the same semantics; cross-validation and the "disagreement" check in `scripts/compute_references.py` may report differences that are really differences in semantics; and the property descriptions (and perhaps the property types) should say which semantics is meant.
 - Status: to discuss; nothing is changed yet.
 
+### Licences to settle before publishing
+
+These models are marked CC-BY 4.0, but their source states another licence or none:
+
+- **No licence stated**: `dns-amplification-game`, `gossip-shuffle` and `zigbee` (PhD theses), `task-graph-faulty` and `task-graph-random` (PRISM website). Ask the authors.
+- **GPL-2.0** (PRISM-games repository): `trust-user-centric-game`, `dice-game`. Ask the authors.
+
+Settled (2026-12-23): `airport-mdp`, `avoid-mdp`, `evade-mdp`, `intercept-mdp`, `obstacle-mdp`, `refuel-mdp`, `airportA`, `airportB`, `evadeI`, `evadeV`, `refuelA` and `refuelB` are in the artifact of the Revised Practitioner's Guide (https://doi.org/10.5281/zenodo.14500423), and `refuel-pomdp` is in that of the POMDP category of QComp 2023 (https://doi.org/10.5281/zenodo.8215346). Both artifacts are published as CC-BY 4.0, although the authors' repositories have other licences (GPL-3.0, MIT).
+
 ## Tool problems
 
 Problems of the tools used to compute reference results, which leave properties without a result.
@@ -288,6 +304,13 @@ Storm with `--exact` (as run by `scripts/compute_references.py --multi-objective
 - Found in the `--multi-objective` server run of 2026-12-04 (`reports/references-failures.json`, variant `exact`).
 - The cause has not been investigated (no smaller reproduction yet); it may be worth reporting to the Storm developers.
 - Status: the two properties keep only their claimed (Bronze) front; they have no exact result.
+
+### Storm 2.0.0: JANI functions in the rates of a CTMC (`futile-cycle`, `server-farm-setup`)
+
+Found on 2026-12-23. Storm stops on `futile-cycle.jani` and `server-farm-setup.jani` with the internal error "Visitor of jani expression should be of type JaniVisitor" (`FunctionCallExpression.cpp:44`). The PRISM formulas are JANI functions in these files, and most small CTMCs with a function in a rate give the same error (e.g. rate `e` or `2*e`; `3/M*e` works). Functions elsewhere are fine, and so are the functions in the rates of `fms` and `raid-reliability`. The exact cause is not known.
+
+- Both files are valid JANI and stay as they are. Storm can load the PRISM files (with `-pc`), or JANI files converted with `storm-conv --remove-functions`.
+- Status: not reported to the Storm developers. `scripts/compute_references.py` gets no Storm results from these two JANI files.
 
 ### Storm 2.0.0: variables another automaton sets in the same step (`dtn-routing`)
 
