@@ -55,6 +55,10 @@ If the robot looks south and slips to the east, `hallway_human.prism` sets `x'=m
 - Found on 2026-12-23. `save` is true with either version for 5x5 and 10x10 (own calculation).
 - Status: kept as is, since this is the version used in QComp 2023. Not reported to the authors.
 
+### `network-virus`: a node counted twice for N = 4 (Import)
+
+In `network-virus.4.prism`, the line `s34=2 : 1` appears twice in the reward structure `withvirus`. The node in row 3 and column 4 therefore counts as two infected nodes. The file in the QComp 2023 repository (https://github.com/tquatmann/qcomp23-multi/tree/main/models/vir) has the same double line, so it was not introduced by our import. The file is kept as published. `network-virus.4` has no reference results; those of `network-virus.2` and `network-virus.3` are not affected.
+
 ## Data inconsistencies
 
 ### Models added in the rework have no submitter, and their authors were not checked (Import)
@@ -219,10 +223,11 @@ Possible mistakes in the papers are the reading of Claude and have their own sec
 | `fishery-pomdp` | Possible mistake in the paper (below). PRISM ran out of memory on the UMB file, but solves the PRISM source. |
 | `futile-cycle` | Only has time-bounded properties: compute its results with `--sound`, not `--exact`. |
 | `group-testing` | mcsta returned 1 for `budget` (reward-bounded), which is wrong. |
+| `honeybee-defence` | The parameters `r_0` to `r_9` are called `r_00` to `r_09` in the authors' file for 15 bees (https://doi.org/10.5281/zenodo.6600766). They were renamed here on 2026-12-23, so that all files use the same names. |
 | `kofn-maintenance` | Checked with one tool only. Storm's bounds for N = 4 are far apart; the notes compare them with the published bounds. |
 | `lorawan-class-a` | The path-loss source was chosen because it reproduces a published figure, and only a restatement of it was read. |
 | `lost-sales` | The main source could not be read in full; the model relies partly on abstracts, restatements or a second source. |
-| `pest-network` | The paper's parameter table was not accessible: the probabilities are estimates from a plot. PRISM ran out of memory on the UMB file, but solves the PRISM source. |
+| `pest-network` | Since 2026-12-24 with the probabilities and costs of Table S1 of the paper's supplement; before, they were estimates. Possible mistake in the paper (below). PRISM ran out of memory on the UMB file, but solves the PRISM source. |
 | `prostate-surveillance` | Reviewed only once. Possible mistake in the paper (below). |
 | `raft-election` | mcsta returned 1 for `within` (reward-bounded), which is wrong. |
 | `raid-reliability` | The main source could not be read in full; the model relies partly on abstracts, restatements or a second source. |
@@ -245,7 +250,6 @@ Where a published statement does not fit our own calculations. All of this was f
 |---|---|---|
 | `pig-dice-game.50-6-0` `winFirst` | 0.54615051, announced as exact (https://arxiv.org/abs/1808.06707, Table 1). For target 10, the table has 0.70942388. | 0.54615084 (two ways); for target 10 0.70942432 (exact fractions). The published digits seem right up to the sixth. |
 | `csma_abst-pta.1-3000` `deadline_max` | 0.999985 (PRISM Benchmark Suite, comment in `deadline_max.pctl`); the PRISM case study page has 0.999988 | 0.99999048. Both published values look like those of an iteration that stopped too early. |
-| `invasive-monitoring.1-20-0` `mincost` | 108 (rounded) | 109.25 (small MDP, Storm) |
 
 **Theorems and equations**
 
@@ -261,8 +265,9 @@ Where a published statement does not fit our own calculations. All of this was f
 **Tables and figures**
 
 - **`ambulance-dispatch-priority`** (Albert, https://doi.org/10.1080/01605682.2022.2139646, read in the preprint https://arxiv.org/abs/2202.09387): for 3 calls per hour, always sending the closest ambulance loses 0.15 % of the utility in Table 4(a) and 0.26 % in Table 4(b), although (b) compares with a more restricted optimum and cannot have a larger loss. We get 0.20 to 0.37 % (depending on how ties are broken) for (a). For 6 to 15 calls per hour, Table 4(a) lies within our ranges. Table 6 of the preprint seems to have the headings of Model U and Model PL exchanged.
-- **`invasive-monitoring`** (Haight and Polasky, https://doi.org/10.1016/j.reseneeco.2010.04.005): without monitoring the paper has an expected cost of 142, and with monitoring at cost 4 about 141 (Figs. 4 and 2). In our model a fixed schedule without any observation already costs 135.0, and Storm's lower bounds converge to about 126.2. The paper rounds beliefs to 20 classes and calls its algorithm approximate, which may explain this. The value of 141 is therefore not a reference result. Also, Sect. 4.2 describes monitoring as showing the level at the start of the year, but Eq. (1) uses the level after the yearly change; only the former fits the published 108 (109.25, against 98.7).
+- **`invasive-monitoring`** (Haight and Polasky, https://doi.org/10.1016/j.reseneeco.2010.04.005): without monitoring the paper has an expected cost of 142, and with monitoring at cost 4 about 141 (Figs. 4 and 2). In our model a fixed schedule without any observation already costs 135.0, and Storm's lower bounds converge to about 126.2. The paper rounds beliefs to 20 classes and calls its algorithm approximate, which may explain this. The value of 141 is therefore not a reference result. Also, Sect. 4.2 describes monitoring as showing the level at the start of the year, but Eq. (1) uses the level after the yearly change; only the former fits the published 108 (109.25, against 98.7). The 108 for `invasive-monitoring.1-20-0` was a reference result until 2026-12-24, and was removed because our model has 109.25.
 - **`prostate-surveillance`** (Li, Denton and Morgan): our model fits Fig. 2 and Table 5, but not the mean numbers of biopsies in Fig. 4. For yearly biopsies from one year after the diagnosis we get 11.6, 7.6, 8.7 and 10.1 for the four centres, the figure has about 10.2, 6.7, 8.1 and 9.0. Fig. 2 itself implies about 12.5, 8.5, 9.6 and 11.0 for biopsies from the diagnosis on, which does not fit Fig. 4 either.
+- **`pest-network`** (Chadès et al., https://doi.org/10.1073/pnas.1016846108): the text refers to Table S1 of the supplement for the parameters of Fig. 4, but the plotted beliefs fit other values. With the figure's order of actions and no detections, Table S1 (infection 0.1, natural recovery 0.01) gives 0.68, 0.64 and 0.65 for node 1 at time steps 3 to 5, and 0.24 for the network at step 5. An infection probability of 0.05 and a natural recovery of 0.001 give 0.71, 0.70, 0.71 and 0.27, as in the figure (read by eye). The model uses Table S1.
 - **`wolf-culling`** (Marescot et al., https://doi.org/10.1111/2041-210x.12082): the published policy (a threshold of 200 wolves, 50 wolves removed) does not follow from equation 9 taken literally, where the next population must lie in the range. It does follow if only its mean must lie in the range.
 - **`can-bus-faults`**: the paper reports 0.0416, an upper bound; our model gives 0.0174. This need not be a contradiction.
 - **DNS amplification attack** (Deshpande et al., https://doi.org/10.1109/EDCC.2014.37): the defences in Table I did not seem to follow from the equations of the paper. This concerns our former model of `dns-amplification-game`; for the present one see the table above.

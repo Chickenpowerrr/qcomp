@@ -31,7 +31,7 @@
 		]
 	},
 	"source": "https://doi.org/10.1016/j.peva.2024.102446",
-	"description": "Confirmed transmissions of class-A devices in LoRaWAN, a network for low-power sensors, after Chen et al. [0]. `NODES´ devices each want to deliver a packet of `BYTES´ bytes to a gateway, retrying up to `K´ times. Overlapping packets can destroy each other, and a duty cycle limits how often devices and gateway may send. The other devices wake up at arbitrary times up to `OFF´ after the first, and `GRAN´ sets the time resolution.",
+	"description": "Confirmed transmissions of class-A devices in LoRaWAN, a network for low-power sensors, after Chen et al. [0]. `NODES´ devices each want to deliver a packet of `BYTES´ bytes to a gateway, sending it at most `K´ times. Overlapping packets can destroy each other, and a duty cycle limits how often devices and gateway may send. The other devices wake up at arbitrary times up to `OFF´ after the first, and `GRAN´ sets the time resolution.",
 	"references": [
 		"https://doi.org/10.1109/ITST.2015.7377400",
 		"https://doi.org/10.3390/s23031695"
@@ -74,7 +74,7 @@
 		{
 			"name": "OFF",
 			"kind": "open",
-			"type": "integer in 0..32",
+			"type": "integer in [0, 32]",
 			"description": "Latest wake-up of the other devices, in lock times"
 		}
 	],

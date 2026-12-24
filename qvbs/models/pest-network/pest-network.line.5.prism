@@ -8,9 +8,8 @@
 // (there are no false detections). Each year the manager manages one node, surveys one node, or does nothing.
 //
 // Taken from [0]: the dynamics, the actions, the observations, the kinds of cost (per infected node, managed node and
-// survey; a survey costs half of the management), DS > DN, all nodes infected initially (Fig. 4), and the topologies (Figs. 1 and 2).
-// Our assumptions: PE, the costs CI and CM, and the value of T. The other probabilities are our estimates from the beliefs
-// plotted in [0] Fig. 4 (Table S1 of the supplement was not available to us).
+// survey), all probabilities and costs (Table S1 of the supplement), all nodes infected initially (Fig. 4), and the
+// topologies (Figs. 1 and 2). Our assumption: the value of T.
 // Modelling decisions:
 // - All nodes change simultaneously, based on the infections at the start of the year (as in [0], Methods). A node that recovers can be
 //   infected again from the next year on; managing a susceptible node has no effect.
@@ -27,14 +26,14 @@ observables t, step, managed, surveyed, detected, done, gone endobservables
 
 const int T; // horizon (years)
 
-const double PD = 0.05;  // probability per year that an infected node infects a susceptible neighbour; our estimate from [0] Fig. 4
-const double PM = 0.7;   // probability per year that a managed infected node becomes susceptible; our estimate from [0] Fig. 4
-const double PE = 0.001; // same if it is not managed; our assumption: [0] Fig. 4 shows no visible natural decline
-const double DS = 0.7;   // probability per year to detect the infection in a surveyed infected node; our estimate from [0] Fig. 4
-const double DN = 0.1;   // same for a node that is not surveyed; our estimate from [0] Fig. 4
-const double CI = 10;   // cost per year of an infected node; our assumption
-const double CM = 5;    // cost of managing a node for a year; our assumption
-const double CS = CM/2; // cost of surveying a node for a year; [0]: half the cost of management
+const double PD = 0.1;  // probability per year that an infected node infects a susceptible neighbour
+const double PM = 0.7;  // probability per year that a managed infected node becomes susceptible
+const double PE = 0.01; // same if it is not managed
+const double DS = 0.7;  // probability per year to detect the infection in a surveyed infected node
+const double DN = 0.1;  // same for a node that is not surveyed
+const double CI = 100;  // cost per year of an infected node
+const double CM = 100;  // cost of managing a node for a year
+const double CS = 50;   // cost of surveying a node for a year
 
 module manager
 	t : [0..T] init 0; // years completed
