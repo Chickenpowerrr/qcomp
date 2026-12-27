@@ -47,6 +47,8 @@ from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import exact_numbers  # noqa: E402
+import label_umb  # noqa: E402
+import umb_properties  # noqa: E402
 import update_derived  # noqa: E402
 import validate  # noqa: E402
 from property_shapes import _quantifier, jani_property_expressions, jani_shape, type_shape, with_query  # noqa: E402
@@ -110,10 +112,10 @@ class Work:
 						kept["file-sizes"] = old["file-sizes"]
 				kept.setdefault("file-sizes", old["file-sizes"])
 				model = kept
-			shapes = {p.get("name"): p["shape"] for p in old.get("properties", []) if isinstance(p, dict) and "shape" in p}
+			derived = {p.get("name"): {k: p[k] for k in update_derived.PROPERTY_FIELDS if k in p} for p in old.get("properties", []) if isinstance(p, dict)}
 			if isinstance(model.get("properties"), list):
-				model["properties"] = [dict({k: v for k, v in p.items() if k != "shape"}, shape=shapes[p.get("name")])
-					if isinstance(p, dict) and p.get("name") in shapes else p for p in model["properties"]]
+				model["properties"] = [dict({k: v for k, v in p.items() if k not in update_derived.PROPERTY_FIELDS}, **derived[p.get("name")])
+					if isinstance(p, dict) and derived.get(p.get("name")) else p for p in model["properties"]]
 		with STATE_LOCK:  # not while it is being deleted, nor after that
 			if not os.path.isdir(self.path):
 				raise ValueError("not saved: the model folder %s is gone (deleted?)" % os.path.basename(self.path))
@@ -1088,6 +1090,73 @@ def constant_values(text):
 	return out
 
 
+def start_storm(cmd, **options):
+	"""subprocess.Popen, so that Workspace.stop_making can stop it."""
+	job = getattr(CURRENT, "job", None) or {"proc": None, "stopped": False}
+	with STATE_LOCK:
+		if job["stopped"]:
+			raise Stopped("stopped")
+		job["proc"] = p = subprocess.Popen(cmd, **options)
+	return p
+
+
+def labelled(work, source, umb, output, props, command):
+	"""Add the labels and rewards that the properties of the instance need to the UMB file named umb, made with this
+	command and to be called output (label_umb.py). The properties are those of the source and of the instance's other JANI
+	files, or of the PRISM property file props for a PRISM source.
+	Returns the names that were added, the properties that can be asked of the file, and why others cannot ("" if all can)."""
+	draft = work.draft()
+	jani = source.endswith(".jani")
+	files, names = [], []
+	if jani:
+		instance = next((i for i in draft.get("instances", []) if output in i.get("files", []) or i.get("id") == output[:-4]), {})
+		for name in [source] + [n for n in instance.get("files", []) if n.endswith(".jani") and n != source and os.path.isfile(work.file_path(n))]:
+			files.append({"file": name, "format": "jani"})
+			model = load_json(work.file_path(name))
+			names += [p["name"] for p in model.get("properties", [])]
+			open_constants = [c["name"] for c in model.get("constants", []) if "value" not in c]
+			formalism = model["type"] if len(files) == 1 else formalism
+			parameters = open_constants if len(files) == 1 else parameters + open_constants
+	else:
+		info = prism_info(work.file_path(source))
+		formalism, parameters = info["formalism"], [c["name"] for c in info["constants"]]
+		if props:
+			with open(work.file_path(props), encoding="utf-8", errors="replace") as f:
+				names = re.findall(r'^\s*"([^"\n]+)"\s*:', f.read(), re.M)
+	entry = {"file": umb, "format": "umb", "conversion": {"command": command, "inputs": [source]}}
+	if props and not jani:
+		entry["property-files"] = [{"file": props, "language": "prism"}]
+	parameters += [p["name"] for p in draft.get("parameters", []) if p.get("name")]
+	model = {"formalism": formalism, "parameters": [{"name": p} for p in dict.fromkeys(parameters)], "properties": [{"name": n} for n in dict.fromkeys(names)],
+		"files": files + [entry], "instances": [{"id": "", "files": [f["file"] for f in files] + [umb]}]}
+	wishes, why, added = {}, "", []
+	umb_properties.umb_texts(work.path, model, wishes)
+	missing = wishes.get("", {})
+	if missing.get("labels") or missing.get("rewards"):
+		job = {"file": umb, "command": command, "labels": missing.get("labels", {}), "rewards": missing.get("rewards", {}),
+			"timeout": CONVERT_TIMEOUT, "threads": 0}
+		with tempfile.TemporaryDirectory() as tmp:
+			target = os.path.join(tmp, "labelled.umb")
+			try:
+				label_umb.worker(job, os.path.join(work.path, umb), target, work.path, start_storm)
+				added = sorted([*job["labels"], *job["rewards"]])
+			except (ValueError, KeyError, OSError, subprocess.SubprocessError) as e:
+				why = storm_message(str(e), 1) if "ERROR" in str(e) else str(e) or type(e).__name__
+			finally:
+				current = getattr(CURRENT, "job", None)
+				if current:
+					with STATE_LOCK:
+						current["proc"] = None
+			if current and current["stopped"]:
+				raise Stopped("stopped")
+			if added:
+				shutil.copyfile(target, os.path.join(work.path, umb))
+	texts = umb_properties.umb_texts(work.path, model)
+	good = [n for n, t in texts.items() if isinstance(t, str) or isinstance(t, dict) and t]
+	without = ["%s needs %s" % (n, t) for n, t in texts.items() if n not in good]
+	return added, good, "; ".join(without) + (" (it could not be added: %s)" % why if why else "") if without else ""
+
+
 def make_umb(work, source, constants="", output="", props=""):
 	"""Export an instance of the JANI file source (or of a PRISM file, for the model types JANI lacks: UMB_FROM_PRISM), with
 	its open constants set by constants, e.g. "N=3,K=2", with Storm as the UMB file output in the model folder, and read
@@ -1096,6 +1165,7 @@ def make_umb(work, source, constants="", output="", props=""):
 	structures, not the variables) are listed for it. Their exact values are compared with those on the source as far as
 	that takes seconds (COMPARE_SECONDS): one with another value is not listed. Exact values can take hours where building
 	the model takes no time, e.g. for a long-run average of an MDP, and the model is what the file is for.
+	Labels and rewards that the properties need are added (labelled()); a file for which that fails is kept without them.
 	Returns the conversion record, those properties and the folder's files."""
 	import compute_references
 	for name in [source, output] + ([props] if props else []):
@@ -1198,10 +1268,20 @@ def make_umb(work, source, constants="", output="", props=""):
 				props_note = ("Storm could not check %s on the UMB file, so it has no properties: UMB files keep the labels and "
 					"reward structures of the %s, not its variables, and these properties probably use variables%s" % (
 					props, original, "" if why.endswith("std::exception") or why.startswith("exit code") else " (Storm: %s)" % why[:300]))
+	command = " ".join(map(shlex.quote, export))
+	try:
+		added, askable, labels_note = labelled(work, source, hidden, output, props, command)
+	except Stopped:
+		raise
+	except Exception as e:  # noqa: BLE001 -- e.g. a JANI file with an unusual property: the model itself is fine
+		added, askable, labels_note = [], [], "the labels for the properties could not be added: %s" % (str(e) or type(e).__name__)
+	if askable and not labels_note:
+		props_note = props_note if matched + unchecked else ""  # what Storm said about the property file no longer matters
+	listed = sorted(set(matched + unchecked) | set([] if jani else askable))
 	finish(work, hidden, output, at)
 	check = umb_commands(source, constants, output, props if matched else "", formalism)[1] + ([",".join(matched)] if matched and unchecked else [])
-	record = {"tool": "Storm", "url": "https://www.stormchecker.org", "command": " ".join(map(shlex.quote, export)),
-		"inputs": [source] + ([props] if matched + unchecked else []), "check": " ".join(map(shlex.quote, check))}
+	record = {"tool": "Storm", "url": "https://www.stormchecker.org", "command": command,
+		"inputs": [source] + ([props] if listed else []), "check": " ".join(map(shlex.quote, check))}
 	if built["version"]:
 		record["version"] = built["version"]
 	if os.environ.get("QVBS_IMAGE"):
@@ -1209,7 +1289,9 @@ def make_umb(work, source, constants="", output="", props=""):
 	record["note"] = ("Exact (rational) values, xz-compressed, with the labels and reward structures. Checked by reading it "
 		"back: %d states and %d transitions, as built from the %s%s." % (size[0], size[1], original,
 		"; with the PRISM property file %s, the same exact values as the %s for %s" % (props, original, ", ".join(matched)) if matched else ""))
-	return {"conversion": record, "properties": sorted(matched + unchecked), "property-file": props if matched + unchecked else None, "props-note": props_note,
+	if added:
+		record["note"] += " " + label_umb.ADDED % ", ".join(added)
+	return {"conversion": record, "properties": listed, "property-file": props if listed else None, "props-note": props_note, "labels-note": labels_note,
 		"states": size[0], "transitions": size[1], "files": work.files()}
 
 
@@ -1599,6 +1681,25 @@ def file_warnings(work, model, by_hand=()):
 		newer = [n for n in c.get("inputs", []) if times.get(n, 0) > times.get(f.get("file"), 0)]
 		if "qvbs-submit" in c.get("environment", "") and f.get("file") in times and newer:
 			out.append("%s is older than %s, which it was made from: make it again" % (f["file"], ", ".join(newer)))
+	return out + label_warnings(work, model)
+
+
+def label_warnings(work, model):
+	"""UMB files that lack a label or reward for a property, e.g. a property that was added after the file was made."""
+	if model.get("formalism") == "pta":  # their files are made by the maintainers
+		return []
+	wishes, out = {}, []
+	try:
+		umb_properties.umb_texts(work.path, model, wishes)
+	except Exception:  # noqa: BLE001 -- an incomplete draft: other checks say what is wrong
+		return []
+	files = {f.get("file"): f for f in model["files"]}
+	for i in model["instances"]:
+		names = sorted(n for kind in wishes.get(i["id"], {}).values() for n in kind)
+		umb = next((n for n in i["files"] if files.get(n, {}).get("format") == "umb"), None)
+		if names and umb:
+			made = label_umb.SOURCE.search((files[umb].get("conversion") or {}).get("command", ""))
+			out.append("%s has no label or reward for some properties (%s)%s" % (umb, ", ".join(names), ": make it again" if made else ""))
 	return out
 
 

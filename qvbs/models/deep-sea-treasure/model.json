@@ -81,6 +81,7 @@
 					"direction": "max"
 				}
 			],
+			"umb-prism": "multi(R{\"time\"}min=? [ F \"pareto_goal\" ], R{\"treasure\"}max=? [ F \"pareto_goal\" ])",
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -140,7 +141,7 @@
 				"command": "storm --jani deep-sea-treasure.jani --constants Width=5,Step=100 --exact --buildfull --exportbuild deep-sea-treasure.5-100.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb deep-sea-treasure.5-100.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: pareto_goal."
 			}
 		},
 		{
@@ -162,13 +163,13 @@
 				"command": "storm --jani deep-sea-treasure.jani --constants Width=30,Step=1000 --exact --buildfull --exportbuild deep-sea-treasure.30-1000.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb deep-sea-treasure.30-1000.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: pareto_goal."
 			}
 		}
 	],
 	"file-sizes": {
-		"deep-sea-treasure.30-1000.umb": 1195844,
-		"deep-sea-treasure.5-100.umb": 11544,
+		"deep-sea-treasure.30-1000.umb": 1919832,
+		"deep-sea-treasure.5-100.umb": 11588,
 		"deep-sea-treasure.jani": 11731,
 		"deep-sea-treasure.modest": 1722
 	},

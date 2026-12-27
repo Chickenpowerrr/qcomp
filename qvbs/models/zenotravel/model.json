@@ -67,6 +67,7 @@
 			"name": "goal",
 			"type": "prob-reach",
 			"description": "The maximum probability to reach a state where every person is at the destination.",
+			"umb-prism": "Pmax=? [ F \"goal_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -212,7 +213,7 @@
 				"command": "storm --jani zenotravel.4-2-2.jani --exact --buildfull --exportbuild zenotravel.4-2-2.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb zenotravel.4-2-2.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: goal_goal."
 			}
 		}
 	],
@@ -225,7 +226,7 @@
 		"zenotravel.10-5-3.jani": 1782484,
 		"zenotravel.20-10-6.jani": 13447276,
 		"zenotravel.4-2-2.jani": 227478,
-		"zenotravel.4-2-2.umb": 6482960,
+		"zenotravel.4-2-2.umb": 6504452,
 		"zenotravel.6-5-3.jani": 763731
 	},
 	"instances": [

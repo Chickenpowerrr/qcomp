@@ -64,6 +64,20 @@
 			"name": "s1",
 			"description": "The probability that in the long run station 1 is awaiting service.",
 			"type": "steady-state-prob",
+			"umb-prism": {
+				"polling.3-16": "S=? [ \"s1_goal\" ]",
+				"polling.4-16": "S=? [ \"s1_goal\" ]",
+				"polling.5-16": "S=? [ \"s1_goal\" ]",
+				"polling.6-16": "S=? [ \"s1_goal\" ]",
+				"polling.7-16": "S=? [ \"s1_goal\" ]",
+				"polling.8-16": "S=? [ \"s1_goal\" ]",
+				"polling.9-16": "S=? [ \"s1_goal\" ]",
+				"polling.10-16": "S=? [ \"s1_goal\" ]",
+				"polling.11-16": "S=? [ \"s1_goal\" ]",
+				"polling.12-16": "S=? [ \"s1_goal\" ]",
+				"polling.14-16": "S=? [ \"s1_goal\" ]",
+				"polling.15-16": "S=? [ \"s1_goal\" ]"
+			},
 			"shape": {
 				"measure": "long-run",
 				"query": "value",
@@ -74,6 +88,20 @@
 			"name": "s1_before_s2",
 			"description": "The probability that station 1 is served before station 2.",
 			"type": "prob-reach",
+			"umb-prism": {
+				"polling.3-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
+				"polling.4-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
+				"polling.5-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
+				"polling.6-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
+				"polling.7-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
+				"polling.8-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
+				"polling.9-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
+				"polling.10-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
+				"polling.11-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
+				"polling.12-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
+				"polling.14-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
+				"polling.15-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"query": "value",
@@ -84,6 +112,7 @@
 			"name": "served",
 			"description": "The expected number of times station1 is served.",
 			"type": "exp-reward-time-bounded",
+			"umb-prism": "R{\"served\"}=? [ C<=T ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "cumulative",
@@ -95,6 +124,20 @@
 			"name": "station1_polled",
 			"description": "The probability that station 1 will be polled within T time units.",
 			"type": "prob-reach-time-bounded",
+			"umb-prism": {
+				"polling.3-16": "P=? [ F<=T \"station1_polled_goal\" ]",
+				"polling.4-16": "P=? [ F<=T \"station1_polled_goal\" ]",
+				"polling.5-16": "P=? [ F<=T \"station1_polled_goal\" ]",
+				"polling.6-16": "P=? [ F<=T \"station1_polled_goal\" ]",
+				"polling.7-16": "P=? [ F<=T \"station1_polled_goal\" ]",
+				"polling.8-16": "P=? [ F<=T \"station1_polled_goal\" ]",
+				"polling.9-16": "P=? [ F<=T \"station1_polled_goal\" ]",
+				"polling.10-16": "P=? [ F<=T \"station1_polled_goal\" ]",
+				"polling.11-16": "P=? [ F<=T \"station1_polled_goal\" ]",
+				"polling.12-16": "P=? [ F<=T \"station1_polled_goal\" ]",
+				"polling.14-16": "P=? [ F<=T \"station1_polled_goal\" ]",
+				"polling.15-16": "P=? [ F<=T \"station1_polled_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -108,6 +151,7 @@
 			"name": "waiting",
 			"description": "The expected time station 1 is waiting to be served.",
 			"type": "exp-reward-time-bounded",
+			"umb-prism": "R{\"waiting\"}=? [ C<=T ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "cumulative",
@@ -694,7 +738,7 @@
 				"command": "storm --jani polling.3.jani --constants T=16 --exact --buildfull --exportbuild polling.3-16.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb polling.3-16.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: s1_before_s2_avoid, s1_before_s2_goal, s1_goal, station1_polled_goal."
 			}
 		},
 		{
@@ -716,7 +760,7 @@
 				"command": "storm --jani polling.4.jani --constants T=16 --exact --buildfull --exportbuild polling.4-16.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb polling.4-16.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: s1_before_s2_avoid, s1_before_s2_goal, s1_goal, station1_polled_goal."
 			}
 		},
 		{
@@ -738,7 +782,7 @@
 				"command": "storm --jani polling.5.jani --constants T=16 --exact --buildfull --exportbuild polling.5-16.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb polling.5-16.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: s1_before_s2_avoid, s1_before_s2_goal, s1_goal, station1_polled_goal."
 			}
 		},
 		{
@@ -760,7 +804,7 @@
 				"command": "storm --jani polling.6.jani --constants T=16 --exact --buildfull --exportbuild polling.6-16.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb polling.6-16.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: s1_before_s2_avoid, s1_before_s2_goal, s1_goal, station1_polled_goal."
 			}
 		},
 		{
@@ -782,7 +826,7 @@
 				"command": "storm --jani polling.7.jani --constants T=16 --exact --buildfull --exportbuild polling.7-16.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb polling.7-16.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: s1_before_s2_avoid, s1_before_s2_goal, s1_goal, station1_polled_goal."
 			}
 		},
 		{
@@ -804,7 +848,7 @@
 				"command": "storm --jani polling.8.jani --constants T=16 --exact --buildfull --exportbuild polling.8-16.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb polling.8-16.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: s1_before_s2_avoid, s1_before_s2_goal, s1_goal, station1_polled_goal."
 			}
 		},
 		{
@@ -826,7 +870,7 @@
 				"command": "storm --jani polling.9.jani --constants T=16 --exact --buildfull --exportbuild polling.9-16.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb polling.9-16.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: s1_before_s2_avoid, s1_before_s2_goal, s1_goal, station1_polled_goal."
 			}
 		},
 		{
@@ -848,7 +892,7 @@
 				"command": "storm --jani polling.10.jani --constants T=16 --exact --buildfull --exportbuild polling.10-16.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb polling.10-16.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: s1_before_s2_avoid, s1_before_s2_goal, s1_goal, station1_polled_goal."
 			}
 		},
 		{
@@ -870,7 +914,7 @@
 				"command": "storm --jani polling.11.jani --constants T=16 --exact --buildfull --exportbuild polling.11-16.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb polling.11-16.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: s1_before_s2_avoid, s1_before_s2_goal, s1_goal, station1_polled_goal."
 			}
 		},
 		{
@@ -892,7 +936,7 @@
 				"command": "storm --jani polling.12.jani --constants T=16 --exact --buildfull --exportbuild polling.12-16.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb polling.12-16.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: s1_before_s2_avoid, s1_before_s2_goal, s1_goal, station1_polled_goal."
 			}
 		},
 		{
@@ -914,7 +958,7 @@
 				"command": "storm --jani polling.14.jani --constants T=16 --exact --buildfull --exportbuild polling.14-16.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb polling.14-16.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: s1_before_s2_avoid, s1_before_s2_goal, s1_goal, station1_polled_goal."
 			}
 		},
 		{
@@ -936,7 +980,7 @@
 				"command": "storm --jani polling.15.jani --constants T=16 --exact --buildfull --exportbuild polling.15-16.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb polling.15-16.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: s1_before_s2_avoid, s1_before_s2_goal, s1_goal, station1_polled_goal."
 			}
 		},
 		{
@@ -1007,21 +1051,21 @@
 		}
 	],
 	"file-sizes": {
-		"polling.10-16.umb": 88056,
+		"polling.10-16.umb": 90500,
 		"polling.10.jani": 142292,
 		"polling.10.prism": 2920,
-		"polling.11-16.umb": 191580,
+		"polling.11-16.umb": 193724,
 		"polling.11.jani": 156567,
 		"polling.11.prism": 3157,
-		"polling.12-16.umb": 423680,
+		"polling.12-16.umb": 426164,
 		"polling.12.jani": 170998,
 		"polling.12.prism": 3394,
 		"polling.13.jani": 185585,
 		"polling.13.prism": 3631,
-		"polling.14-16.umb": 2083376,
+		"polling.14-16.umb": 2107076,
 		"polling.14.jani": 200328,
 		"polling.14.prism": 3868,
-		"polling.15-16.umb": 4625548,
+		"polling.15-16.umb": 4666976,
 		"polling.15.jani": 215227,
 		"polling.15.prism": 4105,
 		"polling.16-16.umb": 10305808,
@@ -1037,25 +1081,25 @@
 		"polling.19.prism": 5053,
 		"polling.20.jani": 292062,
 		"polling.20.prism": 5290,
-		"polling.3-16.umb": 1116,
+		"polling.3-16.umb": 1272,
 		"polling.3.jani": 46971,
 		"polling.3.prism": 1325,
-		"polling.4-16.umb": 1480,
+		"polling.4-16.umb": 1624,
 		"polling.4.jani": 60105,
 		"polling.4.prism": 1551,
-		"polling.5-16.umb": 2188,
+		"polling.5-16.umb": 2432,
 		"polling.5.jani": 73395,
 		"polling.5.prism": 1777,
-		"polling.6-16.umb": 4028,
+		"polling.6-16.umb": 4348,
 		"polling.6.jani": 86841,
 		"polling.6.prism": 2003,
-		"polling.7-16.umb": 8164,
+		"polling.7-16.umb": 8556,
 		"polling.7.jani": 100443,
 		"polling.7.prism": 2229,
-		"polling.8-16.umb": 17988,
+		"polling.8-16.umb": 18544,
 		"polling.8.jani": 114201,
 		"polling.8.prism": 2455,
-		"polling.9-16.umb": 39560,
+		"polling.9-16.umb": 41284,
 		"polling.9.jani": 128115,
 		"polling.9.prism": 2681,
 		"polling.props": 511

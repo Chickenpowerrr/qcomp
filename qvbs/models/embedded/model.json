@@ -68,6 +68,7 @@
 			"name": "actuators",
 			"description": "The probability of actuator failure.",
 			"type": "prob-reach",
+			"umb-prism": "P=? [ !\"label_down\" U \"fail_actuators\" ]",
 			"shape": {
 				"measure": "probability",
 				"query": "value",
@@ -78,6 +79,7 @@
 			"name": "actuators_T",
 			"description": "The probability of actuator failure within `T´ hours.",
 			"type": "prob-reach-time-bounded",
+			"umb-prism": "P=? [ !\"label_down\" U<=(T*3600) \"fail_sensors\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -91,6 +93,7 @@
 			"name": "danger_T",
 			"description": "The expected time spent in \"danger\" by time `T´ (hours).",
 			"type": "exp-reward-time-bounded",
+			"umb-prism": "R{\"rewardmodel_danger\"}=? [ C<=(T*3600) ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "cumulative",
@@ -102,6 +105,7 @@
 			"name": "danger_time",
 			"description": "The expected time spent in \"danger\" before \"down\".",
 			"type": "exp-reward",
+			"umb-prism": "R{\"rewardmodel_danger\"}=? [ F \"label_down\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -113,6 +117,7 @@
 			"name": "down_T",
 			"description": "The expected time spent in \"down\" by time `T´ (hours).",
 			"type": "exp-reward-time-bounded",
+			"umb-prism": "R{\"rewardmodel_down\"}=? [ C<=(T*3600) ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "cumulative",
@@ -124,6 +129,7 @@
 			"name": "failure_T",
 			"description": "The probability of any failure occurring within `T´ hours.",
 			"type": "prob-reach-time-bounded",
+			"umb-prism": "P=? [ F<=(T*3600) \"label_down\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -137,6 +143,7 @@
 			"name": "io",
 			"description": "The probability of IO failure.",
 			"type": "prob-reach",
+			"umb-prism": "P=? [ !\"label_down\" U \"fail_io\" ]",
 			"shape": {
 				"measure": "probability",
 				"query": "value",
@@ -147,6 +154,7 @@
 			"name": "io_T",
 			"description": "The probability of I/O failure within `T´ hours.",
 			"type": "prob-reach-time-bounded",
+			"umb-prism": "P=? [ !\"label_down\" U<=(T*3600) \"fail_io\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -160,6 +168,7 @@
 			"name": "main",
 			"description": "The probability of main failure.",
 			"type": "prob-reach",
+			"umb-prism": "P=? [ !\"label_down\" U \"fail_main\" ]",
 			"shape": {
 				"measure": "probability",
 				"query": "value",
@@ -170,6 +179,7 @@
 			"name": "main_T",
 			"description": "The probability of main system failure within `T´ hours.",
 			"type": "prob-reach-time-bounded",
+			"umb-prism": "P=? [ !\"label_down\" U<=(T*3600) \"fail_main\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -183,6 +193,7 @@
 			"name": "sensors",
 			"description": "The probability of sensor failure.",
 			"type": "prob-reach",
+			"umb-prism": "P=? [ !\"label_down\" U \"fail_sensors\" ]",
 			"shape": {
 				"measure": "probability",
 				"query": "value",
@@ -193,6 +204,7 @@
 			"name": "sensors_T",
 			"description": "The probability of sensor failure within `T´ hours.",
 			"type": "prob-reach-time-bounded",
+			"umb-prism": "P=? [ !\"label_down\" U<=(T*3600) \"fail_sensors\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -206,6 +218,7 @@
 			"name": "up_T",
 			"description": "The expected time spent in \"up\" by time `T´ (hours).",
 			"type": "exp-reward-time-bounded",
+			"umb-prism": "R{\"rewardmodel_up\"}=? [ C<=(T*3600) ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "cumulative",
@@ -217,6 +230,7 @@
 			"name": "up_time",
 			"description": "The expected time spent in \"up\" before \"down\".",
 			"type": "exp-reward",
+			"umb-prism": "R{\"rewardmodel_up\"}=? [ F \"label_down\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",

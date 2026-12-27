@@ -79,6 +79,10 @@
 			"name": "cost_min",
 			"description": "Minimum expected cost for both stations to send correctly.",
 			"type": "exp-reward",
+			"umb-prism": {
+				"wlan-mec.2-0": "R{\"cost\"}min=? [ F \"cost_min_goal\" ]",
+				"wlan-mec.3-0": "R{\"cost\"}min=? [ F \"cost_min_goal\" ]"
+			},
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -91,6 +95,10 @@
 			"name": "time_min",
 			"description": "Minimum expected time for both stations to send correctly.",
 			"type": "exp-reward",
+			"umb-prism": {
+				"wlan-mec.2-0": "R{\"time\"}min=? [ F \"time_min_goal\" ]",
+				"wlan-mec.3-0": "R{\"time\"}min=? [ F \"time_min_goal\" ]"
+			},
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -113,6 +121,10 @@
 					"direction": "min"
 				}
 			],
+			"umb-prism": {
+				"wlan-mec.2-0": "multi(R{\"cost\"}min=? [ F \"multi_pos_goal\" ], R{\"time\"}min=? [ F \"multi_pos_goal\" ])",
+				"wlan-mec.3-0": "multi(R{\"cost\"}min=? [ F \"multi_pos_goal\" ], R{\"time\"}min=? [ F \"multi_pos_goal\" ])"
+			},
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -348,7 +360,7 @@
 				"command": "storm --jani wlan-mec.2.jani --constants COL=0 --exact --buildfull --exportbuild wlan-mec.2-0.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb wlan-mec.2-0.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: cost_min_goal, multi_pos_goal, time_min_goal."
 			}
 		},
 		{
@@ -370,7 +382,7 @@
 				"command": "storm --jani wlan-mec.3.jani --constants COL=0 --exact --buildfull --exportbuild wlan-mec.3-0.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb wlan-mec.3-0.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: cost_min_goal, multi_pos_goal, time_min_goal."
 			}
 		},
 		{
@@ -419,11 +431,11 @@
 		}
 	],
 	"file-sizes": {
-		"wlan-mec.2-0.umb": 977852,
+		"wlan-mec.2-0.umb": 975864,
 		"wlan-mec.2.jani": 465712,
 		"wlan-mec.2.multi.jani": 190539,
 		"wlan-mec.2.prism": 9277,
-		"wlan-mec.3-0.umb": 2865504,
+		"wlan-mec.3-0.umb": 3036048,
 		"wlan-mec.3.jani": 498202,
 		"wlan-mec.3.multi.jani": 204441,
 		"wlan-mec.3.prism": 10205,

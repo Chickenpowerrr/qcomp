@@ -1,11 +1,13 @@
-"""Write the fields of model.json that are derived from the model's files: the 'shape' of every property and the
-'file-sizes' of the files in the model folder.
+"""Write the fields of model.json that are derived from the model's files: the 'shape' of every property, its text for
+the UMB files ('umb-prism') and the 'file-sizes' of the files in the model folder.
 
 Usage: python qvbs/scripts/update_derived.py [--collection benchmark|regression] [--models a,b] [--check]
 
 The website and tools read these from model.json, so they never have to open the (often large) model files:
 - properties[].shape: what kind of question the property asks, from its JANI expression (scripts/property_shapes.py);
   the website's Property types filter uses it.
+- properties[].umb-prism: the property as PRISM text over the labels and rewards of the model's UMB files, which cannot
+  store properties (scripts/umb_properties.py); missing if the UMB files lack something it needs.
 - file-sizes: the size in bytes of every file directly in the model folder except model.json, as stored in the
   repository (Git keeps text files with LF line endings, so CRLF counts as LF); the website shows them next to the
   download links.
@@ -21,6 +23,10 @@ import sys
 from qvbs_common import (QVBS_ROOT, COLLECTIONS, add_collection_option, use_collection, load_json, write_json, model_ids,
 	model_dir)
 from property_shapes import model_shapes
+from umb_properties import umb_texts, NoText
+
+
+PROPERTY_FIELDS = ("umb-prism", "shape")  # the derived fields of a property
 
 
 def published_size(path):
@@ -41,14 +47,15 @@ def file_sizes(folder):
 
 def derived(folder, m):
 	"""model.json m with its derived fields as they should be (a new dict; m is not changed). 'file-sizes' follows
-	'files'; 'shape' is the last field of each property."""
+	'files'; 'umb-prism' and 'shape' are the last fields of each property."""
 	shapes = model_shapes(folder, m)
+	texts = {name: {"umb-prism": t} for name, t in umb_texts(folder, m).items() if not isinstance(t, NoText)}
 	out = {}
 	for k, v in m.items():
 		if k == "file-sizes":
 			continue
 		if k == "properties":
-			v = [dict({kk: vv for kk, vv in p.items() if kk != "shape"}, shape=shapes[p["name"]]) for p in v]
+			v = [dict({kk: vv for kk, vv in p.items() if kk not in PROPERTY_FIELDS}, **texts.get(p["name"], {}), shape=shapes[p["name"]]) for p in v]
 		out[k] = v
 		if k == "files":
 			out["file-sizes"] = file_sizes(folder)

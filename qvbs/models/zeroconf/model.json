@@ -83,6 +83,22 @@
 			"name": "correct_max",
 			"description": "The maximum probability of configuring correctly.",
 			"type": "prob-reach",
+			"umb-prism": {
+				"zeroconf.20-2-true": "Pmax=? [ F \"correct_max_goal\" ]",
+				"zeroconf.20-4-true": "Pmax=? [ F \"correct_max_goal\" ]",
+				"zeroconf.20-6-true": "Pmax=? [ F \"correct_max_goal\" ]",
+				"zeroconf.20-8-true": "Pmax=? [ F \"correct_max_goal\" ]",
+				"zeroconf.1000-2-true": "Pmax=? [ F \"correct_max_goal\" ]",
+				"zeroconf.1000-4-true": "Pmax=? [ F \"correct_max_goal\" ]",
+				"zeroconf.1000-6-true": "Pmax=? [ F \"correct_max_goal\" ]",
+				"zeroconf.1000-8-true": "Pmax=? [ F \"correct_max_goal\" ]",
+				"zeroconf.20-2-false": "Pmax=? [ F \"correct_max_goal\" ]",
+				"zeroconf.20-4-false": "Pmax=? [ F \"correct_max_goal\" ]",
+				"zeroconf.20-6-false": "Pmax=? [ F \"correct_max_goal\" ]",
+				"zeroconf.1000-2-false": "Pmax=? [ F \"correct_max_goal\" ]",
+				"zeroconf.1000-4-false": "Pmax=? [ F \"correct_max_goal\" ]",
+				"zeroconf.1000-6-false": "Pmax=? [ F \"correct_max_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -94,6 +110,22 @@
 			"name": "correct_min",
 			"description": "The minimum probability of configuring correctly.",
 			"type": "prob-reach",
+			"umb-prism": {
+				"zeroconf.20-2-true": "Pmin=? [ F \"correct_min_goal\" ]",
+				"zeroconf.20-4-true": "Pmin=? [ F \"correct_min_goal\" ]",
+				"zeroconf.20-6-true": "Pmin=? [ F \"correct_min_goal\" ]",
+				"zeroconf.20-8-true": "Pmin=? [ F \"correct_min_goal\" ]",
+				"zeroconf.1000-2-true": "Pmin=? [ F \"correct_min_goal\" ]",
+				"zeroconf.1000-4-true": "Pmin=? [ F \"correct_min_goal\" ]",
+				"zeroconf.1000-6-true": "Pmin=? [ F \"correct_min_goal\" ]",
+				"zeroconf.1000-8-true": "Pmin=? [ F \"correct_min_goal\" ]",
+				"zeroconf.20-2-false": "Pmin=? [ F \"correct_min_goal\" ]",
+				"zeroconf.20-4-false": "Pmin=? [ F \"correct_min_goal\" ]",
+				"zeroconf.20-6-false": "Pmin=? [ F \"correct_min_goal\" ]",
+				"zeroconf.1000-2-false": "Pmin=? [ F \"correct_min_goal\" ]",
+				"zeroconf.1000-4-false": "Pmin=? [ F \"correct_min_goal\" ]",
+				"zeroconf.1000-6-false": "Pmin=? [ F \"correct_min_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"opt": "min",
@@ -105,6 +137,7 @@
 			"name": "lra_default_max",
 			"type": "steady-state-reward",
 			"description": "Maximal long-run average of reward 'default'.",
+			"umb-prism": "R{\"default\"}max=? [ LRA ]",
 			"shape": {
 				"measure": "long-run",
 				"opt": "max",
@@ -194,7 +227,7 @@
 				"command": "storm --jani zeroconf.jani --constants N=20,K=2,reset=true --exact --buildfull --exportbuild zeroconf.20-2-true.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb zeroconf.20-2-true.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: correct_max_goal, correct_min_goal."
 			}
 		},
 		{
@@ -217,7 +250,7 @@
 				"command": "storm --jani zeroconf.jani --constants N=20,K=4,reset=true --exact --buildfull --exportbuild zeroconf.20-4-true.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb zeroconf.20-4-true.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: correct_max_goal, correct_min_goal, default."
 			}
 		},
 		{
@@ -240,7 +273,7 @@
 				"command": "storm --jani zeroconf.jani --constants N=20,K=6,reset=true --exact --buildfull --exportbuild zeroconf.20-6-true.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb zeroconf.20-6-true.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: correct_max_goal, correct_min_goal."
 			}
 		},
 		{
@@ -263,7 +296,7 @@
 				"command": "storm --jani zeroconf.jani --constants N=20,K=8,reset=true --exact --buildfull --exportbuild zeroconf.20-8-true.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb zeroconf.20-8-true.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: correct_max_goal, correct_min_goal."
 			}
 		},
 		{
@@ -286,7 +319,7 @@
 				"command": "storm --jani zeroconf.jani --constants N=1000,K=2,reset=true --exact --buildfull --exportbuild zeroconf.1000-2-true.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb zeroconf.1000-2-true.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: correct_max_goal, correct_min_goal."
 			}
 		},
 		{
@@ -309,7 +342,7 @@
 				"command": "storm --jani zeroconf.jani --constants N=1000,K=4,reset=true --exact --buildfull --exportbuild zeroconf.1000-4-true.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb zeroconf.1000-4-true.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: correct_max_goal, correct_min_goal."
 			}
 		},
 		{
@@ -332,7 +365,7 @@
 				"command": "storm --jani zeroconf.jani --constants N=1000,K=6,reset=true --exact --buildfull --exportbuild zeroconf.1000-6-true.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb zeroconf.1000-6-true.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: correct_max_goal, correct_min_goal."
 			}
 		},
 		{
@@ -355,7 +388,7 @@
 				"command": "storm --jani zeroconf.jani --constants N=1000,K=8,reset=true --exact --buildfull --exportbuild zeroconf.1000-8-true.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb zeroconf.1000-8-true.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: correct_max_goal, correct_min_goal."
 			}
 		},
 		{
@@ -378,7 +411,7 @@
 				"command": "storm --jani zeroconf.jani --constants N=20,K=2,reset=false --exact --buildfull --exportbuild zeroconf.20-2-false.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb zeroconf.20-2-false.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: correct_max_goal, correct_min_goal."
 			}
 		},
 		{
@@ -401,7 +434,7 @@
 				"command": "storm --jani zeroconf.jani --constants N=20,K=4,reset=false --exact --buildfull --exportbuild zeroconf.20-4-false.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb zeroconf.20-4-false.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: correct_max_goal, correct_min_goal."
 			}
 		},
 		{
@@ -424,7 +457,7 @@
 				"command": "storm --jani zeroconf.jani --constants N=20,K=6,reset=false --exact --buildfull --exportbuild zeroconf.20-6-false.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb zeroconf.20-6-false.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: correct_max_goal, correct_min_goal."
 			}
 		},
 		{
@@ -470,7 +503,7 @@
 				"command": "storm --jani zeroconf.jani --constants N=1000,K=2,reset=false --exact --buildfull --exportbuild zeroconf.1000-2-false.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb zeroconf.1000-2-false.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: correct_max_goal, correct_min_goal."
 			}
 		},
 		{
@@ -493,7 +526,7 @@
 				"command": "storm --jani zeroconf.jani --constants N=1000,K=4,reset=false --exact --buildfull --exportbuild zeroconf.1000-4-false.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb zeroconf.1000-4-false.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: correct_max_goal, correct_min_goal."
 			}
 		},
 		{
@@ -516,7 +549,7 @@
 				"command": "storm --jani zeroconf.jani --constants N=1000,K=6,reset=false --exact --buildfull --exportbuild zeroconf.1000-6-false.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb zeroconf.1000-6-false.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: correct_max_goal, correct_min_goal."
 			}
 		},
 		{
@@ -546,22 +579,22 @@
 	"file-sizes": {
 		"zeroconf-lra.prism": 11414,
 		"zeroconf-lra.props": 44,
-		"zeroconf.1000-2-false.umb": 345524,
-		"zeroconf.1000-2-true.umb": 2716,
-		"zeroconf.1000-4-false.umb": 1176572,
-		"zeroconf.1000-4-true.umb": 3864,
-		"zeroconf.1000-6-false.umb": 3063236,
-		"zeroconf.1000-6-true.umb": 5044,
+		"zeroconf.1000-2-false.umb": 347304,
+		"zeroconf.1000-2-true.umb": 2736,
+		"zeroconf.1000-4-false.umb": 1177064,
+		"zeroconf.1000-4-true.umb": 3932,
+		"zeroconf.1000-6-false.umb": 3071432,
+		"zeroconf.1000-6-true.umb": 5132,
 		"zeroconf.1000-8-false.umb": 7150784,
-		"zeroconf.1000-8-true.umb": 6164,
-		"zeroconf.20-2-false.umb": 345740,
-		"zeroconf.20-2-true.umb": 2720,
-		"zeroconf.20-4-false.umb": 1173836,
-		"zeroconf.20-4-true.umb": 3864,
-		"zeroconf.20-6-false.umb": 3063952,
-		"zeroconf.20-6-true.umb": 5036,
+		"zeroconf.1000-8-true.umb": 6264,
+		"zeroconf.20-2-false.umb": 346920,
+		"zeroconf.20-2-true.umb": 2736,
+		"zeroconf.20-4-false.umb": 1176452,
+		"zeroconf.20-4-true.umb": 4120,
+		"zeroconf.20-6-false.umb": 3073652,
+		"zeroconf.20-6-true.umb": 5132,
 		"zeroconf.20-8-false.umb": 7148668,
-		"zeroconf.20-8-true.umb": 6164,
+		"zeroconf.20-8-true.umb": 6264,
 		"zeroconf.jani": 109699,
 		"zeroconf.lra.jani": 111383,
 		"zeroconf.prism": 11353,

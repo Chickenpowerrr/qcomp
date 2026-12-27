@@ -902,6 +902,13 @@ document.addEventListener("keydown", e => {
 	if (again) again.focus();
 });
 
+/* Copies the text of a button (data-copy) and says so on the button for a moment. */
+function copyFrom(button) {
+	const label = button.dataset.label || (button.dataset.label = button.textContent);
+	const done = ok => { button.textContent = ok ? "Copied" : "Copy failed"; setTimeout(() => { button.textContent = label; }, 1500); };
+	try { navigator.clipboard.writeText(button.dataset.copy).then(() => done(true), () => done(false)); } catch (err) { done(false); }
+}
+
 function onOverviewClick(e) {
 	if (e.target.closest("[data-tool-settings]")) return openToolSettings();
 	const presetEdit = e.target.closest("[data-preset-edit]");
@@ -915,6 +922,12 @@ function onOverviewClick(e) {
 	if (build) {
 		const { id } = parseHash();
 		if (S.modelById[id] && S.modelCache[id]) openJaniDialog(S.modelById[id], S.modelCache[id], build.dataset.build);
+		return;
+	}
+	const umb = e.target.closest("button.jb-open[data-umb]");
+	if (umb) {
+		const full = S.modelCache[parseHash().id];
+		if (full) openUmbDialog(full, full.instances.find(i => i.id === umb.dataset.umb), S.instById[umb.dataset.umb], umb.dataset.file);
 		return;
 	}
 	const tab = e.target.closest("[data-view]");
@@ -1320,10 +1333,7 @@ async function renderModel(id, params = new URLSearchParams()) {
 			return;
 		}
 		const copy = e.target.closest(".gen-copy");
-		if (copy) {
-			const done = ok => { copy.textContent = ok ? "Copied" : "Copy failed"; setTimeout(() => { copy.textContent = "Copy"; }, 1500); };
-			try { navigator.clipboard.writeText(copy.dataset.copy).then(() => done(true), () => done(false)); } catch (err) { done(false); }
-		}
+		if (copy) copyFrom(copy);
 	});
 	const runs = app().querySelector("details.runs");
 	if (runs) runs.addEventListener("toggle", () => { if (runs.open) loadRuns(runs, m, full); }, { once: false });
@@ -1335,20 +1345,14 @@ async function renderModel(id, params = new URLSearchParams()) {
 	wireInstanceSort(m, full);
 }
 
-/* Download links for an instance's UMB files (explicit-state models: one file per instance). A translation into
- * another formalism (a PTA's digital-clocks MDP) is labelled with that formalism, not as the instance's UMB file. */
+/* The buttons that open the window of an instance's UMB files (site/umb-properties.js; explicit-state models: one file
+ * per instance). A translation into another formalism (a PTA's digital-clocks MDP) is labelled with that formalism, not
+ * as the instance's UMB file. */
 function umbLinks(cinst) {
-	return cinst.files.filter(f => f.format === "umb").map(f => {
-		const href = f.path || f.url;
-		if (f.translation) {
-			const what = translationLabel(f.translation.method, f.translation.formalism);
-			const title = `The ${what} of this instance as a UMB file${typeof f.size === "number" ? ", " + fmtBytes(f.size) : ""}: a translation, not the ${cinst.formalism.toUpperCase()} itself; the model only, without properties`;
-			return ` <a class="jb-open" href="${esc(href)}"${f.path ? " download" : ""} title="${esc(title)}">${esc(f.translation.formalism.toUpperCase())} UMB ⤓</a>`;
-		}
-		const props = (f["property-files"] || []).map(pf => pf.path.split("/").pop()).join(", ");
-		const title = `Explicit-state UMB file of this instance${typeof f.size === "number" ? ", " + fmtBytes(f.size) : ""}${props ? `; the properties are in ${props}` : f.properties.length ? "" : "; the model only, without properties"}`;
-		return ` <a class="jb-open" href="${esc(href)}"${f.path ? " download" : ""} title="${esc(title)}">UMB ⤓${f.url ? " ↗" : ""}</a>`;
-	}).join("");
+	return cinst.files.filter(f => f.format === "umb").map(f =>
+		` <button type="button" class="jb-open" data-umb="${esc(cinst.id)}" data-file="${esc(f.path || f.url)}" title="${f.translation
+			? `The ${esc(translationLabel(f.translation.method, f.translation.formalism))} of this instance as a UMB file, and its properties`
+			: "The UMB file of this instance, and its properties"}">${f.translation ? esc(f.translation.formalism.toUpperCase()) + " " : ""}UMB</button>`).join("");
 }
 
 /* Files that serve every instance of the model, shown at the top of the model page: a JANI file with the instances'
@@ -1359,7 +1363,6 @@ function sharedFilesHtml(m, full) {
 		.sort((a, b) => a.requires.length - b.requires.length || a.file.localeCompare(b.file));
 	const umb = full.files.filter(f => f.format === "umb" && !f.translation);
 	const translations = full.files.filter(f => f.format === "umb" && f.translation);
-	const propFiles = [...new Map(umb.flatMap(f => f["property-files"] || []).map(pf => [pf.file, pf])).values()];
 	if (!jani.length && !umb.length && !translations.length) return "";
 	const open = full.parameters.filter(p => p.kind === "open").map(p => `<code>${esc(p.name)}</code>`);
 	const rows = [];
@@ -1370,10 +1373,10 @@ function sharedFilesHtml(m, full) {
 			<span class="sub">JANI · ${n === 1 ? "the instance" : `all ${n} instances`}${open.length ? `, with the parameters ${open.join(", ")} set by your tool` : ""} · requires ${main.requires.map(r => esc(reqLabel(r))).join(", ")}</span></div>`);
 		for (const f of jani.slice(1)) rows.push(`<div class="mf-row sub">also ${dlLink(m, f.file)}, which adds properties${extra(f).length ? " that need " + extra(f).map(r => esc(reqLabel(r))).join(", ") : ""}</div>`);
 	}
-	if (umb.length) rows.push(`<div class="mf-row sub">UMB: one explicit-state file per instance (<span class="jb-open-sample">UMB ⤓</span> under Instances)${propFiles.length ? `; properties in ${propFiles.map(pf => `${dlLink(m, pf.file)} <span class="sub">(${esc(pf.language === "prism" ? "PRISM" : pf.language === "modest" ? "Modest" : pf.language)})</span>`).join(", ")}` : ""}</div>`);
+	if (umb.length) rows.push(`<div class="mf-row sub">UMB: one explicit-state file per instance, with its properties in PRISM and Modest syntax (<span class="jb-open-sample">UMB</span> under Instances)</div>`);
 	if (translations.length) {
 		const t = translations[0].translation, what = translationLabel(t.method, t.formalism);
-		rows.push(`<div class="mf-row sub">${what.charAt(0).toUpperCase() + what.slice(1)}s: UMB files of the translation of ${translations.length === n ? "each instance" : `${translations.length} of the ${n} instances`} (<span class="jb-open-sample">${esc(t.formalism.toUpperCase())} UMB ⤓</span> under Instances), the model only; not the ${esc(full.formalism.toUpperCase())} itself, which needs the JANI file</div>`);
+		rows.push(`<div class="mf-row sub">${what.charAt(0).toUpperCase() + what.slice(1)}s: UMB files of the translation of ${translations.length === n ? "each instance" : `${translations.length} of the ${n} instances`} (<span class="jb-open-sample">${esc(t.formalism.toUpperCase())} UMB</span> under Instances); not the ${esc(full.formalism.toUpperCase())} itself, which needs the JANI file</div>`);
 	}
 	return `<div class="model-files">${rows.join("")}</div>`;
 }

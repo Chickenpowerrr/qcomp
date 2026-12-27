@@ -64,6 +64,7 @@
 			"name": "deadline",
 			"description": "The maximum probability of configuring IP address incorrectly by time `T´.",
 			"type": "prob-reach-time-bounded",
+			"umb-prism": "Pmax=? [ F{\"global_time_reward\"}<=T \"deadline_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -78,6 +79,7 @@
 			"name": "incorrect",
 			"description": "The maximum probability of configuring IP address incorrectly.",
 			"type": "prob-reach",
+			"umb-prism": "Pmax=? [ F \"incorrect_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -99,6 +101,7 @@
 					"direction": "max"
 				}
 			],
+			"umb-prism": "multi(Pmax=? [ F{\"global_time_reward\"}<=T \"multi_goal\" ], Pmax=? [ F \"multi_goal\" ])",
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -185,7 +188,7 @@
 				],
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb zeroconf-pta.100.dc.umb --exact",
-				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, zeroconf-pta.100.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, zeroconf-pta.100.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Checked by reading it back: the same numbers of states and branches as Storm built from the translation. Labels and rewards for the properties added with scripts/label_umb.py: deadline_goal, incorrect_goal, multi_goal."
 			}
 		},
 		{
@@ -213,7 +216,7 @@
 				],
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb zeroconf-pta.150.dc.umb --exact",
-				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, zeroconf-pta.150.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, zeroconf-pta.150.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Checked by reading it back: the same numbers of states and branches as Storm built from the translation. Labels and rewards for the properties added with scripts/label_umb.py: deadline_goal, incorrect_goal, multi_goal."
 			}
 		},
 		{
@@ -241,14 +244,14 @@
 				],
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb zeroconf-pta.200.dc.umb --exact",
-				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, zeroconf-pta.200.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, zeroconf-pta.200.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Checked by reading it back: the same numbers of states and branches as Storm built from the translation. Labels and rewards for the properties added with scripts/label_umb.py: deadline_goal, incorrect_goal, multi_goal."
 			}
 		}
 	],
 	"file-sizes": {
-		"zeroconf-pta.100.dc.umb": 2276,
-		"zeroconf-pta.150.dc.umb": 2276,
-		"zeroconf-pta.200.dc.umb": 2276,
+		"zeroconf-pta.100.dc.umb": 2376,
+		"zeroconf-pta.150.dc.umb": 2372,
+		"zeroconf-pta.200.dc.umb": 2372,
 		"zeroconf-pta.jani": 24957,
 		"zeroconf-pta.multi.jani": 13363,
 		"zeroconf-pta.prism": 1287,

@@ -74,6 +74,7 @@
 			"name": "cost",
 			"type": "exp-reward",
 			"description": "The minimal expected sum of undetected years with high-risk cancer and biopsies, both weighted with 1/2.",
+			"umb-prism": "R{\"cost\"}min=? [ F \"ended\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -85,6 +86,7 @@
 			"name": "delay",
 			"type": "exp-reward",
 			"description": "The minimal expected number of years in which a high-risk cancer stays undetected.",
+			"umb-prism": "R{\"undetected\"}min=? [ F \"ended\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -96,6 +98,7 @@
 			"name": "late",
 			"type": "prob-reach",
 			"description": "The minimal probability that a high-risk cancer stays undetected for more than LIMIT years.",
+			"umb-prism": "Pmin=? [ F \"too_late\" ]",
 			"shape": {
 				"measure": "probability",
 				"query": "value",
@@ -106,6 +109,7 @@
 			"name": "timely",
 			"type": "prob-reach",
 			"description": "The maximal probability that the cancer becomes high-risk and is found after at most LIMIT undetected years.",
+			"umb-prism": "Pmax=? [ F \"found_in_time\" ]",
 			"shape": {
 				"measure": "probability",
 				"query": "value",

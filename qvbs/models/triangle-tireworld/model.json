@@ -55,6 +55,7 @@
 			"name": "goal",
 			"type": "prob-reach",
 			"description": "The maximum probability to reach the destination.",
+			"umb-prism": "Pmax=? [ F \"goal_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -217,7 +218,7 @@
 				"command": "storm --jani triangle-tireworld.9.jani --exact --buildfull --exportbuild triangle-tireworld.9.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb triangle-tireworld.9.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: goal_goal."
 			}
 		}
 	],
@@ -233,7 +234,7 @@
 		"triangle-tireworld.441.jani": 353813,
 		"triangle-tireworld.6561.jani": 5194130,
 		"triangle-tireworld.9.jani": 8094,
-		"triangle-tireworld.9.umb": 1040
+		"triangle-tireworld.9.umb": 1104
 	},
 	"instances": [
 		{

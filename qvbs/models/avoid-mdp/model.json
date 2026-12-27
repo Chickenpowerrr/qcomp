@@ -69,6 +69,7 @@
 			"name": "goal_max",
 			"description": "The maximum probability of reaching the target without being detected.",
 			"type": "prob-reach",
+			"umb-prism": "Pmax=? [ \"notbad\" U \"goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -80,6 +81,7 @@
 			"name": "time_min",
 			"description": "Minimum expected number of steps to reach the target, detected or not.",
 			"type": "exp-steps",
+			"umb-prism": "Tmin=? [ F \"goal\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -102,6 +104,7 @@
 					"direction": "min"
 				}
 			],
+			"umb-prism": "multi(Pmax=? [ \"notbad\" U \"goal\" ], Tmin=? [ F \"goal\" ])",
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",

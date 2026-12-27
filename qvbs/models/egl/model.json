@@ -69,6 +69,7 @@
 			"name": "messagesA",
 			"description": "The expected number of messages from B that A needs to knows a pair once B knows a pair.",
 			"type": "exp-reward",
+			"umb-prism": "R{\"messages_A_needs\"}=? [ F \"messagesA_goal\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -80,6 +81,7 @@
 			"name": "messagesB",
 			"description": "The expected number of messages from A that B needs to knows a pair once A knows a pair.",
 			"type": "exp-reward",
+			"umb-prism": "R{\"messages_B_needs\"}=? [ F \"messagesB_goal\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -91,6 +93,7 @@
 			"name": "unfairA",
 			"description": "The probability that party A is unfairly disadvantaged.",
 			"type": "prob-reach",
+			"umb-prism": "P=? [ F (!\"knowA\" & \"knowB\") ]",
 			"shape": {
 				"measure": "probability",
 				"query": "value",
@@ -101,6 +104,7 @@
 			"name": "unfairB",
 			"description": "The probability that party B is unfairly disadvantaged.",
 			"type": "prob-reach",
+			"umb-prism": "P=? [ F (!\"knowB\" & \"knowA\") ]",
 			"shape": {
 				"measure": "probability",
 				"query": "value",
@@ -156,7 +160,7 @@
 				"command": "storm --jani egl.jani --constants N=5,L=2 --exact --buildfull --exportbuild egl.5-2.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb egl.5-2.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: messagesA_goal, messagesB_goal."
 			}
 		},
 		{
@@ -178,7 +182,7 @@
 				"command": "storm --jani egl.jani --constants N=5,L=4 --exact --buildfull --exportbuild egl.5-4.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb egl.5-4.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: messagesA_goal, messagesB_goal."
 			}
 		},
 		{
@@ -200,7 +204,7 @@
 				"command": "storm --jani egl.jani --constants N=5,L=6 --exact --buildfull --exportbuild egl.5-6.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb egl.5-6.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: messagesA_goal, messagesB_goal."
 			}
 		},
 		{
@@ -222,15 +226,15 @@
 				"command": "storm --jani egl.jani --constants N=5,L=8 --exact --buildfull --exportbuild egl.5-8.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb egl.5-8.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: messagesA_goal, messagesB_goal."
 			}
 		}
 	],
 	"file-sizes": {
-		"egl.5-2.umb": 12872,
-		"egl.5-4.umb": 23756,
-		"egl.5-6.umb": 34748,
-		"egl.5-8.umb": 45912,
+		"egl.5-2.umb": 12952,
+		"egl.5-4.umb": 23768,
+		"egl.5-6.umb": 34812,
+		"egl.5-8.umb": 45984,
 		"egl.jani": 353051,
 		"egl.prism": 8978,
 		"egl.props": 733

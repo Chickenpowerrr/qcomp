@@ -67,6 +67,7 @@
 			"name": "change_state",
 			"description": "Probability that the toggle switch changes state erroneously within `T´ time units.",
 			"type": "prob-reach-time-bounded",
+			"umb-prism": "P=? [ F<=T \"change_state_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -120,12 +121,12 @@
 				"command": "storm --jani speed-ind.jani --constants T=2100 --exact --buildfull --exportbuild speed-ind.2100.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb speed-ind.2100.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: change_state_goal."
 			}
 		}
 	],
 	"file-sizes": {
-		"speed-ind.2100.umb": 77666820,
+		"speed-ind.2100.umb": 77685688,
 		"speed-ind.jani": 614137,
 		"speed-ind.prism": 5395,
 		"speed-ind.props": 151

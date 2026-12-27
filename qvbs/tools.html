@@ -66,7 +66,7 @@ for mid in load("models/index.json"):
 				continue                                    <span class="c"># no readable file, or no reference result</span>
 			<span class="c"># run on qvbs/models/{mid}/{f["file"]} for property ref["property"], setting the constants</span>
 			<span class="c"># {k: v for k, v in inst["parameters"].items() if k in open_params};</span>
-			<span class="c"># UMB files take their properties from f["property-files"]</span>
+			<span class="c"># UMB files take the property from "umb-prism" (see below)</span>
 			expected = ref["value"]                         <span class="c"># see "Reference values" below</span></code></pre>
 		<p>
 			Paths are relative to the <code>qvbs/</code> folder of the repository (or of the website). With the tool support above, this visits every
@@ -98,6 +98,7 @@ for mid in load("models/index.json"):
 }</code></pre>
 		<ul>
 			<li><code>parameters</code> of an instance are all its parameter values. Those of <code>"kind": "open"</code> parameters are left open in the file (JANI constants without a value) and must be set by the tool; <code>file</code> parameters are fixed in the file.</li>
+			<li><code>umb-prism</code> of a property is its text for the UMB files, which cannot store properties: PRISM syntax over the file's labels and rewards, with the extensions of PRISM-games and Storm. Fill in the instance's parameter values. It is an object from instance ids to texts if they differ, and missing if the UMB files lack a label or reward the property needs. The website also gives it in Modest syntax.</li>
 			<li><code>formalism</code> is one of <code>dtmc</code>, <code>ctmc</code>, <code>mdp</code>, <code>ma</code>, <code>pta</code>, <code>pomdp</code>, <code>tsg</code> (turn-based stochastic games), <code>pdtmc</code> and <code>pmdp</code> (parametric), and the other JANI model types.</li>
 			<li><code>type</code> of a property is e.g. <code>prob-reach</code>, <code>prob-reach-time-bounded</code>, <code>exp-reward</code>, <code>steady-state-prob</code> or <code>multi-objective</code>. Its <code>shape</code>, derived from its JANI expression, gives the measure, <code>min</code>/<code>max</code>, bounds, what an expectation accumulates, whether it is compared to a bound, what a multi-objective property asks for (Pareto front, numerical, achievability) and the shape of each objective (<code>$defs/shape</code> in the schema).</li>
 			<li><code>characteristics</code> lists structural numbers per tool; the entry with <code>"note": "compute_characteristics.py"</code> comes from one pinned Storm version. The <a href="./?view=instances">Instances view</a> explains every field ("What do the characteristics mean?").</li>
@@ -116,12 +117,12 @@ for mid in load("models/index.json"):
 				<tr><td><code>jani:nondet-selection</code></td><td>Expressions that select a value nondeterministically</td></tr>
 				<tr><td><code>jani:state-exit-rewards</code></td><td>Rewards collected when leaving a state</td></tr>
 				<tr><td><code>jani:multi-objective-properties</code></td><td>Multi-objective and Pareto queries</td></tr>
-				<tr><td><code>umb</code></td><td>UMB file: explicit-state model; its properties are in <code>property-files</code> (PRISM or Modest property syntax)</td></tr>
+				<tr><td><code>umb</code></td><td>UMB file: explicit-state model; its properties are in <code>umb-prism</code></td></tr>
 			</tbody>
 		</table></div>
 		<ul>
 			<li>An instance can have several files, e.g. <code>csma.2-2.jani</code> and <code>csma.2-2.multi.jani</code>, which adds multi-objective properties. Choose by <code>requires</code> and by <code>properties</code>: each file lists the properties it contains.</li>
-			<li>A file with a <code>translation</code> is not the model itself but its translation into another formalism, e.g. <code>{"method": "digital-clocks", "formalism": "mdp"}</code>: the digital-clocks MDP of a PTA as a UMB file. It contains no properties, and a tool that reads it solves the translation, not the PTA; skip it if you want to benchmark PTA support.</li>
+			<li>A file with a <code>translation</code> is not the model itself but its translation into another formalism, e.g. <code>{"method": "digital-clocks", "formalism": "mdp"}</code>: the digital-clocks MDP of a PTA as a UMB file. A tool that reads it solves the translation, not the PTA; skip it if you want to benchmark PTA support.</li>
 			<li>A file with <code>"compression": "gzip"</code> must be unpacked first. Large files may be hosted elsewhere: they have a <code>link</code> with a <code>url</code> (and possibly a <code>sha256</code>) instead of a <code>file</code>.</li>
 			<li>On the website, the overview's <em>Presets</em> select what a tool supports in the Model type, Property types and Formats &amp; extensions filters (in <em>Only these</em> mode), to show what it can check: a model of a supported type with a file the tool can read and a property of only supported kinds. Any selection of these filters can be saved as a custom preset with <em>Save as a preset…</em>, e.g. what your tool supports, or what several tools you compare have in common; it is kept in your browser, and the page's link carries the selection. To add a preset for everyone, see <a href="contributing.html#presets">Contributing</a>.</li>
 		</ul>
@@ -166,7 +167,7 @@ for mid in load("models/index.json"):
                  │     │               └ the properties to keep (default: all)
                  │     └ the instance                  &amp;fill=0 keeps the parameters open
                  └ the model</code></pre>
-		<p>UMB files are already one file per instance: <span class="jb-open-sample">UMB ⤓</span> next to the instance downloads it.</p>
+		<p>UMB files are already one file per instance: <span class="jb-open-sample">UMB</span> next to the instance has the download, and the properties to copy in PRISM and Modest syntax.</p>
 
 		<h2 id="ids">Stable ids, versions and links</h2>
 		<ul>

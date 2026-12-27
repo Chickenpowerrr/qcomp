@@ -52,6 +52,9 @@
 			"name": "MinFailed",
 			"description": "The minimal probability that a station drops out of the ring.",
 			"type": "prob-reach",
+			"umb-prism": {
+				"echoring.2": "Pmin=? [ F \"MinFailed_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"opt": "min",
@@ -63,6 +66,9 @@
 			"name": "MinOffline1",
 			"description": "The minimal probability that station 1 drops out of the ring first.",
 			"type": "prob-reach",
+			"umb-prism": {
+				"echoring.2": "Pmin=? [ F \"MinOffline1_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"opt": "min",
@@ -74,6 +80,9 @@
 			"name": "MaxOffline1",
 			"description": "The maximal probability that station 1 drops out of the ring first.",
 			"type": "prob-reach",
+			"umb-prism": {
+				"echoring.2": "Pmax=? [ F \"MaxOffline1_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -85,6 +94,9 @@
 			"name": "MinOffline2",
 			"description": "The minimal probability that station 2 drops out of the ring first.",
 			"type": "prob-reach",
+			"umb-prism": {
+				"echoring.2": "Pmin=? [ F \"MinOffline2_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"opt": "min",
@@ -96,6 +108,9 @@
 			"name": "MaxOffline2",
 			"description": "The maximal probability that station 2 drops out of the ring first.",
 			"type": "prob-reach",
+			"umb-prism": {
+				"echoring.2": "Pmax=? [ F \"MaxOffline2_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -107,6 +122,9 @@
 			"name": "MinOffline3",
 			"description": "The minimal probability that station 3 drops out of the ring first.",
 			"type": "prob-reach",
+			"umb-prism": {
+				"echoring.2": "Pmin=? [ F \"MinOffline3_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"opt": "min",
@@ -118,6 +136,9 @@
 			"name": "MaxOffline3",
 			"description": "The maximal probability that station 3 drops out of the ring first.",
 			"type": "prob-reach",
+			"umb-prism": {
+				"echoring.2": "Pmax=? [ F \"MaxOffline3_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -174,7 +195,7 @@
 				"command": "storm --jani echoring.jani --constants ITERATIONS=2 --exact --buildfull --exportbuild echoring.2.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb echoring.2.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: MaxOffline1_goal, MaxOffline2_goal, MaxOffline3_goal, MinFailed_goal, MinOffline1_goal, MinOffline2_goal, MinOffline3_goal."
 			}
 		},
 		{
@@ -222,7 +243,7 @@
 	],
 	"file-sizes": {
 		"echoring.100.umb": 10630500,
-		"echoring.2.umb": 259260,
+		"echoring.2.umb": 262812,
 		"echoring.50.umb": 5340368,
 		"echoring.jani": 492932,
 		"echoring.modest": 17311

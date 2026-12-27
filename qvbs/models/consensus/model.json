@@ -67,6 +67,7 @@
 			"name": "c1",
 			"description": "With probability 1, all processes finish the protocol.",
 			"type": "prob-reach",
+			"umb-prism": "P>=1 [ F \"finished\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "min",
@@ -79,6 +80,7 @@
 			"name": "c2",
 			"description": "Minimum probability that the protocol finishes with all coins equal to v=1.",
 			"type": "prob-reach",
+			"umb-prism": "Pmin=? [ F (\"finished\" & \"all_coins_equal_1\") ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "min",
@@ -90,6 +92,7 @@
 			"name": "disagree",
 			"description": "The max probability of finishing protocol with coins not all equal.",
 			"type": "prob-reach",
+			"umb-prism": "Pmax=? [ F (\"finished\" & !\"agree\") ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -101,6 +104,7 @@
 			"name": "steps_max",
 			"description": "The maximum expected steps to finish.",
 			"type": "exp-reward",
+			"umb-prism": "R{\"steps\"}max=? [ F \"finished\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -113,6 +117,7 @@
 			"name": "steps_min",
 			"description": "Minimum expected steps to finish.",
 			"type": "exp-reward",
+			"umb-prism": "R{\"steps\"}min=? [ F \"finished\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -135,6 +140,7 @@
 					"direction": "min"
 				}
 			],
+			"umb-prism": "multi(Pmax=? [ F \"finished\" ], R{\"steps\"}min=? [ F \"finished\" ])",
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -166,6 +172,7 @@
 					"direction": "max"
 				}
 			],
+			"umb-prism": "multi(Pmax=? [ F (\"finished\" & !\"agree\") ], R{\"steps\"}max=? [ F \"finished\" ])",
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -187,6 +194,7 @@
 			"name": "lra_steps_max",
 			"type": "steady-state-reward",
 			"description": "Maximal long-run average of reward 'steps'. From the QComp 2023 LRA category.",
+			"umb-prism": "R{\"steps\"}max=? [ LRA ]",
 			"shape": {
 				"measure": "long-run",
 				"opt": "max",

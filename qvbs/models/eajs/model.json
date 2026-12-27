@@ -71,6 +71,13 @@
 			"name": "ExpUtil",
 			"description": "The maximal expected utility obtained until the battery becomes empty.",
 			"type": "exp-reward",
+			"umb-prism": {
+				"eajs.2-100-5": "R{\"utilityLocal\"}max=? [ F \"ExpUtil_goal\" ]",
+				"eajs.3-150-7": "R{\"utilityLocal\"}max=? [ F \"ExpUtil_goal\" ]",
+				"eajs.4-200-9": "R{\"utilityLocal\"}max=? [ F \"ExpUtil_goal\" ]",
+				"eajs.2-500-5": "R{\"utilityLocal\"}max=? [ F \"ExpUtil_goal\" ]",
+				"eajs.2-1000-5": "R{\"utilityLocal\"}max=? [ F \"ExpUtil_goal\" ]"
+			},
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -83,6 +90,13 @@
 			"name": "ProbUtil",
 			"description": "The maximal probability that a utility value of at least `B´ is achieved until the battery becomes empty.",
 			"type": "prob-reach-reward-bounded",
+			"umb-prism": {
+				"eajs.2-100-5": "Pmax=? [ F{\"utilityLocal\"}>=B \"ProbUtil_goal\" ]",
+				"eajs.3-150-7": "Pmax=? [ F{\"utilityLocal\"}>=B \"ProbUtil_goal\" ]",
+				"eajs.4-200-9": "Pmax=? [ F{\"utilityLocal\"}>=B \"ProbUtil_goal\" ]",
+				"eajs.2-500-5": "Pmax=? [ F{\"utilityLocal\"}>=B \"ProbUtil_goal\" ]",
+				"eajs.2-1000-5": "Pmax=? [ F{\"utilityLocal\"}>=B \"ProbUtil_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -107,6 +121,11 @@
 					"direction": "max"
 				}
 			],
+			"umb-prism": {
+				"eajs.2-100-5": "multi(R{\"utilityLocal\"}max=? [ F \"Multi_goal\" ], Pmax=? [ F{\"utilityLocal\"}>=B \"Multi_goal\" ])",
+				"eajs.3-150-7": "multi(R{\"utilityLocal\"}max=? [ F \"Multi_goal\" ], Pmax=? [ F{\"utilityLocal\"}>=B \"Multi_goal\" ])",
+				"eajs.4-200-9": "multi(R{\"utilityLocal\"}max=? [ F \"Multi_goal\" ], Pmax=? [ F{\"utilityLocal\"}>=B \"Multi_goal\" ])"
+			},
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -131,6 +150,7 @@
 			"name": "lra_energyLocal_max",
 			"type": "steady-state-reward",
 			"description": "Maximal long-run average of reward 'energyLocal'.",
+			"umb-prism": "R{\"energyLocal\"}max=? [ LRA ]",
 			"shape": {
 				"measure": "long-run",
 				"opt": "max",
@@ -402,7 +422,7 @@
 				"command": "storm --jani eajs.2.jani --constants energy_capacity=100,B=5 --exact --buildfull --exportbuild eajs.2-100-5.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb eajs.2-100-5.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: ExpUtil_goal, Multi_goal, ProbUtil_goal."
 			}
 		},
 		{
@@ -425,7 +445,7 @@
 				"command": "storm --jani eajs.3.jani --constants energy_capacity=150,B=7 --exact --buildfull --exportbuild eajs.3-150-7.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb eajs.3-150-7.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: ExpUtil_goal, Multi_goal, ProbUtil_goal."
 			}
 		},
 		{
@@ -448,7 +468,7 @@
 				"command": "storm --jani eajs.4.jani --constants energy_capacity=200,B=9 --exact --buildfull --exportbuild eajs.4-200-9.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb eajs.4-200-9.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: ExpUtil_goal, Multi_goal, ProbUtil_goal."
 			}
 		},
 		{
@@ -471,7 +491,7 @@
 				"command": "storm --jani eajs.2.jani --constants energy_capacity=500,B=5 --exact --buildfull --exportbuild eajs.2-500-5.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb eajs.2-500-5.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: ExpUtil_goal, ProbUtil_goal."
 			}
 		},
 		{
@@ -494,7 +514,7 @@
 				"command": "storm --jani eajs.2.jani --constants energy_capacity=1000,B=5 --exact --buildfull --exportbuild eajs.2-1000-5.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb eajs.2-1000-5.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: ExpUtil_goal, ProbUtil_goal."
 			}
 		},
 		{
@@ -545,18 +565,18 @@
 		}
 	],
 	"file-sizes": {
-		"eajs.2-100-5.umb": 36920,
-		"eajs.2-1000-5.umb": 455856,
-		"eajs.2-500-5.umb": 237456,
+		"eajs.2-100-5.umb": 37112,
+		"eajs.2-1000-5.umb": 456748,
+		"eajs.2-500-5.umb": 237692,
 		"eajs.2.jani": 133876,
 		"eajs.2.lra.props": 52,
 		"eajs.2.multi.jani": 59542,
 		"eajs.2.prism": 3861,
-		"eajs.3-150-7.umb": 392096,
+		"eajs.3-150-7.umb": 394968,
 		"eajs.3.jani": 142770,
 		"eajs.3.multi.jani": 65635,
 		"eajs.3.prism": 5622,
-		"eajs.4-200-9.umb": 2181656,
+		"eajs.4-200-9.umb": 2137528,
 		"eajs.4.jani": 192128,
 		"eajs.4.multi.jani": 88146,
 		"eajs.4.prism": 7799,

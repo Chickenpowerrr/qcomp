@@ -336,6 +336,14 @@ Found while checking the AI-generated models with mcsta v3.1.316:
 - It returned 1 for reward-bounded properties (`group-testing` `budget`, `raft-election` `within`).
 - Possible bug: for `admission-control.2-10-0.9`, `income_until_loss`, interval iteration returns [337.321, 337.388], but the exact value is 337.398. Not reported yet.
 
+### mcsta: multi-objective properties on UMB files
+
+Found on 2026-12-27. The website offers the multi-objective properties of UMB files in Modest syntax, `multi(…)`, but mcsta cannot check them on these files yet:
+- The development version (`2fd25e824`, debug build) supports `multi(…)` and solves it on a Modest model, but stops with an error on every UMB file tried (`consensus.2-2`, `csma.2-2`). The error comes from `MultiObjectiveInfinity.DeterminePotentiallyInfiniteSubProperties`: if the first objective is a reward, a `KeyNotFoundException` for the name of the reward (in `StateSpace.GetRewardMemory`); if it is a probability, the failed assertion `subProperty.ExpectedRewardKey != null`.
+- The released version v3.1.315 does not know `multi`: "Use of undefined function".
+
+So the Modest texts of these properties have not been checked with mcsta on a UMB file. Use the PRISM texts with Storm. Not reported yet.
+
 ### Other pitfalls (AI-generated)
 
 - PRISM rejects a whole property file if it does not support one of its properties: give it only the property you need.

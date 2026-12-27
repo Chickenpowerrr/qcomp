@@ -152,7 +152,7 @@ class Checker:
 		except (OSError, ValueError, KeyError) as e:  # e.g. a missing JANI file, reported below
 			stale = False
 		if stale:
-			self.error(where, "property shapes or file sizes are out of date; run scripts/update_derived.py --models %s%s" % (
+			self.error(where, "property shapes, texts for UMB files or file sizes are out of date; run scripts/update_derived.py --models %s%s" % (
 				mid, " --collection regression" if collection == "regression" else ""))
 		if m["id"] != mid:
 			self.error(where, "id '%s' differs from folder name" % m["id"])

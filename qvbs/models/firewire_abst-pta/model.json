@@ -64,6 +64,7 @@
 			"name": "deadline_max",
 			"description": "The maximum probability that a leader has been elected by time `T´.",
 			"type": "prob-reach-time-bounded",
+			"umb-prism": "Pmax=? [ F{\"global_time_reward\"}<=T \"done\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -78,6 +79,7 @@
 			"name": "deadline_min",
 			"description": "The minimum probability that a leader has been elected by time `T´.",
 			"type": "prob-reach-time-bounded",
+			"umb-prism": "Pmin=? [ F{\"global_time_reward\"}<=T \"done\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -92,6 +94,7 @@
 			"name": "eventually",
 			"description": "The minimum probability that a leader is eventually elected.",
 			"type": "prob-reach",
+			"umb-prism": "Pmin=? [ F \"done\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "min",
@@ -113,6 +116,7 @@
 					"direction": "min"
 				}
 			],
+			"umb-prism": "multi(Pmin=? [ F{\"global_time_reward\"}<=T \"done\" ], Pmin=? [ F \"done\" ])",
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",

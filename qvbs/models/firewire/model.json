@@ -78,6 +78,7 @@
 			"name": "elected",
 			"description": "A leader is always eventually elected with probability 1.",
 			"type": "prob-reach",
+			"umb-prism": "P>=1 [ F \"done\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "min",
@@ -90,6 +91,7 @@
 			"name": "time_max",
 			"description": "The maximum expected time to elect a leader.",
 			"type": "exp-reward",
+			"umb-prism": "R{\"time\"}max=? [ F \"done\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -102,6 +104,7 @@
 			"name": "time_min",
 			"description": "Minimum expected time to elect a leader.",
 			"type": "exp-reward",
+			"umb-prism": "R{\"time\"}min=? [ F \"done\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -114,6 +117,7 @@
 			"name": "time_sending",
 			"description": "The maximum expected time spent sending before electing a leader.",
 			"type": "exp-reward",
+			"umb-prism": "R{\"time_sending\"}max=? [ F \"done\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -126,6 +130,20 @@
 			"name": "deadline",
 			"description": "Minimum probability of completing within `deadline´. If `explicit_timer´ is true, this is an unbounded probabilistic reachability property.",
 			"type": "prob-reach-reward-bounded",
+			"umb-prism": {
+				"firewire.false-3-200": "Pmin=? [ F{\"time\"}<=deadline \"deadline_goal\" ]",
+				"firewire.false-3-400": "Pmin=? [ F{\"time\"}<=deadline \"deadline_goal\" ]",
+				"firewire.false-3-600": "Pmin=? [ F{\"time\"}<=deadline \"deadline_goal\" ]",
+				"firewire.false-3-800": "Pmin=? [ F{\"time\"}<=deadline \"deadline_goal\" ]",
+				"firewire.false-36-200": "Pmin=? [ F{\"time\"}<=deadline \"deadline_goal\" ]",
+				"firewire.false-36-400": "Pmin=? [ F{\"time\"}<=deadline \"deadline_goal\" ]",
+				"firewire.false-36-600": "Pmin=? [ F{\"time\"}<=deadline \"deadline_goal\" ]",
+				"firewire.false-36-800": "Pmin=? [ F{\"time\"}<=deadline \"deadline_goal\" ]",
+				"firewire.true-3-200": "Pmin=? [ F \"deadline_goal\" ]",
+				"firewire.true-3-400": "Pmin=? [ F \"deadline_goal\" ]",
+				"firewire.true-3-600": "Pmin=? [ F \"deadline_goal\" ]",
+				"firewire.false-2-20": "Pmin=? [ F{\"time\"}<=deadline \"deadline_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -150,6 +168,7 @@
 					"direction": "min"
 				}
 			],
+			"umb-prism": "multi(R{\"time\"}min=? [ F \"done\" ], P>=1 [ F \"done\" ])",
 			"shape": {
 				"measure": "multi-objective",
 				"query": "numerical",
@@ -186,6 +205,19 @@
 					"direction": "max"
 				}
 			],
+			"umb-prism": {
+				"firewire.false-3-200": "multi(R{\"time\"}max=? [ F \"done\" ], Pmin=? [ F{\"time\"}<=deadline \"multi_neg_goal\" ], R{\"time_sending\"}max=? [ F \"done\" ])",
+				"firewire.false-3-400": "multi(R{\"time\"}max=? [ F \"done\" ], Pmin=? [ F{\"time\"}<=deadline \"multi_neg_goal\" ], R{\"time_sending\"}max=? [ F \"done\" ])",
+				"firewire.false-3-600": "multi(R{\"time\"}max=? [ F \"done\" ], Pmin=? [ F{\"time\"}<=deadline \"multi_neg_goal\" ], R{\"time_sending\"}max=? [ F \"done\" ])",
+				"firewire.false-3-800": "multi(R{\"time\"}max=? [ F \"done\" ], Pmin=? [ F{\"time\"}<=deadline \"multi_neg_goal\" ], R{\"time_sending\"}max=? [ F \"done\" ])",
+				"firewire.false-36-200": "multi(R{\"time\"}max=? [ F \"done\" ], Pmin=? [ F{\"time\"}<=deadline \"multi_neg_goal\" ], R{\"time_sending\"}max=? [ F \"done\" ])",
+				"firewire.false-36-400": "multi(R{\"time\"}max=? [ F \"done\" ], Pmin=? [ F{\"time\"}<=deadline \"multi_neg_goal\" ], R{\"time_sending\"}max=? [ F \"done\" ])",
+				"firewire.false-36-600": "multi(R{\"time\"}max=? [ F \"done\" ], Pmin=? [ F{\"time\"}<=deadline \"multi_neg_goal\" ], R{\"time_sending\"}max=? [ F \"done\" ])",
+				"firewire.false-36-800": "multi(R{\"time\"}max=? [ F \"done\" ], Pmin=? [ F{\"time\"}<=deadline \"multi_neg_goal\" ], R{\"time_sending\"}max=? [ F \"done\" ])",
+				"firewire.true-3-200": "multi(R{\"time\"}max=? [ F \"done\" ], Pmin=? [ F \"multi_neg_goal\" ], R{\"time_sending\"}max=? [ F \"done\" ])",
+				"firewire.true-3-400": "multi(R{\"time\"}max=? [ F \"done\" ], Pmin=? [ F \"multi_neg_goal\" ], R{\"time_sending\"}max=? [ F \"done\" ])",
+				"firewire.true-3-600": "multi(R{\"time\"}max=? [ F \"done\" ], Pmin=? [ F \"multi_neg_goal\" ], R{\"time_sending\"}max=? [ F \"done\" ])"
+			},
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -215,6 +247,7 @@
 			"name": "lra_time_sending_max",
 			"type": "steady-state-reward",
 			"description": "Maximal long-run average of reward 'time_sending'. From the QComp 2023 LRA category.",
+			"umb-prism": "R{\"time_sending\"}max=? [ LRA ]",
 			"shape": {
 				"measure": "long-run",
 				"opt": "max",
@@ -351,7 +384,7 @@
 				"command": "storm --jani firewire.false.jani --constants delay=3,deadline=200 --exact --buildfull --exportbuild firewire.false-3-200.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb firewire.false-3-200.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: deadline_goal, multi_neg_goal."
 			}
 		},
 		{
@@ -374,7 +407,7 @@
 				"command": "storm --jani firewire.false.jani --constants delay=3,deadline=400 --exact --buildfull --exportbuild firewire.false-3-400.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb firewire.false-3-400.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: deadline_goal, multi_neg_goal."
 			}
 		},
 		{
@@ -397,7 +430,7 @@
 				"command": "storm --jani firewire.false.jani --constants delay=3,deadline=600 --exact --buildfull --exportbuild firewire.false-3-600.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb firewire.false-3-600.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: deadline_goal, multi_neg_goal."
 			}
 		},
 		{
@@ -420,7 +453,7 @@
 				"command": "storm --jani firewire.false.jani --constants delay=3,deadline=800 --exact --buildfull --exportbuild firewire.false-3-800.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb firewire.false-3-800.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: deadline_goal, multi_neg_goal."
 			}
 		},
 		{
@@ -443,7 +476,7 @@
 				"command": "storm --jani firewire.false.jani --constants delay=36,deadline=200 --exact --buildfull --exportbuild firewire.false-36-200.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb firewire.false-36-200.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: deadline_goal, multi_neg_goal."
 			}
 		},
 		{
@@ -466,7 +499,7 @@
 				"command": "storm --jani firewire.false.jani --constants delay=36,deadline=400 --exact --buildfull --exportbuild firewire.false-36-400.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb firewire.false-36-400.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: deadline_goal, multi_neg_goal."
 			}
 		},
 		{
@@ -489,7 +522,7 @@
 				"command": "storm --jani firewire.false.jani --constants delay=36,deadline=600 --exact --buildfull --exportbuild firewire.false-36-600.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb firewire.false-36-600.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: deadline_goal, multi_neg_goal."
 			}
 		},
 		{
@@ -512,7 +545,7 @@
 				"command": "storm --jani firewire.false.jani --constants delay=36,deadline=800 --exact --buildfull --exportbuild firewire.false-36-800.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb firewire.false-36-800.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: deadline_goal, multi_neg_goal."
 			}
 		},
 		{
@@ -535,7 +568,7 @@
 				"command": "storm --jani firewire.true.jani --constants delay=3,deadline=200 --exact --buildfull --exportbuild firewire.true-3-200.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb firewire.true-3-200.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: deadline_goal, multi_neg_goal."
 			}
 		},
 		{
@@ -558,7 +591,7 @@
 				"command": "storm --jani firewire.true.jani --constants delay=3,deadline=400 --exact --buildfull --exportbuild firewire.true-3-400.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb firewire.true-3-400.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: deadline_goal, multi_neg_goal."
 			}
 		},
 		{
@@ -581,7 +614,7 @@
 				"command": "storm --jani firewire.true.jani --constants delay=3,deadline=600 --exact --buildfull --exportbuild firewire.true-3-600.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb firewire.true-3-600.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: deadline_goal, multi_neg_goal."
 			}
 		},
 		{
@@ -650,27 +683,27 @@
 				"command": "storm --jani firewire.false.jani --constants delay=2,deadline=20 --exact --buildfull --exportbuild firewire.false-2-20.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb firewire.false-2-20.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: deadline_goal."
 			}
 		}
 	],
 	"file-sizes": {
-		"firewire.false-2-20.umb": 6084,
-		"firewire.false-3-200.umb": 8068,
-		"firewire.false-3-400.umb": 8068,
-		"firewire.false-3-600.umb": 8068,
-		"firewire.false-3-800.umb": 8068,
-		"firewire.false-36-200.umb": 461236,
-		"firewire.false-36-400.umb": 461236,
-		"firewire.false-36-600.umb": 461236,
-		"firewire.false-36-800.umb": 461236,
+		"firewire.false-2-20.umb": 5880,
+		"firewire.false-3-200.umb": 8200,
+		"firewire.false-3-400.umb": 8220,
+		"firewire.false-3-600.umb": 8188,
+		"firewire.false-3-800.umb": 8188,
+		"firewire.false-36-200.umb": 472416,
+		"firewire.false-36-400.umb": 472416,
+		"firewire.false-36-600.umb": 472416,
+		"firewire.false-36-800.umb": 472416,
 		"firewire.false.jani": 86635,
 		"firewire.false.multi.jani": 88842,
 		"firewire.false.prism": 5392,
 		"firewire.false.props": 515,
-		"firewire.true-3-200.umb": 127160,
-		"firewire.true-3-400.umb": 624008,
-		"firewire.true-3-600.umb": 1851072,
+		"firewire.true-3-200.umb": 127356,
+		"firewire.true-3-400.umb": 626412,
+		"firewire.true-3-600.umb": 1862748,
 		"firewire.true-3-800.umb": 3243640,
 		"firewire.true-36-200.umb": 14916988,
 		"firewire.true.jani": 193301,

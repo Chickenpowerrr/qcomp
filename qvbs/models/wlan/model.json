@@ -71,6 +71,14 @@
 			"name": "collisions",
 			"description": "The maximum probability of `COL´ collisions.",
 			"type": "prob-reach",
+			"umb-prism": {
+				"wlan.0-0": "Pmax=? [ F \"collisions_goal\" ]",
+				"wlan.1-0": "Pmax=? [ F \"collisions_goal\" ]",
+				"wlan.2-0": "Pmax=? [ F \"collisions_goal\" ]",
+				"wlan.3-0": "Pmax=? [ F \"collisions_goal\" ]",
+				"wlan.4-0": "Pmax=? [ F \"collisions_goal\" ]",
+				"wlan.3-6": "Pmax=? [ F \"collisions_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -82,6 +90,14 @@
 			"name": "cost_max",
 			"description": "The maximum expected cost for both stations to send correctly.",
 			"type": "exp-reward",
+			"umb-prism": {
+				"wlan.0-0": "R{\"cost\"}max=? [ F \"cost_max_goal\" ]",
+				"wlan.1-0": "R{\"cost\"}max=? [ F \"cost_max_goal\" ]",
+				"wlan.2-0": "R{\"cost\"}max=? [ F \"cost_max_goal\" ]",
+				"wlan.3-0": "R{\"cost\"}max=? [ F \"cost_max_goal\" ]",
+				"wlan.4-0": "R{\"cost\"}max=? [ F \"cost_max_goal\" ]",
+				"wlan.3-6": "R{\"cost\"}max=? [ F \"cost_max_goal\" ]"
+			},
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -94,6 +110,14 @@
 			"name": "cost_min",
 			"description": "Minimum expected cost for both stations to send correctly.",
 			"type": "exp-reward",
+			"umb-prism": {
+				"wlan.0-0": "R{\"cost\"}min=? [ F \"cost_min_goal\" ]",
+				"wlan.1-0": "R{\"cost\"}min=? [ F \"cost_min_goal\" ]",
+				"wlan.2-0": "R{\"cost\"}min=? [ F \"cost_min_goal\" ]",
+				"wlan.3-0": "R{\"cost\"}min=? [ F \"cost_min_goal\" ]",
+				"wlan.4-0": "R{\"cost\"}min=? [ F \"cost_min_goal\" ]",
+				"wlan.3-6": "R{\"cost\"}min=? [ F \"cost_min_goal\" ]"
+			},
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -106,6 +130,14 @@
 			"name": "num_collisions",
 			"description": "The maximum expected collisions before both stations to send correctly.",
 			"type": "exp-reward",
+			"umb-prism": {
+				"wlan.0-0": "R{\"collisions\"}max=? [ F \"num_collisions_goal\" ]",
+				"wlan.1-0": "R{\"collisions\"}max=? [ F \"num_collisions_goal\" ]",
+				"wlan.2-0": "R{\"collisions\"}max=? [ F \"num_collisions_goal\" ]",
+				"wlan.3-0": "R{\"collisions\"}max=? [ F \"num_collisions_goal\" ]",
+				"wlan.4-0": "R{\"collisions\"}max=? [ F \"num_collisions_goal\" ]",
+				"wlan.3-6": "R{\"collisions\"}max=? [ F \"num_collisions_goal\" ]"
+			},
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -118,6 +150,14 @@
 			"name": "sent",
 			"description": "With probability 1, eventually both stations have sent their packet correctly.",
 			"type": "prob-reach",
+			"umb-prism": {
+				"wlan.0-0": "P>=1 [ F \"sent_goal\" ]",
+				"wlan.1-0": "P>=1 [ F \"sent_goal\" ]",
+				"wlan.2-0": "P>=1 [ F \"sent_goal\" ]",
+				"wlan.3-0": "P>=1 [ F \"sent_goal\" ]",
+				"wlan.4-0": "P>=1 [ F \"sent_goal\" ]",
+				"wlan.3-6": "P>=1 [ F \"sent_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"opt": "min",
@@ -130,6 +170,14 @@
 			"name": "time_max",
 			"description": "The maximum expected time for both stations to send correctly.",
 			"type": "exp-reward",
+			"umb-prism": {
+				"wlan.0-0": "R{\"time\"}max=? [ F \"time_max_goal\" ]",
+				"wlan.1-0": "R{\"time\"}max=? [ F \"time_max_goal\" ]",
+				"wlan.2-0": "R{\"time\"}max=? [ F \"time_max_goal\" ]",
+				"wlan.3-0": "R{\"time\"}max=? [ F \"time_max_goal\" ]",
+				"wlan.4-0": "R{\"time\"}max=? [ F \"time_max_goal\" ]",
+				"wlan.3-6": "R{\"time\"}max=? [ F \"time_max_goal\" ]"
+			},
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -142,6 +190,14 @@
 			"name": "time_min",
 			"description": "Minimum expected time for both stations to send correctly.",
 			"type": "exp-reward",
+			"umb-prism": {
+				"wlan.0-0": "R{\"time\"}min=? [ F \"time_min_goal\" ]",
+				"wlan.1-0": "R{\"time\"}min=? [ F \"time_min_goal\" ]",
+				"wlan.2-0": "R{\"time\"}min=? [ F \"time_min_goal\" ]",
+				"wlan.3-0": "R{\"time\"}min=? [ F \"time_min_goal\" ]",
+				"wlan.4-0": "R{\"time\"}min=? [ F \"time_min_goal\" ]",
+				"wlan.3-6": "R{\"time\"}min=? [ F \"time_min_goal\" ]"
+			},
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -164,6 +220,13 @@
 					"direction": "min"
 				}
 			],
+			"umb-prism": {
+				"wlan.0-0": "multi(R{\"cost\"}min=? [ F \"multi_pos_goal\" ], R{\"time\"}min=? [ F \"multi_pos_goal\" ])",
+				"wlan.1-0": "multi(R{\"cost\"}min=? [ F \"multi_pos_goal\" ], R{\"time\"}min=? [ F \"multi_pos_goal\" ])",
+				"wlan.2-0": "multi(R{\"cost\"}min=? [ F \"multi_pos_goal\" ], R{\"time\"}min=? [ F \"multi_pos_goal\" ])",
+				"wlan.3-0": "multi(R{\"cost\"}min=? [ F \"multi_pos_goal\" ], R{\"time\"}min=? [ F \"multi_pos_goal\" ])",
+				"wlan.4-0": "multi(R{\"cost\"}min=? [ F \"multi_pos_goal\" ], R{\"time\"}min=? [ F \"multi_pos_goal\" ])"
+			},
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -200,6 +263,13 @@
 					"direction": "max"
 				}
 			],
+			"umb-prism": {
+				"wlan.0-0": "multi(R{\"cost\"}max=? [ F \"multi_neg_goal\" ], R{\"collisions\"}max=? [ F \"multi_neg_goal\" ], R{\"time\"}max=? [ F \"multi_neg_goal\" ])",
+				"wlan.1-0": "multi(R{\"cost\"}max=? [ F \"multi_neg_goal\" ], R{\"collisions\"}max=? [ F \"multi_neg_goal\" ], R{\"time\"}max=? [ F \"multi_neg_goal\" ])",
+				"wlan.2-0": "multi(R{\"cost\"}max=? [ F \"multi_neg_goal\" ], R{\"collisions\"}max=? [ F \"multi_neg_goal\" ], R{\"time\"}max=? [ F \"multi_neg_goal\" ])",
+				"wlan.3-0": "multi(R{\"cost\"}max=? [ F \"multi_neg_goal\" ], R{\"collisions\"}max=? [ F \"multi_neg_goal\" ], R{\"time\"}max=? [ F \"multi_neg_goal\" ])",
+				"wlan.4-0": "multi(R{\"cost\"}max=? [ F \"multi_neg_goal\" ], R{\"collisions\"}max=? [ F \"multi_neg_goal\" ], R{\"time\"}max=? [ F \"multi_neg_goal\" ])"
+			},
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -227,6 +297,7 @@
 			"name": "lra_collisions_min",
 			"type": "steady-state-reward",
 			"description": "Minimal long-run average of reward 'collisions'. From the QComp 2023 LRA category.",
+			"umb-prism": "R{\"collisions\"}min=? [ LRA ]",
 			"shape": {
 				"measure": "long-run",
 				"opt": "min",
@@ -669,7 +740,7 @@
 				"command": "storm --jani wlan.0.jani --constants COL=0 --exact --buildfull --exportbuild wlan.0-0.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb wlan.0-0.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: collisions_goal, cost_max_goal, cost_min_goal, multi_neg_goal, multi_pos_goal, num_collisions_goal, sent_goal, time_max_goal, time_min_goal."
 			}
 		},
 		{
@@ -691,7 +762,7 @@
 				"command": "storm --jani wlan.1.jani --constants COL=0 --exact --buildfull --exportbuild wlan.1-0.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb wlan.1-0.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: collisions_goal, cost_max_goal, cost_min_goal, multi_neg_goal, multi_pos_goal, num_collisions_goal, sent_goal, time_max_goal, time_min_goal."
 			}
 		},
 		{
@@ -713,7 +784,7 @@
 				"command": "storm --jani wlan.2.jani --constants COL=0 --exact --buildfull --exportbuild wlan.2-0.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb wlan.2-0.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: collisions_goal, cost_max_goal, cost_min_goal, multi_neg_goal, multi_pos_goal, num_collisions_goal, sent_goal, time_max_goal, time_min_goal."
 			}
 		},
 		{
@@ -735,7 +806,7 @@
 				"command": "storm --jani wlan.3.jani --constants COL=0 --exact --buildfull --exportbuild wlan.3-0.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb wlan.3-0.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: collisions_goal, cost_max_goal, cost_min_goal, multi_neg_goal, multi_pos_goal, num_collisions_goal, sent_goal, time_max_goal, time_min_goal."
 			}
 		},
 		{
@@ -757,7 +828,7 @@
 				"command": "storm --jani wlan.4.jani --constants COL=0 --exact --buildfull --exportbuild wlan.4-0.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb wlan.4-0.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: collisions_goal, cost_max_goal, cost_min_goal, multi_neg_goal, multi_pos_goal, num_collisions_goal, sent_goal, time_max_goal, time_min_goal."
 			}
 		},
 		{
@@ -823,29 +894,29 @@
 				"command": "storm --jani wlan.3.jani --constants COL=6 --exact --buildfull --exportbuild wlan.3-6.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb wlan.3-6.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: collisions_goal, cost_max_goal, cost_min_goal, num_collisions_goal, sent_goal, time_max_goal, time_min_goal."
 			}
 		}
 	],
 	"file-sizes": {
-		"wlan.0-0.umb": 9364,
+		"wlan.0-0.umb": 9568,
 		"wlan.0.jani": 437258,
 		"wlan.0.multi.jani": 180198,
 		"wlan.0.prism": 8343,
-		"wlan.1-0.umb": 21124,
+		"wlan.1-0.umb": 21104,
 		"wlan.1.jani": 447668,
 		"wlan.1.multi.jani": 184692,
 		"wlan.1.prism": 8601,
-		"wlan.2-0.umb": 54720,
+		"wlan.2-0.umb": 53928,
 		"wlan.2.jani": 465438,
 		"wlan.2.multi.jani": 192322,
 		"wlan.2.prism": 9076,
-		"wlan.3-0.umb": 136360,
-		"wlan.3-6.umb": 346588,
+		"wlan.3-0.umb": 138096,
+		"wlan.3-6.umb": 351244,
 		"wlan.3.jani": 203812,
 		"wlan.3.multi.jani": 206224,
 		"wlan.3.prism": 10004,
-		"wlan.4-0.umb": 403992,
+		"wlan.4-0.umb": 401548,
 		"wlan.4.jani": 559948,
 		"wlan.4.multi.jani": 232760,
 		"wlan.4.prism": 11868,

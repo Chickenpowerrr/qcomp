@@ -12,6 +12,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 import zipfile
@@ -22,6 +23,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 import build_catalogue  # noqa: E402
 import update_derived  # noqa: E402
 import property_shapes  # noqa: E402
+import umb_properties  # noqa: E402
 import validate  # noqa: E402
 import qvbs_common  # noqa: E402
 from qvbs_common import QVBS_ROOT, load_json, write_json, values_agree, best_result, medal_of, model_ids  # noqa: E402
@@ -261,7 +263,7 @@ class FixtureTest(unittest.TestCase):
 		m = load_json(path)
 		m["file-sizes"]["toy.jani"] += 1
 		write_json(path, m)
-		self.assertError(self.check(), "models/toy/model.json: property shapes or file sizes are out of date")
+		self.assertError(self.check(), "models/toy/model.json: property shapes, texts for UMB files or file sizes are out of date")
 		self.assertEqual(update_derived.main(["--root", self.root, "--check"]), 1)
 		self.assertEqual(update_derived.main(["--root", self.root]), 0)
 		self.assertEqual(update_derived.main(["--root", self.root, "--check"]), 0)
@@ -407,7 +409,7 @@ class FixtureTest(unittest.TestCase):
 		self.edit_model("explicit-toy", as_original)
 		self.assertError(self.check(deep=False), "file explicit-toy.drn.gz does not exist")
 		open(os.path.join(self.root, "models", "explicit-toy", "explicit-toy.drn.gz"), "wb").close()
-		self.assertError(self.check(deep=False), "property shapes or file sizes are out of date")  # model.json lists the sizes of the model's files
+		self.assertError(self.check(deep=False), "property shapes, texts for UMB files or file sizes are out of date")  # model.json lists the sizes of the model's files
 		refresh(self.root)
 		self.assertEqual(self.check(deep=False).errors, [])
 		self.edit_model("explicit-toy", lambda m: m["files"][0].update(format="drn"))
@@ -1086,6 +1088,161 @@ def _filter(values):
 	return {"op": "filter", "fun": "values", "states": {"op": "initial"}, "values": values}
 
 
+class UmbPropertiesTest(unittest.TestCase):
+	"""umb_properties.py: JANI and PRISM properties as PRISM text over the labels and rewards of a UMB file."""
+	SIG = {"labels": {"goal", "bad", "deadlock"}, "rewards": {"cost": {"choices"}, "waiting": {"states"}, "both": {"states", "choices"}}, "single-initial": True}
+
+	def text(self, values, formalism="mdp", sig=None, fun="max"):
+		printer = umb_properties.Printer(sig or self.SIG, formalism, {"B"}, {"K": 3})
+		return printer.property({"op": "filter", "fun": fun, "states": {"op": "initial"}, "values": values})
+
+	def needs(self, values, message, formalism="mdp"):
+		with self.assertRaises(umb_properties.NoText) as c:
+			self.text(values, formalism)
+		self.assertIn(message, str(c.exception))
+
+	def test_probabilities(self):
+		until = {"op": "U", "left": {"op": "¬", "exp": "bad"}, "right": "goal"}
+		self.assertEqual(self.text({"op": "Pmax", "exp": until}), 'Pmax=? [ !"bad" U "goal" ]')
+		self.assertEqual(self.text({"op": "Pmax", "exp": until}, "dtmc"), 'P=? [ !"bad" U "goal" ]')
+		both = {"op": "F", "exp": {"op": "∧", "left": "goal", "right": {"op": "¬", "exp": "bad"}}}
+		self.assertEqual(self.text({"op": "Pmin", "exp": both}), 'Pmin=? [ F ("goal" & !"bad") ]')
+		self.needs({"op": "Pmax", "exp": {"op": "F", "exp": {"op": "=", "left": "s", "right": 2}}}, "a label for a condition on variables")
+		self.needs({"op": "Pmax", "exp": {"op": "F", "exp": "done"}}, "a label for done")
+
+	def test_thresholds(self):
+		reach = {"op": "F", "exp": "goal"}
+		# all schedulers: P>=1 is about the minimum, P<=0 about the maximum
+		self.assertEqual(self.text({"op": "=", "left": {"op": "Pmin", "exp": reach}, "right": 1}, fun="∀"), 'P>=1 [ F "goal" ]')
+		self.assertEqual(self.text({"op": "≥", "left": 0.5, "right": {"op": "Pmax", "exp": reach}}, fun="∀"), 'P<=0.5 [ F "goal" ]')
+		self.needs({"op": "≥", "left": {"op": "Pmax", "exp": reach}, "right": 0.5}, "some scheduler")
+
+	def test_bounds(self):
+		def bounded(b):
+			return self.text({"op": "Pmax", "exp": dict({"op": "F", "exp": "goal"}, **b)})
+		self.assertEqual(bounded({"step-bounds": {"upper": "B"}}), 'Pmax=? [ F<=B "goal" ]')
+		self.assertEqual(bounded({"step-bounds": {"upper": "K", "upper-exclusive": True}}), 'Pmax=? [ F<3 "goal" ]')  # a constant of the file
+		self.assertEqual(bounded({"reward-bounds": [{"exp": "cost", "accumulate": ["steps"], "bounds": {"upper": {"op": "*", "left": "B", "right": 2}}}]}),
+			'Pmax=? [ F{"cost"}<=(B*2) "goal" ]')
+		with self.assertRaises(umb_properties.NoText):
+			bounded({"step-bounds": {"upper": "unknown"}})
+
+	def test_rewards_count_where_the_property_counts_them(self):
+		def reach(r, accumulate):
+			return {"op": "Emin", "exp": r, "accumulate": accumulate, "reach": "goal"}
+		self.assertEqual(self.text(reach("cost", ["steps"])), 'R{"cost"}min=? [ F "goal" ]')
+		self.assertEqual(self.text(reach("both", ["steps", "exit"])), 'R{"both"}min=? [ F "goal" ]')
+		self.assertEqual(self.text(reach(1, ["steps"])), 'Tmin=? [ F "goal" ]')
+		self.needs(reach("both", ["steps"]), "counted on steps only")
+		self.needs(reach("cost", ["exit"]), "counted on states only")
+		self.needs(reach("missing", ["steps"]), "a reward for missing")
+		self.needs(reach(1, ["time"]), "a reward for the time", "pta")
+
+	def test_time_of_a_pta_is_a_reward_of_its_digital_clocks_mdp(self):
+		sig = dict(self.SIG, rewards={"global_time_reward": {"choices"}})
+		within = {"op": "Pmax", "exp": {"op": "F", "exp": "goal", "time-bounds": {"upper": "B"}}}
+		self.assertEqual(self.text(within, "pta", sig), 'Pmax=? [ F{"global_time_reward"}<=B "goal" ]')
+		self.assertEqual(self.text({"op": "Emin", "exp": 1, "accumulate": ["time"], "reach": "goal"}, "pta", sig), 'R{"global_time_reward"}min=? [ F "goal" ]')
+		within["exp"]["time-bounds"]["upper-exclusive"] = True  # digital clocks do not preserve strict bounds
+		with self.assertRaises(umb_properties.NoText):
+			self.text(within, "pta", sig)
+
+	def test_reward_bound_on_expected_reward(self):
+		e = {"op": "Emin", "exp": "cost", "accumulate": ["steps"], "reward-instants": [{"exp": "cost", "accumulate": ["steps"], "instant": "B"}]}
+		self.assertEqual(self.text(e), 'R{"cost"}min=? [ C{"cost"}<=B ]')
+
+	def test_own_labels_and_rewards(self):
+		at = lambda k: {"op": "=", "left": "s", "right": k}
+		within = lambda left, right: {"op": "Pmax", "exp": {"op": "U", "left": left, "right": right}}
+		multi = {"op": "Multi", "properties": [{"exp": within("goal", at(1))}, {"exp": within(at(3), at(2))}, {"exp": {"op": "Emin", "exp": "both", "accumulate": ["steps"], "reach": at(1)}},
+			{"exp": {"op": "Emin", "exp": {"op": "/", "left": "cost", "right": "B"}, "accumulate": ["steps"], "reach": at(1)}}]}
+		wishes = {}
+		text = umb_properties.Printer(self.SIG, "mdp", {"B"}, {}, "p", wishes).property(multi)
+		self.assertEqual(text, 'multi(Pmax=? [ "goal" U "p_goal" ], Pmax=? [ !"p_avoid" U "p_goal2" ], R{"both"}min=? [ F "p_goal" ], R{"p_reward"}min=? [ F "p_goal" ])')
+		self.assertEqual(wishes["labels"], {"p_goal": at(1), "p_goal2": at(2), "p_avoid": {"op": "¬", "exp": at(3)}})
+		self.assertEqual({k: r["counts"] for k, r in wishes["rewards"].items()}, {"both": "choices", "p_reward": "choices"})
+		# with these in the file, the text is the same without wishes
+		full = dict(self.SIG, labels=self.SIG["labels"] | set(wishes["labels"]), rewards=dict(self.SIG["rewards"], both={"choices"}, p_reward={"choices"}))
+		self.assertEqual(umb_properties.Printer(full, "mdp", {"B"}, {}, "p").property(multi), text)
+
+	def test_conditions_of_a_prism_file(self):
+		for condition in ("v>5", "v > 5", "(v > 5)"):
+			self.assertEqual(umb_properties.condition_name(condition), "v_gt_5")
+		tmp = tempfile.mkdtemp()
+		try:
+			path = os.path.join(tmp, "m.props")
+			with open(path, "w") as f:
+				f.write('"p": <<v>> Pmax=? [ F<=N ("goal"&v>5 | dl) ];')
+			sig = {"labels": {"goal", "v_gt_5", "dl"}, "rewards": {}}
+			self.assertEqual(umb_properties.props_texts(path, {"parameters": [{"name": "N"}], "properties": [{"name": "p"}]}, sig)["p"],
+				'<<v>> Pmax=? [ F<=N ("goal"&"v_gt_5" | "dl") ]')
+		finally:
+			shutil.rmtree(tmp)
+
+	def test_labels_for_the_conditions_of_a_prism_file(self):
+		import label_umb
+		tmp = tempfile.mkdtemp()
+		self.addCleanup(shutil.rmtree, tmp)
+		model, props = os.path.join(tmp, "m.prism"), os.path.join(tmp, "m.props")
+		with open(model, "w") as f:
+			f.write("smg\nconst int K;\nmodule m\n v : [0..9]; b : bool; // w : bool\nendmodule\nformula dl = v=3;")
+		with open(props, "w") as f:
+			f.write('"p": Pmax=? [ F ("goal"&v>5 | dl) ];\n"k": Pmax=? [ !b U v=K ];\n"sum": Pmax=? [ F v+1>5 ];\n"typo": Pmax=? [ F w>5 ];\n"number": Pmax=? [ F v ];')
+		wished, names = {}, ("p", "k", "sum", "typo", "number")
+		texts = umb_properties.props_texts(props, {"parameters": [], "properties": [{"name": n} for n in names]}, {"labels": {"goal"}, "rewards": {}},
+			wished, umb_properties.prism_conditions([model]))
+		self.assertEqual({n: t for n, t in texts.items() if isinstance(t, str)}, {"p": 'Pmax=? [ F ("goal"&"v_gt_5" | "dl") ]', "k": 'Pmax=? [ !"b" U "v_is_K" ]'})
+		self.assertEqual({k: "".join(v.split()) for k, v in wished["labels"].items()}, {"v_gt_5": "v>5", "dl": "dl", "b": "b", "v_is_K": "v=K"})
+		self.assertTrue(label_umb.with_prism_labels("smg", {"v_gt_5": "v>5"}).endswith('\nlabel "v_gt_5" = v>5;\n'))
+
+	def test_labels_are_transient_variables(self):
+		import label_umb
+		always = lambda ref, value: [{"ref": ref, "value": value}]
+		jani = {"variables": [{"name": "s"}, {"name": "done", "type": "bool", "transient": True}], "properties": [1],
+			"automata": [{"locations": [{"name": "l", "transient-values": always("done", {"op": "=", "left": "s", "right": 1})}]}]}
+		new = label_umb.with_labels(jani, {"p_goal": {"op": "¬", "exp": "done"}})
+		self.assertEqual(new["variables"][-1], {"name": "p_goal", "type": "bool", "transient": True, "initial-value": False})
+		# a transient variable cannot refer to another one, so its value is filled in
+		self.assertEqual(new["automata"][0]["locations"][0]["transient-values"][-1], {"ref": "p_goal", "value": {"op": "¬", "exp": {"op": "=", "left": "s", "right": 1}}})
+		self.assertEqual(len(jani["variables"]), 2)
+		self.assertRaises(ValueError, label_umb.with_labels, jani, {"done": True})
+		index = {"transition-system": {}}
+		label_umb.compared((index, {"a": 1}), (index, {"a": 1, "b": 2}))
+		self.assertRaises(ValueError, label_umb.compared, (index, {"a": 1}), (index, {"a": 2}))
+
+	def test_multi_objective(self):
+		reach, cost = {"op": "Pmax", "exp": {"op": "F", "exp": "goal"}}, {"op": "Emin", "exp": "cost", "accumulate": ["steps"], "reach": "goal"}
+		multi = lambda *q: {"op": "Multi", "type": "tradeoff", "properties": [{"exp": x} for x in q]}
+		self.assertEqual(self.text(multi(reach, cost)), 'multi(Pmax=? [ F "goal" ], R{"cost"}min=? [ F "goal" ])')
+		# PRISM wants the optimised objective first
+		self.assertEqual(self.text(multi({"op": "≥", "left": reach, "right": 0.9}, cost)), 'multi(R{"cost"}min=? [ F "goal" ], P>=0.9 [ F "goal" ])')
+
+	def test_model(self):
+		tmp = tempfile.mkdtemp()
+		try:
+			index = {"annotations": {"aps": {"goal": {"alias": "goal", "applies-to": ["states"]}}}, "transition-system": {"#initial-states": 1}}
+			for name in ("m.1.umb", "m.2.umb"):
+				with tarfile.open(os.path.join(tmp, name), "w:xz") as t:
+					data = json.dumps(index).encode()
+					entry = tarfile.TarInfo("index.json")
+					entry.size = len(data)
+					t.addfile(entry, io.BytesIO(data))
+			with open(os.path.join(tmp, "m.props"), "w") as f:
+				f.write('// comment\n"p": <<one>> Pmax=? [F<=N "goal"];\n"q": Pmax=? [ F x=1 ];')
+			files = [{"file": "m.%d.umb" % k, "format": "umb", "property-files": [{"file": "m.props", "language": "prism"}]} for k in (1, 2)]
+			m = {"formalism": "tsg", "parameters": [{"name": "N"}], "properties": [{"name": "p"}, {"name": "q"}], "files": files,
+				"instances": [{"id": "m.%d" % k, "files": ["m.%d.umb" % k]} for k in (1, 2)]}
+			texts = umb_properties.umb_texts(tmp, m)
+			self.assertEqual(texts["p"], '<<one>> Pmax=? [ F<=N "goal" ]')
+			self.assertIsInstance(texts["q"], umb_properties.NoText)
+			with open(os.path.join(tmp, "m.2.umb"), "w") as f:
+				f.write("not a UMB file")
+			self.assertEqual(umb_properties.umb_texts(tmp, m)["p"], {"m.1": '<<one>> Pmax=? [ F<=N "goal" ]'})
+			self.assertEqual(umb_properties.umb_texts(tmp, dict(m, files=[])), {})
+		finally:
+			shutil.rmtree(tmp)
+
+
 class PropertyShapeTest(unittest.TestCase):
 	shape = staticmethod(property_shapes.jani_shape)
 
@@ -1384,6 +1541,36 @@ class SubmitHelperTest(unittest.TestCase):
 		self.assertEqual(r["properties"], ["goal", "slow"])
 		self.assertIn("the same exact values as the JANI file for goal; slow only uses labels", r["props-note"])
 		self.assertTrue(r["conversion"]["check"].endswith("--prop toy.props goal"))
+
+	def test_labels_of_a_made_umb(self):
+		"""The helper adds the labels the properties need; if that fails, the file is kept and the page is told."""
+		from unittest import mock
+		with open(os.path.join(self.dir, "g.prism"), "w", encoding="utf-8") as f:
+			f.write("smg\nmodule m\n v : [0..9];\nendmodule")
+		with open(os.path.join(self.dir, "g.props"), "w", encoding="utf-8") as f:
+			f.write('"high": <<1>> Pmax=? [ F v>5 ];')
+		labels, jobs = {"init"}, []
+
+		def add(job, source, target, folder, popen):
+			jobs.append(job)
+			if job["command"] == "fails":
+				raise ValueError("Storm did not finish within 600 s")
+			open(target, "w").close()
+			labels.update(job["labels"])
+		with open(os.path.join(self.dir, "g.umb"), "w"):
+			pass
+		with mock.patch.object(self.s.label_umb, "worker", side_effect=add), mock.patch.object(self.s.umb_properties, "signature",
+				side_effect=lambda path: {"labels": set(labels), "rewards": {}, "single-initial": True}):
+			added, good, why = self.s.labelled(self.work, "g.prism", "g.umb", "g.umb", "g.props", "fails")
+			self.assertEqual((added, good), ([], []))
+			self.assertRegex(why, "high needs a label for v.*did not finish within 600 s")
+			d = dict(self.draft(), files=[{"file": "g.umb", "format": "umb", "property-files": [{"file": "g.props", "language": "prism"}],
+				"conversion": {"command": "storm --prism g.prism", "inputs": ["g.prism"]}}], instances=[{"id": "g", "files": ["g.umb"]}], properties=[{"name": "high"}])
+			self.assertEqual(self.s.label_warnings(self.work, d), ["g.umb has no label or reward for some properties (v_gt_5): make it again"])
+			self.assertEqual(self.s.labelled(self.work, "g.prism", "g.umb", "g.umb", "g.props", "storm"), (["v_gt_5"], ["high"], ""))
+			self.assertEqual(self.s.label_warnings(self.work, d), [])
+			self.assertEqual(self.s.labelled(self.work, "g.prism", "g.umb", "g.umb", "g.props", "storm")[0], [])  # nothing left to add
+		self.assertEqual(len(jobs), 2)
 
 	def test_umb_from_prism(self):
 		"""POMDPs, games and interval MDPs have no JANI type: the helper recognises them, refuses to convert them, and makes

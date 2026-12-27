@@ -76,6 +76,7 @@
 			"name": "time_to_synch",
 			"description": "The time taken to reach a state where the oscillators have achieved the desired degree of synchrony.",
 			"type": "exp-reward",
+			"umb-prism": "R{\"time_to_synch\"}=? [ F \"time_to_synch_goal\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -87,6 +88,7 @@
 			"name": "power_consumption",
 			"description": "The expected energy consumption of the network, in watt-hours, to reach a state where the oscillators have achieved the desired degree of synchrony.",
 			"type": "exp-reward",
+			"umb-prism": "R{\"power_consumption\"}=? [ F \"power_consumption_goal\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -350,7 +352,7 @@
 				"command": "storm --jani oscillators.3-6-0.1-1.jani --constants mu=0.1,lambda=1.0 --exact --buildfull --exportbuild oscillators.3-6-0.1-1-0.1-1.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb oscillators.3-6-0.1-1-0.1-1.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: power_consumption_goal, time_to_synch_goal."
 			}
 		},
 		{
@@ -376,7 +378,7 @@
 				"command": "storm --jani oscillators.6-6-0.1-1.jani --constants mu=0.1,lambda=1.0 --exact --buildfull --exportbuild oscillators.6-6-0.1-1-0.1-1.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb oscillators.6-6-0.1-1-0.1-1.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: power_consumption_goal, time_to_synch_goal."
 			}
 		},
 		{
@@ -402,7 +404,7 @@
 				"command": "storm --jani oscillators.6-8-0.1-1.jani --constants mu=0.1,lambda=1.0 --exact --buildfull --exportbuild oscillators.6-8-0.1-1-0.1-1.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb oscillators.6-8-0.1-1-0.1-1.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: power_consumption_goal, time_to_synch_goal."
 			}
 		},
 		{
@@ -428,7 +430,7 @@
 				"command": "storm --jani oscillators.6-10-0.1-1.jani --constants mu=0.1,lambda=1.0 --exact --buildfull --exportbuild oscillators.6-10-0.1-1-0.1-1.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb oscillators.6-10-0.1-1-0.1-1.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: power_consumption_goal, time_to_synch_goal."
 			}
 		},
 		{
@@ -454,7 +456,7 @@
 				"command": "storm --jani oscillators.8-8-0.1-1.jani --constants mu=0.1,lambda=1.0 --exact --buildfull --exportbuild oscillators.8-8-0.1-1-0.1-1.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb oscillators.8-8-0.1-1-0.1-1.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: power_consumption_goal, time_to_synch_goal."
 			}
 		},
 		{
@@ -480,7 +482,7 @@
 				"command": "storm --jani oscillators.7-10-0.1-1.jani --constants mu=0.1,lambda=1.0 --exact --buildfull --exportbuild oscillators.7-10-0.1-1-0.1-1.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb oscillators.7-10-0.1-1-0.1-1.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: power_consumption_goal, time_to_synch_goal."
 			}
 		},
 		{
@@ -506,30 +508,30 @@
 				"command": "storm --jani oscillators.8-10-0.1-1.jani --constants mu=0.1,lambda=1.0 --exact --buildfull --exportbuild oscillators.8-10-0.1-1-0.1-1.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb oscillators.8-10-0.1-1-0.1-1.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: power_consumption_goal, time_to_synch_goal."
 			}
 		}
 	],
 	"file-sizes": {
-		"oscillators.3-6-0.1-1-0.1-1.umb": 1216,
+		"oscillators.3-6-0.1-1-0.1-1.umb": 1304,
 		"oscillators.3-6-0.1-1.jani": 58762,
 		"oscillators.3-6-0.1-1.prism": 17977,
-		"oscillators.6-10-0.1-1-0.1-1.umb": 18564,
+		"oscillators.6-10-0.1-1-0.1-1.umb": 18844,
 		"oscillators.6-10-0.1-1.jani": 6102683,
 		"oscillators.6-10-0.1-1.prism": 2031360,
-		"oscillators.6-6-0.1-1-0.1-1.umb": 3484,
+		"oscillators.6-6-0.1-1-0.1-1.umb": 3556,
 		"oscillators.6-6-0.1-1.jani": 517671,
 		"oscillators.6-6-0.1-1.prism": 152385,
-		"oscillators.6-8-0.1-1-0.1-1.umb": 8076,
+		"oscillators.6-8-0.1-1-0.1-1.umb": 8064,
 		"oscillators.6-8-0.1-1.jani": 1960658,
 		"oscillators.6-8-0.1-1.prism": 620150,
-		"oscillators.7-10-0.1-1-0.1-1.umb": 42576,
+		"oscillators.7-10-0.1-1-0.1-1.umb": 42644,
 		"oscillators.7-10-0.1-1.jani": 16204900,
 		"oscillators.7-10-0.1-1.prism": 5297222,
-		"oscillators.8-10-0.1-1-0.1-1.umb": 90640,
+		"oscillators.8-10-0.1-1-0.1-1.umb": 90532,
 		"oscillators.8-10-0.1-1.jani": 40322300,
 		"oscillators.8-10-0.1-1.prism": 12886644,
-		"oscillators.8-8-0.1-1-0.1-1.umb": 27788,
+		"oscillators.8-8-0.1-1-0.1-1.umb": 27676,
 		"oscillators.8-8-0.1-1.jani": 9945115,
 		"oscillators.8-8-0.1-1.prism": 3021831,
 		"oscillators.props": 144

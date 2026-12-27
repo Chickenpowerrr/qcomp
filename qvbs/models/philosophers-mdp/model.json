@@ -57,6 +57,7 @@
 			"name": "eat",
 			"description": "The maximal probability that finally someone is able to eat.",
 			"type": "prob-reach",
+			"umb-prism": "Pmax=? [ F \"eat_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -192,7 +193,7 @@
 				"command": "storm --jani philosophers-mdp.3.jani --exact --buildfull --exportbuild philosophers-mdp.3.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb philosophers-mdp.3.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: eat_goal."
 			}
 		}
 	],
@@ -206,7 +207,7 @@
 		"philosophers-mdp.3.jani": 88389,
 		"philosophers-mdp.3.prism": 1342,
 		"philosophers-mdp.3.props": 126,
-		"philosophers-mdp.3.umb": 8036,
+		"philosophers-mdp.3.umb": 8092,
 		"philosophers-mdp.30.jani": 905563,
 		"philosophers-mdp.30.prism": 2943,
 		"philosophers-mdp.30.props": 651

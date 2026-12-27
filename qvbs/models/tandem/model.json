@@ -72,6 +72,7 @@
 			"name": "customers",
 			"description": "Long-run expected number of customers in the network.",
 			"type": "steady-state-reward",
+			"umb-prism": "R{\"customers\"}=? [ LRA ]",
 			"shape": {
 				"measure": "long-run",
 				"query": "value",
@@ -82,6 +83,7 @@
 			"name": "customers_T",
 			"description": "The expected number of customers in the network at time t.",
 			"type": "exp-reward-time-instant",
+			"umb-prism": "R{\"customers\"}=? [ I=t ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "instant",
@@ -93,6 +95,15 @@
 			"name": "first_queue",
 			"description": "The probability first queue becomes full in t time units.",
 			"type": "prob-reach-time-bounded",
+			"umb-prism": {
+				"tandem.5-1000-0.2": "P=? [ F<=t \"first_queue_goal\" ]",
+				"tandem.7-1000-0.2": "P=? [ F<=t \"first_queue_goal\" ]",
+				"tandem.15-1000-0.2": "P=? [ F<=t \"first_queue_goal\" ]",
+				"tandem.31-1000-0.2": "P=? [ F<=t \"first_queue_goal\" ]",
+				"tandem.63-1000-0.2": "P=? [ F<=t \"first_queue_goal\" ]",
+				"tandem.127-1000-0.2": "P=? [ F<=t \"first_queue_goal\" ]",
+				"tandem.511-1000-0.2": "P=? [ F<=t \"first_queue_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -106,6 +117,15 @@
 			"name": "network",
 			"description": "The probability network becomes full in T time units.",
 			"type": "prob-reach-time-bounded",
+			"umb-prism": {
+				"tandem.5-1000-0.2": "P=? [ F<=T \"network_goal\" ]",
+				"tandem.7-1000-0.2": "P=? [ F<=T \"network_goal\" ]",
+				"tandem.15-1000-0.2": "P=? [ F<=T \"network_goal\" ]",
+				"tandem.31-1000-0.2": "P=? [ F<=T \"network_goal\" ]",
+				"tandem.63-1000-0.2": "P=? [ F<=T \"network_goal\" ]",
+				"tandem.127-1000-0.2": "P=? [ F<=T \"network_goal\" ]",
+				"tandem.511-1000-0.2": "P=? [ F<=T \"network_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -119,6 +139,15 @@
 			"name": "second_queue",
 			"description": "The probability of leaving a situation where the second queue is entirely populated within t time units.",
 			"type": "prob-reach-time-bounded",
+			"umb-prism": {
+				"tandem.5-1000-0.2": "P=? [ !\"second_queue_avoid\" U<=t \"second_queue_goal\" ]",
+				"tandem.7-1000-0.2": "P=? [ !\"second_queue_avoid\" U<=t \"second_queue_goal\" ]",
+				"tandem.15-1000-0.2": "P=? [ !\"second_queue_avoid\" U<=t \"second_queue_goal\" ]",
+				"tandem.31-1000-0.2": "P=? [ !\"second_queue_avoid\" U<=t \"second_queue_goal\" ]",
+				"tandem.63-1000-0.2": "P=? [ !\"second_queue_avoid\" U<=t \"second_queue_goal\" ]",
+				"tandem.127-1000-0.2": "P=? [ !\"second_queue_avoid\" U<=t \"second_queue_goal\" ]",
+				"tandem.511-1000-0.2": "P=? [ !\"second_queue_avoid\" U<=t \"second_queue_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -178,7 +207,7 @@
 				"command": "storm --jani tandem.jani --constants c=5,T=1000,t=0.2 --exact --buildfull --exportbuild tandem.5-1000-0.2.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb tandem.5-1000-0.2.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: first_queue_goal, network_goal, second_queue_avoid, second_queue_goal."
 			}
 		},
 		{
@@ -201,7 +230,7 @@
 				"command": "storm --jani tandem.jani --constants c=7,T=1000,t=0.2 --exact --buildfull --exportbuild tandem.7-1000-0.2.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb tandem.7-1000-0.2.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: first_queue_goal, network_goal, second_queue_avoid, second_queue_goal."
 			}
 		},
 		{
@@ -224,7 +253,7 @@
 				"command": "storm --jani tandem.jani --constants c=15,T=1000,t=0.2 --exact --buildfull --exportbuild tandem.15-1000-0.2.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb tandem.15-1000-0.2.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: first_queue_goal, network_goal, second_queue_avoid, second_queue_goal."
 			}
 		},
 		{
@@ -247,7 +276,7 @@
 				"command": "storm --jani tandem.jani --constants c=31,T=1000,t=0.2 --exact --buildfull --exportbuild tandem.31-1000-0.2.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb tandem.31-1000-0.2.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: first_queue_goal, network_goal, second_queue_avoid, second_queue_goal."
 			}
 		},
 		{
@@ -270,7 +299,7 @@
 				"command": "storm --jani tandem.jani --constants c=63,T=1000,t=0.2 --exact --buildfull --exportbuild tandem.63-1000-0.2.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb tandem.63-1000-0.2.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: first_queue_goal, network_goal, second_queue_avoid, second_queue_goal."
 			}
 		},
 		{
@@ -293,7 +322,7 @@
 				"command": "storm --jani tandem.jani --constants c=127,T=1000,t=0.2 --exact --buildfull --exportbuild tandem.127-1000-0.2.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb tandem.127-1000-0.2.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: first_queue_goal, network_goal, second_queue_avoid, second_queue_goal."
 			}
 		},
 		{
@@ -316,7 +345,7 @@
 				"command": "storm --jani tandem.jani --constants c=511,T=1000,t=0.2 --exact --buildfull --exportbuild tandem.511-1000-0.2.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb tandem.511-1000-0.2.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: first_queue_goal, network_goal, second_queue_avoid, second_queue_goal."
 			}
 		},
 		{
@@ -368,14 +397,14 @@
 	],
 	"file-sizes": {
 		"tandem.1023-1000-0.2.umb": 5450496,
-		"tandem.127-1000-0.2.umb": 111884,
-		"tandem.15-1000-0.2.umb": 3216,
+		"tandem.127-1000-0.2.umb": 113484,
+		"tandem.15-1000-0.2.umb": 3444,
 		"tandem.2047-1000-0.2.umb": 18387288,
-		"tandem.31-1000-0.2.umb": 8720,
-		"tandem.5-1000-0.2.umb": 1232,
-		"tandem.511-1000-0.2.umb": 1321052,
-		"tandem.63-1000-0.2.umb": 31224,
-		"tandem.7-1000-0.2.umb": 1504,
+		"tandem.31-1000-0.2.umb": 9324,
+		"tandem.5-1000-0.2.umb": 1388,
+		"tandem.511-1000-0.2.umb": 1355260,
+		"tandem.63-1000-0.2.umb": 33396,
+		"tandem.7-1000-0.2.umb": 1660,
 		"tandem.jani": 18111,
 		"tandem.prism": 665,
 		"tandem.props": 544

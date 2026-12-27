@@ -55,6 +55,12 @@
 			"name": "max_success",
 			"description": "The maximum probability that the processor stops without a crash.",
 			"type": "prob-reach",
+			"umb-prism": {
+				"sensor.1": "Pmax=? [ F \"max_success_goal\" ]",
+				"sensor.2": "Pmax=? [ F \"max_success_goal\" ]",
+				"sensor.3": "Pmax=? [ F \"max_success_goal\" ]",
+				"sensor.4": "Pmax=? [ F \"max_success_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -208,7 +214,7 @@
 				"command": "storm --jani sensor.1.jani --exact --buildfull --exportbuild sensor.1.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb sensor.1.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: max_success_goal."
 			}
 		},
 		{
@@ -229,7 +235,7 @@
 				"command": "storm --jani sensor.2.jani --exact --buildfull --exportbuild sensor.2.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb sensor.2.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: max_success_goal."
 			}
 		},
 		{
@@ -250,7 +256,7 @@
 				"command": "storm --jani sensor.3.jani --exact --buildfull --exportbuild sensor.3.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb sensor.3.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: max_success_goal."
 			}
 		},
 		{
@@ -271,7 +277,7 @@
 				"command": "storm --jani sensor.4.jani --exact --buildfull --exportbuild sensor.4.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb sensor.4.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: max_success_goal."
 			}
 		},
 		{
@@ -300,16 +306,16 @@
 		"README": 229,
 		"sensor.1.jani": 51927,
 		"sensor.1.prism": 3093,
-		"sensor.1.umb": 3724,
+		"sensor.1.umb": 3988,
 		"sensor.2.jani": 83360,
 		"sensor.2.prism": 3846,
-		"sensor.2.umb": 53264,
+		"sensor.2.umb": 53776,
 		"sensor.3.jani": 112041,
 		"sensor.3.prism": 4473,
-		"sensor.3.umb": 602112,
+		"sensor.3.umb": 604988,
 		"sensor.4.jani": 141034,
 		"sensor.4.prism": 5099,
-		"sensor.4.umb": 4860644,
+		"sensor.4.umb": 4883912,
 		"sensor.5.jani": 170339,
 		"sensor.5.prism": 5727,
 		"sensor.5.umb": 32412224,

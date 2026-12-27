@@ -519,7 +519,8 @@ async function makeUmbs(instances) {
 				if (d.stopped) { S.umbTodo.delete(j.output); continue; }
 				S.knownFiles.add(j.output);
 				await readFiles();
-				if (d["props-note"] && !d.properties.length) notes.add(esc(d["props-note"]));
+				if (d["labels-note"]) notes.add(esc(`${j.output}: ${d["labels-note"]}`));
+				else if (d["props-note"] && !d.properties.length) notes.add(esc(d["props-note"]));
 				await dropUnused([j.output]);  // its values were changed meanwhile
 			} catch (e) {
 				if (folder !== S.folder) return;

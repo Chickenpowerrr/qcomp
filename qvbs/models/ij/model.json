@@ -62,6 +62,7 @@
 			"name": "stable",
 			"description": "The maximal probability to finally reach a stable state.",
 			"type": "prob-reach",
+			"umb-prism": "Pmax=? [ F \"stable_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -73,6 +74,7 @@
 			"name": "lra_default_max",
 			"type": "steady-state-reward",
 			"description": "Maximal long-run average of reward 'default'.",
+			"umb-prism": "R{\"default\"}max=? [ LRA ]",
 			"shape": {
 				"measure": "long-run",
 				"opt": "max",
@@ -299,7 +301,7 @@
 				"command": "storm --jani ij.3.jani --exact --buildfull --exportbuild ij.3.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb ij.3.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: stable_goal."
 			}
 		},
 		{
@@ -320,7 +322,7 @@
 				"command": "storm --jani ij.10.jani --exact --buildfull --exportbuild ij.10.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb ij.10.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: default, stable_goal."
 			}
 		},
 		{
@@ -341,7 +343,7 @@
 				"command": "storm --jani ij.20.jani --exact --buildfull --exportbuild ij.20.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb ij.20.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: stable_goal."
 			}
 		}
 	],
@@ -352,15 +354,15 @@
 		"ij.10.lra.jani": 28854,
 		"ij.10.prism": 1681,
 		"ij.10.props": 62,
-		"ij.10.umb": 14888,
+		"ij.10.umb": 14936,
 		"ij.20.jani": 51592,
 		"ij.20.prism": 4882,
 		"ij.20.props": 102,
-		"ij.20.umb": 18966292,
+		"ij.20.umb": 18750372,
 		"ij.3.jani": 8235,
 		"ij.3.prism": 606,
 		"ij.3.props": 46,
-		"ij.3.umb": 708,
+		"ij.3.umb": 772,
 		"ij.30.jani": 79292,
 		"ij.30.prism": 9842,
 		"ij.30.props": 142,

@@ -58,6 +58,7 @@
 			"name": "elected",
 			"description": "A leader is always eventually elected with probability 1.",
 			"type": "prob-reach",
+			"umb-prism": "P>=1 [ F \"done\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "min",
@@ -70,6 +71,7 @@
 			"name": "rounds",
 			"description": "The minimum expected rounds to elect a leader.",
 			"type": "exp-reward",
+			"umb-prism": "R{\"rounds\"}min=? [ F \"done\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -82,6 +84,7 @@
 			"name": "time_max",
 			"description": "The maximum expected time to elect a leader.",
 			"type": "exp-reward",
+			"umb-prism": "R{\"time\"}max=? [ F \"done\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -94,6 +97,7 @@
 			"name": "time_min",
 			"description": "Minimum expected time to elect a leader.",
 			"type": "exp-reward",
+			"umb-prism": "R{\"time\"}min=? [ F \"done\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -116,6 +120,7 @@
 					"direction": "min"
 				}
 			],
+			"umb-prism": "multi(R{\"rounds\"}min=? [ F \"done\" ], R{\"time\"}min=? [ F \"done\" ])",
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",

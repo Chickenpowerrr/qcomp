@@ -79,6 +79,7 @@
 			"name": "T_1",
 			"type": "prob-reach",
 			"description": "The maximum probability that there is more than one message in transit for each channel. Should be zero.",
+			"umb-prism": "P<=0 [ F \"T_1_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -91,6 +92,7 @@
 			"name": "T_2",
 			"type": "prob-reach",
 			"description": "The maximum probability that there is more than one message in transit in total. Should be zero.",
+			"umb-prism": "P<=0 [ F \"T_2_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -103,6 +105,7 @@
 			"name": "T_A1",
 			"type": "prob-reach",
 			"description": "The maximum probability of premature timeout. Should be zero.",
+			"umb-prism": "P<=0 [ F \"T_A1_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -115,6 +118,7 @@
 			"name": "T_A2",
 			"type": "prob-reach",
 			"description": "The maximum probability that the sender starts a new file before the receiver reacted to failure. Should be zero.",
+			"umb-prism": "P<=0 [ F \"T_A2_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -127,6 +131,7 @@
 			"name": "P_A",
 			"type": "prob-reach",
 			"description": "The maximum probability that eventually the sender reports a certain unsuccessful transmission but the receiver got the complete file. Should be zero.",
+			"umb-prism": "P<=0 [ F \"P_A_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -139,6 +144,7 @@
 			"name": "P_B",
 			"type": "prob-reach",
 			"description": "The maximum probability that eventually the sender reports a certain successful transmission but the receiver did not get the complete file. Should be zero.",
+			"umb-prism": "P<=0 [ F \"P_B_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -151,6 +157,7 @@
 			"name": "P_1",
 			"type": "prob-reach",
 			"description": "The maximum probability that eventually the sender does not report a successful transmission.",
+			"umb-prism": "Pmax=? [ F \"P_1_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -162,6 +169,7 @@
 			"name": "P_2",
 			"type": "prob-reach",
 			"description": "The maximum probability that eventually the sender reports an uncertainty on the success of the transmission.",
+			"umb-prism": "Pmax=? [ F \"P_2_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -173,6 +181,7 @@
 			"name": "P_3",
 			"type": "prob-reach",
 			"description": "The maximum probability that eventually the sender reports an unsuccessful transmission after more than 8 chunks have been sent successfully.",
+			"umb-prism": "Pmax=? [ F \"P_3_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -184,6 +193,7 @@
 			"name": "P_4",
 			"type": "prob-reach",
 			"description": "The maximum probability that eventually the receiver does not receive any chunk and the sender tried to send a chunk.",
+			"umb-prism": "Pmax=? [ F \"P_4_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -195,6 +205,7 @@
 			"name": "Dmax",
 			"type": "prob-reach-time-bounded",
 			"description": "The maximum probability that the sender reports a successful transmission within `TIME_BOUND´ time units.",
+			"umb-prism": "Pmax=? [ F{\"global_time_reward\"}<=TIME_BOUND \"Dmax_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -209,6 +220,7 @@
 			"name": "Dmin",
 			"type": "prob-reach-time-bounded",
 			"description": "The minimum probability that the sender reports a successful transmission within `TIME_BOUND´ time units.",
+			"umb-prism": "Pmin=? [ F{\"global_time_reward\"}<=TIME_BOUND \"Dmin_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -223,6 +235,7 @@
 			"name": "Emax",
 			"type": "exp-time",
 			"description": "The maximum expected time until the transfer of the first file is finished (successfully or unsuccessfully).",
+			"umb-prism": "R{\"global_time_reward\"}max=? [ F \"Emax_goal\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -235,6 +248,7 @@
 			"name": "Emin",
 			"type": "exp-time",
 			"description": "The minimum expected time until the transfer of the first file is finished (successfully or unsuccessfully).",
+			"umb-prism": "R{\"global_time_reward\"}min=? [ F \"Emin_goal\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -273,6 +287,7 @@
 					"direction": "max"
 				}
 			],
+			"umb-prism": "multi(Pmax=? [ F \"Multi_goal\" ], Pmax=? [ F \"Multi_goal2\" ], Pmax=? [ F \"Multi_goal3\" ], Pmax=? [ F \"Multi_goal4\" ], Pmin=? [ F{\"global_time_reward\"}<=TIME_BOUND \"Multi_goal5\" ], R{\"global_time_reward\"}max=? [ F \"Multi_goal6\" ])",
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -402,12 +417,12 @@
 				],
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb brp-pta.16-2-1-64.dc.umb --exact",
-				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, brp-pta.16-2-1-64.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, brp-pta.16-2-1-64.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Checked by reading it back: the same numbers of states and branches as Storm built from the translation. Labels and rewards for the properties added with scripts/label_umb.py: Dmax_goal, Dmin_goal, Emax_goal, Emin_goal, Multi_goal, Multi_goal2, Multi_goal3, Multi_goal4, Multi_goal5, Multi_goal6, P_1_goal, P_2_goal, P_3_goal, P_4_goal, P_A_goal, P_B_goal, T_1_goal, T_2_goal, T_A1_goal, T_A2_goal."
 			}
 		}
 	],
 	"file-sizes": {
-		"brp-pta.16-2-1-64.dc.umb": 8044,
+		"brp-pta.16-2-1-64.dc.umb": 8856,
 		"brp-pta.jani": 29707,
 		"brp-pta.modest": 6515,
 		"brp-pta.multi.jani": 32641

@@ -63,6 +63,7 @@
 			"name": "all_before_max",
 			"description": "The maximum probability all stations send successfully before a collision with max backoff.",
 			"type": "prob-reach",
+			"umb-prism": "Pmax=? [ !\"collision_max_backoff\" U \"all_delivered\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -74,6 +75,7 @@
 			"name": "all_before_min",
 			"description": "Minimum probability all stations send successfully before a collision with max backoff.",
 			"type": "prob-reach",
+			"umb-prism": "Pmin=? [ !\"collision_max_backoff\" U \"all_delivered\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "min",
@@ -85,6 +87,13 @@
 			"name": "some_before",
 			"description": "Minimum probability that some station eventually delivers with less than K backoffs.",
 			"type": "prob-reach",
+			"umb-prism": {
+				"csma.2-2": "Pmin=? [ F \"some_before_goal\" ]",
+				"csma.2-4": "Pmin=? [ F \"some_before_goal\" ]",
+				"csma.2-6": "Pmin=? [ F \"some_before_goal\" ]",
+				"csma.3-2": "Pmin=? [ F \"some_before_goal\" ]",
+				"csma.4-2": "Pmin=? [ F \"some_before_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"opt": "min",
@@ -96,6 +105,7 @@
 			"name": "time_max",
 			"description": "The maximum expected time for all messages to be sent.",
 			"type": "exp-reward",
+			"umb-prism": "R{\"time\"}max=? [ F \"all_delivered\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -108,6 +118,7 @@
 			"name": "time_min",
 			"description": "Minimum expected time for all messages to be sent.",
 			"type": "exp-reward",
+			"umb-prism": "R{\"time\"}min=? [ F \"all_delivered\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -130,6 +141,7 @@
 					"direction": "min"
 				}
 			],
+			"umb-prism": "multi(Pmax=? [ !\"collision_max_backoff\" U \"all_delivered\" ], R{\"time\"}min=? [ F \"all_delivered\" ])",
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -165,6 +177,13 @@
 					"direction": "max"
 				}
 			],
+			"umb-prism": {
+				"csma.2-2": "multi(Pmin=? [ !\"collision_max_backoff\" U \"all_delivered\" ], Pmin=? [ F \"multi_neg_goal\" ], R{\"time\"}max=? [ F \"all_delivered\" ])",
+				"csma.2-4": "multi(Pmin=? [ !\"collision_max_backoff\" U \"all_delivered\" ], Pmin=? [ F \"multi_neg_goal\" ], R{\"time\"}max=? [ F \"all_delivered\" ])",
+				"csma.2-6": "multi(Pmin=? [ !\"collision_max_backoff\" U \"all_delivered\" ], Pmin=? [ F \"multi_neg_goal\" ], R{\"time\"}max=? [ F \"all_delivered\" ])",
+				"csma.3-2": "multi(Pmin=? [ !\"collision_max_backoff\" U \"all_delivered\" ], Pmin=? [ F \"multi_neg_goal\" ], R{\"time\"}max=? [ F \"all_delivered\" ])",
+				"csma.4-2": "multi(Pmin=? [ !\"collision_max_backoff\" U \"all_delivered\" ], Pmin=? [ F \"multi_neg_goal\" ], R{\"time\"}max=? [ F \"all_delivered\" ])"
+			},
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -190,6 +209,7 @@
 			"name": "lra_time_max",
 			"type": "steady-state-reward",
 			"description": "Maximal long-run average of reward 'time'. From the QComp 2023 LRA category.",
+			"umb-prism": "R{\"time\"}max=? [ LRA ]",
 			"shape": {
 				"measure": "long-run",
 				"opt": "max",
@@ -732,7 +752,7 @@
 				"command": "storm --jani csma.2-2.jani --exact --buildfull --exportbuild csma.2-2.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb csma.2-2.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: multi_neg_goal, some_before_goal."
 			}
 		},
 		{
@@ -754,7 +774,7 @@
 				"command": "storm --jani csma.2-4.jani --exact --buildfull --exportbuild csma.2-4.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb csma.2-4.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: multi_neg_goal, some_before_goal."
 			}
 		},
 		{
@@ -776,7 +796,7 @@
 				"command": "storm --jani csma.2-6.jani --exact --buildfull --exportbuild csma.2-6.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb csma.2-6.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: multi_neg_goal, some_before_goal."
 			}
 		},
 		{
@@ -798,7 +818,7 @@
 				"command": "storm --jani csma.3-2.jani --exact --buildfull --exportbuild csma.3-2.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb csma.3-2.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: multi_neg_goal, some_before_goal."
 			}
 		},
 		{
@@ -842,7 +862,7 @@
 				"command": "storm --jani csma.4-2.jani --exact --buildfull --exportbuild csma.4-2.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb csma.4-2.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: multi_neg_goal, some_before_goal."
 			}
 		}
 	],
@@ -850,19 +870,19 @@
 		"csma.2-2.jani": 82949,
 		"csma.2-2.multi.jani": 40808,
 		"csma.2-2.prism": 4649,
-		"csma.2-2.umb": 2644,
+		"csma.2-2.umb": 2736,
 		"csma.2-4.jani": 60152,
 		"csma.2-4.multi.jani": 62167,
 		"csma.2-4.prism": 5361,
-		"csma.2-4.umb": 8976,
+		"csma.2-4.umb": 9072,
 		"csma.2-6.jani": 321576,
 		"csma.2-6.multi.jani": 143739,
 		"csma.2-6.prism": 8167,
-		"csma.2-6.umb": 38668,
+		"csma.2-6.umb": 38888,
 		"csma.3-2.jani": 118729,
 		"csma.3-2.multi.jani": 57328,
 		"csma.3-2.prism": 4949,
-		"csma.3-2.umb": 63404,
+		"csma.3-2.umb": 63420,
 		"csma.3-4.jani": 192923,
 		"csma.3-4.multi.jani": 89366,
 		"csma.3-4.prism": 5661,
@@ -873,7 +893,7 @@
 		"csma.4-2.jani": 154665,
 		"csma.4-2.multi.jani": 73914,
 		"csma.4-2.prism": 5249,
-		"csma.4-2.umb": 1623752,
+		"csma.4-2.umb": 1633160,
 		"csma.4-4.jani": 253590,
 		"csma.4-4.multi.jani": 116631,
 		"csma.4-4.prism": 5961,

@@ -77,6 +77,7 @@
 			"name": "performant_bounded",
 			"description": "The maximum probability of completing the mission within the time bound.",
 			"type": "prob-reach-reward-bounded",
+			"umb-prism": "Pmax=? [ F{\"time\"}<=B \"mission\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -91,6 +92,7 @@
 			"name": "performant",
 			"description": "The maximum probability of completing the mission within the time bound (for `Unf´ = 1).",
 			"type": "prob-reach",
+			"umb-prism": "Pmax=? [ F (!\"timeExceeded\" & \"mission\") ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -112,6 +114,7 @@
 					"direction": "min"
 				}
 			],
+			"umb-prism": "multi(Pmax=? [ F{\"time\"}<=B \"mission\" ], R{\"ROZ\"}min=? [ C{\"time\"}<=B ])",
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -146,6 +149,7 @@
 					"direction": "min"
 				}
 			],
+			"umb-prism": "multi(Pmax=? [ F (!\"timeExceeded\" & \"mission\") ], R{\"ROZ\"}min=? [ C ])",
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",

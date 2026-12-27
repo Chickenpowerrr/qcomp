@@ -81,6 +81,7 @@
 					"direction": "min"
 				}
 			],
+			"umb-prism": "multi(R{\"time\"}min=? [ C ], R{\"energy\"}min=? [ C ])",
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -103,6 +104,7 @@
 			"name": "max_value_bounded",
 			"description": "The maximum probability of obtaining at least a given scientific value, while staying in the time and energy constraints.",
 			"type": "prob-reach-reward-bounded",
+			"umb-prism": "Pmax=? [ F{\"value\"}>=(B*5),{\"time\"}<=(B*9),{\"energy\"}<=(B*5) true ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -127,6 +129,15 @@
 					"direction": "max"
 				}
 			],
+			"umb-prism": {
+				"mars-rover.1-10": "multi(Pmax=? [ F{\"value\"}>=(B*5) true ], Pmax=? [ F{\"time\"}<=(B*9),{\"energy\"}<=(B*5) \"bounded_tradeoff_goal\" ])",
+				"mars-rover.2-10": "multi(Pmax=? [ F{\"value\"}>=(B*5) true ], Pmax=? [ F{\"time\"}<=(B*9),{\"energy\"}<=(B*5) \"bounded_tradeoff_goal\" ])",
+				"mars-rover.1-20": "multi(Pmax=? [ F{\"value\"}>=(B*5) true ], Pmax=? [ F{\"time\"}<=(B*9),{\"energy\"}<=(B*5) \"bounded_tradeoff_goal\" ])",
+				"mars-rover.1-30": "multi(Pmax=? [ F{\"value\"}>=(B*5) true ], Pmax=? [ F{\"time\"}<=(B*9),{\"energy\"}<=(B*5) \"bounded_tradeoff_goal\" ])",
+				"mars-rover.1-100": "multi(Pmax=? [ F{\"value\"}>=(B*5) true ], Pmax=? [ F{\"time\"}<=(B*9),{\"energy\"}<=(B*5) \"bounded_tradeoff_goal\" ])",
+				"mars-rover.1-500": "multi(Pmax=? [ F{\"value\"}>=(B*5) true ], Pmax=? [ F{\"time\"}<=(B*9),{\"energy\"}<=(B*5) \"bounded_tradeoff_goal\" ])",
+				"mars-rover.1-1000": "multi(Pmax=? [ F{\"value\"}>=(B*5) true ], Pmax=? [ F{\"time\"}<=(B*9),{\"energy\"}<=(B*5) \"bounded_tradeoff_goal\" ])"
+			},
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -153,6 +164,7 @@
 			"name": "safe_collection",
 			"description": "The maximum probability of obtaining at least a given scientific value, while staying in the time and energy constraints.",
 			"type": "prob-reach",
+			"umb-prism": "Pmax=? [ F ((\"valueCollected\" & !\"exceedTime\") & !\"exceedEnergy\") ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -174,6 +186,15 @@
 					"direction": "max"
 				}
 			],
+			"umb-prism": {
+				"mars-rover.1-10": "multi(Pmax=? [ F \"valueCollected\" ], Pmax=? [ F \"safe_collection_tradeoff_goal\" ])",
+				"mars-rover.2-10": "multi(Pmax=? [ F \"valueCollected\" ], Pmax=? [ F \"safe_collection_tradeoff_goal\" ])",
+				"mars-rover.1-20": "multi(Pmax=? [ F \"valueCollected\" ], Pmax=? [ F \"safe_collection_tradeoff_goal\" ])",
+				"mars-rover.1-30": "multi(Pmax=? [ F \"valueCollected\" ], Pmax=? [ F \"safe_collection_tradeoff_goal\" ])",
+				"mars-rover.1-100": "multi(Pmax=? [ F \"valueCollected\" ], Pmax=? [ F \"safe_collection_tradeoff_goal\" ])",
+				"mars-rover.1-500": "multi(Pmax=? [ F \"valueCollected\" ], Pmax=? [ F \"safe_collection_tradeoff_goal\" ])",
+				"mars-rover.1-1000": "multi(Pmax=? [ F \"valueCollected\" ], Pmax=? [ F \"safe_collection_tradeoff_goal\" ])"
+			},
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -256,7 +277,7 @@
 				"command": "storm --jani mars-rover.jani --constants Unf=1,B=10 --exact --buildfull --exportbuild mars-rover.1-10.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb mars-rover.1-10.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: bounded_tradeoff_goal, safe_collection_tradeoff_goal."
 			}
 		},
 		{
@@ -278,7 +299,7 @@
 				"command": "storm --jani mars-rover.jani --constants Unf=2,B=10 --exact --buildfull --exportbuild mars-rover.2-10.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb mars-rover.2-10.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: bounded_tradeoff_goal, safe_collection_tradeoff_goal."
 			}
 		},
 		{
@@ -300,7 +321,7 @@
 				"command": "storm --jani mars-rover.jani --constants Unf=1,B=20 --exact --buildfull --exportbuild mars-rover.1-20.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb mars-rover.1-20.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: bounded_tradeoff_goal, safe_collection_tradeoff_goal."
 			}
 		},
 		{
@@ -344,7 +365,7 @@
 				"command": "storm --jani mars-rover.jani --constants Unf=1,B=30 --exact --buildfull --exportbuild mars-rover.1-30.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb mars-rover.1-30.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: bounded_tradeoff_goal, safe_collection_tradeoff_goal."
 			}
 		},
 		{
@@ -366,7 +387,7 @@
 				"command": "storm --jani mars-rover.jani --constants Unf=1,B=100 --exact --buildfull --exportbuild mars-rover.1-100.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb mars-rover.1-100.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: bounded_tradeoff_goal, safe_collection_tradeoff_goal."
 			}
 		},
 		{
@@ -410,7 +431,7 @@
 				"command": "storm --jani mars-rover.jani --constants Unf=1,B=500 --exact --buildfull --exportbuild mars-rover.1-500.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb mars-rover.1-500.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: bounded_tradeoff_goal, safe_collection_tradeoff_goal."
 			}
 		},
 		{
@@ -432,18 +453,18 @@
 				"command": "storm --jani mars-rover.jani --constants Unf=1,B=1000 --exact --buildfull --exportbuild mars-rover.1-1000.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb mars-rover.1-1000.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: bounded_tradeoff_goal, safe_collection_tradeoff_goal."
 			}
 		}
 	],
 	"file-sizes": {
-		"mars-rover.1-10.umb": 2212,
-		"mars-rover.1-100.umb": 7780,
-		"mars-rover.1-1000.umb": 42504,
-		"mars-rover.1-20.umb": 3096,
-		"mars-rover.1-30.umb": 3736,
-		"mars-rover.1-500.umb": 24144,
-		"mars-rover.2-10.umb": 229464,
+		"mars-rover.1-10.umb": 2308,
+		"mars-rover.1-100.umb": 7852,
+		"mars-rover.1-1000.umb": 42996,
+		"mars-rover.1-20.umb": 3120,
+		"mars-rover.1-30.umb": 3824,
+		"mars-rover.1-500.umb": 24296,
+		"mars-rover.2-10.umb": 230172,
 		"mars-rover.2-20.umb": 1945876,
 		"mars-rover.2-30.umb": 7151016,
 		"mars-rover.jani": 38223,

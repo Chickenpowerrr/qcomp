@@ -67,6 +67,10 @@
 			"name": "deadline",
 			"description": "Minimum probability of both stations sending correctly within `deadline´.",
 			"type": "prob-reach",
+			"umb-prism": {
+				"wlan_dl.0-80": "Pmin=? [ F \"deadline_goal\" ]",
+				"wlan_dl.1-80": "Pmin=? [ F \"deadline_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"opt": "min",
@@ -291,7 +295,7 @@
 				"command": "storm --jani wlan_dl.0.jani --constants deadline=80 --exact --buildfull --exportbuild wlan_dl.0-80.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb wlan_dl.0-80.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: deadline_goal."
 			}
 		},
 		{
@@ -313,7 +317,7 @@
 				"command": "storm --jani wlan_dl.1.jani --constants deadline=80 --exact --buildfull --exportbuild wlan_dl.1-80.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb wlan_dl.1-80.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: deadline_goal."
 			}
 		},
 		{
@@ -428,10 +432,10 @@
 		}
 	],
 	"file-sizes": {
-		"wlan_dl.0-80.umb": 313216,
+		"wlan_dl.0-80.umb": 313084,
 		"wlan_dl.0.jani": 173623,
 		"wlan_dl.0.prism": 7281,
-		"wlan_dl.1-80.umb": 692936,
+		"wlan_dl.1-80.umb": 694000,
 		"wlan_dl.1.jani": 184033,
 		"wlan_dl.1.prism": 7540,
 		"wlan_dl.2-80.umb": 1712204,

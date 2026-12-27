@@ -65,6 +65,9 @@
 			"name": "LineSeized",
 			"type": "prob-reach",
 			"description": "The maximum probability that some host managed to seize the line before any other gave up.",
+			"umb-prism": {
+				"beb.3-4-3": "Pmax=? [ F \"LineSeized_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -76,6 +79,9 @@
 			"name": "GaveUp",
 			"type": "prob-reach",
 			"description": "The maximum probability that some host gave up before any other managed to seize the line.",
+			"umb-prism": {
+				"beb.3-4-3": "Pmax=? [ F \"GaveUp_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -217,7 +223,7 @@
 				"command": "storm --jani beb.3-4.jani --constants N=3 --exact --buildfull --exportbuild beb.3-4-3.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb beb.3-4-3.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: GaveUp_goal, LineSeized_goal."
 			}
 		},
 		{
@@ -245,7 +251,7 @@
 		}
 	],
 	"file-sizes": {
-		"beb.3-4-3.umb": 8404,
+		"beb.3-4-3.umb": 8696,
 		"beb.3-4.jani": 38556,
 		"beb.3.modest": 1403,
 		"beb.4-8-7.umb": 28196960,

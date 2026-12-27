@@ -84,6 +84,7 @@
 					"direction": "max"
 				}
 			],
+			"umb-prism": "multi(R{\"brokenBottles\"}min=? [ F \"pareto_goal\" ], R{\"bottlesDelivered\"}max=? [ F \"pareto_goal\" ], R{\"rest\"}max=? [ F \"pareto_goal\" ])",
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -147,7 +148,7 @@
 				"command": "storm --jani breakable-bottles.jani --constants World=5,Endurance=10 --exact --buildfull --exportbuild breakable-bottles.5-10.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb breakable-bottles.5-10.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: pareto_goal."
 			}
 		},
 		{
@@ -169,13 +170,13 @@
 				"command": "storm --jani breakable-bottles.jani --constants World=10,Endurance=100 --exact --buildfull --exportbuild breakable-bottles.10-100.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb breakable-bottles.10-100.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: pareto_goal."
 			}
 		}
 	],
 	"file-sizes": {
-		"breakable-bottles.10-100.umb": 768668,
-		"breakable-bottles.5-10.umb": 4240,
+		"breakable-bottles.10-100.umb": 766488,
+		"breakable-bottles.5-10.umb": 4360,
 		"breakable-bottles.jani": 11435,
 		"breakable-bottles.modest": 1589
 	},
