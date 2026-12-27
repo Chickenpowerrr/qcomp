@@ -1,0 +1,257 @@
+{
+	"qvbs-schema": "model/2",
+	"id": "samplerocks",
+	"name": "Sample Rocks (POMDP)",
+	"formalism": "pomdp",
+	"version": 1,
+	"date": "2026-12-27",
+	"version-history": [
+		{
+			"version": 1,
+			"date": "2026-12-27",
+			"notes": "Initial version."
+		}
+	],
+	"authors": [
+		{
+			"name": "Alexander Bork"
+		},
+		{
+			"name": "Sebastian Junges"
+		},
+		{
+			"name": "Joost-Pieter Katoen"
+		},
+		{
+			"name": "Tim Quatmann"
+		}
+	],
+	"submitter": {
+		"name": "Mark van Wijk",
+		"email": "mark.vanwijk@utwente.nl"
+	},
+	"ai-assistance": {
+		"submission": [
+			"Claude Opus 5.6"
+		]
+	},
+	"source": "https://doi.org/10.1007/978-3-030-59152-6_16",
+	"description": "A robot crosses a grid and collects valuable rocks on its way [0], based on the RockSample problem [1]. Each of the two rocks is good or bad with probability 1/2. The robot can check a rock with a sensor that is less reliable from further away. Every move and check costs 1, taking a bad rock costs 20, and leaving a good rock behind costs 30. From the artifact of [0], see [2].",
+	"references": [
+		"https://arxiv.org/abs/1207.4166",
+		"https://doi.org/10.5281/zenodo.3924577"
+	],
+	"original": {
+		"language": "PRISM"
+	},
+	"groups": [
+		"domain:navigation",
+		"domain:robotics",
+		"language:prism"
+	],
+	"license": "CC-BY-4.0",
+	"parameters": [
+		{
+			"name": "N",
+			"kind": "file",
+			"type": "positive even integer",
+			"description": "Grid size: the coordinates go from 0 to `N´"
+		}
+	],
+	"properties": [
+		{
+			"name": "cost",
+			"type": "exp-reward",
+			"description": "The minimum expected cost to reach the other side of the grid.",
+			"shape": {
+				"measure": "expectation",
+				"horizon": "reach",
+				"query": "value",
+				"source": "type"
+			}
+		}
+	],
+	"files": [
+		{
+			"file": "samplerocks.8.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"cost"
+			],
+			"property-files": [
+				{
+					"file": "samplerocks.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {
+				"N": 8
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"samplerocks.prism",
+					"samplerocks.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism samplerocks.prism --prop samplerocks.props --buildfull --exact --exportbuild samplerocks.8.umb --constants N=8 --buildchoicelab",
+				"note": "Exact (rational) values. Checked by reading the UMB file back: same model information.",
+				"check": "storm --explicit-umb samplerocks.8.umb --exact --buildchoicelab",
+				"inputs": [
+					"samplerocks.prism",
+					"samplerocks.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		},
+		{
+			"file": "samplerocks.12.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"cost"
+			],
+			"property-files": [
+				{
+					"file": "samplerocks.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {
+				"N": 12
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"samplerocks.prism",
+					"samplerocks.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism samplerocks.prism --prop samplerocks.props --buildfull --exact --exportbuild samplerocks.12.umb --constants N=12 --buildchoicelab",
+				"note": "Exact (rational) values. Checked by reading the UMB file back: same model information.",
+				"check": "storm --explicit-umb samplerocks.12.umb --exact --buildchoicelab",
+				"inputs": [
+					"samplerocks.prism",
+					"samplerocks.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		},
+		{
+			"file": "samplerocks.16.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [
+				"cost"
+			],
+			"property-files": [
+				{
+					"file": "samplerocks.props",
+					"language": "prism"
+				}
+			],
+			"file-parameter-values": {
+				"N": 16
+			},
+			"original": {
+				"language": "PRISM",
+				"files": [
+					"samplerocks.prism",
+					"samplerocks.props"
+				]
+			},
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --prism samplerocks.prism --prop samplerocks.props --buildfull --exact --exportbuild samplerocks.16.umb --constants N=16 --buildchoicelab",
+				"note": "Exact (rational) values. Checked by reading the UMB file back: same model information.",
+				"check": "storm --explicit-umb samplerocks.16.umb --exact --buildchoicelab",
+				"inputs": [
+					"samplerocks.prism",
+					"samplerocks.props"
+				],
+				"environment": "Docker image movesrwth/stormpy:2.0.0"
+			}
+		}
+	],
+	"file-sizes": {
+		"analytical-results.md": 1160,
+		"samplerocks.12.umb": 131443,
+		"samplerocks.16.umb": 221218,
+		"samplerocks.8.umb": 64756,
+		"samplerocks.prism": 3101,
+		"samplerocks.props": 29
+	},
+	"instances": [
+		{
+			"id": "samplerocks.8",
+			"parameters": {
+				"N": 8
+			},
+			"files": [
+				"samplerocks.8.umb"
+			],
+			"reference-results": [
+				{
+					"property": "cost",
+					"value": 14,
+					"method": "claimed",
+					"date": "2026-12-27",
+					"note": "Given as exact in Table 3 of the preprint of the source (https://arxiv.org/abs/2007.00102); see analytical-results.md"
+				}
+			]
+		},
+		{
+			"id": "samplerocks.12",
+			"parameters": {
+				"N": 12
+			},
+			"files": [
+				"samplerocks.12.umb"
+			],
+			"reference-results": [
+				{
+					"property": "cost",
+					"value": 20,
+					"method": "claimed",
+					"date": "2026-12-27",
+					"note": "Given as exact in Table 1 of the preprint of the source (https://arxiv.org/abs/2007.00102); see analytical-results.md"
+				}
+			]
+		},
+		{
+			"id": "samplerocks.16",
+			"parameters": {
+				"N": 16
+			},
+			"files": [
+				"samplerocks.16.umb"
+			],
+			"reference-results": [
+				{
+					"property": "cost",
+					"value": 26,
+					"method": "analytical",
+					"date": "2026-12-27",
+					"note": "Visit and check both rocks; no strategy is cheaper; see analytical-results.md"
+				}
+			]
+		}
+	]
+}
