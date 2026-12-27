@@ -18,13 +18,14 @@ QVBS 1.0 (`benchmarks/`) stays online unchanged as a frozen archive, so existing
 qvbs/
   VERSION                 release version of the benchmark set
   DESIGN.md               this document
+  design-decisions.md     the most important decisions and their reasons, in short
   index.html, regression.html, tools.html, contributing.html, site/   the website
   catalogue.json          LOCAL EXPORT (not in Git): all models in one file, written by build_catalogue.py
   regression.json         LOCAL EXPORT (not in Git): the regression tests, with everything needed to run them
   cpu-data.json           Passmark ratings of the CPUs named in reference runs (from QVBS 1.0)
   groups.json             all groups (families, suites, ...)
   reports/                GENERATED reports of the scripts (characteristics, reference results, checks, imports)
-  known-issues.md         problems found in models that are not fixed yet (maintained by hand)
+  known-issues.md         open problems of models, data and tools (maintained by hand)
   schema/                 JSON Schemas (2020-12) for all files
   models/index.json       the sorted list of model ids (edited by hand; validate.py checks it)
   models/<id>/
@@ -45,7 +46,7 @@ The one-time import scripts named in this document (`migrate_v1.py`, `import_*.p
 
 A **model** (`models/<id>/model.json`) is one benchmark: a system with metadata, parameters and properties. Its `formalism` is one of the JANI model types (`dtmc ctmc mdp ctmdp ma pta sta ha pha sha`) or `pomdp`, `tsg` (turn-based stochastic games), `imdp` (interval MDPs), `pdtmc` and `pmdp` (parametric DTMCs and MDPs). The names follow the UMB specification where it has one (`tsg`, `imdp`); parametric models, which UMB does not cover, get a `p` in front of the base type in the same way.
 
-Its `submitter` is the person who answers questions about the model and reviews updates to it. The 65 models added during the rework from other collections, competitions and artifacts all name Mark van Wijk, who added them, as submitter (`known-issues.md` has the history), with the AI models that helped in `ai-assistance`. A `submitter` of `null` means that nobody has claimed the model yet: the model page then shows "No one yet", the catalogue marks the model with `"unclaimed": true`, and searching the overview for "unclaimed" lists it. No model has this now. New models always need a submitter (the submission helper requires one). The authors of all 65 were checked on 2026-12-22 and are those of the paper that introduced the model, where there is one; `known-issues.md` lists the open points. The `source` ("First presented in") is that paper too, rather than a repository or an artifact, which are among the `references`. Where descriptions were filled in as well, `ai-assistance` lists Claude Opus 5.6.
+Its `submitter` is the person who answers questions about the model and reviews updates to it. The 65 models added during the rework from other collections, competitions and artifacts all name Mark van Wijk, who added them, as submitter, with the AI models that helped in `ai-assistance`. A `submitter` of `null` means that nobody has claimed the model yet: the model page then shows "No one yet", the catalogue marks the model with `"unclaimed": true`, and searching the overview for "unclaimed" lists it. No model has this now. New models always need a submitter (the submission helper requires one). The authors of all 65 were checked on 2026-12-22 and are those of the paper that introduced the model, where there is one; `known-issues.md` lists the open points. The `source` ("First presented in") is that paper too, rather than a repository or an artifact, which are among the `references`. Where descriptions were filled in as well, `ai-assistance` lists Claude Opus 5.6.
 
 `ai-assistance` (optional) states where AI was used: `authoring` (AI helped to write the model itself) and `submission` (AI helped to prepare the submission), each a list of the AI models used, empty if they are not known. Without the field, nothing is stated. The model page shows it as a small "AI" button after the authors (`authoring`) or the submitter (`submission`), which names the AI models when hovered over or focused; the regression test page does the same for a test and, for a regression model, its model. The catalogue copies the field, and searching the overview for "ai-assisted" lists these models.
 
@@ -151,7 +152,7 @@ The type stays: tools and QVBS 1.0 use it, and the shape refines it. The website
 A UMB file cannot store properties. Tools that read UMB take a property in PRISM or in Modest syntax, so (since 2026-12-27) the website offers both.
 
 - **`umb-prism`** of a property in `model.json` is its PRISM text over the labels and rewards of the UMB files. `scripts/umb_properties.py` makes it from the JANI property, or from the PRISM property file of a model without JANI; `update_derived.py` writes it and `validate.py` checks that it is up to date. Parameters stay in the text, for the values of the instance. If the text differs between instances, it is an object from instance ids to texts.
-- **Labels:** a condition on variables, such as `s=5`, can only be asked if the file has a label for it. `scripts/label_umb.py` adds one per property that needs it: `<property>_goal`, and `<property>_avoid` for states that the property must not pass (further ones of a multi-objective property are `<property>_goal2` etc.). Storm evaluates the condition in a new export, which must equal the published file byte for byte except for the additions. Run it after `compute_characteristics.py --umb`, then `update_derived.py`. `conversion.note` lists what was added. The submission helper adds them in the same way when it makes a UMB file (`labelled` in `submit_server.py`), also for the conditions in the property file of a PRISM model without JANI (POMDPs, games): `v>5` gets the label `v_gt_5`. If that fails, the file is kept and the page says which properties cannot be asked; the checks warn about a UMB file that lacks something for a property, e.g. one added later.
+- **Labels:** a condition on variables, such as `s=5`, can only be asked if the file has a label for it. `scripts/label_umb.py` adds one per property that needs it: `<property>_goal`, and `<property>_avoid` for states that the property must not pass (further ones of a multi-objective property are `<property>_goal2` etc.). Storm evaluates the condition in a new export, which must equal the published file byte for byte except for the additions. `compute_characteristics.py --umb` does this for the files it makes and for existing ones that lack something; `label_umb.py` alone labels files without computing anything. `conversion.note` lists what was added. The submission helper adds them in the same way when it makes a UMB file (`labelled` in `submit_server.py`), also for the conditions in the property file of a PRISM model without JANI (POMDPs, games): `v>5` gets the label `v_gt_5`. If that fails, the file is kept and the page says which properties cannot be asked; the checks warn about a UMB file that lacks something for a property, e.g. one added later.
 - **Rewards** that a file lacks are added in the same way. A reward must count where the property counts it. Storm exports a transient variable that is never assigned on both the states and the steps, so a tool would count it twice (`timeReward` of `deep-sea-treasure-probabilistic`); `label_umb.py` keeps the part that the property counts.
 - **PTAs:** the time in a digital-clocks MDP is its reward `global_time_reward`, as in the translation by the Modest Toolset: `F<=T` becomes `F{"global_time_reward"}<=T`.
 - **Flavours:** PRISM syntax, with `<<player>>` of PRISM-games, and from Storm `T`, reward bounds `F{"r"}<=k` and `C{"r"}<=k`, and several bounds.
@@ -349,6 +350,7 @@ python qvbs/scripts/compute_characteristics.py --jobs 4 --memory 3500m  # everyt
 python qvbs/scripts/compute_characteristics.py --instances x --jobs 1 --memory 12g --timeout 3600 --recompute
 python qvbs/scripts/compute_characteristics.py --benchexec --cores 2 --timeout 3600 --memory 32g   # on the server, measured
 python qvbs/scripts/compute_characteristics.py --older-than 2026-12-02 --umb --benchexec   # everything again, resumable, with UMB files
+python qvbs/scripts/compute_characteristics.py --umb --jobs 3 --memory 32g --timeout 3600   # what is missing: characteristics, UMB files and their labels
 ```
 
 **Resources and BenchExec.** `compute_characteristics.py`, `compute_references.py` and `check_bounds.py` share the options `--jobs`, `--timeout` and `--memory`. By default each run is a Docker container with a memory limit and a wall-time limit (`timeout`), and parallel runs share all cores. With `--benchexec`, each run is limited and measured by [BenchExec](https://github.com/sosy-lab/benchexec) inside its container (`scripts/measure.py`, BenchExec's `RunExecutor`):
@@ -633,19 +635,7 @@ Step 1 reads the JANI files (model type, `requires` from the JANI features, open
 
 ## Decisions
 
-Taken on 2026-11-08:
-- **Exact vs. safe rounding:** both are Gold; there is no separate level for exact arithmetic.
-- **Formats tools read:** only JANI and UMB. PRISM, PRISM-games, Modest and DRN are source formats, recorded as `original` (2026-11-10; replaces the earlier "canonical format per formalism" rule).
-- **Properties of UMB files:** stored once, in PRISM syntax; Modest syntax is made on the website.
-- **Checksums:** `sha256` on external links is optional.
-- **Competition sets:** QComp sets are suites, assigned per model.
-- **Parametric models:** JANI with undefined constants as symbolic parameters; a `query` field on the property; solution functions as `{"function": …}` values (2026-11-10).
-- **POMDPs:** exact UMB files per instance; reference results are sound intervals (2026-11-10).
-- **DRN:** a source format like PRISM and Modest, recorded as the `original` of an exact UMB file; not a format tools read (2026-11-10).
-- **Stochastic games:** exact UMB files per instance; a `coalition` field on the property (2026-11-10).
-- **Migrated v1 results:** classified by the rules under "Migration from QVBS 1.0", with no remaining review flags.
-- **Regression tests** (2026-12-10): kept apart from the benchmark set (`regression/`, `regression.json`); a test may point to a benchmark instance; no time or size limit; the website does not name tools that fail a test.
-- **Tool runs** (2026-11-30): only reference runs are stored. The run comparison page (`results.html`, run times of QVBS 1.0 runs, optionally CPU-scaled) was removed, because comparing a few old runs from different machines says little. A frontier page based on BenchExec campaigns will take its place.
+The decisions and their reasons are in [`design-decisions.md`](design-decisions.md).
 
 ## Open questions
 

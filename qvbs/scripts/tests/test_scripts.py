@@ -688,6 +688,23 @@ class InstanceHelperTest(unittest.TestCase):
 			"file-parameter-values": {"N": 2, "K": 3}, "derived-from": "m.jani", "conversion": {"tool": "Storm"}})
 		self.assertFalse(wants_umb(model, inst, "m.jani"))  # already has one
 
+	def test_labels_an_umb_file_lacks(self):
+		import label_umb
+		from unittest import mock
+		command = "storm --jani m.jani --exact --buildfull --exportbuild m.1.umb --compression xz"
+		model = {"files": [{"file": "m.jani", "format": "jani"}, {"file": "m.1.umb", "format": "umb",
+			"conversion": {"command": command, "note": "Exact."}}, {"file": "m.2.umb", "format": "umb", "conversion": {"command": command}}],
+			"instances": [{"id": "m.1", "files": ["m.jani", "m.1.umb"]}, {"id": "m.2", "files": ["m.2.umb"]}, {"id": "m.3", "files": ["m.jani"]}]}
+
+		def texts(folder, m, wishes):
+			wishes.update({i["id"]: {"labels": {"p_goal": "s=1"}} for i in m["instances"] if i["id"] != "m.2"})
+		with mock.patch("umb_properties.umb_texts", texts):
+			jobs = label_umb.missing("", model, 60)
+		self.assertEqual(list(jobs), ["m.1"])  # m.2 lacks nothing, m.3 has no UMB file
+		label_umb.note(model, jobs["m.1"])
+		label_umb.note(model, jobs["m.1"])  # labelled again: the note is replaced
+		self.assertEqual(model["files"][1]["conversion"]["note"], "Exact. " + label_umb.ADDED % "p_goal")
+
 	def test_merge_characteristics(self):
 		from compute_characteristics import merge_characteristics
 		old = {"tool": "Storm", "version": "old", "date": "2026-01-01", "note": "x", "states": 10, "nontrivial-mecs": 3,

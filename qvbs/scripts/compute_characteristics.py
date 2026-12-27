@@ -40,6 +40,8 @@ the --umb exports). The characteristics are computed from that file and marked w
 plus the PTA's clocks and the largest clock constant (from its JANI file, for every PTA instance); the file is kept in the model folder
 and listed in model.json, marked as a translation, if it is smaller than --umb-max-size. The translation is made anew
 on every run and replaces the stored one.
+With --umb, the labels and rewards that the properties need are added to the UMB files (label_umb.py): to those made in
+this run, and to those already there that lack some, also when nothing else is computed for their instance.
 With --benchexec, BenchExec runs each instance on physical cores of its own (--cores per run), with --timeout as a
 CPU-time limit and --memory as a limit without swap, and measures the CPU time, wall time and peak memory.
 Requires Docker and the image qvbs-characteristics:2: the pinned stormpy image plus numpy, scipy, BenchExec and the
@@ -69,6 +71,7 @@ from qvbs_common import (QVBS_ROOT, REPORTS_DIR, model_dir, collection_path, rep
 	CHARACTERISTIC_FORMALISMS, characteristic_group, values_agree, STORM_WRONG)
 import update_derived
 import compute_references
+import label_umb
 
 # movesrwth/stormpy:2.0.0 + numpy/scipy/BenchExec, see Dockerfile.characteristics; QVBS_IMAGE: see compute_references.py
 IMAGE = os.environ.get("QVBS_IMAGE", "qvbs-characteristics:2")
@@ -77,6 +80,7 @@ SUPPORTED = {"dtmc", "ctmc", "mdp", "ma", "pdtmc", "pmdp", "pomdp", "tsg", "pta"
 # Formalisms whose instances are analysed through a translation: (method, formalism of the translation, file suffix).
 TRANSLATED = {"pta": ("digital-clocks", "mdp", ".dc.umb")}
 TIMED = {"pta"}  # formalisms whose clock characteristics are read from the JANI file
+LABELS = "labels"  # instead of the groups of a job: only add labels to the instance's UMB file
 MODEST_VERSION = "v3.1.315-g5c27830737"  # the version pinned in Dockerfile.characteristics
 
 
@@ -143,8 +147,7 @@ def export_umb(args, mid, jani, consts, iid, stats, check=None):
 			"it back with the PRISM property file %s: same numbers of states and branches as the characteristics, and "
 			"the same exact values as the reference results for %s." % (props_file, ", ".join(matched)))
 	else:
-		conversion["note"] = ("Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties "
-			"on it, as they refer to model variables. Checked by reading it back: same numbers of states and branches as "
+		conversion["note"] = ("Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as "
 			"the characteristics.")
 	missed = sorted(set(expected) - set(matched))
 	return conversion, "UMB " + size_text(size) + ("; property file differs for " + ", ".join(missed) if missed else ""), matched
@@ -504,7 +507,7 @@ def main(argv=None):
 	ap.add_argument("--older-than", metavar="YYYY-MM-DD", type=date_arg, help="redo instances whose "
 		"statistics or failure are dated before this day; rerun the same command to resume an interrupted run")
 	ap.add_argument("--umb", action="store_true", help="also export each analysed JANI instance that has no UMB file yet "
-		"as an exact, xz-compressed UMB file (the model only, without properties) and add it to model.json")
+		"as an exact, xz-compressed UMB file, and add the labels that properties need to all UMB files that lack them")
 	ap.add_argument("--umb-max-size", default="100m", help="keep only UMB files smaller than this (default 100m)")
 	ap.add_argument("--umb-properties", action="store_true", help="with --umb: check the PRISM property file of the JANI "
 		"file's originals on the UMB file, and list the properties that give the reference results")
@@ -524,11 +527,13 @@ def main(argv=None):
 	failures = load_failures()
 
 	models, jobs, skipped_failed = {}, [], 0
+	lacking = {}  # (model, instance) -> what label_umb.py adds to its UMB file
 	for mid in model_ids(QVBS_ROOT):
 		if want_models and mid not in want_models:
 			continue
 		m = load_json(os.path.join(model_dir(mid), "model.json"))
 		models[mid] = m
+		lacking.update({(mid, i): job for i, job in label_umb.missing(model_dir(mid), m, args.timeout).items()} if args.umb else {})
 		clocks_changed = 0
 		for inst in m["instances"]:
 			if want_insts and inst["id"] not in want_insts:
@@ -537,29 +542,35 @@ def main(argv=None):
 			# even one whose state space is not analysed.
 			if not args.dry_run and store_clock_fields(m, inst, today):
 				clocks_changed += 1
+			only_labels = (mid, inst, pick_file(m, inst), "", False, LABELS) if (mid, inst["id"]) in lacking and not (
+				args.only or args.missing) else None
 			if skip_reason(m, inst, args) is not None:
+				jobs += [only_labels] if only_labels else []
 				continue
 			selected, groups = groups_to_compute(m, computed_entry(inst), args)
 			if not selected and args.umb and computed_entry(inst) and not (args.only or args.missing or args.older_than) \
 					and wants_umb(m, inst, pick_file(m, inst)):
 				selected, groups = True, []  # only the size group, which the export is checked against
 			if not selected:
+				jobs += [only_labels] if only_labels else []
 				continue
 			failed = failures.get(inst["id"])
 			if failed and not (args.retry_failed or inst["id"] in want_insts
 					or (args.older_than and failed.get("date", "") < args.older_than)):
 				skipped_failed += 1
+				jobs += [only_labels] if only_labels else []
 				continue
 			jobs.append((mid, inst, pick_file(m, inst), constant_string(m, inst), m["formalism"] in ("pdtmc", "pmdp"), groups))
 		if clocks_changed:
 			write_json(os.path.join(model_dir(mid), "model.json"), m)
 			print("%s: clock characteristics of %d instances updated from the JANI file" % (mid, clocks_changed))
 
-	print("%d instances to analyse with %s (%d at a time, %d s each); %d earlier failures skipped (use --retry-failed)"
-		% (len(jobs), IMAGE, args.jobs, args.timeout, skipped_failed))
+	labels_only = sum(j[5] == LABELS for j in jobs)
+	print("%d instances to analyse with %s (%d at a time, %d s each)%s; %d earlier failures skipped (use --retry-failed)"
+		% (len(jobs) - labels_only, IMAGE, args.jobs, args.timeout, ", %d UMB files to label" % labels_only if args.umb else "", skipped_failed))
 	if args.dry_run:
 		for mid, inst, jani, consts, _, groups in jobs:
-			print("  %s: %s %s (%s)" % (inst["id"], jani, consts, ", ".join(groups) if groups else "all"))
+			print("  %s: %s %s (%s)" % (inst["id"], jani, consts, LABELS if groups == LABELS else ", ".join(groups) if groups else "all"))
 		return 0
 
 	setup_resources(args, IMAGE)
@@ -567,9 +578,34 @@ def main(argv=None):
 	done = [0]
 	umb_notes = []
 
+	def add_labels(mid, inst):
+		"""Add the labels and rewards that the instance's UMB file lacks; what was done, for the progress line, or None."""
+		job = label_umb.missing(model_dir(mid), dict(models[mid], instances=[inst]), args.timeout).get(inst["id"])
+		if job is None:
+			return None
+		limit = memory_bytes(args.umb_max_size)
+		if args.pool is not None:
+			with args.pool.take() as cpus:
+				error = label_umb.run(model_dir(mid), job, args.memory, limit, cpus)
+		else:
+			error = label_umb.run(model_dir(mid), job, args.memory, limit)
+		with lock:
+			if error:
+				umb_notes.append("`%s`: labels not added: %s" % (inst["id"], error))
+				return "labels not added: %s" % error
+			label_umb.note(models[mid], job)
+			write_json(os.path.join(model_dir(mid), "model.json"), models[mid])
+		return "labels added"
+
 	def work(job):
 		"""Run one instance and save its result immediately, so an interrupted run loses at most the running instances."""
 		mid, inst, jani, consts, parametric, groups = job
+		if groups == LABELS:
+			text = add_labels(mid, inst)
+			with lock:
+				done[0] += 1
+				print("[%d/%d] %s: %s" % (done[0], len(jobs), inst["id"], text or "no labels needed"), flush=True)
+			return None
 		translated = models[mid]["formalism"] in TRANSLATED
 		umb = None
 		if translated:
@@ -610,6 +646,10 @@ def main(argv=None):
 				failures[inst["id"]] = {"error": res.get("error", "failed"), "timeout": args.timeout, "memory": args.memory, "date": today}
 				print("[%d/%d] %s: %s" % (done[0], len(jobs), inst["id"], res.get("error", "failed")), flush=True)
 			save_failures(failures)
+		if umb and umb[0] or (mid, inst["id"]) in lacking:
+			text = add_labels(mid, inst)
+			if text:
+				print("  %s: %s" % (inst["id"], text), flush=True)
 		return res
 
 	with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as ex:

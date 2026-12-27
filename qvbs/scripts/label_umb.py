@@ -16,6 +16,7 @@ For each file, in the Docker image that made it (see compute_characteristics.py)
 For a file exported from a PRISM model (POMDPs, games), the labels are added to a copy of the PRISM file. A label that Storm named after a condition, e.g. "(v > 5)", is only renamed (to
 v_gt_5): tools cannot read the old name in a property.
 Then run update_derived.py, which writes the texts of the properties.
+compute_characteristics.py --umb does all this itself, for new files and for those that still lack something.
 The submission helper adds the labels itself when it makes a UMB file (labelled() in submit_server.py).
 """
 
@@ -261,42 +262,58 @@ NOTE = re.compile(r" ?(Only the model: Storm cannot check the JANI properties on
 	r"|Only the model: the properties of the translation are not exported\.|Labels and rewards for the properties added with scripts/label_umb\.py: [^.]*\.)")
 
 
+def missing(folder, m, timeout, threads=2):
+	"""What the UMB files of a model lack: instance id -> job for run(), without the instances that lack nothing."""
+	from umb_properties import condition_name, signature, umb_texts
+	wishes, out = {}, {}
+	umb_texts(folder, m, wishes)
+	files = {f["file"]: f for f in m["files"] if f.get("file")}
+	for i in m["instances"]:
+		lacks = wishes.get(i["id"], {})
+		umb = next((files[n] for n in i["files"] if n in files and files[n]["format"] == "umb"), None)
+		command = (umb or {}).get("conversion", {}).get("command", "")
+		renames = {}
+		if ".prism" in command:
+			renames = {l: condition_name(l) for l in signature(os.path.join(folder, umb["file"]))["labels"] if l.startswith("(")}
+		if (lacks.get("labels") or lacks.get("rewards") or renames) and SOURCE.search(command):
+			out[i["id"]] = {"file": umb["file"], "command": command, "renames": renames, "labels": lacks.get("labels", {}),
+				"rewards": lacks.get("rewards", {}), "timeout": timeout, "threads": threads}
+	return out
+
+
 def jobs(args):
 	from qvbs_common import QVBS_ROOT, load_json, model_ids
-	from umb_properties import condition_name, signature, umb_texts
 	for mid in model_ids(QVBS_ROOT):
 		if args.models and mid not in args.models.split(","):
 			continue
 		folder = os.path.join(QVBS_ROOT, "models", mid)
-		m, wishes = load_json(os.path.join(folder, "model.json")), {}
-		umb_texts(folder, m, wishes)
-		files = {f["file"]: f for f in m["files"] if f.get("file")}
+		m = load_json(os.path.join(folder, "model.json"))
+		found = missing(folder, m, args.timeout, args.threads)
 		for i in m["instances"]:
-			missing = wishes.get(i["id"], {})
-			umb = next((files[n] for n in i["files"] if n in files and files[n]["format"] == "umb"), None)
-			renames = {}
-			if umb and ".prism" in umb.get("conversion", {}).get("command", ""):
-				renames = {l: condition_name(l) for l in signature(os.path.join(folder, umb["file"]))["labels"] if l.startswith("(")}
-			if not missing.get("labels") and not missing.get("rewards") and not renames or not SOURCE.search(umb.get("conversion", {}).get("command", "")):
-				continue
 			states = max([c.get("states") or 0 for c in i.get("characteristics", [])] or [0])
-			if not args.min_states <= states <= args.max_states:
-				continue
-			yield states, folder, {"file": umb["file"], "command": umb["conversion"]["command"], "renames": renames, "labels": missing.get("labels", {}),
-				"rewards": missing.get("rewards", {}), "timeout": args.timeout, "threads": args.threads}
+			if i["id"] in found and args.min_states <= states <= args.max_states:
+				yield states, folder, found[i["id"]]
 
 
-def run(states, folder, job, memory):
-	"""Labels one file; an error message or None."""
+def names(job):
+	return sorted([*job["labels"], *job["rewards"], *job["renames"].values()])
+
+
+def run(folder, job, memory, max_size=float("inf"), cpus=None):
+	"""Labels one file; an error message (then the file is as before) or None. cpus: the cores to use (default: all)."""
 	tmp = tempfile.mkdtemp()
 	try:
 		with open(os.path.join(tmp, "job.json"), "w", encoding="utf-8") as f:
 			json.dump(job, f)
-		p = subprocess.run(["docker", "run", "--rm", "-i", "--memory", memory, "--memory-swap", memory, "--entrypoint", "python3",
+		p = subprocess.run(["docker", "run", "--rm", "-i", "--memory", memory, "--memory-swap", memory] + (
+			["--cpuset-cpus", ",".join(map(str, cpus))] if cpus else []) + ["--entrypoint", "python3",
 			"-v", "%s:/model:ro" % folder, "-v", "%s:/out" % tmp, "-v", "%s:/label_umb.py:ro" % os.path.abspath(__file__),
-			IMAGE, "/label_umb.py", "--worker"], capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL)
+			IMAGE, "/label_umb.py", "--worker"], capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL,
+			env=dict(os.environ, MSYS_NO_PATHCONV="1"))
 		if p.returncode != 0 or p.stdout.strip() != "ok":
 			return ((p.stderr or p.stdout).strip().splitlines() or ["out of memory?" if p.returncode == 137 else "exit code %d" % p.returncode])[-1]
+		if os.path.getsize(os.path.join(tmp, job["file"])) >= max_size:
+			return "the file with labels is too large"
 		target = os.path.join(folder, job["file"])
 		shutil.copyfile(os.path.join(tmp, job["file"]), target + ".new")
 		os.replace(target + ".new", target)
@@ -304,16 +321,11 @@ def run(states, folder, job, memory):
 		shutil.rmtree(tmp, ignore_errors=True)
 
 
-def note(folder, done):
-	"""Says in 'conversion' which labels and rewards were added."""
-	from qvbs_common import load_json, write_json
-	path = os.path.join(folder, "model.json")
-	m = load_json(path)
+def note(m, job):
+	"""Says in the 'conversion' of the file which labels and rewards were added."""
 	for f in m["files"]:
-		if f.get("file") in done:
-			added = sorted(done[f["file"]])
-			f["conversion"]["note"] = "%s %s" % (NOTE.sub("", f["conversion"].get("note", "")).strip(), ADDED % ", ".join(added))
-	write_json(path, m)
+		if f.get("file") == job["file"]:
+			f["conversion"]["note"] = "%s %s" % (NOTE.sub("", f["conversion"].get("note", "")).strip(), ADDED % ", ".join(names(job)))
 
 
 def main():
@@ -336,12 +348,13 @@ def main():
 	print("%d files, %.0f million states" % (len(todo), sum(j[0] for j in todo) / 1e6), flush=True)
 	if args.dry_run:
 		for states, _, job in todo:
-			print(job["file"], states, ", ".join([*job["labels"], *job["rewards"], *job["renames"].values()]))
+			print(job["file"], states, ", ".join(names(job)))
 		return
+	from qvbs_common import load_json, write_json
 	failed = []
 	start = time.time()
 	with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
-		running = {pool.submit(run, *j, args.memory): j for j in todo}
+		running = {pool.submit(run, j[1], j[2], args.memory): j for j in todo}
 		for n, future in enumerate(concurrent.futures.as_completed(running), 1):
 			_, folder, job = running[future]
 			error = str(future.exception()) if future.exception() else future.result()
@@ -349,7 +362,10 @@ def main():
 				failed.append(job["file"])
 			else:
 				# written at once, so that a stopped run leaves model.json and the files in agreement
-				note(folder, {job["file"]: [*job["labels"], *job["rewards"], *job["renames"].values()]})
+				path = os.path.join(folder, "model.json")
+				m = load_json(path)
+				note(m, job)
+				write_json(path, m)
 			print("[%d/%d, %.0f s] %s: %s" % (n, len(todo), time.time() - start, job["file"], error or "labels added"), flush=True)
 	print("%d files labelled, %d failed%s" % (len(todo) - len(failed), len(failed), ": " + ", ".join(failed) if failed else ""))
 	print("Now run update_derived.py")
