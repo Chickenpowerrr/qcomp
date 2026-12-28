@@ -63,6 +63,17 @@
 			"name": "maxcoverage",
 			"type": "prob-reach-step-bounded",
 			"description": "The maximal probability that a given node other than the first has had the item within `k´ rounds.",
+			"umb-prism": {
+				"gossip-shuffle.3-2": "Pmax=? [ F<=(k*4) \"maxcoverage_goal\" ]",
+				"gossip-shuffle.3-10": "Pmax=? [ F<=(k*4) \"maxcoverage_goal\" ]",
+				"gossip-shuffle.5-2": "Pmax=? [ F<=(k*6) \"maxcoverage_goal\" ]",
+				"gossip-shuffle.5-10": "Pmax=? [ F<=(k*6) \"maxcoverage_goal\" ]",
+				"gossip-shuffle.7-2": "Pmax=? [ F<=(k*8) \"maxcoverage_goal\" ]",
+				"gossip-shuffle.7-10": "Pmax=? [ F<=(k*8) \"maxcoverage_goal\" ]",
+				"gossip-shuffle.10-2": "Pmax=? [ F<=(k*11) \"maxcoverage_goal\" ]",
+				"gossip-shuffle.10-10": "Pmax=? [ F<=(k*11) \"maxcoverage_goal\" ]",
+				"gossip-shuffle.10-30": "Pmax=? [ F<=(k*11) \"maxcoverage_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -77,6 +88,17 @@
 			"name": "mincoverage",
 			"type": "prob-reach-step-bounded",
 			"description": "The minimal probability that a given node other than the first has had the item within `k´ rounds.",
+			"umb-prism": {
+				"gossip-shuffle.3-2": "Pmin=? [ F<=(k*4) \"mincoverage_goal\" ]",
+				"gossip-shuffle.3-10": "Pmin=? [ F<=(k*4) \"mincoverage_goal\" ]",
+				"gossip-shuffle.5-2": "Pmin=? [ F<=(k*6) \"mincoverage_goal\" ]",
+				"gossip-shuffle.5-10": "Pmin=? [ F<=(k*6) \"mincoverage_goal\" ]",
+				"gossip-shuffle.7-2": "Pmin=? [ F<=(k*8) \"mincoverage_goal\" ]",
+				"gossip-shuffle.7-10": "Pmin=? [ F<=(k*8) \"mincoverage_goal\" ]",
+				"gossip-shuffle.10-2": "Pmin=? [ F<=(k*11) \"mincoverage_goal\" ]",
+				"gossip-shuffle.10-10": "Pmin=? [ F<=(k*11) \"mincoverage_goal\" ]",
+				"gossip-shuffle.10-30": "Pmin=? [ F<=(k*11) \"mincoverage_goal\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -228,16 +250,223 @@
 			"file-parameter-values": {
 				"N": 10
 			}
+		},
+		{
+			"file": "gossip-shuffle.3-2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 3,
+				"k": 2
+			},
+			"derived-from": "gossip-shuffle.3.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani gossip-shuffle.3.jani --constants k=2 --exact --buildfull --exportbuild gossip-shuffle.3-2.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb gossip-shuffle.3-2.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: maxcoverage_goal, mincoverage_goal."
+			}
+		},
+		{
+			"file": "gossip-shuffle.3-10.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 3,
+				"k": 10
+			},
+			"derived-from": "gossip-shuffle.3.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani gossip-shuffle.3.jani --constants k=10 --exact --buildfull --exportbuild gossip-shuffle.3-10.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb gossip-shuffle.3-10.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: maxcoverage_goal, mincoverage_goal."
+			}
+		},
+		{
+			"file": "gossip-shuffle.5-2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 5,
+				"k": 2
+			},
+			"derived-from": "gossip-shuffle.5.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani gossip-shuffle.5.jani --constants k=2 --exact --buildfull --exportbuild gossip-shuffle.5-2.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb gossip-shuffle.5-2.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: maxcoverage_goal, mincoverage_goal."
+			}
+		},
+		{
+			"file": "gossip-shuffle.5-10.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 5,
+				"k": 10
+			},
+			"derived-from": "gossip-shuffle.5.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani gossip-shuffle.5.jani --constants k=10 --exact --buildfull --exportbuild gossip-shuffle.5-10.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb gossip-shuffle.5-10.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: maxcoverage_goal, mincoverage_goal."
+			}
+		},
+		{
+			"file": "gossip-shuffle.7-2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 7,
+				"k": 2
+			},
+			"derived-from": "gossip-shuffle.7.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani gossip-shuffle.7.jani --constants k=2 --exact --buildfull --exportbuild gossip-shuffle.7-2.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb gossip-shuffle.7-2.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: maxcoverage_goal, mincoverage_goal."
+			}
+		},
+		{
+			"file": "gossip-shuffle.7-10.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 7,
+				"k": 10
+			},
+			"derived-from": "gossip-shuffle.7.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani gossip-shuffle.7.jani --constants k=10 --exact --buildfull --exportbuild gossip-shuffle.7-10.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb gossip-shuffle.7-10.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: maxcoverage_goal, mincoverage_goal."
+			}
+		},
+		{
+			"file": "gossip-shuffle.10-2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 10,
+				"k": 2
+			},
+			"derived-from": "gossip-shuffle.10.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani gossip-shuffle.10.jani --constants k=2 --exact --buildfull --exportbuild gossip-shuffle.10-2.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb gossip-shuffle.10-2.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: maxcoverage_goal, mincoverage_goal."
+			}
+		},
+		{
+			"file": "gossip-shuffle.10-10.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 10,
+				"k": 10
+			},
+			"derived-from": "gossip-shuffle.10.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani gossip-shuffle.10.jani --constants k=10 --exact --buildfull --exportbuild gossip-shuffle.10-10.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb gossip-shuffle.10-10.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: maxcoverage_goal, mincoverage_goal."
+			}
+		},
+		{
+			"file": "gossip-shuffle.10-30.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 10,
+				"k": 30
+			},
+			"derived-from": "gossip-shuffle.10.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani gossip-shuffle.10.jani --constants k=30 --exact --buildfull --exportbuild gossip-shuffle.10-30.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb gossip-shuffle.10-30.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: maxcoverage_goal, mincoverage_goal."
+			}
 		}
 	],
 	"file-sizes": {
 		"generate.py": 2739,
+		"gossip-shuffle.10-10.umb": 48182948,
+		"gossip-shuffle.10-2.umb": 48183576,
+		"gossip-shuffle.10-30.umb": 48183276,
 		"gossip-shuffle.10.jani": 1789351,
 		"gossip-shuffle.10.prism": 9624,
+		"gossip-shuffle.3-10.umb": 1348,
+		"gossip-shuffle.3-2.umb": 1348,
 		"gossip-shuffle.3.jani": 132348,
 		"gossip-shuffle.3.prism": 2823,
+		"gossip-shuffle.5-10.umb": 16688,
+		"gossip-shuffle.5-2.umb": 16704,
 		"gossip-shuffle.5.jani": 410546,
 		"gossip-shuffle.5.prism": 4549,
+		"gossip-shuffle.7-10.umb": 408820,
+		"gossip-shuffle.7-2.umb": 408456,
 		"gossip-shuffle.7.jani": 844760,
 		"gossip-shuffle.7.prism": 6435,
 		"gossip-shuffle.props": 193
@@ -250,7 +479,38 @@
 				"k": 2
 			},
 			"files": [
-				"gossip-shuffle.3.jani"
+				"gossip-shuffle.3.jani",
+				"gossip-shuffle.3-2.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 56,
+					"choices": 91,
+					"branches": 355,
+					"initial-states": 1,
+					"mean-choices": 1.625,
+					"mean-branching": 3.9011,
+					"max-choices": 3,
+					"nondeterministic-states": 28,
+					"max-branching": 5,
+					"min-nonzero-probability": 0.0277777777778,
+					"distinct-probabilities": 9,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 56,
+					"transient-cycle-states": 0,
+					"bfs-depth": 5,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 56,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 0,
+					"dd-variables": 9,
+					"mtbdd-nodes": 321
+				}
 			]
 		},
 		{
@@ -260,7 +520,38 @@
 				"k": 10
 			},
 			"files": [
-				"gossip-shuffle.3.jani"
+				"gossip-shuffle.3.jani",
+				"gossip-shuffle.3-10.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 56,
+					"choices": 91,
+					"branches": 355,
+					"initial-states": 1,
+					"mean-choices": 1.625,
+					"mean-branching": 3.9011,
+					"max-choices": 3,
+					"nondeterministic-states": 28,
+					"max-branching": 5,
+					"min-nonzero-probability": 0.0277777777778,
+					"distinct-probabilities": 9,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 56,
+					"transient-cycle-states": 0,
+					"bfs-depth": 5,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 56,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 0,
+					"dd-variables": 9,
+					"mtbdd-nodes": 321
+				}
 			]
 		},
 		{
@@ -270,7 +561,38 @@
 				"k": 2
 			},
 			"files": [
-				"gossip-shuffle.5.jani"
+				"gossip-shuffle.5.jani",
+				"gossip-shuffle.5-2.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 992,
+					"choices": 2511,
+					"branches": 15151,
+					"initial-states": 1,
+					"mean-choices": 2.53125,
+					"mean-branching": 6.03385,
+					"max-choices": 5,
+					"nondeterministic-states": 806,
+					"max-branching": 9,
+					"min-nonzero-probability": 0.0138888888889,
+					"distinct-probabilities": 16,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 992,
+					"transient-cycle-states": 0,
+					"bfs-depth": 9,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 992,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 0,
+					"dd-variables": 15,
+					"mtbdd-nodes": 1412
+				}
 			]
 		},
 		{
@@ -280,7 +602,38 @@
 				"k": 10
 			},
 			"files": [
-				"gossip-shuffle.5.jani"
+				"gossip-shuffle.5.jani",
+				"gossip-shuffle.5-10.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 992,
+					"choices": 2511,
+					"branches": 15151,
+					"initial-states": 1,
+					"mean-choices": 2.53125,
+					"mean-branching": 6.03385,
+					"max-choices": 5,
+					"nondeterministic-states": 806,
+					"max-branching": 9,
+					"min-nonzero-probability": 0.0138888888889,
+					"distinct-probabilities": 16,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 992,
+					"transient-cycle-states": 0,
+					"bfs-depth": 9,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 992,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 0,
+					"dd-variables": 15,
+					"mtbdd-nodes": 1412
+				}
 			]
 		},
 		{
@@ -290,7 +643,38 @@
 				"k": 2
 			},
 			"files": [
-				"gossip-shuffle.7.jani"
+				"gossip-shuffle.7.jani",
+				"gossip-shuffle.7-2.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 16256,
+					"choices": 57023,
+					"branches": 457535,
+					"initial-states": 1,
+					"mean-choices": 3.50781,
+					"mean-branching": 8.02369,
+					"max-choices": 7,
+					"nondeterministic-states": 15240,
+					"max-branching": 13,
+					"min-nonzero-probability": 0.00925925925926,
+					"distinct-probabilities": 24,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 16256,
+					"transient-cycle-states": 0,
+					"bfs-depth": 13,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 16256,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 0,
+					"dd-variables": 21,
+					"mtbdd-nodes": 4995
+				}
 			]
 		},
 		{
@@ -300,7 +684,38 @@
 				"k": 10
 			},
 			"files": [
-				"gossip-shuffle.7.jani"
+				"gossip-shuffle.7.jani",
+				"gossip-shuffle.7-10.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 16256,
+					"choices": 57023,
+					"branches": 457535,
+					"initial-states": 1,
+					"mean-choices": 3.50781,
+					"mean-branching": 8.02369,
+					"max-choices": 7,
+					"nondeterministic-states": 15240,
+					"max-branching": 13,
+					"min-nonzero-probability": 0.00925925925926,
+					"distinct-probabilities": 24,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 16256,
+					"transient-cycle-states": 0,
+					"bfs-depth": 13,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 16256,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 0,
+					"dd-variables": 21,
+					"mtbdd-nodes": 4995
+				}
 			]
 		},
 		{
@@ -310,7 +725,38 @@
 				"k": 2
 			},
 			"files": [
-				"gossip-shuffle.10.jani"
+				"gossip-shuffle.10.jani",
+				"gossip-shuffle.10-2.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 1047552,
+					"choices": 5238783,
+					"branches": 57657343,
+					"initial-states": 1,
+					"mean-choices": 5.00098,
+					"mean-branching": 11.0059,
+					"max-choices": 10,
+					"nondeterministic-states": 1036299,
+					"max-branching": 19,
+					"min-nonzero-probability": 0.00617283950617,
+					"distinct-probabilities": 34,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1047552,
+					"transient-cycle-states": 0,
+					"bfs-depth": 19,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 1047552,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 0,
+					"dd-variables": 30,
+					"mtbdd-nodes": 15616
+				}
 			]
 		},
 		{
@@ -320,7 +766,38 @@
 				"k": 10
 			},
 			"files": [
-				"gossip-shuffle.10.jani"
+				"gossip-shuffle.10.jani",
+				"gossip-shuffle.10-10.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 1047552,
+					"choices": 5238783,
+					"branches": 57657343,
+					"initial-states": 1,
+					"mean-choices": 5.00098,
+					"mean-branching": 11.0059,
+					"max-choices": 10,
+					"nondeterministic-states": 1036299,
+					"max-branching": 19,
+					"min-nonzero-probability": 0.00617283950617,
+					"distinct-probabilities": 34,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1047552,
+					"transient-cycle-states": 0,
+					"bfs-depth": 19,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 1047552,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 0,
+					"dd-variables": 30,
+					"mtbdd-nodes": 15616
+				}
 			]
 		},
 		{
@@ -330,7 +807,38 @@
 				"k": 30
 			},
 			"files": [
-				"gossip-shuffle.10.jani"
+				"gossip-shuffle.10.jani",
+				"gossip-shuffle.10-30.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 1047552,
+					"choices": 5238783,
+					"branches": 57657343,
+					"initial-states": 1,
+					"mean-choices": 5.00098,
+					"mean-branching": 11.0059,
+					"max-choices": 10,
+					"nondeterministic-states": 1036299,
+					"max-branching": 19,
+					"min-nonzero-probability": 0.00617283950617,
+					"distinct-probabilities": 34,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1047552,
+					"transient-cycle-states": 0,
+					"bfs-depth": 19,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 1047552,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 0,
+					"dd-variables": 30,
+					"mtbdd-nodes": 15616
+				}
 			]
 		}
 	]

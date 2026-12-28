@@ -72,6 +72,7 @@
 			"name": "fixation",
 			"type": "prob-reach",
 			"description": "The probability that the mutant takes over the population.",
+			"umb-prism": "P=? [ F \"fixed\" ]",
 			"shape": {
 				"measure": "probability",
 				"query": "value",
@@ -82,6 +83,7 @@
 			"name": "steps",
 			"type": "exp-steps",
 			"description": "The expected number of reproduction steps until the population is homogeneous again.",
+			"umb-prism": "R{\"steps\"}=? [ F (\"fixed\" | \"extinct\") ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -378,26 +380,194 @@
 				"GRAPH": "star",
 				"N": 8
 			}
+		},
+		{
+			"file": "moran-graph.star-8-1.1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GRAPH": "star",
+				"N": 8,
+				"r": 1.1
+			},
+			"derived-from": "moran-graph.star-8.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani moran-graph.star-8.jani --constants r=1.1 --exact --buildfull --exportbuild moran-graph.star-8-1.1.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb moran-graph.star-8-1.1.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "moran-graph.grid-12-1.1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GRAPH": "grid",
+				"N": 12,
+				"r": 1.1
+			},
+			"derived-from": "moran-graph.grid-12.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani moran-graph.grid-12.jani --constants r=1.1 --exact --buildfull --exportbuild moran-graph.grid-12-1.1.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb moran-graph.grid-12-1.1.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "moran-graph.random-14-1.1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GRAPH": "random",
+				"N": 14,
+				"r": 1.1
+			},
+			"derived-from": "moran-graph.random-14.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani moran-graph.random-14.jani --constants r=1.1 --exact --buildfull --exportbuild moran-graph.random-14-1.1.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb moran-graph.random-14-1.1.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "moran-graph.random-14-2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GRAPH": "random",
+				"N": 14,
+				"r": 2
+			},
+			"derived-from": "moran-graph.random-14.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani moran-graph.random-14.jani --constants r=2 --exact --buildfull --exportbuild moran-graph.random-14-2.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb moran-graph.random-14-2.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "moran-graph.grid-16-1.1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GRAPH": "grid",
+				"N": 16,
+				"r": 1.1
+			},
+			"derived-from": "moran-graph.grid-16.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani moran-graph.grid-16.jani --constants r=1.1 --exact --buildfull --exportbuild moran-graph.grid-16-1.1.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb moran-graph.grid-16-1.1.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "moran-graph.random-20-1.1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GRAPH": "random",
+				"N": 20,
+				"r": 1.1
+			},
+			"derived-from": "moran-graph.random-20.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani moran-graph.random-20.jani --constants r=1.1 --exact --buildfull --exportbuild moran-graph.random-20-1.1.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb moran-graph.random-20-1.1.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "moran-graph.complete-20-1.1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GRAPH": "complete",
+				"N": 20,
+				"r": 1.1
+			},
+			"derived-from": "moran-graph.complete-20.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani moran-graph.complete-20.jani --constants r=1.1 --exact --buildfull --exportbuild moran-graph.complete-20-1.1.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb moran-graph.complete-20-1.1.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
 		}
 	],
 	"file-sizes": {
 		"analytical-results.md": 3760,
 		"generate.py": 6099,
+		"moran-graph.complete-20-1.1.umb": 8842844,
 		"moran-graph.complete-20.jani": 1120964,
 		"moran-graph.complete-20.prism": 32678,
 		"moran-graph.complete-30.jani": 2536554,
 		"moran-graph.complete-30.prism": 70948,
+		"moran-graph.grid-12-1.1.umb": 88172,
 		"moran-graph.grid-12.jani": 120848,
 		"moran-graph.grid-12.prism": 6121,
+		"moran-graph.grid-16-1.1.umb": 1694936,
 		"moran-graph.grid-16.jani": 166340,
 		"moran-graph.grid-16.prism": 7576,
 		"moran-graph.grid-25.jani": 270140,
 		"moran-graph.grid-25.prism": 10894,
 		"moran-graph.props": 221,
+		"moran-graph.random-14-1.1.umb": 454212,
+		"moran-graph.random-14-2.umb": 443456,
 		"moran-graph.random-14.jani": 237854,
 		"moran-graph.random-14.prism": 9321,
+		"moran-graph.random-20-1.1.umb": 39123220,
 		"moran-graph.random-20.jani": 291792,
 		"moran-graph.random-20.prism": 11126,
+		"moran-graph.star-8-1.1.umb": 2808,
 		"moran-graph.star-8.jani": 58278,
 		"moran-graph.star-8.prism": 4073
 	},
@@ -410,7 +580,8 @@
 				"r": 1.1
 			},
 			"files": [
-				"moran-graph.star-8.jani"
+				"moran-graph.star-8.jani",
+				"moran-graph.star-8-1.1.umb"
 			],
 			"reference-results": [
 				{
@@ -435,6 +606,46 @@
 					"date": "2026-12-23",
 					"note": "Recursion for the star graph over the mutants at its leaves; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 256,
+					"branches": 1404,
+					"initial-states": 1,
+					"mean-branching": 5.48438,
+					"max-branching": 8,
+					"min-nonzero-probability": 0.0166112956811,
+					"distinct-probabilities": 40,
+					"max-self-loop-probability": 0.866995073892,
+					"max-scc-size": 252,
+					"transient-cycle-states": 252,
+					"bfs-depth": 8,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"reward-ranges": [
+						{
+							"name": "steps",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"transient-relaxation-time": 175.117,
+					"bscc-relaxation-time": 1.0,
+					"mixing-time": 2353,
+					"dd-variables": 14,
+					"mtbdd-nodes": 2044
+				}
 			]
 		},
 		{
@@ -445,7 +656,48 @@
 				"r": 1.1
 			},
 			"files": [
-				"moran-graph.grid-12.jani"
+				"moran-graph.grid-12.jani",
+				"moran-graph.grid-12-1.1.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 4095,
+					"branches": 45554,
+					"initial-states": 1,
+					"mean-branching": 11.1243,
+					"max-branching": 13,
+					"min-nonzero-probability": 0.0190839694656,
+					"distinct-probabilities": 742,
+					"max-self-loop-probability": 0.867684478372,
+					"max-scc-size": 4092,
+					"transient-cycle-states": 4092,
+					"bfs-depth": 14,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"reward-ranges": [
+						{
+							"name": "steps",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"transient-relaxation-time": 124.059,
+					"bscc-relaxation-time": 1.0,
+					"mixing-time": 1607,
+					"dd-variables": 18,
+					"mtbdd-nodes": 73014
+				}
 			]
 		},
 		{
@@ -456,7 +708,47 @@
 				"r": 1.1
 			},
 			"files": [
-				"moran-graph.random-14.jani"
+				"moran-graph.random-14.jani",
+				"moran-graph.random-14-1.1.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 16385,
+					"branches": 233950,
+					"initial-states": 1,
+					"mean-branching": 14.2783,
+					"max-branching": 15,
+					"min-nonzero-probability": 0.00653594771242,
+					"distinct-probabilities": 15516,
+					"max-self-loop-probability": 0.915468409586,
+					"max-scc-size": 16382,
+					"transient-cycle-states": 16382,
+					"bfs-depth": 14,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"reward-ranges": [
+						{
+							"name": "steps",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"transient-relaxation-time": 147.165,
+					"bscc-relaxation-time": 1.0,
+					"dd-variables": 20,
+					"mtbdd-nodes": 426130
+				}
 			]
 		},
 		{
@@ -467,7 +759,47 @@
 				"r": 2
 			},
 			"files": [
-				"moran-graph.random-14.jani"
+				"moran-graph.random-14.jani",
+				"moran-graph.random-14-2.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 16385,
+					"branches": 233950,
+					"initial-states": 1,
+					"mean-branching": 14.2783,
+					"max-branching": 15,
+					"min-nonzero-probability": 0.0037037037037,
+					"distinct-probabilities": 7863,
+					"max-self-loop-probability": 0.943209876543,
+					"max-scc-size": 16382,
+					"transient-cycle-states": 16382,
+					"bfs-depth": 14,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"reward-ranges": [
+						{
+							"name": "steps",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"transient-relaxation-time": 67.166,
+					"bscc-relaxation-time": 1.0,
+					"dd-variables": 20,
+					"mtbdd-nodes": 411093
+				}
 			]
 		},
 		{
@@ -478,7 +810,47 @@
 				"r": 1.1
 			},
 			"files": [
-				"moran-graph.grid-16.jani"
+				"moran-graph.grid-16.jani",
+				"moran-graph.grid-16-1.1.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 65535,
+					"branches": 966638,
+					"initial-states": 1,
+					"mean-branching": 14.75,
+					"max-branching": 17,
+					"min-nonzero-probability": 0.0142857142857,
+					"distinct-probabilities": 1963,
+					"max-self-loop-probability": 0.900952380952,
+					"max-scc-size": 65532,
+					"transient-cycle-states": 65532,
+					"bfs-depth": 18,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"reward-ranges": [
+						{
+							"name": "steps",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"transient-relaxation-time": 229.823,
+					"bscc-relaxation-time": 1.0,
+					"dd-variables": 23,
+					"mtbdd-nodes": 570502
+				}
 			]
 		},
 		{
@@ -489,7 +861,8 @@
 				"r": 1.1
 			},
 			"files": [
-				"moran-graph.complete-20.jani"
+				"moran-graph.complete-20.jani",
+				"moran-graph.complete-20-1.1.umb"
 			],
 			"reference-results": [
 				{
@@ -514,6 +887,43 @@
 					"date": "2026-12-23",
 					"note": "Birth-death chain of the number of mutants on the complete graph; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 1048577,
+					"branches": 22020076,
+					"initial-states": 1,
+					"mean-branching": 21.0,
+					"max-branching": 21,
+					"min-nonzero-probability": 0.00240326844509,
+					"distinct-probabilities": 59,
+					"max-self-loop-probability": 0.904109589041,
+					"max-scc-size": 1048574,
+					"transient-cycle-states": 1048574,
+					"bfs-depth": 20,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"reward-ranges": [
+						{
+							"name": "steps",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"dd-variables": 27,
+					"mtbdd-nodes": 69766
+				}
 			]
 		},
 		{
@@ -524,7 +934,43 @@
 				"r": 1.1
 			},
 			"files": [
-				"moran-graph.random-20.jani"
+				"moran-graph.random-20.jani",
+				"moran-graph.random-20-1.1.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 1048577,
+					"branches": 20099092,
+					"initial-states": 1,
+					"mean-branching": 19.168,
+					"max-branching": 21,
+					"min-nonzero-probability": 0.00570776255708,
+					"distinct-probabilities": 306740,
+					"max-self-loop-probability": 0.948059360731,
+					"max-scc-size": 1048574,
+					"transient-cycle-states": 1048574,
+					"bfs-depth": 21,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"reward-ranges": [
+						{
+							"name": "steps",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					]
+				}
 			]
 		},
 		{
@@ -536,6 +982,18 @@
 			},
 			"files": [
 				"moran-graph.grid-25.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 33554431,
+					"branches": 769654757,
+					"initial-states": 1,
+					"mean-branching": 22.9375
+				}
 			]
 		},
 		{

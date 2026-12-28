@@ -100,6 +100,7 @@
 			"name": "loss",
 			"type": "exp-reward",
 			"description": "The minimal expected loss: fares of rejected requests, refunds and penalties for denied boarding.",
+			"umb-prism": "R{\"loss\"}min=? [ F \"departed\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -112,6 +113,7 @@
 			"name": "ideal",
 			"type": "prob-reach",
 			"description": "The maximal probability that both flights leave full and nobody is denied boarding.",
+			"umb-prism": "Pmax=? [ F \"full\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -123,6 +125,7 @@
 			"name": "mismatch",
 			"type": "exp-reward",
 			"description": "The minimal expected number of empty seats plus passengers denied boarding, over both flights.",
+			"umb-prism": "R{\"mismatch\"}min=? [ F \"departed\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -164,9 +167,183 @@
 				"version": "2.0.0",
 				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
 			}
+		},
+		{
+			"file": "airline-revenue.4-1-1.6-3-3-0.7-0.9-0.2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"T": 4,
+				"K": 1,
+				"ALPHA": 1.6,
+				"RHO2": 3,
+				"SIGMA2": 3,
+				"QL": 0.7,
+				"QH": 0.9,
+				"DELTA": 0.2
+			},
+			"derived-from": "airline-revenue.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani airline-revenue.jani --constants T=4,K=1,ALPHA=1.6,RHO2=3,SIGMA2=3,QL=0.7,QH=0.9,DELTA=0.2 --exact --buildfull --exportbuild airline-revenue.4-1-1.6-3-3-0.7-0.9-0.2.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb airline-revenue.4-1-1.6-3-3-0.7-0.9-0.2.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "airline-revenue.6-2-1.2-3-6-0.7-0.9-0.2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"T": 6,
+				"K": 2,
+				"ALPHA": 1.2,
+				"RHO2": 3,
+				"SIGMA2": 6,
+				"QL": 0.7,
+				"QH": 0.9,
+				"DELTA": 0.2
+			},
+			"derived-from": "airline-revenue.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani airline-revenue.jani --constants T=6,K=2,ALPHA=1.2,RHO2=3,SIGMA2=6,QL=0.7,QH=0.9,DELTA=0.2 --exact --buildfull --exportbuild airline-revenue.6-2-1.2-3-6-0.7-0.9-0.2.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb airline-revenue.6-2-1.2-3-6-0.7-0.9-0.2.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "airline-revenue.9-3-1.6-6-9-0.9-0.9-0.2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"T": 9,
+				"K": 3,
+				"ALPHA": 1.6,
+				"RHO2": 6,
+				"SIGMA2": 9,
+				"QL": 0.9,
+				"QH": 0.9,
+				"DELTA": 0.2
+			},
+			"derived-from": "airline-revenue.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani airline-revenue.jani --constants T=9,K=3,ALPHA=1.6,RHO2=6,SIGMA2=9,QL=0.9,QH=0.9,DELTA=0.2 --exact --buildfull --exportbuild airline-revenue.9-3-1.6-6-9-0.9-0.9-0.2.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb airline-revenue.9-3-1.6-6-9-0.9-0.9-0.2.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "airline-revenue.12-4-1.2-3-6-0.7-0.7-0.2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"T": 12,
+				"K": 4,
+				"ALPHA": 1.2,
+				"RHO2": 3,
+				"SIGMA2": 6,
+				"QL": 0.7,
+				"QH": 0.7,
+				"DELTA": 0.2
+			},
+			"derived-from": "airline-revenue.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani airline-revenue.jani --constants T=12,K=4,ALPHA=1.2,RHO2=3,SIGMA2=6,QL=0.7,QH=0.7,DELTA=0.2 --exact --buildfull --exportbuild airline-revenue.12-4-1.2-3-6-0.7-0.7-0.2.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb airline-revenue.12-4-1.2-3-6-0.7-0.7-0.2.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "airline-revenue.16-6-1.2-6-6-0.9-0.9-0.2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"T": 16,
+				"K": 6,
+				"ALPHA": 1.2,
+				"RHO2": 6,
+				"SIGMA2": 6,
+				"QL": 0.9,
+				"QH": 0.9,
+				"DELTA": 0.2
+			},
+			"derived-from": "airline-revenue.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani airline-revenue.jani --constants T=16,K=6,ALPHA=1.2,RHO2=6,SIGMA2=6,QL=0.9,QH=0.9,DELTA=0.2 --exact --buildfull --exportbuild airline-revenue.16-6-1.2-6-6-0.9-0.9-0.2.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb airline-revenue.16-6-1.2-6-6-0.9-0.9-0.2.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "airline-revenue.22-8-1.2-3-9-0.7-0.9-0.2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"T": 22,
+				"K": 8,
+				"ALPHA": 1.2,
+				"RHO2": 3,
+				"SIGMA2": 9,
+				"QL": 0.7,
+				"QH": 0.9,
+				"DELTA": 0.2
+			},
+			"derived-from": "airline-revenue.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani airline-revenue.jani --constants T=22,K=8,ALPHA=1.2,RHO2=3,SIGMA2=9,QL=0.7,QH=0.9,DELTA=0.2 --exact --buildfull --exportbuild airline-revenue.22-8-1.2-3-9-0.7-0.9-0.2.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb airline-revenue.22-8-1.2-3-9-0.7-0.9-0.2.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
 		}
 	],
 	"file-sizes": {
+		"airline-revenue.12-4-1.2-3-6-0.7-0.7-0.2.umb": 1145720,
+		"airline-revenue.16-6-1.2-6-6-0.9-0.9-0.2.umb": 5503968,
+		"airline-revenue.22-8-1.2-3-9-0.7-0.9-0.2.umb": 35728472,
+		"airline-revenue.4-1-1.6-3-3-0.7-0.9-0.2.umb": 10456,
+		"airline-revenue.6-2-1.2-3-6-0.7-0.9-0.2.umb": 42676,
+		"airline-revenue.9-3-1.6-6-9-0.9-0.9-0.2.umb": 257892,
 		"airline-revenue.jani": 148148,
 		"airline-revenue.prism": 8556,
 		"airline-revenue.props": 372
@@ -185,7 +362,64 @@
 				"DELTA": 0.2
 			},
 			"files": [
-				"airline-revenue.jani"
+				"airline-revenue.jani",
+				"airline-revenue.4-1-1.6-3-3-0.7-0.9-0.2.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 3445,
+					"choices": 4497,
+					"branches": 6153,
+					"initial-states": 1,
+					"mean-choices": 1.30537,
+					"mean-branching": 1.36825,
+					"max-choices": 4,
+					"nondeterministic-states": 938,
+					"max-branching": 7,
+					"min-nonzero-probability": 0.05,
+					"distinct-probabilities": 12,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 24,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 240.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "loss",
+							"kinds": [
+								"choice"
+							],
+							"max": 36.0,
+							"negative": false,
+							"min": 0.15,
+							"ratio": 240.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "mismatch",
+							"kinds": [
+								"choice"
+							],
+							"max": 2.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 2.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 32,
+					"mtbdd-nodes": 9483
+				}
 			]
 		},
 		{
@@ -201,7 +435,64 @@
 				"DELTA": 0.2
 			},
 			"files": [
-				"airline-revenue.jani"
+				"airline-revenue.jani",
+				"airline-revenue.6-2-1.2-3-6-0.7-0.9-0.2.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 18933,
+					"choices": 25857,
+					"branches": 37341,
+					"initial-states": 1,
+					"mean-choices": 1.36571,
+					"mean-branching": 1.44414,
+					"max-choices": 6,
+					"nondeterministic-states": 5906,
+					"max-branching": 7,
+					"min-nonzero-probability": 0.0333333333333,
+					"distinct-probabilities": 16,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 32,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 720.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "loss",
+							"kinds": [
+								"choice"
+							],
+							"max": 72.0,
+							"negative": false,
+							"min": 0.1,
+							"ratio": 720.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "mismatch",
+							"kinds": [
+								"choice"
+							],
+							"max": 4.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 4.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 32,
+					"mtbdd-nodes": 23490
+				}
 			]
 		},
 		{
@@ -217,7 +508,64 @@
 				"DELTA": 0.2
 			},
 			"files": [
-				"airline-revenue.jani"
+				"airline-revenue.jani",
+				"airline-revenue.9-3-1.6-6-9-0.9-0.9-0.2.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 133078,
+					"choices": 188864,
+					"branches": 286676,
+					"initial-states": 1,
+					"mean-choices": 1.4192,
+					"mean-branching": 1.5179,
+					"max-choices": 6,
+					"nondeterministic-states": 45910,
+					"max-branching": 7,
+					"min-nonzero-probability": 0.0222222222222,
+					"distinct-probabilities": 21,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 44,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 3240.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "loss",
+							"kinds": [
+								"choice"
+							],
+							"max": 216.0,
+							"negative": false,
+							"min": 0.0666666666667,
+							"ratio": 3240.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "mismatch",
+							"kinds": [
+								"choice"
+							],
+							"max": 6.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 6.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 40,
+					"mtbdd-nodes": 91859
+				}
 			]
 		},
 		{
@@ -233,7 +581,64 @@
 				"DELTA": 0.2
 			},
 			"files": [
-				"airline-revenue.jani"
+				"airline-revenue.jani",
+				"airline-revenue.12-4-1.2-3-6-0.7-0.7-0.2.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 606223,
+					"choices": 875875,
+					"branches": 1374451,
+					"initial-states": 1,
+					"mean-choices": 1.44481,
+					"mean-branching": 1.56923,
+					"max-choices": 6,
+					"nondeterministic-states": 220126,
+					"max-branching": 7,
+					"min-nonzero-probability": 0.0166666666667,
+					"distinct-probabilities": 28,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 56,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 1440.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "loss",
+							"kinds": [
+								"choice"
+							],
+							"max": 72.0,
+							"negative": false,
+							"min": 0.05,
+							"ratio": 1440.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "mismatch",
+							"kinds": [
+								"choice"
+							],
+							"max": 8.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 8.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 40,
+					"mtbdd-nodes": 251095
+				}
 			]
 		},
 		{
@@ -249,7 +654,24 @@
 				"DELTA": 0.2
 			},
 			"files": [
-				"airline-revenue.jani"
+				"airline-revenue.jani",
+				"airline-revenue.16-6-1.2-6-6-0.9-0.9-0.2.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 3037400,
+					"choices": 4417103,
+					"branches": 7161311,
+					"initial-states": 1,
+					"mean-choices": 1.45424,
+					"mean-branching": 1.62127,
+					"dd-variables": 48,
+					"mtbdd-nodes": 906225
+				}
 			]
 		},
 		{
@@ -265,7 +687,22 @@
 				"DELTA": 0.2
 			},
 			"files": [
-				"airline-revenue.jani"
+				"airline-revenue.jani",
+				"airline-revenue.22-8-1.2-3-9-0.7-0.9-0.2.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 19880618,
+					"choices": 29109650,
+					"branches": 48646310,
+					"initial-states": 1,
+					"mean-choices": 1.46422,
+					"mean-branching": 1.67114
+				}
 			]
 		},
 		{
@@ -282,6 +719,20 @@
 			},
 			"files": [
 				"airline-revenue.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 134023605,
+					"choices": 195822049,
+					"branches": 336341329,
+					"initial-states": 1,
+					"mean-choices": 1.4611,
+					"mean-branching": 1.71759
+				}
 			]
 		}
 	]

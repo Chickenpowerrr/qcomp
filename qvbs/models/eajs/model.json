@@ -71,13 +71,7 @@
 			"name": "ExpUtil",
 			"description": "The maximal expected utility obtained until the battery becomes empty.",
 			"type": "exp-reward",
-			"umb-prism": {
-				"eajs.2-100-5": "R{\"utilityLocal\"}max=? [ F \"ExpUtil_goal\" ]",
-				"eajs.3-150-7": "R{\"utilityLocal\"}max=? [ F \"ExpUtil_goal\" ]",
-				"eajs.4-200-9": "R{\"utilityLocal\"}max=? [ F \"ExpUtil_goal\" ]",
-				"eajs.2-500-5": "R{\"utilityLocal\"}max=? [ F \"ExpUtil_goal\" ]",
-				"eajs.2-1000-5": "R{\"utilityLocal\"}max=? [ F \"ExpUtil_goal\" ]"
-			},
+			"umb-prism": "R{\"utilityLocal\"}max=? [ F \"ExpUtil_goal\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -90,13 +84,7 @@
 			"name": "ProbUtil",
 			"description": "The maximal probability that a utility value of at least `B´ is achieved until the battery becomes empty.",
 			"type": "prob-reach-reward-bounded",
-			"umb-prism": {
-				"eajs.2-100-5": "Pmax=? [ F{\"utilityLocal\"}>=B \"ProbUtil_goal\" ]",
-				"eajs.3-150-7": "Pmax=? [ F{\"utilityLocal\"}>=B \"ProbUtil_goal\" ]",
-				"eajs.4-200-9": "Pmax=? [ F{\"utilityLocal\"}>=B \"ProbUtil_goal\" ]",
-				"eajs.2-500-5": "Pmax=? [ F{\"utilityLocal\"}>=B \"ProbUtil_goal\" ]",
-				"eajs.2-1000-5": "Pmax=? [ F{\"utilityLocal\"}>=B \"ProbUtil_goal\" ]"
-			},
+			"umb-prism": "Pmax=? [ F{\"utilityLocal\"}>=B \"ProbUtil_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -121,11 +109,7 @@
 					"direction": "max"
 				}
 			],
-			"umb-prism": {
-				"eajs.2-100-5": "multi(R{\"utilityLocal\"}max=? [ F \"Multi_goal\" ], Pmax=? [ F{\"utilityLocal\"}>=B \"Multi_goal\" ])",
-				"eajs.3-150-7": "multi(R{\"utilityLocal\"}max=? [ F \"Multi_goal\" ], Pmax=? [ F{\"utilityLocal\"}>=B \"Multi_goal\" ])",
-				"eajs.4-200-9": "multi(R{\"utilityLocal\"}max=? [ F \"Multi_goal\" ], Pmax=? [ F{\"utilityLocal\"}>=B \"Multi_goal\" ])"
-			},
+			"umb-prism": "multi(R{\"utilityLocal\"}max=? [ F \"Multi_goal\" ], Pmax=? [ F{\"utilityLocal\"}>=B \"Multi_goal\" ])",
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -537,7 +521,7 @@
 				"command": "storm --jani eajs.5.jani --constants energy_capacity=250,B=11 --exact --buildfull --exportbuild eajs.5-250-11.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb eajs.5-250-11.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: ExpUtil_goal, Multi_goal, ProbUtil_goal."
 			}
 		},
 		{
@@ -560,7 +544,7 @@
 				"command": "storm --jani eajs.6.jani --constants energy_capacity=300,B=13 --exact --buildfull --exportbuild eajs.6-300-13.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb eajs.6-300-13.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: ExpUtil_goal, Multi_goal, ProbUtil_goal."
 			}
 		}
 	],
@@ -580,11 +564,11 @@
 		"eajs.4.jani": 192128,
 		"eajs.4.multi.jani": 88146,
 		"eajs.4.prism": 7799,
-		"eajs.5-250-11.umb": 6763552,
+		"eajs.5-250-11.umb": 6847504,
 		"eajs.5.jani": 251028,
 		"eajs.5.multi.jani": 114955,
 		"eajs.5.prism": 10392,
-		"eajs.6-300-13.umb": 17087320,
+		"eajs.6-300-13.umb": 17364360,
 		"eajs.6.jani": 319662,
 		"eajs.6.multi.jani": 146110,
 		"eajs.6.prism": 13401,

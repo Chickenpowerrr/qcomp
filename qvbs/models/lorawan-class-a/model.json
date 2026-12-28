@@ -83,6 +83,7 @@
 			"name": "delivered_min",
 			"type": "prob-reach",
 			"description": "The minimum probability that all packets are acknowledged.",
+			"umb-prism": "Pmin=? [ F \"delivered\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "min",
@@ -94,6 +95,7 @@
 			"name": "delivered_max",
 			"type": "prob-reach",
 			"description": "The maximum probability that all packets are acknowledged.",
+			"umb-prism": "Pmax=? [ F \"delivered\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -105,6 +107,7 @@
 			"name": "far_max",
 			"type": "prob-reach",
 			"description": "The maximum probability that the packet of the last device, at 1000 m, is acknowledged.",
+			"umb-prism": "Pmax=? [ F \"delivered_far\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -293,16 +296,214 @@
 				"BYTES": 5,
 				"GRAN": 1
 			}
+		},
+		{
+			"file": "lorawan-class-a.2-5-1-2-0.dc.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"NODES": 2,
+				"BYTES": 5,
+				"GRAN": 1,
+				"K": 2,
+				"OFF": 0
+			},
+			"derived-from": "lorawan-class-a.2-5-1.jani",
+			"translation": {
+				"method": "digital-clocks",
+				"formalism": "mdp"
+			},
+			"conversion": {
+				"tool": "moconv",
+				"version": "Modest Toolset v3.1.315-g5c27830737",
+				"url": "https://www.modestchecker.net",
+				"command": "modest moconv lorawan-class-a.2-5-1.jani -E K=2,OFF=0 --digital-clocks -O lorawan-class-a.2-5-1-2-0.dc.jani -Y && storm --jani lorawan-class-a.2-5-1-2-0.dc.jani --exact --buildfull --exportbuild lorawan-class-a.2-5-1-2-0.dc.umb --compression xz",
+				"inputs": [
+					"lorawan-class-a.2-5-1.jani"
+				],
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb lorawan-class-a.2-5-1-2-0.dc.umb --exact",
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, lorawan-class-a.2-5-1-2-0.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+			}
+		},
+		{
+			"file": "lorawan-class-a.2-5-1-3-8.dc.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"NODES": 2,
+				"BYTES": 5,
+				"GRAN": 1,
+				"K": 3,
+				"OFF": 8
+			},
+			"derived-from": "lorawan-class-a.2-5-1.jani",
+			"translation": {
+				"method": "digital-clocks",
+				"formalism": "mdp"
+			},
+			"conversion": {
+				"tool": "moconv",
+				"version": "Modest Toolset v3.1.315-g5c27830737",
+				"url": "https://www.modestchecker.net",
+				"command": "modest moconv lorawan-class-a.2-5-1.jani -E K=3,OFF=8 --digital-clocks -O lorawan-class-a.2-5-1-3-8.dc.jani -Y && storm --jani lorawan-class-a.2-5-1-3-8.dc.jani --exact --buildfull --exportbuild lorawan-class-a.2-5-1-3-8.dc.umb --compression xz",
+				"inputs": [
+					"lorawan-class-a.2-5-1.jani"
+				],
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb lorawan-class-a.2-5-1-3-8.dc.umb --exact",
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, lorawan-class-a.2-5-1-3-8.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+			}
+		},
+		{
+			"file": "lorawan-class-a.2-10-1-4-4.dc.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"NODES": 2,
+				"BYTES": 10,
+				"GRAN": 1,
+				"K": 4,
+				"OFF": 4
+			},
+			"derived-from": "lorawan-class-a.2-10-1.jani",
+			"translation": {
+				"method": "digital-clocks",
+				"formalism": "mdp"
+			},
+			"conversion": {
+				"tool": "moconv",
+				"version": "Modest Toolset v3.1.315-g5c27830737",
+				"url": "https://www.modestchecker.net",
+				"command": "modest moconv lorawan-class-a.2-10-1.jani -E K=4,OFF=4 --digital-clocks -O lorawan-class-a.2-10-1-4-4.dc.jani -Y && storm --jani lorawan-class-a.2-10-1-4-4.dc.jani --exact --buildfull --exportbuild lorawan-class-a.2-10-1-4-4.dc.umb --compression xz",
+				"inputs": [
+					"lorawan-class-a.2-10-1.jani"
+				],
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb lorawan-class-a.2-10-1-4-4.dc.umb --exact",
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, lorawan-class-a.2-10-1-4-4.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+			}
+		},
+		{
+			"file": "lorawan-class-a.2-5-3-2-4.dc.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"NODES": 2,
+				"BYTES": 5,
+				"GRAN": 3,
+				"K": 2,
+				"OFF": 4
+			},
+			"derived-from": "lorawan-class-a.2-5-3.jani",
+			"translation": {
+				"method": "digital-clocks",
+				"formalism": "mdp"
+			},
+			"conversion": {
+				"tool": "moconv",
+				"version": "Modest Toolset v3.1.315-g5c27830737",
+				"url": "https://www.modestchecker.net",
+				"command": "modest moconv lorawan-class-a.2-5-3.jani -E K=2,OFF=4 --digital-clocks -O lorawan-class-a.2-5-3-2-4.dc.jani -Y && storm --jani lorawan-class-a.2-5-3-2-4.dc.jani --exact --buildfull --exportbuild lorawan-class-a.2-5-3-2-4.dc.umb --compression xz",
+				"inputs": [
+					"lorawan-class-a.2-5-3.jani"
+				],
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb lorawan-class-a.2-5-3-2-4.dc.umb --exact",
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, lorawan-class-a.2-5-3-2-4.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+			}
+		},
+		{
+			"file": "lorawan-class-a.3-5-1-2-1.dc.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"NODES": 3,
+				"BYTES": 5,
+				"GRAN": 1,
+				"K": 2,
+				"OFF": 1
+			},
+			"derived-from": "lorawan-class-a.3-5-1.jani",
+			"translation": {
+				"method": "digital-clocks",
+				"formalism": "mdp"
+			},
+			"conversion": {
+				"tool": "moconv",
+				"version": "Modest Toolset v3.1.315-g5c27830737",
+				"url": "https://www.modestchecker.net",
+				"command": "modest moconv lorawan-class-a.3-5-1.jani -E K=2,OFF=1 --digital-clocks -O lorawan-class-a.3-5-1-2-1.dc.jani -Y && storm --jani lorawan-class-a.3-5-1-2-1.dc.jani --exact --buildfull --exportbuild lorawan-class-a.3-5-1-2-1.dc.umb --compression xz",
+				"inputs": [
+					"lorawan-class-a.3-5-1.jani"
+				],
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb lorawan-class-a.3-5-1-2-1.dc.umb --exact",
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, lorawan-class-a.3-5-1-2-1.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+			}
+		},
+		{
+			"file": "lorawan-class-a.2-5-1-8-8.dc.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"NODES": 2,
+				"BYTES": 5,
+				"GRAN": 1,
+				"K": 8,
+				"OFF": 8
+			},
+			"derived-from": "lorawan-class-a.2-5-1.jani",
+			"translation": {
+				"method": "digital-clocks",
+				"formalism": "mdp"
+			},
+			"conversion": {
+				"tool": "moconv",
+				"version": "Modest Toolset v3.1.315-g5c27830737",
+				"url": "https://www.modestchecker.net",
+				"command": "modest moconv lorawan-class-a.2-5-1.jani -E K=8,OFF=8 --digital-clocks -O lorawan-class-a.2-5-1-8-8.dc.jani -Y && storm --jani lorawan-class-a.2-5-1-8-8.dc.jani --exact --buildfull --exportbuild lorawan-class-a.2-5-1-8-8.dc.umb --compression xz",
+				"inputs": [
+					"lorawan-class-a.2-5-1.jani"
+				],
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb lorawan-class-a.2-5-1-8-8.dc.umb --exact",
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, lorawan-class-a.2-5-1-8-8.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+			}
 		}
 	],
 	"file-sizes": {
 		"generate.py": 10749,
+		"lorawan-class-a.2-10-1-4-4.dc.umb": 2981100,
 		"lorawan-class-a.2-10-1.jani": 225212,
 		"lorawan-class-a.2-10-1.prism": 14468,
+		"lorawan-class-a.2-5-1-2-0.dc.umb": 124364,
+		"lorawan-class-a.2-5-1-3-8.dc.umb": 984276,
+		"lorawan-class-a.2-5-1-8-8.dc.umb": 9961372,
 		"lorawan-class-a.2-5-1.jani": 215579,
 		"lorawan-class-a.2-5-1.prism": 14130,
+		"lorawan-class-a.2-5-3-2-4.dc.umb": 5565376,
 		"lorawan-class-a.2-5-3.jani": 296493,
 		"lorawan-class-a.2-5-3.prism": 16747,
+		"lorawan-class-a.3-5-1-2-1.dc.umb": 8949584,
 		"lorawan-class-a.3-5-1.jani": 429338,
 		"lorawan-class-a.3-5-1.prism": 22818,
 		"lorawan-class-a.props": 511
@@ -318,7 +519,78 @@
 				"OFF": 0
 			},
 			"files": [
-				"lorawan-class-a.2-5-1.jani"
+				"lorawan-class-a.2-5-1.jani",
+				"lorawan-class-a.2-5-1-2-0.dc.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 205293,
+					"choices": 206184,
+					"branches": 220080,
+					"clocks": 4,
+					"initial-states": 1,
+					"mean-choices": 1.00434,
+					"mean-branching": 1.0674,
+					"max-choices": 2,
+					"nondeterministic-states": 891,
+					"max-branching": 9,
+					"min-nonzero-probability": 0.0002,
+					"distinct-probabilities": 14,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 2,
+					"transient-cycle-states": 0,
+					"bfs-depth": 895,
+					"nontrivial-mecs": 9,
+					"max-mec-size": 2,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 4,
+					"reward-ratio": 2.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "time",
+							"kinds": [
+								"state"
+							],
+							"max": 0.098304,
+							"negative": false,
+							"min": 0.098304,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "time_rate_reward",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "transmissions",
+							"kinds": [
+								"state"
+							],
+							"max": 0.25,
+							"negative": false,
+							"min": 0.125,
+							"ratio": 2.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "transmissions_rate_reward",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						}
+					]
+				}
 			]
 		},
 		{
@@ -331,7 +603,78 @@
 				"OFF": 8
 			},
 			"files": [
-				"lorawan-class-a.2-5-1.jani"
+				"lorawan-class-a.2-5-1.jani",
+				"lorawan-class-a.2-5-1-3-8.dc.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 1119220,
+					"choices": 1122000,
+					"branches": 1169991,
+					"clocks": 4,
+					"initial-states": 1,
+					"mean-choices": 1.00248,
+					"mean-branching": 1.04277,
+					"max-choices": 9,
+					"nondeterministic-states": 2773,
+					"max-branching": 9,
+					"min-nonzero-probability": 0.0002,
+					"distinct-probabilities": 14,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 2,
+					"transient-cycle-states": 0,
+					"bfs-depth": 1749,
+					"nontrivial-mecs": 16,
+					"max-mec-size": 2,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 4,
+					"reward-ratio": 2.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "time",
+							"kinds": [
+								"state"
+							],
+							"max": 0.098304,
+							"negative": false,
+							"min": 0.098304,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "time_rate_reward",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "transmissions",
+							"kinds": [
+								"state"
+							],
+							"max": 0.25,
+							"negative": false,
+							"min": 0.125,
+							"ratio": 2.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "transmissions_rate_reward",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						}
+					]
+				}
 			]
 		},
 		{
@@ -344,7 +687,24 @@
 				"OFF": 4
 			},
 			"files": [
-				"lorawan-class-a.2-10-1.jani"
+				"lorawan-class-a.2-10-1.jani",
+				"lorawan-class-a.2-10-1-4-4.dc.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 3490765,
+					"choices": 3496740,
+					"branches": 3620775,
+					"clocks": 4,
+					"initial-states": 1,
+					"mean-choices": 1.00171,
+					"mean-branching": 1.03547
+				}
 			]
 		},
 		{
@@ -357,7 +717,24 @@
 				"OFF": 4
 			},
 			"files": [
-				"lorawan-class-a.2-5-3.jani"
+				"lorawan-class-a.2-5-3.jani",
+				"lorawan-class-a.2-5-3-2-4.dc.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 6543952,
+					"choices": 6549535,
+					"branches": 6857438,
+					"clocks": 4,
+					"initial-states": 1,
+					"mean-choices": 1.00085,
+					"mean-branching": 1.04701
+				}
 			]
 		},
 		{
@@ -370,7 +747,24 @@
 				"OFF": 1
 			},
 			"files": [
-				"lorawan-class-a.3-5-1.jani"
+				"lorawan-class-a.3-5-1.jani",
+				"lorawan-class-a.3-5-1-2-1.dc.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 6895864,
+					"choices": 7108660,
+					"branches": 9063123,
+					"clocks": 5,
+					"initial-states": 1,
+					"mean-choices": 1.03086,
+					"mean-branching": 1.27494
+				}
 			]
 		},
 		{
@@ -383,7 +777,24 @@
 				"OFF": 8
 			},
 			"files": [
-				"lorawan-class-a.2-5-1.jani"
+				"lorawan-class-a.2-5-1.jani",
+				"lorawan-class-a.2-5-1-8-8.dc.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 12032088,
+					"choices": 12044008,
+					"branches": 12336594,
+					"clocks": 4,
+					"initial-states": 1,
+					"mean-choices": 1.00099,
+					"mean-branching": 1.02429
+				}
 			]
 		},
 		{
@@ -397,6 +808,14 @@
 			},
 			"files": [
 				"lorawan-class-a.2-5-3.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "JANI file",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"clocks": 4
+				}
 			]
 		}
 	]

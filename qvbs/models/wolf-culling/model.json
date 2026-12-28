@@ -87,6 +87,7 @@
 			"name": "maxutility",
 			"type": "exp-reward",
 			"description": "The maximal expected total utility over `T´ years: the number of wolves that stay in a year, counted only if the next population is within the range.",
+			"umb-prism": "R{\"utility\"}max=? [ F \"over\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -99,6 +100,7 @@
 			"name": "mincost",
 			"type": "exp-reward",
 			"description": "The minimal expected number of culled wolves within `T´ years, plus 100 for every year that ends with a population outside the range.",
+			"umb-prism": "R{\"cost\"}min=? [ F \"over\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -111,6 +113,7 @@
 			"name": "minout",
 			"type": "prob-reach",
 			"description": "The minimal probability that the population is outside the range at the end of at least one of the `T´ years.",
+			"umb-prism": "Pmin=? [ F \"label_out\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "min",
@@ -347,20 +350,182 @@
 				"LAM": 1.37,
 				"STEP": 5
 			}
+		},
+		{
+			"file": "wolf-culling.10-50-1.25-1-10-5.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"NMIN": 10,
+				"NMAX": 50,
+				"LAM": 1.25,
+				"STEP": 1,
+				"N0": 10,
+				"T": 5
+			},
+			"derived-from": "wolf-culling.10-50-1.25-1.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani wolf-culling.10-50-1.25-1.jani --constants N0=10,T=5 --exact --buildfull --exportbuild wolf-culling.10-50-1.25-1-10-5.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb wolf-culling.10-50-1.25-1-10-5.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "wolf-culling.10-50-1.25-1-10-30.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"NMIN": 10,
+				"NMAX": 50,
+				"LAM": 1.25,
+				"STEP": 1,
+				"N0": 10,
+				"T": 30
+			},
+			"derived-from": "wolf-culling.10-50-1.25-1.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani wolf-culling.10-50-1.25-1.jani --constants N0=10,T=30 --exact --buildfull --exportbuild wolf-culling.10-50-1.25-1-10-30.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb wolf-culling.10-50-1.25-1-10-30.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "wolf-culling.50-250-1.25-5-50-20.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"NMIN": 50,
+				"NMAX": 250,
+				"LAM": 1.25,
+				"STEP": 5,
+				"N0": 50,
+				"T": 20
+			},
+			"derived-from": "wolf-culling.50-250-1.25-5.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani wolf-culling.50-250-1.25-5.jani --constants N0=50,T=20 --exact --buildfull --exportbuild wolf-culling.50-250-1.25-5-50-20.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb wolf-culling.50-250-1.25-5-50-20.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "wolf-culling.20-100-1.25-1-20-30.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"NMIN": 20,
+				"NMAX": 100,
+				"LAM": 1.25,
+				"STEP": 1,
+				"N0": 20,
+				"T": 30
+			},
+			"derived-from": "wolf-culling.20-100-1.25-1.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani wolf-culling.20-100-1.25-1.jani --constants N0=20,T=30 --exact --buildfull --exportbuild wolf-culling.20-100-1.25-1-20-30.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb wolf-culling.20-100-1.25-1-20-30.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "wolf-culling.50-250-1.14-5-50-50.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"NMIN": 50,
+				"NMAX": 250,
+				"LAM": 1.14,
+				"STEP": 5,
+				"N0": 50,
+				"T": 50
+			},
+			"derived-from": "wolf-culling.50-250-1.14-5.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani wolf-culling.50-250-1.14-5.jani --constants N0=50,T=50 --exact --buildfull --exportbuild wolf-culling.50-250-1.14-5-50-50.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb wolf-culling.50-250-1.14-5-50-50.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "wolf-culling.50-250-1.37-5-50-150.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"NMIN": 50,
+				"NMAX": 250,
+				"LAM": 1.37,
+				"STEP": 5,
+				"N0": 50,
+				"T": 150
+			},
+			"derived-from": "wolf-culling.50-250-1.37-5.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani wolf-culling.50-250-1.37-5.jani --constants N0=50,T=150 --exact --buildfull --exportbuild wolf-culling.50-250-1.37-5-50-150.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb wolf-culling.50-250-1.37-5-50-150.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
 		}
 	],
 	"file-sizes": {
 		"generate.py": 5493,
+		"wolf-culling.10-50-1.25-1-10-30.umb": 475124,
+		"wolf-culling.10-50-1.25-1-10-5.umb": 72972,
 		"wolf-culling.10-50-1.25-1.jani": 528609,
 		"wolf-culling.10-50-1.25-1.prism": 21315,
+		"wolf-culling.20-100-1.25-1-20-30.umb": 1521236,
 		"wolf-culling.20-100-1.25-1.jani": 867503,
 		"wolf-culling.20-100-1.25-1.prism": 33651,
+		"wolf-culling.50-250-1.14-5-50-50.umb": 2759172,
 		"wolf-culling.50-250-1.14-5.jani": 929582,
 		"wolf-culling.50-250-1.14-5.prism": 36150,
 		"wolf-culling.50-250-1.25-1.jani": 1617897,
 		"wolf-culling.50-250-1.25-1.prism": 62281,
+		"wolf-culling.50-250-1.25-5-50-20.umb": 1100372,
 		"wolf-culling.50-250-1.25-5.jani": 962516,
 		"wolf-culling.50-250-1.25-5.prism": 37359,
+		"wolf-culling.50-250-1.37-5-50-150.umb": 9689348,
 		"wolf-culling.50-250-1.37-5.jani": 1004466,
 		"wolf-culling.50-250-1.37-5.prism": 38818,
 		"wolf-culling.props": 382
@@ -377,7 +542,64 @@
 				"T": 5
 			},
 			"files": [
-				"wolf-culling.10-50-1.25-1.jani"
+				"wolf-culling.10-50-1.25-1.jani",
+				"wolf-culling.10-50-1.25-1-10-5.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 14702,
+					"choices": 31102,
+					"branches": 401767,
+					"initial-states": 1,
+					"mean-choices": 2.11549,
+					"mean-branching": 12.9177,
+					"max-choices": 51,
+					"nondeterministic-states": 476,
+					"max-branching": 75,
+					"min-nonzero-probability": 1.00715269215e-09,
+					"distinct-probabilities": 320,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 16,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 36709300.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "cost",
+							"kinds": [
+								"choice"
+							],
+							"max": 100.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 100.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "utility",
+							"kinds": [
+								"choice"
+							],
+							"max": 30.4132104722,
+							"negative": false,
+							"min": 8.28487485119e-07,
+							"ratio": 36709300.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 19,
+					"mtbdd-nodes": 15921
+				}
 			]
 		},
 		{
@@ -391,7 +613,64 @@
 				"T": 30
 			},
 			"files": [
-				"wolf-culling.10-50-1.25-1.jani"
+				"wolf-culling.10-50-1.25-1.jani",
+				"wolf-culling.10-50-1.25-1-10-30.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 105252,
+					"choices": 246777,
+					"branches": 2923542,
+					"initial-states": 1,
+					"mean-choices": 2.34463,
+					"mean-branching": 11.8469,
+					"max-choices": 51,
+					"nondeterministic-states": 4001,
+					"max-branching": 75,
+					"min-nonzero-probability": 1.00715269215e-09,
+					"distinct-probabilities": 320,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 91,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 36709300.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "cost",
+							"kinds": [
+								"choice"
+							],
+							"max": 100.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 100.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "utility",
+							"kinds": [
+								"choice"
+							],
+							"max": 30.4132104722,
+							"negative": false,
+							"min": 8.28487485119e-07,
+							"ratio": 36709300.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 21,
+					"mtbdd-nodes": 16619
+				}
 			]
 		},
 		{
@@ -405,7 +684,64 @@
 				"T": 20
 			},
 			"files": [
-				"wolf-culling.50-250-1.25-5.jani"
+				"wolf-culling.50-250-1.25-5.jani",
+				"wolf-culling.50-250-1.25-5-50-20.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 216702,
+					"choices": 563598,
+					"branches": 13255044,
+					"initial-states": 1,
+					"mean-choices": 2.6008,
+					"mean-branching": 23.5186,
+					"max-choices": 51,
+					"nondeterministic-states": 10684,
+					"max-branching": 170,
+					"min-nonzero-probability": 4.13172296163e-10,
+					"distinct-probabilities": 670,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 61,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 7.64197e+28,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "cost",
+							"kinds": [
+								"choice"
+							],
+							"max": 400.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 400.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "utility",
+							"kinds": [
+								"choice"
+							],
+							"max": 171.940000298,
+							"negative": false,
+							"min": 2.24994313852e-27,
+							"ratio": 7.64197e+28,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 25,
+					"mtbdd-nodes": 56298
+				}
 			]
 		},
 		{
@@ -419,7 +755,64 @@
 				"T": 30
 			},
 			"files": [
-				"wolf-culling.20-100-1.25-1.jani"
+				"wolf-culling.20-100-1.25-1.jani",
+				"wolf-culling.20-100-1.25-1-20-30.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 341624,
+					"choices": 901556,
+					"branches": 13964987,
+					"initial-states": 1,
+					"mean-choices": 2.63903,
+					"mean-branching": 15.4899,
+					"max-choices": 101,
+					"nondeterministic-states": 7941,
+					"max-branching": 107,
+					"min-nonzero-probability": 6.35283662225e-10,
+					"distinct-probabilities": 422,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 91,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 5.9532e+18,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "cost",
+							"kinds": [
+								"choice"
+							],
+							"max": 200.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 200.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "utility",
+							"kinds": [
+								"choice"
+							],
+							"max": 64.6445177918,
+							"negative": false,
+							"min": 1.08587928248e-17,
+							"ratio": 5.9532e+18,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 23,
+					"mtbdd-nodes": 41284
+				}
 			]
 		},
 		{
@@ -433,7 +826,64 @@
 				"T": 50
 			},
 			"files": [
-				"wolf-culling.50-250-1.14-5.jani"
+				"wolf-culling.50-250-1.14-5.jani",
+				"wolf-culling.50-250-1.14-5-50-50.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 548342,
+					"choices": 1480832,
+					"branches": 32633186,
+					"initial-states": 1,
+					"mean-choices": 2.70056,
+					"mean-branching": 22.0371,
+					"max-choices": 51,
+					"nondeterministic-states": 28524,
+					"max-branching": 163,
+					"min-nonzero-probability": 4.05619235538e-10,
+					"distinct-probabilities": 582,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 152,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 4.90678e+30,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "cost",
+							"kinds": [
+								"choice"
+							],
+							"max": 400.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 400.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "utility",
+							"kinds": [
+								"choice"
+							],
+							"max": 188.928144937,
+							"negative": false,
+							"min": 3.85035207312e-29,
+							"ratio": 4.90678e+30,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 26,
+					"mtbdd-nodes": 50756
+				}
 			]
 		},
 		{
@@ -447,7 +897,64 @@
 				"T": 150
 			},
 			"files": [
-				"wolf-culling.50-250-1.37-5.jani"
+				"wolf-culling.50-250-1.37-5.jani",
+				"wolf-culling.50-250-1.37-5-50-150.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 1814967,
+					"choices": 4715869,
+					"branches": 114636210,
+					"initial-states": 1,
+					"mean-choices": 2.59832,
+					"mean-branching": 24.3086,
+					"max-choices": 51,
+					"nondeterministic-states": 88357,
+					"max-branching": 179,
+					"min-nonzero-probability": 3.24690822799e-10,
+					"distinct-probabilities": 766,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 451,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 1.28203e+27,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "cost",
+							"kinds": [
+								"choice"
+							],
+							"max": 400.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 400.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "utility",
+							"kinds": [
+								"choice"
+							],
+							"max": 156.980057296,
+							"negative": false,
+							"min": 1.22446803667e-25,
+							"ratio": 1.28203e+27,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 28,
+					"mtbdd-nodes": 63631
+				}
 			]
 		},
 		{
@@ -462,6 +969,22 @@
 			},
 			"files": [
 				"wolf-culling.50-250-1.25-1.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 9647893,
+					"choices": 24295748,
+					"branches": 664035878,
+					"initial-states": 1,
+					"mean-choices": 2.51824,
+					"mean-branching": 27.3314,
+					"dd-variables": 28,
+					"mtbdd-nodes": 117202
+				}
 			]
 		}
 	]

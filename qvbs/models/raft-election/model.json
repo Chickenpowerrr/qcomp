@@ -86,6 +86,7 @@
 			"name": "time_max",
 			"type": "exp-reward",
 			"description": "The maximal expected time (ms) from the last heartbeat until a new leader is elected.",
+			"umb-prism": "R{\"time\"}max=? [ F \"label_leader\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -98,6 +99,7 @@
 			"name": "time_min",
 			"type": "exp-reward",
 			"description": "The minimal expected time (ms) from the last heartbeat until a new leader is elected.",
+			"umb-prism": "R{\"time\"}min=? [ F \"label_leader\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -110,6 +112,7 @@
 			"name": "split_max",
 			"type": "prob-reach",
 			"description": "The maximal probability of a split vote.",
+			"umb-prism": "Pmax=? [ F \"label_split\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -121,6 +124,7 @@
 			"name": "split_min",
 			"type": "prob-reach",
 			"description": "The minimal probability of a split vote.",
+			"umb-prism": "Pmin=? [ F \"label_split\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "min",
@@ -132,6 +136,7 @@
 			"name": "within",
 			"type": "prob-reach-reward-bounded",
 			"description": "The minimal probability that a leader is elected within TB ms after the last heartbeat.",
+			"umb-prism": "Pmin=? [ F{\"time\"}<=TB \"label_leader\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -416,21 +421,129 @@
 				"N": 5,
 				"RAND": 50
 			}
+		},
+		{
+			"file": "raft-election.3-5-150-3-12-500.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 3,
+				"RAND": 5,
+				"TMIN": 150,
+				"DREQ": 3,
+				"DRESP": 12,
+				"TB": 500
+			},
+			"derived-from": "raft-election.3-5.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani raft-election.3-5.jani --constants TMIN=150,DREQ=3,DRESP=12,TB=500 --exact --buildfull --exportbuild raft-election.3-5-150-3-12-500.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb raft-election.3-5-150-3-12-500.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "raft-election.3-25-150-3-12-500.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 3,
+				"RAND": 25,
+				"TMIN": 150,
+				"DREQ": 3,
+				"DRESP": 12,
+				"TB": 500
+			},
+			"derived-from": "raft-election.3-25.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani raft-election.3-25.jani --constants TMIN=150,DREQ=3,DRESP=12,TB=500 --exact --buildfull --exportbuild raft-election.3-25-150-3-12-500.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb raft-election.3-25-150-3-12-500.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "raft-election.5-5-150-3-12-500.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 5,
+				"RAND": 5,
+				"TMIN": 150,
+				"DREQ": 3,
+				"DRESP": 12,
+				"TB": 500
+			},
+			"derived-from": "raft-election.5-5.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani raft-election.5-5.jani --constants TMIN=150,DREQ=3,DRESP=12,TB=500 --exact --buildfull --exportbuild raft-election.5-5-150-3-12-500.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb raft-election.5-5-150-3-12-500.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "raft-election.5-10-150-3-12-500.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 5,
+				"RAND": 10,
+				"TMIN": 150,
+				"DREQ": 3,
+				"DRESP": 12,
+				"TB": 500
+			},
+			"derived-from": "raft-election.5-10.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani raft-election.5-10.jani --constants TMIN=150,DREQ=3,DRESP=12,TB=500 --exact --buildfull --exportbuild raft-election.5-10-150-3-12-500.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb raft-election.5-10-150-3-12-500.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
 		}
 	],
 	"file-sizes": {
 		"analytical-results.md": 3602,
 		"generate.py": 6143,
+		"raft-election.3-25-150-3-12-500.umb": 12612,
 		"raft-election.3-25.jani": 217710,
 		"raft-election.3-25.prism": 10138,
+		"raft-election.3-5-150-3-12-500.umb": 2372,
 		"raft-election.3-5.jani": 77642,
 		"raft-election.3-5.prism": 6284,
+		"raft-election.5-10-150-3-12-500.umb": 5885848,
 		"raft-election.5-10.jani": 204148,
 		"raft-election.5-10.prism": 10352,
 		"raft-election.5-15.jani": 274168,
 		"raft-election.5-15.prism": 12272,
 		"raft-election.5-25.jani": 414208,
 		"raft-election.5-25.prism": 16112,
+		"raft-election.5-5-150-3-12-500.umb": 506060,
 		"raft-election.5-5.jani": 134074,
 		"raft-election.5-5.prism": 8406,
 		"raft-election.5-50.jani": 764308,
@@ -449,7 +562,8 @@
 				"TB": 500
 			},
 			"files": [
-				"raft-election.3-5.jani"
+				"raft-election.3-5.jani",
+				"raft-election.3-5-150-3-12-500.umb"
 			],
 			"reference-results": [
 				{
@@ -507,6 +621,49 @@
 					"date": "2026-12-23",
 					"note": "Recursion over the offsets of the timeouts between election terms; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 1107,
+					"choices": 1107,
+					"branches": 1572,
+					"initial-states": 1,
+					"mean-choices": 1.0,
+					"mean-branching": 1.42005,
+					"max-choices": 1,
+					"nondeterministic-states": 0,
+					"max-branching": 36,
+					"min-nonzero-probability": 0.0277777777778,
+					"distinct-probabilities": 3,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 237,
+					"transient-cycle-states": 237,
+					"bfs-depth": 11,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 154.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "time",
+							"kinds": [
+								"choice"
+							],
+							"max": 154.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 154.0,
+							"zero-reward-ec-states": 0
+						}
+					]
+				}
 			]
 		},
 		{
@@ -520,7 +677,8 @@
 				"TB": 500
 			},
 			"files": [
-				"raft-election.3-25.jani"
+				"raft-election.3-25.jani",
+				"raft-election.3-25-150-3-12-500.umb"
 			],
 			"reference-results": [
 				{
@@ -578,6 +736,49 @@
 					"date": "2026-12-23",
 					"note": "Recursion over the offsets of the timeouts between election terms; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 21427,
+					"choices": 21427,
+					"branches": 31252,
+					"initial-states": 1,
+					"mean-choices": 1.0,
+					"mean-branching": 1.45853,
+					"max-choices": 1,
+					"nondeterministic-states": 0,
+					"max-branching": 676,
+					"min-nonzero-probability": 0.00147928994083,
+					"distinct-probabilities": 3,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1157,
+					"transient-cycle-states": 1157,
+					"bfs-depth": 11,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 174.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "time",
+							"kinds": [
+								"choice"
+							],
+							"max": 174.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 174.0,
+							"zero-reward-ec-states": 0
+						}
+					]
+				}
 			]
 		},
 		{
@@ -591,7 +792,8 @@
 				"TB": 500
 			},
 			"files": [
-				"raft-election.5-5.jani"
+				"raft-election.5-5.jani",
+				"raft-election.5-5-150-3-12-500.umb"
 			],
 			"reference-results": [
 				{
@@ -649,6 +851,49 @@
 					"date": "2026-12-23",
 					"note": "Recursion over the offsets of the timeouts between election terms; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 411205,
+					"choices": 420925,
+					"branches": 1463520,
+					"initial-states": 1,
+					"mean-choices": 1.02364,
+					"mean-branching": 3.47691,
+					"max-choices": 2,
+					"nondeterministic-states": 9720,
+					"max-branching": 1296,
+					"min-nonzero-probability": 0.000771604938272,
+					"distinct-probabilities": 5,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 126025,
+					"transient-cycle-states": 126025,
+					"bfs-depth": 11,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 154.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "time",
+							"kinds": [
+								"choice"
+							],
+							"max": 154.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 154.0,
+							"zero-reward-ec-states": 0
+						}
+					]
+				}
 			]
 		},
 		{
@@ -662,7 +907,8 @@
 				"TB": 500
 			},
 			"files": [
-				"raft-election.5-10.jani"
+				"raft-election.5-10.jani",
+				"raft-election.5-10-150-3-12-500.umb"
 			],
 			"reference-results": [
 				{
@@ -719,6 +965,20 @@
 					"method": "analytical",
 					"date": "2026-12-23",
 					"note": "Recursion over the offsets of the timeouts between election terms; see analytical-results.md"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 4702075,
+					"choices": 4836385,
+					"branches": 33465025,
+					"initial-states": 1,
+					"mean-choices": 1.02856,
+					"mean-branching": 6.91943
 				}
 			]
 		},
@@ -790,6 +1050,20 @@
 					"method": "analytical",
 					"date": "2026-12-23",
 					"note": "Recursion over the offsets of the timeouts between election terms; see analytical-results.md"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 21273445,
+					"choices": 21926245,
+					"branches": 263610880,
+					"initial-states": 1,
+					"mean-choices": 1.03069,
+					"mean-branching": 12.0226
 				}
 			]
 		},

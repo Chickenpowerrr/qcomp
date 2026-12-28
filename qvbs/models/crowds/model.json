@@ -65,19 +65,7 @@
 			"name": "positive",
 			"description": "The probability that the adversary observes the real sender more than once.",
 			"type": "prob-reach",
-			"umb-prism": {
-				"crowds.3-5": "P=? [ F \"positive_goal\" ]",
-				"crowds.4-5": "P=? [ F \"positive_goal\" ]",
-				"crowds.5-5": "P=? [ F \"positive_goal\" ]",
-				"crowds.6-5": "P=? [ F \"positive_goal\" ]",
-				"crowds.3-10": "P=? [ F \"positive_goal\" ]",
-				"crowds.4-10": "P=? [ F \"positive_goal\" ]",
-				"crowds.3-15": "P=? [ F \"positive_goal\" ]",
-				"crowds.4-15": "P=? [ F \"positive_goal\" ]",
-				"crowds.5-15": "P=? [ F \"positive_goal\" ]",
-				"crowds.3-20": "P=? [ F \"positive_goal\" ]",
-				"crowds.4-20": "P=? [ F \"positive_goal\" ]"
-			},
+			"umb-prism": "P=? [ F \"positive_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"query": "value",
@@ -283,7 +271,7 @@
 				"command": "storm --jani crowds.jani --constants TotalRuns=6,CrowdSize=15 --exact --buildfull --exportbuild crowds.6-15.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb crowds.6-15.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: positive_goal."
 			}
 		},
 		{
@@ -349,7 +337,7 @@
 				"command": "storm --jani crowds.jani --constants TotalRuns=5,CrowdSize=20 --exact --buildfull --exportbuild crowds.5-20.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb crowds.5-20.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: positive_goal."
 			}
 		},
 		{
@@ -393,7 +381,7 @@
 				"command": "storm --jani crowds.jani --constants TotalRuns=6,CrowdSize=20 --exact --buildfull --exportbuild crowds.6-20.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb crowds.6-20.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: positive_goal."
 			}
 		},
 		{
@@ -429,10 +417,10 @@
 		"crowds.4-20.umb": 336196,
 		"crowds.4-5.umb": 8636,
 		"crowds.5-15.umb": 685828,
-		"crowds.5-20.umb": 2242252,
+		"crowds.5-20.umb": 2251604,
 		"crowds.5-5.umb": 18880,
-		"crowds.6-15.umb": 2992028,
-		"crowds.6-20.umb": 12293964,
+		"crowds.6-15.umb": 3085204,
+		"crowds.6-20.umb": 12340008,
 		"crowds.6-5.umb": 38512,
 		"crowds.jani": 140791,
 		"crowds.prism": 10306,

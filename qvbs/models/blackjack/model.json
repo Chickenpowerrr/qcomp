@@ -64,6 +64,7 @@
 			"name": "money",
 			"type": "exp-reward",
 			"description": "The maximal expected money at the end of the round for a player who starts with two units; the expected gain is this value minus 2.",
+			"umb-prism": "R{\"money\"}max=? [ F \"over\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -76,6 +77,7 @@
 			"name": "win",
 			"type": "prob-reach",
 			"description": "The maximal probability that the player wins the round.",
+			"umb-prism": "Pmax=? [ F (\"over\" & \"won\") ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -87,6 +89,7 @@
 			"name": "lose",
 			"type": "prob-reach",
 			"description": "The minimal probability that the player loses the round.",
+			"umb-prism": "Pmin=? [ F (\"over\" & \"lost\") ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "min",
@@ -275,18 +278,202 @@
 			"file-parameter-values": {
 				"GAME": "twentyfive"
 			}
+		},
+		{
+			"file": "blackjack.snackjack-1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GAME": "snackjack",
+				"D": 1
+			},
+			"derived-from": "blackjack.snackjack.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani blackjack.snackjack.jani --constants D=1 --exact --buildfull --exportbuild blackjack.snackjack-1.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb blackjack.snackjack-1.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "blackjack.snackjack-4.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GAME": "snackjack",
+				"D": 4
+			},
+			"derived-from": "blackjack.snackjack.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani blackjack.snackjack.jani --constants D=4 --exact --buildfull --exportbuild blackjack.snackjack-4.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb blackjack.snackjack-4.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "blackjack.grayjack-1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GAME": "grayjack",
+				"D": 1
+			},
+			"derived-from": "blackjack.grayjack.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani blackjack.grayjack.jani --constants D=1 --exact --buildfull --exportbuild blackjack.grayjack-1.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb blackjack.grayjack-1.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "blackjack.grayjack-8.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GAME": "grayjack",
+				"D": 8
+			},
+			"derived-from": "blackjack.grayjack.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani blackjack.grayjack.jani --constants D=8 --exact --buildfull --exportbuild blackjack.grayjack-8.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb blackjack.grayjack-8.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "blackjack.seventeen-1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GAME": "seventeen",
+				"D": 1
+			},
+			"derived-from": "blackjack.seventeen.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani blackjack.seventeen.jani --constants D=1 --exact --buildfull --exportbuild blackjack.seventeen-1.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb blackjack.seventeen-1.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "blackjack.blackjack-1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GAME": "blackjack",
+				"D": 1
+			},
+			"derived-from": "blackjack.blackjack.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani blackjack.blackjack.jani --constants D=1 --exact --buildfull --exportbuild blackjack.blackjack-1.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb blackjack.blackjack-1.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "blackjack.blackjack-6.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GAME": "blackjack",
+				"D": 6
+			},
+			"derived-from": "blackjack.blackjack.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani blackjack.blackjack.jani --constants D=6 --exact --buildfull --exportbuild blackjack.blackjack-6.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb blackjack.blackjack-6.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "blackjack.twentyfive-1.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GAME": "twentyfive",
+				"D": 1
+			},
+			"derived-from": "blackjack.twentyfive.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani blackjack.twentyfive.jani --constants D=1 --exact --buildfull --exportbuild blackjack.twentyfive-1.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb blackjack.twentyfive-1.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
 		}
 	],
 	"file-sizes": {
+		"blackjack.blackjack-1.umb": 6869600,
+		"blackjack.blackjack-6.umb": 13764776,
 		"blackjack.blackjack.jani": 275108,
 		"blackjack.blackjack.prism": 11025,
+		"blackjack.grayjack-1.umb": 29256,
+		"blackjack.grayjack-8.umb": 236204,
 		"blackjack.grayjack.jani": 181120,
 		"blackjack.grayjack.prism": 8451,
 		"blackjack.props": 315,
+		"blackjack.seventeen-1.umb": 1143624,
 		"blackjack.seventeen.jani": 228033,
 		"blackjack.seventeen.prism": 9714,
+		"blackjack.snackjack-1.umb": 1936,
+		"blackjack.snackjack-4.umb": 4856,
 		"blackjack.snackjack.jani": 110696,
 		"blackjack.snackjack.prism": 6559,
+		"blackjack.twentyfive-1.umb": 38312712,
 		"blackjack.twentyfive.jani": 322223,
 		"blackjack.twentyfive.prism": 12374,
 		"generate.py": 7262
@@ -299,7 +486,53 @@
 				"D": 1
 			},
 			"files": [
-				"blackjack.snackjack.jani"
+				"blackjack.snackjack.jani",
+				"blackjack.snackjack-1.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 219,
+					"choices": 254,
+					"branches": 372,
+					"initial-states": 1,
+					"mean-choices": 1.15982,
+					"mean-branching": 1.46457,
+					"max-choices": 3,
+					"nondeterministic-states": 22,
+					"max-branching": 3,
+					"min-nonzero-probability": 0.125,
+					"distinct-probabilities": 20,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 9,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 4.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "money",
+							"kinds": [
+								"choice"
+							],
+							"max": 4.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 4.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 24,
+					"mtbdd-nodes": 5679
+				}
 			]
 		},
 		{
@@ -309,7 +542,53 @@
 				"D": 4
 			},
 			"files": [
-				"blackjack.snackjack.jani"
+				"blackjack.snackjack.jani",
+				"blackjack.snackjack-4.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 840,
+					"choices": 909,
+					"branches": 1529,
+					"initial-states": 1,
+					"mean-choices": 1.08214,
+					"mean-branching": 1.68207,
+					"max-choices": 3,
+					"nondeterministic-states": 54,
+					"max-branching": 3,
+					"min-nonzero-probability": 0.037037037037,
+					"distinct-probabilities": 162,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 13,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 4.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "money",
+							"kinds": [
+								"choice"
+							],
+							"max": 4.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 4.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 30,
+					"mtbdd-nodes": 22494
+				}
 			]
 		},
 		{
@@ -319,7 +598,53 @@
 				"D": 1
 			},
 			"files": [
-				"blackjack.grayjack.jani"
+				"blackjack.grayjack.jani",
+				"blackjack.grayjack-1.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 6145,
+					"choices": 6600,
+					"branches": 15801,
+					"initial-states": 1,
+					"mean-choices": 1.07404,
+					"mean-branching": 2.39409,
+					"max-choices": 3,
+					"nondeterministic-states": 349,
+					"max-branching": 6,
+					"min-nonzero-probability": 0.0769230769231,
+					"distinct-probabilities": 49,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 10,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 4.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "money",
+							"kinds": [
+								"choice"
+							],
+							"max": 4.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 4.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 31,
+					"mtbdd-nodes": 75031
+				}
 			]
 		},
 		{
@@ -329,7 +654,51 @@
 				"D": 8
 			},
 			"files": [
-				"blackjack.grayjack.jani"
+				"blackjack.grayjack.jani",
+				"blackjack.grayjack-8.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 58037,
+					"choices": 59424,
+					"branches": 144396,
+					"initial-states": 1,
+					"mean-choices": 1.0239,
+					"mean-branching": 2.42993,
+					"max-choices": 3,
+					"nondeterministic-states": 1267,
+					"max-branching": 6,
+					"min-nonzero-probability": 0.0102564102564,
+					"distinct-probabilities": 568,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 18,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 4.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "money",
+							"kinds": [
+								"choice"
+							],
+							"max": 4.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 4.0,
+							"zero-reward-ec-states": 0
+						}
+					]
+				}
 			]
 		},
 		{
@@ -339,7 +708,53 @@
 				"D": 1
 			},
 			"files": [
-				"blackjack.seventeen.jani"
+				"blackjack.seventeen.jani",
+				"blackjack.seventeen-1.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 274459,
+					"choices": 279164,
+					"branches": 759756,
+					"initial-states": 1,
+					"mean-choices": 1.01714,
+					"mean-branching": 2.72154,
+					"max-choices": 3,
+					"nondeterministic-states": 4425,
+					"max-branching": 8,
+					"min-nonzero-probability": 0.0266666666667,
+					"distinct-probabilities": 279,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 16,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 4.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "money",
+							"kinds": [
+								"choice"
+							],
+							"max": 4.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 4.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 46,
+					"mtbdd-nodes": 1829248
+				}
 			]
 		},
 		{
@@ -349,7 +764,53 @@
 				"D": 1
 			},
 			"files": [
-				"blackjack.blackjack.jani"
+				"blackjack.blackjack.jani",
+				"blackjack.blackjack-1.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 1549068,
+					"choices": 1565460,
+					"branches": 4546354,
+					"initial-states": 1,
+					"mean-choices": 1.01058,
+					"mean-branching": 2.90416,
+					"max-choices": 3,
+					"nondeterministic-states": 15852,
+					"max-branching": 10,
+					"min-nonzero-probability": 0.020202020202,
+					"distinct-probabilities": 340,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 18,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 4.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "money",
+							"kinds": [
+								"choice"
+							],
+							"max": 4.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 4.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 53,
+					"mtbdd-nodes": 7691565
+				}
 			]
 		},
 		{
@@ -359,7 +820,22 @@
 				"D": 6
 			},
 			"files": [
-				"blackjack.blackjack.jani"
+				"blackjack.blackjack.jani",
+				"blackjack.blackjack-6.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 3328402,
+					"choices": 3353122,
+					"branches": 9419067,
+					"initial-states": 1,
+					"mean-choices": 1.00743,
+					"mean-branching": 2.80904
+				}
 			]
 		},
 		{
@@ -369,7 +845,24 @@
 				"D": 1
 			},
 			"files": [
-				"blackjack.twentyfive.jani"
+				"blackjack.twentyfive.jani",
+				"blackjack.twentyfive-1.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 8309613,
+					"choices": 8359778,
+					"branches": 26308358,
+					"initial-states": 1,
+					"mean-choices": 1.00604,
+					"mean-branching": 3.14702,
+					"dd-variables": 59,
+					"mtbdd-nodes": 27924361
+				}
 			]
 		}
 	]

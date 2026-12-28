@@ -71,6 +71,7 @@ Both counts are kept as separate `characteristics` entries. The causes have not 
   | `crowds.6-15` | 2,464,168 | 2,341,309 |
 
   QVBS 1.0 may have counted a model built for one property, or built from the PRISM file, or used another Storm. `hecs.false-1-1` may also have wrong parameter values there.
+- **`rabin.5`**: 27,381,358 states with Storm 2.0.0, 157,464 with mcsta in QVBS 1.0.
 - **PTAs**: the `moconv` translation has more states than mcsta's own exploration of the digital clocks: 519 instead of 498 for `zeroconf-pta`, 7,691 instead of 6,020 (30) and 9,341 instead of 7,670 (360) for `firewire_abst-pta`, 3,987 instead of 3,959 for `brp-pta.16-2-1-64`. The translation adds variables, and mcsta may merge or skip states.
 
 ### Smaller points (QVBS 1.0)
@@ -176,7 +177,7 @@ Storm with `--exact` (as run by `scripts/compute_references.py --multi-objective
 Found on 2026-12-23. Storm stops on `futile-cycle.jani` and `server-farm-setup.jani` with the internal error "Visitor of jani expression should be of type JaniVisitor" (`FunctionCallExpression.cpp:44`). The PRISM formulas are JANI functions in these files, and most small CTMCs with a function in a rate give the same error (e.g. rate `e` or `2*e`; `3/M*e` works). Functions elsewhere are fine, and so are the functions in the rates of `fms` and `raid-reliability`. The exact cause is not known.
 
 - Both files are valid JANI and stay as they are. Storm can load the PRISM files (with `-pc`), or JANI files converted with `storm-conv --remove-functions`.
-- Status: not reported to the Storm developers. `scripts/compute_references.py` gets no Storm results from these two JANI files.
+- Status: not reported to the Storm developers. `scripts/compute_references.py` and `compute_characteristics.py` get no Storm results from these two JANI files (14 instances).
 
 ### Storm 2.0.0: variables another automaton sets in the same step (`dtn-routing`)
 
@@ -220,7 +221,8 @@ So the Modest texts of these properties have not been checked with mcsta on a UM
 ## Not computed or checked yet
 
 - **Reference results:** 27 models have none. `compute_references.py` cannot help with PTAs, POMDPs, games and parametric models, which need other tools (PET for games, PRISM or Storm for PTAs and POMDP bounds, storm-pars for parametric models). `futile-cycle` only has time-bounded properties: use `--sound`.
-- **Characteristics:** 597 of 1335 instances have no computed ones; failures are in `reports/characteristics-report.md`. `csma-pta`, `csma_abst-pta`, `repudiation_honest` and `repudiation_malicious` cannot get any: their strict clock comparisons ("open clock constraints") rule out digital clocks.
-- **Labels:** 47 large UMB files lack labels that their properties need. `compute_characteristics.py --umb` adds them.
+- **Characteristics:** 300 of 1335 instances have no computed ones after the server run of 2026-12-28 (32 GB and 1 hour per instance), mostly for lack of memory; failures are in `reports/characteristics-report.md`. `csma-pta`, `csma_abst-pta`, `repudiation_honest` and `repudiation_malicious` cannot get any: their strict clock comparisons ("open clock constraints") rule out digital clocks.
+  - `ble-discovery` with DELAY = 0 (2 instances): Storm refuses the `moconv` translation ("Expected other JANI model type"). `wlan-large.2`: Storm refuses it too ("Distributions are not supported by storm expressions"). Not investigated.
+- **Labels:** four large UMB files still lack labels that their properties need: `breakable-bottles.10-1000` and `tandem.4095-1000-0.2` (out of memory), `puddle-world-barto-small.50` (over 1 hour) and `random-grid.200-0.3-0.3` (over 100 MB with labels).
 - **Out-of-bounds updates:** `check_bounds.py` (2026-11-11, 300 s and 4 GB per instance) passed 389 of 594 JANI instances and found only the two models above. Not covered: 103 timeouts, 93 out of memory, 130 instances above 2 million states, all PTAs, `polling-system` and `reentrant-queues` (`nondet-selection`), `rectangle-tireworld.30` (gzip), and the models added since.
 - **Instances left out** because they could not be converted: `safe-nav-game` A, B and C (exact UMB build over 30 minutes), `investors-game.3-40` (out of memory), and `consensus-param` with 4 and 6 processes (storm-pars does not accept undefined constants outside probabilities and rewards).

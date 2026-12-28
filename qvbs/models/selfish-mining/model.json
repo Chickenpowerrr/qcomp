@@ -83,6 +83,7 @@
 			"name": "attacker_blocks",
 			"type": "exp-reward",
 			"description": "The maximal expected number of the attacker's blocks among the first K agreed blocks.",
+			"umb-prism": "R{\"attacker\"}max=? [ F \"done\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -95,6 +96,7 @@
 			"name": "deep_override",
 			"type": "prob-reach",
 			"description": "The maximal probability that, before K blocks are agreed, the attacker can override a public branch of at least DEPTH blocks.",
+			"umb-prism": "Pmax=? [ F \"deep\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -133,9 +135,139 @@
 				"version": "2.0.0",
 				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
 			}
+		},
+		{
+			"file": "selfish-mining.0.35-0-10-6-50.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"ALPHA": 0.35,
+				"GAMMA": 0,
+				"TMAX": 10,
+				"DEPTH": 6,
+				"K": 50
+			},
+			"derived-from": "selfish-mining.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani selfish-mining.jani --constants ALPHA=0.35,GAMMA=0,TMAX=10,DEPTH=6,K=50 --exact --buildfull --exportbuild selfish-mining.0.35-0-10-6-50.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb selfish-mining.0.35-0-10-6-50.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "selfish-mining.0.35-0.5-20-10-100.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"ALPHA": 0.35,
+				"GAMMA": 0.5,
+				"TMAX": 20,
+				"DEPTH": 10,
+				"K": 100
+			},
+			"derived-from": "selfish-mining.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani selfish-mining.jani --constants ALPHA=0.35,GAMMA=0.5,TMAX=20,DEPTH=10,K=100 --exact --buildfull --exportbuild selfish-mining.0.35-0.5-20-10-100.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb selfish-mining.0.35-0.5-20-10-100.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "selfish-mining.0.4-0.5-25-22-200.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"ALPHA": 0.4,
+				"GAMMA": 0.5,
+				"TMAX": 25,
+				"DEPTH": 22,
+				"K": 200
+			},
+			"derived-from": "selfish-mining.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani selfish-mining.jani --constants ALPHA=0.4,GAMMA=0.5,TMAX=25,DEPTH=22,K=200 --exact --buildfull --exportbuild selfish-mining.0.4-0.5-25-22-200.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb selfish-mining.0.4-0.5-25-22-200.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "selfish-mining.0.45-0.5-40-38-400.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"ALPHA": 0.45,
+				"GAMMA": 0.5,
+				"TMAX": 40,
+				"DEPTH": 38,
+				"K": 400
+			},
+			"derived-from": "selfish-mining.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani selfish-mining.jani --constants ALPHA=0.45,GAMMA=0.5,TMAX=40,DEPTH=38,K=400 --exact --buildfull --exportbuild selfish-mining.0.45-0.5-40-38-400.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb selfish-mining.0.45-0.5-40-38-400.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "selfish-mining.0.45-0.5-75-73-1000.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"ALPHA": 0.45,
+				"GAMMA": 0.5,
+				"TMAX": 75,
+				"DEPTH": 73,
+				"K": 1000
+			},
+			"derived-from": "selfish-mining.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani selfish-mining.jani --constants ALPHA=0.45,GAMMA=0.5,TMAX=75,DEPTH=73,K=1000 --exact --buildfull --exportbuild selfish-mining.0.45-0.5-75-73-1000.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb selfish-mining.0.45-0.5-75-73-1000.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
 		}
 	],
 	"file-sizes": {
+		"selfish-mining.0.35-0-10-6-50.umb": 59908,
+		"selfish-mining.0.35-0.5-20-10-100.umb": 489344,
+		"selfish-mining.0.4-0.5-25-22-200.umb": 1549148,
+		"selfish-mining.0.45-0.5-40-38-400.umb": 7117516,
+		"selfish-mining.0.45-0.5-75-73-1000.umb": 59201648,
 		"selfish-mining.jani": 48691,
 		"selfish-mining.prism": 4819,
 		"selfish-mining.props": 429
@@ -151,7 +283,53 @@
 				"K": 50
 			},
 			"files": [
-				"selfish-mining.jani"
+				"selfish-mining.jani",
+				"selfish-mining.0.35-0-10-6-50.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 12321,
+					"choices": 31720,
+					"branches": 63419,
+					"initial-states": 1,
+					"mean-choices": 2.57447,
+					"mean-branching": 1.99934,
+					"max-choices": 4,
+					"nondeterministic-states": 11749,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.35,
+					"distinct-probabilities": 3,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 68,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 10.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "attacker",
+							"kinds": [
+								"choice"
+							],
+							"max": 10.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 10.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 17,
+					"mtbdd-nodes": 1898
+				}
 			]
 		},
 		{
@@ -164,7 +342,53 @@
 				"K": 100
 			},
 			"files": [
-				"selfish-mining.jani"
+				"selfish-mining.jani",
+				"selfish-mining.0.35-0.5-20-10-100.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 99141,
+					"choices": 266440,
+					"branches": 568939,
+					"initial-states": 1,
+					"mean-choices": 2.68749,
+					"mean-branching": 2.13534,
+					"max-choices": 4,
+					"nondeterministic-states": 96999,
+					"max-branching": 3,
+					"min-nonzero-probability": 0.325,
+					"distinct-probabilities": 4,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 138,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 61.5385,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "attacker",
+							"kinds": [
+								"choice"
+							],
+							"max": 20.0,
+							"negative": false,
+							"min": 0.325,
+							"ratio": 61.5385,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 20,
+					"mtbdd-nodes": 5043
+				}
 			]
 		},
 		{
@@ -177,7 +401,53 @@
 				"K": 200
 			},
 			"files": [
-				"selfish-mining.jani"
+				"selfish-mining.jani",
+				"selfish-mining.0.4-0.5-25-22-200.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 310251,
+					"choices": 840850,
+					"branches": 1796849,
+					"initial-states": 1,
+					"mean-choices": 2.71022,
+					"mean-branching": 2.13694,
+					"max-choices": 4,
+					"nondeterministic-states": 304999,
+					"max-branching": 3,
+					"min-nonzero-probability": 0.3,
+					"distinct-probabilities": 4,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 248,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 83.3333,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "attacker",
+							"kinds": [
+								"choice"
+							],
+							"max": 25.0,
+							"negative": false,
+							"min": 0.3,
+							"ratio": 83.3333,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 21,
+					"mtbdd-nodes": 6658
+				}
 			]
 		},
 		{
@@ -190,7 +460,53 @@
 				"K": 400
 			},
 			"files": [
-				"selfish-mining.jani"
+				"selfish-mining.jani",
+				"selfish-mining.0.45-0.5-40-38-400.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 1592481,
+					"choices": 4369680,
+					"branches": 9347679,
+					"initial-states": 1,
+					"mean-choices": 2.74394,
+					"mean-branching": 2.13921,
+					"max-choices": 4,
+					"nondeterministic-states": 1575999,
+					"max-branching": 3,
+					"min-nonzero-probability": 0.275,
+					"distinct-probabilities": 4,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 478,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 145.455,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "attacker",
+							"kinds": [
+								"choice"
+							],
+							"max": 40.0,
+							"negative": false,
+							"min": 0.275,
+							"ratio": 145.455,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 24,
+					"mtbdd-nodes": 11438
+				}
 			]
 		},
 		{
@@ -203,7 +519,24 @@
 				"K": 1000
 			},
 			"files": [
-				"selfish-mining.jani"
+				"selfish-mining.jani",
+				"selfish-mining.0.45-0.5-75-73-1000.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 14026151,
+					"choices": 38854150,
+					"branches": 83184149,
+					"initial-states": 1,
+					"mean-choices": 2.77012,
+					"mean-branching": 2.14093,
+					"dd-variables": 27,
+					"mtbdd-nodes": 23055
+				}
 			]
 		},
 		{
@@ -217,6 +550,22 @@
 			},
 			"files": [
 				"selfish-mining.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 45032191,
+					"choices": 125028190,
+					"branches": 267728189,
+					"initial-states": 1,
+					"mean-choices": 2.77642,
+					"mean-branching": 2.14134,
+					"dd-variables": 28,
+					"mtbdd-nodes": 30117
+				}
 			]
 		}
 	]

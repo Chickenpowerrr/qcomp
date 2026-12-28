@@ -54,6 +54,7 @@
 			"name": "complete",
 			"type": "prob-reach",
 			"description": "The maximum probability that all tasks are completed.",
+			"umb-prism": "Pmax=? [ F \"tasks_complete\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -117,9 +118,36 @@
 				"version": "2.0.0",
 				"environment": "Docker image movesrwth/stormpy:2.0.0"
 			}
+		},
+		{
+			"file": "task-graph-random.dc.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {},
+			"derived-from": "task-graph-random.jani",
+			"translation": {
+				"method": "digital-clocks",
+				"formalism": "mdp"
+			},
+			"conversion": {
+				"tool": "moconv",
+				"version": "Modest Toolset v3.1.315-g5c27830737",
+				"url": "https://www.modestchecker.net",
+				"command": "modest moconv task-graph-random.jani --digital-clocks -O task-graph-random.dc.jani -Y && storm --jani task-graph-random.dc.jani --exact --buildfull --exportbuild task-graph-random.dc.umb --compression xz",
+				"inputs": [
+					"task-graph-random.jani"
+				],
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb task-graph-random.dc.umb --exact",
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, task-graph-random.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+			}
 		}
 	],
 	"file-sizes": {
+		"task-graph-random.dc.umb": 12296,
 		"task-graph-random.jani": 86870,
 		"task-graph-random.prism": 4531,
 		"task-graph-random.props": 307
@@ -129,7 +157,8 @@
 			"id": "task-graph-random",
 			"parameters": {},
 			"files": [
-				"task-graph-random.jani"
+				"task-graph-random.jani",
+				"task-graph-random.dc.umb"
 			],
 			"reference-results": [
 				{
@@ -151,6 +180,77 @@
 					},
 					"date": "2026-12-23",
 					"note": "Published: section \"Random Task Execution Times\" (https://www.prismmodelchecker.org/casestudies/task_graph.php)"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 2644,
+					"choices": 4487,
+					"branches": 5193,
+					"clocks": 2,
+					"max-clock-constant": 6,
+					"initial-states": 1,
+					"mean-choices": 1.69705,
+					"mean-branching": 1.15734,
+					"max-choices": 5,
+					"nondeterministic-states": 1312,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.333333333333,
+					"distinct-probabilities": 4,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 11,
+					"bfs-depth": 32,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 11,
+					"states-in-exitable-mecs": 11,
+					"rewards": 4,
+					"reward-ratio": 4.0,
+					"zero-reward-ec-states": 11,
+					"reward-ranges": [
+						{
+							"name": "energy",
+							"kinds": [
+								"state"
+							],
+							"max": 0.12,
+							"negative": false,
+							"min": 0.03,
+							"ratio": 4.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "energy_rate_reward",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 11
+						},
+						{
+							"name": "time",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "time_rate_reward",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 11
+						}
+					]
 				}
 			]
 		}

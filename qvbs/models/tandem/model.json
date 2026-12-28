@@ -102,7 +102,9 @@
 				"tandem.31-1000-0.2": "P=? [ F<=t \"first_queue_goal\" ]",
 				"tandem.63-1000-0.2": "P=? [ F<=t \"first_queue_goal\" ]",
 				"tandem.127-1000-0.2": "P=? [ F<=t \"first_queue_goal\" ]",
-				"tandem.511-1000-0.2": "P=? [ F<=t \"first_queue_goal\" ]"
+				"tandem.511-1000-0.2": "P=? [ F<=t \"first_queue_goal\" ]",
+				"tandem.1023-1000-0.2": "P=? [ F<=t \"first_queue_goal\" ]",
+				"tandem.2047-1000-0.2": "P=? [ F<=t \"first_queue_goal\" ]"
 			},
 			"shape": {
 				"measure": "probability",
@@ -124,7 +126,9 @@
 				"tandem.31-1000-0.2": "P=? [ F<=T \"network_goal\" ]",
 				"tandem.63-1000-0.2": "P=? [ F<=T \"network_goal\" ]",
 				"tandem.127-1000-0.2": "P=? [ F<=T \"network_goal\" ]",
-				"tandem.511-1000-0.2": "P=? [ F<=T \"network_goal\" ]"
+				"tandem.511-1000-0.2": "P=? [ F<=T \"network_goal\" ]",
+				"tandem.1023-1000-0.2": "P=? [ F<=T \"network_goal\" ]",
+				"tandem.2047-1000-0.2": "P=? [ F<=T \"network_goal\" ]"
 			},
 			"shape": {
 				"measure": "probability",
@@ -146,7 +150,9 @@
 				"tandem.31-1000-0.2": "P=? [ !\"second_queue_avoid\" U<=t \"second_queue_goal\" ]",
 				"tandem.63-1000-0.2": "P=? [ !\"second_queue_avoid\" U<=t \"second_queue_goal\" ]",
 				"tandem.127-1000-0.2": "P=? [ !\"second_queue_avoid\" U<=t \"second_queue_goal\" ]",
-				"tandem.511-1000-0.2": "P=? [ !\"second_queue_avoid\" U<=t \"second_queue_goal\" ]"
+				"tandem.511-1000-0.2": "P=? [ !\"second_queue_avoid\" U<=t \"second_queue_goal\" ]",
+				"tandem.1023-1000-0.2": "P=? [ !\"second_queue_avoid\" U<=t \"second_queue_goal\" ]",
+				"tandem.2047-1000-0.2": "P=? [ !\"second_queue_avoid\" U<=t \"second_queue_goal\" ]"
 			},
 			"shape": {
 				"measure": "probability",
@@ -368,7 +374,7 @@
 				"command": "storm --jani tandem.jani --constants c=1023,T=1000,t=0.2 --exact --buildfull --exportbuild tandem.1023-1000-0.2.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb tandem.1023-1000-0.2.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: first_queue_goal, network_goal, second_queue_avoid, second_queue_goal."
 			}
 		},
 		{
@@ -391,16 +397,40 @@
 				"command": "storm --jani tandem.jani --constants c=2047,T=1000,t=0.2 --exact --buildfull --exportbuild tandem.2047-1000-0.2.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb tandem.2047-1000-0.2.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: first_queue_goal, network_goal, second_queue_avoid, second_queue_goal."
+			}
+		},
+		{
+			"file": "tandem.4095-1000-0.2.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"c": 4095,
+				"T": 1000,
+				"t": 0.2
+			},
+			"derived-from": "tandem.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani tandem.jani --constants c=4095,T=1000,t=0.2 --exact --buildfull --exportbuild tandem.4095-1000-0.2.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb tandem.4095-1000-0.2.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
 			}
 		}
 	],
 	"file-sizes": {
-		"tandem.1023-1000-0.2.umb": 5450496,
+		"tandem.1023-1000-0.2.umb": 4712096,
 		"tandem.127-1000-0.2.umb": 113484,
 		"tandem.15-1000-0.2.umb": 3444,
-		"tandem.2047-1000-0.2.umb": 18387288,
+		"tandem.2047-1000-0.2.umb": 19578708,
 		"tandem.31-1000-0.2.umb": 9324,
+		"tandem.4095-1000-0.2.umb": 74088788,
 		"tandem.5-1000-0.2.umb": 1388,
 		"tandem.511-1000-0.2.umb": 1355260,
 		"tandem.63-1000-0.2.umb": 33396,
@@ -1728,7 +1758,8 @@
 				"t": 0.2
 			},
 			"files": [
-				"tandem.jani"
+				"tandem.jani",
+				"tandem.4095-1000-0.2.umb"
 			],
 			"characteristics": [
 				{
@@ -1738,12 +1769,12 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-12-02",
+					"date": "2026-12-27",
 					"note": "compute_characteristics.py",
 					"states": 33550336,
 					"branches": 117395459,
-					"mean-branching": 3.49908,
-					"initial-states": 1
+					"initial-states": 1,
+					"mean-branching": 3.49908
 				}
 			],
 			"reference-results": [

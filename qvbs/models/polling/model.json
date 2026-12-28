@@ -64,20 +64,7 @@
 			"name": "s1",
 			"description": "The probability that in the long run station 1 is awaiting service.",
 			"type": "steady-state-prob",
-			"umb-prism": {
-				"polling.3-16": "S=? [ \"s1_goal\" ]",
-				"polling.4-16": "S=? [ \"s1_goal\" ]",
-				"polling.5-16": "S=? [ \"s1_goal\" ]",
-				"polling.6-16": "S=? [ \"s1_goal\" ]",
-				"polling.7-16": "S=? [ \"s1_goal\" ]",
-				"polling.8-16": "S=? [ \"s1_goal\" ]",
-				"polling.9-16": "S=? [ \"s1_goal\" ]",
-				"polling.10-16": "S=? [ \"s1_goal\" ]",
-				"polling.11-16": "S=? [ \"s1_goal\" ]",
-				"polling.12-16": "S=? [ \"s1_goal\" ]",
-				"polling.14-16": "S=? [ \"s1_goal\" ]",
-				"polling.15-16": "S=? [ \"s1_goal\" ]"
-			},
+			"umb-prism": "S=? [ \"s1_goal\" ]",
 			"shape": {
 				"measure": "long-run",
 				"query": "value",
@@ -88,20 +75,7 @@
 			"name": "s1_before_s2",
 			"description": "The probability that station 1 is served before station 2.",
 			"type": "prob-reach",
-			"umb-prism": {
-				"polling.3-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
-				"polling.4-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
-				"polling.5-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
-				"polling.6-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
-				"polling.7-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
-				"polling.8-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
-				"polling.9-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
-				"polling.10-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
-				"polling.11-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
-				"polling.12-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
-				"polling.14-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
-				"polling.15-16": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]"
-			},
+			"umb-prism": "P=? [ !\"s1_before_s2_avoid\" U \"s1_before_s2_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"query": "value",
@@ -124,20 +98,7 @@
 			"name": "station1_polled",
 			"description": "The probability that station 1 will be polled within T time units.",
 			"type": "prob-reach-time-bounded",
-			"umb-prism": {
-				"polling.3-16": "P=? [ F<=T \"station1_polled_goal\" ]",
-				"polling.4-16": "P=? [ F<=T \"station1_polled_goal\" ]",
-				"polling.5-16": "P=? [ F<=T \"station1_polled_goal\" ]",
-				"polling.6-16": "P=? [ F<=T \"station1_polled_goal\" ]",
-				"polling.7-16": "P=? [ F<=T \"station1_polled_goal\" ]",
-				"polling.8-16": "P=? [ F<=T \"station1_polled_goal\" ]",
-				"polling.9-16": "P=? [ F<=T \"station1_polled_goal\" ]",
-				"polling.10-16": "P=? [ F<=T \"station1_polled_goal\" ]",
-				"polling.11-16": "P=? [ F<=T \"station1_polled_goal\" ]",
-				"polling.12-16": "P=? [ F<=T \"station1_polled_goal\" ]",
-				"polling.14-16": "P=? [ F<=T \"station1_polled_goal\" ]",
-				"polling.15-16": "P=? [ F<=T \"station1_polled_goal\" ]"
-			},
+			"umb-prism": "P=? [ F<=T \"station1_polled_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -1002,7 +963,7 @@
 				"command": "storm --jani polling.16.jani --constants T=16 --exact --buildfull --exportbuild polling.16-16.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb polling.16-16.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: s1_before_s2_avoid, s1_before_s2_goal, s1_goal, station1_polled_goal."
 			}
 		},
 		{
@@ -1024,7 +985,7 @@
 				"command": "storm --jani polling.17.jani --constants T=16 --exact --buildfull --exportbuild polling.17-16.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb polling.17-16.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: s1_before_s2_avoid, s1_before_s2_goal, s1_goal, station1_polled_goal."
 			}
 		},
 		{
@@ -1046,7 +1007,7 @@
 				"command": "storm --jani polling.18.jani --constants T=16 --exact --buildfull --exportbuild polling.18-16.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb polling.18-16.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: s1_before_s2_avoid, s1_before_s2_goal, s1_goal, station1_polled_goal."
 			}
 		}
 	],
@@ -1068,13 +1029,13 @@
 		"polling.15-16.umb": 4666976,
 		"polling.15.jani": 215227,
 		"polling.15.prism": 4105,
-		"polling.16-16.umb": 10305808,
+		"polling.16-16.umb": 10371768,
 		"polling.16.jani": 230282,
 		"polling.16.prism": 4342,
-		"polling.17-16.umb": 22579988,
+		"polling.17-16.umb": 22724088,
 		"polling.17.jani": 245493,
 		"polling.17.prism": 4579,
-		"polling.18-16.umb": 49640952,
+		"polling.18-16.umb": 49806384,
 		"polling.18.jani": 260860,
 		"polling.18.prism": 4816,
 		"polling.19.jani": 276383,
@@ -3432,12 +3393,12 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-12-02",
+					"date": "2026-12-27",
 					"note": "compute_characteristics.py",
 					"states": 14942208,
 					"branches": 154402816,
-					"mean-branching": 10.3333,
-					"initial-states": 1
+					"initial-states": 1,
+					"mean-branching": 10.3333
 				}
 			],
 			"reference-results": [
@@ -3498,12 +3459,12 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-12-02",
+					"date": "2026-12-27",
 					"note": "compute_characteristics.py",
 					"states": 31457280,
 					"branches": 340787200,
-					"mean-branching": 10.8333,
-					"initial-states": 1
+					"initial-states": 1,
+					"mean-branching": 10.8333
 				}
 			],
 			"reference-results": [

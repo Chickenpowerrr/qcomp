@@ -78,6 +78,7 @@
 			"name": "attack",
 			"type": "exp-reward",
 			"description": "The expected number of boys infected during the outbreak, besides the first case.",
+			"umb-prism": "R{\"infections\"}=? [ F \"over\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -89,6 +90,7 @@
 			"name": "duration",
 			"type": "exp-reward",
 			"description": "The expected time (days) until no boy is exposed or infectious.",
+			"umb-prism": "R{\"time\"}=? [ F \"over\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -100,6 +102,7 @@
 			"name": "minor",
 			"type": "prob-reach",
 			"description": "The probability that the outbreak dies out after at most five further infections.",
+			"umb-prism": "P=? [ F \"minor_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"query": "value",
@@ -110,6 +113,7 @@
 			"name": "overflow",
 			"type": "prob-reach-time-bounded",
 			"description": "The probability that at least BCAP boys are in bed at the same time within TBOUND days.",
+			"umb-prism": "P=? [ F<=TBOUND \"bed_full\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -152,10 +156,85 @@
 				"version": "2.0.0",
 				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
 			}
+		},
+		{
+			"file": "boarding-school-flu.20-7-5-14.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 20,
+				"IMM": 7,
+				"BCAP": 5,
+				"TBOUND": 14
+			},
+			"derived-from": "boarding-school-flu.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani boarding-school-flu.jani --constants N=20,IMM=7,BCAP=5,TBOUND=14 --exact --buildfull --exportbuild boarding-school-flu.20-7-5-14.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb boarding-school-flu.20-7-5-14.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: minor_goal."
+			}
+		},
+		{
+			"file": "boarding-school-flu.30-10-7-14.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 30,
+				"IMM": 10,
+				"BCAP": 7,
+				"TBOUND": 14
+			},
+			"derived-from": "boarding-school-flu.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani boarding-school-flu.jani --constants N=30,IMM=10,BCAP=7,TBOUND=14 --exact --buildfull --exportbuild boarding-school-flu.30-10-7-14.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb boarding-school-flu.30-10-7-14.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: minor_goal."
+			}
+		},
+		{
+			"file": "boarding-school-flu.45-15-11-14.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 45,
+				"IMM": 15,
+				"BCAP": 11,
+				"TBOUND": 14
+			},
+			"derived-from": "boarding-school-flu.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani boarding-school-flu.jani --constants N=45,IMM=15,BCAP=11,TBOUND=14 --exact --buildfull --exportbuild boarding-school-flu.45-15-11-14.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb boarding-school-flu.45-15-11-14.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: minor_goal."
+			}
 		}
 	],
 	"file-sizes": {
 		"analytical-results.md": 3314,
+		"boarding-school-flu.20-7-5-14.umb": 191884,
+		"boarding-school-flu.30-10-7-14.umb": 1425180,
+		"boarding-school-flu.45-15-11-14.umb": 10131888,
 		"boarding-school-flu.jani": 37180,
 		"boarding-school-flu.prism": 3490,
 		"boarding-school-flu.props": 489
@@ -170,7 +249,8 @@
 				"TBOUND": 14
 			},
 			"files": [
-				"boarding-school-flu.jani"
+				"boarding-school-flu.jani",
+				"boarding-school-flu.20-7-5-14.umb"
 			],
 			"reference-results": [
 				{
@@ -205,6 +285,56 @@
 					"date": "2026-12-23",
 					"note": "First-step recursion over the susceptible, latent and infectious boys; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 8554,
+					"branches": 33488,
+					"initial-states": 1,
+					"mean-branching": 3.91489,
+					"max-branching": 6,
+					"min-nonzero-probability": 0.010757251552,
+					"distinct-probabilities": 26617,
+					"max-self-loop-probability": 0.0,
+					"max-exit-rate": 13.0525,
+					"rate-ratio": 39.0676,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 51,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"rewards": 2,
+					"reward-ratio": 24.7914,
+					"reward-ranges": [
+						{
+							"name": "infections",
+							"kinds": [
+								"choice"
+							],
+							"max": 0.830026822447,
+							"negative": false,
+							"min": 0.0334803969872,
+							"ratio": 24.7914
+						},
+						{
+							"name": "time",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"transient-relaxation-time": 39.2787,
+					"bscc-relaxation-time": 1.0,
+					"mixing-time": 851
+				}
 			]
 		},
 		{
@@ -216,7 +346,8 @@
 				"TBOUND": 14
 			},
 			"files": [
-				"boarding-school-flu.jani"
+				"boarding-school-flu.jani",
+				"boarding-school-flu.30-10-7-14.umb"
 			],
 			"reference-results": [
 				{
@@ -251,6 +382,56 @@
 					"date": "2026-12-23",
 					"note": "First-step recursion over the susceptible, latent and infectious boys; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 53109,
+					"branches": 237314,
+					"initial-states": 1,
+					"mean-branching": 4.46843,
+					"max-branching": 6,
+					"min-nonzero-probability": 0.00462217678956,
+					"distinct-probabilities": 196341,
+					"max-self-loop-probability": 0.0,
+					"max-exit-rate": 20.4539,
+					"rate-ratio": 61.2208,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 79,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"rewards": 2,
+					"reward-ratio": 58.2182,
+					"reward-ranges": [
+						{
+							"name": "infections",
+							"kinds": [
+								"choice"
+							],
+							"max": 0.837519233255,
+							"negative": false,
+							"min": 0.0143858599115,
+							"ratio": 58.2182
+						},
+						{
+							"name": "time",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"transient-relaxation-time": 62.2692,
+					"bscc-relaxation-time": 1.0,
+					"mixing-time": 1380
+				}
 			]
 		},
 		{
@@ -262,7 +443,8 @@
 				"TBOUND": 14
 			},
 			"files": [
-				"boarding-school-flu.jani"
+				"boarding-school-flu.jani",
+				"boarding-school-flu.45-15-11-14.umb"
 			],
 			"reference-results": [
 				{
@@ -296,6 +478,53 @@
 					},
 					"date": "2026-12-23",
 					"note": "First-step recursion over the susceptible, latent and infectious boys; see analytical-results.md"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 324601,
+					"branches": 1587696,
+					"initial-states": 1,
+					"mean-branching": 4.89122,
+					"max-branching": 6,
+					"min-nonzero-probability": 0.00203623435865,
+					"distinct-probabilities": 1354954,
+					"max-self-loop-probability": 0.0,
+					"max-exit-rate": 30.6808,
+					"rate-ratio": 91.8311,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 119,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"rewards": 2,
+					"reward-ratio": 132.524,
+					"reward-ranges": [
+						{
+							"name": "infections",
+							"kinds": [
+								"choice"
+							],
+							"max": 0.839872044526,
+							"negative": false,
+							"min": 0.00633748633255,
+							"ratio": 132.524
+						},
+						{
+							"name": "time",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					]
 				}
 			]
 		},
@@ -342,6 +571,18 @@
 					"date": "2026-12-23",
 					"note": "First-step recursion over the susceptible, latent and infectious boys; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 5006331,
+					"branches": 26702676,
+					"initial-states": 1,
+					"mean-branching": 5.33378
+				}
 			]
 		},
 		{
@@ -385,6 +626,18 @@
 					},
 					"date": "2026-12-23",
 					"note": "First-step recursion over the susceptible, latent and infectious boys; see analytical-results.md"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 101340774,
+					"branches": 570167624,
+					"initial-states": 1,
+					"mean-branching": 5.62624
 				}
 			]
 		},

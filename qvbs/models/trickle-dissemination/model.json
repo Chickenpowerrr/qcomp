@@ -118,6 +118,14 @@
 			"name": "deadline_min",
 			"type": "prob-reach-time-bounded",
 			"description": "The minimal probability that all nodes have the update within 6 `H´ time units per hop (a shortest interval and the next, doubled one).",
+			"umb-prism": {
+				"trickle-dissemination.cell-2-4-1-1-0.1-3": "Pmin=? [ F{\"global_time_reward\"}<=24 \"updated\" ]",
+				"trickle-dissemination.cell-2-8-1-1-0.1-3": "Pmin=? [ F{\"global_time_reward\"}<=48 \"updated\" ]",
+				"trickle-dissemination.cell-3-2-1-1-0.1-4": "Pmin=? [ F{\"global_time_reward\"}<=12 \"updated\" ]",
+				"trickle-dissemination.line-3-4-1-1-0.1-5": "Pmin=? [ F{\"global_time_reward\"}<=48 \"updated\" ]",
+				"trickle-dissemination.cell-4-2-1-1-0.1-4": "Pmin=? [ F{\"global_time_reward\"}<=12 \"updated\" ]",
+				"trickle-dissemination.line-3-4-2-1-0.1-5": "Pmin=? [ F{\"global_time_reward\"}<=48 \"updated\" ]"
+			},
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -132,6 +140,7 @@
 			"name": "costly_max",
 			"type": "prob-reach",
 			"description": "The maximal probability that `M´ broadcasts, of the old or the new version, are not enough to update all nodes.",
+			"umb-prism": "Pmax=? [ F \"costly\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -420,13 +429,221 @@
 				"H": 2,
 				"DBL": 1
 			}
+		},
+		{
+			"file": "trickle-dissemination.cell-2-4-1-1-0.1-3.dc.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"TOPO": "cell",
+				"N": 2,
+				"H": 4,
+				"DBL": 1,
+				"K": 1,
+				"LOSS": 0.1,
+				"M": 3
+			},
+			"derived-from": "trickle-dissemination.cell-2-4-1.jani",
+			"translation": {
+				"method": "digital-clocks",
+				"formalism": "mdp"
+			},
+			"conversion": {
+				"tool": "moconv",
+				"version": "Modest Toolset v3.1.315-g5c27830737",
+				"url": "https://www.modestchecker.net",
+				"command": "modest moconv trickle-dissemination.cell-2-4-1.jani -E K=1,LOSS=0.1,M=3 --digital-clocks -O trickle-dissemination.cell-2-4-1-1-0.1-3.dc.jani -Y && storm --jani trickle-dissemination.cell-2-4-1-1-0.1-3.dc.jani --exact --buildfull --exportbuild trickle-dissemination.cell-2-4-1-1-0.1-3.dc.umb --compression xz",
+				"inputs": [
+					"trickle-dissemination.cell-2-4-1.jani"
+				],
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb trickle-dissemination.cell-2-4-1-1-0.1-3.dc.umb --exact",
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, trickle-dissemination.cell-2-4-1-1-0.1-3.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+			}
+		},
+		{
+			"file": "trickle-dissemination.cell-2-8-1-1-0.1-3.dc.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"TOPO": "cell",
+				"N": 2,
+				"H": 8,
+				"DBL": 1,
+				"K": 1,
+				"LOSS": 0.1,
+				"M": 3
+			},
+			"derived-from": "trickle-dissemination.cell-2-8-1.jani",
+			"translation": {
+				"method": "digital-clocks",
+				"formalism": "mdp"
+			},
+			"conversion": {
+				"tool": "moconv",
+				"version": "Modest Toolset v3.1.315-g5c27830737",
+				"url": "https://www.modestchecker.net",
+				"command": "modest moconv trickle-dissemination.cell-2-8-1.jani -E K=1,LOSS=0.1,M=3 --digital-clocks -O trickle-dissemination.cell-2-8-1-1-0.1-3.dc.jani -Y && storm --jani trickle-dissemination.cell-2-8-1-1-0.1-3.dc.jani --exact --buildfull --exportbuild trickle-dissemination.cell-2-8-1-1-0.1-3.dc.umb --compression xz",
+				"inputs": [
+					"trickle-dissemination.cell-2-8-1.jani"
+				],
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb trickle-dissemination.cell-2-8-1-1-0.1-3.dc.umb --exact",
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, trickle-dissemination.cell-2-8-1-1-0.1-3.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+			}
+		},
+		{
+			"file": "trickle-dissemination.cell-3-2-1-1-0.1-4.dc.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"TOPO": "cell",
+				"N": 3,
+				"H": 2,
+				"DBL": 1,
+				"K": 1,
+				"LOSS": 0.1,
+				"M": 4
+			},
+			"derived-from": "trickle-dissemination.cell-3-2-1.jani",
+			"translation": {
+				"method": "digital-clocks",
+				"formalism": "mdp"
+			},
+			"conversion": {
+				"tool": "moconv",
+				"version": "Modest Toolset v3.1.315-g5c27830737",
+				"url": "https://www.modestchecker.net",
+				"command": "modest moconv trickle-dissemination.cell-3-2-1.jani -E K=1,LOSS=0.1,M=4 --digital-clocks -O trickle-dissemination.cell-3-2-1-1-0.1-4.dc.jani -Y && storm --jani trickle-dissemination.cell-3-2-1-1-0.1-4.dc.jani --exact --buildfull --exportbuild trickle-dissemination.cell-3-2-1-1-0.1-4.dc.umb --compression xz",
+				"inputs": [
+					"trickle-dissemination.cell-3-2-1.jani"
+				],
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb trickle-dissemination.cell-3-2-1-1-0.1-4.dc.umb --exact",
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, trickle-dissemination.cell-3-2-1-1-0.1-4.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+			}
+		},
+		{
+			"file": "trickle-dissemination.line-3-4-1-1-0.1-5.dc.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"TOPO": "line",
+				"N": 3,
+				"H": 4,
+				"DBL": 1,
+				"K": 1,
+				"LOSS": 0.1,
+				"M": 5
+			},
+			"derived-from": "trickle-dissemination.line-3-4-1.jani",
+			"translation": {
+				"method": "digital-clocks",
+				"formalism": "mdp"
+			},
+			"conversion": {
+				"tool": "moconv",
+				"version": "Modest Toolset v3.1.315-g5c27830737",
+				"url": "https://www.modestchecker.net",
+				"command": "modest moconv trickle-dissemination.line-3-4-1.jani -E K=1,LOSS=0.1,M=5 --digital-clocks -O trickle-dissemination.line-3-4-1-1-0.1-5.dc.jani -Y && storm --jani trickle-dissemination.line-3-4-1-1-0.1-5.dc.jani --exact --buildfull --exportbuild trickle-dissemination.line-3-4-1-1-0.1-5.dc.umb --compression xz",
+				"inputs": [
+					"trickle-dissemination.line-3-4-1.jani"
+				],
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb trickle-dissemination.line-3-4-1-1-0.1-5.dc.umb --exact",
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, trickle-dissemination.line-3-4-1-1-0.1-5.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+			}
+		},
+		{
+			"file": "trickle-dissemination.cell-4-2-1-1-0.1-4.dc.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"TOPO": "cell",
+				"N": 4,
+				"H": 2,
+				"DBL": 1,
+				"K": 1,
+				"LOSS": 0.1,
+				"M": 4
+			},
+			"derived-from": "trickle-dissemination.cell-4-2-1.jani",
+			"translation": {
+				"method": "digital-clocks",
+				"formalism": "mdp"
+			},
+			"conversion": {
+				"tool": "moconv",
+				"version": "Modest Toolset v3.1.315-g5c27830737",
+				"url": "https://www.modestchecker.net",
+				"command": "modest moconv trickle-dissemination.cell-4-2-1.jani -E K=1,LOSS=0.1,M=4 --digital-clocks -O trickle-dissemination.cell-4-2-1-1-0.1-4.dc.jani -Y && storm --jani trickle-dissemination.cell-4-2-1-1-0.1-4.dc.jani --exact --buildfull --exportbuild trickle-dissemination.cell-4-2-1-1-0.1-4.dc.umb --compression xz",
+				"inputs": [
+					"trickle-dissemination.cell-4-2-1.jani"
+				],
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb trickle-dissemination.cell-4-2-1-1-0.1-4.dc.umb --exact",
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, trickle-dissemination.cell-4-2-1-1-0.1-4.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+			}
+		},
+		{
+			"file": "trickle-dissemination.line-3-4-2-1-0.1-5.dc.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"TOPO": "line",
+				"N": 3,
+				"H": 4,
+				"DBL": 2,
+				"K": 1,
+				"LOSS": 0.1,
+				"M": 5
+			},
+			"derived-from": "trickle-dissemination.line-3-4-2.jani",
+			"translation": {
+				"method": "digital-clocks",
+				"formalism": "mdp"
+			},
+			"conversion": {
+				"tool": "moconv",
+				"version": "Modest Toolset v3.1.315-g5c27830737",
+				"url": "https://www.modestchecker.net",
+				"command": "modest moconv trickle-dissemination.line-3-4-2.jani -E K=1,LOSS=0.1,M=5 --digital-clocks -O trickle-dissemination.line-3-4-2-1-0.1-5.dc.jani -Y && storm --jani trickle-dissemination.line-3-4-2-1-0.1-5.dc.jani --exact --buildfull --exportbuild trickle-dissemination.line-3-4-2-1-0.1-5.dc.umb --compression xz",
+				"inputs": [
+					"trickle-dissemination.line-3-4-2.jani"
+				],
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb trickle-dissemination.line-3-4-2-1-0.1-5.dc.umb --exact",
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, trickle-dissemination.line-3-4-2-1-0.1-5.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+			}
 		}
 	],
 	"file-sizes": {
 		"generate.py": 7555,
+		"trickle-dissemination.cell-2-4-1-1-0.1-3.dc.umb": 12156,
 		"trickle-dissemination.cell-2-4-1.jani": 101196,
+		"trickle-dissemination.cell-2-8-1-1-0.1-3.dc.umb": 44164,
 		"trickle-dissemination.cell-2-8-1.jani": 129787,
+		"trickle-dissemination.cell-3-2-1-1-0.1-4.dc.umb": 305260,
 		"trickle-dissemination.cell-3-2-1.jani": 156847,
+		"trickle-dissemination.cell-4-2-1-1-0.1-4.dc.umb": 29980032,
 		"trickle-dissemination.cell-4-2-1.jani": 242560,
 		"trickle-dissemination.cell-4-4-1.jani": 271048,
 		"trickle-dissemination.cell.2.4.1.prism": 7839,
@@ -434,7 +651,9 @@
 		"trickle-dissemination.cell.3.2.1.prism": 10818,
 		"trickle-dissemination.cell.4.2.1.prism": 14877,
 		"trickle-dissemination.cell.4.4.1.prism": 15741,
+		"trickle-dissemination.line-3-4-1-1-0.1-5.dc.umb": 1421508,
 		"trickle-dissemination.line-3-4-1.jani": 162447,
+		"trickle-dissemination.line-3-4-2-1-0.1-5.dc.umb": 21674464,
 		"trickle-dissemination.line-3-4-2.jani": 244330,
 		"trickle-dissemination.line.3.4.1.prism": 10811,
 		"trickle-dissemination.line.3.4.2.prism": 13296,
@@ -453,7 +672,71 @@
 				"M": 3
 			},
 			"files": [
-				"trickle-dissemination.cell-2-4-1.jani"
+				"trickle-dissemination.cell-2-4-1.jani",
+				"trickle-dissemination.cell-2-4-1-1-0.1-3.dc.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 4017,
+					"choices": 4286,
+					"branches": 6499,
+					"clocks": 2,
+					"initial-states": 1,
+					"mean-choices": 1.06697,
+					"mean-branching": 1.51633,
+					"max-choices": 6,
+					"nondeterministic-states": 262,
+					"max-branching": 8,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 5,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1739,
+					"transient-cycle-states": 2019,
+					"bfs-depth": 54,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 3,
+					"reward-ratio": 1.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "global_time_reward",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "time",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "time_max_rate_reward",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						}
+					]
+				}
 			]
 		},
 		{
@@ -468,7 +751,71 @@
 				"M": 3
 			},
 			"files": [
-				"trickle-dissemination.cell-2-8-1.jani"
+				"trickle-dissemination.cell-2-8-1.jani",
+				"trickle-dissemination.cell-2-8-1-1-0.1-3.dc.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 27187,
+					"choices": 27932,
+					"branches": 38205,
+					"clocks": 2,
+					"initial-states": 1,
+					"mean-choices": 1.0274,
+					"mean-branching": 1.36779,
+					"max-choices": 6,
+					"nondeterministic-states": 738,
+					"max-branching": 16,
+					"min-nonzero-probability": 0.0625,
+					"distinct-probabilities": 5,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 16115,
+					"transient-cycle-states": 17273,
+					"bfs-depth": 94,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 3,
+					"reward-ratio": 1.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "global_time_reward",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "time",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "time_max_rate_reward",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						}
+					]
+				}
 			]
 		},
 		{
@@ -483,7 +830,71 @@
 				"M": 4
 			},
 			"files": [
-				"trickle-dissemination.cell-3-2-1.jani"
+				"trickle-dissemination.cell-3-2-1.jani",
+				"trickle-dissemination.cell-3-2-1-1-0.1-4.dc.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 72942,
+					"choices": 93016,
+					"branches": 198077,
+					"clocks": 3,
+					"initial-states": 1,
+					"mean-choices": 1.2752,
+					"mean-branching": 2.12949,
+					"max-choices": 6,
+					"nondeterministic-states": 17868,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.01,
+					"distinct-probabilities": 8,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 6259,
+					"transient-cycle-states": 41504,
+					"bfs-depth": 67,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 3,
+					"reward-ratio": 1.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "global_time_reward",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "time",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "time_max_rate_reward",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						}
+					]
+				}
 			]
 		},
 		{
@@ -498,7 +909,71 @@
 				"M": 5
 			},
 			"files": [
-				"trickle-dissemination.line-3-4-1.jani"
+				"trickle-dissemination.line-3-4-1.jani",
+				"trickle-dissemination.line-3-4-1-1-0.1-5.dc.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 528152,
+					"choices": 585849,
+					"branches": 1032891,
+					"clocks": 3,
+					"initial-states": 1,
+					"mean-choices": 1.10924,
+					"mean-branching": 1.76307,
+					"max-choices": 6,
+					"nondeterministic-states": 53972,
+					"max-branching": 8,
+					"min-nonzero-probability": 0.01,
+					"distinct-probabilities": 8,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 16028,
+					"transient-cycle-states": 283201,
+					"bfs-depth": 101,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 3,
+					"reward-ratio": 1.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "global_time_reward",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "time",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "time_max_rate_reward",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						}
+					]
+				}
 			]
 		},
 		{
@@ -513,7 +988,24 @@
 				"M": 4
 			},
 			"files": [
-				"trickle-dissemination.cell-4-2-1.jani"
+				"trickle-dissemination.cell-4-2-1.jani",
+				"trickle-dissemination.cell-4-2-1-1-0.1-4.dc.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 5638270,
+					"choices": 8316260,
+					"branches": 23025358,
+					"clocks": 4,
+					"initial-states": 1,
+					"mean-choices": 1.47497,
+					"mean-branching": 2.76872
+				}
 			]
 		},
 		{
@@ -528,7 +1020,24 @@
 				"M": 5
 			},
 			"files": [
-				"trickle-dissemination.line-3-4-2.jani"
+				"trickle-dissemination.line-3-4-2.jani",
+				"trickle-dissemination.line-3-4-2-1-0.1-5.dc.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 12557634,
+					"choices": 13120901,
+					"branches": 21124447,
+					"clocks": 3,
+					"initial-states": 1,
+					"mean-choices": 1.04485,
+					"mean-branching": 1.60998
+				}
 			]
 		},
 		{
@@ -544,6 +1053,14 @@
 			},
 			"files": [
 				"trickle-dissemination.cell-4-4-1.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "JANI file",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"clocks": 4
+				}
 			]
 		}
 	]
