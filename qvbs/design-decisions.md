@@ -56,7 +56,7 @@ The most important decisions behind QVBS 2 and why we took them, to remember for
 | **AI assistance is shown**, separately for writing the model and for preparing the submission, with the AI model used. A person is always the author and submitter (2026-12-22). | Users can judge it for themselves, and a person is responsible. |
 | AI-modelled models were **checked by hand**, one by one. | A model written from a paper can differ from what its authors analysed. |
 | New models are either **AI-modelled or from an existing collection**: the QComp 2023 categories, the Revised Practitioner's Guide and the multi-objective SMC artifact. Nine models taken one by one from theses, websites and artifacts were removed again (2026-12-28; they are in commit `492e5bf6`), and so was `task-graph-game`, an AI port of an existing model. | We came across those nine while checking the AI-modelled models and did not search for such models systematically, so a handful of them would be hard to justify. Six of them also had an open licence question. |
-| Models are **CC-BY 4.0**. | Artifacts and tool papers can include them. |
+| Models are **CC-BY 4.0**. Imported ones come from packages under that licence, also if the same file is in a GPL repository: `dice-game` (PRISM-games) and the Gridworlds by Storm (2026-12-28). | Artifacts and tool papers can include them. David Parker is an author of the QComp 2023 paper, and Sebastian Junges of the Practitioner's Guide artifact. |
 
 ## Contributing
 

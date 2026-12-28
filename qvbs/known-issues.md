@@ -106,10 +106,6 @@ Our FM 2026 paper (A. Hartmanns, T. Quatmann, M. van Wijk: Tools and Algorithms 
 - Consequences: reference values can only be compared with a tool's result under the same semantics; cross-validation and the "disagreement" check in `scripts/compute_references.py` may report differences that are really differences in semantics; and the property descriptions (and perhaps the property types) should say which semantics is meant.
 - Status: to discuss; nothing is changed yet.
 
-## Licence of `dice-game`
-
-`dice-game` comes from the QComp 2023 stochastic games package (https://doi.org/10.5281/zenodo.7831409), which is published under CC-BY 4.0. The package does not name a source or another licence for its models. The same file is an example of PRISM-games, whose repository is under GPL-2.0 (checked on 2026-12-28). Its author, David Parker, can confirm that CC-BY 4.0 is fine.
-
 ## AI-modelled models
 
 The models with `authoring` in `ai-assistance`. All have been checked by hand (2026-12-27); these limits remain:
