@@ -66,6 +66,7 @@
 			"name": "PmaxSuccess",
 			"type": "prob-reach",
 			"description": "The maximal probability that the message reaches its destination.",
+			"umb-prism": "Pmax=? [ F \"success\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -198,6 +199,50 @@
 				"PLAN": "walker",
 				"COMM": "reliable"
 			}
+		},
+		{
+			"file": "dtn-routing.example-unreliable.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"PLAN": "example",
+				"COMM": "unreliable"
+			},
+			"derived-from": "dtn-routing.example-unreliable.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani dtn-routing.example-unreliable.jani --exact --buildfull --exportbuild dtn-routing.example-unreliable.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb dtn-routing.example-unreliable.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "dtn-routing.walker-unreliable.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"PLAN": "walker",
+				"COMM": "unreliable"
+			},
+			"derived-from": "dtn-routing.walker-unreliable.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani dtn-routing.walker-unreliable.jani --exact --buildfull --exportbuild dtn-routing.walker-unreliable.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb dtn-routing.walker-unreliable.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
 		}
 	],
 	"file-sizes": {
@@ -205,10 +250,12 @@
 		"dtn-routing.example-reliable.modest": 5491,
 		"dtn-routing.example-unreliable.jani": 41365,
 		"dtn-routing.example-unreliable.modest": 4871,
+		"dtn-routing.example-unreliable.umb": 1992,
 		"dtn-routing.walker-reliable.jani": 943155,
 		"dtn-routing.walker-reliable.modest": 112872,
 		"dtn-routing.walker-unreliable.jani": 893553,
-		"dtn-routing.walker-unreliable.modest": 101305
+		"dtn-routing.walker-unreliable.modest": 101305,
+		"dtn-routing.walker-unreliable.umb": 357752
 	},
 	"instances": [
 		{
@@ -218,7 +265,8 @@
 				"COMM": "unreliable"
 			},
 			"files": [
-				"dtn-routing.example-unreliable.jani"
+				"dtn-routing.example-unreliable.jani",
+				"dtn-routing.example-unreliable.umb"
 			],
 			"reference-results": [
 				{
@@ -227,6 +275,126 @@
 					"method": "claimed",
 					"date": "2026-12-23",
 					"note": "Result of mcsta in the dataset of the paper (https://doi.org/10.4121/uuid:6aa24e1a-3551-4073-b533-4ba6e408212d, all_results/ex_unreliable.mcsta.txt)"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 239,
+					"choices": 345,
+					"branches": 376,
+					"initial-states": 1,
+					"mean-choices": 1.44351,
+					"mean-branching": 1.08986,
+					"max-choices": 4,
+					"nondeterministic-states": 68,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 4,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 15,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 8,
+					"reward-ratio": 18.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "data1",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.8,
+							"negative": false,
+							"min": 0.1,
+							"ratio": 18.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data2",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.8,
+							"negative": false,
+							"min": 0.9,
+							"ratio": 2.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data3",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 0.5,
+							"ratio": 2.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data4",
+							"kinds": [
+								"choice"
+							],
+							"max": 0.2,
+							"negative": false,
+							"min": 0.1,
+							"ratio": 2.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest1",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.8,
+							"negative": false,
+							"min": 0.4,
+							"ratio": 4.5,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest2",
+							"kinds": [
+								"choice"
+							],
+							"max": 2.7,
+							"negative": false,
+							"min": 2.7,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest3",
+							"kinds": [
+								"choice"
+							],
+							"max": 2.0,
+							"negative": false,
+							"min": 0.5,
+							"ratio": 4.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest4",
+							"kinds": [
+								"choice"
+							],
+							"max": 0.1,
+							"negative": false,
+							"min": 0.1,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					]
 				}
 			]
 		},
@@ -256,7 +424,8 @@
 				"COMM": "unreliable"
 			},
 			"files": [
-				"dtn-routing.walker-unreliable.jani"
+				"dtn-routing.walker-unreliable.jani",
+				"dtn-routing.walker-unreliable.umb"
 			],
 			"reference-results": [
 				{
@@ -265,6 +434,432 @@
 					"method": "claimed",
 					"date": "2026-12-23",
 					"note": "Result of mcsta in the dataset of the paper (https://doi.org/10.4121/uuid:6aa24e1a-3551-4073-b533-4ba6e408212d, all_results/walker-50slots_unreliable.mcsta.txt)"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 94398,
+					"choices": 327006,
+					"branches": 328017,
+					"initial-states": 1,
+					"mean-choices": 3.46412,
+					"mean-branching": 1.00309,
+					"max-choices": 10,
+					"nondeterministic-states": 82624,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.25,
+					"distinct-probabilities": 3,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 266,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 46,
+					"reward-ratio": 11.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "data1",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 0.5,
+							"ratio": 2.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data10",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 0.5,
+							"ratio": 2.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data11",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 0.5,
+							"ratio": 2.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data12",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 0.5,
+							"ratio": 2.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data13",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data14",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data15",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data16",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 0.5,
+							"ratio": 2.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data17",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data18",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 0.5,
+							"ratio": 2.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data19",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 0.5,
+							"ratio": 2.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data2",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 0.5,
+							"ratio": 2.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data20",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data21",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data22",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data23",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data3",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data4",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data5",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 0.5,
+							"ratio": 2.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data6",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data7",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data8",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "data9",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest1",
+							"kinds": [
+								"choice"
+							],
+							"max": 9.5,
+							"negative": false,
+							"min": 8.0,
+							"ratio": 1.1875,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest10",
+							"kinds": [
+								"choice"
+							],
+							"max": 9.5,
+							"negative": false,
+							"min": 6.0,
+							"ratio": 1.58333,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest11",
+							"kinds": [
+								"choice"
+							],
+							"max": 8.0,
+							"negative": false,
+							"min": 8.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest12",
+							"kinds": [
+								"choice"
+							],
+							"max": 5.0,
+							"negative": false,
+							"min": 2.5,
+							"ratio": 2.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest13",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest14",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest15",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest16",
+							"kinds": [
+								"choice"
+							],
+							"max": 5.5,
+							"negative": false,
+							"min": 0.5,
+							"ratio": 11.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest17",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest18",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 0.5,
+							"ratio": 2.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest19",
+							"kinds": [
+								"choice"
+							],
+							"max": 5.0,
+							"negative": false,
+							"min": 0.5,
+							"ratio": 10.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest2",
+							"kinds": [
+								"choice"
+							],
+							"max": 9.5,
+							"negative": false,
+							"min": 8.0,
+							"ratio": 1.1875,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest20",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest21",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest22",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest23",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest3",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest4",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest5",
+							"kinds": [
+								"choice"
+							],
+							"max": 9.5,
+							"negative": false,
+							"min": 6.0,
+							"ratio": 1.58333,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest6",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest7",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest8",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "dest9",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						}
+					]
 				}
 			]
 		},

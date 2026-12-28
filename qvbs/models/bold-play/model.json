@@ -74,6 +74,7 @@
 			"name": "win",
 			"type": "prob-reach",
 			"description": "The maximal probability to reach the goal.",
+			"umb-prism": "Pmax=? [ F \"goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -85,6 +86,7 @@
 			"name": "win_min",
 			"type": "prob-reach",
 			"description": "The minimal probability to reach the goal; very small in the large instances and attained by always staking one unit.",
+			"umb-prism": "Pmin=? [ F \"goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "min",
@@ -96,6 +98,7 @@
 			"name": "bets",
 			"type": "exp-reward",
 			"description": "The maximal expected number of bets until the gambler reaches the goal or is broke.",
+			"umb-prism": "R{\"bets\"}max=? [ F (\"goal\" | \"broke\") ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -136,10 +139,178 @@
 				"version": "2.0.0",
 				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
 			}
+		},
+		{
+			"file": "bold-play.30-9-14.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GOAL": 30,
+				"LIMIT": 9,
+				"START": 14
+			},
+			"derived-from": "bold-play.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani bold-play.jani --constants GOAL=30,LIMIT=9,START=14 --exact --buildfull --exportbuild bold-play.30-9-14.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb bold-play.30-9-14.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "bold-play.100-30-49.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GOAL": 100,
+				"LIMIT": 30,
+				"START": 49
+			},
+			"derived-from": "bold-play.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani bold-play.jani --constants GOAL=100,LIMIT=30,START=49 --exact --buildfull --exportbuild bold-play.100-30-49.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb bold-play.100-30-49.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "bold-play.300-90-149.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GOAL": 300,
+				"LIMIT": 90,
+				"START": 149
+			},
+			"derived-from": "bold-play.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani bold-play.jani --constants GOAL=300,LIMIT=90,START=149 --exact --buildfull --exportbuild bold-play.300-90-149.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb bold-play.300-90-149.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "bold-play.1000-300-499.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GOAL": 1000,
+				"LIMIT": 300,
+				"START": 499
+			},
+			"derived-from": "bold-play.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani bold-play.jani --constants GOAL=1000,LIMIT=300,START=499 --exact --buildfull --exportbuild bold-play.1000-300-499.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb bold-play.1000-300-499.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "bold-play.1000-1000-499.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GOAL": 1000,
+				"LIMIT": 1000,
+				"START": 499
+			},
+			"derived-from": "bold-play.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani bold-play.jani --constants GOAL=1000,LIMIT=1000,START=499 --exact --buildfull --exportbuild bold-play.1000-1000-499.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb bold-play.1000-1000-499.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "bold-play.3000-900-1499.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GOAL": 3000,
+				"LIMIT": 900,
+				"START": 1499
+			},
+			"derived-from": "bold-play.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani bold-play.jani --constants GOAL=3000,LIMIT=900,START=1499 --exact --buildfull --exportbuild bold-play.3000-900-1499.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb bold-play.3000-900-1499.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "bold-play.10000-3000-4999.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"GOAL": 10000,
+				"LIMIT": 3000,
+				"START": 4999
+			},
+			"derived-from": "bold-play.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani bold-play.jani --constants GOAL=10000,LIMIT=3000,START=4999 --exact --buildfull --exportbuild bold-play.10000-3000-4999.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb bold-play.10000-3000-4999.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
 		}
 	],
 	"file-sizes": {
 		"analytical-results.md": 6586,
+		"bold-play.100-30-49.umb": 10064,
+		"bold-play.1000-1000-499.umb": 725208,
+		"bold-play.1000-300-499.umb": 579252,
+		"bold-play.10000-3000-4999.umb": 53131976,
+		"bold-play.30-9-14.umb": 2080,
+		"bold-play.300-90-149.umb": 57852,
+		"bold-play.3000-900-1499.umb": 5128756,
 		"bold-play.jani": 13968,
 		"bold-play.prism": 1892,
 		"bold-play.props": 248
@@ -153,7 +324,8 @@
 				"START": 14
 			},
 			"files": [
-				"bold-play.jani"
+				"bold-play.jani",
+				"bold-play.30-9-14.umb"
 			],
 			"reference-results": [
 				{
@@ -189,6 +361,51 @@
 					"date": "2026-12-23",
 					"note": "Bold play, which is optimal under this house limit; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 220,
+					"choices": 380,
+					"branches": 569,
+					"initial-states": 1,
+					"mean-choices": 1.72727,
+					"mean-branching": 1.49737,
+					"max-choices": 2,
+					"nondeterministic-states": 160,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.473684210526,
+					"distinct-probabilities": 3,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 218,
+					"transient-cycle-states": 218,
+					"bfs-depth": 18,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "bets",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 11,
+					"mtbdd-nodes": 445
+				}
 			]
 		},
 		{
@@ -199,7 +416,8 @@
 				"START": 49
 			},
 			"files": [
-				"bold-play.jani"
+				"bold-play.jani",
+				"bold-play.100-30-49.umb"
 			],
 			"reference-results": [
 				{
@@ -224,6 +442,51 @@
 					"date": "2026-12-23",
 					"note": "Gambler's ruin with the smallest stake, which maximises the number of bets; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 2201,
+					"choices": 4202,
+					"branches": 6302,
+					"initial-states": 1,
+					"mean-choices": 1.90913,
+					"mean-branching": 1.49976,
+					"max-choices": 2,
+					"nondeterministic-states": 2001,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.473684210526,
+					"distinct-probabilities": 3,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 2199,
+					"transient-cycle-states": 2199,
+					"bfs-depth": 53,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "bets",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 15,
+					"mtbdd-nodes": 1437
+				}
 			]
 		},
 		{
@@ -234,7 +497,8 @@
 				"START": 149
 			},
 			"files": [
-				"bold-play.jani"
+				"bold-play.jani",
+				"bold-play.300-90-149.umb"
 			],
 			"reference-results": [
 				{
@@ -259,6 +523,51 @@
 					"date": "2026-12-23",
 					"note": "Gambler's ruin with the smallest stake, which maximises the number of bets; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 19201,
+					"choices": 37802,
+					"branches": 56702,
+					"initial-states": 1,
+					"mean-choices": 1.96875,
+					"mean-branching": 1.49997,
+					"max-choices": 2,
+					"nondeterministic-states": 18601,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.473684210526,
+					"distinct-probabilities": 3,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 19199,
+					"transient-cycle-states": 19199,
+					"bfs-depth": 153,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "bets",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 19,
+					"mtbdd-nodes": 4330
+				}
 			]
 		},
 		{
@@ -269,7 +578,8 @@
 				"START": 499
 			},
 			"files": [
-				"bold-play.jani"
+				"bold-play.jani",
+				"bold-play.1000-300-499.umb"
 			],
 			"reference-results": [
 				{
@@ -294,6 +604,51 @@
 					"date": "2026-12-23",
 					"note": "Gambler's ruin with the smallest stake, which maximises the number of bets; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 211001,
+					"choices": 420002,
+					"branches": 630002,
+					"initial-states": 1,
+					"mean-choices": 1.99052,
+					"mean-branching": 1.5,
+					"max-choices": 2,
+					"nondeterministic-states": 209001,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.473684210526,
+					"distinct-probabilities": 3,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 210999,
+					"transient-cycle-states": 210999,
+					"bfs-depth": 503,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "bets",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 21,
+					"mtbdd-nodes": 12669
+				}
 			]
 		},
 		{
@@ -304,7 +659,8 @@
 				"START": 499
 			},
 			"files": [
-				"bold-play.jani"
+				"bold-play.jani",
+				"bold-play.1000-1000-499.umb"
 			],
 			"reference-results": [
 				{
@@ -340,6 +696,51 @@
 					"date": "2026-12-23",
 					"note": "Bold play, which is optimal without a house limit (Dubins and Savage); see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 251001,
+					"choices": 500002,
+					"branches": 750002,
+					"initial-states": 1,
+					"mean-choices": 1.99203,
+					"mean-branching": 1.5,
+					"max-choices": 2,
+					"nondeterministic-states": 249001,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.473684210526,
+					"distinct-probabilities": 3,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 250998,
+					"transient-cycle-states": 250998,
+					"bfs-depth": 503,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "bets",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 21,
+					"mtbdd-nodes": 18787
+				}
 			]
 		},
 		{
@@ -350,7 +751,8 @@
 				"START": 1499
 			},
 			"files": [
-				"bold-play.jani"
+				"bold-play.jani",
+				"bold-play.3000-900-1499.umb"
 			],
 			"reference-results": [
 				{
@@ -370,6 +772,51 @@
 					"date": "2026-12-23",
 					"note": "Gambler's ruin with the smallest stake, which maximises the number of bets; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 1893001,
+					"choices": 3780002,
+					"branches": 5670002,
+					"initial-states": 1,
+					"mean-choices": 1.99683,
+					"mean-branching": 1.5,
+					"max-choices": 2,
+					"nondeterministic-states": 1887001,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.473684210526,
+					"distinct-probabilities": 3,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1892999,
+					"transient-cycle-states": 1892999,
+					"bfs-depth": 1503,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "bets",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 25,
+					"mtbdd-nodes": 40052
+				}
 			]
 		},
 		{
@@ -380,7 +827,8 @@
 				"START": 4999
 			},
 			"files": [
-				"bold-play.jani"
+				"bold-play.jani",
+				"bold-play.10000-3000-4999.umb"
 			],
 			"reference-results": [
 				{
@@ -399,6 +847,20 @@
 					"method": "analytical",
 					"date": "2026-12-23",
 					"note": "Gambler's ruin with the smallest stake, which maximises the number of bets; see analytical-results.md"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 21010001,
+					"choices": 42000002,
+					"branches": 63000002,
+					"initial-states": 1,
+					"mean-choices": 1.99905,
+					"mean-branching": 1.5
 				}
 			]
 		},
@@ -429,6 +891,20 @@
 					"method": "analytical",
 					"date": "2026-12-23",
 					"note": "Gambler's ruin with the smallest stake, which maximises the number of bets; see analytical-results.md"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 189030001,
+					"choices": 378000002,
+					"branches": 567000002,
+					"initial-states": 1,
+					"mean-choices": 1.99968,
+					"mean-branching": 1.5
 				}
 			]
 		}

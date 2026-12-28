@@ -95,6 +95,7 @@
 			"name": "avg_cost",
 			"type": "steady-state-reward",
 			"description": "The minimal long-run average cost per day.",
+			"umb-prism": "R{\"cost\"}min=? [ LRA ]",
 			"shape": {
 				"measure": "long-run",
 				"opt": "min",
@@ -106,6 +107,7 @@
 			"name": "cost_horizon",
 			"type": "exp-reward-step-bounded",
 			"description": "The minimal expected cost over the first T days.",
+			"umb-prism": "R{\"cost\"}min=? [ C<=T ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "cumulative",
@@ -118,6 +120,7 @@
 			"name": "bad_prob",
 			"type": "prob-reach-step-bounded",
 			"description": "The minimal probability that within T days there is a day with more than K units of unmet demand or of waste.",
+			"umb-prism": "Pmin=? [ F<=T \"bad_day\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -132,6 +135,7 @@
 			"name": "bad_days",
 			"type": "exp-steps",
 			"description": "The maximal expected number of days until the first day with more than K units of unmet demand or of waste.",
+			"umb-prism": "R{\"days\"}max=? [ F \"bad_day\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -421,20 +425,160 @@
 				"M": 5,
 				"L": 2
 			}
+		},
+		{
+			"file": "perishable-inventory.lifo-2-1-7-4-8-30.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"ISSUE": "lifo",
+				"M": 2,
+				"L": 1,
+				"CW": 7,
+				"K": 4,
+				"I0": 8,
+				"T": 30
+			},
+			"derived-from": "perishable-inventory.lifo-2-1.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani perishable-inventory.lifo-2-1.jani --constants CW=7,K=4,I0=8,T=30 --exact --buildfull --exportbuild perishable-inventory.lifo-2-1-7-4-8-30.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb perishable-inventory.lifo-2-1-7-4-8-30.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "perishable-inventory.fifo-2-1-7-3-8-30.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"ISSUE": "fifo",
+				"M": 2,
+				"L": 1,
+				"CW": 7,
+				"K": 3,
+				"I0": 8,
+				"T": 30
+			},
+			"derived-from": "perishable-inventory.fifo-2-1.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani perishable-inventory.fifo-2-1.jani --constants CW=7,K=3,I0=8,T=30 --exact --buildfull --exportbuild perishable-inventory.fifo-2-1-7-3-8-30.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb perishable-inventory.fifo-2-1-7-3-8-30.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "perishable-inventory.fifo-3-1-10-3-8-30.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"ISSUE": "fifo",
+				"M": 3,
+				"L": 1,
+				"CW": 10,
+				"K": 3,
+				"I0": 8,
+				"T": 30
+			},
+			"derived-from": "perishable-inventory.fifo-3-1.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani perishable-inventory.fifo-3-1.jani --constants CW=10,K=3,I0=8,T=30 --exact --buildfull --exportbuild perishable-inventory.fifo-3-1-10-3-8-30.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb perishable-inventory.fifo-3-1-10-3-8-30.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "perishable-inventory.lifo-3-2-7-4-8-30.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"ISSUE": "lifo",
+				"M": 3,
+				"L": 2,
+				"CW": 7,
+				"K": 4,
+				"I0": 8,
+				"T": 30
+			},
+			"derived-from": "perishable-inventory.lifo-3-2.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani perishable-inventory.lifo-3-2.jani --constants CW=7,K=4,I0=8,T=30 --exact --buildfull --exportbuild perishable-inventory.lifo-3-2-7-4-8-30.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb perishable-inventory.lifo-3-2-7-4-8-30.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "perishable-inventory.fifo-4-2-10-3-8-30.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"ISSUE": "fifo",
+				"M": 4,
+				"L": 2,
+				"CW": 10,
+				"K": 3,
+				"I0": 8,
+				"T": 30
+			},
+			"derived-from": "perishable-inventory.fifo-4-2.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani perishable-inventory.fifo-4-2.jani --constants CW=10,K=3,I0=8,T=30 --exact --buildfull --exportbuild perishable-inventory.fifo-4-2-10-3-8-30.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb perishable-inventory.fifo-4-2-10-3-8-30.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
 		}
 	],
 	"file-sizes": {
 		"generate.py": 6838,
+		"perishable-inventory.fifo-2-1-7-3-8-30.umb": 10712,
 		"perishable-inventory.fifo-2-1.jani": 810310,
 		"perishable-inventory.fifo-2-1.prism": 21919,
+		"perishable-inventory.fifo-3-1-10-3-8-30.umb": 103268,
 		"perishable-inventory.fifo-3-1.jani": 1120532,
 		"perishable-inventory.fifo-3-1.prism": 30149,
+		"perishable-inventory.fifo-4-2-10-3-8-30.umb": 14779504,
 		"perishable-inventory.fifo-4-2.jani": 1541258,
 		"perishable-inventory.fifo-4-2.prism": 41442,
 		"perishable-inventory.fifo-6-2.jani": 2463794,
 		"perishable-inventory.fifo-6-2.prism": 61202,
+		"perishable-inventory.lifo-2-1-7-4-8-30.umb": 9516,
 		"perishable-inventory.lifo-2-1.jani": 923409,
 		"perishable-inventory.lifo-2-1.prism": 24088,
+		"perishable-inventory.lifo-3-2-7-4-8-30.umb": 712932,
 		"perishable-inventory.lifo-3-2.jani": 1227633,
 		"perishable-inventory.lifo-3-2.prism": 34064,
 		"perishable-inventory.lifo-5-2.jani": 1906621,
@@ -454,7 +598,65 @@
 				"T": 30
 			},
 			"files": [
-				"perishable-inventory.lifo-2-1.jani"
+				"perishable-inventory.lifo-2-1.jani",
+				"perishable-inventory.lifo-2-1-7-4-8-30.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 242,
+					"choices": 2662,
+					"branches": 18634,
+					"initial-states": 1,
+					"mean-choices": 11.0,
+					"mean-branching": 7.0,
+					"max-choices": 11,
+					"nondeterministic-states": 242,
+					"max-branching": 12,
+					"min-nonzero-probability": 1.15089000444e-05,
+					"distinct-probabilities": 138,
+					"max-self-loop-probability": 0.822507933994,
+					"max-scc-size": 242,
+					"transient-cycle-states": 0,
+					"bfs-depth": 2,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 242,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 25.3066,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "cost",
+							"kinds": [
+								"state",
+								"choice"
+							],
+							"max": 75.9198773135,
+							"negative": false,
+							"min": 3.0,
+							"ratio": 25.3066,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "days",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 11,
+					"mtbdd-nodes": 4636
+				}
 			]
 		},
 		{
@@ -469,7 +671,65 @@
 				"T": 30
 			},
 			"files": [
-				"perishable-inventory.fifo-2-1.jani"
+				"perishable-inventory.fifo-2-1.jani",
+				"perishable-inventory.fifo-2-1-7-3-8-30.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 242,
+					"choices": 2662,
+					"branches": 19954,
+					"initial-states": 1,
+					"mean-choices": 11.0,
+					"mean-branching": 7.49587,
+					"max-choices": 11,
+					"nondeterministic-states": 242,
+					"max-branching": 13,
+					"min-nonzero-probability": 4.9153820092e-06,
+					"distinct-probabilities": 73,
+					"max-self-loop-probability": 0.888150388372,
+					"max-scc-size": 242,
+					"transient-cycle-states": 0,
+					"bfs-depth": 2,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 242,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 17.3597,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "cost",
+							"kinds": [
+								"state",
+								"choice"
+							],
+							"max": 52.0792486852,
+							"negative": false,
+							"min": 3.0,
+							"ratio": 17.3597,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "days",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 11,
+					"mtbdd-nodes": 12570
+				}
 			]
 		},
 		{
@@ -484,7 +744,65 @@
 				"T": 30
 			},
 			"files": [
-				"perishable-inventory.fifo-3-1.jani"
+				"perishable-inventory.fifo-3-1.jani",
+				"perishable-inventory.fifo-3-1-10-3-8-30.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 2662,
+					"choices": 29282,
+					"branches": 342474,
+					"initial-states": 1,
+					"mean-choices": 11.0,
+					"mean-branching": 11.6957,
+					"max-choices": 11,
+					"nondeterministic-states": 2662,
+					"max-branching": 21,
+					"min-nonzero-probability": 4.9153820092e-06,
+					"distinct-probabilities": 73,
+					"max-self-loop-probability": 0.888150388372,
+					"max-scc-size": 2662,
+					"transient-cycle-states": 0,
+					"bfs-depth": 3,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 2662,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 26.7063,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "cost",
+							"kinds": [
+								"state",
+								"choice"
+							],
+							"max": 80.118927653,
+							"negative": false,
+							"min": 3.0,
+							"ratio": 26.7063,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "days",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 15,
+					"mtbdd-nodes": 60592
+				}
 			]
 		},
 		{
@@ -499,7 +817,65 @@
 				"T": 30
 			},
 			"files": [
-				"perishable-inventory.lifo-3-2.jani"
+				"perishable-inventory.lifo-3-2.jani",
+				"perishable-inventory.lifo-3-2-7-4-8-30.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 29282,
+					"choices": 322102,
+					"branches": 3816582,
+					"initial-states": 1,
+					"mean-choices": 11.0,
+					"mean-branching": 11.849,
+					"max-choices": 11,
+					"nondeterministic-states": 29282,
+					"max-branching": 21,
+					"min-nonzero-probability": 4.9153820092e-06,
+					"distinct-probabilities": 184,
+					"max-self-loop-probability": 0.822507933994,
+					"max-scc-size": 29282,
+					"transient-cycle-states": 0,
+					"bfs-depth": 4,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 29282,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 28.6666,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "cost",
+							"kinds": [
+								"state",
+								"choice"
+							],
+							"max": 85.9998907498,
+							"negative": false,
+							"min": 3.0,
+							"ratio": 28.6666,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "days",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 19,
+					"mtbdd-nodes": 177149
+				}
 			]
 		},
 		{
@@ -514,7 +890,65 @@
 				"T": 30
 			},
 			"files": [
-				"perishable-inventory.fifo-4-2.jani"
+				"perishable-inventory.fifo-4-2.jani",
+				"perishable-inventory.fifo-4-2-10-3-8-30.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 322102,
+					"choices": 3543122,
+					"branches": 50953342,
+					"initial-states": 1,
+					"mean-choices": 11.0,
+					"mean-branching": 14.3809,
+					"max-choices": 11,
+					"nondeterministic-states": 322102,
+					"max-branching": 21,
+					"min-nonzero-probability": 4.9153820092e-06,
+					"distinct-probabilities": 73,
+					"max-self-loop-probability": 0.888150388372,
+					"max-scc-size": 322102,
+					"transient-cycle-states": 0,
+					"bfs-depth": 5,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 322102,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 30.0396,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "cost",
+							"kinds": [
+								"state",
+								"choice"
+							],
+							"max": 90.118927653,
+							"negative": false,
+							"min": 3.0,
+							"ratio": 30.0396,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "days",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 23,
+					"mtbdd-nodes": 178023
+				}
 			]
 		},
 		{
@@ -530,6 +964,22 @@
 			},
 			"files": [
 				"perishable-inventory.lifo-5-2.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 3543122,
+					"choices": 38974342,
+					"branches": 728909808,
+					"initial-states": 1,
+					"mean-choices": 11.0,
+					"mean-branching": 18.7023,
+					"dd-variables": 27,
+					"mtbdd-nodes": 240311
+				}
 			]
 		},
 		{

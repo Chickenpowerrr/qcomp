@@ -100,9 +100,7 @@
 			"name": "performant",
 			"description": "The maximum probability of finishing the task within the time bound.",
 			"type": "prob-reach-reward-bounded",
-			"umb-prism": {
-				"care-home.0-0": "Pmax=? [ F{\"time\"}<=B \"performant_goal\" ]"
-			},
+			"umb-prism": "Pmax=? [ F{\"time\"}<=B \"performant_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -127,9 +125,7 @@
 					"direction": "max"
 				}
 			],
-			"umb-prism": {
-				"care-home.0-0": "multi(Pmax=? [ F{\"time\"}<=B \"efficient_bounded_goal\" ], R{\"interaction\"}max=? [ C{\"time\"}<=B ])"
-			},
+			"umb-prism": "multi(Pmax=? [ F{\"time\"}<=B \"efficient_bounded_goal\" ], R{\"interaction\"}max=? [ C{\"time\"}<=B ])",
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -154,9 +150,7 @@
 			"name": "effective",
 			"description": "The maximum probability of finishing the task within the time bound (for `Unf´ = 1).",
 			"type": "prob-reach",
-			"umb-prism": {
-				"care-home.0-0": "Pmax=? [ F \"effective_goal\" ]"
-			},
+			"umb-prism": "Pmax=? [ F \"effective_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -178,9 +172,7 @@
 					"direction": "max"
 				}
 			],
-			"umb-prism": {
-				"care-home.0-0": "multi(Pmax=? [ F \"efficient_goal\" ], R{\"interaction\"}max=? [ F \"timeExceeded\" ])"
-			},
+			"umb-prism": "multi(Pmax=? [ F \"efficient_goal\" ], R{\"interaction\"}max=? [ F \"timeExceeded\" ])",
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -286,13 +278,13 @@
 				"command": "storm --jani care-home.jani --constants Unf=1,B=160 --exact --buildfull --exportbuild care-home.1-160.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb care-home.1-160.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: effective_goal, efficient_bounded_goal, efficient_goal, performant_goal."
 			}
 		}
 	],
 	"file-sizes": {
 		"care-home.0-0.umb": 191976,
-		"care-home.1-160.umb": 13871228,
+		"care-home.1-160.umb": 13969500,
 		"care-home.jani": 57845,
 		"care-home.multi.jani": 64838,
 		"care-home.prism": 4866,

@@ -83,6 +83,7 @@
 			"name": "time",
 			"type": "exp-reward",
 			"description": "The minimal expected completion time (ticks).",
+			"umb-prism": "R{\"time\"}min=? [ F \"done\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -95,6 +96,7 @@
 			"name": "deadline",
 			"type": "prob-reach-reward-bounded",
 			"description": "The maximal probability to complete the job within TB ticks.",
+			"umb-prism": "Pmax=? [ F{\"time\"}<=TB \"done\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -137,10 +139,140 @@
 				"version": "2.0.0",
 				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
 			}
+		},
+		{
+			"file": "checkpointing.288-1-2-96-360.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"WORK": 288,
+				"D": 1,
+				"RESTART": 2,
+				"MTBF": 96,
+				"TB": 360
+			},
+			"derived-from": "checkpointing.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani checkpointing.jani --constants WORK=288,D=1,RESTART=2,MTBF=96,TB=360 --exact --buildfull --exportbuild checkpointing.288-1-2-96-360.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb checkpointing.288-1-2-96-360.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "checkpointing.288-2-4-48-360.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"WORK": 288,
+				"D": 2,
+				"RESTART": 4,
+				"MTBF": 48,
+				"TB": 360
+			},
+			"derived-from": "checkpointing.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani checkpointing.jani --constants WORK=288,D=2,RESTART=4,MTBF=48,TB=360 --exact --buildfull --exportbuild checkpointing.288-2-4-48-360.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb checkpointing.288-2-4-48-360.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "checkpointing.1008-1-2-96-1150.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"WORK": 1008,
+				"D": 1,
+				"RESTART": 2,
+				"MTBF": 96,
+				"TB": 1150
+			},
+			"derived-from": "checkpointing.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani checkpointing.jani --constants WORK=1008,D=1,RESTART=2,MTBF=96,TB=1150 --exact --buildfull --exportbuild checkpointing.1008-1-2-96-1150.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb checkpointing.1008-1-2-96-1150.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "checkpointing.2016-1-2-96-2300.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"WORK": 2016,
+				"D": 1,
+				"RESTART": 2,
+				"MTBF": 96,
+				"TB": 2300
+			},
+			"derived-from": "checkpointing.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani checkpointing.jani --constants WORK=2016,D=1,RESTART=2,MTBF=96,TB=2300 --exact --buildfull --exportbuild checkpointing.2016-1-2-96-2300.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb checkpointing.2016-1-2-96-2300.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "checkpointing.4032-1-2-96-4850.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"WORK": 4032,
+				"D": 1,
+				"RESTART": 2,
+				"MTBF": 96,
+				"TB": 4850
+			},
+			"derived-from": "checkpointing.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani checkpointing.jani --constants WORK=4032,D=1,RESTART=2,MTBF=96,TB=4850 --exact --buildfull --exportbuild checkpointing.4032-1-2-96-4850.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb checkpointing.4032-1-2-96-4850.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
 		}
 	],
 	"file-sizes": {
 		"analytical-results.md": 4561,
+		"checkpointing.1008-1-2-96-1150.umb": 1760260,
+		"checkpointing.2016-1-2-96-2300.umb": 6181128,
+		"checkpointing.288-1-2-96-360.umb": 150268,
+		"checkpointing.288-2-4-48-360.umb": 287824,
+		"checkpointing.4032-1-2-96-4850.umb": 25302440,
 		"checkpointing.jani": 22409,
 		"checkpointing.prism": 3000,
 		"checkpointing.props": 186
@@ -156,7 +288,8 @@
 				"TB": 360
 			},
 			"files": [
-				"checkpointing.jani"
+				"checkpointing.jani",
+				"checkpointing.288-1-2-96-360.umb"
 			],
 			"reference-results": [
 				{
@@ -180,6 +313,51 @@
 					"date": "2026-12-23",
 					"note": "Recursion over the work and the time left at the checkpoints; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 83808,
+					"choices": 125136,
+					"branches": 208656,
+					"initial-states": 1,
+					"mean-choices": 1.49313,
+					"mean-branching": 1.66743,
+					"max-choices": 2,
+					"nondeterministic-states": 41328,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.0104166666667,
+					"distinct-probabilities": 3,
+					"max-self-loop-probability": 0.0104166666667,
+					"max-scc-size": 577,
+					"transient-cycle-states": 83520,
+					"bfs-depth": 291,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "time",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 22,
+					"mtbdd-nodes": 13822
+				}
 			]
 		},
 		{
@@ -192,7 +370,8 @@
 				"TB": 360
 			},
 			"files": [
-				"checkpointing.jani"
+				"checkpointing.jani",
+				"checkpointing.288-2-4-48-360.umb"
 			],
 			"reference-results": [
 				{
@@ -216,6 +395,51 @@
 					"date": "2026-12-23",
 					"note": "Recursion over the work and the time left at the checkpoints; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 125712,
+					"choices": 167040,
+					"branches": 292464,
+					"initial-states": 1,
+					"mean-choices": 1.32875,
+					"mean-branching": 1.75086,
+					"max-choices": 2,
+					"nondeterministic-states": 41328,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.0208333333333,
+					"distinct-probabilities": 3,
+					"max-self-loop-probability": 0.0208333333333,
+					"max-scc-size": 866,
+					"transient-cycle-states": 125424,
+					"bfs-depth": 294,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "time",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 24,
+					"mtbdd-nodes": 14583
+				}
 			]
 		},
 		{
@@ -228,7 +452,8 @@
 				"TB": 1150
 			},
 			"files": [
-				"checkpointing.jani"
+				"checkpointing.jani",
+				"checkpointing.1008-1-2-96-1150.umb"
 			],
 			"reference-results": [
 				{
@@ -252,6 +477,51 @@
 					"date": "2026-12-23",
 					"note": "Recursion over the work and the time left at the checkpoints; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 1019088,
+					"choices": 1526616,
+					"branches": 2544696,
+					"initial-states": 1,
+					"mean-choices": 1.49802,
+					"mean-branching": 1.66689,
+					"max-choices": 2,
+					"nondeterministic-states": 507528,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.0104166666667,
+					"distinct-probabilities": 3,
+					"max-self-loop-probability": 0.0104166666667,
+					"max-scc-size": 2017,
+					"transient-cycle-states": 1018080,
+					"bfs-depth": 1011,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "time",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 24,
+					"mtbdd-nodes": 40648
+				}
 			]
 		},
 		{
@@ -264,7 +534,8 @@
 				"TB": 2300
 			},
 			"files": [
-				"checkpointing.jani"
+				"checkpointing.jani",
+				"checkpointing.2016-1-2-96-2300.umb"
 			],
 			"reference-results": [
 				{
@@ -288,6 +559,22 @@
 					"date": "2026-12-23",
 					"note": "Recursion over the work and the time left at the checkpoints; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 4070304,
+					"choices": 6101424,
+					"branches": 10169712,
+					"initial-states": 1,
+					"mean-choices": 1.49901,
+					"mean-branching": 1.66678,
+					"dd-variables": 26,
+					"mtbdd-nodes": 81140
+				}
 			]
 		},
 		{
@@ -300,7 +587,8 @@
 				"TB": 4850
 			},
 			"files": [
-				"checkpointing.jani"
+				"checkpointing.jani",
+				"checkpointing.4032-1-2-96-4850.umb"
 			],
 			"reference-results": [
 				{
@@ -313,6 +601,22 @@
 					"method": "analytical",
 					"date": "2026-12-23",
 					"note": "Closed form for checkpoints at equal distances, minimised over their number; see analytical-results.md"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 16269120,
+					"choices": 24395616,
+					"branches": 40660704,
+					"initial-states": 1,
+					"mean-choices": 1.4995,
+					"mean-branching": 1.66672,
+					"dd-variables": 28,
+					"mtbdd-nodes": 162128
 				}
 			]
 		},
@@ -339,6 +643,20 @@
 					"method": "analytical",
 					"date": "2026-12-23",
 					"note": "Closed form for checkpoints at equal distances, minimised over their number; see analytical-results.md"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 74675520,
+					"choices": 111996000,
+					"branches": 186662880,
+					"initial-states": 1,
+					"mean-choices": 1.49977,
+					"mean-branching": 1.66669
 				}
 			]
 		},

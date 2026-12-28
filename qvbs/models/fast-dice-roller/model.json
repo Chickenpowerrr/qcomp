@@ -62,6 +62,7 @@
 			"name": "p_first",
 			"type": "prob-reach",
 			"description": "The probability that the result is 0.",
+			"umb-prism": "P=? [ F \"p_first_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"query": "value",
@@ -72,6 +73,7 @@
 			"name": "flips",
 			"type": "exp-reward",
 			"description": "The expected number of coin flips.",
+			"umb-prism": "R{\"flips\"}=? [ F \"done\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -83,6 +85,7 @@
 			"name": "within",
 			"type": "prob-reach-step-bounded",
 			"description": "The probability that the algorithm returns within STEPS coin flips.",
+			"umb-prism": "P=? [ F<=STEPS \"done\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -125,10 +128,125 @@
 				"version": "2.0.0",
 				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
 			}
+		},
+		{
+			"file": "fast-dice-roller.6-4.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 6,
+				"STEPS": 4
+			},
+			"derived-from": "fast-dice-roller.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani fast-dice-roller.jani --constants N=6,STEPS=4 --exact --buildfull --exportbuild fast-dice-roller.6-4.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb fast-dice-roller.6-4.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: p_first_goal."
+			}
+		},
+		{
+			"file": "fast-dice-roller.216-9.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 216,
+				"STEPS": 9
+			},
+			"derived-from": "fast-dice-roller.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani fast-dice-roller.jani --constants N=216,STEPS=9 --exact --buildfull --exportbuild fast-dice-roller.216-9.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb fast-dice-roller.216-9.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: p_first_goal."
+			}
+		},
+		{
+			"file": "fast-dice-roller.1296-11.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 1296,
+				"STEPS": 11
+			},
+			"derived-from": "fast-dice-roller.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani fast-dice-roller.jani --constants N=1296,STEPS=11 --exact --buildfull --exportbuild fast-dice-roller.1296-11.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb fast-dice-roller.1296-11.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: p_first_goal."
+			}
+		},
+		{
+			"file": "fast-dice-roller.7776-14.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 7776,
+				"STEPS": 14
+			},
+			"derived-from": "fast-dice-roller.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani fast-dice-roller.jani --constants N=7776,STEPS=14 --exact --buildfull --exportbuild fast-dice-roller.7776-14.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb fast-dice-roller.7776-14.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: p_first_goal."
+			}
+		},
+		{
+			"file": "fast-dice-roller.46656-18.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 46656,
+				"STEPS": 18
+			},
+			"derived-from": "fast-dice-roller.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani fast-dice-roller.jani --constants N=46656,STEPS=18 --exact --buildfull --exportbuild fast-dice-roller.46656-18.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb fast-dice-roller.46656-18.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: p_first_goal."
+			}
 		}
 	],
 	"file-sizes": {
 		"analytical-results.md": 3124,
+		"fast-dice-roller.1296-11.umb": 22472,
+		"fast-dice-roller.216-9.umb": 3360,
+		"fast-dice-roller.46656-18.umb": 5913160,
+		"fast-dice-roller.6-4.umb": 888,
+		"fast-dice-roller.7776-14.umb": 322388,
 		"fast-dice-roller.jani": 18285,
 		"fast-dice-roller.prism": 2051,
 		"fast-dice-roller.props": 272
@@ -141,7 +259,8 @@
 				"STEPS": 4
 			},
 			"files": [
-				"fast-dice-roller.jani"
+				"fast-dice-roller.jani",
+				"fast-dice-roller.6-4.umb"
 			],
 			"reference-results": [
 				{
@@ -177,6 +296,46 @@
 					"date": "2026-12-23",
 					"note": "Series over the residues of 2^k modulo N (Lumbroso); see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 13,
+					"branches": 20,
+					"initial-states": 1,
+					"mean-branching": 1.53846,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 2,
+					"transient-cycle-states": 2,
+					"bfs-depth": 3,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"reward-ranges": [
+						{
+							"name": "flips",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"transient-relaxation-time": 2.0,
+					"bscc-relaxation-time": 1.0,
+					"mixing-time": 21,
+					"dd-variables": 9,
+					"mtbdd-nodes": 63
+				}
 			]
 		},
 		{
@@ -186,7 +345,8 @@
 				"STEPS": 9
 			},
 			"files": [
-				"fast-dice-roller.jani"
+				"fast-dice-roller.jani",
+				"fast-dice-roller.216-9.umb"
 			],
 			"reference-results": [
 				{
@@ -222,6 +382,46 @@
 					"date": "2026-12-23",
 					"note": "Series over the residues of 2^k modulo N (Lumbroso); see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 2167,
+					"branches": 4118,
+					"initial-states": 1,
+					"mean-branching": 1.90032,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 18,
+					"transient-cycle-states": 18,
+					"bfs-depth": 20,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"reward-ranges": [
+						{
+							"name": "flips",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"transient-relaxation-time": 2.0,
+					"bscc-relaxation-time": 1.0,
+					"mixing-time": 26,
+					"dd-variables": 19,
+					"mtbdd-nodes": 501
+				}
 			]
 		},
 		{
@@ -231,7 +431,8 @@
 				"STEPS": 11
 			},
 			"files": [
-				"fast-dice-roller.jani"
+				"fast-dice-roller.jani",
+				"fast-dice-roller.1296-11.umb"
 			],
 			"reference-results": [
 				{
@@ -267,6 +468,46 @@
 					"date": "2026-12-23",
 					"note": "Series over the residues of 2^k modulo N (Lumbroso); see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 36303,
+					"branches": 71310,
+					"initial-states": 1,
+					"mean-branching": 1.9643,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 54,
+					"transient-cycle-states": 54,
+					"bfs-depth": 57,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"reward-ranges": [
+						{
+							"name": "flips",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"transient-relaxation-time": 2.0,
+					"bscc-relaxation-time": 1.0,
+					"mixing-time": 27,
+					"dd-variables": 25,
+					"mtbdd-nodes": 1460
+				}
 			]
 		},
 		{
@@ -276,7 +517,8 @@
 				"STEPS": 14
 			},
 			"files": [
-				"fast-dice-roller.jani"
+				"fast-dice-roller.jani",
+				"fast-dice-roller.7776-14.umb"
 			],
 			"reference-results": [
 				{
@@ -312,6 +554,43 @@
 					"date": "2026-12-23",
 					"note": "Series over the residues of 2^k modulo N (Lumbroso); see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 637663,
+					"branches": 1267550,
+					"initial-states": 1,
+					"mean-branching": 1.98781,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.5,
+					"distinct-probabilities": 2,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 162,
+					"transient-cycle-states": 162,
+					"bfs-depth": 166,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"reward-ranges": [
+						{
+							"name": "flips",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"dd-variables": 29,
+					"mtbdd-nodes": 4141
+				}
 			]
 		},
 		{
@@ -321,7 +600,8 @@
 				"STEPS": 18
 			},
 			"files": [
-				"fast-dice-roller.jani"
+				"fast-dice-roller.jani",
+				"fast-dice-roller.46656-18.umb"
 			],
 			"reference-results": [
 				{
@@ -356,6 +636,18 @@
 					"method": "analytical",
 					"date": "2026-12-23",
 					"note": "Series over the residues of 2^k modulo N (Lumbroso); see analytical-results.md"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 11384127,
+					"branches": 22721598,
+					"initial-states": 1,
+					"mean-branching": 1.9959
 				}
 			]
 		},
@@ -401,6 +693,18 @@
 					"method": "analytical",
 					"date": "2026-12-23",
 					"note": "Series over the residues of 2^k modulo N (Lumbroso); see analytical-results.md"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 204353407,
+					"branches": 408426878,
+					"initial-states": 1,
+					"mean-branching": 1.99863
 				}
 			]
 		},

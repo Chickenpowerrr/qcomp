@@ -98,6 +98,7 @@
 			"name": "missed_max",
 			"type": "prob-reach",
 			"description": "The maximum probability, over the initial offset and ties, that none of the first K packets is received.",
+			"umb-prism": "Pmax=? [ F \"missed\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -174,12 +175,182 @@
 			"file-parameter-values": {
 				"DELAY": 16
 			}
+		},
+		{
+			"file": "ble-discovery.16-64-16-25-1-8.dc.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"DELAY": 16,
+				"TS": 64,
+				"DS": 16,
+				"TA": 25,
+				"DA": 1,
+				"K": 8
+			},
+			"derived-from": "ble-discovery.16.jani",
+			"translation": {
+				"method": "digital-clocks",
+				"formalism": "mdp"
+			},
+			"conversion": {
+				"tool": "moconv",
+				"version": "Modest Toolset v3.1.315-g5c27830737",
+				"url": "https://www.modestchecker.net",
+				"command": "modest moconv ble-discovery.16.jani -E TS=64,DS=16,TA=25,DA=1,K=8 --digital-clocks -O ble-discovery.16-64-16-25-1-8.dc.jani -Y && storm --jani ble-discovery.16-64-16-25-1-8.dc.jani --exact --buildfull --exportbuild ble-discovery.16-64-16-25-1-8.dc.umb --compression xz",
+				"inputs": [
+					"ble-discovery.16.jani"
+				],
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb ble-discovery.16-64-16-25-1-8.dc.umb --exact",
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, ble-discovery.16-64-16-25-1-8.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+			}
+		},
+		{
+			"file": "ble-discovery.16-256-32-40-1-10.dc.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"DELAY": 16,
+				"TS": 256,
+				"DS": 32,
+				"TA": 40,
+				"DA": 1,
+				"K": 10
+			},
+			"derived-from": "ble-discovery.16.jani",
+			"translation": {
+				"method": "digital-clocks",
+				"formalism": "mdp"
+			},
+			"conversion": {
+				"tool": "moconv",
+				"version": "Modest Toolset v3.1.315-g5c27830737",
+				"url": "https://www.modestchecker.net",
+				"command": "modest moconv ble-discovery.16.jani -E TS=256,DS=32,TA=40,DA=1,K=10 --digital-clocks -O ble-discovery.16-256-32-40-1-10.dc.jani -Y && storm --jani ble-discovery.16-256-32-40-1-10.dc.jani --exact --buildfull --exportbuild ble-discovery.16-256-32-40-1-10.dc.umb --compression xz",
+				"inputs": [
+					"ble-discovery.16.jani"
+				],
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb ble-discovery.16-256-32-40-1-10.dc.umb --exact",
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, ble-discovery.16-256-32-40-1-10.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+			}
+		},
+		{
+			"file": "ble-discovery.16-1024-128-160-1-20.dc.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"DELAY": 16,
+				"TS": 1024,
+				"DS": 128,
+				"TA": 160,
+				"DA": 1,
+				"K": 20
+			},
+			"derived-from": "ble-discovery.16.jani",
+			"translation": {
+				"method": "digital-clocks",
+				"formalism": "mdp"
+			},
+			"conversion": {
+				"tool": "moconv",
+				"version": "Modest Toolset v3.1.315-g5c27830737",
+				"url": "https://www.modestchecker.net",
+				"command": "modest moconv ble-discovery.16.jani -E TS=1024,DS=128,TA=160,DA=1,K=20 --digital-clocks -O ble-discovery.16-1024-128-160-1-20.dc.jani -Y && storm --jani ble-discovery.16-1024-128-160-1-20.dc.jani --exact --buildfull --exportbuild ble-discovery.16-1024-128-160-1-20.dc.umb --compression xz",
+				"inputs": [
+					"ble-discovery.16.jani"
+				],
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb ble-discovery.16-1024-128-160-1-20.dc.umb --exact",
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, ble-discovery.16-1024-128-160-1-20.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+			}
+		},
+		{
+			"file": "ble-discovery.16-4096-512-160-1-22.dc.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"DELAY": 16,
+				"TS": 4096,
+				"DS": 512,
+				"TA": 160,
+				"DA": 1,
+				"K": 22
+			},
+			"derived-from": "ble-discovery.16.jani",
+			"translation": {
+				"method": "digital-clocks",
+				"formalism": "mdp"
+			},
+			"conversion": {
+				"tool": "moconv",
+				"version": "Modest Toolset v3.1.315-g5c27830737",
+				"url": "https://www.modestchecker.net",
+				"command": "modest moconv ble-discovery.16.jani -E TS=4096,DS=512,TA=160,DA=1,K=22 --digital-clocks -O ble-discovery.16-4096-512-160-1-22.dc.jani -Y && storm --jani ble-discovery.16-4096-512-160-1-22.dc.jani --exact --buildfull --exportbuild ble-discovery.16-4096-512-160-1-22.dc.umb --compression xz",
+				"inputs": [
+					"ble-discovery.16.jani"
+				],
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb ble-discovery.16-4096-512-160-1-22.dc.umb --exact",
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, ble-discovery.16-4096-512-160-1-22.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+			}
+		},
+		{
+			"file": "ble-discovery.16-4096-512-1600-1-10.dc.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"DELAY": 16,
+				"TS": 4096,
+				"DS": 512,
+				"TA": 1600,
+				"DA": 1,
+				"K": 10
+			},
+			"derived-from": "ble-discovery.16.jani",
+			"translation": {
+				"method": "digital-clocks",
+				"formalism": "mdp"
+			},
+			"conversion": {
+				"tool": "moconv",
+				"version": "Modest Toolset v3.1.315-g5c27830737",
+				"url": "https://www.modestchecker.net",
+				"command": "modest moconv ble-discovery.16.jani -E TS=4096,DS=512,TA=1600,DA=1,K=10 --digital-clocks -O ble-discovery.16-4096-512-1600-1-10.dc.jani -Y && storm --jani ble-discovery.16-4096-512-1600-1-10.dc.jani --exact --buildfull --exportbuild ble-discovery.16-4096-512-1600-1-10.dc.umb --compression xz",
+				"inputs": [
+					"ble-discovery.16.jani"
+				],
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb ble-discovery.16-4096-512-1600-1-10.dc.umb --exact",
+				"note": "The digital-clocks translation of the PTA by moconv (an MDP in JANI, ble-discovery.16-4096-512-1600-1-10.dc.jani, not kept), exported by Storm 2.0.0 with exact (rational) values, xz-compressed. Only the model: the properties of the translation are not exported. Checked by reading it back: the same numbers of states and branches as Storm built from the translation."
+			}
 		}
 	],
 	"file-sizes": {
 		"analytical-results.md": 2611,
 		"ble-discovery.0.jani": 25170,
 		"ble-discovery.0.prism": 3634,
+		"ble-discovery.16-1024-128-160-1-20.dc.umb": 5398428,
+		"ble-discovery.16-256-32-40-1-10.dc.umb": 377684,
+		"ble-discovery.16-4096-512-160-1-22.dc.umb": 25327100,
+		"ble-discovery.16-4096-512-1600-1-10.dc.umb": 37300440,
+		"ble-discovery.16-64-16-25-1-8.dc.umb": 73300,
 		"ble-discovery.16.jani": 44716,
 		"ble-discovery.16.prism": 4219,
 		"ble-discovery.props": 276,
@@ -222,6 +393,14 @@
 					"date": "2026-12-23",
 					"note": "Recursion over the packets that the scanner misses, in the worst phase of its cycle; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "JANI file",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"clocks": 2
+				}
 			]
 		},
 		{
@@ -235,7 +414,8 @@
 				"K": 8
 			},
 			"files": [
-				"ble-discovery.16.jani"
+				"ble-discovery.16.jani",
+				"ble-discovery.16-64-16-25-1-8.dc.umb"
 			],
 			"reference-results": [
 				{
@@ -259,6 +439,58 @@
 					"date": "2026-12-23",
 					"note": "Recursion over the packets that the scanner misses, in the worst phase of its cycle; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 92603,
+					"choices": 93102,
+					"branches": 99886,
+					"clocks": 2,
+					"initial-states": 1,
+					"mean-choices": 1.00539,
+					"mean-branching": 1.07287,
+					"max-choices": 2,
+					"nondeterministic-states": 499,
+					"max-branching": 17,
+					"min-nonzero-probability": 0.0588235294118,
+					"distinct-probabilities": 2,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 7166,
+					"transient-cycle-states": 7166,
+					"bfs-depth": 420,
+					"nontrivial-mecs": 9,
+					"max-mec-size": 67,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 1.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "latency",
+							"kinds": [
+								"state"
+							],
+							"max": 0.625,
+							"negative": false,
+							"min": 0.625,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "latency_max_rate_reward",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						}
+					]
+				}
 			]
 		},
 		{
@@ -272,7 +504,8 @@
 				"K": 10
 			},
 			"files": [
-				"ble-discovery.16.jani"
+				"ble-discovery.16.jani",
+				"ble-discovery.16-256-32-40-1-10.dc.umb"
 			],
 			"reference-results": [
 				{
@@ -295,6 +528,58 @@
 					"method": "analytical",
 					"date": "2026-12-23",
 					"note": "Recursion over the packets that the scanner misses, in the worst phase of its cycle; see analytical-results.md"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 545865,
+					"choices": 546664,
+					"branches": 581288,
+					"clocks": 2,
+					"initial-states": 1,
+					"mean-choices": 1.00146,
+					"mean-branching": 1.06334,
+					"max-choices": 2,
+					"nondeterministic-states": 799,
+					"max-branching": 17,
+					"min-nonzero-probability": 0.0588235294118,
+					"distinct-probabilities": 2,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 34175,
+					"transient-cycle-states": 34175,
+					"bfs-depth": 1040,
+					"nontrivial-mecs": 11,
+					"max-mec-size": 259,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 1.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "latency",
+							"kinds": [
+								"state"
+							],
+							"max": 0.625,
+							"negative": false,
+							"min": 0.625,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "latency_max_rate_reward",
+							"kinds": [],
+							"max": 0.0,
+							"negative": false,
+							"zero-reward-ec-states": 0
+						}
+					]
 				}
 			]
 		},
@@ -334,6 +619,14 @@
 					"date": "2026-12-23",
 					"note": "Recursion over the packets that the scanner misses, in the worst phase of its cycle; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "JANI file",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"clocks": 2
+				}
 			]
 		},
 		{
@@ -347,7 +640,8 @@
 				"K": 20
 			},
 			"files": [
-				"ble-discovery.16.jani"
+				"ble-discovery.16.jani",
+				"ble-discovery.16-1024-128-160-1-20.dc.umb"
 			],
 			"reference-results": [
 				{
@@ -371,6 +665,22 @@
 					"date": "2026-12-23",
 					"note": "Recursion over the packets that the scanner misses, in the worst phase of its cycle; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 5792393,
+					"choices": 5794500,
+					"branches": 5974180,
+					"clocks": 2,
+					"initial-states": 1,
+					"mean-choices": 1.00036,
+					"mean-branching": 1.03101
+				}
 			]
 		},
 		{
@@ -384,7 +694,8 @@
 				"K": 22
 			},
 			"files": [
-				"ble-discovery.16.jani"
+				"ble-discovery.16.jani",
+				"ble-discovery.16-4096-512-160-1-22.dc.umb"
 			],
 			"reference-results": [
 				{
@@ -407,6 +718,22 @@
 					"date": "2026-12-23",
 					"note": "Recursion over the packets that the scanner misses, in the worst phase of its cycle; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 29238091,
+					"choices": 29242586,
+					"branches": 29913850,
+					"clocks": 2,
+					"initial-states": 1,
+					"mean-choices": 1.00015,
+					"mean-branching": 1.02296
+				}
 			]
 		},
 		{
@@ -420,7 +747,8 @@
 				"K": 10
 			},
 			"files": [
-				"ble-discovery.16.jani"
+				"ble-discovery.16.jani",
+				"ble-discovery.16-4096-512-1600-1-10.dc.umb"
 			],
 			"reference-results": [
 				{
@@ -443,6 +771,22 @@
 					"method": "analytical",
 					"date": "2026-12-23",
 					"note": "Recursion over the packets that the scanner misses, in the worst phase of its cycle; see analytical-results.md"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"translation": "digital-clocks",
+					"states": 48565109,
+					"choices": 48569640,
+					"branches": 48890024,
+					"clocks": 2,
+					"initial-states": 1,
+					"mean-choices": 1.00009,
+					"mean-branching": 1.0066
 				}
 			]
 		},
@@ -480,6 +824,14 @@
 					"method": "analytical",
 					"date": "2026-12-23",
 					"note": "Recursion over the packets that the scanner misses, in the worst phase of its cycle; see analytical-results.md"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "JANI file",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"clocks": 2
 				}
 			]
 		}

@@ -129,15 +129,7 @@
 					"direction": "max"
 				}
 			],
-			"umb-prism": {
-				"mars-rover.1-10": "multi(Pmax=? [ F{\"value\"}>=(B*5) true ], Pmax=? [ F{\"time\"}<=(B*9),{\"energy\"}<=(B*5) \"bounded_tradeoff_goal\" ])",
-				"mars-rover.2-10": "multi(Pmax=? [ F{\"value\"}>=(B*5) true ], Pmax=? [ F{\"time\"}<=(B*9),{\"energy\"}<=(B*5) \"bounded_tradeoff_goal\" ])",
-				"mars-rover.1-20": "multi(Pmax=? [ F{\"value\"}>=(B*5) true ], Pmax=? [ F{\"time\"}<=(B*9),{\"energy\"}<=(B*5) \"bounded_tradeoff_goal\" ])",
-				"mars-rover.1-30": "multi(Pmax=? [ F{\"value\"}>=(B*5) true ], Pmax=? [ F{\"time\"}<=(B*9),{\"energy\"}<=(B*5) \"bounded_tradeoff_goal\" ])",
-				"mars-rover.1-100": "multi(Pmax=? [ F{\"value\"}>=(B*5) true ], Pmax=? [ F{\"time\"}<=(B*9),{\"energy\"}<=(B*5) \"bounded_tradeoff_goal\" ])",
-				"mars-rover.1-500": "multi(Pmax=? [ F{\"value\"}>=(B*5) true ], Pmax=? [ F{\"time\"}<=(B*9),{\"energy\"}<=(B*5) \"bounded_tradeoff_goal\" ])",
-				"mars-rover.1-1000": "multi(Pmax=? [ F{\"value\"}>=(B*5) true ], Pmax=? [ F{\"time\"}<=(B*9),{\"energy\"}<=(B*5) \"bounded_tradeoff_goal\" ])"
-			},
+			"umb-prism": "multi(Pmax=? [ F{\"value\"}>=(B*5) true ], Pmax=? [ F{\"time\"}<=(B*9),{\"energy\"}<=(B*5) \"bounded_tradeoff_goal\" ])",
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -186,15 +178,7 @@
 					"direction": "max"
 				}
 			],
-			"umb-prism": {
-				"mars-rover.1-10": "multi(Pmax=? [ F \"valueCollected\" ], Pmax=? [ F \"safe_collection_tradeoff_goal\" ])",
-				"mars-rover.2-10": "multi(Pmax=? [ F \"valueCollected\" ], Pmax=? [ F \"safe_collection_tradeoff_goal\" ])",
-				"mars-rover.1-20": "multi(Pmax=? [ F \"valueCollected\" ], Pmax=? [ F \"safe_collection_tradeoff_goal\" ])",
-				"mars-rover.1-30": "multi(Pmax=? [ F \"valueCollected\" ], Pmax=? [ F \"safe_collection_tradeoff_goal\" ])",
-				"mars-rover.1-100": "multi(Pmax=? [ F \"valueCollected\" ], Pmax=? [ F \"safe_collection_tradeoff_goal\" ])",
-				"mars-rover.1-500": "multi(Pmax=? [ F \"valueCollected\" ], Pmax=? [ F \"safe_collection_tradeoff_goal\" ])",
-				"mars-rover.1-1000": "multi(Pmax=? [ F \"valueCollected\" ], Pmax=? [ F \"safe_collection_tradeoff_goal\" ])"
-			},
+			"umb-prism": "multi(Pmax=? [ F \"valueCollected\" ], Pmax=? [ F \"safe_collection_tradeoff_goal\" ])",
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -343,7 +327,7 @@
 				"command": "storm --jani mars-rover.jani --constants Unf=2,B=20 --exact --buildfull --exportbuild mars-rover.2-20.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb mars-rover.2-20.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: bounded_tradeoff_goal, safe_collection_tradeoff_goal."
 			}
 		},
 		{
@@ -409,7 +393,7 @@
 				"command": "storm --jani mars-rover.jani --constants Unf=2,B=30 --exact --buildfull --exportbuild mars-rover.2-30.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb mars-rover.2-30.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: bounded_tradeoff_goal, safe_collection_tradeoff_goal."
 			}
 		},
 		{
@@ -465,8 +449,8 @@
 		"mars-rover.1-30.umb": 3824,
 		"mars-rover.1-500.umb": 24296,
 		"mars-rover.2-10.umb": 230172,
-		"mars-rover.2-20.umb": 1945876,
-		"mars-rover.2-30.umb": 7151016,
+		"mars-rover.2-20.umb": 1924576,
+		"mars-rover.2-30.umb": 7063164,
 		"mars-rover.jani": 38223,
 		"mars-rover.multi.jani": 41296,
 		"mars-rover.prism": 5643,

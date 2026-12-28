@@ -84,7 +84,10 @@
 					"direction": "max"
 				}
 			],
-			"umb-prism": "multi(R{\"brokenBottles\"}min=? [ F \"pareto_goal\" ], R{\"bottlesDelivered\"}max=? [ F \"pareto_goal\" ], R{\"rest\"}max=? [ F \"pareto_goal\" ])",
+			"umb-prism": {
+				"breakable-bottles.5-10": "multi(R{\"brokenBottles\"}min=? [ F \"pareto_goal\" ], R{\"bottlesDelivered\"}max=? [ F \"pareto_goal\" ], R{\"rest\"}max=? [ F \"pareto_goal\" ])",
+				"breakable-bottles.10-100": "multi(R{\"brokenBottles\"}min=? [ F \"pareto_goal\" ], R{\"bottlesDelivered\"}max=? [ F \"pareto_goal\" ], R{\"rest\"}max=? [ F \"pareto_goal\" ])"
+			},
 			"shape": {
 				"measure": "multi-objective",
 				"query": "pareto",
@@ -172,10 +175,33 @@
 				"check": "storm --explicit-umb breakable-bottles.10-100.umb --exact",
 				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: pareto_goal."
 			}
+		},
+		{
+			"file": "breakable-bottles.10-1000.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"World": 10,
+				"Endurance": 1000
+			},
+			"derived-from": "breakable-bottles.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani breakable-bottles.jani --constants World=10,Endurance=1000 --exact --buildfull --exportbuild breakable-bottles.10-1000.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb breakable-bottles.10-1000.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
 		}
 	],
 	"file-sizes": {
 		"breakable-bottles.10-100.umb": 766488,
+		"breakable-bottles.10-1000.umb": 66619044,
 		"breakable-bottles.5-10.umb": 4360,
 		"breakable-bottles.jani": 11435,
 		"breakable-bottles.modest": 1589
@@ -397,7 +423,8 @@
 				"Endurance": 1000
 			},
 			"files": [
-				"breakable-bottles.jani"
+				"breakable-bottles.jani",
+				"breakable-bottles.10-1000.umb"
 			],
 			"reference-results": [
 				{
@@ -435,14 +462,14 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-12-02",
+					"date": "2026-12-27",
 					"note": "compute_characteristics.py",
 					"states": 40572423,
 					"choices": 46514562,
 					"branches": 56384070,
+					"initial-states": 1,
 					"mean-choices": 1.14646,
-					"mean-branching": 1.21218,
-					"initial-states": 1
+					"mean-branching": 1.21218
 				}
 			]
 		}

@@ -142,6 +142,8 @@
 				"firewire.true-3-200": "Pmin=? [ F \"deadline_goal\" ]",
 				"firewire.true-3-400": "Pmin=? [ F \"deadline_goal\" ]",
 				"firewire.true-3-600": "Pmin=? [ F \"deadline_goal\" ]",
+				"firewire.true-3-800": "Pmin=? [ F \"deadline_goal\" ]",
+				"firewire.true-36-200": "Pmin=? [ F \"deadline_goal\" ]",
 				"firewire.false-2-20": "Pmin=? [ F{\"time\"}<=deadline \"deadline_goal\" ]"
 			},
 			"shape": {
@@ -216,7 +218,9 @@
 				"firewire.false-36-800": "multi(R{\"time\"}max=? [ F \"done\" ], Pmin=? [ F{\"time\"}<=deadline \"multi_neg_goal\" ], R{\"time_sending\"}max=? [ F \"done\" ])",
 				"firewire.true-3-200": "multi(R{\"time\"}max=? [ F \"done\" ], Pmin=? [ F \"multi_neg_goal\" ], R{\"time_sending\"}max=? [ F \"done\" ])",
 				"firewire.true-3-400": "multi(R{\"time\"}max=? [ F \"done\" ], Pmin=? [ F \"multi_neg_goal\" ], R{\"time_sending\"}max=? [ F \"done\" ])",
-				"firewire.true-3-600": "multi(R{\"time\"}max=? [ F \"done\" ], Pmin=? [ F \"multi_neg_goal\" ], R{\"time_sending\"}max=? [ F \"done\" ])"
+				"firewire.true-3-600": "multi(R{\"time\"}max=? [ F \"done\" ], Pmin=? [ F \"multi_neg_goal\" ], R{\"time_sending\"}max=? [ F \"done\" ])",
+				"firewire.true-3-800": "multi(R{\"time\"}max=? [ F \"done\" ], Pmin=? [ F \"multi_neg_goal\" ], R{\"time_sending\"}max=? [ F \"done\" ])",
+				"firewire.true-36-200": "multi(R{\"time\"}max=? [ F \"done\" ], Pmin=? [ F \"multi_neg_goal\" ], R{\"time_sending\"}max=? [ F \"done\" ])"
 			},
 			"shape": {
 				"measure": "multi-objective",
@@ -637,7 +641,7 @@
 				"command": "storm --jani firewire.true.jani --constants delay=3,deadline=800 --exact --buildfull --exportbuild firewire.true-3-800.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb firewire.true-3-800.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: deadline_goal, multi_neg_goal."
 			}
 		},
 		{
@@ -660,7 +664,7 @@
 				"command": "storm --jani firewire.true.jani --constants delay=36,deadline=200 --exact --buildfull --exportbuild firewire.true-36-200.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb firewire.true-36-200.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: deadline_goal, multi_neg_goal."
 			}
 		},
 		{
@@ -704,8 +708,8 @@
 		"firewire.true-3-200.umb": 127356,
 		"firewire.true-3-400.umb": 626412,
 		"firewire.true-3-600.umb": 1862748,
-		"firewire.true-3-800.umb": 3243640,
-		"firewire.true-36-200.umb": 14916988,
+		"firewire.true-3-800.umb": 3254456,
+		"firewire.true-36-200.umb": 15187228,
 		"firewire.true.jani": 193301,
 		"firewire.true.multi.jani": 90361,
 		"firewire.true.prism": 5812,
@@ -4391,14 +4395,14 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-12-02",
+					"date": "2026-12-27",
 					"note": "compute_characteristics.py",
 					"states": 44578503,
 					"choices": 100751071,
 					"branches": 101410391,
+					"initial-states": 1,
 					"mean-choices": 2.26008,
-					"mean-branching": 1.00654,
-					"initial-states": 1
+					"mean-branching": 1.00654
 				}
 			],
 			"reference-results": [

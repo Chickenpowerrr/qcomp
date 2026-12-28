@@ -85,6 +85,7 @@
 			"name": "loss_mission",
 			"type": "prob-reach-time-bounded",
 			"description": "The probability that data is lost in some RAID group within the mission time TIME.",
+			"umb-prism": "P=? [ F<=TIME \"label_loss\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -98,6 +99,7 @@
 			"name": "mttdl",
 			"type": "exp-time",
 			"description": "The expected time (hours) until data is lost in some RAID group (mean time to data loss).",
+			"umb-prism": "R{\"time\"}=? [ F \"label_loss\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -109,6 +111,7 @@
 			"name": "spare_wait",
 			"type": "prob-reach-time-bounded",
 			"description": "The probability that, within the mission time TIME and before any data loss, some RAID group has to wait for a spare drive.",
+			"umb-prism": "P=? [ F<=TIME \"waiting\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -335,19 +338,201 @@
 			"file-parameter-values": {
 				"G": 6
 			}
+		},
+		{
+			"file": "raid-reliability.1-7-1-0-87600.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"G": 1,
+				"N": 7,
+				"SPARES": 1,
+				"SCRUB": 0,
+				"TIME": 87600
+			},
+			"derived-from": "raid-reliability.1.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani raid-reliability.1.jani --constants N=7,SPARES=1,SCRUB=0,TIME=87600 --exact --buildfull --exportbuild raid-reliability.1-7-1-0-87600.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb raid-reliability.1-7-1-0-87600.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "raid-reliability.2-7-2-168-87600.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"G": 2,
+				"N": 7,
+				"SPARES": 2,
+				"SCRUB": 168,
+				"TIME": 87600
+			},
+			"derived-from": "raid-reliability.2.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani raid-reliability.2.jani --constants N=7,SPARES=2,SCRUB=168,TIME=87600 --exact --buildfull --exportbuild raid-reliability.2-7-2-168-87600.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb raid-reliability.2-7-2-168-87600.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "raid-reliability.3-7-2-168-87600.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"G": 3,
+				"N": 7,
+				"SPARES": 2,
+				"SCRUB": 168,
+				"TIME": 87600
+			},
+			"derived-from": "raid-reliability.3.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani raid-reliability.3.jani --constants N=7,SPARES=2,SCRUB=168,TIME=87600 --exact --buildfull --exportbuild raid-reliability.3-7-2-168-87600.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb raid-reliability.3-7-2-168-87600.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "raid-reliability.4-13-2-336-87600.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"G": 4,
+				"N": 13,
+				"SPARES": 2,
+				"SCRUB": 336,
+				"TIME": 87600
+			},
+			"derived-from": "raid-reliability.4.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani raid-reliability.4.jani --constants N=13,SPARES=2,SCRUB=336,TIME=87600 --exact --buildfull --exportbuild raid-reliability.4-13-2-336-87600.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb raid-reliability.4-13-2-336-87600.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "raid-reliability.4-7-2-168-87600.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"G": 4,
+				"N": 7,
+				"SPARES": 2,
+				"SCRUB": 168,
+				"TIME": 87600
+			},
+			"derived-from": "raid-reliability.4.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani raid-reliability.4.jani --constants N=7,SPARES=2,SCRUB=168,TIME=87600 --exact --buildfull --exportbuild raid-reliability.4-7-2-168-87600.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb raid-reliability.4-7-2-168-87600.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "raid-reliability.5-7-3-168-87600.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"G": 5,
+				"N": 7,
+				"SPARES": 3,
+				"SCRUB": 168,
+				"TIME": 87600
+			},
+			"derived-from": "raid-reliability.5.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani raid-reliability.5.jani --constants N=7,SPARES=3,SCRUB=168,TIME=87600 --exact --buildfull --exportbuild raid-reliability.5-7-3-168-87600.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb raid-reliability.5-7-3-168-87600.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "raid-reliability.5-13-3-336-87600.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"G": 5,
+				"N": 13,
+				"SPARES": 3,
+				"SCRUB": 336,
+				"TIME": 87600
+			},
+			"derived-from": "raid-reliability.5.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani raid-reliability.5.jani --constants N=13,SPARES=3,SCRUB=336,TIME=87600 --exact --buildfull --exportbuild raid-reliability.5-13-3-336-87600.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb raid-reliability.5-13-3-336-87600.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
 		}
 	],
 	"file-sizes": {
 		"analytical-results.md": 1752,
 		"generate.py": 5959,
+		"raid-reliability.1-7-1-0-87600.umb": 1356,
 		"raid-reliability.1.jani": 55162,
 		"raid-reliability.1.prism": 5056,
+		"raid-reliability.2-7-2-168-87600.umb": 7572,
 		"raid-reliability.2.jani": 100254,
 		"raid-reliability.2.prism": 6472,
+		"raid-reliability.3-7-2-168-87600.umb": 62860,
 		"raid-reliability.3.jani": 145494,
 		"raid-reliability.3.prism": 7888,
+		"raid-reliability.4-13-2-336-87600.umb": 3639388,
+		"raid-reliability.4-7-2-168-87600.umb": 666600,
 		"raid-reliability.4.jani": 190734,
 		"raid-reliability.4.prism": 9304,
+		"raid-reliability.5-13-3-336-87600.umb": 92464436,
+		"raid-reliability.5-7-3-168-87600.umb": 9498480,
 		"raid-reliability.5.jani": 236122,
 		"raid-reliability.5.prism": 10720,
 		"raid-reliability.6.jani": 281510,
@@ -365,7 +550,8 @@
 				"TIME": 87600
 			},
 			"files": [
-				"raid-reliability.1.jani"
+				"raid-reliability.1.jani",
+				"raid-reliability.1-7-1-0-87600.umb"
 			],
 			"reference-results": [
 				{
@@ -379,6 +565,48 @@
 					"date": "2026-12-23",
 					"note": "Linear equations over the defective drives and the spares between failures; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 23,
+					"branches": 54,
+					"initial-states": 1,
+					"mean-branching": 2.34783,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.000147820611141,
+					"distinct-probabilities": 52,
+					"max-self-loop-probability": 0.0,
+					"max-exit-rate": 1.0,
+					"rate-ratio": 57673.2,
+					"max-scc-size": 7,
+					"transient-cycle-states": 7,
+					"bfs-depth": 10,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"reward-ranges": [
+						{
+							"name": "time",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"transient-relaxation-time": 57673.3,
+					"bscc-relaxation-time": 1.0,
+					"mixing-time": 798117,
+					"dd-variables": 9,
+					"mtbdd-nodes": 149
+				}
 			]
 		},
 		{
@@ -391,7 +619,49 @@
 				"TIME": 87600
 			},
 			"files": [
-				"raid-reliability.2.jani"
+				"raid-reliability.2.jani",
+				"raid-reliability.2-7-2-168-87600.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 383,
+					"branches": 2042,
+					"initial-states": 1,
+					"mean-branching": 5.33159,
+					"max-branching": 9,
+					"min-nonzero-probability": 1.83907119484e-05,
+					"distinct-probabilities": 660,
+					"max-self-loop-probability": 0.0,
+					"max-exit-rate": 1.0,
+					"rate-ratio": 567.303,
+					"max-scc-size": 321,
+					"transient-cycle-states": 321,
+					"bfs-depth": 20,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"reward-ranges": [
+						{
+							"name": "time",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"transient-relaxation-time": 256142.0,
+					"bscc-relaxation-time": 1.0,
+					"dd-variables": 17,
+					"mtbdd-nodes": 870
+				}
 			]
 		},
 		{
@@ -404,7 +674,49 @@
 				"TIME": 87600
 			},
 			"files": [
-				"raid-reliability.3.jani"
+				"raid-reliability.3.jani",
+				"raid-reliability.3-7-2-168-87600.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 4294,
+					"branches": 30653,
+					"initial-states": 1,
+					"mean-branching": 7.13857,
+					"max-branching": 13,
+					"min-nonzero-probability": 1.07722511285e-05,
+					"distinct-probabilities": 2088,
+					"max-self-loop-probability": 0.0,
+					"max-exit-rate": 1.0,
+					"rate-ratio": 378.202,
+					"max-scc-size": 3331,
+					"transient-cycle-states": 3331,
+					"bfs-depth": 28,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"reward-ranges": [
+						{
+							"name": "time",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"transient-relaxation-time": 170761.0,
+					"bscc-relaxation-time": 1.0,
+					"dd-variables": 24,
+					"mtbdd-nodes": 2446
+				}
 			]
 		},
 		{
@@ -417,7 +729,49 @@
 				"TIME": 87600
 			},
 			"files": [
-				"raid-reliability.4.jani"
+				"raid-reliability.4.jani",
+				"raid-reliability.4-7-2-168-87600.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 47965,
+					"branches": 417044,
+					"initial-states": 1,
+					"mean-branching": 8.69476,
+					"max-branching": 17,
+					"min-nonzero-probability": 7.61690382485e-06,
+					"distinct-probabilities": 4919,
+					"max-self-loop-probability": 0.0,
+					"max-exit-rate": 1.0,
+					"rate-ratio": 283.651,
+					"max-scc-size": 34641,
+					"transient-cycle-states": 34641,
+					"bfs-depth": 36,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"reward-ranges": [
+						{
+							"name": "time",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"transient-relaxation-time": 128071.0,
+					"bscc-relaxation-time": 1.0,
+					"dd-variables": 31,
+					"mtbdd-nodes": 6022
+				}
 			]
 		},
 		{
@@ -430,7 +784,49 @@
 				"TIME": 87600
 			},
 			"files": [
-				"raid-reliability.4.jani"
+				"raid-reliability.4.jani",
+				"raid-reliability.4-13-2-336-87600.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 267013,
+					"branches": 2634116,
+					"initial-states": 1,
+					"mean-branching": 9.86512,
+					"max-branching": 17,
+					"min-nonzero-probability": 7.67832401842e-06,
+					"distinct-probabilities": 11597,
+					"max-self-loop-probability": 0.0,
+					"max-exit-rate": 1.0,
+					"rate-ratio": 162.087,
+					"max-scc-size": 214593,
+					"transient-cycle-states": 214593,
+					"bfs-depth": 60,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"reward-ranges": [
+						{
+							"name": "time",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"transient-relaxation-time": 25812.6,
+					"bscc-relaxation-time": 1.0,
+					"dd-variables": 31,
+					"mtbdd-nodes": 8120
+				}
 			]
 		},
 		{
@@ -443,7 +839,47 @@
 				"TIME": 87600
 			},
 			"files": [
-				"raid-reliability.5.jani"
+				"raid-reliability.5.jani",
+				"raid-reliability.5-7-3-168-87600.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 684256,
+					"branches": 6919355,
+					"initial-states": 1,
+					"mean-branching": 10.1122,
+					"max-branching": 21,
+					"min-nonzero-probability": 5.67695042839e-06,
+					"distinct-probabilities": 12339,
+					"max-self-loop-probability": 0.0,
+					"max-exit-rate": 1.0,
+					"rate-ratio": 226.921,
+					"max-scc-size": 461051,
+					"transient-cycle-states": 461051,
+					"bfs-depth": 46,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"reward-ranges": [
+						{
+							"name": "time",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0
+						}
+					],
+					"dd-variables": 38,
+					"mtbdd-nodes": 14887
+				}
 			]
 		},
 		{
@@ -456,7 +892,22 @@
 				"TIME": 87600
 			},
 			"files": [
-				"raid-reliability.5.jani"
+				"raid-reliability.5.jani",
+				"raid-reliability.5-13-3-336-87600.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 5966230,
+					"branches": 69811253,
+					"initial-states": 1,
+					"mean-branching": 11.7011,
+					"dd-variables": 38,
+					"mtbdd-nodes": 19658
+				}
 			]
 		},
 		{
@@ -470,6 +921,20 @@
 			},
 			"files": [
 				"raid-reliability.6.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 101862727,
+					"branches": 1354864902,
+					"initial-states": 1,
+					"mean-branching": 13.3009,
+					"dd-variables": 45,
+					"mtbdd-nodes": 43299
+				}
 			]
 		}
 	]

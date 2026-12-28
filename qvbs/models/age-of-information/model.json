@@ -86,6 +86,7 @@
 			"name": "avg_age",
 			"type": "steady-state-reward",
 			"description": "The minimal long-run average total age of information over all users.",
+			"umb-prism": "R{\"age\"}min=? [ LRA ]",
 			"shape": {
 				"measure": "long-run",
 				"opt": "min",
@@ -97,6 +98,7 @@
 			"name": "age_horizon",
 			"type": "exp-reward-step-bounded",
 			"description": "The minimal expected total age accumulated over the first T slots.",
+			"umb-prism": "R{\"age\"}min=? [ C<=T ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "cumulative",
@@ -109,6 +111,7 @@
 			"name": "stale_prob",
 			"type": "prob-reach-step-bounded",
 			"description": "The minimal probability that within T slots some user's information becomes older than D slots.",
+			"umb-prism": "Pmin=? [ F<=T \"stale\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -123,6 +126,7 @@
 			"name": "fresh_time",
 			"type": "exp-steps",
 			"description": "The maximal expected number of slots until some user's information is older than D slots.",
+			"umb-prism": "R{\"slots\"}max=? [ F \"stale\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -280,13 +284,148 @@
 			"file-parameter-values": {
 				"N": 5
 			}
+		},
+		{
+			"file": "age-of-information.2-10-0.4-0.4-7-100.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 2,
+				"M": 10,
+				"P1": 0.4,
+				"P2": 0.4,
+				"D": 7,
+				"T": 100
+			},
+			"derived-from": "age-of-information.2.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani age-of-information.2.jani --constants M=10,P1=0.4,P2=0.4,D=7,T=100 --exact --buildfull --exportbuild age-of-information.2-10-0.4-0.4-7-100.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb age-of-information.2-10-0.4-0.4-7-100.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "age-of-information.2-30-0.4-0.4-10-100.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 2,
+				"M": 30,
+				"P1": 0.4,
+				"P2": 0.4,
+				"D": 10,
+				"T": 100
+			},
+			"derived-from": "age-of-information.2.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani age-of-information.2.jani --constants M=30,P1=0.4,P2=0.4,D=10,T=100 --exact --buildfull --exportbuild age-of-information.2-30-0.4-0.4-10-100.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb age-of-information.2-30-0.4-0.4-10-100.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "age-of-information.2-100-0.9-0.5-10-100.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 2,
+				"M": 100,
+				"P1": 0.9,
+				"P2": 0.5,
+				"D": 10,
+				"T": 100
+			},
+			"derived-from": "age-of-information.2.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani age-of-information.2.jani --constants M=100,P1=0.9,P2=0.5,D=10,T=100 --exact --buildfull --exportbuild age-of-information.2-100-0.9-0.5-10-100.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb age-of-information.2-100-0.9-0.5-10-100.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "age-of-information.3-30-0.6-0.6-10-100.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 3,
+				"M": 30,
+				"P1": 0.6,
+				"P2": 0.6,
+				"D": 10,
+				"T": 100
+			},
+			"derived-from": "age-of-information.3.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani age-of-information.3.jani --constants M=30,P1=0.6,P2=0.6,D=10,T=100 --exact --buildfull --exportbuild age-of-information.3-30-0.6-0.6-10-100.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb age-of-information.3-30-0.6-0.6-10-100.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "age-of-information.4-20-0.6-0.6-12-100.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 4,
+				"M": 20,
+				"P1": 0.6,
+				"P2": 0.6,
+				"D": 12,
+				"T": 100
+			},
+			"derived-from": "age-of-information.4.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani age-of-information.4.jani --constants M=20,P1=0.6,P2=0.6,D=12,T=100 --exact --buildfull --exportbuild age-of-information.4-20-0.6-0.6-12-100.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb age-of-information.4-20-0.6-0.6-12-100.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
 		}
 	],
 	"file-sizes": {
+		"age-of-information.2-10-0.4-0.4-7-100.umb": 2992,
+		"age-of-information.2-100-0.9-0.5-10-100.umb": 117536,
+		"age-of-information.2-30-0.4-0.4-10-100.umb": 13604,
 		"age-of-information.2.jani": 22281,
 		"age-of-information.2.prism": 3168,
+		"age-of-information.3-30-0.6-0.6-10-100.umb": 832864,
 		"age-of-information.3.jani": 40033,
 		"age-of-information.3.prism": 3395,
+		"age-of-information.4-20-0.6-0.6-12-100.umb": 10374592,
 		"age-of-information.4.jani": 63401,
 		"age-of-information.4.prism": 3622,
 		"age-of-information.5.jani": 92433,
@@ -306,7 +445,64 @@
 				"T": 100
 			},
 			"files": [
-				"age-of-information.2.jani"
+				"age-of-information.2.jani",
+				"age-of-information.2-10-0.4-0.4-7-100.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 364,
+					"choices": 728,
+					"branches": 2912,
+					"initial-states": 1,
+					"mean-choices": 2.0,
+					"mean-branching": 4.0,
+					"max-choices": 3,
+					"nondeterministic-states": 273,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.16,
+					"distinct-probabilities": 3,
+					"max-self-loop-probability": 0.36,
+					"max-scc-size": 364,
+					"transient-cycle-states": 0,
+					"bfs-depth": 9,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 364,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 6.66667,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "age",
+							"kinds": [
+								"state"
+							],
+							"max": 20.0,
+							"negative": false,
+							"min": 3.0,
+							"ratio": 6.66667,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "slots",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 12,
+					"mtbdd-nodes": 318
+				}
 			]
 		},
 		{
@@ -320,7 +516,64 @@
 				"T": 100
 			},
 			"files": [
-				"age-of-information.2.jani"
+				"age-of-information.2.jani",
+				"age-of-information.2-30-0.4-0.4-10-100.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 3484,
+					"choices": 6968,
+					"branches": 27872,
+					"initial-states": 1,
+					"mean-choices": 2.0,
+					"mean-branching": 4.0,
+					"max-choices": 3,
+					"nondeterministic-states": 2613,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.16,
+					"distinct-probabilities": 3,
+					"max-self-loop-probability": 0.36,
+					"max-scc-size": 3484,
+					"transient-cycle-states": 0,
+					"bfs-depth": 29,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 3484,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 20.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "age",
+							"kinds": [
+								"state"
+							],
+							"max": 60.0,
+							"negative": false,
+							"min": 3.0,
+							"ratio": 20.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "slots",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 14,
+					"mtbdd-nodes": 831
+				}
 			]
 		},
 		{
@@ -334,7 +587,64 @@
 				"T": 100
 			},
 			"files": [
-				"age-of-information.2.jani"
+				"age-of-information.2.jani",
+				"age-of-information.2-100-0.9-0.5-10-100.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 39604,
+					"choices": 79208,
+					"branches": 316832,
+					"initial-states": 1,
+					"mean-choices": 2.0,
+					"mean-branching": 4.0,
+					"max-choices": 3,
+					"nondeterministic-states": 29703,
+					"max-branching": 4,
+					"min-nonzero-probability": 0.05,
+					"distinct-probabilities": 2,
+					"max-self-loop-probability": 0.45,
+					"max-scc-size": 39604,
+					"transient-cycle-states": 0,
+					"bfs-depth": 99,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 39604,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 66.6667,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "age",
+							"kinds": [
+								"state"
+							],
+							"max": 200.0,
+							"negative": false,
+							"min": 3.0,
+							"ratio": 66.6667,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "slots",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 18,
+					"mtbdd-nodes": 2748
+				}
 			]
 		},
 		{
@@ -348,7 +658,64 @@
 				"T": 100
 			},
 			"files": [
-				"age-of-information.3.jani"
+				"age-of-information.3.jani",
+				"age-of-information.3-30-0.6-0.6-10-100.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 195584,
+					"choices": 488960,
+					"branches": 3911680,
+					"initial-states": 1,
+					"mean-choices": 2.5,
+					"mean-branching": 8.0,
+					"max-choices": 4,
+					"nondeterministic-states": 171136,
+					"max-branching": 8,
+					"min-nonzero-probability": 0.064,
+					"distinct-probabilities": 4,
+					"max-self-loop-probability": 0.216,
+					"max-scc-size": 195584,
+					"transient-cycle-states": 0,
+					"bfs-depth": 29,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 195584,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 15.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "age",
+							"kinds": [
+								"state"
+							],
+							"max": 90.0,
+							"negative": false,
+							"min": 6.0,
+							"ratio": 15.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "slots",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 21,
+					"mtbdd-nodes": 16491
+				}
 			]
 		},
 		{
@@ -362,7 +729,64 @@
 				"T": 100
 			},
 			"files": [
-				"age-of-information.4.jani"
+				"age-of-information.4.jani",
+				"age-of-information.4-20-0.6-0.6-12-100.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 1894544,
+					"choices": 5683632,
+					"branches": 90938112,
+					"initial-states": 1,
+					"mean-choices": 3.0,
+					"mean-branching": 16.0,
+					"max-choices": 5,
+					"nondeterministic-states": 1776135,
+					"max-branching": 16,
+					"min-nonzero-probability": 0.0256,
+					"distinct-probabilities": 5,
+					"max-self-loop-probability": 0.1296,
+					"max-scc-size": 1894544,
+					"transient-cycle-states": 0,
+					"bfs-depth": 19,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 1894544,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 2,
+					"reward-ratio": 8.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "age",
+							"kinds": [
+								"state"
+							],
+							"max": 80.0,
+							"negative": false,
+							"min": 10.0,
+							"ratio": 8.0,
+							"zero-reward-ec-states": 0
+						},
+						{
+							"name": "slots",
+							"kinds": [
+								"state"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 28,
+					"mtbdd-nodes": 78504
+				}
 			]
 		},
 		{
@@ -377,6 +801,22 @@
 			},
 			"files": [
 				"age-of-information.4.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 10603344,
+					"choices": 31810032,
+					"branches": 508960512,
+					"initial-states": 1,
+					"mean-choices": 3.0,
+					"mean-branching": 16.0,
+					"dd-variables": 28,
+					"mtbdd-nodes": 240908
+				}
 			]
 		},
 		{
@@ -391,6 +831,22 @@
 			},
 			"files": [
 				"age-of-information.5.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 12290912,
+					"choices": 43018192,
+					"branches": 1376582144,
+					"initial-states": 1,
+					"mean-choices": 3.5,
+					"mean-branching": 32.0,
+					"dd-variables": 30,
+					"mtbdd-nodes": 146553
+				}
 			]
 		},
 		{

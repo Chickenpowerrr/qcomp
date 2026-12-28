@@ -58,6 +58,7 @@
 			"name": "p_best",
 			"type": "prob-reach",
 			"description": "The maximal probability of accepting the best of all candidates.",
+			"umb-prism": "Pmax=? [ F \"best\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -69,6 +70,7 @@
 			"name": "exp_rank",
 			"type": "exp-reward",
 			"description": "The minimal expected absolute rank (1 = best) of the accepted candidate.",
+			"umb-prism": "R{\"rank\"}min=? [ F \"done\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -108,10 +110,142 @@
 				"version": "2.0.0",
 				"environment": "Docker image qvbs-submit (based on movesrwth/stormpy:2.0.0)"
 			}
+		},
+		{
+			"file": "secretary.10.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 10
+			},
+			"derived-from": "secretary.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani secretary.jani --constants N=10 --exact --buildfull --exportbuild secretary.10.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb secretary.10.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "secretary.30.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 30
+			},
+			"derived-from": "secretary.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani secretary.jani --constants N=30 --exact --buildfull --exportbuild secretary.30.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb secretary.30.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "secretary.100.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 100
+			},
+			"derived-from": "secretary.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani secretary.jani --constants N=100 --exact --buildfull --exportbuild secretary.100.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb secretary.100.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "secretary.300.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 300
+			},
+			"derived-from": "secretary.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani secretary.jani --constants N=300 --exact --buildfull --exportbuild secretary.300.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb secretary.300.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "secretary.1000.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 1000
+			},
+			"derived-from": "secretary.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani secretary.jani --constants N=1000 --exact --buildfull --exportbuild secretary.1000.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb secretary.1000.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "secretary.3000.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"N": 3000
+			},
+			"derived-from": "secretary.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani secretary.jani --constants N=3000 --exact --buildfull --exportbuild secretary.3000.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb secretary.3000.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
 		}
 	],
 	"file-sizes": {
 		"analytical-results.md": 3722,
+		"secretary.10.umb": 1748,
+		"secretary.100.umb": 48928,
+		"secretary.1000.umb": 3694332,
+		"secretary.30.umb": 6680,
+		"secretary.300.umb": 375016,
+		"secretary.3000.umb": 23217244,
 		"secretary.jani": 18598,
 		"secretary.prism": 2530,
 		"secretary.props": 188
@@ -123,7 +257,8 @@
 				"N": 10
 			},
 			"files": [
-				"secretary.jani"
+				"secretary.jani",
+				"secretary.10.umb"
 			],
 			"reference-results": [
 				{
@@ -148,6 +283,51 @@
 					"date": "2026-12-23",
 					"note": "Backward induction for the expected rank (Chow et al.); see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 173,
+					"choices": 218,
+					"branches": 272,
+					"initial-states": 1,
+					"mean-choices": 1.26012,
+					"mean-branching": 1.24771,
+					"max-choices": 2,
+					"nondeterministic-states": 45,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.1,
+					"distinct-probabilities": 22,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 28,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 10.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "rank",
+							"kinds": [
+								"choice"
+							],
+							"max": 10.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 10.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 11,
+					"mtbdd-nodes": 643
+				}
 			]
 		},
 		{
@@ -156,7 +336,8 @@
 				"N": 30
 			},
 			"files": [
-				"secretary.jani"
+				"secretary.jani",
+				"secretary.30.umb"
 			],
 			"reference-results": [
 				{
@@ -181,6 +362,51 @@
 					"date": "2026-12-23",
 					"note": "Backward induction for the expected rank (Chow et al.); see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 1423,
+					"choices": 1858,
+					"branches": 2322,
+					"initial-states": 1,
+					"mean-choices": 1.30569,
+					"mean-branching": 1.24973,
+					"max-choices": 2,
+					"nondeterministic-states": 435,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.0333333333333,
+					"distinct-probabilities": 74,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 88,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 30.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "rank",
+							"kinds": [
+								"choice"
+							],
+							"max": 30.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 30.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 13,
+					"mtbdd-nodes": 2091
+				}
 			]
 		},
 		{
@@ -189,7 +415,8 @@
 				"N": 100
 			},
 			"files": [
-				"secretary.jani"
+				"secretary.jani",
+				"secretary.100.umb"
 			],
 			"reference-results": [
 				{
@@ -214,6 +441,51 @@
 					"date": "2026-12-23",
 					"note": "Backward induction for the expected rank (Chow et al.); see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 15248,
+					"choices": 20198,
+					"branches": 25247,
+					"initial-states": 1,
+					"mean-choices": 1.32463,
+					"mean-branching": 1.24998,
+					"max-choices": 2,
+					"nondeterministic-states": 4950,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.01,
+					"distinct-probabilities": 282,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 298,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 100.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "rank",
+							"kinds": [
+								"choice"
+							],
+							"max": 100.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 100.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 17,
+					"mtbdd-nodes": 8450
+				}
 			]
 		},
 		{
@@ -222,7 +494,8 @@
 				"N": 300
 			},
 			"files": [
-				"secretary.jani"
+				"secretary.jani",
+				"secretary.300.umb"
 			],
 			"reference-results": [
 				{
@@ -247,6 +520,51 @@
 					"date": "2026-12-23",
 					"note": "Backward induction for the expected rank (Chow et al.); see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 135748,
+					"choices": 180598,
+					"branches": 225747,
+					"initial-states": 1,
+					"mean-choices": 1.33039,
+					"mean-branching": 1.25,
+					"max-choices": 2,
+					"nondeterministic-states": 44850,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.00333333333333,
+					"distinct-probabilities": 864,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 898,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 300.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "rank",
+							"kinds": [
+								"choice"
+							],
+							"max": 300.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 300.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 21,
+					"mtbdd-nodes": 29626
+				}
 			]
 		},
 		{
@@ -255,7 +573,8 @@
 				"N": 1000
 			},
 			"files": [
-				"secretary.jani"
+				"secretary.jani",
+				"secretary.1000.umb"
 			],
 			"reference-results": [
 				{
@@ -280,6 +599,51 @@
 					"date": "2026-12-23",
 					"note": "Backward induction for the expected rank (Chow et al.); see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 1502498,
+					"choices": 2001998,
+					"branches": 2502497,
+					"initial-states": 1,
+					"mean-choices": 1.33245,
+					"mean-branching": 1.25,
+					"max-choices": 2,
+					"nondeterministic-states": 499500,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.001,
+					"distinct-probabilities": 2968,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 2998,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 1000.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "rank",
+							"kinds": [
+								"choice"
+							],
+							"max": 1000.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1000.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 23,
+					"mtbdd-nodes": 104942
+				}
 			]
 		},
 		{
@@ -288,7 +652,8 @@
 				"N": 3000
 			},
 			"files": [
-				"secretary.jani"
+				"secretary.jani",
+				"secretary.3000.umb"
 			],
 			"reference-results": [
 				{
@@ -311,6 +676,22 @@
 					},
 					"date": "2026-12-23",
 					"note": "Backward induction for the expected rank (Chow et al.); see analytical-results.md"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 13507498,
+					"choices": 18005998,
+					"branches": 22507497,
+					"initial-states": 1,
+					"mean-choices": 1.33304,
+					"mean-branching": 1.25,
+					"dd-variables": 27,
+					"mtbdd-nodes": 358754
 				}
 			]
 		},
@@ -343,6 +724,20 @@
 					},
 					"date": "2026-12-23",
 					"note": "Backward induction for the expected rank (Chow et al.); see analytical-results.md"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 150024998,
+					"choices": 200019998,
+					"branches": 250024997,
+					"initial-states": 1,
+					"mean-choices": 1.33324,
+					"mean-branching": 1.25
 				}
 			]
 		}

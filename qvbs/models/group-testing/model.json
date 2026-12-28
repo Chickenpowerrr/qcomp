@@ -77,6 +77,7 @@
 			"name": "exp_tests",
 			"type": "exp-reward",
 			"description": "The minimal expected number of tests of a nested strategy to classify all samples.",
+			"umb-prism": "R{\"tests\"}min=? [ F \"done\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -89,6 +90,7 @@
 			"name": "budget",
 			"type": "prob-reach-reward-bounded",
 			"description": "The maximal probability, over nested strategies, to classify all samples with at most B tests.",
+			"umb-prism": "Pmax=? [ F{\"tests\"}<=B \"done\" ]",
 			"shape": {
 				"measure": "probability",
 				"bounds": [
@@ -202,15 +204,140 @@
 			"file-parameter-values": {
 				"KCAP": 8
 			}
+		},
+		{
+			"file": "group-testing.8-20-0.05-8.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"KCAP": 8,
+				"N": 20,
+				"PREV": 0.05,
+				"B": 8
+			},
+			"derived-from": "group-testing.8.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani group-testing.8.jani --constants N=20,PREV=0.05,B=8 --exact --buildfull --exportbuild group-testing.8-20-0.05-8.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb group-testing.8-20-0.05-8.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "group-testing.32-100-0.01-10.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"KCAP": 32,
+				"N": 100,
+				"PREV": 0.01,
+				"B": 10
+			},
+			"derived-from": "group-testing.32.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani group-testing.32.jani --constants N=100,PREV=0.01,B=10 --exact --buildfull --exportbuild group-testing.32-100-0.01-10.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb group-testing.32-100-0.01-10.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "group-testing.32-1000-0.02-145.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"KCAP": 32,
+				"N": 1000,
+				"PREV": 0.02,
+				"B": 145
+			},
+			"derived-from": "group-testing.32.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani group-testing.32.jani --constants N=1000,PREV=0.02,B=145 --exact --buildfull --exportbuild group-testing.32-1000-0.02-145.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb group-testing.32-1000-0.02-145.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "group-testing.64-3000-0.01-250.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"KCAP": 64,
+				"N": 3000,
+				"PREV": 0.01,
+				"B": 250
+			},
+			"derived-from": "group-testing.64.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani group-testing.64.jani --constants N=3000,PREV=0.01,B=250 --exact --buildfull --exportbuild group-testing.64-3000-0.01-250.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb group-testing.64-3000-0.01-250.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "group-testing.64-10000-0.01-830.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"KCAP": 64,
+				"N": 10000,
+				"PREV": 0.01,
+				"B": 830
+			},
+			"derived-from": "group-testing.64.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani group-testing.64.jani --constants N=10000,PREV=0.01,B=830 --exact --buildfull --exportbuild group-testing.64-10000-0.01-830.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb group-testing.64-10000-0.01-830.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
 		}
 	],
 	"file-sizes": {
 		"analytical-results.md": 4116,
 		"generate.py": 4255,
+		"group-testing.32-100-0.01-10.umb": 123092,
+		"group-testing.32-1000-0.02-145.umb": 933424,
 		"group-testing.32.jani": 503774,
 		"group-testing.32.prism": 13939,
+		"group-testing.64-10000-0.01-830.umb": 32681620,
+		"group-testing.64-3000-0.01-250.umb": 9902696,
 		"group-testing.64.jani": 1016702,
 		"group-testing.64.prism": 25555,
+		"group-testing.8-20-0.05-8.umb": 3088,
 		"group-testing.8.jani": 119127,
 		"group-testing.8.prism": 5251,
 		"group-testing.props": 264
@@ -225,7 +352,8 @@
 				"B": 8
 			},
 			"files": [
-				"group-testing.8.jani"
+				"group-testing.8.jani",
+				"group-testing.8-20-0.05-8.umb"
 			],
 			"reference-results": [
 				{
@@ -250,6 +378,51 @@
 					"date": "2026-12-23",
 					"note": "Recursion of Sobel and Groll, extended by the number of tests left; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 133,
+					"choices": 553,
+					"branches": 1085,
+					"initial-states": 1,
+					"mean-choices": 4.15789,
+					"mean-branching": 1.96203,
+					"max-choices": 8,
+					"nondeterministic-states": 112,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.0975,
+					"distinct-probabilities": 71,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 4,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "tests",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 10,
+					"mtbdd-nodes": 1268
+				}
 			]
 		},
 		{
@@ -261,7 +434,8 @@
 				"B": 10
 			},
 			"files": [
-				"group-testing.32.jani"
+				"group-testing.32.jani",
+				"group-testing.32-100-0.01-10.umb"
 			],
 			"reference-results": [
 				{
@@ -285,6 +459,51 @@
 					"date": "2026-12-23",
 					"note": "Recursion of Sobel and Groll, extended by the number of tests left; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 2705,
+					"choices": 41889,
+					"branches": 83677,
+					"initial-states": 1,
+					"mean-choices": 15.4858,
+					"mean-branching": 1.99759,
+					"max-choices": 32,
+					"nondeterministic-states": 2604,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.0199,
+					"distinct-probabilities": 1055,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 5,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "tests",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 14,
+					"mtbdd-nodes": 21489
+				}
 			]
 		},
 		{
@@ -296,7 +515,8 @@
 				"B": 145
 			},
 			"files": [
-				"group-testing.32.jani"
+				"group-testing.32.jani",
+				"group-testing.32-1000-0.02-145.umb"
 			],
 			"reference-results": [
 				{
@@ -320,6 +540,51 @@
 					"date": "2026-12-23",
 					"note": "Recursion of Sobel and Groll, extended by the number of tests left; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 31505,
+					"choices": 517089,
+					"branches": 1033177,
+					"initial-states": 1,
+					"mean-choices": 16.4129,
+					"mean-branching": 1.99806,
+					"max-choices": 32,
+					"nondeterministic-states": 30504,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.0224556061035,
+					"distinct-probabilities": 1055,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 33,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "tests",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 17,
+					"mtbdd-nodes": 22972
+				}
 			]
 		},
 		{
@@ -331,7 +596,8 @@
 				"B": 250
 			},
 			"files": [
-				"group-testing.64.jani"
+				"group-testing.64.jani",
+				"group-testing.64-3000-0.01-250.umb"
 			],
 			"reference-results": [
 				{
@@ -354,6 +620,51 @@
 					"date": "2026-12-23",
 					"note": "Recursion of Sobel and Groll, extended by the number of tests left; see analytical-results.md"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 189985,
+					"choices": 6152641,
+					"branches": 12302281,
+					"initial-states": 1,
+					"mean-choices": 32.3849,
+					"mean-branching": 1.99951,
+					"max-choices": 64,
+					"nondeterministic-states": 186984,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.0111910120603,
+					"distinct-probabilities": 4159,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 48,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "tests",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 20,
+					"mtbdd-nodes": 96764
+				}
 			]
 		},
 		{
@@ -365,7 +676,8 @@
 				"B": 830
 			},
 			"files": [
-				"group-testing.64.jani"
+				"group-testing.64.jani",
+				"group-testing.64-10000-0.01-830.umb"
 			],
 			"reference-results": [
 				{
@@ -377,6 +689,49 @@
 					},
 					"date": "2026-12-23",
 					"note": "Recursion of Sobel and Groll for the optimal pool sizes; see analytical-results.md"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 637985,
+					"choices": 20712641,
+					"branches": 41415281,
+					"initial-states": 1,
+					"mean-choices": 32.4657,
+					"mean-branching": 1.99952,
+					"max-choices": 64,
+					"nondeterministic-states": 627984,
+					"max-branching": 2,
+					"min-nonzero-probability": 0.0111910120603,
+					"distinct-probabilities": 4159,
+					"max-self-loop-probability": 0.0,
+					"max-scc-size": 1,
+					"transient-cycle-states": 0,
+					"bfs-depth": 158,
+					"nontrivial-mecs": 0,
+					"max-mec-size": 1,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 1.0,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "tests",
+							"kinds": [
+								"choice"
+							],
+							"max": 1.0,
+							"negative": false,
+							"min": 1.0,
+							"ratio": 1.0,
+							"zero-reward-ec-states": 0
+						}
+					]
 				}
 			]
 		},
@@ -401,6 +756,20 @@
 					},
 					"date": "2026-12-23",
 					"note": "Recursion of Sobel and Groll for the optimal pool sizes; see analytical-results.md"
+				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 6397985,
+					"choices": 207912641,
+					"branches": 415725281,
+					"initial-states": 1,
+					"mean-choices": 32.4966,
+					"mean-branching": 1.99952
 				}
 			]
 		}

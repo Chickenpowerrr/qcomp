@@ -55,12 +55,7 @@
 			"name": "max_success",
 			"description": "The maximum probability that the processor stops without a crash.",
 			"type": "prob-reach",
-			"umb-prism": {
-				"sensor.1": "Pmax=? [ F \"max_success_goal\" ]",
-				"sensor.2": "Pmax=? [ F \"max_success_goal\" ]",
-				"sensor.3": "Pmax=? [ F \"max_success_goal\" ]",
-				"sensor.4": "Pmax=? [ F \"max_success_goal\" ]"
-			},
+			"umb-prism": "Pmax=? [ F \"max_success_goal\" ]",
 			"shape": {
 				"measure": "probability",
 				"opt": "max",
@@ -298,7 +293,7 @@
 				"command": "storm --jani sensor.5.jani --exact --buildfull --exportbuild sensor.5.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb sensor.5.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: max_success_goal."
 			}
 		}
 	],
@@ -318,7 +313,7 @@
 		"sensor.4.umb": 4883912,
 		"sensor.5.jani": 170339,
 		"sensor.5.prism": 5727,
-		"sensor.5.umb": 32412224,
+		"sensor.5.umb": 32601776,
 		"sensor.6.jani": 199956,
 		"sensor.6.prism": 6353,
 		"sensor.props": 33
@@ -759,14 +754,14 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-12-02",
+					"date": "2026-12-27",
 					"note": "compute_characteristics.py",
 					"states": 20029506,
 					"choices": 119305632,
 					"branches": 124816086,
+					"initial-states": 1,
 					"mean-choices": 5.95649,
-					"mean-branching": 1.04619,
-					"initial-states": 1
+					"mean-branching": 1.04619
 				}
 			],
 			"reference-results": [

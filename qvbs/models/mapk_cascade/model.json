@@ -76,12 +76,7 @@
 			"name": "activated_time",
 			"description": "The expected time until all MAPK are activated at the same time instant.",
 			"type": "exp-reward",
-			"umb-prism": {
-				"mapk_cascade.1-30": "R{\"time\"}=? [ F \"activated_time_goal\" ]",
-				"mapk_cascade.2-30": "R{\"time\"}=? [ F \"activated_time_goal\" ]",
-				"mapk_cascade.3-30": "R{\"time\"}=? [ F \"activated_time_goal\" ]",
-				"mapk_cascade.5-30": "R{\"time\"}=? [ F \"activated_time_goal\" ]"
-			},
+			"umb-prism": "R{\"time\"}=? [ F \"activated_time_goal\" ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "reach",
@@ -236,7 +231,7 @@
 				"command": "storm --jani mapk_cascade.jani --constants N=6,T=30 --exact --buildfull --exportbuild mapk_cascade.6-30.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb mapk_cascade.6-30.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: activated_time_goal."
 			}
 		},
 		{
@@ -258,7 +253,7 @@
 				"command": "storm --jani mapk_cascade.jani --constants N=7,T=30 --exact --buildfull --exportbuild mapk_cascade.7-30.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb mapk_cascade.7-30.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: activated_time_goal."
 			}
 		}
 	],
@@ -267,8 +262,8 @@
 		"mapk_cascade.2-30.umb": 25436,
 		"mapk_cascade.3-30.umb": 229244,
 		"mapk_cascade.5-30.umb": 5747956,
-		"mapk_cascade.6-30.umb": 20765412,
-		"mapk_cascade.7-30.umb": 63554312,
+		"mapk_cascade.6-30.umb": 21024640,
+		"mapk_cascade.7-30.umb": 64542776,
 		"mapk_cascade.jani": 145590,
 		"mapk_cascade.prism": 7496,
 		"mapk_cascade.props": 328
@@ -1071,12 +1066,12 @@
 				{
 					"tool": "Storm",
 					"version": "stormpy 2.0.0",
-					"date": "2026-12-02",
+					"date": "2026-12-27",
 					"note": "compute_characteristics.py",
 					"states": 10276461,
 					"branches": 125012862,
-					"mean-branching": 12.165,
-					"initial-states": 1
+					"initial-states": 1,
+					"mean-branching": 12.165
 				}
 			],
 			"reference-results": [

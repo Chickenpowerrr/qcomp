@@ -77,6 +77,7 @@
 			"name": "cost",
 			"type": "steady-state-reward",
 			"description": "The minimal long-run average cost per period.",
+			"umb-prism": "R{\"cost\"}min=? [ LRA ]",
 			"shape": {
 				"measure": "long-run",
 				"opt": "min",
@@ -88,6 +89,7 @@
 			"name": "cost_year",
 			"type": "exp-reward-step-bounded",
 			"description": "The minimal expected cost over the first 52 periods, starting without stock and outstanding orders.",
+			"umb-prism": "R{\"cost\"}min=? [ C<=52 ]",
 			"shape": {
 				"measure": "expectation",
 				"horizon": "cumulative",
@@ -401,20 +403,170 @@
 				"TAU": 3,
 				"S": 50
 			}
+		},
+		{
+			"file": "lost-sales.poisson-1-30-4.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"DIST": "poisson",
+				"TAU": 1,
+				"S": 30,
+				"PEN": 4
+			},
+			"derived-from": "lost-sales.poisson-1-30.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani lost-sales.poisson-1-30.jani --constants PEN=4 --exact --buildfull --exportbuild lost-sales.poisson-1-30-4.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb lost-sales.poisson-1-30-4.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "lost-sales.poisson-2-30-9.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"DIST": "poisson",
+				"TAU": 2,
+				"S": 30,
+				"PEN": 9
+			},
+			"derived-from": "lost-sales.poisson-2-30.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani lost-sales.poisson-2-30.jani --constants PEN=9 --exact --buildfull --exportbuild lost-sales.poisson-2-30-9.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb lost-sales.poisson-2-30-9.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "lost-sales.poisson-3-35-19.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"DIST": "poisson",
+				"TAU": 3,
+				"S": 35,
+				"PEN": 19
+			},
+			"derived-from": "lost-sales.poisson-3-35.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani lost-sales.poisson-3-35.jani --constants PEN=19 --exact --buildfull --exportbuild lost-sales.poisson-3-35-19.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb lost-sales.poisson-3-35-19.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "lost-sales.geometric-3-50-9.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"DIST": "geometric",
+				"TAU": 3,
+				"S": 50,
+				"PEN": 9
+			},
+			"derived-from": "lost-sales.geometric-3-50.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani lost-sales.geometric-3-50.jani --constants PEN=9 --exact --buildfull --exportbuild lost-sales.geometric-3-50-9.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb lost-sales.geometric-3-50-9.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "lost-sales.poisson-4-35-39.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"DIST": "poisson",
+				"TAU": 4,
+				"S": 35,
+				"PEN": 39
+			},
+			"derived-from": "lost-sales.poisson-4-35.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani lost-sales.poisson-4-35.jani --constants PEN=39 --exact --buildfull --exportbuild lost-sales.poisson-4-35-39.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb lost-sales.poisson-4-35-39.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
+		},
+		{
+			"file": "lost-sales.poisson-5-40-39.umb",
+			"format": "umb",
+			"requires": [
+				"umb"
+			],
+			"properties": [],
+			"file-parameter-values": {
+				"DIST": "poisson",
+				"TAU": 5,
+				"S": 40,
+				"PEN": 39
+			},
+			"derived-from": "lost-sales.poisson-5-40.jani",
+			"conversion": {
+				"tool": "Storm",
+				"version": "2.0.0",
+				"url": "https://www.stormchecker.org",
+				"command": "storm --jani lost-sales.poisson-5-40.jani --constants PEN=39 --exact --buildfull --exportbuild lost-sales.poisson-5-40-39.umb --compression xz",
+				"environment": "Docker image qvbs-characteristics:2",
+				"check": "storm --explicit-umb lost-sales.poisson-5-40-39.umb --exact",
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and branches as the characteristics."
+			}
 		}
 	],
 	"file-sizes": {
 		"generate.py": 4789,
+		"lost-sales.geometric-3-50-9.umb": 785548,
 		"lost-sales.geometric-3-50.jani": 4864684,
 		"lost-sales.geometric-3-50.prism": 144877,
+		"lost-sales.poisson-1-30-4.umb": 4600,
 		"lost-sales.poisson-1-30.jani": 1152909,
 		"lost-sales.poisson-1-30.prism": 29793,
+		"lost-sales.poisson-2-30-9.umb": 20544,
 		"lost-sales.poisson-2-30.jani": 1336218,
 		"lost-sales.poisson-2-30.prism": 38719,
+		"lost-sales.poisson-3-35-19.umb": 215300,
 		"lost-sales.poisson-3-35.jani": 1769113,
 		"lost-sales.poisson-3-35.prism": 54865,
+		"lost-sales.poisson-4-35-39.umb": 1456980,
 		"lost-sales.poisson-4-35.jani": 1981948,
 		"lost-sales.poisson-4-35.prism": 65221,
+		"lost-sales.poisson-5-40-39.umb": 20008996,
 		"lost-sales.poisson-5-40.jani": 2508145,
 		"lost-sales.poisson-5-40.prism": 85657,
 		"lost-sales.poisson-6-45.jani": 3096281,
@@ -433,7 +585,8 @@
 				"PEN": 4
 			},
 			"files": [
-				"lost-sales.poisson-1-30.jani"
+				"lost-sales.poisson-1-30.jani",
+				"lost-sales.poisson-1-30-4.umb"
 			],
 			"reference-results": [
 				{
@@ -446,6 +599,51 @@
 					"date": "2026-12-23",
 					"note": "Published: Table 1, p. 1802, row \"Optimal\" (https://doi.org/10.1287/opre.2021.0032)"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 31,
+					"choices": 496,
+					"branches": 5421,
+					"initial-states": 1,
+					"mean-choices": 16.0,
+					"mean-branching": 10.9294,
+					"max-choices": 31,
+					"nondeterministic-states": 30,
+					"max-branching": 26,
+					"min-nonzero-probability": 1.59958654065e-10,
+					"distinct-probabilities": 50,
+					"max-self-loop-probability": 0.993262053001,
+					"max-scc-size": 31,
+					"transient-cycle-states": 0,
+					"bfs-depth": 1,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 31,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 7.62799,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "cost",
+							"kinds": [
+								"state"
+							],
+							"max": 25.0000000002,
+							"negative": false,
+							"min": 3.27740483323,
+							"ratio": 7.62799,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 6,
+					"mtbdd-nodes": 1412
+				}
 			]
 		},
 		{
@@ -457,7 +655,8 @@
 				"PEN": 9
 			},
 			"files": [
-				"lost-sales.poisson-2-30.jani"
+				"lost-sales.poisson-2-30.jani",
+				"lost-sales.poisson-2-30-9.umb"
 			],
 			"reference-results": [
 				{
@@ -470,6 +669,51 @@
 					"date": "2026-12-23",
 					"note": "Published: Table 1, p. 1802, row \"Optimal\" (https://doi.org/10.1287/opre.2021.0032)"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 496,
+					"choices": 5456,
+					"branches": 46306,
+					"initial-states": 1,
+					"mean-choices": 11.0,
+					"mean-branching": 8.48717,
+					"max-choices": 31,
+					"nondeterministic-states": 465,
+					"max-branching": 26,
+					"min-nonzero-probability": 1.59958654065e-10,
+					"distinct-probabilities": 50,
+					"max-self-loop-probability": 0.993262053001,
+					"max-scc-size": 496,
+					"transient-cycle-states": 0,
+					"bfs-depth": 2,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 496,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 10.6607,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "cost",
+							"kinds": [
+								"state"
+							],
+							"max": 45.0,
+							"negative": false,
+							"min": 4.22109292575,
+							"ratio": 10.6607,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 11,
+					"mtbdd-nodes": 49890
+				}
 			]
 		},
 		{
@@ -481,7 +725,8 @@
 				"PEN": 19
 			},
 			"files": [
-				"lost-sales.poisson-3-35.jani"
+				"lost-sales.poisson-3-35.jani",
+				"lost-sales.poisson-3-35-19.umb"
 			],
 			"reference-results": [
 				{
@@ -494,6 +739,51 @@
 					"date": "2026-12-23",
 					"note": "Published: Table 1, p. 1802, row \"Optimal\" (https://doi.org/10.1287/opre.2021.0032)"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 8436,
+					"choices": 82251,
+					"branches": 656006,
+					"initial-states": 1,
+					"mean-choices": 9.75,
+					"mean-branching": 7.97566,
+					"max-choices": 36,
+					"nondeterministic-states": 7770,
+					"max-branching": 26,
+					"min-nonzero-probability": 1.59958654065e-10,
+					"distinct-probabilities": 50,
+					"max-self-loop-probability": 0.993262053001,
+					"max-scc-size": 8436,
+					"transient-cycle-states": 0,
+					"bfs-depth": 3,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 8436,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 18.6996,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "cost",
+							"kinds": [
+								"state"
+							],
+							"max": 95.0,
+							"negative": false,
+							"min": 5.08031315707,
+							"ratio": 18.6996,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 19,
+					"mtbdd-nodes": 322295
+				}
 			]
 		},
 		{
@@ -505,7 +795,8 @@
 				"PEN": 9
 			},
 			"files": [
-				"lost-sales.geometric-3-50.jani"
+				"lost-sales.geometric-3-50.jani",
+				"lost-sales.geometric-3-50-9.umb"
 			],
 			"reference-results": [
 				{
@@ -518,6 +809,51 @@
 					"date": "2026-12-23",
 					"note": "Published: Table 1, p. 1802, row \"Optimal\" (https://doi.org/10.1287/opre.2021.0032)"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 23426,
+					"choices": 316251,
+					"branches": 3478761,
+					"initial-states": 1,
+					"mean-choices": 13.5,
+					"mean-branching": 11.0,
+					"max-choices": 51,
+					"nondeterministic-states": 22100,
+					"max-branching": 51,
+					"min-nonzero-probability": 2.19769638234e-05,
+					"distinct-probabilities": 101,
+					"max-self-loop-probability": 0.833333333333,
+					"max-scc-size": 23426,
+					"transient-cycle-states": 0,
+					"bfs-depth": 3,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 23426,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 3.56965,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "cost",
+							"kinds": [
+								"state"
+							],
+							"max": 45.005494241,
+							"negative": false,
+							"min": 12.6078327392,
+							"ratio": 3.56965,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 19,
+					"mtbdd-nodes": 916018
+				}
 			]
 		},
 		{
@@ -529,7 +865,8 @@
 				"PEN": 39
 			},
 			"files": [
-				"lost-sales.poisson-4-35.jani"
+				"lost-sales.poisson-4-35.jani",
+				"lost-sales.poisson-4-35-39.umb"
 			],
 			"reference-results": [
 				{
@@ -542,6 +879,51 @@
 					"date": "2026-12-23",
 					"note": "Published: Table 1, p. 1802, row \"Optimal\" (https://doi.org/10.1287/opre.2021.0032)"
 				}
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 82251,
+					"choices": 658008,
+					"branches": 4491383,
+					"initial-states": 1,
+					"mean-choices": 8.0,
+					"mean-branching": 6.82573,
+					"max-choices": 36,
+					"nondeterministic-states": 73815,
+					"max-branching": 26,
+					"min-nonzero-probability": 1.59958654065e-10,
+					"distinct-probabilities": 50,
+					"max-self-loop-probability": 0.993262053001,
+					"max-scc-size": 82251,
+					"transient-cycle-states": 0,
+					"bfs-depth": 4,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 82251,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 33.121,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "cost",
+							"kinds": [
+								"state"
+							],
+							"max": 195.0,
+							"negative": false,
+							"min": 5.88750402189,
+							"ratio": 33.121,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 25,
+					"mtbdd-nodes": 1589691
+				}
 			]
 		},
 		{
@@ -553,7 +935,53 @@
 				"PEN": 39
 			},
 			"files": [
-				"lost-sales.poisson-5-40.jani"
+				"lost-sales.poisson-5-40.jani",
+				"lost-sales.poisson-5-40-39.umb"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 1221759,
+					"choices": 9366819,
+					"branches": 62775219,
+					"initial-states": 1,
+					"mean-choices": 7.66667,
+					"mean-branching": 6.70187,
+					"max-choices": 41,
+					"nondeterministic-states": 1086008,
+					"max-branching": 26,
+					"min-nonzero-probability": 1.59958654065e-10,
+					"distinct-probabilities": 50,
+					"max-self-loop-probability": 0.993262053001,
+					"max-scc-size": 1221759,
+					"transient-cycle-states": 0,
+					"bfs-depth": 5,
+					"nontrivial-mecs": 1,
+					"max-mec-size": 1221759,
+					"exitable-mecs": 0,
+					"states-in-exitable-mecs": 0,
+					"rewards": 1,
+					"reward-ratio": 33.121,
+					"zero-reward-ec-states": 0,
+					"reward-ranges": [
+						{
+							"name": "cost",
+							"kinds": [
+								"state"
+							],
+							"max": 195.0,
+							"negative": false,
+							"min": 5.88750402189,
+							"ratio": 33.121,
+							"zero-reward-ec-states": 0
+						}
+					],
+					"dd-variables": 31,
+					"mtbdd-nodes": 4964140
+				}
 			]
 		},
 		{
@@ -566,6 +994,22 @@
 			},
 			"files": [
 				"lost-sales.poisson-6-45.jani"
+			],
+			"characteristics": [
+				{
+					"tool": "Storm",
+					"version": "stormpy 2.0.0",
+					"date": "2026-12-27",
+					"note": "compute_characteristics.py",
+					"states": 18009460,
+					"choices": 133784560,
+					"branches": 884102635,
+					"initial-states": 1,
+					"mean-choices": 7.42857,
+					"mean-branching": 6.60841,
+					"dd-variables": 37,
+					"mtbdd-nodes": 11228513
+				}
 			]
 		},
 		{

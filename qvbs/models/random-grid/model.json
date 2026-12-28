@@ -71,7 +71,9 @@
 			"type": "prob-reach",
 			"umb-prism": {
 				"random-grid.40-0.3-0.3": "Pmax=? [ !\"prob_max_avoid\" U \"prob_max_goal\" ]",
-				"random-grid.80-0.3-0.3": "Pmax=? [ !\"prob_max_avoid\" U \"prob_max_goal\" ]"
+				"random-grid.80-0.3-0.3": "Pmax=? [ !\"prob_max_avoid\" U \"prob_max_goal\" ]",
+				"random-grid.140-0.3-0.3": "Pmax=? [ !\"prob_max_avoid\" U \"prob_max_goal\" ]",
+				"random-grid.180-0.3-0.3": "Pmax=? [ !\"prob_max_avoid\" U \"prob_max_goal\" ]"
 			},
 			"shape": {
 				"measure": "probability",
@@ -86,7 +88,9 @@
 			"type": "exp-steps",
 			"umb-prism": {
 				"random-grid.40-0.3-0.3": "Tmin=? [ F \"time_min_goal\" ]",
-				"random-grid.80-0.3-0.3": "Tmin=? [ F \"time_min_goal\" ]"
+				"random-grid.80-0.3-0.3": "Tmin=? [ F \"time_min_goal\" ]",
+				"random-grid.140-0.3-0.3": "Tmin=? [ F \"time_min_goal\" ]",
+				"random-grid.180-0.3-0.3": "Tmin=? [ F \"time_min_goal\" ]"
 			},
 			"shape": {
 				"measure": "expectation",
@@ -112,7 +116,9 @@
 			],
 			"umb-prism": {
 				"random-grid.40-0.3-0.3": "multi(Pmax=? [ !\"multi_avoid\" U \"multi_goal\" ], Tmin=? [ F \"multi_goal\" ])",
-				"random-grid.80-0.3-0.3": "multi(Pmax=? [ !\"multi_avoid\" U \"multi_goal\" ], Tmin=? [ F \"multi_goal\" ])"
+				"random-grid.80-0.3-0.3": "multi(Pmax=? [ !\"multi_avoid\" U \"multi_goal\" ], Tmin=? [ F \"multi_goal\" ])",
+				"random-grid.140-0.3-0.3": "multi(Pmax=? [ !\"multi_avoid\" U \"multi_goal\" ], Tmin=? [ F \"multi_goal\" ])",
+				"random-grid.180-0.3-0.3": "multi(Pmax=? [ !\"multi_avoid\" U \"multi_goal\" ], Tmin=? [ F \"multi_goal\" ])"
 			},
 			"shape": {
 				"measure": "multi-objective",
@@ -240,7 +246,7 @@
 				"command": "storm --jani random-grid.jani --constants N=140,pover=0.3,pstay=0.3 --exact --buildfull --exportbuild random-grid.140-0.3-0.3.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb random-grid.140-0.3-0.3.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: multi_avoid, multi_goal, prob_max_avoid, prob_max_goal, time_min_goal."
 			}
 		},
 		{
@@ -263,7 +269,7 @@
 				"command": "storm --jani random-grid.jani --constants N=180,pover=0.3,pstay=0.3 --exact --buildfull --exportbuild random-grid.180-0.3-0.3.umb --compression xz",
 				"environment": "Docker image qvbs-characteristics:2",
 				"check": "storm --explicit-umb random-grid.180-0.3-0.3.umb --exact",
-				"note": "Exact (rational) values, xz-compressed. Only the model: Storm cannot check the JANI properties on it, as they refer to model variables. Checked by reading it back: same numbers of states and transitions as the characteristics."
+				"note": "Exact (rational) values, xz-compressed. Checked by reading it back: same numbers of states and transitions as the characteristics. Labels and rewards for the properties added with scripts/label_umb.py: multi_avoid, multi_goal, prob_max_avoid, prob_max_goal, time_min_goal."
 			}
 		},
 		{
@@ -291,8 +297,8 @@
 		}
 	],
 	"file-sizes": {
-		"random-grid.140-0.3-0.3.umb": 38778640,
-		"random-grid.180-0.3-0.3.umb": 82043384,
+		"random-grid.140-0.3-0.3.umb": 40093736,
+		"random-grid.180-0.3-0.3.umb": 82566376,
 		"random-grid.200-0.3-0.3.umb": 92303268,
 		"random-grid.40-0.3-0.3.umb": 997300,
 		"random-grid.80-0.3-0.3.umb": 7661424,
