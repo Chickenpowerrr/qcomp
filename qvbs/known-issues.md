@@ -106,19 +106,15 @@ Our FM 2026 paper (A. Hartmanns, T. Quatmann, M. van Wijk: Tools and Algorithms 
 - Consequences: reference values can only be compared with a tool's result under the same semantics; cross-validation and the "disagreement" check in `scripts/compute_references.py` may report differences that are really differences in semantics; and the property descriptions (and perhaps the property types) should say which semantics is meant.
 - Status: to discuss; nothing is changed yet.
 
-## Licences to settle before publishing
+## Licence of `dice-game`
 
-These models are marked CC-BY 4.0, but their source states another licence or none. Ask the authors.
-
-- **No licence stated**: `dns-amplification-game`, `gossip-shuffle` and `zigbee` (PhD theses), `task-graph-faulty` and `task-graph-random` (PRISM website).
-- **GPL-2.0** (PRISM-games repository): `trust-user-centric-game`, `dice-game`.
+`dice-game` comes from the QComp 2023 stochastic games package (https://doi.org/10.5281/zenodo.7831409), which is published under CC-BY 4.0. The package does not name a source or another licence for its models. The same file is an example of PRISM-games, whose repository is under GPL-2.0 (checked on 2026-12-28). Its author, David Parker, can confirm that CC-BY 4.0 is fine.
 
 ## AI-modelled models
 
 The models with `authoring` in `ai-assistance`. All have been checked by hand (2026-12-27); these limits remain:
 
 - The main source of `admission-control`, `bold-play`, `call-blending`, `checkpointing`, `lost-sales`, `raid-reliability` and `tiger-survey` could not be read in full. They rely partly on abstracts, restatements or a second source. For the path loss of `lorawan-class-a`, only a restatement of the source was read.
-- `can-bus-faults`: the paper reports 0.0416, an upper bound; our model gives 0.0174. This need not be a contradiction.
 - `circadian-clock`: its bounds use `ceil` of a decimal product, which floating-point and exact tools can round differently. Check this for every new instance (OMEGA = 0.07 gave 211 or 210 and was left out).
 - `boarding-school-flu` with N = 763 has about 3·10¹¹ states: meant to be out of reach of explicit methods.
 - The games, the parametric models and `kofn-maintenance` were checked with one tool only.
@@ -143,7 +139,6 @@ Where a published statement does not fit our own calculations. All of this was f
   - The last step of the proof in the thesis uses that a system with more jobs cannot do as well as one with fewer jobs. In our calculation, 3 servers on with 3 jobs has a lower relative value than with 2 jobs, since an idle server costs power without doing work.
   - To check: whether our model meets all assumptions of the theorem (apart from the bounded queue), and the proof itself.
 - **`fishery-pomdp`**: equation 4 of Memarzadeh and Boettiger (open version) is printed as r s (1 - s/K), without the remaining stock s. The maximum sustainable yield r K/4 at K/2 that the paper states, and stocks above K/2 in its Fig. 1, need s + r s (1 - s/K), which the model uses. The authors' code has it too (https://github.com/boettiger-lab/pomdp-intro, appendixA.Rmd), so it is a misprint.
-- **`honeybee-defence`**: Eq. (1) of the paper seems to swap the columns for 0 and 2 stings, compared with items (i) to (iv) on the same page. The reference results follow the items.
 - **`reed-frost`**: the preprint states a final size of 0.98 for R0 = 3, but the root of its equation (2) is 0.940 (0.98 belongs to R0 = 4), and that equation is printed without a minus sign. Our model has 0.941 for 100 individuals.
 
 **Tables and figures**
@@ -153,11 +148,7 @@ Where a published statement does not fit our own calculations. All of this was f
 - **`prostate-surveillance`** (Li, Denton and Morgan): our model fits Fig. 2 and Table 5, but not the mean numbers of biopsies in Fig. 4. For yearly biopsies from one year after the diagnosis we get 11.6, 7.6, 8.7 and 10.1 for the four centres, the figure has about 10.2, 6.7, 8.1 and 9.0. Fig. 2 itself implies about 12.5, 8.5, 9.6 and 11.0 for biopsies from the diagnosis on, which does not fit Fig. 4 either.
 - **`pest-network`** (Chadès et al., https://doi.org/10.1073/pnas.1016846108): the text refers to Table S1 of the supplement for the parameters of Fig. 4, but the plotted beliefs fit other values. With the figure's order of actions and no detections, Table S1 (infection 0.1, natural recovery 0.01) gives 0.68, 0.64 and 0.65 for node 1 at time steps 3 to 5, and 0.24 for the network at step 5. An infection probability of 0.05 and a natural recovery of 0.001 give 0.71, 0.70, 0.71 and 0.27, as in the figure (read by eye). The model uses Table S1.
 - **`wolf-culling`** (Marescot et al., https://doi.org/10.1111/2041-210x.12082): the published policy (a threshold of 200 wolves, 50 wolves removed) does not follow from equation 9 taken literally, where the next population must lie in the range. It does follow if only its mean must lie in the range, and that is what the authors' R code does (Appendix S5: `get_utility(nextpop)` with `nextpop` the mean; the code also counts that mean instead of the wolves that stay, and discounts with 0.9). Our model follows equation 9.
-- **`dns-amplification-game`** (Deshpande's thesis, Appendix C, whose listing leaves out parts that we completed): for the attacker's first payoff, the most profitable attack (75 zombies, answered by FTR) is that of Table 8.1. Table 8.2 (second payoff) is only partly reproduced: for `rdf` = 0.99 and `retries` = 2 we also get 100 zombies and RDR, but for `retries` = 6 the defender prefers AGF (thesis: RDR or AGR), and for 0.9 and 2 we get 60 zombies and AGF instead of 25 and FTR. Without the countermeasure AGF, the model gives the attacks and main defences of both tables in all four cases, so the author's model probably handled AGF differently; ours follows the equations.
-- **DNS amplification attack** (Deshpande et al., https://doi.org/10.1109/EDCC.2014.37, an earlier paper): the defences in Table I did not seem to follow from the equations of the paper.
-- **`zigbee`**: with acknowledgements, the code in the thesis gives slightly other values than its graphs: for frames of 54 time units a success probability of 0.38 instead of about 0.35, and an expected time of 152 ms instead of about 162 ms. The table without acknowledgements and the graph of the collisions agree.
 - **`kanban`**: the throughputs in Table 1 of the cited ICASE report (https://ntrs.nasa.gov/citations/20040110963) for N = 1 to 5 are about 1.43 times ours, while the numbers of tokens agree. Deavours and Sanders (1998) have our values.
-- **`task-graph-faulty`**: the energy graphs of the PRISM case study seem to include the third processor (0.76 nJ for a failure probability of 0.25), which the reward structure of the model does not.
 - **PRISM case study pages**: on the FireWire page, the table for the short wire is headed "long wire"; the Bluetooth page gives both 5.177 s and 5.1569 s for the same worst case.
 
 ## Tool problems
@@ -179,12 +170,11 @@ Found on 2026-12-23. Storm stops on `futile-cycle.jani` and `server-farm-setup.j
 - Both files are valid JANI and stay as they are. Storm can load the PRISM files (with `-pc`), or JANI files converted with `storm-conv --remove-functions`.
 - Status: not reported to the Storm developers. `scripts/compute_references.py` and `compute_characteristics.py` get no Storm results from these two JANI files (14 instances).
 
-### Storm 2.0.0: variables another automaton sets in the same step (`dtn-routing`)
+### Storm 2.0.0: variables another automaton sets in the same step
 
-Found on 2026-12-23. In the reliable models of `dtn-routing`, the receiver sets a transient variable `ack` (assignment index 1) and the sender reads it in the same synchronised step (index 2). Storm 2.0.0 gives 0.50725 for `dtn-routing.example-reliable`, and builds 366 states. The authors' result, mcsta (on the Modest and the JANI file) and our own calculation give 0.505. The calculation gives exactly 0.50725 if the acknowledgement is ignored, so Storm seems not to see the new value of `ack`. The unreliable models have no such variable, and Storm agrees there (0.493 and 0.4375).
+Found on 2026-12-23 in `dtn-routing`, which is no longer in the set (its files are in commit `492e5bf6`). An automaton sets a transient variable (assignment index 1) and another one reads it in the same synchronised step (index 2). Storm 2.0.0 gives 0.50725 for `dtn-routing.example-reliable`; the authors, mcsta and our own calculation give 0.505. Storm seems not to see the new value.
 
-- No other JANI file of the set reads a transient variable of another automaton this way (all files with assignment indices were checked).
-- `STORM_WRONG` in `scripts/qvbs_common.py` keeps the scripts from computing references and characteristics of these two files with Storm. Remove it when a fixed Storm version is used.
+- No JANI file of the set does this (all files with assignment indices were checked). For a new model that does, compute nothing with this Storm version.
 - Not reported to the Storm developers yet.
 
 ### storm-conv: model types that JANI does not have
@@ -220,8 +210,8 @@ So the Modest texts of these properties have not been checked with mcsta on a UM
 
 ## Not computed or checked yet
 
-- **Reference results:** 27 models have none. `compute_references.py` cannot help with PTAs, POMDPs, games and parametric models, which need other tools (PET for games, PRISM or Storm for PTAs and POMDP bounds, storm-pars for parametric models). `futile-cycle` only has time-bounded properties: use `--sound`.
-- **Characteristics:** 300 of 1335 instances have no computed ones after the server run of 2026-12-28 (32 GB and 1 hour per instance), mostly for lack of memory; failures are in `reports/characteristics-report.md`. `csma-pta`, `csma_abst-pta`, `repudiation_honest` and `repudiation_malicious` cannot get any: their strict clock comparisons ("open clock constraints") rule out digital clocks.
+- **Reference results:** 23 models have none. `compute_references.py` cannot help with PTAs, POMDPs, games and parametric models, which need other tools (PET for games, PRISM or Storm for PTAs and POMDP bounds, storm-pars for parametric models). `futile-cycle` only has time-bounded properties: use `--sound`.
+- **Characteristics:** 273 of 1276 instances have none computed by `compute_characteristics.py` after the server run of 2026-12-28 (32 GB and 1 hour per instance), mostly for lack of memory; failures are in `reports/characteristics-report.md`. `csma-pta`, `csma_abst-pta`, `repudiation_honest` and `repudiation_malicious` cannot get any: their strict clock comparisons ("open clock constraints") rule out digital clocks.
   - `ble-discovery` with DELAY = 0 (2 instances): Storm refuses the `moconv` translation ("Expected other JANI model type"). `wlan-large.2`: Storm refuses it too ("Distributions are not supported by storm expressions"). Not investigated.
 - **Labels:** four large UMB files still lack labels that their properties need: `breakable-bottles.10-1000` and `tandem.4095-1000-0.2` (out of memory), `puddle-world-barto-small.50` (over 1 hour) and `random-grid.200-0.3-0.3` (over 100 MB with labels).
 - **Out-of-bounds updates:** `check_bounds.py` (2026-11-11, 300 s and 4 GB per instance) passed 389 of 594 JANI instances and found only the two models above. Not covered: 103 timeouts, 93 out of memory, 130 instances above 2 million states, all PTAs, `polling-system` and `reentrant-queues` (`nondet-selection`), `rectangle-tireworld.30` (gzip), and the models added since.

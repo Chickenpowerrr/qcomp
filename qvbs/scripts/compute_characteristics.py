@@ -68,7 +68,7 @@ import threading
 
 from qvbs_common import (QVBS_ROOT, REPORTS_DIR, model_dir, collection_path, report_path, add_collection_option, use_collection, load_json, write_json, write_report, model_ids, constant_string, known_states,
 	local_files, run_in_docker, add_resource_options, setup_resources, measured_text, memory_bytes, error_line, CHARACTERISTIC_GROUPS,
-	CHARACTERISTIC_FORMALISMS, characteristic_group, values_agree, STORM_WRONG)
+	CHARACTERISTIC_FORMALISMS, characteristic_group, values_agree)
 import update_derived
 import compute_references
 import label_umb
@@ -410,7 +410,7 @@ def add_umb_file(model, inst, jani, conversion, properties=(), props_file=None):
 def pick_file(model, inst):
 	"""The local file to build the instance from: a plain JANI file (not an extension sibling) if there is one,
 	otherwise an explicit-state UMB file."""
-	best = [f for f in local_files(model, inst) if f["file"] not in STORM_WRONG]
+	best = local_files(model, inst)
 	return best[0]["file"] if best else None
 
 

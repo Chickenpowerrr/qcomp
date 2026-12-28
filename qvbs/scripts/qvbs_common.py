@@ -159,11 +159,6 @@ def known_states(inst):
 	return max(nums) if nums else None
 
 
-# JANI files that Storm 2.0.0 builds wrongly (known-issues.md, "variables another automaton sets in the same step"):
-# nothing is computed from them.
-STORM_WRONG = {"dtn-routing.example-reliable.jani", "dtn-routing.walker-reliable.jani"}
-
-
 def local_files(model, inst, formats=("jani", "umb"), prop=None):
 	"""The instance's local files in the given formats (and with the property, if given), best first: in the order of
 	'formats', then plain files before derived ones (such as *.multi.jani), then by the fewest requirements."""

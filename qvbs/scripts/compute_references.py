@@ -62,7 +62,7 @@ from fractions import Fraction
 
 from qvbs_common import (QVBS_ROOT, REPORTS_DIR, MEDALS, model_dir, report_path, add_collection_option, use_collection, load_json, write_json, write_report, model_ids, constant_string,
 	known_states, local_files, medal_of, values_agree, best_result, run_in_docker, docker, add_resource_options, setup_resources,
-	measured_text, memory_bytes, error_line, sound_interval, is_probability, STORM_WRONG)
+	measured_text, memory_bytes, error_line, sound_interval, is_probability)
 import update_derived
 
 # movesrwth/stormpy:2.0.0 (with the Storm command line) + BenchExec; QVBS_IMAGE names the submission helper's image
@@ -229,7 +229,7 @@ def jobs_of(model, args, failures):
 			if types[prop] in unsupported or (getattr(args, "multi_objective", False) and types[prop] not in MULTI_TYPES):
 				continue
 			files = [f for f in local_files(model, inst, ("jani",), prop)
-				if not UNSUPPORTED_REQUIRES & set(f["requires"]) and f["file"] not in STORM_WRONG]
+				if not UNSUPPORTED_REQUIRES & set(f["requires"])]
 			if files and wanted(model, inst, prop, args, failures):
 				jobs.append((inst, files[0]["file"], [prop]))
 	return jobs
